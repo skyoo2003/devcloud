@@ -4,6 +4,8 @@ package sqs
 
 import (
 	"fmt"
+	"strconv"
+	"sync"
 	"testing"
 	"time"
 
@@ -420,4 +422,77 @@ func TestQueueStore_PortHandling(t *testing.T) {
 			assert.Equal(t, want, got)
 		})
 	}
+}
+
+func redriveTo(t *testing.T, store *QueueStore, source, dlq string) {
+	t.Helper()
+	require.NoError(t, store.SetQueueAttributes(source, testAccount, map[string]string{
+		"RedrivePolicy": fmt.Sprintf(`{"maxReceiveCount":1,"deadLetterTargetArn":"arn:aws:sqs:us-east-1:%s:%s"}`, testAccount, dlq),
+	}))
+}
+
+func finishes(t *testing.T, what string, fn func()) {
+	t.Helper()
+	done := make(chan struct{})
+	go func() { defer close(done); fn() }()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatalf("%s never returned", what)
+	}
+}
+
+func TestQueueStore_QueueIsItsOwnDLQ(t *testing.T) {
+	store := NewQueueStore(0)
+	require.NoError(t, store.CreateQueue("self", testAccount))
+	redriveTo(t, store, "self", "self")
+	_, err := store.SendMessage("self", testAccount, "keep-me")
+	require.NoError(t, err)
+
+	finishes(t, "ReceiveMessage", func() {
+		for range 2 { // the second receive passes maxReceiveCount
+			_, err := store.ReceiveMessage("self", testAccount, 1, 0)
+			assert.NoError(t, err)
+		}
+		msgs, err := store.ReceiveMessage("self", testAccount, 1, 0)
+		assert.NoError(t, err)
+		if assert.Len(t, msgs, 1) {
+			assert.Equal(t, "keep-me", msgs[0].Body)
+		}
+	})
+}
+
+func TestQueueStore_TwoQueuesAreEachOthersDLQ(t *testing.T) {
+	store := NewQueueStore(0)
+	const messages = 20
+	for _, q := range []string{"ping", "pong"} {
+		require.NoError(t, store.CreateQueue(q, testAccount))
+	}
+	redriveTo(t, store, "ping", "pong")
+	redriveTo(t, store, "pong", "ping")
+	for i := range messages {
+		_, err := store.SendMessage([]string{"ping", "pong"}[i%2], testAccount, "m")
+		require.NoError(t, err)
+	}
+
+	finishes(t, "concurrent ReceiveMessage", func() {
+		var wg sync.WaitGroup
+		for i := range 8 {
+			wg.Go(func() {
+				for range 2000 {
+					_, err := store.ReceiveMessage([]string{"ping", "pong"}[i%2], testAccount, 10, 0)
+					assert.NoError(t, err)
+				}
+			})
+		}
+		wg.Wait()
+		left := 0
+		for _, q := range []string{"ping", "pong"} {
+			attrs, err := store.GetQueueAttributes(q, testAccount, []string{"ApproximateNumberOfMessages"})
+			assert.NoError(t, err)
+			n, _ := strconv.Atoi(attrs["ApproximateNumberOfMessages"])
+			left += n
+		}
+		assert.Equal(t, messages, left, "moving between queues must not lose messages")
+	})
 }

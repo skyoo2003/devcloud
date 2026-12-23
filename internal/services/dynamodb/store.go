@@ -166,6 +166,7 @@ type DynamoStore struct {
 	tables map[string]*TableInfo
 	mu     sync.RWMutex
 	tagsMu sync.Mutex // serializes the tag read-modify-write in PutTags/RemoveTags
+	tx     *sql.Tx    // set only on the store that Atomically passes to its callback
 }
 
 // NewDynamoStore opens (or creates) a SQLite database under dir and loads
@@ -208,6 +209,39 @@ func (s *DynamoStore) loadTableMeta() error {
 		s.tables[info.Name] = &info
 	}
 	return rows.Err()
+}
+
+// Atomically runs fn on a store whose item reads and writes share one SQLite
+// transaction, and rolls all of them back if fn returns an error. The caller
+// must keep other writers out until it returns.
+func (s *DynamoStore) Atomically(fn func(*DynamoStore) error) error {
+	return s.inTx(func(tx *sql.Tx) error {
+		return fn(&DynamoStore{db: s.db, tables: s.tables, tx: tx})
+	})
+}
+
+// inTx runs fn in the store's open transaction, or in a new one of its own.
+func (s *DynamoStore) inTx(fn func(*sql.Tx) error) error {
+	if s.tx != nil {
+		return fn(s.tx)
+	}
+	tx, err := s.db.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }() // no-op after Commit
+	if err := fn(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// query reads through the store's open transaction, if it has one.
+func (s *DynamoStore) query(query string, args ...any) (*sql.Rows, error) {
+	if s.tx != nil {
+		return s.tx.Query(query, args...)
+	}
+	return s.db.DB().Query(query, args...)
 }
 
 // Close closes the underlying database.
@@ -406,21 +440,14 @@ func (s *DynamoStore) PutItem(tableName string, item Item) error {
 	}
 
 	// Upsert the item and re-sync its secondary-index projection atomically.
-	tx, err := s.db.DB().Begin()
-	if err != nil {
-		return err
-	}
-	if _, err := tx.Exec(
-		`INSERT OR REPLACE INTO ddb_items (table_name, pk, sk, data) VALUES (?, ?, ?, ?)`,
-		tableName, pk, sk, string(data)); err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	if err := syncItemGSI(tx, table, pk, sk, item, string(data)); err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	return tx.Commit()
+	return s.inTx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec(
+			`INSERT OR REPLACE INTO ddb_items (table_name, pk, sk, data) VALUES (?, ?, ?, ?)`,
+			tableName, pk, sk, string(data)); err != nil {
+			return err
+		}
+		return syncItemGSI(tx, table, pk, sk, item, string(data))
+	})
 }
 
 // syncItemGSI rebuilds the ddb_gsi rows for a single item: it drops the item's
@@ -476,22 +503,16 @@ func (s *DynamoStore) GetItem(tableName string, key Item) (*Item, error) {
 		return nil, err
 	}
 
-	var raw string
-	err = s.db.DB().QueryRow(
+	items, err := s.queryItems(
 		`SELECT data FROM ddb_items WHERE table_name = ? AND pk = ? AND sk = ?`,
-		tableName, pk, sk).Scan(&raw)
-	if errors.Is(err, sql.ErrNoRows) {
-		return nil, ErrItemNotFound
-	}
+		[]any{tableName, pk, sk})
 	if err != nil {
 		return nil, err
 	}
-
-	var result Item
-	if err := json.Unmarshal([]byte(raw), &result); err != nil {
-		return nil, err
+	if len(items) == 0 {
+		return nil, ErrItemNotFound
 	}
-	return &result, nil
+	return &items[0], nil
 }
 
 // DeleteItem removes an item by its key attributes. Returns ErrItemNotFound if missing.
@@ -510,29 +531,23 @@ func (s *DynamoStore) DeleteItem(tableName string, key Item) error {
 		return err
 	}
 
-	tx, err := s.db.DB().Begin()
-	if err != nil {
-		return err
-	}
-	res, err := tx.Exec(
-		`DELETE FROM ddb_items WHERE table_name = ? AND pk = ? AND sk = ?`, tableName, pk, sk)
-	if err != nil {
-		_ = tx.Rollback()
-		return err
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		_ = tx.Rollback()
-		return ErrItemNotFound
-	}
-	if hasSecondaryIndexes(table) {
-		if _, err := tx.Exec(
-			`DELETE FROM ddb_gsi WHERE table_name = ? AND item_pk = ? AND item_sk = ?`,
-			tableName, pk, sk); err != nil {
-			_ = tx.Rollback()
+	return s.inTx(func(tx *sql.Tx) error {
+		res, err := tx.Exec(
+			`DELETE FROM ddb_items WHERE table_name = ? AND pk = ? AND sk = ?`, tableName, pk, sk)
+		if err != nil {
 			return err
 		}
-	}
-	return tx.Commit()
+		if n, _ := res.RowsAffected(); n == 0 {
+			return ErrItemNotFound
+		}
+		if !hasSecondaryIndexes(table) {
+			return nil
+		}
+		_, err = tx.Exec(
+			`DELETE FROM ddb_gsi WHERE table_name = ? AND item_pk = ? AND item_sk = ?`,
+			tableName, pk, sk)
+		return err
+	})
 }
 
 // Query returns items with the given partition key value, ordered by sort key.
@@ -677,7 +692,7 @@ func prefixUpperBound(prefix string) string {
 
 // queryItems runs a SELECT that returns a single "data" column of JSON items.
 func (s *DynamoStore) queryItems(query string, args []any) ([]Item, error) {
-	rows, err := s.db.DB().Query(query, args...)
+	rows, err := s.query(query, args...)
 	if err != nil {
 		return nil, err
 	}

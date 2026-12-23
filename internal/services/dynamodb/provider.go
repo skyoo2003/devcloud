@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
@@ -21,6 +22,7 @@ import (
 // DynamoDBProvider implements plugin.ServicePlugin for DynamoDB using the JSON 1.0 protocol.
 type DynamoDBProvider struct {
 	store *DynamoStore
+	mu    sync.RWMutex // held for a whole request, so reading an item, checking it and writing it back is one step
 }
 
 // ServiceID returns the unique identifier for this plugin.
@@ -59,6 +61,16 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 	}
 
 	switch op {
+	case "GetItem", "BatchGetItem", "TransactGetItems", "Query", "Scan",
+		"DescribeTable", "ListTables", "DescribeTimeToLive", "ListTagsOfResource":
+		p.mu.RLock()
+		defer p.mu.RUnlock()
+	default:
+		p.mu.Lock()
+		defer p.mu.Unlock()
+	}
+
+	switch op {
 	case "CreateTable":
 		return p.handleCreateTable(body)
 	case "DeleteTable":
@@ -84,7 +96,7 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 	case "BatchGetItem":
 		return p.handleBatchGetItem(body)
 	case "TransactWriteItems":
-		return p.handleTransactWriteItems(body)
+		return p.allOrNothing((*DynamoDBProvider).handleTransactWriteItems, body)
 	case "TransactGetItems":
 		return p.handleTransactGetItems(body)
 	case "UpdateTable":
@@ -104,7 +116,7 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 	case "BatchExecuteStatement":
 		return p.handleBatchExecuteStatement(body)
 	case "ExecuteTransaction":
-		return p.handleExecuteTransaction(body)
+		return p.allOrNothing((*DynamoDBProvider).handleExecuteTransaction, body)
 	case "EnableKinesisStreamingDestination":
 		return p.handleEnableKinesisStreamingDestination(body)
 	case "DisableKinesisStreamingDestination":
@@ -361,6 +373,26 @@ func (p *DynamoDBProvider) handleListTables(_ []byte) (*plugin.Response, error) 
 	return jsonResponse(http.StatusOK, map[string]any{"TableNames": names})
 }
 
+var errTransactionFailed = errors.New("transaction failed")
+
+// allOrNothing runs a transaction handler and undoes its writes unless it
+// succeeds. The caller must hold p.mu.
+func (p *DynamoDBProvider) allOrNothing(handle func(*DynamoDBProvider, []byte) (*plugin.Response, error), body []byte) (*plugin.Response, error) {
+	var resp *plugin.Response
+	err := p.store.Atomically(func(tx *DynamoStore) error {
+		var err error
+		resp, err = handle(&DynamoDBProvider{store: tx}, body)
+		if err == nil && resp.StatusCode != http.StatusOK {
+			return errTransactionFailed
+		}
+		return err
+	})
+	if err != nil && !errors.Is(err, errTransactionFailed) {
+		return nil, err
+	}
+	return resp, nil
+}
+
 func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) {
 	var req struct {
 		TableName                 string                     `json:"TableName"`
@@ -463,10 +495,11 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 
 	// Evaluate ConditionExpression if present.
 	if req.ConditionExpression != "" {
-		if prior == nil {
-			return jsonError("ConditionalCheckFailedException", "item not found", http.StatusBadRequest), nil
+		var checkItem Item // a missing item has no attributes
+		if prior != nil {
+			checkItem = *prior
 		}
-		if condErr := EvaluateConditionExpression(req.ConditionExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, *prior); condErr != nil {
+		if condErr := EvaluateConditionExpression(req.ConditionExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, checkItem); condErr != nil {
 			return jsonError("ConditionalCheckFailedException", condErr.Error(), http.StatusBadRequest), nil
 		}
 	}
@@ -550,7 +583,11 @@ func (p *DynamoDBProvider) handleUpdateItem(body []byte) (*plugin.Response, erro
 
 	// Evaluate ConditionExpression before modifying.
 	if req.ConditionExpression != "" {
-		if condErr := EvaluateConditionExpression(req.ConditionExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, *existing); condErr != nil {
+		var checkItem Item // a missing item has no attributes, not even its key
+		if priorSnapshot != nil {
+			checkItem = *priorSnapshot
+		}
+		if condErr := EvaluateConditionExpression(req.ConditionExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, checkItem); condErr != nil {
 			return jsonError("ConditionalCheckFailedException", condErr.Error(), http.StatusBadRequest), nil
 		}
 	}
@@ -819,50 +856,42 @@ func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Respon
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
 	}
 
+	// check returns the error response for a condition that does not hold.
+	check := func(tableName string, key Item, expr string, names map[string]string, values map[string]*AttributeValue) *plugin.Response {
+		if expr == "" {
+			return nil
+		}
+		var checkItem Item // a missing item has no attributes
+		existing, err := p.store.GetItem(tableName, key)
+		switch {
+		case err == nil:
+			checkItem = *existing
+		case errors.Is(err, ErrTableNotFound):
+			return tableNotFoundError(tableName)
+		case !errors.Is(err, ErrItemNotFound):
+			return jsonError("ValidationException", err.Error(), http.StatusBadRequest)
+		}
+		if EvaluateConditionExpression(expr, names, values, checkItem) != nil {
+			return jsonError("TransactionCanceledException", "Transaction cancelled, please refer cancellation reasons for specific reasons", http.StatusBadRequest)
+		}
+		return nil
+	}
+
 	// First pass: validate all conditions.
 	for _, ti := range req.TransactItems {
-		if ti.Put != nil && ti.Put.ConditionExpression != "" {
-			existing, err := p.store.GetItem(ti.Put.TableName, ti.Put.Item)
-			if err != nil && !errors.Is(err, ErrItemNotFound) {
-				if errors.Is(err, ErrTableNotFound) {
-					return tableNotFoundError(ti.Put.TableName), nil
-				}
-			}
-			checkItem := make(Item)
-			if existing != nil {
-				checkItem = *existing
-			}
-			if condErr := EvaluateConditionExpression(ti.Put.ConditionExpression, ti.Put.ExpressionAttributeNames, ti.Put.ExpressionAttributeValues, checkItem); condErr != nil {
-				return jsonError("TransactionCanceledException", "Transaction cancelled, please refer cancellation reasons for specific reasons", http.StatusBadRequest), nil
-			}
+		var failed *plugin.Response
+		switch {
+		case ti.Put != nil:
+			failed = check(ti.Put.TableName, ti.Put.Item, ti.Put.ConditionExpression, ti.Put.ExpressionAttributeNames, ti.Put.ExpressionAttributeValues)
+		case ti.Delete != nil:
+			failed = check(ti.Delete.TableName, ti.Delete.Key, ti.Delete.ConditionExpression, ti.Delete.ExpressionAttributeNames, ti.Delete.ExpressionAttributeValues)
+		case ti.Update != nil:
+			failed = check(ti.Update.TableName, ti.Update.Key, ti.Update.ConditionExpression, ti.Update.ExpressionAttributeNames, ti.Update.ExpressionAttributeValues)
+		case ti.ConditionCheck != nil:
+			failed = check(ti.ConditionCheck.TableName, ti.ConditionCheck.Key, ti.ConditionCheck.ConditionExpression, ti.ConditionCheck.ExpressionAttributeNames, ti.ConditionCheck.ExpressionAttributeValues)
 		}
-		if ti.Delete != nil && ti.Delete.ConditionExpression != "" {
-			existing, err := p.store.GetItem(ti.Delete.TableName, ti.Delete.Key)
-			if err != nil {
-				if errors.Is(err, ErrTableNotFound) {
-					return tableNotFoundError(ti.Delete.TableName), nil
-				}
-				if errors.Is(err, ErrItemNotFound) {
-					return jsonError("TransactionCanceledException", "Transaction cancelled", http.StatusBadRequest), nil
-				}
-			}
-			if condErr := EvaluateConditionExpression(ti.Delete.ConditionExpression, ti.Delete.ExpressionAttributeNames, ti.Delete.ExpressionAttributeValues, *existing); condErr != nil {
-				return jsonError("TransactionCanceledException", "Transaction cancelled, please refer cancellation reasons for specific reasons", http.StatusBadRequest), nil
-			}
-		}
-		if ti.ConditionCheck != nil {
-			existing, err := p.store.GetItem(ti.ConditionCheck.TableName, ti.ConditionCheck.Key)
-			if err != nil {
-				if errors.Is(err, ErrTableNotFound) {
-					return tableNotFoundError(ti.ConditionCheck.TableName), nil
-				}
-				if errors.Is(err, ErrItemNotFound) {
-					return jsonError("TransactionCanceledException", "Transaction cancelled", http.StatusBadRequest), nil
-				}
-			}
-			if condErr := EvaluateConditionExpression(ti.ConditionCheck.ConditionExpression, ti.ConditionCheck.ExpressionAttributeNames, ti.ConditionCheck.ExpressionAttributeValues, *existing); condErr != nil {
-				return jsonError("TransactionCanceledException", "Transaction cancelled, please refer cancellation reasons for specific reasons", http.StatusBadRequest), nil
-			}
+		if failed != nil {
+			return failed, nil
 		}
 	}
 
