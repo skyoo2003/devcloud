@@ -2,7 +2,7 @@
 # scripts/download-smithy-models.sh
 # Downloads AWS Smithy JSON models from the aws-sdk-go-v2 repository.
 #
-# The models committed under api/smithy/ are the pin for `make codegen`:
+# The models committed under api/models/ are the pin for `make codegen`:
 # BASE_URL tracks aws-sdk-go-v2 *main*, so without them codegen output would
 # depend on whatever upstream published that day. By default this script only
 # fills in missing files, which keeps a local codegen run reproducible and
@@ -11,8 +11,9 @@
 #
 # usage: download-smithy-models.sh [--refresh] [models-dir] [service...]
 #   Service names are upstream model filenames without .json. With none given,
-#   every model already in models-dir is processed — name a service explicitly
-#   to add a new one.
+#   every Smithy model already in models-dir is processed — name a service
+#   explicitly to add a new one. OpenAPI models in the same directory are not
+#   published by aws-sdk-go-v2, so they are left alone.
 set -euo pipefail
 
 REFRESH=0
@@ -21,7 +22,7 @@ if [ "${1:-}" = "--refresh" ]; then
   shift
 fi
 
-MODELS_DIR="${1:-./api/smithy}"
+MODELS_DIR="${1:-./api/models}"
 shift || true
 BASE_URL="https://raw.githubusercontent.com/aws/aws-sdk-go-v2/main/codegen/sdk-codegen/aws-models"
 
@@ -35,7 +36,7 @@ if [ "$#" -gt 0 ]; then
 else
   SERVICES=()
   for f in "$MODELS_DIR"/*.json; do
-    [ -e "$f" ] || continue
+    grep -qs '"smithy": *"' "$f" || continue
     SERVICES+=("$(basename "$f" .json)")
   done
 fi

@@ -30,7 +30,7 @@ make run     # starts the server on port 4747
 | `make run` | Run the server from source (`go run ./cmd/devcloud`) |
 | `make test` | Run all Go tests with `CGO_ENABLED=0` and `-v` |
 | `make test-compat` | Install `test/compatibility/requirements.txt` and run the boto3 suite |
-| `make codegen` | Regenerate `internal/generated/` from every model in `api/smithy/` |
+| `make codegen` | Regenerate `internal/generated/` from every model in `api/models/` |
 | `make codegen-s3` | Same, restricted to S3: fast loop while editing templates |
 | `make docker-build` | Build the image from `build/package/Dockerfile` as `devcloud/devcloud` |
 | `make docker-run` | Run that image on port 4747 with `./data` mounted |
@@ -79,7 +79,7 @@ make codegen-s3   # one service
 
 | Piece | Where |
 |---|---|
-| Models | `api/smithy/*.json` |
+| Models | `api/models/*.json` |
 | Sources | `internal/codegen/source.go`: `ModelSource` per format; `SmithySource` today |
 | Generator | `internal/codegen/generator.go` + `internal/codegen/templates/` |
 | Output | `internal/generated/{service}/`: `types.go`, `router.go`, `errors.go`, `base_provider.go` |
@@ -125,7 +125,7 @@ DEVCLOUD_UPDATE_DOCS=1 go test ./cmd/devcloud/ -run TestUpdatePublishedFigures
 
 ## Adding a New AWS Service
 
-1. **Add the Smithy model** to `api/smithy/`.
+1. **Add the Smithy model** to `api/models/`.
 2. **Run `make codegen`**: generates types, router, errors and stubs.
 3. **Implement the provider** in `internal/services/<service>/provider.go`. Start
    with the most commonly used operations; the generated base provider makes
@@ -201,7 +201,7 @@ pre-commit run --all-files   # optional: check the whole tree now
 `gofmt -l -w`, `go vet` and `go build` on Go files (the last two with
 `CGO_ENABLED=0`, so a contributor without a C toolchain still gets them). Python
 under `test/` and `scripts/` is handled by `ruff`. `internal/generated/` and
-`api/smithy/` are excluded throughout.
+`api/models/` are excluded throughout.
 
 ### Linting
 

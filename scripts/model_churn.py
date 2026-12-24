@@ -18,7 +18,7 @@ Run from the workflow after `download-smithy-models.sh --refresh`, or by hand.
 Like demand_rank.py, a source that reads wrong exits non-zero rather than
 emitting a summary that under-reports.
 
-usage: model_churn.py [--models-dir api/smithy] [--base-ref HEAD]
+usage: model_churn.py [--models-dir api/models] [--base-ref HEAD]
                       [--upstream] [--self-check] [--out -]
 """
 
@@ -307,7 +307,7 @@ def render(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--models-dir", default="api/smithy")
+    parser.add_argument("--models-dir", default="api/models")
     parser.add_argument(
         "--base-ref",
         default="HEAD",
@@ -333,9 +333,13 @@ def main() -> None:
     if not re.fullmatch(r"[\w./-]+", args.models_dir):
         die(f"suspicious --models-dir {args.models_dir!r}")
 
-    total = len(list((REPO_ROOT / args.models_dir).glob("*.json")))
+    # The directory also holds OpenAPI models, which the sync never refreshes.
+    total = sum(
+        '"smithy"' in path.read_text(encoding="utf-8")[:200]
+        for path in (REPO_ROOT / args.models_dir).glob("*.json")
+    )
     if not total:
-        die(f"no models under {args.models_dir}")
+        die(f"no Smithy models under {args.models_dir}")
 
     rows: list[dict] = []
     doc_only: list[str] = []

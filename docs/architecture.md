@@ -107,7 +107,7 @@ Signature validation is omitted so local test suites can run with placeholder cr
 Go code is generated from API models to keep pace with upstream cloud changes:
 
 ```
-api/smithy/*.json (AWS Smithy)  api/models/*.json (OpenAPI)
+api/models/*.json (AWS Smithy)  api/models/*.json (OpenAPI)
        │                              │
        └──────────────┬───────────────┘
                       ▼
@@ -169,8 +169,7 @@ devcloud/
 │   ├── admin/              # Admin REST API
 │   └── storage/            # Shared storage backends
 ├── api/
-│   ├── smithy/             # AWS Smithy JSON models
-│   └── models/             # OpenAPI models for Azure and GCP services
+│   └── models/             # Smithy models for AWS, OpenAPI models for Azure, GCP and identity
 ├── build/package/          # Packaging and container builds
 ├── test/compatibility/     # Automated Python SDK and CLI compatibility tests
 └── docs/                   # Documentation

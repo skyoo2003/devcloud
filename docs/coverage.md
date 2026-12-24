@@ -1,14 +1,15 @@
 # Coverage
 
-Three numbers describe DevCloud's AWS surface, and they mean different things.
-The service count alone is not a capability claim, so this page never states it
-alone.
+These numbers describe the services DevCloud registers, and they mean different
+things. The service count alone is not a capability claim, so this page never
+states it alone. It covers 431 AWS services and 10 others: six Azure services,
+three GCP services and DevCloud's own identity service.
 
 | Number | What it means | Today |
 |---|---|---|
-| **Registered** | The gateway routes the service, so the call reaches DevCloud instead of real AWS. | **441** |
+| **Registered** | The gateway routes the service, so the call reaches DevCloud instead of the real cloud. | **441** |
 | **Serving ≥1 operation** | At least one operation returns a real, store-backed answer. | **441** |
-| **Registered-only** | Routed, but every operation declines with a clean AWS error. | **0** |
+| **Registered-only** | Routed, but every operation declines with a clean error. | **0** |
 | **Compatibility-tested** | A boto3 test exercises the service in CI and passes. | **427** |
 
 Per operation, from the [fidelity manifest](fidelity-manifest.md). Two
@@ -37,10 +38,10 @@ the whole intended depth of the long tail. Promotion out of it happens
 [on request, with a use case](fidelity-manifest.md#getting-an-operation-promoted).
 
 > **Two targets, not one: routing is 441 of 441, depth is 215.** Every service
-> AWS publishes is registered, so no call can leave for a billable account; that
-> is a safety property and it admits no smaller number. Depth is the separate,
-> smaller promise, and the evidence still puts it at 215. See
-> [The target](#the-target).
+> AWS publishes is registered, so no AWS call can leave for a billable account;
+> that is a safety property and it admits no smaller number. Depth is the
+> separate, smaller promise: the 205 AWS services the evidence supports, plus the
+> 10 services outside AWS. See [The target](#the-target).
 
 Every figure on this page is asserted against the binary by
 `go test ./cmd/devcloud/`. Editing one here without the code moving fails CI, and
@@ -152,14 +153,16 @@ one as the other is the mistake this page exists to prevent.
   call leaves the machine and bills a real AWS account. That is a safety
   property, not a capability claim, and the only number that satisfies it is all
   of them.
-- **Serving depth: 215 services, decided 2026-09-05, and it is met.** Depth is
-  what costs, so it follows evidence of demand rather than the shape of AWS's
-  catalogue. The study below is that evidence, and it is unchanged.
+- **Serving depth: 215 services, and it is met.** Depth is what costs, so for AWS
+  it follows evidence of demand rather than the shape of AWS's catalogue. The
+  study below is that evidence, and it still supports the 205 services decided on
+  2026-09-05. The other 10 are the Azure, GCP and identity services, each written
+  by hand and outside the study.
 
 | Axis | Services | Governed by |
 |---|---|---|
-| **Routing target** | **441 / 441 - met** | leak-zero; every published model is registered |
-| **Serving target** | **215 - met** | the demand study below, sampled 2026-09-05 |
+| **Routing target** | **441 / 441 - met** | leak-zero; every model AWS publishes is registered, plus 10 services outside AWS |
+| **Serving target** | **215 - met** | the demand study below, sampled 2026-09-05 (205), plus 10 services outside AWS |
 | Registered and engine-served, outside the serving target | 226 | no depth promise; see the [CRUD engine](crud-engine.md) |
 
 ### How the depth target was set
@@ -318,7 +321,7 @@ store, not by how many services are registered.
 
 ## Keeping up with upstream
 
-The 431 services are vendored from 420 Smithy models, and AWS keeps changing
+The 431 AWS services are vendored from 420 Smithy models, and AWS keeps changing
 them. A [weekly workflow](../.github/workflows/smithy-sync.yml) refreshes all of
 them and opens a pull request. What that review costs was measured once, on
 **2026-09-06**:
@@ -363,7 +366,7 @@ and read which operations moved with `python3 scripts/model_churn.py --upstream`
 make codegen             # regenerate the manifest from the models
 make stats               # registered services and hand-written operations
 go test ./cmd/devcloud/  # asserts every number on this page against the binary
-make test-compat         # the compatibility-tested number, over all 431 services
+make test-compat         # the compatibility-tested number, over the 431 AWS services
 ```
 
 Every figure comes from `internal/generated/fidelity/manifest_gen.go` and nothing
@@ -377,7 +380,7 @@ page* either: nine tests compare the two, in both directions:
 | `TestPublishedFidelityShareMatchesTheManifest` | the `hand-verified` share of each |
 | `TestPublishedLongTailProseMatchesTheManifest` | the long-tail figures the prose states in words |
 | `TestFidelityManifestQuotesTheSameShare` | that [the manifest page](fidelity-manifest.md) states the same share |
-| `TestPublishedTargetTableMatchesTheBinary` | the target table's arithmetic, and that its 205 is the denominator the tier table divides by |
+| `TestPublishedTargetTableMatchesTheBinary` | the target table's arithmetic, and that its 215 is the denominator the tier table divides by |
 | `TestRegisteredOnlyServicesAreNamedInTheDocs` | that a service serving nothing is named here |
 | `TestOtherDocsQuoteTheSameFigure` | that `README.md` and `docs/README.md` agree |
 | `TestDemandSetIsRegistered` | that all 57 demand-set services are still registered |
