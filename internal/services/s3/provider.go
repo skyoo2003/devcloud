@@ -707,11 +707,22 @@ func (p *S3Provider) deleteBucket(_ context.Context, bucket string) (*plugin.Res
 	if len(objects) > 0 {
 		return xmlError("BucketNotEmpty", "The bucket you tried to delete is not empty", http.StatusConflict), nil
 	}
+	p.multipartMu.Lock()
+	defer p.multipartMu.Unlock()
+	uploads, err := p.metaStore.ListMultipartUploads(bucket, defaultAccountID)
+	if err != nil {
+		return nil, err
+	}
 	if err := p.metaStore.DeleteBucket(bucket, defaultAccountID); err != nil {
 		if errors.Is(err, ErrBucketNotFound) {
 			return xmlError("NoSuchBucket", fmt.Sprintf("bucket %q not found", bucket), http.StatusNotFound), nil
 		}
 		return nil, err
+	}
+	for _, upload := range uploads {
+		if dir, err := p.multipartDir(upload.UploadID); err == nil {
+			_ = os.RemoveAll(dir)
+		}
 	}
 	if err := p.fileStore.DeleteBucketDir(defaultAccountID, bucket); err != nil {
 		return nil, err
@@ -1086,6 +1097,9 @@ func (p *S3Provider) completeMultipartUpload(_ context.Context, bucket, key, upl
 	upload, err := p.multipartUploadForRequest(bucket, key, uploadID)
 	if err != nil {
 		if errors.Is(err, ErrUploadNotFound) {
+			if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+				return responseForS3Error(err)
+			}
 			return xmlError("NoSuchUpload", "upload not found", http.StatusNotFound), nil
 		}
 		return nil, err
