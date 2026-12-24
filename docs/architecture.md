@@ -85,11 +85,11 @@ Plugins register themselves in the `Registry` at startup. The gateway routes req
 
 ## Universal Workload Runtime
 
-Serverless function invocations (such as AWS Lambda) execute through the workload abstraction in `internal/shared/workload`:
+Lambda invocations execute through the workload abstraction in `internal/shared/workload`. The package defines three drivers, and only the container driver is connected to a service:
 
 - **ContainerRunner (OCI)**: Discovers and invokes standard OCI container runtimes (`podman`, `docker`, or `nerdctl`). The runtime engine can be set explicitly via `CONTAINER_RUNTIME`.
-- **WASMRunner (WebAssembly)**: Executes `.wasm` binaries directly using standalone or embedded WebAssembly runtimes (`wasmtime`, `wasmer`, `wazero`), enabling zero-daemon serverless execution.
-- **ProcessRunner (Host Process Sandbox)**: Executes handlers directly in isolated temporary directories for lightweight local environments without container engines.
+- **WASMRunner (WebAssembly)**: Runs a `.wasm` module through an installed CLI (`wasmtime`, `wasmer`, `wasmedge`, or `wazero`). No service calls it yet.
+- **ProcessRunner (host process)**: Runs a command on the host with the server's environment and no isolation. No service calls it yet.
 
 ## Authentication
 
@@ -186,4 +186,4 @@ The runtime supports multiple cloud providers behind a single engine:
 | Service contract | `internal/plugin` | Implement `ServicePlugin` and optional `ProviderScoped` |
 | Credentials | `internal/auth` | Implement `Adapter` and register in credential adapters |
 | Routing | `internal/gateway/protocol.go` | Register protocol and prefix rules on port 4747 |
-| Workload | `internal/shared/workload` | Select OCI container, WebAssembly, or process driver |
+| Workload | `internal/shared/workload` | Run through the OCI container driver; the WebAssembly and process drivers have no callers yet |

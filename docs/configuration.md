@@ -16,7 +16,6 @@ Configuration precedence follows this order: **environment variables override YA
 | `DEVCLOUD_SERVICES` | `services.*.enabled` | Comma-separated service list, or a tier shortcut |
 | `DEVCLOUD_DATA_DIR` | `services.*.data_dir` | Base data directory for persistent services |
 | `CONTAINER_RUNTIME` | workload engine | OCI container executable (`podman`, `docker`, `nerdctl`) |
-| `WASM_RUNTIME` | workload engine | WebAssembly runner executable (`wasmtime`, `wasmer`, `wazero`) |
 | `DEVCLOUD_LAMBDA_NETWORK` | lambda runtime | Container network for invoked Lambda handlers |
 
 ### `DEVCLOUD_SERVICES`

@@ -17,7 +17,7 @@ operation carries is in the [fidelity manifest](fidelity-manifest.md).
 
 | Piece | Where | What it does |
 |---|---|---|
-| Engine | [`internal/shared/crud`](../internal/shared/crud/crud.go) | In-memory resource store plus verb dispatch (Create/Get/List/Delete/Update/Tag/Untag/Relate/Toggle) |
+| Engine | [`internal/shared/crud`](../internal/shared/crud/crud.go) | SQLite-backed resource store plus verb dispatch (Create/Get/List/Delete/Update/Tag/Untag/Relate/Toggle) |
 | Classification | `internal/codegen/gen_crud_meta.go` | Inspects each operation's name and output shape, emits `internal/generated/crudregistry/registry_gen.go` whose `init()` registers every classifiable operation |
 | Integration | [`internal/gateway/router.go`](../internal/gateway/router.go) | Calls the engine when a provider returns `plugin.ErrUnhandledOp`; returns `InvalidAction` if the engine cannot classify the operation |
 

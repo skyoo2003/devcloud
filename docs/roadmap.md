@@ -32,25 +32,25 @@ Refactored internally so adding new cloud providers is an addition rather than a
 - [x] Provider-scoped plugin contracts via `ProviderScoped` interface.
 - [x] Pluggable authentication adapters ([`internal/auth`](../internal/auth/auth.go)).
 
-## Phase 3: First Non-AWS Service (Complete, v2.0 groundwork)
+## Phase 3: First Non-AWS Service (Complete, shipped in v1.4.0)
 
 Validated multi-cloud architecture with an initial Azure pilot:
 
 - [x] Azure Blob Storage (`blob`) pilot implemented with container and block blob lifecycle.
 - [x] OpenAPI to IR to codegen pipeline established.
 - [x] Azure Shared Key credential adapter and emulator signature support.
-- [x] End-to-end integration tests with official Azure SDK for Python.
+- [x] End-to-end Blob Storage tests with the official Azure SDK for Python.
 
-## Phase 4: Multi-CSP Breadth and Workload Runtime (Complete, v2.1)
+## Phase 4: Multi-CSP Breadth and Workload Runtime (Complete, shipped in v1.4.0)
 
 Expanded multi-cloud services, unified routing, and universal execution:
 
 - [x] **Unified Single Port (4747) Routing**: Eliminated separate ports (`4566`, `4577`, `4588`) by routing AWS, Azure, and GCP transparently through port 4747.
 - [x] **Azure Core Expansion**: Added Queue Storage (`azurequeue`), Table Storage (`azuretable`), Cosmos DB (`cosmosdb`), Key Vault (`azurekeyvault`), and App Configuration (`azureappconfig`).
 - [x] **Google Cloud Platform Services**: Added Cloud Storage (`gcs`), Secret Manager (`gcpsecrets`), and Cloud Pub/Sub (`gcppubsub`) with complete lifecycle operations.
-- [x] **Universal Workload Runtime**: Implemented `internal/shared/workload` supporting OCI container engines (Docker, Podman, nerdctl), WebAssembly, and local process sandboxing (Zero-Daemon).
+- [x] **Universal Workload Runtime**: Lambda runs in OCI containers (Docker, Podman, nerdctl) through `internal/shared/workload`. The package also has WebAssembly and host process drivers that no service calls yet.
 - [x] **Federated Identity Playground**: Built-in OIDC discovery issuer, JWKS endpoint, and cross-cloud STS token exchange.
-- [x] **100% Client Compatibility Verification**: Automated smoke tests across all registered Azure and GCP services on port 4747.
+- [x] **Azure and GCP Smoke Tests**: Automated HTTP smoke tests across all registered Azure and GCP services on port 4747.
 
 ## Out of Scope
 
@@ -69,6 +69,5 @@ Expanded multi-cloud services, unified routing, and universal execution:
 | Version | Focus |
 |---------|-------|
 | 0.x | Initial AWS services, exploratory API |
-| 1.x | AWS depth, stable plugin API, multi-CSP groundwork |
-| 2.x (Current) | Multi-cloud architecture (AWS, Azure, GCP), universal workload runtime, unified port 4747 |
-| 3.x+ | Extended community providers, distributed orchestration |
+| 1.x (Current) | AWS depth, stable plugin API, Azure and GCP services, unified port 4747 |
+| Later | Extended community providers, distributed orchestration |

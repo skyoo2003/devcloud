@@ -1,10 +1,10 @@
 # Lambda
 
-DevCloud stores function metadata in SQLite and function archives on disk. Function invocations execute through the universal workload runtime (`internal/shared/workload`), supporting OCI container engines (Docker, Podman, nerdctl), WebAssembly, and host process sandboxing. Management APIs and control-plane calls run without requiring container engines.
+DevCloud stores function metadata in SQLite and function archives on disk. Function invocations execute in OCI containers through Docker, Podman, or nerdctl. Management APIs and control-plane calls run without requiring container engines.
 
 ## Workload Execution Engine
 
-By default, DevCloud executes Python 3.12 (`python3.12`) and Node.js 22 (`nodejs22.x`) handlers inside OCI containers.
+DevCloud executes Python 3.12 (`python3.12`) and Node.js 22 (`nodejs22.x`) handlers inside OCI containers. Invoking a function with any other runtime returns an error.
 
 ### Container Images
 
@@ -17,14 +17,13 @@ docker pull public.ecr.aws/lambda/nodejs:22
 
 ### Runtime Selection
 
-The workload engine automatically detects available execution environments:
+DevCloud uses the first of `podman`, `docker`, and `nerdctl` that it finds on `PATH`. Set `CONTAINER_RUNTIME` to choose one:
 
-- **OCI Container Runtime**: Automatically discovers `podman`, `docker`, or `nerdctl` from `PATH`. You can override the engine by setting `CONTAINER_RUNTIME`:
-  ```bash
-  export CONTAINER_RUNTIME=podman
-  ```
-- **WebAssembly (WASM)**: If handlers are compiled to `.wasm` binaries or configured for WebAssembly, DevCloud executes them via `wasmtime`, `wasmer`, or embedded runtimes, eliminating container daemon overhead.
-- **Process Sandbox**: For environments without container runtimes installed, the process runner executes handler code within temporary working directories.
+```bash
+export CONTAINER_RUNTIME=podman
+```
+
+There is no fallback without a container engine. `internal/shared/workload` also contains WebAssembly and host process drivers, but Lambda does not call them.
 
 ### Network Configuration
 
