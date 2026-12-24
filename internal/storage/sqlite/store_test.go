@@ -213,3 +213,49 @@ func TestDeferOpen_InMemoryDatabaseKeepsItsSchema(t *testing.T) {
 	_, err = store.DB().Exec(`INSERT INTO items (id) VALUES (1)`)
 	assert.NoError(t, err)
 }
+
+// A transaction that reads and then writes must wait its turn. When it takes
+// the write lock only at its first write, SQLite rejects it at once if another
+// connection wrote after its read, and busy_timeout does not apply.
+func TestOpen_ReadThenWriteTransactionsWaitTheirTurn(t *testing.T) {
+	store, err := Open(filepath.Join(t.TempDir(), "test.db"), []Migration{
+		{Version: 1, SQL: `CREATE TABLE counter (n INTEGER NOT NULL); INSERT INTO counter VALUES (0)`},
+	})
+	require.NoError(t, err)
+	defer func() { _ = store.Close() }()
+
+	increment := func() error {
+		tx, err := store.DB().Begin()
+		if err != nil {
+			return err
+		}
+		defer func() { _ = tx.Rollback() }()
+		var n int
+		if err := tx.QueryRow(`SELECT n FROM counter`).Scan(&n); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`UPDATE counter SET n = ?`, n+1); err != nil {
+			return err
+		}
+		return tx.Commit()
+	}
+
+	const workers, rounds = 8, 25
+	errs := make(chan error, workers*rounds)
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for range rounds {
+				errs <- increment()
+			}
+		})
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		assert.NoError(t, err)
+	}
+	var n int
+	require.NoError(t, store.DB().QueryRow(`SELECT n FROM counter`).Scan(&n))
+	assert.Equal(t, workers*rounds, n)
+}
