@@ -1,0 +1,4 @@
+kind: Fixed
+body: Apply sort key conditions and `ScanIndexForward` in DynamoDB `Query`, which ignored both; an unknown index or invalid key condition is now a `ValidationException`.
+custom:
+  Issue: 227
