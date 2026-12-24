@@ -36,7 +36,7 @@ type ObjectMeta struct {
 	AccountID    string
 	LastModified time.Time
 	// File names the object's bytes in the FileStore. It is empty for an object
-	// that a release before v1.6 wrote, whose bytes are at <bucket>/<key>.
+	// that v1.5.0 or earlier wrote, whose bytes are at <bucket>/<key>.
 	File string
 }
 

@@ -82,7 +82,7 @@ func TestStartRemovesFilesWithoutAnObject(t *testing.T) {
 	require.Equal(t, "second", body)
 }
 
-// olderObject turns key into an object as releases before v1.6 stored it.
+// olderObject turns key into an object as v1.5.0 and earlier stored it.
 func olderObject(t *testing.T, p *S3Provider, bucket, key, body string) string {
 	t.Helper()
 	path := filepath.Join(p.fileStore.baseDir, defaultAccountID, bucket, key)

@@ -79,7 +79,7 @@ func (fs *FileStore) safePath(parts ...string) (string, error) {
 	return candidate, nil
 }
 
-// objectPath returns the path of an object that a release before v1.6 wrote.
+// objectPath returns the path of an object that v1.5.0 or earlier wrote.
 // Unlike safePath, the key may contain '/' (e.g. "photos/a.jpg") which is
 // valid for S3 object keys. Containment under the bucket is still enforced.
 func (fs *FileStore) objectPath(accountID, bucket, key string) (string, error) {

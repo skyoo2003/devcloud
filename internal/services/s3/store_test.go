@@ -29,7 +29,7 @@ func TestFileStore_BucketDirRejectsTraversal(t *testing.T) {
 	assert.Error(t, store.DeleteBucketDir("..", "bucket"))
 }
 
-// Objects from before v1.6 are found by their key, so the key must not lead out
+// Objects from v1.5.0 and earlier are found by their key, so the key must not lead out
 // of the bucket.
 func TestFileStore_OlderObjectsStayInTheirBucket(t *testing.T) {
 	store := NewFileStore(t.TempDir())
