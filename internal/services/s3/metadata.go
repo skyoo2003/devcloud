@@ -5,7 +5,6 @@ package s3
 import (
 	"database/sql"
 	"errors"
-	"strings"
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/storage/sqlite"
@@ -328,24 +327,34 @@ func (s *MetadataStore) DeleteObjectMeta(bucket, key, accountID string) error {
 	return nil
 }
 
-// ListObjects returns objects in a bucket matching the given prefix, up to
-// maxKeys results. Pass maxKeys <= 0 for no limit.
-func (s *MetadataStore) ListObjects(bucket, prefix, accountID string, maxKeys int) ([]ObjectMeta, error) {
+// ListObjects returns the objects in a bucket whose key starts with prefix and
+// sorts after the given key, in key order, up to maxKeys results. Pass
+// maxKeys <= 0 for no limit.
+//
+// The prefix is matched with key bounds rather than LIKE, which ignores ASCII
+// case and cannot use the primary key.
+func (s *MetadataStore) ListObjects(bucket, prefix, after, accountID string, maxKeys int) ([]ObjectMeta, error) {
 	query := `SELECT bucket, key, size, content_type, etag, account_id, last_modified
-	          FROM objects WHERE bucket = ? AND account_id = ? AND key LIKE ? ESCAPE '\' ORDER BY key`
-	likePrefix := strings.ReplaceAll(prefix, `\`, `\\`)
-	likePrefix = strings.ReplaceAll(likePrefix, "%", `\%`)
-	likePrefix = strings.ReplaceAll(likePrefix, "_", `\_`)
-	likePrefix += "%"
-
-	var rows *sql.Rows
-	var err error
+	          FROM objects WHERE bucket = ? AND account_id = ?`
+	args := []any{bucket, accountID}
+	if after >= prefix {
+		query += " AND key > ?"
+		args = append(args, after)
+	} else {
+		query += " AND key >= ?"
+		args = append(args, prefix)
+	}
+	if end := prefixEnd(prefix); end != "" {
+		query += " AND key < ?"
+		args = append(args, end)
+	}
+	query += " ORDER BY key"
 	if maxKeys > 0 {
 		query += " LIMIT ?"
-		rows, err = s.store.DB().Query(query, bucket, accountID, likePrefix, maxKeys)
-	} else {
-		rows, err = s.store.DB().Query(query, bucket, accountID, likePrefix)
+		args = append(args, maxKeys)
 	}
+
+	rows, err := s.store.DB().Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -365,6 +374,19 @@ func (s *MetadataStore) ListObjects(bucket, prefix, accountID string, maxKeys in
 		return nil, err
 	}
 	return objects, nil
+}
+
+// prefixEnd returns the first string that sorts after every string starting
+// with prefix, or "" when there is none.
+func prefixEnd(prefix string) string {
+	b := []byte(prefix)
+	for i := len(b) - 1; i >= 0; i-- {
+		if b[i] < 0xFF {
+			b[i]++
+			return string(b[:i+1])
+		}
+	}
+	return ""
 }
 
 // --- Multipart Upload methods ---

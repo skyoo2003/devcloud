@@ -55,6 +55,14 @@ func ProviderOf(p ServicePlugin) string {
 	return DefaultProvider
 }
 
+// Drainer is optional: a plugin implements it when a request can wait for an
+// event, such as an SQS long poll. Drain makes those requests return now, and
+// later ones not wait. The gateway calls it before a data reset, which cannot
+// start until every request has finished. The plugin is not used afterwards.
+type Drainer interface {
+	Drain()
+}
+
 type PluginConfig struct {
 	DataDir string
 	Options map[string]any
