@@ -1,3 +1,11 @@
+## [v1.4.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.4.0) - 2026-12-24
+### Added
+* Complete Phase 3 Azure Blob Storage pilot with staged block uploads, conditional requests, and custom metadata. ([#192](https://github.com/skyoo2003/devcloud/issues/192))
+* Serve Google Cloud Storage, Azure Queue Storage, Table Storage and Cosmos DB, plus a local OIDC issuer with AWS, Azure and GCP token exchange, on port 4747. ([#193](https://github.com/skyoo2003/devcloud/issues/193))
+* Serve Azure Key Vault, Azure App Configuration, GCP Secret Manager and GCP Pub/Sub on port 4747. ([#194](https://github.com/skyoo2003/devcloud/issues/194))
+* Run Lambda handlers with Podman or nerdctl as well as Docker; Podman is now tried first when installed, and `CONTAINER_RUNTIME` overrides the choice. ([#194](https://github.com/skyoo2003/devcloud/issues/194))
+### Fixed
+* Make concurrent DynamoDB writes and transactions atomic, evaluate conditions on missing items correctly, and stop SQS ReceiveMessage hanging on self or mutual dead-letter queues. ([#214](https://github.com/skyoo2003/devcloud/issues/214))
 ## [v1.3.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.3.0) - 2026-10-09
 ### Added
 * Execute Python and Node.js Lambda handlers in Docker and deliver SNS, S3, SQS, Streams and EventBridge events with preserved payloads and failure handling. ([#178](https://github.com/skyoo2003/devcloud/issues/178))
@@ -11,7 +19,8 @@
 * Expand CloudFormation engine with native provisioning for Lambda event mappings, EventBridge rules, SSM parameters, and Secrets Manager secrets. ([#187](https://github.com/skyoo2003/devcloud/issues/187))
 ### Fixed
 * Route unhandled S3 bucket subresources through the CRUD fallback and report failed service resets. ([#174](https://github.com/skyoo2003/devcloud/issues/174))
-* Validate Lambda ZIP paths before deriving filesystem paths and omit SQS response bodies and headers from SNS delivery failure logs. ([#178](https://github.com/skyoo2003/devcloud/issues/178))## [v1.2.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.2.0) - 2026-09-13
+* Validate Lambda ZIP paths before deriving filesystem paths and omit SQS response bodies and headers from SNS delivery failure logs. ([#178](https://github.com/skyoo2003/devcloud/issues/178))
+## [v1.2.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.2.0) - 2026-09-13
 ### Added
 * The 226 AWS services DevCloud does not register now have their Smithy models vendored, so codegen covers all 420 models. No service is registered yet and every published coverage figure is unchanged ([#160](https://github.com/skyoo2003/devcloud/issues/160))
 * Eight AWS services the generic CRUD engine cannot classify now have hand-written providers, taking coverage to 213 registered and 209 serving ([#161](https://github.com/skyoo2003/devcloud/issues/161))
