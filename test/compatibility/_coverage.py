@@ -53,11 +53,12 @@ BOTO3_NAME_OVERRIDES = {
 }
 
 # Registered services no boto3 caller can reach, so no boto3 test can exist for
-# them. botocore publishes 431 clients and neither of these is among them —
-# "sagemaker-runtime" and "transcribe" are different clients with different APIs.
+# them. Some have no botocore client in any release ("sagemaker-runtime" and
+# "transcribe" are different clients with different APIs); others are newer than
+# the botocore this suite pins.
 #
 # This is the ceiling on the compatibility-tested figure in docs/coverage.md, and
-# it is a property of the AWS SDK rather than of DevCloud. Both services stay
+# it is a property of the AWS SDK rather than of DevCloud. All of them stay
 # registered: a registered service answers locally in AWS's error vocabulary,
 # which is the whole reason registering something DevCloud cannot serve beats
 # leaving the call to reach a billed AWS account.
@@ -118,29 +119,18 @@ NO_BOTO3_CLIENT, UNREACHABLE_FROM_BOTO3 = _load_exclusions()
 # It is an admission that the probe proves nothing, and adding one is a
 # deliberate edit rather than a silent skip.
 UNSENDABLE_PROBES: dict[tuple[str, str], str] = {
-    # Both entries are this suite's own stub builder, not a botocore policy —
-    # which is exactly what pinning them is for. Neither is unfixable: filling
+    # This entry is the suite's own stub builder, not a botocore policy. Filling
     # the member in stub_params would put the probe back on the wire and the
-    # entry would have to go. Left unpinned they read as "botocore refused",
-    # and nobody would look again.
+    # entry would have to go. Left unpinned it reads as "botocore refused", and
+    # nobody would look again.
     ("machinelearning", "Predict"): (
         "the stub builder supplies no PredictEndpoint, and botocore resolves "
         "the request endpoint from that member before signing — it calls "
         ".split() on the None and raises AttributeError"
     ),
-    ("rbin", "LockRule"): (
-        "the stub builder pads top-level strings to their minimum length but "
-        "does not descend into nested members: LockConfiguration.UnlockDelay."
-        "UnlockDelayValue has a minimum of 7 and the stub sends 1"
-    ),
     ("qbusiness", "Chat"): (
         "botocore does not expose client.chat because Chat is an event-streamed "
         "operation; it raises AttributeError on getattr(client, 'chat')"
-    ),
-    ("elasticloadbalancing", "ConfigureHealthCheck"): (
-        "the stub builder sends 1 for numeric fields, but botocore validates "
-        "Interval (min 5), Timeout (min 2), UnhealthyThreshold (min 2), and "
-        "HealthyThreshold (min 2)"
     ),
 }
 
@@ -363,7 +353,7 @@ def _stub_value(shape, depth):
     if kind == "boolean":
         return False
     if kind in ("integer", "long"):
-        return 1
+        return max(1, shape.metadata.get("min", 1))
     if kind in ("float", "double"):
         return 1.0
     if kind == "timestamp":

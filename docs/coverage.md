@@ -2,15 +2,15 @@
 
 These numbers describe the services DevCloud registers, and they mean different
 things. The service count alone is not a capability claim, so this page never
-states it alone. It covers 431 AWS services and 10 others: six Azure services,
+states it alone. It covers 462 AWS services and 10 others: six Azure services,
 three GCP services and DevCloud's own identity service.
 
 | Number | What it means | Today |
 |---|---|---|
-| **Registered** | The gateway routes the service, so the call reaches DevCloud instead of the real cloud. | **441** |
-| **Serving ≥1 operation** | At least one operation returns a real, store-backed answer. | **441** |
-| **Registered-only** | Routed, but every operation declines with a clean error. | **0** |
-| **Compatibility-tested** | A boto3 test exercises the service in CI and passes. | **427** |
+| **Registered** | The gateway routes the service, so the call reaches DevCloud instead of the real cloud. | **472** |
+| **Serving ≥1 operation** | At least one operation returns a real, store-backed answer. | **469** |
+| **Registered-only** | Routed, but every operation declines with a clean error. | **3** |
+| **Compatibility-tested** | A boto3 test exercises the service in CI and passes. | **433** |
 
 Per operation, from the [fidelity manifest](fidelity-manifest.md). Two
 denominators, because [routing and depth are two targets](#the-target):
@@ -18,26 +18,26 @@ denominators, because [routing and depth are two targets](#the-target):
 | Tier | Serving target | All registered |
 |---|---|---|
 | `hand-verified` | 4,700 | 4,731 |
-| `auto-crud` | 8,438 | 15,330 |
-| `unimplemented` | 301 | 524 |
-| **total known** | **13,439** | **20,585** |
-| **hand-verified share** | **35.0%** | **23.0%** |
+| `auto-crud` | 8,438 | 16,135 |
+| `unimplemented` | 301 | 541 |
+| **total known** | **13,439** | **21,407** |
+| **hand-verified share** | **35.0%** | **22.1%** |
 
 The **serving target** column is the depth promise: every registered service
-except the 226 the [demand study](demand.md) found nobody building. The **all
-registered** column adds those 226 back, and with them 7,146 operations that
+except the 257 the [demand study](demand.md) found too little demand for. The **all
+registered** column adds those 257 back, and with them 7,968 operations that
 exist so an SDK call cannot leave for a billable account, not because DevCloud
 promises to serve them well.
 
 So the two shares answer different questions, and reading the right-hand one as
 a fidelity regression is the mistake this split exists to prevent. Registering
-226 more services did not make any operation less faithful; it enlarged a
+257 more services did not make any operation less faithful; it enlarged a
 denominator. Of those operations, 31 are `hand-verified`: the eight
 hand-written providers for the services the engine cannot classify, and that is
 the whole intended depth of the long tail. Promotion out of it happens
 [on request, with a use case](fidelity-manifest.md#getting-an-operation-promoted).
 
-> **Two targets, not one: routing is 441 of 441, depth is 215.** Every service
+> **Two targets, not one: routing is 472 of 472, depth is 215.** Every service
 > AWS publishes is registered, so no AWS call can leave for a billable account;
 > that is a safety property and it admits no smaller number. Depth is the
 > separate, smaller promise: the 205 AWS services the evidence supports, plus the
@@ -51,34 +51,35 @@ so does the reverse. See [Reproducing these numbers](#reproducing-these-numbers)
 
 The generic [CRUD engine](crud-engine.md) needs two things: to know which
 operation a request is for, and to recognise that operation as CRUD-shaped. The
-second is the usual blocker; the first still stops two services whose protocol
-the parser does not read.
+second is the only blocker left.
 
 **The protocol always says which operation**, and the engine reads every form:
 
 | Protocol | Services | Operation name comes from |
 |---|---|---|
-| `rest-json` | 251 | HTTP method + path (`internal/shared/httproute`) |
-| `json-1.1` | 100 | the `X-Amz-Target` header |
-| `json-1.0` | 48 | the `X-Amz-Target` header |
+| `rest-json` | 270 | HTTP method + path (`internal/shared/httproute`) |
+| `json-1.1` | 101 | the `X-Amz-Target` header |
+| `json-1.0` | 52 | the `X-Amz-Target` header |
 | `query` | 15 | the `Action` form field |
 | `rest-xml` | 4 | HTTP method + path |
 | `ec2Query` | 1 | the `Action` form field (`ec2`) |
-| `rpcv2Cbor` | 1 | the path / RPC-v2 routing (`partnercentralrevenuemeasurement`) |
+| `rpcv2Cbor` | 8 | the path / RPC-v2 routing |
 | no in-tree model | 11 | n/a (hand-written providers) |
 
 **The operation is not CRUD-shaped.** `GetThing`, `ListThings` and `CreateThing`
 map onto a generic store. `ExecuteStatement`, `InvokeEndpoint` and
 `QueryForecast` do not, and the engine refuses them rather than inventing an
-answer. This applies to three services: `forecastquery` and the two SageMaker
-Runtime variants `sagemaker-runtime` and `sagemakerruntimehttp2`. No protocol
-change reaches them; instead, each has a hand-written provider that serves at
-least one operation natively. `rds-data` is served by a SQLite-backed query
+answer. No protocol change reaches such a service. `forecastquery` and the two
+SageMaker Runtime variants `sagemaker-runtime` and `sagemakerruntimehttp2` each
+have a hand-written provider that serves at least one operation natively. Three
+have none, so they are **registered-only** and decline every call: `codaaccess`
+(`IssueGrantContext`), `sagemakergatewayruntime` and
+`sagemakerinferencerouterruntime` (both only `Invoke*` operations). `rds-data` is served by a SQLite-backed query
 engine added in Phase 1E.
 
 EC2 (`ec2Query`) and Partner Central Revenue Measurement (`rpcv2Cbor`) originally had
 protocols the parser did not read; both protocols and native CBOR serialization are now
-supported, bringing the entire registered AWS fleet to serving $\ge 1$ operation.
+supported.
 
 Registering a service the engine cannot serve is deliberate. The alternative is
 worse: an *unregistered* service is not routed, so the SDK call leaves the
@@ -92,16 +93,21 @@ when a provider returns `plugin.ErrUnhandledOp`, so a hand-written provider that
 refuses unknown operations itself (`apigatewayv2`, `xray`) never reaches it. The
 manifest records this per service as `EngineWired`.
 
-## Why compatibility-tested is 427, not 431
+## Why compatibility-tested is 433, not 462
 
 `test/compatibility/test_service_smoke.py` parametrises over the generated
 service list rather than a hand-written one, so a service cannot be registered
 and quietly go untested, which is what 31 of them were until this was measured.
 
-Four are excluded, and they are not a backlog. In every one it is botocore, not
+Twenty-nine AWS services are excluded, and none is a DevCloud gap. In every one it is botocore, not
 DevCloud, that stops the request, so no answer DevCloud could give would change
 the outcome. Each stays registered: the call is still answered locally instead
 of reaching a billed AWS account.
+
+**The pinned client library is older than the service** (25). The suite pins
+botocore 1.43.114, which has clients for 6 of the 31 services added on
+2026-12-24. Later releases have the rest but drop `finspace`, `finspace-data` and
+`tnb`, which this suite still tests, so moving the pin is a separate decision.
 
 **No client exists** (2). botocore publishes none for `sagemakerruntimehttp2` or
 `transcribestreaming` (`sagemaker-runtime` and `transcribe` are different clients
@@ -112,13 +118,13 @@ authenticates with a bearer token rather than SigV4, so botocore raises
 `NoAuthTokenError` before the request is built. `cloudfront-keyvaluestore`
 resolves its endpoint from a KVS ARN and so never honours `endpoint_url`.
 
-Both sets are pinned in `test/compatibility/_coverage.py` and asserted, so
-adding a fifth is a deliberate edit that moves this figure with it.
+All three sets are pinned in `test/compatibility/exclusions.json` and asserted, so
+adding another is a deliberate edit that moves this figure with it.
 
 ## Contested signing names
 
 A runtime or control-plane split-out signs with its parent's name, so `sagemaker`
-is claimed by eight services at once. Where exactly one claimant carries the name
+is claimed by eleven services at once. Where exactly one claimant carries the name
 as its own service ID, that service wins and the rest are borrowers; see
 `codegen.BuildAliases`. Where none does, the request is handed to the group and
 answered by the sibling whose route table models its method and path.
@@ -137,7 +143,8 @@ whose signing name they borrow. No override names a winner; the model does.
 
 ## What counts as a service
 
-Upstream publishes 431 model files, and DevCloud counts **model files**, one
+Upstream publishes 459 model files, DevCloud keeps three more that AWS has
+retired, and it counts **model files**, one
 registered service each, because that is what an SDK client selects.
 `boto3.client("sagemaker-runtime")` is a different client with a different API
 from `boto3.client("sagemaker")`. The split-outs are real choices a caller makes,
@@ -161,9 +168,9 @@ one as the other is the mistake this page exists to prevent.
 
 | Axis | Services | Governed by |
 |---|---|---|
-| **Routing target** | **441 / 441 - met** | leak-zero; every model AWS publishes is registered, plus 10 services outside AWS |
+| **Routing target** | **472 / 472 - met** | leak-zero; every model AWS publishes is registered, plus 10 services outside AWS |
 | **Serving target** | **215 - met** | the demand study below, sampled 2026-09-05 (205), plus 10 services outside AWS |
-| Registered and engine-served, outside the serving target | 226 | no depth promise; see the [CRUD engine](crud-engine.md) |
+| Registered and engine-served, outside the serving target | 257 | no depth promise; see the [CRUD engine](crud-engine.md) |
 
 ### How the depth target was set
 
@@ -173,7 +180,7 @@ wants. Before committing to building ~283 of them, the assumption was tested
 against three independent projects that each only add a service when someone
 asks. It did not hold.
 
-**Registering all 431 later did not overturn that decision.** What the study
+**Registering every service later did not overturn that decision.** What the study
 refused was the *cost*: hand-building 283 services on the assumption someone
 wanted them. The codegen scaffold removed that cost: registering the remaining
 226 became a flag on `make codegen`, not a programme of work, and the services it
@@ -207,7 +214,7 @@ CRUD engine.
 
 Four fifths of the AWS surface is surface that three projects with far more
 history and staffing have collectively declined to build. That is what a long
-tail looks like, and it is why the 226 carry no promise of depth: each is
+tail looks like, and it is why the 257 carry no promise of depth: each is
 registered and engine-served, so a call to one is answered locally in AWS's error
 vocabulary instead of reaching a billed account, but nothing here commits to
 making any of them faithful. That commitment follows demand, and the instrument
@@ -241,7 +248,7 @@ curl -s localhost:4747/devcloud/api/unrouted | jq .
 
 Paste that into a [service request](https://github.com/skyoo2003/devcloud/issues/new?template=service_request.yml).
 One report outranks all three proxies, because it is demand rather than a
-stand-in for it, and it is what moves a service from the 226 into the target.
+stand-in for it, and it is what moves a service from the 257 into the target.
 
 Two ceilings, so the number is not read as more than it is:
 
@@ -296,7 +303,7 @@ service at startup costs 1.2x to 2x, because that is what 431 extra file opens
 are worth. A ceiling that survives the variance cannot fail on the regression.
 Saying the figure is measured is cheaper than claiming a gate that cannot fire.
 
-What `budget_test.go` *does* assert on every run is that all 431 services come
+What `budget_test.go` *does* assert on every run is that every registered service comes
 up at all. `main.go` initializes the long tail non-fatally, so a service that is
 registered but can no longer initialize would otherwise degrade to a warning in a
 log nobody reads. The timing is logged beside it, and becomes an assertion when
@@ -309,10 +316,11 @@ DEVCLOUD_STARTUP_BUDGET=300ms go test ./cmd/devcloud/
 That is how the figures above are re-taken per release.
 
 The binary size *is* gated, because size does not vary with how busy a runner is.
-CI fails the build past **45 MiB** and measures 35 MiB on arm64, 37 MiB on amd64
-(close enough to the 36.8 MiB above that the platform barely registers), so the
-remaining 8 MiB is genuine slack rather than a correction for anything. It is a
-decision; if it starts failing, find what grew before raising it.
+CI fails the build past **45 MiB**. At 472 services the build measures 41 MiB on
+linux/amd64 and 38 MiB on linux/arm64, so the remaining 4 MiB is genuine slack
+rather than a correction for anything. The 31 services added on 2026-12-24 cost
+0.3 MiB of that. The ceiling is a decision; if it starts failing, find what grew
+before raising it.
 
 The RSS readings were taken on different days and are not a controlled
 comparison. Read them as "memory is not the constraint" rather than as a saving;
@@ -321,14 +329,14 @@ store, not by how many services are registered.
 
 ## Keeping up with upstream
 
-The 431 AWS services are vendored from 420 Smithy models, and AWS keeps changing
+The 462 AWS services are vendored from 451 Smithy models, and AWS keeps changing
 them. A [weekly workflow](../.github/workflows/smithy-sync.yml) refreshes
 them, except the three AWS has retired, and opens a pull request. What that review costs was measured once, on
 **2026-09-06**:
 
 | Reading | Value |
 |---|---|
-| Vendored models refreshed | 194 (of 420 vendored today) |
+| Vendored models refreshed | 194 (of 451 vendored today) |
 | Models that changed | 93 |
 | Of those, models that added or removed an operation | 32 |
 | Of those, models that changed only documentation | 0 |
@@ -341,7 +349,7 @@ changed were all vendored 141 days earlier; the other 101 were vendored the day
 before, and not one of them changed. So the reading is an accumulated backlog,
 and the weekly rate is still unknown.
 
-**And it was taken at 194 models, not 420.** The vendored set has since more than
+**And it was taken at 194 models, not 451.** The vendored set has since more than
 doubled, so the diff a reviewer faces is larger than anything measured here by
 roughly the same factor, and the operation counts in the table predate the 6,763
 operations the long tail brought with it. What does not change is the shape of
@@ -366,7 +374,7 @@ and read which operations moved with `python3 scripts/model_churn.py --upstream`
 make codegen             # regenerate the manifest from the models
 make stats               # registered services and hand-written operations
 go test ./cmd/devcloud/  # asserts every number on this page against the binary
-make test-compat         # the compatibility-tested number, over the 431 AWS services
+make test-compat         # the compatibility-tested number, over the AWS services
 ```
 
 Every figure comes from `internal/generated/fidelity/manifest_gen.go` and nothing

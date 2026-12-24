@@ -13,7 +13,7 @@
 
 | Page | What it covers |
 |---|---|
-| [Coverage](coverage.md) | 441 registered / 441 serving, routing and depth targets and their guarantees |
+| [Coverage](coverage.md) | 472 registered / 469 serving, routing and depth targets and their guarantees |
 | [Compatibility Policy](compatibility-policy.md) | Stability guarantees across 1.x releases and boundary definitions |
 | [Fidelity Manifest](fidelity-manifest.md) | Per-operation tiers and reliability classifications |
 | [CRUD Engine](crud-engine.md) | Generic fallback engine behavior and operational limits |

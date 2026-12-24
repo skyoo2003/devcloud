@@ -61,7 +61,7 @@ Proof standards:
 - Use the client a user would use. Do not prove a feature with Go unit tests or by writing to the data dir.
 - Capture the action and the state after it: a create needs a separate read, a delete needs a read that fails.
 - Check side effects too: `ctl files s3` for stored objects, the admin API for resource counts, `ctl restart` for persistence.
-- A 200 is not proof. Many of the 441 services are generic generated CRUD; `GET /devcloud/api/fidelity?service=<id>` gives each operation's tier. Assert on returned content.
+- A 200 is not proof. Many of the 472 services are generic generated CRUD; `GET /devcloud/api/fidelity?service=<id>` gives each operation's tier. Assert on returned content.
 - Do not mock anything. Lambda needs a real container daemon; if there is none, report the invoke as not verified.
 
 ## Cleanup

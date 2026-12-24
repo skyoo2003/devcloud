@@ -1,4 +1,12 @@
 {
+  "abusesignal": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CreateAbuseReport",
+      "GetAbuseReportStatus",
+      "ListAbuseReportStatuses"
+    ]
+  },
   "accessanalyzer": {
     "protocol": "rest-json",
     "servedOps": [
@@ -73,6 +81,13 @@
       "ListTagsForResource",
       "TagResource",
       "UntagResource"
+    ]
+  },
+  "accountaccessruntime": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "GetRoleCredentials",
+      "ListRoles"
     ]
   },
   "acm": {
@@ -187,6 +202,12 @@
       "TagCertificateAuthority",
       "UntagCertificateAuthority",
       "UpdateCertificateAuthority"
+    ]
+  },
+  "agentdiscovery": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "SearchPublicRecords"
     ]
   },
   "agentregistry": {
@@ -364,6 +385,94 @@
       "UpdateBackendConfig",
       "UpdateBackendJob",
       "UpdateBackendStorage"
+    ]
+  },
+  "amplifygen3": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "AcceptForkPullRequestDeployment",
+      "CancelGradualRollout",
+      "CreateApp",
+      "CreateDeployment",
+      "CreateDomainAssociation",
+      "CreateEnvironment",
+      "CreateIntegrationConfiguration",
+      "CreateIntegrationConnection",
+      "CreateNetworkConnector",
+      "CreateSourceUpload",
+      "DeleteAlias",
+      "DeleteApp",
+      "DeleteBackendFromApp",
+      "DeleteBranch",
+      "DeleteDeployment",
+      "DeleteDomainAssociation",
+      "DeleteEnvironment",
+      "DeleteEnvironmentVariables",
+      "DeleteGitConnection",
+      "DeleteIdentityProviderConfig",
+      "DeleteIntegrationConfiguration",
+      "DeleteIntegrationConnection",
+      "DeleteNetworkConnector",
+      "DeleteSourceUpload",
+      "DisableAccessControl",
+      "EnableAccessControl",
+      "GetAccessControl",
+      "GetAlias",
+      "GetApiKey",
+      "GetApp",
+      "GetBranch",
+      "GetDeployment",
+      "GetDomainAssociation",
+      "GetDomainConnectUrl",
+      "GetEnvironment",
+      "GetEnvironmentsForNetworkConnector",
+      "GetFile",
+      "GetFolder",
+      "GetIdentityProviderConfig",
+      "GetIntegrationConfiguration",
+      "GetIntegrationConnection",
+      "GetNetworkConnector",
+      "GetRestoreWindow",
+      "GetSourceUpload",
+      "ListAccessControls",
+      "ListAliases",
+      "ListApiKeys",
+      "ListApps",
+      "ListBranches",
+      "ListDeploymentsForApp",
+      "ListDeploymentsForEnvironment",
+      "ListDomainAssociationsForAccount",
+      "ListDomainAssociationsForApp",
+      "ListEnvironmentVariables",
+      "ListEnvironments",
+      "ListGitBranches",
+      "ListGitConnections",
+      "ListIntegrationConfigurations",
+      "ListIntegrationConnections",
+      "ListIntegrationTypes",
+      "ListNetworkConnectors",
+      "ListPlanViolations",
+      "ListRepositories",
+      "ListSourceUploads",
+      "ListTagsForResource",
+      "PutEnvironmentVariables",
+      "PutIdentityProviderConfig",
+      "ResetCache",
+      "RestoreBranch",
+      "ResumeBackend",
+      "RevokeApiKey",
+      "RotateIdentityProviderSecret",
+      "StartAuthorizationFlow",
+      "StartCacheRevalidation",
+      "TagResource",
+      "UntagResource",
+      "UpdateAccessControl",
+      "UpdateAliasRouting",
+      "UpdateApp",
+      "UpdateDomainAssociation",
+      "UpdateEnvironment",
+      "UpdateIntegrationConfiguration",
+      "UpdateNetworkConnector"
     ]
   },
   "amplifyuibuilder": {
@@ -630,6 +739,57 @@
       "UpdateVpcLink"
     ]
   },
+  "apiportal": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "AssociateManagedApis",
+      "CreateManagedApi",
+      "CreatePortal",
+      "CreatePortalPreview",
+      "CreateProduct",
+      "CreateProductApiPage",
+      "CreateProductPage",
+      "DeleteDiscoveryConfiguration",
+      "DeleteManagedApi",
+      "DeleteOrganizationDiscoveryConfiguration",
+      "DeletePortal",
+      "DeleteProduct",
+      "DeleteProductApiPage",
+      "DeleteProductPage",
+      "DeleteProductSharingPolicy",
+      "DisassociateManagedApis",
+      "GetApiInventoryItem",
+      "GetDiscoveryConfiguration",
+      "GetManagedApi",
+      "GetOrganizationDiscoveryConfiguration",
+      "GetPortal",
+      "GetProduct",
+      "GetProductApiPage",
+      "GetProductPage",
+      "GetProductSharingPolicy",
+      "ListApiInventoryItems",
+      "ListDiscoveryStatuses",
+      "ListManagedApiEvents",
+      "ListManagedApis",
+      "ListPortals",
+      "ListProductApiPages",
+      "ListProductPages",
+      "ListProducts",
+      "ListTagsForResource",
+      "PutDiscoveryConfiguration",
+      "PutOrganizationDiscoveryConfiguration",
+      "PutProductSharingPolicy",
+      "StartDiscovery",
+      "StopDiscovery",
+      "TagResource",
+      "UntagResource",
+      "UpdatePortal",
+      "UpdatePortalPublishStatus",
+      "UpdateProduct",
+      "UpdateProductApiPage",
+      "UpdateProductPage"
+    ]
+  },
   "appconfig": {
     "protocol": "rest-json",
     "servedOps": [
@@ -689,6 +849,13 @@
       "UpdateExtension",
       "UpdateExtensionAssociation",
       "ValidateConfiguration"
+    ]
+  },
+  "appconfigcloudextension": {
+    "protocol": "json-1.1",
+    "servedOps": [
+      "GetConfiguration",
+      "GetFlag"
     ]
   },
   "appconfigdata": {
@@ -988,6 +1155,59 @@
       "UpdateVirtualService"
     ]
   },
+  "appmonetization": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "ArchiveMetric",
+      "ArchivePlan",
+      "CancelSubscription",
+      "CreateApp",
+      "CreateAppPaymentRegistration",
+      "CreateBillingPortalSession",
+      "CreateMetric",
+      "CreateOneTimeCheckoutSession",
+      "CreateOneTimePrice",
+      "CreatePlan",
+      "CreateSubscriptionCheckoutSession",
+      "DeleteApp",
+      "DeleteOneTimePrice",
+      "DeleteThirdPartyCost",
+      "GetApp",
+      "GetAppInfraCostSummary",
+      "GetAppPaymentRegistration",
+      "GetAppRevenueSummary",
+      "GetAppSubscriptionSummary",
+      "GetAppUsageSummary",
+      "GetEntitlementDecision",
+      "GetMetric",
+      "GetMetricUsage",
+      "GetOneTimePrice",
+      "GetPlan",
+      "GetPlanRecommendation",
+      "GetSubscription",
+      "GetSubscriptionHistory",
+      "GetThirdPartyCost",
+      "ListApps",
+      "ListMetrics",
+      "ListOneTimePrices",
+      "ListPlans",
+      "ListSubscriptions",
+      "ListTagsForResource",
+      "ListThirdPartyCosts",
+      "PublishDraft",
+      "PutAwsServiceEvent",
+      "PutCustomCharges",
+      "PutEvent",
+      "PutThirdPartyCost",
+      "TagResource",
+      "UntagResource",
+      "UpdateApp",
+      "UpdateAppPaymentRegistration",
+      "UpdateMetric",
+      "UpdateOneTimePrice",
+      "UpdatePlan"
+    ]
+  },
   "apprunner": {
     "protocol": "json-1.0",
     "servedOps": [
@@ -1271,6 +1491,101 @@
       "PutComplianceInquiryFeedback",
       "TagResource",
       "UntagResource"
+    ]
+  },
+  "assurance": {
+    "protocol": "rpcv2-cbor",
+    "servedOps": [
+      "AcceptInvitation",
+      "AssignPermissionSet",
+      "BatchGetComment",
+      "BatchGetControl",
+      "BatchGetTask",
+      "CreateComment",
+      "CreateControl",
+      "CreateControlGroup",
+      "CreateEnvironment",
+      "CreateEnvironmentConnection",
+      "CreateFramework",
+      "CreateInvitation",
+      "CreatePermissionSet",
+      "CreateProject",
+      "DeleteComment",
+      "DeleteControl",
+      "DeleteControlGroup",
+      "DeleteEnvironment",
+      "DeleteEnvironmentConnection",
+      "DeleteEvidence",
+      "DeleteFramework",
+      "DeleteInvitation",
+      "DeletePermissionSet",
+      "DeleteProject",
+      "DeregisterOrganizationDelegatedAdmin",
+      "DisableFramework",
+      "EnableFramework",
+      "GetAnnotation",
+      "GetAssessment",
+      "GetAssessmentReportContent",
+      "GetAssessmentReportExport",
+      "GetChatMessages",
+      "GetComment",
+      "GetControl",
+      "GetControlGroup",
+      "GetControlStatus",
+      "GetEnvironment",
+      "GetEvidence",
+      "GetEvidenceContent",
+      "GetFramework",
+      "GetInvitation",
+      "GetPermissionSet",
+      "GetProject",
+      "GetResourceActivitiesQueryResults",
+      "GetTask",
+      "ListAssessmentAnnotations",
+      "ListAssessmentJournalRecords",
+      "ListAssessmentOutcomes",
+      "ListAssessments",
+      "ListChatSessions",
+      "ListComments",
+      "ListConnectionItems",
+      "ListControlGroups",
+      "ListControlResources",
+      "ListControls",
+      "ListDiscoveredResources",
+      "ListEnabledFrameworks",
+      "ListEnvironmentConnections",
+      "ListEnvironments",
+      "ListEvidence",
+      "ListEvidenceAnnotations",
+      "ListFrameworks",
+      "ListInboundInvitations",
+      "ListOutboundInvitations",
+      "ListPermissionSetAssignments",
+      "ListPermissionSets",
+      "ListProjects",
+      "ListTagsForResource",
+      "ListTaskHistory",
+      "ListTasks",
+      "PublishFramework",
+      "PutControlStatusOverride",
+      "PutEvidence",
+      "RegisterOrganizationDelegatedAdmin",
+      "RejectInvitation",
+      "RevokePermissionSet",
+      "StartAssessment",
+      "StartAssessmentReportExport",
+      "StartResourceActivitiesQuery",
+      "TagResource",
+      "UntagResource",
+      "UpdateComment",
+      "UpdateControl",
+      "UpdateControlGroup",
+      "UpdateEnvironment",
+      "UpdateEvidence",
+      "UpdateFramework",
+      "UpdatePermissionSet",
+      "UpdateProject",
+      "UpdateTask"
     ]
   },
   "athena": {
@@ -1706,6 +2021,42 @@
       "UpdateRestoreTestingPlan",
       "UpdateRestoreTestingSelection",
       "UpdateTieringConfiguration"
+    ]
+  },
+  "backupexternal": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "AssociateDisk",
+      "CreateAppliance",
+      "CreateResourceProvider",
+      "DeleteAppliance",
+      "DeleteNode",
+      "DeleteResourceProvider",
+      "DeleteResourceTarget",
+      "GetActivationCredentials",
+      "GetAgentDownload",
+      "GetAgentUpgradeSettings",
+      "GetAppliance",
+      "GetApplianceSizingRecommendation",
+      "GetNode",
+      "GetResourceProvider",
+      "GetResourceTarget",
+      "ListAppliances",
+      "ListDisks",
+      "ListNodes",
+      "ListResourceProviders",
+      "ListResourceTargets",
+      "ListTags",
+      "PutAgentUpgradeSettings",
+      "StartResourceProviderAgentUpgrade",
+      "StartResourceProviderMigration",
+      "StartResourceProviderSync",
+      "TagResource",
+      "UntagResource",
+      "UpdateAppliance",
+      "UpdateResourceProvider",
+      "UpdateResourceTarget",
+      "VerifyNodes"
     ]
   },
   "backupgateway": {
@@ -3230,6 +3581,27 @@
       "UpgradePublishedSchema"
     ]
   },
+  "cloudextensions": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CreateProfile",
+      "CreateProfileEntry",
+      "DeleteProfile",
+      "DeleteProfileEntry",
+      "GetExtension",
+      "GetProfile",
+      "GetProfileEntry",
+      "ListExtensionVersions",
+      "ListExtensions",
+      "ListProfileEntries",
+      "ListProfiles",
+      "ListTagsForResource",
+      "TagResource",
+      "UntagResource",
+      "UpdateProfile",
+      "UpdateProfileEntry"
+    ]
+  },
   "cloudformation": {
     "protocol": "query",
     "servedOps": [
@@ -3908,6 +4280,147 @@
       "UpdateLookupTable",
       "UpdateScheduledQuery"
     ]
+  },
+  "cloudwatchomni": {
+    "protocol": "rpcv2-cbor",
+    "servedOps": [
+      "BatchGetOmniSloReport",
+      "CompleteExperimentRun",
+      "CreateAccessGrant",
+      "CreateAccessProfile",
+      "CreateAlert",
+      "CreateDomain",
+      "CreateDomainAccessGrantForOrganization",
+      "CreateDomainForOrganization",
+      "CreateExperiment",
+      "CreateIntegration",
+      "CreateLookup",
+      "CreateOmniDashboard",
+      "CreateOmniSlo",
+      "CreateOneTimeDeepLinkCode",
+      "CreateProvisioningRolesForOrganization",
+      "CreateSpace",
+      "CreateView",
+      "DeleteAccessGrant",
+      "DeleteAccessProfile",
+      "DeleteAlert",
+      "DeleteDomain",
+      "DeleteDomainAccessGrantForOrganization",
+      "DeleteDomainForOrganization",
+      "DeleteExperiment",
+      "DeleteExperimentRun",
+      "DeleteIntegration",
+      "DeleteLookup",
+      "DeleteOmniDashboard",
+      "DeleteOmniSlo",
+      "DeleteSpace",
+      "DeleteView",
+      "GetAccessGrant",
+      "GetAccessProfile",
+      "GetAlert",
+      "GetContextGraph",
+      "GetDomain",
+      "GetDomainAccessGrantForOrganization",
+      "GetDomainForOrganization",
+      "GetExperiment",
+      "GetExperimentRun",
+      "GetIntegration",
+      "GetIntelligenceConfiguration",
+      "GetLookup",
+      "GetLookupData",
+      "GetOmniDashboard",
+      "GetOmniSlo",
+      "GetSpace",
+      "GetSpaceCredentialsForOrganization",
+      "GetSpaceDataAccess",
+      "GetTelemetryQueryResults",
+      "GetView",
+      "ListAccessGrants",
+      "ListAccessProfiles",
+      "ListAlerts",
+      "ListAnomalies",
+      "ListDomainAccessGrantsForOrganization",
+      "ListDomains",
+      "ListExperimentRuns",
+      "ListExperiments",
+      "ListIntegrations",
+      "ListLookups",
+      "ListObservations",
+      "ListOmniDashboards",
+      "ListOmniSlos",
+      "ListSpaces",
+      "ListSpacesForOrganization",
+      "ListTelemetryFields",
+      "ListTelemetryQuerySessions",
+      "ListViews",
+      "PutExperimentRunResults",
+      "PutIntelligenceConfiguration",
+      "SearchPrincipals",
+      "StartExperimentRun",
+      "StartTelemetryQuery",
+      "StartTelemetryQuerySession",
+      "StopExperimentRun",
+      "StopTelemetryQuery",
+      "StopTelemetryQuerySession",
+      "SubmitFeedback",
+      "UpdateAccessProfile",
+      "UpdateAlert",
+      "UpdateDomain",
+      "UpdateDomainForOrganization",
+      "UpdateExperiment",
+      "UpdateIntegration",
+      "UpdateLookup",
+      "UpdateOmniDashboard",
+      "UpdateOmniSlo",
+      "UpdateSpace",
+      "UpdateView"
+    ]
+  },
+  "coda": {
+    "protocol": "json-1.0",
+    "servedOps": [
+      "AcceptDelegation",
+      "AcceptDelegationRenewal",
+      "AssociateCapabilityGrant",
+      "CancelDelegation",
+      "CreateAccessGroup",
+      "CreateCapability",
+      "CreateDelegation",
+      "CreateDelegationRenewal",
+      "CreatePackage",
+      "DeleteAccessGroup",
+      "DeleteCapability",
+      "DeletePackage",
+      "DisassociateCapabilityGrant",
+      "GetAccessGroup",
+      "GetAccessGroupPolicy",
+      "GetCapability",
+      "GetCapabilityGrant",
+      "GetDelegation",
+      "GetLinkedAccount",
+      "GetPackage",
+      "GetSettings",
+      "ListAccessGroups",
+      "ListCapabilities",
+      "ListCapabilityGrants",
+      "ListDelegations",
+      "ListLinkedAccounts",
+      "ListPackages",
+      "ListTagsForResource",
+      "PutAccessGroupPolicy",
+      "RejectDelegation",
+      "RejectDelegationRenewal",
+      "RevokeDelegation",
+      "TagResource",
+      "UntagResource",
+      "UpdateAccessGroup",
+      "UpdateLinkedAccount",
+      "UpdateSettings"
+    ]
+  },
+  "codaaccess": {
+    "protocol": "json-1.0",
+    "servedOps": []
   },
   "codeartifact": {
     "protocol": "rest-json",
@@ -5449,6 +5962,157 @@
       "StartAttachmentUpload"
     ]
   },
+  "connectscheduling": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CancelTimeOff",
+      "CreateTimeOff",
+      "GetTimeOff",
+      "PutTimeOffBalance",
+      "RejectTimeOff"
+    ]
+  },
+  "context": {
+    "protocol": "rpcv2-cbor",
+    "servedOps": [
+      "AcceptCurationProposal",
+      "AssociateCurationPolicy",
+      "CancelOntologyInduction",
+      "CancelTask",
+      "CreateAgentContext",
+      "CreateChangeSet",
+      "CreateConnection",
+      "CreateCurationPolicy",
+      "CreateCurationPolicyVersion",
+      "CreateOntology",
+      "DeleteAgentContext",
+      "DeleteConnection",
+      "DeleteCurationPolicy",
+      "DeleteOntology",
+      "DeleteOntologyInduction",
+      "DeleteResourcePolicy",
+      "DisassociateCurationPolicy",
+      "GetAgentContext",
+      "GetChangeSet",
+      "GetConnection",
+      "GetCurationPolicy",
+      "GetCurationProposal",
+      "GetOntology",
+      "GetOntologyInduction",
+      "GetResourcePolicy",
+      "GetTask",
+      "ListAgentContexts",
+      "ListChangeSetOperations",
+      "ListChangeSets",
+      "ListConnections",
+      "ListCurationPolicies",
+      "ListCurationProposals",
+      "ListOntologies",
+      "ListOntologyInductions",
+      "ListTagsForResource",
+      "ListTasks",
+      "PutResourcePolicy",
+      "PutTrace",
+      "RejectCurationProposal",
+      "SearchAgentContext",
+      "StartOntologyInduction",
+      "StartTask",
+      "TagResource",
+      "UntagResource",
+      "UpdateAgentContext",
+      "UpdateChangeSet",
+      "UpdateConnection",
+      "UpdateCurationPolicy"
+    ]
+  },
+  "continuum": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "AssociateCollector",
+      "BatchDeletePentests",
+      "BatchGetPentestFindings",
+      "BatchGetPentestJobTasks",
+      "BatchGetPentestJobs",
+      "BatchGetPentestThreatModelRuns",
+      "BatchGetPentestThreats",
+      "BatchGetPentests",
+      "BatchGetTargetDomains",
+      "CreateCodeFinding",
+      "CreateCodeScan",
+      "CreateCollector",
+      "CreateEnvironment",
+      "CreateIntegration",
+      "CreatePackageDecision",
+      "CreatePentest",
+      "CreateSupplyChainPolicy",
+      "CreateSupplyChainPolicyException",
+      "CreateTargetDomain",
+      "DeleteCollector",
+      "DeleteEnvironment",
+      "DeleteIntegration",
+      "DeleteSupplyChainPolicy",
+      "DeleteSupplyChainPolicyException",
+      "DeleteTargetDomain",
+      "DisassociateCollector",
+      "GetCodeFinding",
+      "GetCodeIssue",
+      "GetCodeIssueArtifact",
+      "GetCodeScan",
+      "GetCollector",
+      "GetCollectorDataAccessAuthorization",
+      "GetEnvironment",
+      "GetIntegration",
+      "GetPackageDecision",
+      "GetResourcePolicy",
+      "GetSupplyChainManagedPolicy",
+      "GetSupplyChainPolicy",
+      "GetSupplyChainPolicyException",
+      "GetVulnerability",
+      "ListAssociatedCollectors",
+      "ListAssociatedEnvironments",
+      "ListCodeFindings",
+      "ListCodeIssueArtifacts",
+      "ListCodeIssues",
+      "ListCodeScans",
+      "ListCollectors",
+      "ListDecisionEvidence",
+      "ListEnvironments",
+      "ListIntegrations",
+      "ListPackageDecisions",
+      "ListPentestActorMessages",
+      "ListPentestDiscoveredEndpoints",
+      "ListPentestFindings",
+      "ListPentestIntegratedResources",
+      "ListPentestJobTasks",
+      "ListPentestJobs",
+      "ListPentestThreatModelRuns",
+      "ListPentestThreats",
+      "ListPentests",
+      "ListSupplyChainPolicies",
+      "ListSupplyChainPolicyExceptions",
+      "ListTagsForResource",
+      "ListTargetDomains",
+      "PutResourcePolicy",
+      "StartIntegrationAuthorization",
+      "StartPentestCodeRemediation",
+      "StartPentestJob",
+      "StartPentestThreatModelRun",
+      "StopPentestJob",
+      "StopPentestThreatModelRun",
+      "TagResource",
+      "UntagResource",
+      "UpdateCollector",
+      "UpdateEnvironment",
+      "UpdateIntegration",
+      "UpdatePentest",
+      "UpdatePentestFinding",
+      "UpdatePentestIntegratedResources",
+      "UpdateSupplyChainPolicy",
+      "UpdateSupplyChainPolicyException",
+      "UpdateTargetDomain",
+      "VerifyTargetDomain"
+    ]
+  },
   "controlcatalog": {
     "protocol": "rest-json",
     "servedOps": [
@@ -5586,6 +6250,33 @@
       "ListRecommendations",
       "UpdateEnrollmentStatus",
       "UpdatePreferences"
+    ]
+  },
+  "credentialbroker": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CompleteOAuthSessionBinding",
+      "GetApiKey",
+      "GetOAuthToken",
+      "StartOAuthSession"
+    ]
+  },
+  "credentialbrokercontrol": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CreateCredentialProvider",
+      "CreateCredentialProviderPool",
+      "DeleteCredentialProvider",
+      "DeleteCredentialProviderPool",
+      "GetCredentialProvider",
+      "GetCredentialProviderPool",
+      "ListCredentialProviderPools",
+      "ListCredentialProviders",
+      "ListTagsForResource",
+      "TagResource",
+      "UntagResource",
+      "UpdateCredentialProvider",
+      "UpdateCredentialProviderPool"
     ]
   },
   "customerprofiles": {
@@ -8433,6 +9124,29 @@
       "UpgradeElasticsearchDomain"
     ]
   },
+  "elbproxy": {
+    "protocol": "rpcv2-cbor",
+    "servedOps": [
+      "AssociateCertificate",
+      "CreateProxy",
+      "DeleteProxy",
+      "DisassociateCertificate",
+      "GetProxy",
+      "GetProxyAttributes",
+      "GetProxyConfigurationContents",
+      "GetProxyUpdate",
+      "ListCertificateAssociations",
+      "ListProxies",
+      "ListProxyUpdates",
+      "ListProxyVersions",
+      "ListTagsForResource",
+      "TagResource",
+      "UntagResource",
+      "UpdateProxyAttributes",
+      "UpdateProxyConfiguration",
+      "UpdateProxyNetworkConfiguration"
+    ]
+  },
   "elementalinference": {
     "protocol": "rest-json",
     "servedOps": [
@@ -8603,6 +9317,43 @@
       "UpdateApplication"
     ]
   },
+  "endusermessaging": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CreateAgreementAcceptance",
+      "CreateBrandProfile",
+      "CreateBrandProfileAttributes",
+      "CreateBrandProfileFromRegistration",
+      "CreateNotifyCodeConfiguration",
+      "CreateRegistrationsFromBrandProfile",
+      "DeleteAgreementAcceptance",
+      "DeleteBrandProfile",
+      "DeleteBrandProfileAttribute",
+      "DeleteNotifyCodeConfiguration",
+      "GetAgreement",
+      "GetAgreementAcceptance",
+      "GetBrandProfile",
+      "GetBrandProfileAttribute",
+      "GetJob",
+      "GetNotifyCodeConfiguration",
+      "ListAgreementAcceptances",
+      "ListAgreements",
+      "ListBrandProfileAttributes",
+      "ListBrandProfiles",
+      "ListJobs",
+      "ListNotifyCodeConfigurations",
+      "ListRegistrationsFromBrandProfile",
+      "ListTagsForResource",
+      "TagResource",
+      "UntagResource",
+      "UpdateAgreementAcceptance",
+      "UpdateBrandProfile",
+      "UpdateBrandProfileAttribute",
+      "UpdateBrandProfileFromRegistration",
+      "UpdateNotifyCodeConfiguration",
+      "UpdateRegistrationsFromBrandProfile"
+    ]
+  },
   "entityresolution": {
     "protocol": "rest-json",
     "servedOps": [
@@ -8706,6 +9457,37 @@
       "UpdateConnection",
       "UpdateEndpoint",
       "UpdateEventBus"
+    ]
+  },
+  "eventbridgev2": {
+    "protocol": "rpcv2-cbor",
+    "servedOps": [
+      "CreateEventBus",
+      "CreateEventSource",
+      "CreateSubscriber",
+      "DeleteEventBus",
+      "DeleteEventSource",
+      "DeleteResourcePolicy",
+      "DeleteSubscriber",
+      "DescribeEventBus",
+      "DescribeEventSource",
+      "DescribeSubscriber",
+      "GetResourcePolicy",
+      "ListEventBuses",
+      "ListEventSources",
+      "ListResourcePolicies",
+      "ListSubscribers",
+      "ListTagsForResource",
+      "PutEvents",
+      "PutRawEvents",
+      "PutResourcePolicy",
+      "RevokeResource",
+      "RotateWebhookCredentials",
+      "TagResource",
+      "UntagResource",
+      "UpdateEventBus",
+      "UpdateEventSource",
+      "UpdateSubscriber"
     ]
   },
   "evs": {
@@ -12386,6 +13168,31 @@
       "UpdateMicrovmImageVersion"
     ]
   },
+  "lambdaweb": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CreateWebFunction",
+      "CreateWebFunctionEndpoint",
+      "CreateWebFunctionRevision",
+      "DeleteResourcePolicy",
+      "DeleteWebFunction",
+      "DeleteWebFunctionEndpoint",
+      "DeleteWebFunctionRevision",
+      "GetResourcePolicy",
+      "GetWebAccountSettings",
+      "GetWebFunction",
+      "GetWebFunctionEndpoint",
+      "GetWebFunctionRevision",
+      "ListTags",
+      "ListWebFunctionEndpoints",
+      "ListWebFunctionRevisions",
+      "ListWebFunctions",
+      "PutResourcePolicy",
+      "TagResource",
+      "UntagResource",
+      "UpdateWebFunctionEndpoint"
+    ]
+  },
   "launchwizard": {
     "protocol": "rest-json",
     "servedOps": [
@@ -14677,6 +15484,59 @@
       "UpdateProbe"
     ]
   },
+  "networksecuritymanager": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CreateDeployment",
+      "CreateDeploymentSnapshot",
+      "CreatePolicy",
+      "CreatePolicySnapshot",
+      "CreateRule",
+      "CreateRuleSnapshot",
+      "CreateScope",
+      "CreateScopeSnapshot",
+      "CreateTemplate",
+      "CreateTemplateSnapshot",
+      "DeleteAdminAccount",
+      "DeleteDeployment",
+      "DeletePolicy",
+      "DeleteRule",
+      "DeleteScope",
+      "DeleteTemplate",
+      "GenerateRuleConfiguration",
+      "GetAdminAccount",
+      "GetDeployment",
+      "GetPolicy",
+      "GetRule",
+      "GetScope",
+      "GetTemplate",
+      "ListAdminAccounts",
+      "ListAggregateResourceSynchronizationStatuses",
+      "ListDeploymentSnapshots",
+      "ListDeployments",
+      "ListEntityCoverages",
+      "ListPolicies",
+      "ListPolicySnapshots",
+      "ListProtectedResourceCoverages",
+      "ListResourceAssociations",
+      "ListResourceSynchronizationStatuses",
+      "ListRuleSnapshots",
+      "ListRules",
+      "ListScopeSnapshots",
+      "ListScopes",
+      "ListTagsForResource",
+      "ListTemplateSnapshots",
+      "ListTemplates",
+      "PutAdminAccount",
+      "TagResource",
+      "UntagResource",
+      "UpdateDeployment",
+      "UpdatePolicy",
+      "UpdateRule",
+      "UpdateScope",
+      "UpdateTemplate"
+    ]
+  },
   "notifications": {
     "protocol": "rest-json",
     "servedOps": [
@@ -15152,6 +16012,31 @@
       "UpgradeDomain"
     ]
   },
+  "opensearchmemory": {
+    "protocol": "json-1.0",
+    "servedOps": [
+      "BatchGetEvent",
+      "CreateEvent",
+      "CreateMemory",
+      "CreateSpace",
+      "DeleteEvent",
+      "DeleteMemory",
+      "DeleteSpace",
+      "GetEvent",
+      "GetMemory",
+      "GetSpace",
+      "ListEvents",
+      "ListMemories",
+      "ListSpaces",
+      "ListTagsForResource",
+      "SearchEvents",
+      "SearchMemories",
+      "TagResource",
+      "UntagResource",
+      "UpdateMemory",
+      "UpdateSpace"
+    ]
+  },
   "opensearchserverless": {
     "protocol": "json-1.0",
     "servedOps": [
@@ -15420,6 +16305,18 @@
       "UpdateConnectionPreferences"
     ]
   },
+  "partnercentralanalytics": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "CreateDataSubscription",
+      "DeleteDataSubscription",
+      "GetDataSubscription",
+      "ListDataSubscriptions",
+      "ListTagsForResource",
+      "TagResource",
+      "UntagResource"
+    ]
+  },
   "partnercentralbenefits": {
     "protocol": "json-1.0",
     "servedOps": [
@@ -15464,6 +16361,34 @@
       "UntagResource",
       "UpdateProgramManagementAccount",
       "UpdateRelationship"
+    ]
+  },
+  "partnercentralmarketing": {
+    "protocol": "rpcv2-cbor",
+    "servedOps": [
+      "BatchCreateCampaignAsset",
+      "CreateCampaign",
+      "CreateSocialConnectionAuthorizationUrl",
+      "DeactivateCampaignAsset",
+      "DeleteCampaign",
+      "DeleteCampaignAsset",
+      "DeleteSocialConnection",
+      "GetCampaign",
+      "GetCampaignAsset",
+      "GetCampaignAssetActivationTask",
+      "GetCampaignAssetExportTask",
+      "GetCampaignTemplate",
+      "ListCampaignAssets",
+      "ListCampaigns",
+      "ListSocialConnections",
+      "ListTagsForResource",
+      "SearchCampaignTemplates",
+      "StartCampaignAssetActivationTask",
+      "StartCampaignAssetExportTask",
+      "TagResource",
+      "UntagResource",
+      "UpdateCampaign",
+      "UpdateCampaignAsset"
     ]
   },
   "partnercentralrevenuemeasurement": {
@@ -15611,6 +16536,17 @@
       "VerifyCardValidationData",
       "VerifyMac",
       "VerifyPinData"
+    ]
+  },
+  "payments": {
+    "protocol": "json-1.0",
+    "servedOps": [
+      "BatchGetFinancialRecord",
+      "GetAccountBalance",
+      "GetFinancialRecord",
+      "GetPaymentInstrument",
+      "ListFinancialRecords",
+      "ListPaymentInstruments"
     ]
   },
   "pcaconnectorad": {
@@ -18903,6 +19839,10 @@
       "UpdateRecord"
     ]
   },
+  "sagemakergatewayruntime": {
+    "protocol": "rest-json",
+    "servedOps": []
+  },
   "sagemakergeospatial": {
     "protocol": "rest-json",
     "servedOps": [
@@ -18924,6 +19864,10 @@
       "TagResource",
       "UntagResource"
     ]
+  },
+  "sagemakerinferencerouterruntime": {
+    "protocol": "rest-json",
+    "servedOps": []
   },
   "sagemakerjobruntime": {
     "protocol": "rest-json",
@@ -18951,6 +19895,13 @@
     "protocol": "rest-json",
     "servedOps": [
       "InvokeEndpointWithBidirectionalStream"
+    ]
+  },
+  "sagemakertrainingsessionruntime": {
+    "protocol": "rest-json",
+    "servedOps": [
+      "GetSamplingOperationResult",
+      "GetTrainingOperationResult"
     ]
   },
   "savingsplans": {
@@ -20537,6 +21488,12 @@
       "CreateTokenWithIAM",
       "RegisterClient",
       "StartDeviceAuthorization"
+    ]
+  },
+  "startups": {
+    "protocol": "rpcv2-cbor",
+    "servedOps": [
+      "GetSpendSummary"
     ]
   },
   "storagegateway": {

@@ -50,6 +50,36 @@ func TestContestedDataPlanesResolveToThemselves(t *testing.T) {
 	}
 }
 
+// TestBorrowedNamesReachTheServiceThatSpeaksTheProtocol covers three services
+// whose credential scope or target names a neighbour, or nothing at all, and
+// which only the protocol or the auth scheme tells apart.
+func TestBorrowedNamesReachTheServiceThatSpeaksTheProtocol(t *testing.T) {
+	sigV4 := func(name string) string {
+		return "AWS4-HMAC-SHA256 Credential=AKIA/20130524/us-east-1/" + name + "/aws4_request, Signature=abc"
+	}
+	cases := []struct{ name, method, uri, auth, target, want string }{
+		{"partnercentral_analytics_tags", "POST", "/TagResource", sigV4("partnercentral"), "", "partnercentralanalytics"},
+		{"appconfig_cloud_extension", "POST", "/", sigV4("appconfig"), "AppConfig.GetConfiguration", "appconfigcloudextension"},
+		{"appconfig_keeps_its_own", "GET", "/applications", sigV4("appconfig"), "", "appconfig"},
+		{"account_access_bearer", "GET", "/access?tenantId=aa-1", "Bearer token", "", "accountaccessruntime"},
+		{"s3_keeps_the_same_path", "GET", "/access", sigV4("s3"), "", "s3"},
+		{"s3_keeps_the_same_path_unsigned", "GET", "/access", "", "", "s3"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			req := httptest.NewRequest(c.method, c.uri, nil)
+			if c.auth != "" {
+				req.Header.Set("Authorization", c.auth)
+			}
+			if c.target != "" {
+				req.Header.Set("X-Amz-Target", c.target)
+			}
+			_, service := gateway.DetectProtocol(req)
+			assert.Equal(t, c.want, service)
+		})
+	}
+}
+
 // TestUnclassifiableRouteDeclinesInsteadOfAnsweringAsASibling is the
 // end-to-end half of the fabricated-success fix, against the registry the
 // binary actually ships rather than a synthetic one.
