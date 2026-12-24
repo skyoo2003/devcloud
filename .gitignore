@@ -24,9 +24,7 @@ __pycache__/
 
 # Worktrees
 .worktrees/
-.serena/
 
-# Claude Code local workspace
-.claude/
-docs/superpowers/
-test/compatibility/data/
+# Tools
+.serena/
+.codegraph/

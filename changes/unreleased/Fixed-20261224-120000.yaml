@@ -1,0 +1,4 @@
+kind: Fixed
+body: Make concurrent DynamoDB writes and transactions atomic, evaluate conditions on missing items correctly, and stop SQS ReceiveMessage hanging on self or mutual dead-letter queues.
+custom:
+  Issue: 214

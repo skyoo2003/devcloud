@@ -1,5 +1,8 @@
 # Version upgrades are deliberate compatibility-contract changes.
 boto3==1.43.105
+# boto3 accepts any later 1.43.x botocore, and 1.43.117 removed the finspace,
+# finspace-data and tnb clients this suite tests.
+botocore==1.43.114
 pytest==9.1.1
 cryptography==50.0.1
 azure-storage-blob==12.19.0

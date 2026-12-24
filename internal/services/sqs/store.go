@@ -472,10 +472,14 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 	now := time.Now()
 	invisibleUntil := now.Add(time.Duration(visibilityTimeout) * time.Second)
 
+	q.mu.Lock()
+	maxReceiveCount, dlqArn := q.MaxReceiveCount, q.DeadLetterTargetArn
+	q.mu.Unlock()
+
 	// Look up DLQ if configured
 	var dlqQueue *queue
-	if q.MaxReceiveCount > 0 && q.DeadLetterTargetArn != "" {
-		dlqName := arnToQueueName(q.DeadLetterTargetArn)
+	if maxReceiveCount > 0 && dlqArn != "" {
+		dlqName := arnToQueueName(dlqArn)
 		if dlqName != "" {
 			dlqKey := queueKey(accountID, dlqName)
 			s.mu.RLock()
@@ -484,10 +488,8 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 		}
 	}
 
+	var result, dead []*Message
 	q.mu.Lock()
-	defer q.mu.Unlock()
-
-	var result []*Message
 	for _, msg := range q.messages {
 		if len(result) >= maxMessages {
 			break
@@ -504,19 +506,16 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 		msg.receiveCount++
 
 		// Check DLQ threshold
-		if q.MaxReceiveCount > 0 && msg.receiveCount > q.MaxReceiveCount && dlqQueue != nil {
+		if maxReceiveCount > 0 && msg.receiveCount > maxReceiveCount && dlqQueue != nil {
 			// Move to DLQ
-			dlqQueue.mu.Lock()
-			dlqMsg := &Message{
+			dead = append(dead, &Message{
 				MessageID:         msg.MessageID,
 				Body:              msg.Body,
 				MD5OfBody:         msg.MD5OfBody,
 				ReceiptHandle:     randomID(32),
 				SentTimestamp:     msg.SentTimestamp,
 				MessageAttributes: msg.MessageAttributes,
-			}
-			dlqQueue.messages = append(dlqQueue.messages, dlqMsg)
-			dlqQueue.mu.Unlock()
+			})
 			msg.deleted = true
 			continue
 		}
@@ -526,6 +525,14 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 		// Generate a fresh receipt handle each time the message is delivered.
 		msg.ReceiptHandle = randomID(32)
 		result = append(result, msg)
+	}
+	q.mu.Unlock()
+
+	// Lock one queue at a time: the DLQ can be this queue, or have it as its own DLQ.
+	if len(dead) > 0 {
+		dlqQueue.mu.Lock()
+		dlqQueue.messages = append(dlqQueue.messages, dead...)
+		dlqQueue.mu.Unlock()
 	}
 
 	return result, nil
