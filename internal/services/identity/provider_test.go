@@ -5,10 +5,17 @@ package identity
 import (
 	"bytes"
 	"context"
+	"crypto"
+	"crypto/rsa"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
+	"math/big"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -88,6 +95,35 @@ func TestProvider_MintToken(t *testing.T) {
 	assert.Equal(t, "user@corp.example.com", parsed.Subject)
 	assert.Equal(t, "sts.amazonaws.com", parsed.Audience)
 	assert.Equal(t, "infrastructure", parsed.Claims["team"])
+}
+
+// The signing key is created by whichever request needs it first, so racing
+// first requests must still agree on one key, the one JWKS publishes.
+func TestOIDCIssuer_ConcurrentFirstTokensVerifyAgainstJWKS(t *testing.T) {
+	iss := NewOIDCIssuer()
+	tokens := make([]string, 4)
+	var wg sync.WaitGroup
+	for i := range tokens {
+		wg.Go(func() { tokens[i], _ = iss.MintToken(MintTokenOptions{}) })
+	}
+	wg.Wait()
+
+	jwk := iss.JWKS().Keys[0]
+	n, err := base64.RawURLEncoding.DecodeString(jwk.N)
+	require.NoError(t, err)
+	e, err := base64.RawURLEncoding.DecodeString(jwk.E)
+	require.NoError(t, err)
+	pub := &rsa.PublicKey{N: new(big.Int).SetBytes(n), E: int(new(big.Int).SetBytes(e).Int64())}
+
+	for _, token := range tokens {
+		dot := strings.LastIndex(token, ".")
+		require.Positive(t, dot, "not a JWT: %q", token)
+		signed := token[:dot]
+		sig, err := base64.RawURLEncoding.DecodeString(token[dot+1:])
+		require.NoError(t, err)
+		sum := sha256.Sum256([]byte(signed))
+		assert.NoError(t, rsa.VerifyPKCS1v15(pub, crypto.SHA256, sum[:], sig))
+	}
 }
 
 func TestProvider_CrossCSPExchange(t *testing.T) {

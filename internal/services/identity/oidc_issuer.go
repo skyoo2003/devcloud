@@ -17,20 +17,23 @@ import (
 )
 
 type OIDCIssuer struct {
-	mu         sync.RWMutex
-	privateKey *rsa.PrivateKey
+	privateKey func() *rsa.PrivateKey
 	keyID      string
 }
 
-func NewOIDCIssuer() (*OIDCIssuer, error) {
-	key, err := rsa.GenerateKey(rand.Reader, 2048)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate rsa key: %w", err)
-	}
+// NewOIDCIssuer defers key generation to the first token or JWKS request: it
+// dominated startup, and startup constructs every service twice.
+func NewOIDCIssuer() *OIDCIssuer {
 	return &OIDCIssuer{
-		privateKey: key,
-		keyID:      "devcloud-key-1",
-	}, nil
+		privateKey: sync.OnceValue(func() *rsa.PrivateKey {
+			key, err := rsa.GenerateKey(rand.Reader, 2048)
+			if err != nil {
+				panic(fmt.Sprintf("generate OIDC signing key: %v", err))
+			}
+			return key
+		}),
+		keyID: "devcloud-key-1",
+	}
 }
 
 type JWKKey struct {
@@ -47,10 +50,7 @@ type JWKSResponse struct {
 }
 
 func (iss *OIDCIssuer) JWKS() JWKSResponse {
-	iss.mu.RLock()
-	defer iss.mu.RUnlock()
-
-	pub := &iss.privateKey.PublicKey
+	pub := &iss.privateKey().PublicKey
 	nBytes := pub.N.Bytes()
 	eBytes := big.NewInt(int64(pub.E)).Bytes()
 
@@ -94,9 +94,6 @@ type MintTokenOptions struct {
 }
 
 func (iss *OIDCIssuer) MintToken(opts MintTokenOptions) (string, error) {
-	iss.mu.RLock()
-	defer iss.mu.RUnlock()
-
 	now := time.Now().UTC()
 	expDur := opts.ExpiresIn
 	if expDur <= 0 {
@@ -142,7 +139,7 @@ func (iss *OIDCIssuer) MintToken(opts MintTokenOptions) (string, error) {
 	sigInput := headerB64 + "." + payloadB64
 
 	hashed := sha256.Sum256([]byte(sigInput))
-	sig, err := rsa.SignPKCS1v15(rand.Reader, iss.privateKey, crypto.SHA256, hashed[:])
+	sig, err := rsa.SignPKCS1v15(rand.Reader, iss.privateKey(), crypto.SHA256, hashed[:])
 	if err != nil {
 		return "", err
 	}
