@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'CloudWatch Logs filters no longer leak a connection for each `PutLogEvents` call.'
+custom:
+  Issue: 234

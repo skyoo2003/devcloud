@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3, EventBridge and CloudWatch Logs invoke Lambda asynchronously, so a burst of up to 64 events waits for capacity instead of being dropped.'
+custom:
+  Issue: 234
