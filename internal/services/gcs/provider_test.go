@@ -203,3 +203,36 @@ func TestGCSProvider_MultipartUpload(t *testing.T) {
 func stringsReader(s string) *bytes.Reader {
 	return bytes.NewReader([]byte(s))
 }
+
+// Client libraries send the project only when they create or list buckets, and
+// download from a path of its own.
+func TestGCSProvider_RequestsWithoutAProject(t *testing.T) {
+	p := newTestProvider(t)
+	call := func(method, target, body string) (int, string) {
+		t.Helper()
+		resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest(method, target, stringsReader(body)))
+		require.NoError(t, err)
+		return resp.StatusCode, string(resp.Body)
+	}
+	status, _ := call(http.MethodPost, "/storage/v1/b?project=proj", `{"name":"b"}`)
+	require.Equal(t, http.StatusOK, status)
+	status, _ = call(http.MethodPost, "/storage/v1/b?project=other", `{"name":"b"}`)
+	require.Equal(t, http.StatusConflict, status)
+	_, list := call(http.MethodGet, "/storage/v1/b/b/o", "")
+	assert.Contains(t, list, `"items": []`)
+
+	names := []string{"dir%2F", "dir%2Fa", "p", "p%2Fq", "Key", "key", "x%2F%2Fy", "x%2Fy", "a%20b"}
+	for _, name := range names {
+		status, body := call(http.MethodPost, "/upload/storage/v1/b/b/o?uploadType=media&name="+name, "bytes of "+name)
+		require.Equal(t, http.StatusOK, status, body)
+	}
+	require.NoError(t, p.Init(plugin.PluginConfig{DataDir: p.dataDir}))
+	for _, name := range names {
+		_, body := call(http.MethodGet, "/download/storage/v1/b/b/o/"+name+"?alt=media", "")
+		assert.Equal(t, "bytes of "+name, body)
+		status, _ := call(http.MethodDelete, "/storage/v1/b/b/o/"+name, "")
+		assert.Equal(t, http.StatusNoContent, status)
+	}
+	status, _ = call(http.MethodDelete, "/storage/v1/b/b", "")
+	assert.Equal(t, http.StatusNoContent, status)
+}

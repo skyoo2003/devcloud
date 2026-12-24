@@ -114,7 +114,7 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 	srv := &http.Server{
 		Addr: fmt.Sprintf(":%d", port),
 		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if hasSlashesInS3Key(r) {
+			if hasSlashesInKey(r) {
 				awsHandler.ServeHTTP(w, r)
 				return
 			}
@@ -129,10 +129,10 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 	return g
 }
 
-// hasSlashesInS3Key reports whether r names an S3 key such as "a//b". ServeMux
+// hasSlashesInKey reports whether r names an object such as "a//b". ServeMux
 // would redirect it to "a/b", which is another object. Paths with dot segments
 // stay with ServeMux, which keeps them from every service.
-func hasSlashesInS3Key(r *http.Request) bool {
+func hasSlashesInKey(r *http.Request) bool {
 	if !strings.Contains(r.URL.Path, "//") || strings.HasPrefix(r.URL.Path, "//") {
 		return false
 	}
@@ -142,7 +142,7 @@ func hasSlashesInS3Key(r *http.Request) bool {
 		}
 	}
 	_, service := DetectProtocol(r)
-	return service == "s3"
+	return service == "s3" || service == "blob" || service == "gcs"
 }
 
 // WithMaintenance blocks new AWS API requests while fn runs. Admin routes are

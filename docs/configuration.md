@@ -165,10 +165,10 @@ On `SIGTERM` or `SIGINT`, DevCloud stops accepting connections and waits up to 1
 | STS | `./data/sts` | Shared with IAM | Stored in IAM database |
 | Lambda | `./data/lambda` | SQLite + Filesystem | `lambda.db`, code archives |
 | SQS | none | In-memory | Queue state and message buffers |
-| Azure Blob | `./data/blob` | Filesystem + SQLite | Container metadata, block blobs |
+| Azure Blob | `./data/blob` | Filesystem | Container metadata, block blobs |
 | Azure Table | `./data/azuretable` | SQLite | OData tables and entity records |
 | Azure Cosmos | `./data/cosmos` | SQLite | Databases, collections, documents |
-| GCS | `./data/gcp/gcs` | Filesystem + SQLite | Bucket metadata, object payloads |
+| GCS | `./data/gcp/gcs` | Filesystem | Bucket metadata, object payloads |
 
 ## Workload and Container Networking
 

@@ -9,11 +9,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/skyoo2003/devcloud/internal/shared/objectfiles"
 )
 
 var (
@@ -96,51 +100,6 @@ func (fs *FileStore) safeContainerDir(account, container string) (string, error)
 	return dir, nil
 }
 
-func (fs *FileStore) safeBlobPaths(account, container, blob string) (dataPath, metaPath string, err error) {
-	containerDir, err := fs.safeContainerDir(account, container)
-	if err != nil {
-		return "", "", err
-	}
-	if blob == "" || strings.Contains(blob, "..") || strings.Contains(blob, "\\") || strings.HasPrefix(blob, "/") {
-		return "", "", ErrInvalidName
-	}
-	if !filepath.IsLocal(blob) || blob == "." {
-		return "", "", ErrInvalidName
-	}
-
-	cleanBlob := filepath.Clean(blob)
-	if strings.Contains(cleanBlob, "..") || strings.HasPrefix(cleanBlob, "/") || cleanBlob == "." {
-		return "", "", ErrInvalidName
-	}
-	if !filepath.IsLocal(cleanBlob) {
-		return "", "", ErrInvalidName
-	}
-
-	dataDir := filepath.Clean(filepath.Join(containerDir, "data"))
-	dataPath = filepath.Clean(filepath.Join(dataDir, cleanBlob))
-	dataPrefix := dataDir + string(filepath.Separator)
-	if !strings.HasPrefix(dataPath, dataPrefix) {
-		return "", "", ErrInvalidName
-	}
-	relData, err := filepath.Rel(dataDir, dataPath)
-	if err != nil || !filepath.IsLocal(relData) || relData == "." {
-		return "", "", ErrInvalidName
-	}
-
-	metaDir := filepath.Clean(filepath.Join(containerDir, "meta"))
-	metaPath = filepath.Clean(filepath.Join(metaDir, cleanBlob+".json"))
-	metaPrefix := metaDir + string(filepath.Separator)
-	if !strings.HasPrefix(metaPath, metaPrefix) {
-		return "", "", ErrInvalidName
-	}
-	relMeta, err := filepath.Rel(metaDir, metaPath)
-	if err != nil || !filepath.IsLocal(relMeta) || relMeta == "." {
-		return "", "", ErrInvalidName
-	}
-
-	return dataPath, metaPath, nil
-}
-
 func (fs *FileStore) CreateContainer(account, container string) (*ContainerInfo, error) {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
@@ -155,10 +114,7 @@ func (fs *FileStore) CreateContainer(account, container string) (*ContainerInfo,
 		return nil, ErrContainerAlreadyExists
 	}
 
-	if err := os.MkdirAll(filepath.Join(dir, "data"), 0755); err != nil {
-		return nil, err
-	}
-	if err := os.MkdirAll(filepath.Join(dir, "meta"), 0755); err != nil {
+	if err := os.MkdirAll(dir, 0755); err != nil {
 		return nil, err
 	}
 
@@ -278,328 +234,202 @@ func (fs *FileStore) PutBlobWithOptions(account, container, blob string, opts Pu
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	// Ensure container exists
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.objects(account, container, blob)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
-		return nil, ErrContainerNotFound
-	}
-
-	dataPath, metaPath, err := fs.safeBlobPaths(account, container, blob)
+	createdAt, err := checkConditions(dir, blob, opts)
 	if err != nil {
 		return nil, err
 	}
+	return save(dir, account, container, blob, opts, createdAt, r)
+}
 
-	var existing *BlobInfo
-	if existingData, err := os.ReadFile(metaPath); err == nil {
-		var ex BlobInfo
-		if json.Unmarshal(existingData, &ex) == nil {
-			existing = &ex
-		}
+// objects returns the blobs of an existing container.
+func (fs *FileStore) objects(account, container, blob string) (objectfiles.Dir, error) {
+	dir, err := fs.safeContainerDir(account, container)
+	if err != nil {
+		return "", err
 	}
+	if _, err := os.Stat(filepath.Join(dir, "container.json")); os.IsNotExist(err) {
+		return "", ErrContainerNotFound
+	}
+	if blob == "" {
+		return "", ErrInvalidName
+	}
+	return objectfiles.Dir(dir), nil
+}
 
+// checkConditions returns the creation time of the blob that a write replaces,
+// or the zero time.
+func checkConditions(dir objectfiles.Dir, blob string, opts PutBlobOptions) (time.Time, error) {
+	existing, _, err := find(dir, blob)
+	if err != nil && !errors.Is(err, ErrBlobNotFound) {
+		return time.Time{}, err
+	}
 	if opts.IfNoneMatch == "*" && existing != nil {
-		return nil, ErrBlobAlreadyExists
+		return time.Time{}, ErrBlobAlreadyExists
 	}
-	if opts.IfMatch != "" {
-		if existing == nil || existing.ETag != opts.IfMatch {
-			return nil, ErrConditionNotMet
-		}
+	if opts.IfMatch != "" && (existing == nil || existing.ETag != opts.IfMatch) {
+		return time.Time{}, ErrConditionNotMet
 	}
+	if existing == nil {
+		return time.Time{}, nil
+	}
+	return existing.CreatedAt, nil
+}
 
-	if err := os.MkdirAll(filepath.Dir(dataPath), 0755); err != nil {
-		return nil, err
+func find(dir objectfiles.Dir, blob string) (*BlobInfo, string, error) {
+	var info BlobInfo
+	file, err := dir.Get(blob, &info)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, "", ErrBlobNotFound
 	}
-	if err := os.MkdirAll(filepath.Dir(metaPath), 0755); err != nil {
-		return nil, err
-	}
-
-	// Read content and compute MD5
-	tmpFile := filepath.Clean(dataPath + ".tmp")
-	dataDir := filepath.Clean(filepath.Join(containerDir, "data"))
-	dataPrefix := dataDir + string(filepath.Separator)
-	if !strings.HasPrefix(tmpFile, dataPrefix) {
-		return nil, ErrInvalidName
-	}
-	relTmp, err := filepath.Rel(dataDir, tmpFile)
-	if err != nil || !filepath.IsLocal(relTmp) || relTmp == "." {
-		return nil, ErrInvalidName
-	}
-	f, err := os.Create(tmpFile)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
+	return &info, file, nil
+}
 
+func save(dir objectfiles.Dir, account, container, blob string, opts PutBlobOptions, createdAt time.Time, r io.Reader) (*BlobInfo, error) {
 	hasher := md5.New()
-	mw := io.MultiWriter(f, hasher)
-	size, err := io.Copy(mw, r)
-	_ = f.Close()
+	counter := &countingWriter{}
+	file, err := dir.Write(io.TeeReader(r, io.MultiWriter(hasher, counter)))
 	if err != nil {
-		_ = os.Remove(tmpFile)
 		return nil, err
 	}
 
-	if err := os.Rename(tmpFile, dataPath); err != nil {
-		_ = os.Remove(tmpFile)
-		return nil, err
-	}
-
-	md5Sum := hex.EncodeToString(hasher.Sum(nil))
 	now := time.Now().UTC()
-	etag := fmt.Sprintf("\"0x%X\"", now.UnixNano())
 	contentType := opts.ContentType
 	if contentType == "" {
 		contentType = "application/octet-stream"
 	}
-
-	createdAt := now
-	if existing != nil && !existing.CreatedAt.IsZero() {
-		createdAt = existing.CreatedAt
+	if createdAt.IsZero() {
+		createdAt = now
 	}
-
 	info := &BlobInfo{
 		Name:         blob,
 		Container:    container,
 		Account:      account,
-		Size:         size,
+		Size:         counter.n,
 		ContentType:  contentType,
-		MD5:          md5Sum,
-		ETag:         etag,
+		MD5:          hex.EncodeToString(hasher.Sum(nil)),
+		ETag:         fmt.Sprintf("\"0x%X\"", now.UnixNano()),
 		CreatedAt:    createdAt,
 		LastModified: now,
 		BlobType:     "BlockBlob",
 		Metadata:     opts.Metadata,
 	}
-
-	metaBytes, err := json.Marshal(info)
-	if err != nil {
-		return nil, err
-	}
-	if err := os.WriteFile(metaPath, metaBytes, 0644); err != nil {
+	if err := dir.Commit(blob, file, info); err != nil {
 		return nil, err
 	}
 	return info, nil
+}
+
+type countingWriter struct{ n int64 }
+
+func (w *countingWriter) Write(p []byte) (int, error) {
+	w.n += int64(len(p))
+	return len(p), nil
 }
 
 func (fs *FileStore) StageBlock(account, container, blob, blockID string, r io.Reader) error {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.objects(account, container, blob)
 	if err != nil {
 		return err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
-		return ErrContainerNotFound
-	}
-	if blob == "" || blockID == "" {
+	if blockID == "" {
 		return ErrInvalidName
 	}
-
-	blocksBase := filepath.Clean(filepath.Join(containerDir, "blocks"))
-	_ = os.MkdirAll(blocksBase, 0755)
-
-	blobKey := hex.EncodeToString([]byte(blob))
-	blocksDir := filepath.Clean(filepath.Join(blocksBase, blobKey))
-	if !strings.HasPrefix(blocksDir, blocksBase+string(filepath.Separator)) {
-		return ErrInvalidName
-	}
-	if err := os.MkdirAll(blocksDir, 0755); err != nil {
+	path := blockPath(dir, blob, blockID)
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return err
 	}
-
-	blockFile := filepath.Clean(filepath.Join(blocksDir, hex.EncodeToString([]byte(blockID))+".block"))
-	if !strings.HasPrefix(blockFile, blocksDir+string(filepath.Separator)) {
-		return ErrInvalidName
-	}
-
-	f, err := os.Create(blockFile)
+	f, err := os.Create(path)
 	if err != nil {
 		return err
 	}
 	_, err = io.Copy(f, r)
-	_ = f.Close()
-	return err
+	return errors.Join(err, f.Close())
+}
+
+func blockPath(dir objectfiles.Dir, blob, blockID string) string {
+	return filepath.Join(string(dir), "blocks", objectfiles.Hash(blob), objectfiles.Hash(blockID)+".block")
 }
 
 func (fs *FileStore) CommitBlockList(account, container, blob string, blockIDs []string, opts PutBlobOptions) (*BlobInfo, error) {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.objects(account, container, blob)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
-		return nil, ErrContainerNotFound
-	}
-
-	dataPath, metaPath, err := fs.safeBlobPaths(account, container, blob)
+	createdAt, err := checkConditions(dir, blob, opts)
 	if err != nil {
 		return nil, err
 	}
-
-	var existing *BlobInfo
-	if existingData, err := os.ReadFile(metaPath); err == nil {
-		var ex BlobInfo
-		if json.Unmarshal(existingData, &ex) == nil {
-			existing = &ex
-		}
-	}
-
-	if opts.IfNoneMatch == "*" && existing != nil {
-		return nil, ErrBlobAlreadyExists
-	}
-	if opts.IfMatch != "" {
-		if existing == nil || existing.ETag != opts.IfMatch {
-			return nil, ErrConditionNotMet
-		}
-	}
-
-	blocksBase := filepath.Clean(filepath.Join(containerDir, "blocks"))
-	blobKey := hex.EncodeToString([]byte(blob))
-	blocksDir := filepath.Clean(filepath.Join(blocksBase, blobKey))
-
-	for _, bid := range blockIDs {
-		bf := filepath.Clean(filepath.Join(blocksDir, hex.EncodeToString([]byte(bid))+".block"))
-		if _, err := os.Stat(bf); os.IsNotExist(err) {
+	for _, id := range blockIDs {
+		if _, err := os.Stat(blockPath(dir, blob, id)); os.IsNotExist(err) {
 			return nil, ErrInvalidBlock
 		}
 	}
 
-	if err := os.MkdirAll(filepath.Dir(dataPath), 0755); err != nil {
-		return nil, err
-	}
-	if err := os.MkdirAll(filepath.Dir(metaPath), 0755); err != nil {
-		return nil, err
-	}
-
-	tmpFile := filepath.Clean(dataPath + ".tmp")
-	dataDir := filepath.Clean(filepath.Join(containerDir, "data"))
-	dataPrefix := dataDir + string(filepath.Separator)
-	if !strings.HasPrefix(tmpFile, dataPrefix) {
-		return nil, ErrInvalidName
-	}
-	relTmp, err := filepath.Rel(dataDir, tmpFile)
-	if err != nil || !filepath.IsLocal(relTmp) || relTmp == "." {
-		return nil, ErrInvalidName
-	}
-
-	outFile, err := os.Create(tmpFile)
+	// One block is open at a time, because a blob can have thousands.
+	pr, pw := io.Pipe()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = pw.CloseWithError(copyBlocks(pw, dir, blob, blockIDs))
+	}()
+	info, err := save(dir, account, container, blob, opts, createdAt, pr)
+	_ = pr.Close() // ends the goroutine if save gave up early
+	<-done
 	if err != nil {
 		return nil, err
 	}
-
-	hasher := md5.New()
-	mw := io.MultiWriter(outFile, hasher)
-	var totalSize int64
-	for _, bid := range blockIDs {
-		bf := filepath.Clean(filepath.Join(blocksDir, hex.EncodeToString([]byte(bid))+".block"))
-		bfHandle, err := os.Open(bf)
-		if err != nil {
-			_ = outFile.Close()
-			_ = os.Remove(tmpFile)
-			return nil, err
-		}
-		n, err := io.Copy(mw, bfHandle)
-		_ = bfHandle.Close()
-		if err != nil {
-			_ = outFile.Close()
-			_ = os.Remove(tmpFile)
-			return nil, err
-		}
-		totalSize += n
-	}
-	_ = outFile.Close()
-
-	if err := os.Rename(tmpFile, dataPath); err != nil {
-		_ = os.Remove(tmpFile)
-		return nil, err
-	}
-	_ = os.RemoveAll(blocksDir)
-
-	md5Sum := hex.EncodeToString(hasher.Sum(nil))
-	now := time.Now().UTC()
-	etag := fmt.Sprintf("\"0x%X\"", now.UnixNano())
-	contentType := opts.ContentType
-	if contentType == "" {
-		contentType = "application/octet-stream"
-	}
-
-	createdAt := now
-	if existing != nil && !existing.CreatedAt.IsZero() {
-		createdAt = existing.CreatedAt
-	}
-
-	info := &BlobInfo{
-		Name:         blob,
-		Container:    container,
-		Account:      account,
-		Size:         totalSize,
-		ContentType:  contentType,
-		MD5:          md5Sum,
-		ETag:         etag,
-		CreatedAt:    createdAt,
-		LastModified: now,
-		BlobType:     "BlockBlob",
-		Metadata:     opts.Metadata,
-	}
-
-	metaBytes, err := json.Marshal(info)
-	if err != nil {
-		return nil, err
-	}
-	if err := os.WriteFile(metaPath, metaBytes, 0644); err != nil {
-		return nil, err
-	}
+	_ = os.RemoveAll(filepath.Dir(blockPath(dir, blob, "")))
 	return info, nil
+}
+
+func copyBlocks(w io.Writer, dir objectfiles.Dir, blob string, blockIDs []string) error {
+	for _, id := range blockIDs {
+		f, err := os.Open(blockPath(dir, blob, id))
+		if err != nil {
+			return err
+		}
+		_, err = io.Copy(w, f)
+		_ = f.Close()
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (fs *FileStore) SetBlobMetadata(account, container, blob string, metadata map[string]string) (*BlobInfo, error) {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.objects(account, container, blob)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
-		return nil, ErrContainerNotFound
-	}
-
-	_, metaPath, err := fs.safeBlobPaths(account, container, blob)
+	info, file, err := find(dir, blob)
 	if err != nil {
 		return nil, err
 	}
-
-	metaBytes, err := os.ReadFile(metaPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, ErrBlobNotFound
-		}
-		return nil, err
-	}
-
-	var info BlobInfo
-	if err := json.Unmarshal(metaBytes, &info); err != nil {
-		return nil, err
-	}
-
-	info.Metadata = metadata
 	now := time.Now().UTC()
+	info.Metadata = metadata
 	info.LastModified = now
 	info.ETag = fmt.Sprintf("\"0x%X\"", now.UnixNano())
-
-	newBytes, err := json.Marshal(&info)
-	if err != nil {
+	if err := dir.Commit(blob, file, info); err != nil {
 		return nil, err
 	}
-	if err := os.WriteFile(metaPath, newBytes, 0644); err != nil {
-		return nil, err
-	}
-	return &info, nil
+	return info, nil
 }
 
 func (fs *FileStore) SetContainerMetadata(account, container string, metadata map[string]string) (*ContainerInfo, error) {
@@ -641,97 +471,46 @@ func (fs *FileStore) GetBlob(account, container, blob string) (*BlobInfo, []byte
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.objects(account, container, blob)
 	if err != nil {
 		return nil, nil, err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
-		return nil, nil, ErrContainerNotFound
-	}
-
-	dataPath, metaPath, err := fs.safeBlobPaths(account, container, blob)
+	info, file, err := find(dir, blob)
 	if err != nil {
 		return nil, nil, err
 	}
-
-	metaBytes, err := os.ReadFile(metaPath)
+	data, err := dir.Read(file)
 	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil, ErrBlobNotFound
-		}
 		return nil, nil, err
 	}
-
-	var info BlobInfo
-	if err := json.Unmarshal(metaBytes, &info); err != nil {
-		return nil, nil, err
-	}
-
-	data, err := os.ReadFile(dataPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil, ErrBlobNotFound
-		}
-		return nil, nil, err
-	}
-	return &info, data, nil
+	return info, data, nil
 }
 
 func (fs *FileStore) GetBlobProperties(account, container, blob string) (*BlobInfo, error) {
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.objects(account, container, blob)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
-		return nil, ErrContainerNotFound
-	}
-
-	_, metaPath, err := fs.safeBlobPaths(account, container, blob)
-	if err != nil {
-		return nil, err
-	}
-
-	metaBytes, err := os.ReadFile(metaPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, ErrBlobNotFound
-		}
-		return nil, err
-	}
-
-	var info BlobInfo
-	if err := json.Unmarshal(metaBytes, &info); err != nil {
-		return nil, err
-	}
-	return &info, nil
+	info, _, err := find(dir, blob)
+	return info, err
 }
 
 func (fs *FileStore) DeleteBlob(account, container, blob string) error {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.objects(account, container, blob)
 	if err != nil {
 		return err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
-		return ErrContainerNotFound
-	}
-
-	dataPath, metaPath, err := fs.safeBlobPaths(account, container, blob)
-	if err != nil {
-		return err
-	}
-
-	if _, err := os.Stat(metaPath); os.IsNotExist(err) {
+	if err := dir.Delete(blob); errors.Is(err, os.ErrNotExist) {
 		return ErrBlobNotFound
+	} else if err != nil {
+		return err
 	}
-
-	_ = os.Remove(dataPath)
-	_ = os.Remove(metaPath)
 	return nil
 }
 
@@ -739,36 +518,37 @@ func (fs *FileStore) ListBlobs(account, container string) ([]BlobInfo, error) {
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
-	containerDir, err := fs.safeContainerDir(account, container)
+	dir, err := fs.safeContainerDir(account, container)
 	if err != nil {
 		return nil, err
 	}
-	if _, err := os.Stat(filepath.Join(containerDir, "container.json")); os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, "container.json")); os.IsNotExist(err) {
 		return nil, ErrContainerNotFound
 	}
-
-	metaDir := filepath.Join(containerDir, "meta")
-	if _, err := os.Stat(metaDir); os.IsNotExist(err) {
-		return []BlobInfo{}, nil
-	}
-
-	var blobs []BlobInfo
-	err = filepath.Walk(metaDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !strings.HasSuffix(path, ".json") {
-			return nil
-		}
-		data, readErr := os.ReadFile(path)
-		if readErr != nil {
-			return nil
-		}
-		var bi BlobInfo
-		if json.Unmarshal(data, &bi) == nil {
-			blobs = append(blobs, bi)
-		}
-		return nil
-	})
+	blobs, err := objectfiles.List[BlobInfo](objectfiles.Dir(dir))
 	if err != nil {
 		return nil, err
 	}
+	sort.Slice(blobs, func(i, j int) bool { return blobs[i].Name < blobs[j].Name })
 	return blobs, nil
+}
+
+// Clean prepares every container at startup. DevCloud v1.5.0 and earlier
+// recorded blob names as they stood in the URL, so they are decoded here.
+func (fs *FileStore) Clean() error {
+	containers, err := filepath.Glob(filepath.Join(fs.baseDir, "*", "*", "container.json"))
+	if err != nil {
+		return err
+	}
+	for _, file := range containers {
+		if err := objectfiles.Dir(filepath.Dir(file)).Clean(func(name string) string {
+			if decoded, err := url.PathUnescape(name); err == nil {
+				return decoded
+			}
+			return name
+		}); err != nil {
+			return err
+		}
+	}
+	return nil
 }

@@ -22,9 +22,13 @@ DevCloud provides local emulation for Google Cloud Platform services on port 474
 | Buckets | `DeleteBucket` | `DELETE /storage/v1/b/{bucket}` | Deletes bucket (`204 No Content` or `404 Not Found`) |
 | Objects | `ListObjects` | `GET /storage/v1/b/{bucket}/o` | Lists objects within a bucket |
 | Objects | `InsertObject` | `POST /upload/storage/v1/b/{bucket}/o?uploadType=media&name={name}` | Uploads raw binary object payload |
-| Objects | `GetObject` | `GET /storage/v1/b/{bucket}/o/{object}?alt=media` | Downloads object binary content with checksums |
+| Objects | `GetObject` | `GET /storage/v1/b/{bucket}/o/{object}?alt=media` | Downloads object binary content with checksums. The `/download/storage/v1/...` path of the client libraries works too |
 | Objects | `GetObjectMetadata` | `GET /storage/v1/b/{bucket}/o/{object}` | Returns object JSON metadata (size, contentType, md5Hash, crc32c) |
 | Objects | `DeleteObject` | `DELETE /storage/v1/b/{bucket}/o/{object}` | Removes object (`204 No Content` or `404 Not Found`) |
+
+Bucket names are global, as on Google Cloud: a request needs the project only to create or list buckets.
+
+Resumable uploads (`uploadType=resumable`) are not supported. The Python client library uses them for files over 8 MiB.
 
 ### Secret Manager (`gcpsecrets`)
 

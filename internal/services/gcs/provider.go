@@ -11,6 +11,7 @@ import (
 	"mime"
 	"mime/multipart"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/skyoo2003/devcloud/internal/auth"
@@ -36,7 +37,7 @@ func (p *Provider) Init(cfg plugin.PluginConfig) error {
 		p.dataDir = "./data/gcp-storage"
 	}
 	p.store = NewFileStore(p.dataDir)
-	return nil
+	return p.store.Clean()
 }
 
 func (p *Provider) Shutdown(ctx context.Context) error {
@@ -112,10 +113,17 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 		}
 	}
 
-	op, params := generated.MatchOperation(req.Method, req.URL.RequestURI())
-	if op == "" {
-		// Fallback match using path without query
-		op, params = generated.MatchOperation(req.Method, req.URL.Path)
+	// Client libraries download from /download/storage/v1/...
+	path := strings.TrimPrefix(req.URL.EscapedPath(), "/download")
+	op, params := generated.MatchOperation(req.Method, path)
+	if _, ok := params["object"]; ok {
+		// The router drops empty segments and does not decode, but both are part
+		// of an object name: /storage/v1/b/{bucket}/o/{object}.
+		name, err := url.PathUnescape(strings.SplitN(path, "/", 7)[6])
+		if err != nil {
+			return p.errorReply(http.StatusBadRequest, "invalid", "invalid object name"), nil
+		}
+		params["object"] = name
 	}
 
 	switch op {

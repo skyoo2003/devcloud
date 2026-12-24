@@ -37,6 +37,7 @@ func (g GCPAuth) Authenticate(r *http.Request) (Identity, bool) {
 func isGCPContext(r *http.Request) bool {
 	if strings.HasPrefix(r.URL.Path, "/storage/v1/") ||
 		strings.HasPrefix(r.URL.Path, "/upload/storage/v1/") ||
+		strings.HasPrefix(r.URL.Path, "/download/storage/v1/") ||
 		strings.HasPrefix(r.URL.Path, "/devcloud/identity/gcp") {
 		return true
 	}

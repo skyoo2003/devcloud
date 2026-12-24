@@ -185,3 +185,14 @@ def test_blob_byte_range_download(azure_blob_client):
         assert chunk == b"ABCDE"
     finally:
         client.delete_container(container_name)
+
+
+def test_blob_names_stay_separate(azure_blob_client):
+    container = azure_blob_client.create_container("test-blob-names")
+    names = ["Key", "a b", "dir/", "dir/a", "key", "p", "p/q", "v..1", "x//y", "x/y"]
+    for name in names:
+        container.upload_blob(name, "bytes of " + name)
+    assert [b.name for b in container.list_blobs()] == names
+    for name in names:
+        assert container.download_blob(name).readall().decode() == "bytes of " + name
+    container.delete_container()
