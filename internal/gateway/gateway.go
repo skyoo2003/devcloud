@@ -125,6 +125,13 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 func (g *Gateway) WithMaintenance(fn func() error) error {
 	g.resetting.Store(true)
 	defer g.resetting.Store(false)
+	for _, id := range g.registry.ActiveServices() {
+		if p, ok := g.registry.Get(id); ok {
+			if d, ok := p.(plugin.Drainer); ok {
+				d.Drain()
+			}
+		}
+	}
 	g.maintenance.Lock()
 	defer g.maintenance.Unlock()
 	return fn()

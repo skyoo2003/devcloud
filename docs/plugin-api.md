@@ -175,6 +175,10 @@ Startup uses it to resolve configuration via
 provider's config namespace without the config package needing to know which
 services exist. See [configuration.md](configuration.md#provider-namespacing).
 
+A plugin whose requests can wait for an event, such as an SQS long poll, also
+implements the optional `Drainer` interface. The gateway calls `Drain()` before a
+data reset so that waiting requests return at once instead of delaying it.
+
 ## API stability
 
 This section is the **in-tree** contract: it constrains contributors writing
@@ -195,5 +199,5 @@ the `ProtocolType` constants are stable within `v1.x`:
   [compatibility-policy.md](compatibility-policy.md).
 
 New optional capability is introduced additively (new `Options` keys, new
-`ProtocolType` values, optional side interfaces such as `ProviderScoped`), so
+`ProtocolType` values, optional side interfaces such as `ProviderScoped` and `Drainer`), so
 existing plugins keep compiling and behaving.

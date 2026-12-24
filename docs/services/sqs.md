@@ -18,7 +18,7 @@ All 23 SQS operations are handled over the JSON 1.0 protocol.
 | DeleteQueue | Delete a queue and all its messages |
 | PurgeQueue | Remove all messages from a queue |
 | SendMessage / SendMessageBatch | Send one or many messages (computes MD5 hash) |
-| ReceiveMessage | Receive messages with visibility timeout and MaxNumberOfMessages |
+| ReceiveMessage | Receive messages with visibility timeout, MaxNumberOfMessages and long polling (`WaitTimeSeconds`, or the queue's `ReceiveMessageWaitTimeSeconds`) |
 | DeleteMessage / DeleteMessageBatch | Delete one or many messages by receipt handle |
 | ChangeMessageVisibility / ChangeMessageVisibilityBatch | Adjust message visibility timeout |
 | GetQueueAttributes / SetQueueAttributes | Read/write queue attributes (incl. RedrivePolicy) |
@@ -90,4 +90,3 @@ aws --endpoint-url http://localhost:4747 sqs receive-message \
   `SetQueueAttributes`/`GetQueueAttributes` but not enforced: `SendMessage` ignores `DelaySeconds`
   and `ReceiveMessage` honors only its per-request `VisibilityTimeout` (default 30s)
 - No message retention/expiry enforcement
-- No long polling (`WaitTimeSeconds` is not honored: receives return immediately)
