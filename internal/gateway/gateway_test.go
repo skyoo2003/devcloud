@@ -4,8 +4,10 @@ package gateway
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -173,4 +175,34 @@ func TestGateway_MaintenanceGivesUpOnAStuckRequest(t *testing.T) {
 	rec := httptest.NewRecorder()
 	gw.server.Handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 	assert.Equal(t, http.StatusOK, rec.Code)
+}
+
+type bodyReader struct{ stubPlugin }
+
+func (p *bodyReader) HandleRequest(_ context.Context, _ string, r *http.Request) (*plugin.Response, error) {
+	if _, err := io.ReadAll(r.Body); err != nil {
+		return nil, err
+	}
+	return p.response, nil
+}
+
+func TestGateway_TooLargeBodyIsAClientError(t *testing.T) {
+	reg := plugin.NewRegistry()
+	reg.Register("s3", func() plugin.ServicePlugin {
+		return &bodyReader{stubPlugin{serviceID: "s3", response: &plugin.Response{StatusCode: http.StatusOK}}}
+	})
+	_, err := reg.Init("s3", plugin.PluginConfig{})
+	require.NoError(t, err)
+	router := NewServiceRouter(reg, nil)
+
+	for size, want := range map[int]int{10: http.StatusOK, 11: http.StatusBadRequest} {
+		rec := httptest.NewRecorder()
+		req := httptest.NewRequest(http.MethodPut, "/b/k", strings.NewReader(strings.Repeat("x", size)))
+		req.Body = http.MaxBytesReader(rec, req.Body, 10)
+		router.ServeHTTP(rec, req)
+		assert.Equal(t, want, rec.Code)
+		if want != http.StatusOK {
+			assert.Contains(t, rec.Body.String(), "<Code>EntityTooLarge</Code>")
+		}
+	}
 }
