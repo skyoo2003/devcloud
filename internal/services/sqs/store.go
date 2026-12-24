@@ -104,8 +104,8 @@ type QueueStore struct {
 	moveTaskSeq int64                // monotonic sequence for deterministic move-task ordering
 	port        int                  // HTTP port for queue-URL construction
 
-	draining context.Context // done once receives must stop waiting
-	drain    context.CancelFunc
+	draining  context.Context // done while receives must not wait
+	stopWaits context.CancelFunc
 }
 
 // NewQueueStore creates and returns an empty QueueStore bound to the given
@@ -115,13 +115,25 @@ func NewQueueStore(port int) *QueueStore {
 	if port <= 0 {
 		port = 4747
 	}
-	draining, drain := context.WithCancel(context.Background())
+	draining, stopWaits := context.WithCancel(context.Background())
 	return &QueueStore{
 		queues:    make(map[string]*queue),
 		moveTasks: make(map[string]*moveTask),
 		port:      port,
 		draining:  draining,
-		drain:     drain,
+		stopWaits: stopWaits,
+	}
+}
+
+// drain makes receives return without waiting until resume is called.
+func (s *QueueStore) drain() (resume func()) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.stopWaits()
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.draining, s.stopWaits = context.WithCancel(context.Background())
 	}
 }
 
@@ -569,6 +581,7 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 func (s *QueueStore) ReceiveMessageWait(ctx context.Context, queueName, accountID string, maxMessages, visibilityTimeout int, wait time.Duration) ([]*Message, error) {
 	s.mu.RLock()
 	q, exists := s.queues[queueKey(accountID, queueName)]
+	draining := s.draining
 	s.mu.RUnlock()
 	if !exists {
 		return nil, ErrQueueNotFound
@@ -582,7 +595,7 @@ func (s *QueueStore) ReceiveMessageWait(ctx context.Context, queueName, accountI
 	deadline := time.Now().Add(wait)
 	ctx, cancel := context.WithDeadline(ctx, deadline)
 	defer cancel()
-	defer context.AfterFunc(s.draining, cancel)()
+	defer context.AfterFunc(draining, cancel)()
 
 	for {
 		// Taken before looking, so a message that arrives in between is not missed.

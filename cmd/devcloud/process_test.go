@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"io"
 	"net"
@@ -13,6 +14,7 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -158,4 +160,81 @@ func TestProcess_ResetDeletesOnlyDevCloudData(t *testing.T) {
 	assert.FileExists(t, mine)
 	assert.NoDirExists(t, filepath.Join(data, "s3"))
 	assert.NoFileExists(t, filepath.Join(data, "devcloud.db"))
+}
+
+func TestProcess_ShutdownFinishesRequestsInProgress(t *testing.T) {
+	data := filepath.Join(t.TempDir(), "data")
+	s := startServer(t, data)
+	s.put("/b", "")
+	receive := func(body string) *http.Request {
+		req, err := http.NewRequest(http.MethodPost, "http://"+s.addr+"/", strings.NewReader(body))
+		require.NoError(t, err)
+		req.Header.Set("Content-Type", "application/x-amz-json-1.0")
+		return req
+	}
+	create := receive(`{"QueueName":"q"}`)
+	create.Header.Set("X-Amz-Target", "AmazonSQS.CreateQueue")
+	resp, err := http.DefaultClient.Do(create)
+	require.NoError(t, err)
+	_ = resp.Body.Close()
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	poll := make(chan int, 1)
+	go func() {
+		req := receive(`{"QueueUrl":"http://localhost/000000000000/q","WaitTimeSeconds":20}`)
+		req.Header.Set("X-Amz-Target", "AmazonSQS.ReceiveMessage")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			poll <- 0
+			return
+		}
+		_ = resp.Body.Close()
+		poll <- resp.StatusCode
+	}()
+	upload, err := net.Dial("tcp", s.addr)
+	require.NoError(t, err)
+	defer func() { _ = upload.Close() }()
+	_, err = io.WriteString(upload, "PUT /b/slow HTTP/1.1\r\nHost: x\r\nContent-Length: 10\r\n\r\nfirst")
+	require.NoError(t, err)
+	time.Sleep(300 * time.Millisecond) // let both requests reach their handlers
+
+	require.NoError(t, s.cmd.Process.Signal(syscall.SIGTERM))
+	time.Sleep(300 * time.Millisecond)
+	_, err = io.WriteString(upload, "-last")
+	require.NoError(t, err)
+	uploaded, err := http.ReadResponse(bufio.NewReader(upload), nil)
+	require.NoError(t, err)
+	_ = uploaded.Body.Close()
+	assert.Equal(t, http.StatusOK, uploaded.StatusCode)
+	assert.Equal(t, http.StatusOK, <-poll)
+	<-s.done
+	assert.Equal(t, 0, s.cmd.ProcessState.ExitCode())
+
+	s = startServer(t, data)
+	_, body := s.do(http.MethodGet, "/b/slow", "")
+	assert.Equal(t, "first-last", body)
+}
+
+func TestProcess_ServicesSurviveAFailedReset(t *testing.T) {
+	if os.Getuid() == 0 {
+		t.Skip("root can delete the file that must block the reset")
+	}
+	data := filepath.Join(t.TempDir(), "data")
+	s := startServer(t, data)
+	locked := filepath.Join(data, "s3", "locked")
+	require.NoError(t, os.MkdirAll(locked, 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(locked, "f"), nil, 0o600))
+	require.NoError(t, os.Chmod(locked, 0o500))
+	t.Cleanup(func() { _ = os.Chmod(locked, 0o700) })
+
+	status, _ := s.do(http.MethodDelete, "/devcloud/api/data", "")
+	assert.Equal(t, http.StatusInternalServerError, status)
+	assert.Contains(t, s.log.String(), "permission denied")
+	s.put("/b", "")
+
+	require.NoError(t, os.Chmod(locked, 0o700))
+	status, body := s.do(http.MethodDelete, "/devcloud/api/data", "")
+	assert.Equal(t, http.StatusOK, status)
+	assert.NotContains(t, body, `"activeServices":0`)
+	s.put("/b", "")
 }

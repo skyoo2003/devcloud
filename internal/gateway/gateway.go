@@ -23,6 +23,9 @@ type Gateway struct {
 	registry    *plugin.Registry
 	maintenance sync.RWMutex
 	resetting   atomic.Bool
+
+	resetMu   sync.Mutex    // held by the one reset that runs at a time
+	resetWait time.Duration // how long a reset waits for requests to finish
 }
 
 // New creates a Gateway that listens on the given port.
@@ -42,7 +45,7 @@ type Gateway struct {
 // service.
 func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollector *admin.LogCollector, unroutedCollector *admin.UnroutedCollector) *Gateway {
 	router := NewServiceRouter(registry, unroutedCollector)
-	g := &Gateway{registry: registry}
+	g := &Gateway{registry: registry, resetWait: 10 * time.Second}
 
 	// Logging middleware: records AWS API requests to logCollector. Only
 	// installed when there is a collector to read them.
@@ -122,19 +125,42 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 
 // WithMaintenance blocks new AWS API requests while fn runs. Admin routes are
 // intentionally left available so DELETE /devcloud/api/data can complete.
+//
+// It gives up without running fn if the requests in progress do not finish in
+// time. A client that stops reading its response would otherwise keep every
+// other client out until it disconnects.
 func (g *Gateway) WithMaintenance(fn func() error) error {
+	g.resetMu.Lock()
+	defer g.resetMu.Unlock()
 	g.resetting.Store(true)
 	defer g.resetting.Store(false)
+	resume := g.drain()
+	for deadline := time.Now().Add(g.resetWait); !g.maintenance.TryLock(); time.Sleep(10 * time.Millisecond) {
+		if time.Now().After(deadline) {
+			resume()
+			return fmt.Errorf("requests still in progress after %s", g.resetWait)
+		}
+	}
+	defer g.maintenance.Unlock()
+	return fn()
+}
+
+// drain ends requests that are waiting for an event, and makes later ones not
+// wait until resume is called.
+func (g *Gateway) drain() (resume func()) {
+	var resumes []func()
 	for _, id := range g.registry.ActiveServices() {
 		if p, ok := g.registry.Get(id); ok {
 			if d, ok := p.(plugin.Drainer); ok {
-				d.Drain()
+				resumes = append(resumes, d.Drain())
 			}
 		}
 	}
-	g.maintenance.Lock()
-	defer g.maintenance.Unlock()
-	return fn()
+	return func() {
+		for _, r := range resumes {
+			r()
+		}
+	}
 }
 
 // detectService attempts to identify the AWS service from a request path.
@@ -158,5 +184,6 @@ func (g *Gateway) Start() error {
 // Shutdown gracefully stops the server, waiting for in-flight requests to
 // complete or until ctx is cancelled.
 func (g *Gateway) Shutdown(ctx context.Context) error {
+	g.drain()
 	return g.server.Shutdown(ctx)
 }

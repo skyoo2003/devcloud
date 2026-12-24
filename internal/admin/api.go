@@ -5,6 +5,7 @@ package admin
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -68,6 +69,7 @@ func (d *API) handleData(w http.ResponseWriter, r *http.Request) {
 	}
 	active, err := d.resetData(r.Context())
 	if err != nil {
+		slog.Error("failed to reset local data", "error", err)
 		http.Error(w, "failed to reset local data", http.StatusInternalServerError)
 		return
 	}

@@ -198,3 +198,18 @@ func TestReceiveMessage_WaitTimeSecondsOverBothProtocols(t *testing.T) {
 		}
 	})
 }
+
+func TestLongPoll_WaitsAgainAfterADrainIsResumed(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		l := newLongPoll(t, nil)
+		resume := l.store.drain()
+		_, took, err := l.receive(t.Context(), 5*time.Second)
+		require.NoError(t, err)
+		assert.Zero(t, took)
+
+		resume()
+		_, took, err = l.receive(t.Context(), 5*time.Second)
+		require.NoError(t, err)
+		assert.Equal(t, 5*time.Second, took)
+	})
+}

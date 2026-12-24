@@ -47,7 +47,7 @@ func (p *SQSProvider) Init(cfg plugin.PluginConfig) error {
 }
 
 // Drain ends receives that are waiting for a message.
-func (p *SQSProvider) Drain() { p.store.drain() }
+func (p *SQSProvider) Drain() (resume func()) { return p.store.drain() }
 
 // Shutdown releases waiting receives; the in-memory store needs no cleanup.
 func (p *SQSProvider) Shutdown(_ context.Context) error {

@@ -151,6 +151,12 @@ A reset deletes `devcloud.db` and the directory of each configured service. It l
 
 Only one DevCloud process can use a data directory at a time. A second server, or `--reset-data` while a server is running, exits with an error. DevCloud holds this lock on `<storage.data_dir>/devcloud.lock`, so it does not cover a service whose `data_dir` is outside `storage.data_dir`.
 
+A reset over HTTP waits up to 10 seconds for requests in progress. If they do not finish, or if a file cannot be deleted, it returns 500, logs the reason, and DevCloud keeps serving. Send the request again after you remove the cause.
+
+## Shutdown
+
+On `SIGTERM` or `SIGINT`, DevCloud stops accepting connections and waits up to 15 seconds for requests in progress. It then gives services 5 seconds to clean up. `docker stop` kills a container after 10 seconds by default, so use `docker stop -t 25` if you send large or slow uploads. A second signal exits at once.
+
 | Service | Default `data_dir` | Backend | Contents |
 |---------|-------------------|---------|----------|
 | S3 | `./data/s3` | Filesystem + SQLite | Object payloads, `metadata.db` |
