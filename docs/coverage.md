@@ -7,7 +7,7 @@ three GCP services and DevCloud's own identity service.
 
 | Number | What it means | Today |
 |---|---|---|
-| **Registered** | The gateway routes the service, so the call reaches DevCloud instead of the real cloud. | **472** |
+| **Registered** | The gateway routes the service, so a call sent to DevCloud reaches a provider instead of an `UnknownService` error. | **472** |
 | **Serving ≥1 operation** | At least one operation returns a real, store-backed answer. | **469** |
 | **Registered-only** | Routed, but every operation declines with a clean error. | **3** |
 | **Compatibility-tested** | A boto3 test exercises the service in CI and passes. | **433** |
@@ -26,8 +26,8 @@ denominators, because [routing and depth are two targets](#the-target):
 The **serving target** column is the depth promise: every registered service
 except the 257 the [demand study](demand.md) found too little demand for. The **all
 registered** column adds those 257 back, and with them 7,968 operations that
-exist so an SDK call cannot leave for a billable account, not because DevCloud
-promises to serve them well.
+exist so an SDK call finds a provider, not because DevCloud promises to serve
+them well.
 
 So the two shares answer different questions, and reading the right-hand one as
 a fidelity regression is the mistake this split exists to prevent. Registering
@@ -38,10 +38,10 @@ the whole intended depth of the long tail. Promotion out of it happens
 [on request, with a use case](fidelity-manifest.md#getting-an-operation-promoted).
 
 > **Two targets, not one: routing is 472 of 472, depth is 215.** Every service
-> AWS publishes is registered, so no AWS call can leave for a billable account;
-> that is a safety property and it admits no smaller number. Depth is the
-> separate, smaller promise: the 205 AWS services the evidence supports, plus the
-> 10 services outside AWS. See [The target](#the-target).
+> AWS publishes is registered, so no AWS call sent to DevCloud fails as an
+> unknown service. Depth is the separate, smaller promise: the 205 AWS services
+> the evidence supports, plus the 10 services outside AWS. See
+> [The target](#the-target).
 
 Every figure on this page is asserted against the binary by
 `go test ./cmd/devcloud/`. Editing one here without the code moving fails CI, and
@@ -82,9 +82,10 @@ protocols the parser did not read; both protocols and native CBOR serialization 
 supported.
 
 Registering a service the engine cannot serve is deliberate. The alternative is
-worse: an *unregistered* service is not routed, so the SDK call leaves the
-machine and bills a real AWS account. A registered-only service answers locally,
-in AWS's own error vocabulary. What it must never do is fabricate a success:
+worse: an *unregistered* service is not routed, so the gateway answers every call
+with a generic `UnknownService` 400. A registered-only service declines each
+operation in AWS's own error vocabulary. What it must never do is fabricate a
+success:
 `test/compatibility/test_service_smoke.py::test_registered_only_service_declines_cleanly`
 is the check that keeps that true.
 
@@ -156,10 +157,11 @@ DevCloud publishes **two** targets. They answer different questions, and reading
 one as the other is the mistake this page exists to prevent.
 
 - **Routing: every service AWS publishes, and it is met.** A registered service
-  is answered at `localhost:4747`; an unregistered one is not routed, so the SDK
-  call leaves the machine and bills a real AWS account. That is a safety
-  property, not a capability claim, and the only number that satisfies it is all
-  of them.
+  has a provider at `localhost:4747`; an unregistered one gets an `UnknownService`
+  400 from the gateway. Neither leaves the machine. What keeps a call off a real,
+  billable account is the client's endpoint setting, not registration: an SDK
+  client without `endpoint_url` goes to AWS whatever DevCloud registers. Routing
+  is not a capability claim.
 - **Serving depth: 215 services, and it is met.** Depth is what costs, so for AWS
   it follows evidence of demand rather than the shape of AWS's catalogue. The
   study below is that evidence, and it still supports the 205 services decided on
@@ -168,7 +170,7 @@ one as the other is the mistake this page exists to prevent.
 
 | Axis | Services | Governed by |
 |---|---|---|
-| **Routing target** | **472 / 472 - met** | leak-zero; every model AWS publishes is registered, plus 10 services outside AWS |
+| **Routing target** | **472 / 472 - met** | every model AWS publishes is registered, plus 10 services outside AWS |
 | **Serving target** | **215 - met** | the demand study below, sampled 2026-09-05 (205), plus 10 services outside AWS |
 | Registered and engine-served, outside the serving target | 257 | no depth promise; see the [CRUD engine](crud-engine.md) |
 

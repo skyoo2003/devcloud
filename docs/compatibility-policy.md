@@ -176,7 +176,7 @@ useful: it is evidence for tightening the policy in a future major.
 ## Lambda execution scope
 
 Wire compatibility and code execution have separate gates. Python 3.12 and Node
-22 execute via standardized workload runtimes (Container, WASM, or Process) with actual payload, environment, exception, timeout,
+22 execute in OCI containers with actual payload, environment, exception, timeout,
 version and event delivery assertions in `test_lambda_runtime.py`. The required
 `lambda-runtime` CI job enables them with `DEVCLOUD_LAMBDA_RUNTIME_TESTS=1`; its
 missing runtime/image failures cannot be skipped. The ordinary suite checks

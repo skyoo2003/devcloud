@@ -1,6 +1,8 @@
 # DevCloud
 
-A local development companion for cloud-native applications. Iterate fast without cloud bills, then deploy cleanly to your target cloud provider.
+**Build against a local cloud. Ship to the real one.**
+
+DevCloud emulates AWS, Azure, and GCP APIs on `localhost:4747`, so you can develop and test without a cloud account. AWS goes deepest. How faithful an answer is varies by operation, and the [fidelity manifest](docs/fidelity-manifest.md) says whether each one is hand-written, served by a generic CRUD engine, or unimplemented.
 
 ![CI](https://github.com/skyoo2003/devcloud/actions/workflows/ci.yml/badge.svg)
 ![Go](https://img.shields.io/badge/Go-1.26-00ADD8)
@@ -22,17 +24,17 @@ Every integration test against a live cloud account costs money, every feature b
 - **Iterate without bills**: run integration tests at local speeds instead of waiting on remote provisioning.
 - **Onboard in minutes**: start a single container or binary, and your team is ready to build.
 - **Unified multi-cloud on port 4747**: route AWS, Azure, and GCP workloads transparently through one endpoint.
-- **Pluggable workload runtimes**: execute serverless functions with standard OCI container runtimes (Docker, Podman, nerdctl), WebAssembly, or isolated host processes without mandatory daemons.
-- **Ship with confidence**: verified against official SDKs and CLIs with automated compatibility suites.
+- **Run Lambda handlers in containers**: Python 3.12 and Node.js 22 functions execute in the AWS runtime images through Docker, Podman, or nerdctl. Everything else runs without a container engine.
+- **Checked with real clients**: a boto3 suite runs in CI on every pull request. [SDK and CLI compatibility](#features) lists what each cloud is tested with.
 
 DevCloud serves as a local on-ramp to cloud providers, not a production replacement. The goal is to make the transition from local development to cloud deployment straightforward and predictable.
 
 ## Features
 
-- **472 services registered, 469 serving at least one operation**: every service AWS publishes is routed locally to prevent billable leaks, alongside Azure, GCP and federated identity services. See [coverage.md](docs/coverage.md) for depth and routing targets.
+- **Published depth, per operation**: AWS core services are hand-written, and most of the long tail is answered by a generic [CRUD engine](docs/crud-engine.md) that does not validate input. Routing is wider than support: 472 services are registered, 469 serving at least one operation. See [coverage.md](docs/coverage.md) for how deep each group goes.
 - **Multi-cloud API emulation**: Azure (Blob Storage, Queue Storage, Table Storage, Cosmos DB, Key Vault, App Configuration) and GCP (Cloud Storage, Secret Manager, Cloud Pub/Sub) served transparently alongside AWS on port 4747.
-- **Universal workload runtime**: pluggable OCI (Docker, Podman, nerdctl), WebAssembly, and host process drivers for serverless workloads, enabling zero-daemon local execution.
-- **SDK and CLI compatibility**: verified in CI against official AWS (boto3, aws CLI), Azure (Python SDK, az CLI), and GCP (Python SDK, gcloud CLI) client tooling.
+- **Lambda execution**: `python3.12` and `nodejs22.x` handlers run in OCI containers. Invoking a function needs Docker, Podman, or nerdctl. Managing functions does not. See [Lambda](docs/services/lambda.md).
+- **SDK and CLI compatibility**: CI runs a boto3 suite for AWS, one AWS CLI call (`sts get-caller-identity`), and the official Azure SDK for Python against Blob Storage. The other Azure services and all GCP services are tested with plain HTTP requests, not with their SDKs, `az`, or `gcloud`.
 - **Cross-service and federated identity**: CloudFormation orchestration, DynamoDB Streams to Lambda, EventBridge targets, S3 to Lambda, and cross-cloud OIDC and STS federation.
 - **Smithy and OpenAPI codegen**: Go types, routers, and error catalogues generated from official API models, kept current with automated sync workflows.
 - **Single binary, zero-config**: one port (4747), no mandatory configuration file required; customizable via environment variables and devcloud.yaml.
