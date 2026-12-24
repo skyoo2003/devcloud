@@ -103,9 +103,32 @@ func (p *S3Provider) Shutdown(_ context.Context) error {
 
 // HandleRequest routes the incoming HTTP request to the appropriate S3 operation.
 func (p *S3Provider) HandleRequest(ctx context.Context, op string, req *http.Request) (*plugin.Response, error) {
+	// Read uploads before taking the lock, so a slow client holds up only itself.
+	// shortcut: every upload in flight is held in memory, spool to a temporary
+	// file if large parallel uploads need too much.
+	if req.Body != nil && (req.Method == http.MethodPut || req.Method == http.MethodPost) {
+		data, err := io.ReadAll(req.Body)
+		if err != nil {
+			return nil, err
+		}
+		req.Body = heldBody{bytes.NewBuffer(data)}
+	}
 	p.objectMu.Lock()
 	defer p.objectMu.Unlock()
 	return p.handleRequestLocked(ctx, op, req)
+}
+
+// heldBody is a request body that is already in memory.
+type heldBody struct{ *bytes.Buffer }
+
+func (heldBody) Close() error { return nil }
+
+// readBody returns the request body, without a second copy when it is held.
+func readBody(req *http.Request) ([]byte, error) {
+	if held, ok := req.Body.(heldBody); ok {
+		return held.Bytes(), nil
+	}
+	return io.ReadAll(req.Body)
 }
 
 func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *http.Request) (*plugin.Response, error) {
@@ -747,7 +770,7 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 }
 
 func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.Request) (*plugin.Response, error) {
-	data, err := io.ReadAll(req.Body)
+	data, err := readBody(req)
 	if err != nil {
 		return nil, err
 	}
@@ -857,7 +880,7 @@ func (p *S3Provider) deleteObject(_ context.Context, bucket, key string) (*plugi
 }
 
 func (p *S3Provider) listObjects(_ context.Context, bucket, prefix, delimiter string) (*plugin.Response, error) {
-	objects, err := p.metaStore.ListObjects(bucket, prefix, defaultAccountID, 0)
+	objects, err := p.metaStore.ListObjects(bucket, prefix, "", defaultAccountID, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -916,24 +939,21 @@ func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Value
 		}
 	}
 
-	// Fetch all objects matching prefix (no limit at DB level for pagination)
-	all, err := p.metaStore.ListObjects(bucket, prefix, defaultAccountID, 0)
+	// continuation-token takes precedence over start-after
+	after := startAfter
+	if continuationToken != "" {
+		after = continuationToken
+	}
+
+	// One key past the page shows whether it is truncated. Grouping by delimiter
+	// can fold any number of keys into one entry, so it needs them all.
+	limit := maxKeys + 1
+	if delimiter != "" {
+		limit = 0
+	}
+	objects, err := p.metaStore.ListObjects(bucket, prefix, after, defaultAccountID, limit)
 	if err != nil {
 		return nil, err
-	}
-
-	// Determine the marker: continuation-token takes precedence over start-after
-	marker := startAfter
-	if continuationToken != "" {
-		marker = continuationToken
-	}
-
-	// Filter objects that come after the marker
-	var filtered []ObjectMeta
-	for _, o := range all {
-		if marker == "" || o.Key > marker {
-			filtered = append(filtered, o)
-		}
 	}
 
 	result := listBucketV2Result{
@@ -946,43 +966,29 @@ func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Value
 		StartAfter:        startAfter,
 	}
 
-	if delimiter != "" {
-		seen := make(map[string]bool)
-		count := 0
-		for _, o := range filtered {
-			if count >= maxKeys {
-				result.IsTruncated = true
-				result.NextContinuationToken = o.Key
-				break
-			}
+	var lastKey, lastPrefix string
+	for _, o := range objects {
+		var cp string
+		if delimiter != "" {
 			rest := strings.TrimPrefix(o.Key, prefix)
 			if idx := strings.Index(rest, delimiter); idx >= 0 {
-				cp := prefix + rest[:idx+len(delimiter)]
-				if !seen[cp] {
-					seen[cp] = true
-					result.CommonPrefixes = append(result.CommonPrefixes, commonPrefixes{Prefix: cp})
-					count++
-				}
-			} else {
-				result.Contents = append(result.Contents, objectXML{
-					Key:          o.Key,
-					LastModified: o.LastModified.UTC().Format(time.RFC3339),
-					ETag:         o.ETag,
-					Size:         o.Size,
-				})
-				count++
+				cp = prefix + rest[:idx+len(delimiter)]
 			}
 		}
-		result.KeyCount = count
-	} else {
-		total := len(filtered)
-		if total > maxKeys {
-			result.IsTruncated = true
-			result.NextContinuationToken = filtered[maxKeys].Key
-			filtered = filtered[:maxKeys]
+		// Keys are sorted, so those sharing a common prefix are adjacent.
+		if cp != "" && cp == lastPrefix {
+			lastKey = o.Key
+			continue
 		}
-		result.KeyCount = len(filtered)
-		for _, o := range filtered {
+		if result.KeyCount == maxKeys {
+			// The token is the last key covered: the next page starts after it.
+			result.IsTruncated = true
+			result.NextContinuationToken = lastKey
+			break
+		}
+		if cp != "" {
+			result.CommonPrefixes = append(result.CommonPrefixes, commonPrefixes{Prefix: cp})
+		} else {
 			result.Contents = append(result.Contents, objectXML{
 				Key:          o.Key,
 				LastModified: o.LastModified.UTC().Format(time.RFC3339),
@@ -990,6 +996,8 @@ func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Value
 				Size:         o.Size,
 			})
 		}
+		result.KeyCount++
+		lastKey, lastPrefix = o.Key, cp
 	}
 
 	return xmlResponse(http.StatusOK, result)
@@ -1037,7 +1045,7 @@ func (p *S3Provider) uploadPart(_ context.Context, bucket, key, uploadID, partNu
 		return nil, err
 	}
 
-	data, err := io.ReadAll(req.Body)
+	data, err := readBody(req)
 	if err != nil {
 		return nil, err
 	}

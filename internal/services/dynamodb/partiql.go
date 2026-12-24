@@ -161,7 +161,7 @@ func (p *DynamoDBProvider) executeSelect(stmt string, params []*AttributeValue) 
 	// Check if WHERE clause exists
 	whereIdx := strings.Index(upper, " WHERE ")
 	if whereIdx == -1 {
-		return p.store.Scan(tableName)
+		return p.store.Scan(tableName, nil, 0)
 	}
 
 	wherePart := strings.TrimSpace(stmt[whereIdx+7:])
@@ -185,7 +185,7 @@ func (p *DynamoDBProvider) executeSelect(stmt string, params []*AttributeValue) 
 }
 
 func (p *DynamoDBProvider) scanAndFilter(tableName, wherePart string, params []*AttributeValue) ([]Item, error) {
-	items, err := p.store.Scan(tableName)
+	items, err := p.store.Scan(tableName, nil, 0)
 	if err != nil {
 		return nil, err
 	}

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -19,6 +20,8 @@ var (
 	ErrTableAlreadyExists = errors.New("table already exists")
 	ErrTableNotFound      = errors.New("table not found")
 	ErrItemNotFound       = errors.New("item not found")
+
+	errBadStartKey = errors.New("invalid ExclusiveStartKey")
 )
 
 // KeyDef describes a DynamoDB key attribute definition.
@@ -550,72 +553,136 @@ func (s *DynamoStore) DeleteItem(tableName string, key Item) error {
 	})
 }
 
-// Query returns items with the given partition key value, ordered by sort key.
-// If sortKeyPrefix is non-empty, only items whose sort key starts with it are returned.
-func (s *DynamoStore) Query(tableName string, partitionKeyValue string, sortKeyPrefix string) ([]Item, error) {
+// sortBound is one comparison that a sort key must satisfy, such as >= "a". op
+// goes into SQL as is, so it must never come from a request unchecked.
+type sortBound struct{ op, value string }
+
+// beginsWith bounds a sort key to a prefix. A byte range rather than LIKE:
+// SQLite's LIKE is ASCII case-insensitive and cannot use the primary key.
+func beginsWith(prefix string) []sortBound {
+	bounds := []sortBound{{">=", prefix}}
+	if upper := prefixUpperBound(prefix); upper != "" {
+		bounds = append(bounds, sortBound{"<", upper})
+	}
+	return bounds
+}
+
+// ItemQuery selects items that share a partition key, in sort key order.
+type ItemQuery struct {
+	Table        string
+	Index        string // empty for the table itself
+	PartitionKey string
+	SortKey      []sortBound
+	StartAfter   Item // key attributes of the last item already read, if any
+	Limit        int  // 0 for no limit
+	Descending   bool
+}
+
+// Query returns the items q selects. An unknown index has no items.
+func (s *DynamoStore) Query(q ItemQuery) ([]Item, error) {
+	s.mu.RLock()
+	table, exists := s.tables[q.Table]
+	s.mu.RUnlock()
+	if !exists {
+		return nil, ErrTableNotFound
+	}
+
+	stmt := `SELECT data FROM ddb_items WHERE table_name = ? AND pk = ?`
+	args := []any{q.Table, q.PartitionKey}
+	column, key := "sk", table.SortKey
+	if q.Index != "" {
+		idx := findIndex(table, q.Index)
+		if idx == nil {
+			return nil, nil
+		}
+		stmt = `SELECT data FROM ddb_gsi WHERE table_name = ? AND index_name = ? AND gsi_pk = ?`
+		args = []any{q.Table, q.Index, q.PartitionKey}
+		column, key = "gsi_sk", indexKey(*idx, "RANGE")
+	}
+
+	sorted := column
+	if key != nil {
+		sorted = orderByColumn(column, key.Type)
+	}
+	for _, b := range q.SortKey {
+		stmt += " AND " + sorted + " " + b.op + " ?"
+		args = append(args, b.value)
+	}
+
+	// The order must be total, or a page could end between two rows that compare
+	// equal and the next page would skip one.
+	columns := []string{column}
+	if sorted != column {
+		columns = []string{sorted, column} // 1 and 1.0 are equal numbers
+	}
+	if q.Index != "" {
+		columns = append(columns, "item_pk", "item_sk") // index keys are not unique
+	}
+	var after []any
+	if q.StartAfter != nil {
+		pk, sk, err := keyValues(table, q.StartAfter)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", errBadStartKey, err)
+		}
+		last := sk
+		if q.Index != "" {
+			last = ""
+			if key != nil {
+				if last, err = attributeStringValue(q.StartAfter[key.Name]); err != nil {
+					return nil, fmt.Errorf("%w: %q: %w", errBadStartKey, key.Name, err)
+				}
+			}
+		}
+		after = []any{last}
+		if sorted != column {
+			after = append(after, last)
+		}
+		if q.Index != "" {
+			after = append(after, pk, sk)
+		}
+	}
+	return s.queryPage(stmt, args, columns, after, q.Limit, q.Descending)
+}
+
+// Scan returns the items of a table in key order, after startAfter if it is
+// set, up to limit items if it is not 0.
+func (s *DynamoStore) Scan(tableName string, startAfter Item, limit int) ([]Item, error) {
 	s.mu.RLock()
 	table, exists := s.tables[tableName]
 	s.mu.RUnlock()
 	if !exists {
 		return nil, ErrTableNotFound
 	}
-
-	query := `SELECT data FROM ddb_items WHERE table_name = ? AND pk = ?`
-	args := []any{tableName, partitionKeyValue}
-	sortKeyType := ""
-	if table.SortKey != nil {
-		sortKeyType = table.SortKey.Type
-		if sortKeyPrefix != "" {
-			// Half-open byte range rather than LIKE: SQLite's LIKE is ASCII
-			// case-insensitive, but a begins_with sort-key prefix must match
-			// case-sensitively (and the range uses the primary-key index).
-			query += ` AND sk >= ?`
-			args = append(args, sortKeyPrefix)
-			if upper := prefixUpperBound(sortKeyPrefix); upper != "" {
-				query += ` AND sk < ?`
-				args = append(args, upper)
-			}
+	var after []any
+	if startAfter != nil {
+		pk, sk, err := keyValues(table, startAfter)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", errBadStartKey, err)
 		}
+		after = []any{pk, sk}
 	}
-	query += ` ORDER BY ` + orderByColumn("sk", sortKeyType)
+	return s.queryPage(`SELECT data FROM ddb_items WHERE table_name = ?`, []any{tableName},
+		[]string{"pk", "sk"}, after, limit, false)
+}
+
+// queryPage completes a SELECT that ends in its WHERE clause. columns order the
+// rows, and after holds their values in the last row already read.
+func (s *DynamoStore) queryPage(query string, args []any, columns []string, after []any, limit int, descending bool) ([]Item, error) {
+	beyond, direction := ">", ""
+	if descending {
+		beyond, direction = "<", " DESC"
+	}
+	if after != nil {
+		query += " AND (" + strings.Join(columns, ", ") + ") " + beyond +
+			" (?" + strings.Repeat(", ?", len(after)-1) + ")"
+		args = append(args, after...)
+	}
+	query += " ORDER BY " + strings.Join(columns, direction+", ") + direction
+	if limit > 0 {
+		query += " LIMIT ?"
+		args = append(args, limit)
+	}
 	return s.queryItems(query, args)
-}
-
-// Scan returns all items in a table.
-func (s *DynamoStore) Scan(tableName string) ([]Item, error) {
-	s.mu.RLock()
-	_, exists := s.tables[tableName]
-	s.mu.RUnlock()
-	if !exists {
-		return nil, ErrTableNotFound
-	}
-	return s.queryItems(`SELECT data FROM ddb_items WHERE table_name = ? ORDER BY pk, sk`, []any{tableName})
-}
-
-// QueryGSI returns items whose value for the index's HASH key attribute equals
-// pkValue, via an indexed lookup on the ddb_gsi projection maintained by
-// PutItem/DeleteItem. An unknown index simply has no rows and yields an empty
-// result (not an error) — matching how the provider surfaces it as an empty
-// Query response; a real ValidationException would belong in the provider.
-func (s *DynamoStore) QueryGSI(tableName, indexName, pkValue string) ([]Item, error) {
-	s.mu.RLock()
-	table, exists := s.tables[tableName]
-	s.mu.RUnlock()
-	if !exists {
-		return nil, ErrTableNotFound
-	}
-	rangeType := ""
-	for _, idx := range allIndexes(table) {
-		if idx.IndexName == indexName {
-			if rk := indexKey(idx, "RANGE"); rk != nil {
-				rangeType = rk.Type
-			}
-			break
-		}
-	}
-	return s.queryItems(
-		`SELECT data FROM ddb_gsi WHERE table_name = ? AND index_name = ? AND gsi_pk = ? ORDER BY `+orderByColumn("gsi_sk", rangeType),
-		[]any{tableName, indexName, pkValue})
 }
 
 // hasSecondaryIndexes reports whether the table has any secondary index.
@@ -631,6 +698,16 @@ func allIndexes(table *TableInfo) []IndexDef {
 	out = append(out, table.GlobalSecondaryIndexes...)
 	out = append(out, table.LocalSecondaryIndexes...)
 	return out
+}
+
+// findIndex returns the table's index with the given name, or nil.
+func findIndex(table *TableInfo, name string) *IndexDef {
+	for _, idx := range allIndexes(table) {
+		if idx.IndexName == name {
+			return &idx
+		}
+	}
+	return nil
 }
 
 // indexKey returns the index's key definition of the given kind ("HASH" or

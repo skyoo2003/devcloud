@@ -3,6 +3,7 @@
 package sqs
 
 import (
+	"context"
 	"crypto/md5"
 	"crypto/rand"
 	"crypto/sha256"
@@ -11,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -70,6 +72,7 @@ type queue struct {
 	messages   []*Message
 	attributes map[string]string
 	mu         sync.Mutex
+	changed    chan struct{} // closed by wake, then replaced
 
 	// Tags support
 	tags map[string]string
@@ -85,6 +88,14 @@ type queue struct {
 	seqCounter        int64
 }
 
+// wake releases every receive waiting on q. Call it, holding q.mu, after any
+// change that can make a message visible sooner. A visibility timeout running
+// out needs no call: waiters watch the clock for that.
+func (q *queue) wake() {
+	close(q.changed)
+	q.changed = make(chan struct{})
+}
+
 // QueueStore is a thread-safe in-memory store for SQS queues.
 type QueueStore struct {
 	mu          sync.RWMutex
@@ -92,6 +103,9 @@ type QueueStore struct {
 	moveTasks   map[string]*moveTask // key: task handle
 	moveTaskSeq int64                // monotonic sequence for deterministic move-task ordering
 	port        int                  // HTTP port for queue-URL construction
+
+	draining context.Context // done once receives must stop waiting
+	drain    context.CancelFunc
 }
 
 // NewQueueStore creates and returns an empty QueueStore bound to the given
@@ -101,10 +115,13 @@ func NewQueueStore(port int) *QueueStore {
 	if port <= 0 {
 		port = 4747
 	}
+	draining, drain := context.WithCancel(context.Background())
 	return &QueueStore{
 		queues:    make(map[string]*queue),
 		moveTasks: make(map[string]*moveTask),
 		port:      port,
+		draining:  draining,
+		drain:     drain,
 	}
 }
 
@@ -155,6 +172,7 @@ func (s *QueueStore) CreateQueueWithAttributes(name, accountID string, attrs map
 			CreatedAt: time.Now(),
 		},
 		messages:          make([]*Message, 0),
+		changed:           make(chan struct{}),
 		attributes:        make(map[string]string),
 		tags:              make(map[string]string),
 		IsFIFO:            isFIFO,
@@ -184,13 +202,17 @@ func (s *QueueStore) DeleteQueue(name, accountID string) error {
 	key := queueKey(accountID, name)
 
 	s.mu.Lock()
-	defer s.mu.Unlock()
+	q, exists := s.queues[key]
+	delete(s.queues, key)
+	s.mu.Unlock()
 
-	if _, exists := s.queues[key]; !exists {
+	if !exists {
 		return ErrQueueNotFound
 	}
 
-	delete(s.queues, key)
+	q.mu.Lock()
+	q.wake() // waiting receives find the queue gone
+	q.mu.Unlock()
 	return nil
 }
 
@@ -325,6 +347,7 @@ func (s *QueueStore) SendMessageFull(queueName, accountID, body string, attrs ma
 	}
 
 	q.messages = append(q.messages, msg)
+	q.wake()
 
 	return msgID, nil
 }
@@ -532,10 +555,70 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 	if len(dead) > 0 {
 		dlqQueue.mu.Lock()
 		dlqQueue.messages = append(dlqQueue.messages, dead...)
+		dlqQueue.wake()
 		dlqQueue.mu.Unlock()
 	}
 
 	return result, nil
+}
+
+// ReceiveMessageWait is ReceiveMessage, except that it waits for a message when
+// none is visible. It returns empty-handed after wait, when ctx ends, or when
+// the store drains. A negative wait means the queue's own
+// ReceiveMessageWaitTimeSeconds.
+func (s *QueueStore) ReceiveMessageWait(ctx context.Context, queueName, accountID string, maxMessages, visibilityTimeout int, wait time.Duration) ([]*Message, error) {
+	s.mu.RLock()
+	q, exists := s.queues[queueKey(accountID, queueName)]
+	s.mu.RUnlock()
+	if !exists {
+		return nil, ErrQueueNotFound
+	}
+	if wait < 0 {
+		q.mu.Lock()
+		seconds, _ := strconv.Atoi(q.attributes["ReceiveMessageWaitTimeSeconds"])
+		q.mu.Unlock()
+		wait = time.Duration(seconds) * time.Second
+	}
+	deadline := time.Now().Add(wait)
+	ctx, cancel := context.WithDeadline(ctx, deadline)
+	defer cancel()
+	defer context.AfterFunc(s.draining, cancel)()
+
+	for {
+		// Taken before looking, so a message that arrives in between is not missed.
+		q.mu.Lock()
+		changed := q.changed
+		q.mu.Unlock()
+
+		msgs, err := s.ReceiveMessage(queueName, accountID, maxMessages, visibilityTimeout)
+		if err != nil || len(msgs) > 0 || ctx.Err() != nil {
+			return msgs, err
+		}
+
+		visible := time.NewTimer(time.Until(q.nextVisible(deadline)))
+		select {
+		case <-changed:
+		case <-visible.C:
+		case <-ctx.Done():
+			// No last look: the client may be gone, and would lose the message.
+			visible.Stop()
+			return nil, nil
+		}
+		visible.Stop()
+	}
+}
+
+// nextVisible returns when the next in-flight message becomes visible again, or
+// limit if that is sooner.
+func (q *queue) nextVisible(limit time.Time) time.Time {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	for _, msg := range q.messages {
+		if !msg.deleted && msg.invisibleUntil.Before(limit) {
+			limit = msg.invisibleUntil
+		}
+	}
+	return limit
 }
 
 // arnToQueueName extracts queue name from an ARN like arn:aws:sqs:region:accountID:queueName.
@@ -565,6 +648,7 @@ func (s *QueueStore) ChangeMessageVisibility(accountID, queueName, receiptHandle
 	for _, msg := range q.messages {
 		if msg.ReceiptHandle == receiptHandle && !msg.deleted {
 			msg.invisibleUntil = time.Now().Add(time.Duration(visibilityTimeout) * time.Second)
+			q.wake()
 			return nil
 		}
 	}
@@ -810,6 +894,7 @@ func (s *QueueStore) StartMessageMoveTask(sourceArn, destArn string, maxRate int
 		m.deleted = false
 		dst.messages = append(dst.messages, m)
 	}
+	dst.wake()
 	dst.mu.Unlock()
 
 	handle := randomID(16)

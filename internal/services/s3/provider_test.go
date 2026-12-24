@@ -7,10 +7,14 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"io"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
 	"github.com/stretchr/testify/assert"
@@ -131,6 +135,110 @@ func TestS3Provider_ListObjectsV2(t *testing.T) {
 	var result2 listBucketV2Result
 	require.NoError(t, xml.Unmarshal(resp2.Body, &result2))
 	assert.GreaterOrEqual(t, result2.KeyCount, 1)
+}
+
+// Following the continuation token must return every entry exactly once, with
+// and without a delimiter.
+func TestS3Provider_ListObjectsV2_PagesCoverEveryEntry(t *testing.T) {
+	p := newTestProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+
+	keys := []string{"a", "b/1", "b/2", "b/3", "c", "d/1", "e", "f"}
+	_, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/pages", nil))
+	require.NoError(t, err)
+	for _, k := range keys {
+		_, err = p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/pages/"+k, strings.NewReader("x")))
+		require.NoError(t, err)
+	}
+
+	walk := func(delimiter string, maxKeys int) []string {
+		var got []string
+		token := ""
+		for range len(keys) + 1 {
+			q := url.Values{"list-type": {"2"}, "max-keys": {strconv.Itoa(maxKeys)}, "delimiter": {delimiter}, "continuation-token": {token}}
+			resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("GET", "/pages?"+q.Encode(), nil))
+			require.NoError(t, err)
+			var page listBucketV2Result
+			require.NoError(t, xml.Unmarshal(resp.Body, &page))
+			assert.LessOrEqual(t, page.KeyCount, maxKeys)
+			for _, o := range page.Contents {
+				got = append(got, o.Key)
+			}
+			for _, cp := range page.CommonPrefixes {
+				got = append(got, cp.Prefix)
+			}
+			if token = page.NextContinuationToken; !page.IsTruncated {
+				return got
+			}
+		}
+		t.Fatal("listing never ended")
+		return nil
+	}
+	for maxKeys := 1; maxKeys <= len(keys); maxKeys++ {
+		assert.ElementsMatch(t, keys, walk("", maxKeys), "max-keys=%d", maxKeys)
+		assert.ElementsMatch(t, []string{"a", "b/", "c", "d/", "e", "f"}, walk("/", maxKeys), "delimiter, max-keys=%d", maxKeys)
+	}
+}
+
+func TestS3Provider_ListObjectsV2_PrefixIsExact(t *testing.T) {
+	p := newTestProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+
+	_, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/exact", nil))
+	require.NoError(t, err)
+	for _, k := range []string{"log", "log_1", "logs/1", "LOG_2", "loh", "log¿1", "É"} {
+		_, err = p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/exact/"+url.PathEscape(k), strings.NewReader("x")))
+		require.NoError(t, err)
+	}
+	for _, tc := range []struct {
+		prefix, startAfter string
+		want               int
+	}{
+		{"log", "", 4}, {"log_", "", 1}, {"LOG", "", 1}, {"log¿", "", 1},
+		{"log", "log", 3}, {"log", "a", 4}, {"log", "z", 0}, {"", "", 7},
+	} {
+		q := url.Values{"list-type": {"2"}, "prefix": {tc.prefix}, "start-after": {tc.startAfter}}
+		resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("GET", "/exact?"+q.Encode(), nil))
+		require.NoError(t, err)
+		assert.Equal(t, tc.want, strings.Count(string(resp.Body), "<Key>"), "prefix %q after %q", tc.prefix, tc.startAfter)
+	}
+}
+
+// An upload whose client is still sending must not hold up other requests.
+func TestS3Provider_SlowUploadDoesNotBlockOthers(t *testing.T) {
+	p := newTestProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+	_, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/slow", nil))
+	require.NoError(t, err)
+
+	body, client := io.Pipe()
+	uploaded := make(chan error, 1)
+	go func() {
+		_, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/slow/big", body))
+		uploaded <- err
+	}()
+	_, err = client.Write([]byte("first ")) // returns once the provider is reading
+	require.NoError(t, err)
+
+	other := make(chan error, 1)
+	go func() {
+		_, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("GET", "/slow?list-type=2", nil))
+		other <- err
+	}()
+	select {
+	case err := <-other:
+		require.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		t.Error("a listing waited for another client's upload")
+	}
+
+	_, err = client.Write([]byte("last"))
+	require.NoError(t, err)
+	require.NoError(t, client.Close())
+	require.NoError(t, <-uploaded)
+	resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("GET", "/slow/big", nil))
+	require.NoError(t, err)
+	assert.Equal(t, "first last", string(resp.Body))
 }
 
 func TestS3Provider_ListObjectsV2_WithPrefix(t *testing.T) {

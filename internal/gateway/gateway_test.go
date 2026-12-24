@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/skyoo2003/devcloud/internal/admin"
 	"github.com/skyoo2003/devcloud/internal/plugin"
@@ -87,4 +88,43 @@ func TestGateway_StartShutdown(t *testing.T) {
 
 	startErr := <-errCh
 	assert.NoError(t, startErr)
+}
+
+// waitingPlugin answers only once it is drained, like a long poll on an empty
+// queue.
+type waitingPlugin struct {
+	stubPlugin
+	waiting, drained chan struct{}
+}
+
+func (p *waitingPlugin) HandleRequest(context.Context, string, *http.Request) (*plugin.Response, error) {
+	close(p.waiting)
+	<-p.drained
+	return p.response, nil
+}
+func (p *waitingPlugin) Drain() { close(p.drained) }
+
+func TestGateway_MaintenanceEndsWaitingRequests(t *testing.T) {
+	p := &waitingPlugin{
+		stubPlugin: stubPlugin{serviceID: "s3", response: &plugin.Response{StatusCode: http.StatusOK}},
+		waiting:    make(chan struct{}),
+		drained:    make(chan struct{}),
+	}
+	reg := plugin.NewRegistry()
+	reg.Register("s3", func() plugin.ServicePlugin { return p })
+	_, err := reg.Init("s3", plugin.PluginConfig{})
+	require.NoError(t, err)
+	gw := New(0, reg, http.NotFoundHandler(), nil, nil)
+
+	go gw.server.Handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	<-p.waiting
+
+	done := make(chan error, 1)
+	go func() { done <- gw.WithMaintenance(func() error { return nil }) }()
+	select {
+	case err := <-done:
+		assert.NoError(t, err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("maintenance waited for a request that was itself waiting")
+	}
 }
