@@ -3,7 +3,10 @@
 package sqlite
 
 import (
+	"errors"
+	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 	"time"
 
@@ -152,4 +155,61 @@ func TestOpen_SecondWriterWaitsForTheLock(t *testing.T) {
 
 	require.NoError(t, err, "second writer got SQLITE_BUSY instead of waiting for the lock")
 	assert.GreaterOrEqual(t, elapsed, hold, "second writer returned before the lock was released")
+}
+
+func TestDeferOpen_CreatesTheDatabaseOnFirstUse(t *testing.T) {
+	DeferOpen(true)
+	defer DeferOpen(false)
+	dir := filepath.Join(t.TempDir(), "svc")
+	store, err := Open(filepath.Join(dir, "test.db"), []Migration{
+		{Version: 1, SQL: `CREATE TABLE items (id INTEGER PRIMARY KEY)`},
+	})
+	require.NoError(t, err)
+	defer func() { _ = store.Close() }()
+	assert.NoDirExists(t, dir)
+
+	// Racing first requests must all find the migrated schema.
+	var wg sync.WaitGroup
+	errs := make([]error, 8)
+	for i := range errs {
+		wg.Go(func() { _, errs[i] = store.DB().Exec(`INSERT INTO items (id) VALUES (?)`, i) })
+	}
+	wg.Wait()
+	require.NoError(t, errors.Join(errs...))
+	var n int
+	require.NoError(t, store.DB().QueryRow(`SELECT COUNT(*) FROM items`).Scan(&n))
+	assert.Equal(t, len(errs), n)
+}
+
+func TestDeferOpen_FirstQueryReportsAFailedOpenAndRetries(t *testing.T) {
+	DeferOpen(true)
+	defer DeferOpen(false)
+	dir := filepath.Join(t.TempDir(), "svc")
+	store, err := Open(filepath.Join(dir, "test.db"), nil)
+	require.NoError(t, err)
+	defer func() { _ = store.Close() }()
+	require.NoError(t, os.WriteFile(dir, nil, 0o600)) // a file where the directory belongs
+
+	require.Error(t, store.DB().Ping())
+	require.NoError(t, os.Remove(dir))
+	assert.NoError(t, store.DB().Ping())
+}
+
+func TestDeferOpen_ExistingDatabaseStillFailsOpen(t *testing.T) {
+	DeferOpen(true)
+	defer DeferOpen(false)
+	dbPath := filepath.Join(t.TempDir(), "test.db")
+	require.NoError(t, os.WriteFile(dbPath, []byte("this file is not a SQLite database"), 0o600))
+	_, err := Open(dbPath, nil)
+	assert.Error(t, err)
+}
+
+func TestDeferOpen_InMemoryDatabaseKeepsItsSchema(t *testing.T) {
+	DeferOpen(true)
+	defer DeferOpen(false)
+	store, err := Open(":memory:", []Migration{{Version: 1, SQL: `CREATE TABLE items (id INTEGER)`}})
+	require.NoError(t, err)
+	defer func() { _ = store.Close() }()
+	_, err = store.DB().Exec(`INSERT INTO items (id) VALUES (1)`)
+	assert.NoError(t, err)
 }

@@ -293,6 +293,12 @@ Two ceilings on the startup reading:
    the 431 services creates its own on the way up. The cold path is the one to
    watch, and it is the one `cmd/devcloud/budget_test.go` reproduces.
 
+Both readings predate deferred creation. The server now creates the core
+services' databases at startup and every other service's on first use, so a first
+run no longer pays for services nobody calls. A database that already exists is
+still opened at startup, so damaged data is reported there. `budget_test.go`
+opens everything at once, which is what makes it catch a broken migration.
+
 **Startup is measured, not gated, and that is a deliberate retreat.** The gate
 was written as a wall-clock ceiling and CI disproved it. The same path that takes
 141 ms here took 2.048 s on a GitHub arm64 runner, and 1.414 s on the same runner
