@@ -289,6 +289,7 @@ func TestDownloadScriptRefreshesOnlySmithyModels(t *testing.T) {
 	out := string(raw)
 	require.NoError(t, err, out)
 	require.Contains(t, out, "SKIP s3 (exists)")
+	require.Contains(t, out, "SKIP tnb (retired upstream)")
 	require.NotContains(t, out, "SKIP gcp-storage ")
 	require.NotContains(t, out, "SKIP azure-blob-storage ")
 }

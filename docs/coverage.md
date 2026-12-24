@@ -322,8 +322,8 @@ store, not by how many services are registered.
 ## Keeping up with upstream
 
 The 431 AWS services are vendored from 420 Smithy models, and AWS keeps changing
-them. A [weekly workflow](../.github/workflows/smithy-sync.yml) refreshes all of
-them and opens a pull request. What that review costs was measured once, on
+them. A [weekly workflow](../.github/workflows/smithy-sync.yml) refreshes
+them, except the three AWS has retired, and opens a pull request. What that review costs was measured once, on
 **2026-09-06**:
 
 | Reading | Value |

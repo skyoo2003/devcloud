@@ -26,6 +26,11 @@ MODELS_DIR="${1:-./api/models}"
 shift || true
 BASE_URL="https://raw.githubusercontent.com/aws/aws-sdk-go-v2/main/codegen/sdk-codegen/aws-models"
 
+# Models aws-sdk-go-v2 deleted because AWS retired the service. The committed
+# copy stays, so the service is still answered locally. Named one by one rather
+# than tolerating every 404, so the next removal still fails the sync.
+RETIRED=" finspace finspace-data tnb "
+
 mkdir -p "$MODELS_DIR"
 
 # Deriving the service list from the directory keeps it from drifting out of
@@ -50,6 +55,10 @@ updated=0
 failed=0
 for service in "${SERVICES[@]}"; do
   dest="${MODELS_DIR}/${service}.json"
+  if [ -f "$dest" ] && [[ "$RETIRED" == *" $service "* ]]; then
+    echo "SKIP $service (retired upstream)"
+    continue
+  fi
   if [ -f "$dest" ] && [ "$REFRESH" -eq 0 ]; then
     echo "SKIP $service (exists)"
     continue
