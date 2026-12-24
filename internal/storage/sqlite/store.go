@@ -69,6 +69,10 @@ func Open(dbPath string, migrations []Migration) (*Store, error) {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
 
+	// database/sql keeps 2 idle connections by default, so a third concurrent
+	// reader reopens the file, and refills its page cache, on every query.
+	db.SetMaxIdleConns(16)
+
 	if _, err := db.Exec("PRAGMA journal_mode=WAL;"); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("enable WAL: %w", err)
