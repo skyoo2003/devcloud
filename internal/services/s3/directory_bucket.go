@@ -93,7 +93,7 @@ func (p *S3Provider) createDirectoryBucket(bucket string, config directoryBucket
 	return &plugin.Response{StatusCode: 200}, nil
 }
 func (p *S3Provider) deleteDirectoryBucket(_ context.Context, bucket string) (*plugin.Response, error) {
-	objects, err := p.metaStore.ListObjects(bucket, "", defaultAccountID, 1)
+	objects, err := p.metaStore.ListObjects(bucket, "", "", defaultAccountID, 1)
 	if err != nil {
 		return nil, err
 	}

@@ -1,0 +1,4 @@
+kind: Fixed
+body: Return every object when paging through `ListObjectsV2`, which skipped one entry per page, and match its prefix case-sensitively.
+custom:
+  Issue: 224
