@@ -87,7 +87,7 @@ appears, and every operation the CRUD engine serves is present and not filed as
 [`cmd/devcloud/fidelity_test.go`](../cmd/devcloud/fidelity_test.go).
 
 What no test can catch is an operation that never reaches the manifest at all. That is bounded
-rather than eliminated: for the 420 services with an in-tree Smithy model the operation universe
+rather than eliminated: for the 451 services with an in-tree Smithy model the operation universe
 comes from the model, so an operation losing its implementation reclassifies to `unimplemented`
 instead of disappearing. For the 11 without one, the universe *is* what the providers serve, so
 the manifest lists no unimplemented tail for them. `modelBacked` on
@@ -128,8 +128,8 @@ Depending on any of the following will break, and breaking it is **not** a major
   migration. Do not treat DevCloud as a database.
 - **`unimplemented` -> served transitions.** An operation that returns an error today may start
   returning a response. This is additive, and ships in a minor release.
-- **Service coverage.** New services may be added in a minor release. The 441 services registered
-  today are a floor, not a ceiling, and all of them serve at least one operation.
+- **Service coverage.** New services may be added in a minor release. The 472 services registered
+  today are a floor, not a ceiling, and all but three of them serve at least one operation.
   See [coverage.md](coverage.md).
 - **Error codes, HTTP status and message wording.** What *is* guaranteed for an `unimplemented`
   operation is that it **fails**: an AWS-shaped error, never a fabricated success. *Which* error

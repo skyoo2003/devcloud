@@ -761,10 +761,11 @@ func TestDemandSetIsRegistered(t *testing.T) {
 // the registry leaves the 148 registered at sample time plus the 57-service
 // demand set.
 //
-// A service AWS publishes after the study has no row here, so it joins the
-// target set. That is deliberate: nobody has measured its demand either way,
-// and the alternative — failing the weekly sync whenever AWS ships a service —
-// buys nothing. See docs/coverage.md, which states the denominator literally.
+// A service AWS publishes after the study has no row until someone samples it,
+// so until then it joins the target set. That is deliberate: nobody has measured
+// its demand either way, and the alternative — failing the weekly sync whenever
+// AWS ships a service — buys nothing. See docs/coverage.md, which states the
+// denominator literally.
 func servingTargetServices(t *testing.T) map[string]bool {
 	t.Helper()
 

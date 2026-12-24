@@ -29,7 +29,7 @@ DevCloud serves as a local on-ramp to cloud providers, not a production replacem
 
 ## Features
 
-- **441 services registered, 441 serving at least one operation**: every service AWS publishes is routed locally to prevent billable leaks, alongside Azure, GCP and federated identity services. See [coverage.md](docs/coverage.md) for depth and routing targets.
+- **472 services registered, 469 serving at least one operation**: every service AWS publishes is routed locally to prevent billable leaks, alongside Azure, GCP and federated identity services. See [coverage.md](docs/coverage.md) for depth and routing targets.
 - **Multi-cloud API emulation**: Azure (Blob Storage, Queue Storage, Table Storage, Cosmos DB, Key Vault, App Configuration) and GCP (Cloud Storage, Secret Manager, Cloud Pub/Sub) served transparently alongside AWS on port 4747.
 - **Universal workload runtime**: pluggable OCI (Docker, Podman, nerdctl), WebAssembly, and host process drivers for serverless workloads, enabling zero-daemon local execution.
 - **SDK and CLI compatibility**: verified in CI against official AWS (boto3, aws CLI), Azure (Python SDK, az CLI), and GCP (Python SDK, gcloud CLI) client tooling.

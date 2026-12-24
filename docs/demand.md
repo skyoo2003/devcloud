@@ -337,3 +337,44 @@ See [the two axes](coverage.md#the-target).
 | `workmailmessageflow` | - | - | - | 0 |
 | `workspaces-instances` | - | - | - | 0 |
 | `workspaces-thin-client` | - | - | - | 0 |
+
+## Services published since the study
+
+AWS published 31 more services after the study was sampled. The same method, run
+on them on 2026-12-24, found none that two projects had built and 5 that one had.
+None meets the support ≥ 2 bar, so all 31 are registered for routing and carry no
+depth commitment, like the 226 above.
+
+| Service | moto | LocalStack | terraform-provider-aws | Support |
+|---|---|---|---|---|
+| `cloudwatchomni` | - | - | yes | 1 |
+| `continuum` | - | - | yes | 1 |
+| `eventbridgev2` | - | - | yes | 1 |
+| `lambda-web` | - | - | yes | 1 |
+| `network-security-manager` | - | - | yes | 1 |
+| `abuse-signal` | - | - | - | 0 |
+| `account-access-runtime` | - | - | - | 0 |
+| `agent-discovery` | - | - | - | 0 |
+| `amplifygen3` | - | - | - | 0 |
+| `apiportal` | - | - | - | 0 |
+| `appconfigcloudextension` | - | - | - | 0 |
+| `appmonetization` | - | - | - | 0 |
+| `assurance` | - | - | - | 0 |
+| `backup-external` | - | - | - | 0 |
+| `cloudextensions` | - | - | - | 0 |
+| `coda` | - | - | - | 0 |
+| `coda-access` | - | - | - | 0 |
+| `connectscheduling` | - | - | - | 0 |
+| `context` | - | - | - | 0 |
+| `credentialbroker` | - | - | - | 0 |
+| `credentialbroker-control` | - | - | - | 0 |
+| `elb-proxy` | - | - | - | 0 |
+| `endusermessaging` | - | - | - | 0 |
+| `opensearchmemory` | - | - | - | 0 |
+| `partnercentral-analytics` | - | - | - | 0 |
+| `partnercentral-marketing` | - | - | - | 0 |
+| `payments` | - | - | - | 0 |
+| `sagemaker-gateway-runtime` | - | - | - | 0 |
+| `sagemaker-inference-router-runtime` | - | - | - | 0 |
+| `sagemakertrainingsessionruntime` | - | - | - | 0 |
+| `startups` | - | - | - | 0 |

@@ -40,6 +40,11 @@ func DetectProtocol(r *http.Request) (protocol string, serviceID string) {
 		contentType := r.Header.Get("Content-Type")
 		proto := jsonProtocolFromContentType(contentType)
 		service := serviceFromTarget(target)
+		// AppConfig itself is REST-JSON and never sends a target. Its cloud
+		// extension does, under AppConfig's shape name.
+		if service == "appconfig" {
+			service = "appconfigcloudextension"
+		}
 		op := operationFromTarget(target)
 		return proto, resolveSharedSigningName(service, func(c string) bool {
 			return declaresOperation(c, op)
@@ -88,6 +93,10 @@ func DetectProtocol(r *http.Request) (protocol string, serviceID string) {
 		if normalized == "ses" {
 			normalized = "sesv2"
 		}
+		// Partner Central clients share a signing name; only Analytics is REST-JSON.
+		if normalized == "partnercentral" {
+			normalized = "partnercentralanalytics"
+		}
 		// Elasticsearch and OpenSearch share signing name "es"; distinguish by
 		// URL path: the legacy ES API uses /2015-01-01/ prefix.
 		if normalized == "opensearch" && strings.Contains(r.URL.Path, "/2015-01-01/") {
@@ -128,6 +137,13 @@ func DetectProtocol(r *http.Request) (protocol string, serviceID string) {
 	// service that served nothing.
 	if strings.HasPrefix(r.URL.Path, "/v20180820/") {
 		return "rest-xml", "s3control"
+	}
+	// Account Access Runtime sends a bearer token and no SigV4 scope, so nothing
+	// above can name it. S3 never sends one, and would answer GET /access with a
+	// fabricated empty bucket listing.
+	if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") &&
+		crud.HasRoute("accountaccessruntime", r.Method, r.URL.RequestURI()) {
+		return "rest-json", "accountaccessruntime"
 	}
 	return "rest-xml", "s3"
 }
