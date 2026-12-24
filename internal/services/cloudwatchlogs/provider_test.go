@@ -7,8 +7,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net"
+	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -203,4 +206,46 @@ func TestLogGroupTags(t *testing.T) {
 	tags2, _ := m2["tags"].(map[string]any)
 	_, hasEnv := tags2["env"]
 	assert.False(t, hasEnv)
+}
+
+func TestFilterDeliveryReusesConnections(t *testing.T) {
+	var opened atomic.Int32
+	requests := make(chan http.Header, 1)
+	s := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{}`))
+		requests <- r.Header
+	}))
+	s.Config.ConnState = func(_ net.Conn, state http.ConnState) {
+		if state == http.StateNew {
+			opened.Add(1)
+		}
+	}
+	s.Start()
+	defer s.Close()
+	p := newTestProvider(t)
+	p.serverPort = s.Listener.Addr().(*net.TCPAddr).Port
+	call(t, p, "CreateLogGroup", `{"logGroupName":"g"}`)
+	call(t, p, "CreateLogStream", `{"logGroupName":"g","logStreamName":"s"}`)
+	putEvent := func() http.Header {
+		t.Helper()
+		require.Equal(t, 200, call(t, p, "PutLogEvents", `{"logGroupName":"g","logStreamName":"s","logEvents":[{"timestamp":1,"message":"x"}]}`).StatusCode)
+		select {
+		case h := <-requests:
+			return h
+		case <-time.After(5 * time.Second):
+			t.Fatal("nothing was delivered")
+			return nil
+		}
+	}
+
+	call(t, p, "PutSubscriptionFilter", `{"filterName":"f","logGroupName":"g","filterPattern":"","destinationArn":"arn:aws:lambda:us-east-1:000000000000:function:fn"}`)
+	assert.Equal(t, "Event", putEvent().Get("X-Amz-Invocation-Type"))
+	call(t, p, "DeleteSubscriptionFilter", `{"filterName":"f","logGroupName":"g"}`)
+
+	call(t, p, "PutMetricFilter", `{"filterName":"m","logGroupName":"g","filterPattern":"","metricTransformations":[{"metricName":"M","metricNamespace":"N","metricValue":"1"}]}`)
+	for range 30 {
+		putEvent()
+	}
+	// Two deliveries can overlap, so this allows more than one connection.
+	assert.Less(t, opened.Load(), int32(10))
 }
