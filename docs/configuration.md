@@ -43,6 +43,8 @@ docker run -p 4747:4747 -e DEVCLOUD_SERVICES=tier1 ghcr.io/skyoo2003/devcloud:la
 
 Every persistent service places its database and assets under `<DEVCLOUD_DATA_DIR>/<service>`. This is useful in CI pipelines requiring isolated ephemeral storage directories.
 
+Data survives a restart or a crash of DevCloud. After a power failure or an operating system crash, the most recent writes can be missing.
+
 ```bash
 DEVCLOUD_DATA_DIR=/tmp/devcloud-local ./dist/devcloud
 
