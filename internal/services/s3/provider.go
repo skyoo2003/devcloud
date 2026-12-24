@@ -692,6 +692,13 @@ func (p *S3Provider) deleteBucket(_ context.Context, bucket string) (*plugin.Res
 	if info != nil {
 		return p.deleteDirectoryBucket(context.Background(), bucket)
 	}
+	objects, err := p.metaStore.ListObjects(bucket, "", "", defaultAccountID, 1)
+	if err != nil {
+		return nil, err
+	}
+	if len(objects) > 0 {
+		return xmlError("BucketNotEmpty", "The bucket you tried to delete is not empty", http.StatusConflict), nil
+	}
 	if err := p.metaStore.DeleteBucket(bucket, defaultAccountID); err != nil {
 		if errors.Is(err, ErrBucketNotFound) {
 			return xmlError("NoSuchBucket", fmt.Sprintf("bucket %q not found", bucket), http.StatusNotFound), nil
@@ -757,7 +764,7 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 		LastModified: now,
 	}
 	if err := p.storeObjectWithMetadata(destMeta, data); err != nil {
-		return nil, err
+		return responseForS3Error(err)
 	}
 
 	p.emitS3Event(context.Background(), destBucket, destKey, destMeta.Size, "ObjectCreated:Copy")
@@ -793,7 +800,7 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 		LastModified: time.Now(),
 	}
 	if err := p.storeObjectWithMetadata(meta, data); err != nil {
-		return nil, err
+		return responseForS3Error(err)
 	}
 
 	p.emitS3Event(context.Background(), bucket, key, int64(len(data)), "ObjectCreated:Put")
@@ -1006,6 +1013,9 @@ func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Value
 // --- Task 10: Multipart Upload ---
 
 func (p *S3Provider) createMultipartUpload(_ context.Context, bucket, key string) (*plugin.Response, error) {
+	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+		return responseForS3Error(err)
+	}
 	uploadID, err := generateUploadID()
 	if err != nil {
 		return nil, err
@@ -1120,7 +1130,7 @@ func (p *S3Provider) completeMultipartUpload(_ context.Context, bucket, key, upl
 		LastModified: time.Now(),
 	}
 	if err := p.storeObjectWithMetadata(meta, finalData); err != nil {
-		return nil, err
+		return responseForS3Error(err)
 	}
 
 	// Clean up parts directory

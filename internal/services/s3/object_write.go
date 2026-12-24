@@ -8,6 +8,9 @@ import (
 // Caller holds objectMu so conditional copies cannot observe replacement bytes
 // with the previous metadata, including after a rejected metadata write.
 func (p *S3Provider) storeObjectWithMetadata(meta ObjectMeta, data []byte) error {
+	if _, err := p.metaStore.GetBucketInfo(meta.Bucket, meta.AccountID); err != nil {
+		return err
+	}
 	previous, existed, err := p.fileStore.ReadObject(meta.AccountID, meta.Bucket, meta.Key)
 	if err != nil {
 		return err
