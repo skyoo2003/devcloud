@@ -43,9 +43,7 @@ func TestDirectoryAdmissionMatchesDispatchedOperation(t *testing.T) {
 				response := renameRun(t, p, r)
 				require.Equal(t, tc.status, response.StatusCode)
 				require.Equal(t, before, snapshotDirectoryLegacy(t, p.metaStore.store.DB()))
-				data, err := p.fileStore.GetObject(defaultAccountID, directoryTestBucket, "source")
-				require.NoError(t, err)
-				require.Equal(t, []byte("original bytes"), data)
+				require.Equal(t, "original bytes", storedObject(t, p, directoryTestBucket, "source"))
 			})
 		}
 	}

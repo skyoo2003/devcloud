@@ -3,38 +3,13 @@
 package s3
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
-
-func TestFileStore_PutAndGetObject(t *testing.T) {
-	store := NewFileStore(t.TempDir())
-	err := store.PutObject("000000000000", "test-bucket", "hello.txt", []byte("hello world"))
-	require.NoError(t, err)
-	data, err := store.GetObject("000000000000", "test-bucket", "hello.txt")
-	require.NoError(t, err)
-	assert.Equal(t, []byte("hello world"), data)
-}
-
-func TestFileStore_DeleteObject(t *testing.T) {
-	store := NewFileStore(t.TempDir())
-	_ = store.PutObject("000000000000", "test-bucket", "hello.txt", []byte("hello"))
-	err := store.DeleteObject("000000000000", "test-bucket", "hello.txt")
-	require.NoError(t, err)
-	_, err = store.GetObject("000000000000", "test-bucket", "hello.txt")
-	assert.Error(t, err)
-}
-
-func TestFileStore_NestedKeys(t *testing.T) {
-	store := NewFileStore(t.TempDir())
-	err := store.PutObject("000000000000", "bucket", "a/b/c/file.txt", []byte("nested"))
-	require.NoError(t, err)
-	data, err := store.GetObject("000000000000", "bucket", "a/b/c/file.txt")
-	require.NoError(t, err)
-	assert.Equal(t, []byte("nested"), data)
-}
 
 func TestFileStore_CreateAndDeleteBucketDir(t *testing.T) {
 	store := NewFileStore(t.TempDir())
@@ -44,58 +19,39 @@ func TestFileStore_CreateAndDeleteBucketDir(t *testing.T) {
 	require.NoError(t, err)
 }
 
-func TestFileStore_PathTraversal(t *testing.T) {
-	store := NewFileStore(t.TempDir())
-
-	// Key with enough ../ to escape baseDir (key is 3 levels deep: account/bucket/key)
-	err := store.PutObject("000000000000", "bucket", "../../../../etc/passwd", []byte("evil"))
-	assert.Error(t, err, "path traversal via key should be rejected")
-
-	// Bucket name with traversal escaping baseDir
-	err = store.PutObject("000000000000", "../../escape", "file.txt", []byte("evil"))
-	assert.Error(t, err, "path traversal via bucket should be rejected")
-
-	// Account ID with traversal escaping baseDir
-	err = store.PutObject("../../root", "bucket", "file.txt", []byte("evil"))
-	assert.Error(t, err, "path traversal via accountID should be rejected")
-
-	// Ensure legitimate nested keys still work
-	err = store.PutObject("000000000000", "bucket", "a/b/../../c/file.txt", []byte("ok"))
-	require.NoError(t, err, "relative path within bounds should be allowed")
-}
-
 func TestFileStore_BucketDirRejectsTraversal(t *testing.T) {
 	store := NewFileStore(t.TempDir())
 
 	assert.Error(t, store.CreateBucketDir("000000000000", ".."))
+	assert.Error(t, store.DeleteBucketDir("000000000000", "."))
 	assert.Error(t, store.CreateBucketDir("000000000000", "../escape"))
 	assert.Error(t, store.CreateBucketDir("000000000000", "/abs"))
 	assert.Error(t, store.DeleteBucketDir("..", "bucket"))
 }
 
-// A key that climbs out of its own bucket but stays under baseDir passes a
-// containment check made against baseDir alone, so it needs its own guard.
-func TestFileStore_KeyCannotEscapeItsBucket(t *testing.T) {
+// Objects from before v1.6 are found by their key, so the key must not lead out
+// of the bucket.
+func TestFileStore_OlderObjectsStayInTheirBucket(t *testing.T) {
 	store := NewFileStore(t.TempDir())
-	require.NoError(t, store.PutObject("000000000000", "victim", "secret.txt", []byte("secret")))
+	victim := filepath.Join(store.baseDir, "000000000000", "victim", "secret.txt")
+	require.NoError(t, os.MkdirAll(filepath.Dir(victim), 0o755))
+	require.NoError(t, os.WriteFile(victim, []byte("secret"), 0o600))
 
-	err := store.PutObject("000000000000", "attacker", "../victim/secret.txt", []byte("owned"))
-	assert.Error(t, err, "key escaping its own bucket should be rejected")
+	for _, meta := range []ObjectMeta{
+		{AccountID: "000000000000", Bucket: "attacker", Key: "../victim/secret.txt"},
+		{AccountID: "111111111111", Bucket: "attacker", Key: "../../000000000000/victim/secret.txt"},
+		{AccountID: "000000000000", Bucket: "../000000000000/victim", Key: "secret.txt"},
+		{AccountID: "x/../000000000000", Bucket: "victim", Key: "secret.txt"},
+		{AccountID: "000000000000", Bucket: "victim", Key: "secret.txt", File: "../000000000000/victim/secret.txt"},
+	} {
+		_, err := store.ReadObject(meta)
+		assert.Error(t, err, meta)
+		assert.Error(t, store.DeleteObject(meta), meta)
+	}
 
-	data, err := store.GetObject("000000000000", "victim", "secret.txt")
+	data, err := store.ReadObject(ObjectMeta{AccountID: "000000000000", Bucket: "victim", Key: "secret.txt"})
 	require.NoError(t, err)
-	assert.Equal(t, []byte("secret"), data, "victim object should be untouched")
-}
-
-func TestFileStore_KeyCannotEscapeItsAccount(t *testing.T) {
-	store := NewFileStore(t.TempDir())
-	require.NoError(t, store.PutObject("000000000000", "victim", "secret.txt", []byte("secret")))
-
-	err := store.DeleteObject("111111111111", "attacker", "../../000000000000/victim/secret.txt")
-	assert.Error(t, err, "key escaping its own account should be rejected")
-
-	_, err = store.GetObject("000000000000", "victim", "secret.txt")
-	require.NoError(t, err, "victim object should still exist")
+	assert.Equal(t, "secret", string(data))
 }
 
 func TestFileStore_MultipartOperations(t *testing.T) {

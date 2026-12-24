@@ -159,7 +159,7 @@ On `SIGTERM` or `SIGINT`, DevCloud stops accepting connections and waits up to 1
 
 | Service | Default `data_dir` | Backend | Contents |
 |---------|-------------------|---------|----------|
-| S3 | `./data/s3` | Filesystem + SQLite | Object payloads, `metadata.db` |
+| S3 | `./data/s3` | Filesystem + SQLite | Object payloads (`_objects/`), `meta.db` |
 | DynamoDB | `./data/dynamodb` | SQLite | `dynamodb.db` (tables, items, TTL, tags) |
 | IAM | `./data/iam` | SQLite | `iam.db` (users, roles, access keys) |
 | STS | `./data/sts` | Shared with IAM | Stored in IAM database |

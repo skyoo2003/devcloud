@@ -3,8 +3,10 @@
 package s3
 
 import (
+	"crypto/rand"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -77,7 +79,7 @@ func (fs *FileStore) safePath(parts ...string) (string, error) {
 	return candidate, nil
 }
 
-// objectPath returns the absolute filesystem path for the given object.
+// objectPath returns the path of an object that a release before v1.6 wrote.
 // Unlike safePath, the key may contain '/' (e.g. "photos/a.jpg") which is
 // valid for S3 object keys. Containment under the bucket is still enforced.
 func (fs *FileStore) objectPath(accountID, bucket, key string) (string, error) {
@@ -109,6 +111,11 @@ func (fs *FileStore) objectPath(accountID, bucket, key string) (string, error) {
 
 // bucketDir returns the absolute filesystem path for the given bucket.
 func (fs *FileStore) bucketDir(accountID, bucket string) (string, error) {
+	for _, part := range []string{accountID, bucket} {
+		if err := validPathComponent(part); err != nil {
+			return "", err
+		}
+	}
 	return fs.safePath(accountID, bucket)
 }
 
@@ -130,45 +137,93 @@ func (fs *FileStore) DeleteBucketDir(accountID, bucket string) error {
 	return os.RemoveAll(dir)
 }
 
-// PutObject writes data to the object identified by accountID, bucket, and key.
-// Intermediate directories are created automatically.
-func (fs *FileStore) PutObject(accountID, bucket, key string, data []byte) error {
-	path, err := fs.objectPath(accountID, bucket, key)
-	if err != nil {
-		return err
+// objectsDir holds one file per object. The names are random, so no two keys can
+// share a file, whatever the file system makes of slashes and letter case.
+const objectsDir = "_objects"
+
+// objectFile returns the path of the object's bytes.
+func (fs *FileStore) objectFile(meta ObjectMeta) (string, error) {
+	if meta.File == "" {
+		return fs.objectPath(meta.AccountID, meta.Bucket, meta.Key)
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
+	if err := validPathComponent(meta.File); err != nil {
+		return "", err
 	}
-	return os.WriteFile(path, data, 0o644)
+	return filepath.Join(fs.baseDir, objectsDir, meta.File), nil
 }
 
-// GetObject reads and returns the data for the given object.
-func (fs *FileStore) GetObject(accountID, bucket, key string) ([]byte, error) {
-	path, err := fs.objectPath(accountID, bucket, key)
+// ReadObject returns the object's bytes.
+func (fs *FileStore) ReadObject(meta ObjectMeta) ([]byte, error) {
+	path, err := fs.objectFile(meta)
 	if err != nil {
 		return nil, err
 	}
 	return os.ReadFile(path)
 }
 
-// DeleteObject removes the given object from the filesystem.
-func (fs *FileStore) DeleteObject(accountID, bucket, key string) error {
-	path, err := fs.objectPath(accountID, bucket, key)
+// WriteObject copies r to a new file and returns its name. The bytes belong to
+// no object until a metadata row with that name is committed.
+func (fs *FileStore) WriteObject(r io.Reader) (string, error) {
+	dir := filepath.Join(fs.baseDir, objectsDir)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+	name := rand.Text()
+	f, err := os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return "", err
+	}
+	_, err = io.Copy(f, r)
+	if err = errors.Join(err, f.Close()); err != nil {
+		return "", errors.Join(err, os.Remove(f.Name()))
+	}
+	return name, nil
+}
+
+// copyToNewFile copies the object's bytes to a new file and returns its name.
+func (fs *FileStore) copyToNewFile(meta ObjectMeta) (string, error) {
+	path, err := fs.objectFile(meta)
+	if err != nil {
+		return "", err
+	}
+	f, err := os.Open(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", s3Error("NoSuchKey", 404, "source file missing")
+	}
+	if err != nil {
+		return "", err
+	}
+	defer func() { _ = f.Close() }()
+	return fs.WriteObject(f)
+}
+
+// DeleteObject removes the object's bytes. A file that is already gone is not an
+// error.
+func (fs *FileStore) DeleteObject(meta ObjectMeta) error {
+	path, err := fs.objectFile(meta)
 	if err != nil {
 		return err
 	}
-	return os.Remove(path)
+	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
 }
 
-// ObjectExists reports whether the given object exists on the filesystem.
-func (fs *FileStore) ObjectExists(accountID, bucket, key string) bool {
-	path, err := fs.objectPath(accountID, bucket, key)
-	if err != nil {
-		return false
+// DeleteUnusedObjects removes the files that a crash left without a metadata
+// row. It never looks outside objectsDir.
+func (fs *FileStore) DeleteUnusedObjects(used map[string]bool) error {
+	entries, err := os.ReadDir(filepath.Join(fs.baseDir, objectsDir))
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
 	}
-	_, err = os.Stat(path)
-	return err == nil
+	var errs []error
+	for _, e := range entries {
+		if !used[e.Name()] {
+			errs = append(errs, os.Remove(filepath.Join(fs.baseDir, objectsDir, e.Name())))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // multipartDir returns the directory used to store parts for an upload.
@@ -231,31 +286,6 @@ func writeAtomicFile(path string, data []byte) error {
 		return err
 	}
 	return os.Rename(f.Name(), path)
-}
-
-// ReadObject reads and returns the data for the given object, along with whether it existed.
-func (fs *FileStore) ReadObject(accountID, bucket, key string) ([]byte, bool, error) {
-	path, err := fs.objectPath(accountID, bucket, key)
-	if err != nil {
-		return nil, false, err
-	}
-	data, err := os.ReadFile(path)
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	return data, true, nil
-}
-
-// WriteObjectAtomic safely and atomically writes object data to disk using a temporary file.
-func (fs *FileStore) WriteObjectAtomic(accountID, bucket, key string, data []byte) error {
-	path, err := fs.objectPath(accountID, bucket, key)
-	if err != nil {
-		return err
-	}
-	return writeAtomicFile(path, data)
 }
 
 // WriteMultipartPartAtomic safely and atomically writes part data to disk using a temporary file.

@@ -206,3 +206,37 @@ func TestGateway_TooLargeBodyIsAClientError(t *testing.T) {
 		}
 	}
 }
+
+type pathRecorder struct {
+	stubPlugin
+	path string
+}
+
+func (p *pathRecorder) HandleRequest(_ context.Context, _ string, r *http.Request) (*plugin.Response, error) {
+	p.path = r.URL.Path
+	return p.response, nil
+}
+
+func TestGateway_KeepsDoubleSlashesInS3Keys(t *testing.T) {
+	p := &pathRecorder{stubPlugin: stubPlugin{serviceID: "s3", response: &plugin.Response{StatusCode: http.StatusOK}}}
+	reg := plugin.NewRegistry()
+	reg.Register("s3", func() plugin.ServicePlugin { return p })
+	_, err := reg.Init("s3", plugin.PluginConfig{})
+	require.NoError(t, err)
+	gw := New(0, reg, http.NotFoundHandler(), nil, nil)
+
+	for target, want := range map[string]string{
+		"/b/x//y": "/b/x//y",
+		"/b/x/":   "/b/x/",
+		// Redirected, so no service sees them.
+		"//b/k":         "",
+		"/b/..//../x":   "",
+		"/b//%2e%2e/x":  "",
+		"/./b//k":       "",
+		"/b/a//../../c": "",
+	} {
+		p.path = ""
+		gw.server.Handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://localhost"+target, nil))
+		assert.Equal(t, want, p.path, target)
+	}
+}

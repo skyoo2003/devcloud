@@ -78,7 +78,7 @@ func (p *S3Provider) uploadPartCopy(_ context.Context, bucket, key, uploadID, nu
 	if response := copyPartConditions(req.Header, meta); response != nil {
 		return response, nil
 	}
-	path, err := p.fileStore.objectPath(defaultAccountID, sourceBucket, sourceKey)
+	path, err := p.fileStore.objectFile(*meta)
 	if err != nil {
 		return xmlError("InvalidArgument", "invalid copy source path", http.StatusBadRequest), nil
 	}

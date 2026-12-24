@@ -55,6 +55,8 @@ func TestDirectoryMigrationPreservesV11AndReopen(t *testing.T) {
 	before := snapshotDirectoryLegacy(t, old.DB())
 	require.Len(t, before, 11)
 	require.NoError(t, old.Close())
+	// Migration 14 adds an empty file column to each object.
+	before["objects"][0] = append(before["objects"][0], "")
 	for i := 0; i < 2; i++ {
 		current, err := NewMetadataStore(path)
 		require.NoError(t, err)

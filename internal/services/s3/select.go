@@ -81,7 +81,7 @@ func (p *S3Provider) selectObjectContent(_ context.Context, bucket, key string, 
 	}
 
 	// Verify object exists
-	_, err := p.metaStore.GetObjectMeta(bucket, key, defaultAccountID)
+	meta, err := p.metaStore.GetObjectMeta(bucket, key, defaultAccountID)
 	if err != nil {
 		if errors.Is(err, ErrObjectNotFound) {
 			return xmlError("NoSuchKey", fmt.Sprintf("key %q not found", key), http.StatusNotFound), nil
@@ -89,7 +89,7 @@ func (p *S3Provider) selectObjectContent(_ context.Context, bucket, key string, 
 		return nil, err
 	}
 
-	data, err := p.fileStore.GetObject(defaultAccountID, bucket, key)
+	data, err := p.fileStore.ReadObject(*meta)
 	if err != nil {
 		return nil, err
 	}
