@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Concurrent requests that read and then write, such as EC2 start and stop, no longer fail with 500 `database is locked`.'
+custom:
+  Issue: 231
