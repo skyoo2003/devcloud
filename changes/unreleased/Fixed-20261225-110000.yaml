@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'An S3 bucket that you delete and create again no longer gets back its old policy, CORS, tags, notifications and uploads. Object tags no longer outlive their object.'
+custom:
+  Issue: 236
