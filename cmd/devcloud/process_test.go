@@ -229,7 +229,8 @@ func TestProcess_ServicesSurviveAFailedReset(t *testing.T) {
 
 	status, _ := s.do(http.MethodDelete, "/devcloud/api/data", "")
 	assert.Equal(t, http.StatusInternalServerError, status)
-	assert.Contains(t, s.log.String(), "permission denied")
+	// The log arrives through a pipe, so it can lag behind the response.
+	assert.Eventually(t, func() bool { return strings.Contains(s.log.String(), "permission denied") }, 5*time.Second, 10*time.Millisecond)
 	s.put("/b", "")
 
 	require.NoError(t, os.Chmod(locked, 0o700))
