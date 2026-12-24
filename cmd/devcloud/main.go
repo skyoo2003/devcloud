@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"syscall"
 	"time"
 
@@ -21,11 +22,13 @@ import (
 	"github.com/skyoo2003/devcloud/internal/plugin"
 	iamsvc "github.com/skyoo2003/devcloud/internal/services/iam"
 	"github.com/skyoo2003/devcloud/internal/shared/crud"
+	"github.com/skyoo2003/devcloud/internal/storage/sqlite"
 )
 
 // initOrder lists the services that must come up for DevCloud to be useful, in
 // dependency order — sts borrows iam's store, so iam precedes it. A failure
-// here is fatal; every other registered service only warns.
+// here is fatal; every other registered service only warns, and
+// creates its database on first use.
 var initOrder = []string{
 	"s3", "sqs", "dynamodb", "iam", "sts", "identity", "lambda",
 	"kms", "sns", "secretsmanager", "ssm", "cloudwatchlogs", "cloudwatch",
@@ -104,6 +107,7 @@ func main() {
 			DataDir: svcCfg.DataDir,
 			Options: buildOptions(name, cfg, registry),
 		}
+		sqlite.DeferOpen(!slices.Contains(initOrder, name))
 		if _, err := registry.Init(name, pluginCfg); err != nil {
 			if fatal {
 				slog.Error("failed to init service", "service", name, "error", err)

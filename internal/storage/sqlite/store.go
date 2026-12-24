@@ -3,12 +3,18 @@
 package sqlite
 
 import (
+	"context"
 	"database/sql"
+	"database/sql/driver"
+	"errors"
 	"fmt"
+	"log/slog"
 	"math/big"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"sync/atomic"
 
 	sqlite "modernc.org/sqlite"
 )
@@ -52,26 +58,97 @@ type Store struct {
 	path string
 }
 
+var deferred atomic.Bool
+
+// DeferOpen sets whether later Open calls leave a database that does not exist
+// yet uncreated until the store is first used. An existing database is always
+// opened at once, so damaged data and failed upgrades still fail Open. A
+// deferred store reports a failure from its first query, and tries again on the
+// next one.
+func DeferOpen(on bool) { deferred.Store(on) }
+
+// Open opens the database at dbPath and applies the migrations it lacks.
 func Open(dbPath string, migrations []Migration) (*Store, error) {
+	// An in-memory database lives only as long as its connection, so it cannot be
+	// migrated on one and used on another.
+	if !deferred.Load() || dbPath == ":memory:" {
+		return openNow(dbPath, migrations)
+	}
+	if _, err := os.Stat(dbPath); !errors.Is(err, os.ErrNotExist) {
+		return openNow(dbPath, migrations)
+	}
+	connector, err := sqlite.NewConnector(dsn(dbPath))
+	if err != nil {
+		return nil, fmt.Errorf("open sqlite: %w", err)
+	}
+	db := sql.OpenDB(&deferredConnector{Connector: connector, path: dbPath, migrations: migrations})
+	db.SetMaxIdleConns(maxIdleConns)
+	return &Store{db: db, path: dbPath}, nil
+}
+
+// deferredConnector creates and migrates the database before its first
+// connection.
+type deferredConnector struct {
+	driver.Connector
+	path       string
+	migrations []Migration
+
+	mu    sync.Mutex
+	ready bool
+}
+
+func (c *deferredConnector) Connect(ctx context.Context) (driver.Conn, error) {
+	if err := c.prepare(); err != nil {
+		return nil, err
+	}
+	return c.Connector.Connect(ctx)
+}
+
+func (c *deferredConnector) prepare() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.ready {
+		return nil
+	}
+	s, err := openNow(c.path, c.migrations)
+	if err == nil {
+		err = s.Close()
+	}
+	if err != nil {
+		slog.Error("failed to open database", "path", c.path, "error", err)
+		return err
+	}
+	c.ready = true
+	return nil
+}
+
+// dsn carries busy_timeout so every pooled connection gets it. It is
+// per-connection state, unlike journal_mode, which the database file remembers:
+// a single Exec would configure whichever connection happened to answer and
+// leave the rest at SQLite's default of no waiting. mattn/go-sqlite3 applied 5s
+// unconditionally; modernc.org/sqlite installs no busy handler unless asked, so
+// without this a second concurrent writer fails instantly with SQLITE_BUSY
+// instead of waiting its turn.
+func dsn(dbPath string) string {
+	return dbPath + "?_pragma=busy_timeout(5000)"
+}
+
+// maxIdleConns replaces the 2 that database/sql keeps by default, with which a
+// third concurrent reader reopens the file, and refills its page cache, on
+// every query.
+const maxIdleConns = 16
+
+func openNow(dbPath string, migrations []Migration) (*Store, error) {
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
 
-	// busy_timeout has to travel in the DSN so every pooled connection gets it.
-	// It is per-connection state, unlike journal_mode below, which the database
-	// file remembers — a single Exec here would configure whichever connection
-	// happened to answer and leave the rest at SQLite's default of no waiting.
-	// mattn/go-sqlite3 applied 5s unconditionally; modernc.org/sqlite installs
-	// no busy handler unless asked, so without this a second concurrent writer
-	// fails instantly with SQLITE_BUSY instead of waiting its turn.
-	db, err := sql.Open(driverName, dbPath+"?_pragma=busy_timeout(5000)")
+	db, err := sql.Open(driverName, dsn(dbPath))
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
 
-	// database/sql keeps 2 idle connections by default, so a third concurrent
-	// reader reopens the file, and refills its page cache, on every query.
-	db.SetMaxIdleConns(16)
+	db.SetMaxIdleConns(maxIdleConns)
 
 	if _, err := db.Exec("PRAGMA journal_mode=WAL;"); err != nil {
 		_ = db.Close()
