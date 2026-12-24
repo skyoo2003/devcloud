@@ -80,6 +80,23 @@ jobs:
             exit 1
           fi
 
+  # Releases include Windows binaries, and Windows differs where DevCloud keeps
+  # data: open files cannot be deleted, and paths use backslashes.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: "1.26"
+
+      - name: Run Go tests
+        run: go test ./...
+        env:
+          CGO_ENABLED: "0"
+
   # internal/generated is committed but derived. The Go tests check the fidelity
   # manifest's shape — floors, registered services, the CRUD registry — none of
   # which notice an operation a provider gained and the manifest never did.

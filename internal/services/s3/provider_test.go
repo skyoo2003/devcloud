@@ -32,6 +32,7 @@ func newTestProvider(t *testing.T) *S3Provider {
 		},
 	})
 	require.NoError(t, err)
+	t.Cleanup(func() { _ = p.Shutdown(context.Background()) })
 	return p
 }
 

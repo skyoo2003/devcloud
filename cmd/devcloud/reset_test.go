@@ -3,8 +3,10 @@
 package main
 
 import (
+	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"github.com/skyoo2003/devcloud/internal/config"
@@ -47,4 +49,20 @@ func TestResetAllData_WithAServicesBlock(t *testing.T) {
 	require.NoError(t, resetAllData(cfg, plugin.DefaultRegistry))
 	assert.NoDirExists(t, s3)
 	assert.DirExists(t, data)
+}
+
+// Windows cannot delete an open file, so a data reset fails there if a service
+// keeps its database open after Shutdown.
+func TestServicesReleaseTheirFilesOnShutdown(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("only Windows refuses to delete an open file")
+	}
+	for _, id := range plugin.DefaultRegistry.RegisteredServices() {
+		p, ok := plugin.DefaultRegistry.Construct(id)
+		require.True(t, ok, id)
+		dir := filepath.Join(t.TempDir(), id)
+		require.NoError(t, p.Init(plugin.PluginConfig{DataDir: dir}), id)
+		require.NoError(t, p.Shutdown(context.Background()), id)
+		assert.NoError(t, os.RemoveAll(dir), id)
+	}
 }

@@ -209,7 +209,7 @@ func (s *Store) GetMessages(account, queue string, numMessages int, visibilityTi
 	now := time.Now().UTC()
 	var visible []*QueueMessage
 	for _, m := range q.Messages {
-		if m.ExpirationTime.After(now) && m.TimeNextVisible.Before(now) {
+		if m.ExpirationTime.After(now) && !m.TimeNextVisible.After(now) {
 			m.DequeueCount++
 			m.PopReceipt = randomID()
 			m.TimeNextVisible = now.Add(visibilityTimeout)
@@ -242,7 +242,7 @@ func (s *Store) PeekMessages(account, queue string, numMessages int) ([]*QueueMe
 	now := time.Now().UTC()
 	var visible []*QueueMessage
 	for _, m := range q.Messages {
-		if m.ExpirationTime.After(now) && m.TimeNextVisible.Before(now) {
+		if m.ExpirationTime.After(now) && !m.TimeNextVisible.After(now) {
 			visible = append(visible, m)
 			if len(visible) >= numMessages {
 				break

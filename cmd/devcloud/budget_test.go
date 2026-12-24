@@ -63,9 +63,9 @@ func TestRegisteredFleetComesUpWithinItsBudget(t *testing.T) {
 			return p
 		})
 	}
-	t.Cleanup(func() { _ = fresh.ShutdownAll(context.Background()) })
-
+	// Cleanups run last to first, and Windows cannot delete an open database.
 	root := t.TempDir()
+	t.Cleanup(func() { _ = fresh.ShutdownAll(context.Background()) })
 
 	start := time.Now()
 	for _, id := range ids {
