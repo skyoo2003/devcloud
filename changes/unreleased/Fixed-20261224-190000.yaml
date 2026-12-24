@@ -1,4 +1,0 @@
-kind: Fixed
-body: Return stored data that contains words like `NotImplemented`; the gateway replaced such successful responses, so DynamoDB `GetItem` could answer 400 for an existing item.
-custom:
-  Issue: 223

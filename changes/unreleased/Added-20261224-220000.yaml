@@ -1,4 +1,0 @@
-kind: Added
-body: Page DynamoDB `Query` and `Scan` with `Limit` and `LastEvaluatedKey`.
-custom:
-  Issue: 227
