@@ -1,4 +1,0 @@
-kind: Added
-body: Wait for messages in SQS `ReceiveMessage` when `WaitTimeSeconds` or the queue's default asks for it; values outside 0 to 20 are now rejected.
-custom:
-  Issue: 226

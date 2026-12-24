@@ -1,4 +1,0 @@
-kind: Changed
-body: Start faster, by creating the OIDC signing key on first use, and read faster under concurrency, by keeping up to 16 idle SQLite connections per database.
-custom:
-  Issue: 223

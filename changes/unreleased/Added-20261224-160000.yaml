@@ -1,4 +1,0 @@
-kind: Added
-body: Route the 31 AWS services published since v1.2.0, such as EventBridge v2 and CloudWatch Omni, so every service AWS publishes is answered locally.
-custom:
-  Issue: 222

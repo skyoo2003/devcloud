@@ -1,4 +1,0 @@
-kind: Changed
-body: Serve S3 requests while another client is still uploading. Uploads in flight are held in memory together, so large parallel uploads use more of it.
-custom:
-  Issue: 224

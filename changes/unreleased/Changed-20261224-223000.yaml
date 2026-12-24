@@ -1,4 +1,0 @@
-kind: Changed
-body: Write to SQLite faster by syncing at checkpoints. A power failure can now undo the most recent writes; a crash of DevCloud cannot.
-custom:
-  Issue: 228

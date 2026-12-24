@@ -1,3 +1,17 @@
+## [v1.5.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.5.0) - 2026-12-25
+### Added
+* Route the 31 AWS services published since v1.2.0, such as EventBridge v2 and CloudWatch Omni, so every service AWS publishes is answered locally. ([#222](https://github.com/skyoo2003/devcloud/issues/222))
+* Wait for messages in SQS `ReceiveMessage` when `WaitTimeSeconds` or the queue's default asks for it; values outside 0 to 20 are now rejected. ([#226](https://github.com/skyoo2003/devcloud/issues/226))
+* Page DynamoDB `Query` and `Scan` with `Limit` and `LastEvaluatedKey`. ([#227](https://github.com/skyoo2003/devcloud/issues/227))
+### Changed
+* Start faster, by creating the OIDC signing key on first use, and read faster under concurrency, by keeping up to 16 idle SQLite connections per database. ([#223](https://github.com/skyoo2003/devcloud/issues/223))
+* Serve S3 requests while another client is still uploading. Uploads in flight are held in memory together, so large parallel uploads use more of it. ([#224](https://github.com/skyoo2003/devcloud/issues/224))
+* Start faster and use less memory by creating a non-core service's database on first use. Existing databases are still opened, and checked, at startup. ([#225](https://github.com/skyoo2003/devcloud/issues/225))
+* Write to SQLite faster by syncing at checkpoints. A power failure can now undo the most recent writes; a crash of DevCloud cannot. ([#228](https://github.com/skyoo2003/devcloud/issues/228))
+### Fixed
+* Return stored data that contains words like `NotImplemented`; the gateway replaced such successful responses, so DynamoDB `GetItem` could answer 400 for an existing item. ([#223](https://github.com/skyoo2003/devcloud/issues/223))
+* Return every object when paging through `ListObjectsV2`, which skipped one entry per page, and match its prefix case-sensitively. ([#224](https://github.com/skyoo2003/devcloud/issues/224))
+* Apply sort key conditions and `ScanIndexForward` in DynamoDB `Query`, which ignored both; an unknown index or invalid key condition is now a `ValidationException`. ([#227](https://github.com/skyoo2003/devcloud/issues/227))
 ## [v1.4.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.4.0) - 2026-12-24
 ### Added
 * Complete Phase 3 Azure Blob Storage pilot with staged block uploads, conditional requests, and custom metadata. ([#192](https://github.com/skyoo2003/devcloud/issues/192))
