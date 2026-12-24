@@ -1,0 +1,4 @@
+kind: Changed
+body: Write to SQLite two to three times faster by syncing at checkpoints. A power failure can now undo the most recent writes; a crash of DevCloud cannot.
+custom:
+  Issue: 228
