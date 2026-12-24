@@ -114,7 +114,7 @@ func TestDynamoStore_Query(t *testing.T) {
 		require.NoError(t, store.PutItem("Events", it))
 	}
 
-	results, err := store.Query("Events", "user-1", "")
+	results, err := store.Query(ItemQuery{Table: "Events", PartitionKey: "user-1"})
 	require.NoError(t, err)
 	assert.Len(t, results, 3)
 }
@@ -140,7 +140,7 @@ func TestDynamoStore_QueryNumericSortKeyPrecision(t *testing.T) {
 		require.NoError(t, store.PutItem("Ledger", Item{"Acct": {S: strPtr("a")}, "Seq": {N: strPtr(s)}}))
 	}
 
-	results, err := store.Query("Ledger", "a", "")
+	results, err := store.Query(ItemQuery{Table: "Ledger", PartitionKey: "a"})
 	require.NoError(t, err)
 
 	got := make([]string, len(results))
@@ -171,7 +171,7 @@ func TestDynamoStore_Scan(t *testing.T) {
 		require.NoError(t, store.PutItem("Inventory", item))
 	}
 
-	results, err := store.Scan("Inventory")
+	results, err := store.Scan("Inventory", nil, 0)
 	require.NoError(t, err)
 	assert.Len(t, results, 3)
 }
@@ -210,34 +210,34 @@ func TestDynamoStore_QueryGSI(t *testing.T) {
 	require.NoError(t, store.PutItem("Users", Item{"UserID": {S: strPtr("u2")}, "Email": {S: strPtr("a@x.com")}}))
 	require.NoError(t, store.PutItem("Users", Item{"UserID": {S: strPtr("u3")}, "Email": {S: strPtr("b@x.com")}}))
 
-	got, err := store.QueryGSI("Users", "ByEmail", "a@x.com")
+	got, err := store.Query(ItemQuery{Table: "Users", Index: "ByEmail", PartitionKey: "a@x.com"})
 	require.NoError(t, err)
 	assert.Len(t, got, 2)
 
 	// Unknown index → empty result, not an error.
-	none, err := store.QueryGSI("Users", "Nope", "a@x.com")
+	none, err := store.Query(ItemQuery{Table: "Users", Index: "Nope", PartitionKey: "a@x.com"})
 	require.NoError(t, err)
 	assert.Empty(t, none)
 
 	// Updating an item's index key re-syncs its projection (no stale rows).
 	require.NoError(t, store.PutItem("Users", Item{"UserID": {S: strPtr("u1")}, "Email": {S: strPtr("b@x.com")}}))
-	got, err = store.QueryGSI("Users", "ByEmail", "a@x.com")
+	got, err = store.Query(ItemQuery{Table: "Users", Index: "ByEmail", PartitionKey: "a@x.com"})
 	require.NoError(t, err)
 	assert.Len(t, got, 1) // only u2 remains under a@x.com
 
 	// Deleting an item removes it from the index too.
 	require.NoError(t, store.DeleteItem("Users", Item{"UserID": {S: strPtr("u2")}}))
-	got, err = store.QueryGSI("Users", "ByEmail", "a@x.com")
+	got, err = store.Query(ItemQuery{Table: "Users", Index: "ByEmail", PartitionKey: "a@x.com"})
 	require.NoError(t, err)
 	assert.Empty(t, got)
 }
 
-// TestDynamoStore_QueryGSIVariants covers QueryGSI edge cases: an unknown table,
+// TestDynamoStore_QueryGSIVariants covers index query edge cases: an unknown table,
 // a local secondary index, an index with HASH+RANGE keys, and a binary key.
 func TestDynamoStore_QueryGSIVariants(t *testing.T) {
 	t.Run("missing table returns ErrTableNotFound", func(t *testing.T) {
 		store := newTestStore(t)
-		_, err := store.QueryGSI("Nope", "ByEmail", "x")
+		_, err := store.Query(ItemQuery{Table: "Nope", Index: "ByEmail", PartitionKey: "x"})
 		assert.ErrorIs(t, err, ErrTableNotFound)
 	})
 
@@ -259,7 +259,7 @@ func TestDynamoStore_QueryGSIVariants(t *testing.T) {
 		require.NoError(t, store.PutItem("Events", Item{"UserID": {S: strPtr("u1")}, "Ts": {S: strPtr("t2")}, "Score": {N: strPtr("20")}}))
 		require.NoError(t, store.PutItem("Events", Item{"UserID": {S: strPtr("u2")}, "Ts": {S: strPtr("t3")}, "Score": {N: strPtr("30")}}))
 
-		got, err := store.QueryGSI("Events", "ByScore", "u1")
+		got, err := store.Query(ItemQuery{Table: "Events", Index: "ByScore", PartitionKey: "u1"})
 		require.NoError(t, err)
 		assert.Len(t, got, 2)
 	})
@@ -283,7 +283,7 @@ func TestDynamoStore_QueryGSIVariants(t *testing.T) {
 		require.NoError(t, store.PutItem("Messages", Item{"MsgID": {S: strPtr("m1")}, "Seq": {S: strPtr("2")}, "ConvID": {S: strPtr("c1")}, "CreatedAt": {N: strPtr("200")}}))
 		require.NoError(t, store.PutItem("Messages", Item{"MsgID": {S: strPtr("m2")}, "Seq": {S: strPtr("1")}, "ConvID": {S: strPtr("c2")}, "CreatedAt": {N: strPtr("300")}}))
 
-		got, err := store.QueryGSI("Messages", "ByConversation", "c1")
+		got, err := store.Query(ItemQuery{Table: "Messages", Index: "ByConversation", PartitionKey: "c1"})
 		require.NoError(t, err)
 		assert.Len(t, got, 2) // both c1 items projected, no collision on same gsi_pk
 	})
@@ -304,7 +304,7 @@ func TestDynamoStore_QueryGSIVariants(t *testing.T) {
 		require.NoError(t, store.PutItem("Blobs", Item{"BlobID": {S: strPtr("b2")}, "Digest": {B: d1}}))
 		require.NoError(t, store.PutItem("Blobs", Item{"BlobID": {S: strPtr("b3")}, "Digest": {B: d2}}))
 
-		got, err := store.QueryGSI("Blobs", "ByDigest", string(d1))
+		got, err := store.Query(ItemQuery{Table: "Blobs", Index: "ByDigest", PartitionKey: string(d1)})
 		require.NoError(t, err)
 		assert.Len(t, got, 2)
 	})
@@ -382,7 +382,7 @@ func TestDynamoStore_QuerySortKeyPrefixEscaping(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := store.Query("Files", "u1", tt.prefix)
+			got, err := store.Query(ItemQuery{Table: "Files", PartitionKey: "u1", SortKey: beginsWith(tt.prefix)})
 			require.NoError(t, err)
 			assert.Len(t, got, tt.want)
 		})
@@ -402,7 +402,7 @@ func TestDynamoStore_QueryNumericSortOrder(t *testing.T) {
 		require.NoError(t, store.PutItem("Readings", Item{"Sensor": {S: strPtr("s1")}, "Seq": {N: strPtr(seq)}}))
 	}
 
-	got, err := store.Query("Readings", "s1", "")
+	got, err := store.Query(ItemQuery{Table: "Readings", PartitionKey: "s1"})
 	require.NoError(t, err)
 	var order []string
 	for _, it := range got {
@@ -423,12 +423,12 @@ func TestDynamoStore_QueryPrefixCaseSensitive(t *testing.T) {
 	for _, p := range []string{"ABC", "aBc", "abc"} {
 		require.NoError(t, store.PutItem("Files", Item{"UserID": {S: strPtr("u1")}, "Path": {S: strPtr(p)}}))
 	}
-	got, err := store.Query("Files", "u1", "AB")
+	got, err := store.Query(ItemQuery{Table: "Files", PartitionKey: "u1", SortKey: beginsWith("AB")})
 	require.NoError(t, err)
 	assert.Len(t, got, 1) // only "ABC", not "aBc"/"abc"
 }
 
-// TestDynamoStore_QueryGSISortOrder verifies QueryGSI returns items ordered by
+// TestDynamoStore_QueryGSISortOrder verifies an index query returns items ordered by
 // the index RANGE key, numerically for an 'N' key.
 func TestDynamoStore_QueryGSISortOrder(t *testing.T) {
 	store := newTestStore(t)
@@ -448,7 +448,7 @@ func TestDynamoStore_QueryGSISortOrder(t *testing.T) {
 			"MsgID": {S: strPtr(fmt.Sprintf("m%d", i))}, "ConvID": {S: strPtr("c1")}, "CreatedAt": {N: strPtr(ts)},
 		}))
 	}
-	got, err := store.QueryGSI("Messages", "ByConversation", "c1")
+	got, err := store.Query(ItemQuery{Table: "Messages", Index: "ByConversation", PartitionKey: "c1"})
 	require.NoError(t, err)
 	var order []string
 	for _, it := range got {
@@ -477,7 +477,7 @@ func TestDynamoStore_GSISparseComposite(t *testing.T) {
 	// Full key → included.
 	require.NoError(t, store.PutItem("Messages", Item{"MsgID": {S: strPtr("m2")}, "ConvID": {S: strPtr("c1")}, "CreatedAt": {N: strPtr("10")}}))
 
-	got, err := store.QueryGSI("Messages", "ByConversation", "c1")
+	got, err := store.Query(ItemQuery{Table: "Messages", Index: "ByConversation", PartitionKey: "c1"})
 	require.NoError(t, err)
 	assert.Len(t, got, 1)
 }

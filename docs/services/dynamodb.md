@@ -24,8 +24,8 @@ is the per-operation answer.
 | GetItem | Retrieve an item by primary key; honours `ProjectionExpression` |
 | UpdateItem | Apply an `UpdateExpression` to one item |
 | DeleteItem | Delete an item by primary key; honours `ConditionExpression` |
-| Query | Query by partition key, against the table or a named `IndexName`; honours `FilterExpression` |
-| Scan | Full table scan; honours `FilterExpression` |
+| Query | Query by partition key and an optional sort key condition, against the table or a named `IndexName`; honours `FilterExpression`, `ScanIndexForward`, `Limit` and `ExclusiveStartKey` |
+| Scan | Full table scan; honours `FilterExpression`, `Limit` and `ExclusiveStartKey` |
 | BatchGetItem / BatchWriteItem | Multi-item reads and writes |
 | TransactGetItems / TransactWriteItems | Transactional reads and writes |
 | UpdateTimeToLive / DescribeTimeToLive | Store and read back a table's TTL configuration |
@@ -127,10 +127,11 @@ aws --endpoint-url http://localhost:4747 dynamodb get-item \
 - **TTL is configuration only.** `UpdateTimeToLive` stores the attribute name
   and echoes it back; nothing sweeps expired items, so a row past its TTL is
   still returned.
-- **No pagination or capacity reporting.** Responses carry no
-  `LastEvaluatedKey` and no `ConsumedCapacity`, so `Query`/`Scan` return the
-  whole matching set in one page and code that loops on the cursor sees one
-  iteration.
+- **Pages end only at `Limit`.** `Query`/`Scan` do not apply DynamoDB's 1 MB page
+  size, so without a `Limit` they return the whole matching set and no
+  `LastEvaluatedKey`. `Scan` ignores `IndexName` and `Segment`, and the legacy
+  `KeyConditions` parameter is not supported.
+- **No capacity reporting.** Responses carry no `ConsumedCapacity`.
 - **PartiQL subset only**: `ExecuteStatement`, `ExecuteTransaction` and `BatchExecuteStatement` support single-table `SELECT`, `INSERT`, `UPDATE`, and `DELETE`. `WHERE` clauses are limited to simple equality (`=`). No nested paths, subqueries, or arithmetic.
 - **Backups and global tables answer from the CRUD engine.** `CreateBackup`, `CreateGlobalTable`, `DescribeContinuousBackups` and their neighbours return stored, plausible shapes with no behaviour behind them. However, `ExportTableToPointInTime`, `ImportTable`, `RestoreTableFromBackup`, and `RestoreTableToPointInTime` are fully handled by the provider (cloning tables and items in SQLite).
 - **No Kinesis active replication.** `EnableKinesisStreamingDestination` and `DisableKinesisStreamingDestination` persist configuration, but write events are not actively replicated to Kinesis streams.
