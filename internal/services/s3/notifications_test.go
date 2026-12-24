@@ -12,12 +12,18 @@ import (
 	"time"
 )
 
-func TestS3LambdaFunctionErrorReported(t *testing.T) {
+func TestS3InvokesLambdaAsynchronously(t *testing.T) {
+	status := http.StatusAccepted
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("X-Amz-Function-Error", "Unhandled")
-		_, _ = w.Write([]byte(`{}`))
+		if r.Header.Get("X-Amz-Invocation-Type") != "Event" {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		w.WriteHeader(status)
 	}))
 	defer s.Close()
+	require.NoError(t, invokeLambda(context.Background(), s.URL, "function", []byte(`{}`)))
+	status = http.StatusTooManyRequests
 	require.Error(t, invokeLambda(context.Background(), s.URL, "function", []byte(`{}`)))
 }
 func TestS3QualifiedLambdaARN(t *testing.T) {

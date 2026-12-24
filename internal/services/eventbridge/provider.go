@@ -472,6 +472,7 @@ func (p *Provider) deliverTarget(targetARN string, eventJSON []byte) error {
 	endpoint := fmt.Sprintf("http://localhost:%d/", p.serverPort)
 	contentType := "application/x-amz-json-1.0"
 	target := ""
+	wantStatus := http.StatusOK
 	var body []byte
 	parts := strings.Split(targetARN, ":")
 	if len(parts) < 6 || parts[4] != defaultAccountID {
@@ -504,13 +505,17 @@ func (p *Provider) deliverTarget(targetARN string, eventJSON []byte) error {
 	if target != "" {
 		req.Header.Set("X-Amz-Target", target)
 	}
+	if parts[2] == "lambda" {
+		req.Header.Set("X-Amz-Invocation-Type", "Event")
+		wantStatus = http.StatusAccepted
+	}
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode != 200 || resp.Header.Get("X-Amz-Function-Error") != "" {
-		return fmt.Errorf("target returned HTTP %d, FunctionError=%s", resp.StatusCode, resp.Header.Get("X-Amz-Function-Error"))
+	if resp.StatusCode != wantStatus {
+		return fmt.Errorf("target returned HTTP %d", resp.StatusCode)
 	}
 	return nil
 }

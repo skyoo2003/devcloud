@@ -11,16 +11,20 @@ import (
 )
 
 func TestEventBridgeQualifiedLambdaTarget(t *testing.T) {
-	path := ""
-	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { path = r.URL.Path; _, _ = w.Write([]byte(`{}`)) }))
+	path, invocation := "", ""
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path, invocation = r.URL.Path, r.Header.Get("X-Amz-Invocation-Type")
+		w.WriteHeader(http.StatusAccepted)
+	}))
 	defer s.Close()
 	u, err := url.Parse(s.URL)
 	require.NoError(t, err)
 	port, err := strconv.Atoi(u.Port())
 	require.NoError(t, err)
 	p := &Provider{serverPort: port}
-	p.dispatchToTarget("arn:aws:lambda:us-east-1:000000000000:function:function:published", []byte(`{"source":"phase1"}`))
+	require.NoError(t, p.deliverTarget("arn:aws:lambda:us-east-1:000000000000:function:function:published", []byte(`{"source":"phase1"}`)))
 	require.Equal(t, "/2015-03-31/functions/function:published/invocations", path)
+	require.Equal(t, "Event", invocation)
 }
 
 func TestEventBridgeSNSUsesQueryProtocol(t *testing.T) {
