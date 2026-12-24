@@ -24,10 +24,7 @@ type Provider struct {
 
 // NewProvider creates a new Federated Identity Provider instance.
 func NewProvider() *Provider {
-	iss, err := NewOIDCIssuer()
-	if err != nil {
-		panic(fmt.Sprintf("failed to initialize OIDC issuer: %v", err))
-	}
+	iss := NewOIDCIssuer()
 	return &Provider{
 		issuer:   iss,
 		exchange: NewCrossCSPExchange(iss),

@@ -1,7 +1,7 @@
 .PHONY: build test codegen run clean test-compat docker-build docker-run changelog stats docs-serve docs-build
 
 build:
-	go build -o dist/devcloud ./cmd/devcloud
+	go build -ldflags="-s -w" -o dist/devcloud ./cmd/devcloud
 	go build -o dist/codegen ./tools/codegen
 
 test:

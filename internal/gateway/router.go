@@ -196,14 +196,16 @@ func (sr *ServiceRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // by older hand-written providers. The fallback engine is still asked only for
 // operations it classifies, so a non-CRUD operation keeps the provider's
 // honest error rather than becoming a fabricated success.
+//
+// Only error responses qualify: a successful body is user data, which may
+// contain any of these words.
 func isUnimplementedResponse(resp *plugin.Response) bool {
-	if resp == nil {
+	if resp == nil || resp.StatusCode < http.StatusBadRequest {
 		return false
 	}
-	body := string(resp.Body)
-	return strings.Contains(body, "NotImplemented") ||
-		strings.Contains(body, "UnsupportedOperation") ||
-		strings.Contains(body, "MethodNotAllowed")
+	return bytes.Contains(resp.Body, []byte("NotImplemented")) ||
+		bytes.Contains(resp.Body, []byte("UnsupportedOperation")) ||
+		bytes.Contains(resp.Body, []byte("MethodNotAllowed"))
 }
 
 // These canonical S3 routes own their errors; generic CRUD cannot substitute

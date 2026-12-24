@@ -201,6 +201,33 @@ func TestServiceRouter_RESTJSONBodyReachesEngine(t *testing.T) {
 	assert.Equal(t, "red", gadget["Colour"])
 }
 
+// TestServiceRouter_SuccessBodyNamingAnErrorIsNotReplaced covers user data that
+// happens to contain an error code: the provider's success must reach the
+// caller, while the same word in an error response still asks the engine.
+func TestServiceRouter_SuccessBodyNamingAnErrorIsNotReplaced(t *testing.T) {
+	const svc = "gwwordsvc"
+	crud.Register(svc, map[string]crud.OpMeta{
+		"ListWidgets": {Verb: "List", Resource: "WWidget", OutputListKey: "Widgets",
+			Method: "GET", URI: "/v1/widgets"},
+	})
+	for _, word := range []string{"NotImplemented", "UnsupportedOperation", "MethodNotAllowed"} {
+		body := `{"note":"saw ` + word + `"}`
+		serve := func(status int) *httptest.ResponseRecorder {
+			reg := newRegistryWithStub(svc, &plugin.Response{
+				StatusCode: status, ContentType: "application/json", Body: []byte(body)})
+			w := httptest.NewRecorder()
+			NewServiceRouter(reg, nil).ServeHTTP(w, restJSONRequest(svc, http.MethodGet, "/v1/widgets", ""))
+			return w
+		}
+
+		assert.JSONEq(t, body, serve(http.StatusOK).Body.String())
+
+		fallback := serve(http.StatusNotImplemented)
+		assert.Equal(t, http.StatusOK, fallback.Code)
+		assert.Contains(t, fallback.Body.String(), "Widgets")
+	}
+}
+
 // TestServiceRouter_RESTJSONUnmatchedPathDeclinesCleanly is the guarantee the
 // coverage claim rests on: a registered service that cannot serve a request
 // must answer with an AWS error, never a fabricated success.

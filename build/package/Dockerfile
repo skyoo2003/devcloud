@@ -7,7 +7,7 @@ COPY . .
 # No C toolchain, no SQLite headers: the driver is pure Go. That is the same
 # property that lets the released binaries build without one.
 ENV CGO_ENABLED=0
-RUN go build -o /devcloud ./cmd/devcloud
+RUN go build -ldflags="-s -w" -o /devcloud ./cmd/devcloud
 RUN go build -o /codegen ./tools/codegen
 
 # Stage 2: Runtime
