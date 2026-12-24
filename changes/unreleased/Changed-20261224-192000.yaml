@@ -1,0 +1,4 @@
+kind: Changed
+body: Start faster and use less memory by creating a non-core service's database on first use. Existing databases are still opened, and checked, at startup.
+custom:
+  Issue: 225
