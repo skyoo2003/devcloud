@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
 	"github.com/skyoo2003/devcloud/internal/shared"
@@ -45,8 +46,14 @@ func (p *SQSProvider) Init(cfg plugin.PluginConfig) error {
 	return nil
 }
 
-// Shutdown is a no-op for the in-memory store.
-func (p *SQSProvider) Shutdown(_ context.Context) error { return nil }
+// Drain ends receives that are waiting for a message.
+func (p *SQSProvider) Drain() { p.store.drain() }
+
+// Shutdown releases waiting receives; the in-memory store needs no cleanup.
+func (p *SQSProvider) Shutdown(_ context.Context) error {
+	p.Drain()
+	return nil
+}
 
 // isJSONProtocol returns true when the request uses the AWS JSON 1.0 protocol
 // (modern boto3 sends Content-Type: application/x-amz-json-1.0).
@@ -59,15 +66,15 @@ func isJSONProtocol(req *http.Request) bool {
 // JSON 1.0 protocol used by boto3 1.42+.
 // op is the Action already extracted by the gateway; if empty it is read from
 // the form body (Query protocol) or the X-Amz-Target header (JSON protocol).
-func (p *SQSProvider) HandleRequest(_ context.Context, op string, req *http.Request) (*plugin.Response, error) {
+func (p *SQSProvider) HandleRequest(ctx context.Context, op string, req *http.Request) (*plugin.Response, error) {
 	if isJSONProtocol(req) {
-		return p.handleJSONRequest(op, req)
+		return p.handleJSONRequest(ctx, op, req)
 	}
-	return p.handleQueryRequest(op, req)
+	return p.handleQueryRequest(ctx, op, req)
 }
 
 // handleQueryRequest handles the legacy form-encoded (Query) protocol.
-func (p *SQSProvider) handleQueryRequest(op string, req *http.Request) (*plugin.Response, error) {
+func (p *SQSProvider) handleQueryRequest(ctx context.Context, op string, req *http.Request) (*plugin.Response, error) {
 	if err := req.ParseForm(); err != nil {
 		return sqsError("InvalidParameterValue", "failed to parse form body", http.StatusBadRequest), nil
 	}
@@ -87,7 +94,7 @@ func (p *SQSProvider) handleQueryRequest(op string, req *http.Request) (*plugin.
 	case "SendMessage":
 		return p.sendMessage(req)
 	case "ReceiveMessage":
-		return p.receiveMessage(req)
+		return p.receiveMessage(ctx, req)
 	case "DeleteMessage":
 		return p.deleteMessage(req)
 	case "DeleteQueue":
@@ -113,7 +120,7 @@ func (p *SQSProvider) handleQueryRequest(op string, req *http.Request) (*plugin.
 }
 
 // handleJSONRequest handles the modern JSON 1.0 protocol used by boto3 1.42+.
-func (p *SQSProvider) handleJSONRequest(op string, req *http.Request) (*plugin.Response, error) {
+func (p *SQSProvider) handleJSONRequest(ctx context.Context, op string, req *http.Request) (*plugin.Response, error) {
 	// Read and parse body once.
 	rawBody, err := io.ReadAll(req.Body)
 	if err != nil {
@@ -150,7 +157,7 @@ func (p *SQSProvider) handleJSONRequest(op string, req *http.Request) (*plugin.R
 	case "SendMessage":
 		return p.sendMessageJSON(params)
 	case "ReceiveMessage":
-		return p.receiveMessageJSON(params)
+		return p.receiveMessageJSON(ctx, params)
 	case "DeleteMessage":
 		return p.deleteMessageJSON(params)
 	case "DeleteQueue":
@@ -395,6 +402,16 @@ func jsonResp(status int, v any) (*plugin.Response, error) {
 	}, nil
 }
 
+const (
+	maxWaitSeconds = 20
+	// queueDefaultWait asks the store for the queue's own wait time.
+	queueDefaultWait time.Duration = -1
+)
+
+func waitRangeMessage(value any) string {
+	return fmt.Sprintf("Value %v for parameter WaitTimeSeconds is invalid. Reason: Must be >= 0 and <= %d, if provided.", value, maxWaitSeconds)
+}
+
 // intParam extracts an int value from the JSON params map.
 func intParam(params map[string]any, key string, defaultVal int) int {
 	if v, ok := params[key]; ok {
@@ -490,7 +507,7 @@ func (p *SQSProvider) sendMessageJSON(params map[string]any) (*plugin.Response, 
 	})
 }
 
-func (p *SQSProvider) receiveMessageJSON(params map[string]any) (*plugin.Response, error) {
+func (p *SQSProvider) receiveMessageJSON(ctx context.Context, params map[string]any) (*plugin.Response, error) {
 	queueURL := shared.StrParam(params, "QueueUrl")
 	if queueURL == "" {
 		return jsonError("MissingParameter", "QueueUrl is required", http.StatusBadRequest), nil
@@ -501,9 +518,17 @@ func (p *SQSProvider) receiveMessageJSON(params map[string]any) (*plugin.Respons
 		maxMessages = 1
 	}
 	visibilityTimeout := intParam(params, "VisibilityTimeout", 30)
+	wait := queueDefaultWait
+	if _, given := params["WaitTimeSeconds"]; given {
+		seconds := intParam(params, "WaitTimeSeconds", 0)
+		if seconds < 0 || seconds > maxWaitSeconds {
+			return jsonError("InvalidParameterValue", waitRangeMessage(seconds), http.StatusBadRequest), nil
+		}
+		wait = time.Duration(seconds) * time.Second
+	}
 
 	name := queueNameFromURL(queueURL)
-	msgs, err := p.store.ReceiveMessage(name, defaultAccountID, maxMessages, visibilityTimeout)
+	msgs, err := p.store.ReceiveMessageWait(ctx, name, defaultAccountID, maxMessages, visibilityTimeout, wait)
 	if err != nil {
 		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
 	}
@@ -867,7 +892,7 @@ func (p *SQSProvider) sendMessage(req *http.Request) (*plugin.Response, error) {
 	return xmlResp(http.StatusOK, resp)
 }
 
-func (p *SQSProvider) receiveMessage(req *http.Request) (*plugin.Response, error) {
+func (p *SQSProvider) receiveMessage(ctx context.Context, req *http.Request) (*plugin.Response, error) {
 	queueURL := req.FormValue("QueueUrl")
 	if queueURL == "" {
 		return sqsError("MissingParameter", "QueueUrl is required", http.StatusBadRequest), nil
@@ -887,8 +912,17 @@ func (p *SQSProvider) receiveMessage(req *http.Request) (*plugin.Response, error
 		}
 	}
 
+	wait := queueDefaultWait
+	if s := req.FormValue("WaitTimeSeconds"); s != "" {
+		seconds, err := strconv.Atoi(s)
+		if err != nil || seconds < 0 || seconds > maxWaitSeconds {
+			return sqsError("InvalidParameterValue", waitRangeMessage(s), http.StatusBadRequest), nil
+		}
+		wait = time.Duration(seconds) * time.Second
+	}
+
 	name := queueNameFromURL(queueURL)
-	msgs, err := p.store.ReceiveMessage(name, defaultAccountID, maxMessages, visibilityTimeout)
+	msgs, err := p.store.ReceiveMessageWait(ctx, name, defaultAccountID, maxMessages, visibilityTimeout, wait)
 	if err != nil {
 		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
 	}
