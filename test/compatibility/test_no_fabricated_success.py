@@ -31,6 +31,11 @@ MANIFEST = _coverage.load_manifest()
 _MUTATING_PREFIXES = ("Create", "Put", "Register", "Add", "Import", "Start", "Run")
 
 
+def _route(model, operation):
+    http = model.operation_model(operation).http
+    return http["method"], http["requestUri"]
+
+
 def _unserved_probe(service_id, entry):
     """Return an operation the manifest says is not served, or None.
 
@@ -41,7 +46,14 @@ def _unserved_probe(service_id, entry):
         return None, None
 
     model = _coverage.service_model(name)
-    unserved = sorted(set(model.operation_names) - set(entry["servedOps"]))
+    served = set(entry["servedOps"]) & set(model.operation_names)
+    unserved = sorted(set(model.operation_names) - served)
+    if entry["protocol"].startswith("rest-"):
+        # botocore keeps deprecated names the Smithy model dropped, such as
+        # s3.GetBucketLifecycle. On the wire that is the served
+        # GetBucketLifecycleConfiguration, so a 200 is the right answer.
+        served_routes = {_route(model, op) for op in served}
+        unserved = [op for op in unserved if _route(model, op) not in served_routes]
 
     for prefix in ("Describe", "List", "Get"):
         for op in unserved:
