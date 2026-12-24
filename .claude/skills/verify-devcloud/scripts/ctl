@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+# Drives one disposable DevCloud instance. Usage: see SKILL.md, or run with no arguments.
+# RUN_ID (default "default") selects the instance; FEATURE names the evidence file.
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+repo=$(cd "$here/../../../.." && pwd)
+run=${RUN_ID:-default}
+[[ $run =~ ^[A-Za-z0-9_-]+$ ]] || { echo "RUN_ID must match [A-Za-z0-9_-]+" >&2; exit 2; }
+state=/tmp/devcloud-verify-$(id -u)-$run
+
+die() { echo "ctl: $*" >&2; exit 1; }
+need_state() { [[ -f $state/port ]] || die "run '$run' was never launched (no $state)"; }
+url() { need_state; echo "http://127.0.0.1:$(cat "$state/port")"; }
+# The pid must still be our binary: pids get reused.
+alive() { [[ -f $state/pid ]] && ps -o command= -p "$(cat "$state/pid")" 2>/dev/null | grep -qF "$state/devcloud"; }
+# Content hash of what goes into the build, tracked or not.
+source_id() {
+  (cd "$repo" && git ls-files -z -co --exclude-standard -- cmd internal go.mod go.sum |
+    xargs -0 shasum 2>/dev/null || true) | shasum | cut -c1-12
+}
+
+start() {
+  local i
+  cd "$state"
+  env -u DEVCLOUD_SERVICES DEVCLOUD_PORT="$(cat port)" DEVCLOUD_DATA_DIR="$state/data" \
+    nohup "$state/devcloud" -config "$state/devcloud.yaml" >>server.log 2>&1 </dev/null &
+  echo $! >"$state/pid"
+  for ((i = 0; i < 150; i++)); do
+    alive || { tail -3 "$state/server.log" | cut -c1-300 >&2; die "server exited during startup"; }
+    curl -fsS -m 2 -o /dev/null "$(url)/devcloud/api/services" 2>/dev/null && return
+    sleep 0.2
+  done
+  die "server not ready after 30s; see $state/server.log"
+}
+
+stop() {
+  local i pid
+  alive || { echo "not running"; return; }
+  pid=$(cat "$state/pid")
+  kill -TERM "$pid"
+  # The server allows itself 15s to shut down.
+  for ((i = 0; i < 100; i++)); do alive || { echo "stopped pid $pid"; return; }; sleep 0.2; done
+  die "pid $pid ignored SIGTERM for 20s; data and logs left in $state"
+}
+
+# Runs a command, prints its output, and appends command + stdout + stderr + exit code to the evidence.
+record() {
+  need_state
+  local log rc=0
+  log=$(cat "$state/evidence")/${FEATURE:-misc}.log
+  { echo "### $(date -u +%FT%TZ) entry=$1"; shift; printf '$'; printf ' %q' "$@"; echo; } >>"$log"
+  "$@" >"$state/out" 2>"$state/err" || rc=$?
+  { echo "--- stdout"; cat "$state/out"; echo "--- stderr"; cat "$state/err"; echo "--- exit $rc"; echo; } >>"$log"
+  cat "$state/out"; cat "$state/err" >&2
+  return $rc
+}
+
+http() { # <entry> <path> [curl args...]
+  local entry=$1 path=$2; shift 2
+  record "$entry" curl -sS -m 30 -w '\nHTTP %{http_code}\n' "$@" "$(url)$path"
+}
+
+cmd=${1:-help}; [[ $# -gt 0 ]] && shift
+case $cmd in
+launch)
+  alive && die "run '$run' is already up at $(url); use doctor, restart or clean"
+  [[ -e $state ]] && die "$state is left from an earlier run; run clean first"
+  mkdir -m 700 "$state"
+  (cd "$repo" && go build -o "$state/devcloud" ./cmd/devcloud) || { rm -rf "$state"; die "build failed"; }
+  source_id >"$state/source"
+  python3 -c 'import socket; s=socket.socket(); s.bind(("",0)); print(s.getsockname()[1])' >"$state/port"
+  printf 'admin:\n  enabled: true\nlogging:\n  format: json\n' >"$state/devcloud.yaml"
+  evidence=$repo/.claude/verify-evidence/$run-$(date +%Y%m%d-%H%M%S)
+  mkdir -p "$evidence"; echo "$evidence" >"$state/evidence"
+  echo '*' >"$repo/.claude/verify-evidence/.gitignore"
+  start
+  echo "ready  $(url)"; echo "data   $state/data"; echo "evidence $evidence"
+  ;;
+doctor)
+  need_state; ok=0
+  check() { if [[ $2 == "$3" ]]; then echo "ok    $1: $2"; else echo "FAIL  $1: got '$2', want '$3'"; ok=1; fi; }
+  pid=$(cat "$state/pid")
+  check "process $pid alive" "$(alive && echo yes || echo no)" yes
+  check "port $(cat "$state/port") owner" "$(lsof -nP -t -iTCP:"$(cat "$state/port")" -sTCP:LISTEN || true)" "$pid"
+  check "built from current source" "$(cat "$state/source")" "$(source_id)"
+  check "services failed to init" "$(grep -c '"service init failed"' "$state/server.log" || true)" 0
+  check "test credentials accepted" "$("$0" _aws sts get-caller-identity --query Account --output text 2>&1 || true)" 000000000000
+  exit $ok
+  ;;
+url) url ;;
+_aws|aws)
+  need_state
+  # /dev/null config files: never read, or send, the user's real AWS profile.
+  export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=us-east-1 AWS_PAGER='' AWS_MAX_ATTEMPTS=1 \
+    AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
+  unset AWS_PROFILE AWS_SESSION_TOKEN
+  full=(aws --endpoint-url "$(url)" --output json "$@")
+  if [[ $cmd == _aws ]]; then "${full[@]}"; else record aws-cli "${full[@]}"; fi
+  ;;
+http) http http "$@" ;;
+gcp) p=$1; shift; http gcp-rest "$p" -H 'Authorization: Bearer ya29.devcloud-verify' "$@" ;;
+blob) record azure-sdk python3 "$here/azure_blob.py" "$(url)" "$@" ;;
+restart) need_state; stop; start; echo "ready  $(url)" ;;
+reset-flag) # devcloud --reset-data, against this run's data only
+  need_state; alive && die "stop the server first"
+  record reset-flag env DEVCLOUD_DATA_DIR="$state/data" "$state/devcloud" -config "$state/devcloud.yaml" -reset-data
+  ;;
+start) need_state; alive && die "already running"; start; echo "ready  $(url)" ;;
+stop) stop ;;
+files) need_state; record files find "$state/data/${1:?service dir}" -type f ;;
+clean)
+  [[ -d $state ]] || { echo "nothing to clean for run '$run'"; exit 0; }
+  stop
+  if [[ -f $state/evidence ]]; then
+    evidence=$(cat "$state/evidence")
+    cp "$state/server.log" "$evidence/server.log" 2>/dev/null || true
+    echo "evidence kept: $evidence"
+  fi
+  rm -rf "$state"; echo "removed $state"
+  ;;
+*) sed -n 's/^\([a-z_|-]*\)).*/\1/p' "$0" | grep -v '^\*' ;;
+esac
