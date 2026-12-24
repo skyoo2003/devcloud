@@ -319,7 +319,9 @@ The binary size *is* gated, because size does not vary with how busy a runner is
 CI fails the build past **45 MiB**. At 472 services the build measures 41 MiB on
 linux/amd64 and 38 MiB on linux/arm64, so the remaining 4 MiB is genuine slack
 rather than a correction for anything. The 31 services added on 2026-12-24 cost
-0.3 MiB of that. The ceiling is a decision; if it starts failing, find what grew
+0.3 MiB of that. That build keeps its symbol table and debug info; release
+archives, `make build` and the container image strip both and are about a quarter
+smaller. The ceiling is a decision; if it starts failing, find what grew
 before raising it.
 
 The RSS readings were taken on different days and are not a controlled
