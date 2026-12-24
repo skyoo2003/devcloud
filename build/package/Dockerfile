@@ -17,7 +17,7 @@ RUN adduser -D -H -h /app appuser
 WORKDIR /app
 COPY --from=go-builder /devcloud /app/devcloud
 COPY --from=go-builder /codegen /app/codegen
-COPY api/smithy/ /app/api/smithy/
+COPY api/models/ /app/api/models/
 COPY internal/codegen/templates/ /app/templates/
 COPY build/package/entrypoint.sh /app/entrypoint.sh
 RUN chown -R appuser:appuser /app
