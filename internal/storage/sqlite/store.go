@@ -17,6 +17,7 @@ import (
 	"sync/atomic"
 
 	sqlite "modernc.org/sqlite"
+	sqlite3 "modernc.org/sqlite/lib"
 )
 
 // driverName is the driver modernc.org/sqlite registers on import. It is a pure
@@ -171,6 +172,30 @@ func openNow(dbPath string, migrations []Migration) (*Store, error) {
 	}
 
 	return s, nil
+}
+
+// LockFile creates the file at path if needed and locks it until this process
+// ends, however it ends. It fails at once when another process holds the lock.
+// It uses a SQLite transaction because that works on every platform DevCloud
+// ships for, without a dependency.
+func LockFile(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("create data dir: %w", err)
+	}
+	db, err := sql.Open(driverName, path+"?_pragma=journal_mode(OFF)&_txlock=exclusive")
+	if err != nil {
+		return fmt.Errorf("open lock file: %w", err)
+	}
+	// The open transaction is the lock, so nothing ends it.
+	if _, err := db.Begin(); err != nil {
+		_ = db.Close()
+		var sqliteErr *sqlite.Error
+		if errors.As(err, &sqliteErr) && sqliteErr.Code()&0xff == sqlite3.SQLITE_BUSY {
+			return errors.New("another DevCloud process is using it")
+		}
+		return fmt.Errorf("lock %s: %w", path, err)
+	}
+	return nil
 }
 
 func (s *Store) DB() *sql.DB {

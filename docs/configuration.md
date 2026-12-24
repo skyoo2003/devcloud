@@ -147,6 +147,10 @@ Generic resource fallback persists state in SQLite at `<storage.data_dir>/devclo
 
 To perform a full reset of all local state, run `devcloud --reset-data` before starting the server, or send `DELETE /devcloud/api/data` while the admin API is enabled.
 
+A reset deletes `devcloud.db` and the directory of each configured service. It leaves any other file in the data directory. It refuses to run if a service directory contains the data directory, the working directory, or your home directory.
+
+Only one DevCloud process can use a data directory at a time. A second server, or `--reset-data` while a server is running, exits with an error. DevCloud holds this lock on `<storage.data_dir>/devcloud.lock`, so it does not cover a service whose `data_dir` is outside `storage.data_dir`.
+
 | Service | Default `data_dir` | Backend | Contents |
 |---------|-------------------|---------|----------|
 | S3 | `./data/s3` | Filesystem + SQLite | Object payloads, `metadata.db` |
