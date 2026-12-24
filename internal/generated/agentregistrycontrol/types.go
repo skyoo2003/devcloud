@@ -17,10 +17,11 @@ type AgUiDescriptor struct {
 }
 
 type AgentCoreGatewaySourceDetails struct {
-	AuthorizerConfiguration interface{}              `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
-	AuthorizerType          string                   `json:"authorizerType" xml:"authorizerType"`
-	ProtocolType            string                   `json:"protocolType" xml:"protocolType"`
-	WorkloadIdentityDetails *WorkloadIdentityDetails `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	AuthorizerConfiguration     interface{}              `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
+	AuthorizerType              string                   `json:"authorizerType" xml:"authorizerType"`
+	ProtocolType                string                   `json:"protocolType" xml:"protocolType"`
+	WorkloadIdentityDetails     *WorkloadIdentityDetails `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn string                   `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type AgentCoreRuntimeProtocolConfiguration struct {
@@ -28,13 +29,17 @@ type AgentCoreRuntimeProtocolConfiguration struct {
 }
 
 type AgentCoreRuntimeSourceDetails struct {
-	AuthorizerConfiguration interface{}                            `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
-	ProtocolConfiguration   *AgentCoreRuntimeProtocolConfiguration `json:"protocolConfiguration" xml:"protocolConfiguration"`
-	WorkloadIdentityDetails *WorkloadIdentityDetails               `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	AuthorizerConfiguration     interface{}                            `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
+	ProtocolConfiguration       *AgentCoreRuntimeProtocolConfiguration `json:"protocolConfiguration" xml:"protocolConfiguration"`
+	WorkloadIdentityDetails     *WorkloadIdentityDetails               `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn string                                 `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type AgentSkillsAdditionalData struct {
-	SkillMd *AgentSkillsMdDescriptor `json:"skillMd" xml:"skillMd"`
+	RepositoryProvider  string                        `json:"repositoryProvider" xml:"repositoryProvider"`
+	SkillMd             *AgentSkillsMdDescriptor      `json:"skillMd" xml:"skillMd"`
+	SkillPackage        *AgentSkillsPackageDescriptor `json:"skillPackage" xml:"skillPackage"`
+	SourceConfiguration interface{}                   `json:"sourceConfiguration" xml:"sourceConfiguration"`
 }
 
 type AgentSkillsDefinitionDescriptor struct {
@@ -49,8 +54,28 @@ type AgentSkillsMdDescriptor struct {
 	Source            *DescriptorSource `json:"source" xml:"source"`
 }
 
+type AgentSkillsPackageDescriptor struct {
+	Source *DescriptorSource `json:"source" xml:"source"`
+}
+
 type ApprovalConfiguration struct {
 	AutoApprovalRules AutoApprovalRuleList `json:"autoApprovalRules" xml:"autoApprovalRules"`
+}
+
+type AssociatePublisherRequest struct {
+	Categories   CategoryList `json:"categories" xml:"categories"`
+	ClientToken  string       `json:"clientToken" xml:"clientToken"`
+	PublisherArn string       `json:"publisherArn" xml:"publisherArn"`
+	RecordArn    string       `json:"recordArn" xml:"recordArn"`
+	Subdomain    string       `json:"subdomain" xml:"subdomain"`
+}
+
+type AssociatePublisherResponse struct {
+	PublicIdentifier string `json:"publicIdentifier" xml:"publicIdentifier"`
+	Publisher        string `json:"publisher" xml:"publisher"`
+	RecordArn        string `json:"recordArn" xml:"recordArn"`
+	Status           string `json:"status" xml:"status"`
+	StatusReason     string `json:"statusReason" xml:"statusReason"`
 }
 
 type AuthorizingClaimMatchValueType struct {
@@ -69,37 +94,65 @@ type AutoDetectionConfiguration struct {
 	Scope   string `json:"scope" xml:"scope"`
 }
 
+type CreatePublisherRequest struct {
+	ClientToken string      `json:"clientToken" xml:"clientToken"`
+	Tags        TagMap      `json:"tags" xml:"tags"`
+	Value       interface{} `json:"value" xml:"value"`
+}
+
+type CreatePublisherResponse struct {
+	CreatedAt       time.Time        `json:"createdAt" xml:"createdAt"`
+	DomainChallenge *DomainChallenge `json:"domainChallenge" xml:"domainChallenge"`
+	IdentifierType  string           `json:"identifierType" xml:"identifierType"`
+	PublisherArn    string           `json:"publisherArn" xml:"publisherArn"`
+	Status          string           `json:"status" xml:"status"`
+	StatusReason    string           `json:"statusReason" xml:"statusReason"`
+	Tags            TagMap           `json:"tags" xml:"tags"`
+	UpdatedAt       time.Time        `json:"updatedAt" xml:"updatedAt"`
+	Value           interface{}      `json:"value" xml:"value"`
+}
+
 type CreateRegistryRecordRequest struct {
-	ClientToken   string         `json:"clientToken" xml:"clientToken"`
-	Description   string         `json:"description" xml:"description"`
-	Descriptors   *Descriptors   `json:"descriptors" xml:"descriptors"`
-	DisplayName   string         `json:"displayName" xml:"displayName"`
-	Name          string         `json:"name" xml:"name"`
-	Provenance    ProvenanceList `json:"provenance" xml:"provenance"`
-	RecordType    string         `json:"recordType" xml:"recordType"`
-	RecordVersion string         `json:"recordVersion" xml:"recordVersion"`
-	RegistryId    string         `json:"registryId" xml:"registryId"`
-	Tags          TagsMap        `json:"tags" xml:"tags"`
+	Artifact       *RegistryRecordArtifactUpload `json:"artifact" xml:"artifact"`
+	ClientToken    string                        `json:"clientToken" xml:"clientToken"`
+	CustomMetadata interface{}                   `json:"customMetadata" xml:"customMetadata"`
+	Description    string                        `json:"description" xml:"description"`
+	Descriptors    *Descriptors                  `json:"descriptors" xml:"descriptors"`
+	DisplayName    string                        `json:"displayName" xml:"displayName"`
+	Name           string                        `json:"name" xml:"name"`
+	Provenance     ProvenanceList                `json:"provenance" xml:"provenance"`
+	RecordType     string                        `json:"recordType" xml:"recordType"`
+	RecordVersion  string                        `json:"recordVersion" xml:"recordVersion"`
+	RegistryId     string                        `json:"registryId" xml:"registryId"`
+	Tags           TagsMap                       `json:"tags" xml:"tags"`
 }
 
 type CreateRegistryRecordResponse struct {
-	RecordArn string `json:"recordArn" xml:"recordArn"`
-	Status    string `json:"status" xml:"status"`
+	AuthorizationData interface{} `json:"authorizationData" xml:"authorizationData"`
+	RecordArn         string      `json:"recordArn" xml:"recordArn"`
+	Status            string      `json:"status" xml:"status"`
 }
 
 type CreateRegistryRequest struct {
-	ApprovalConfiguration      *ApprovalConfiguration      `json:"approvalConfiguration" xml:"approvalConfiguration"`
-	AutoDetectionConfiguration *AutoDetectionConfiguration `json:"autoDetectionConfiguration" xml:"autoDetectionConfiguration"`
-	ClientToken                string                      `json:"clientToken" xml:"clientToken"`
-	Description                string                      `json:"description" xml:"description"`
-	DiscoveryConfiguration     *DiscoveryConfiguration     `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
-	EncryptionConfiguration    *EncryptionConfiguration    `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
-	Name                       string                      `json:"name" xml:"name"`
-	Tags                       TagsMap                     `json:"tags" xml:"tags"`
+	ApprovalConfiguration             *ApprovalConfiguration             `json:"approvalConfiguration" xml:"approvalConfiguration"`
+	AutoDetectionConfiguration        *AutoDetectionConfiguration        `json:"autoDetectionConfiguration" xml:"autoDetectionConfiguration"`
+	ClientToken                       string                             `json:"clientToken" xml:"clientToken"`
+	CustomMetadataSchemaConfiguration *CustomMetadataSchemaConfiguration `json:"customMetadataSchemaConfiguration" xml:"customMetadataSchemaConfiguration"`
+	Description                       string                             `json:"description" xml:"description"`
+	DiscoveryConfiguration            *DiscoveryConfiguration            `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
+	EncryptionConfiguration           *EncryptionConfiguration           `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
+	Name                              string                             `json:"name" xml:"name"`
+	RecordVisibilityConfiguration     string                             `json:"recordVisibilityConfiguration" xml:"recordVisibilityConfiguration"`
+	Tags                              TagsMap                            `json:"tags" xml:"tags"`
 }
 
 type CreateRegistryResponse struct {
 	RegistryArn string `json:"registryArn" xml:"registryArn"`
+}
+
+type CurrentRecordVisibilityConfiguration struct {
+	Document string `json:"document" xml:"document"`
+	Revision string `json:"revision" xml:"revision"`
 }
 
 type CustomClaimValidationType struct {
@@ -120,6 +173,15 @@ type CustomJWTAuthorizerConfiguration struct {
 	DiscoveryUrl             string                     `json:"discoveryUrl" xml:"discoveryUrl"`
 	PrivateEndpoint          interface{}                `json:"privateEndpoint" xml:"privateEndpoint"`
 	PrivateEndpointOverrides PrivateEndpointOverrides   `json:"privateEndpointOverrides" xml:"privateEndpointOverrides"`
+}
+
+type CustomMetadataSchemaConfiguration struct {
+	DefaultSchema             string                       `json:"defaultSchema" xml:"defaultSchema"`
+	RecordTypeSchemaOverrides RecordTypeSchemaOverrideList `json:"recordTypeSchemaOverrides" xml:"recordTypeSchemaOverrides"`
+}
+
+type DeletePublisherRequest struct {
+	PublisherArn string `json:"publisherArn" xml:"publisherArn"`
 }
 
 type DeleteRegistryRecordRequest struct {
@@ -154,6 +216,16 @@ type Descriptors struct {
 	Custom                *CustomDescriptor                `json:"custom" xml:"custom"`
 	Http                  *HttpDescriptor                  `json:"http" xml:"http"`
 	McpServer             *McpServerDescriptor             `json:"mcpServer" xml:"mcpServer"`
+	SignatureAgentCard    *SignatureAgentCardDescriptor    `json:"signatureAgentCard" xml:"signatureAgentCard"`
+}
+
+type DevOpsAgentAgentSpaceSourceDetails struct {
+	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type DisassociatePublisherRequest struct {
+	RecordArn string `json:"recordArn" xml:"recordArn"`
 }
 
 type DiscoveryConfiguration struct {
@@ -161,8 +233,26 @@ type DiscoveryConfiguration struct {
 	AuthorizerType          string      `json:"authorizerType" xml:"authorizerType"`
 }
 
+type DomainChallenge struct {
+	RecordName  string `json:"recordName" xml:"recordName"`
+	RecordValue string `json:"recordValue" xml:"recordValue"`
+}
+
+type EksDeploymentSourceDetails struct {
+	ClusterArn                  string `json:"clusterArn" xml:"clusterArn"`
+	DeploymentName              string `json:"deploymentName" xml:"deploymentName"`
+	Namespace                   string `json:"namespace" xml:"namespace"`
+	ServiceAccountName          string `json:"serviceAccountName" xml:"serviceAccountName"`
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
+	WorkloadType                string `json:"workloadType" xml:"workloadType"`
+}
+
 type EncryptionConfiguration struct {
 	KmsKeyArn string `json:"kmsKeyArn" xml:"kmsKeyArn"`
+}
+
+type GetPublisherRequest struct {
+	PublisherArn string `json:"publisherArn" xml:"publisherArn"`
 }
 
 type GetRegistryRecordRequest struct {
@@ -171,22 +261,31 @@ type GetRegistryRecordRequest struct {
 }
 
 type GetRegistryRecordResponse struct {
-	CreatedAt              time.Time      `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string         `json:"createdBy" xml:"createdBy"`
-	CreatedByAutoDetection bool           `json:"createdByAutoDetection" xml:"createdByAutoDetection"`
-	Description            string         `json:"description" xml:"description"`
-	Descriptors            *Descriptors   `json:"descriptors" xml:"descriptors"`
-	DisplayName            string         `json:"displayName" xml:"displayName"`
-	Name                   string         `json:"name" xml:"name"`
-	Provenance             ProvenanceList `json:"provenance" xml:"provenance"`
-	RecordArn              string         `json:"recordArn" xml:"recordArn"`
-	RecordId               string         `json:"recordId" xml:"recordId"`
-	RecordType             string         `json:"recordType" xml:"recordType"`
-	RecordVersion          string         `json:"recordVersion" xml:"recordVersion"`
-	RegistryArn            string         `json:"registryArn" xml:"registryArn"`
-	Status                 string         `json:"status" xml:"status"`
-	StatusReason           string         `json:"statusReason" xml:"statusReason"`
-	UpdatedAt              time.Time      `json:"updatedAt" xml:"updatedAt"`
+	Artifact                             *RegistryRecordArtifactDownload     `json:"artifact" xml:"artifact"`
+	CreatedAt                            time.Time                           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                            string                              `json:"createdBy" xml:"createdBy"`
+	CreatedByAutoDetection               bool                                `json:"createdByAutoDetection" xml:"createdByAutoDetection"`
+	CustomMetadata                       interface{}                         `json:"customMetadata" xml:"customMetadata"`
+	CustomMetadataSchemaComplianceStatus string                              `json:"customMetadataSchemaComplianceStatus" xml:"customMetadataSchemaComplianceStatus"`
+	Description                          string                              `json:"description" xml:"description"`
+	Descriptors                          *Descriptors                        `json:"descriptors" xml:"descriptors"`
+	DisplayName                          string                              `json:"displayName" xml:"displayName"`
+	Name                                 string                              `json:"name" xml:"name"`
+	Provenance                           ProvenanceList                      `json:"provenance" xml:"provenance"`
+	PublisherAssociation                 *RegistryRecordPublisherAssociation `json:"publisherAssociation" xml:"publisherAssociation"`
+	QuarantineReason                     string                              `json:"quarantineReason" xml:"quarantineReason"`
+	QuarantineStatus                     string                              `json:"quarantineStatus" xml:"quarantineStatus"`
+	QuarantinedAt                        time.Time                           `json:"quarantinedAt" xml:"quarantinedAt"`
+	QuarantinedBy                        string                              `json:"quarantinedBy" xml:"quarantinedBy"`
+	RecordArn                            string                              `json:"recordArn" xml:"recordArn"`
+	RecordId                             string                              `json:"recordId" xml:"recordId"`
+	RecordType                           string                              `json:"recordType" xml:"recordType"`
+	RecordVersion                        string                              `json:"recordVersion" xml:"recordVersion"`
+	RegistryArn                          string                              `json:"registryArn" xml:"registryArn"`
+	Status                               string                              `json:"status" xml:"status"`
+	StatusReason                         string                              `json:"statusReason" xml:"statusReason"`
+	SynchronizedSource                   interface{}                         `json:"synchronizedSource" xml:"synchronizedSource"`
+	UpdatedAt                            time.Time                           `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetRegistryRequest struct {
@@ -194,22 +293,51 @@ type GetRegistryRequest struct {
 }
 
 type GetRegistryResponse struct {
-	ApprovalConfiguration   *ApprovalConfiguration   `json:"approvalConfiguration" xml:"approvalConfiguration"`
-	AutoDetection           *AutoDetection           `json:"autoDetection" xml:"autoDetection"`
-	CreatedAt               time.Time                `json:"createdAt" xml:"createdAt"`
-	Description             string                   `json:"description" xml:"description"`
-	DiscoveryConfiguration  *DiscoveryConfiguration  `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
-	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
-	Name                    string                   `json:"name" xml:"name"`
-	RegistryArn             string                   `json:"registryArn" xml:"registryArn"`
-	RegistryId              string                   `json:"registryId" xml:"registryId"`
-	Status                  string                   `json:"status" xml:"status"`
-	StatusReason            string                   `json:"statusReason" xml:"statusReason"`
-	UpdatedAt               time.Time                `json:"updatedAt" xml:"updatedAt"`
+	ApprovalConfiguration              *ApprovalConfiguration              `json:"approvalConfiguration" xml:"approvalConfiguration"`
+	AutoDetection                      *AutoDetection                      `json:"autoDetection" xml:"autoDetection"`
+	CreatedAt                          time.Time                           `json:"createdAt" xml:"createdAt"`
+	CustomMetadataSchemaConfiguration  *CustomMetadataSchemaConfiguration  `json:"customMetadataSchemaConfiguration" xml:"customMetadataSchemaConfiguration"`
+	Description                        string                              `json:"description" xml:"description"`
+	DiscoveryConfiguration             *DiscoveryConfiguration             `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
+	EncryptionConfiguration            *EncryptionConfiguration            `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
+	Name                               string                              `json:"name" xml:"name"`
+	RecordVisibilityConfigurationState *RecordVisibilityConfigurationState `json:"recordVisibilityConfigurationState" xml:"recordVisibilityConfigurationState"`
+	RegistryArn                        string                              `json:"registryArn" xml:"registryArn"`
+	RegistryId                         string                              `json:"registryId" xml:"registryId"`
+	Status                             string                              `json:"status" xml:"status"`
+	StatusReason                       string                              `json:"statusReason" xml:"statusReason"`
+	UpdatedAt                          time.Time                           `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GitHubSynchronizedSource struct {
+	CommitId       string    `json:"commitId" xml:"commitId"`
+	SynchronizedAt time.Time `json:"synchronizedAt" xml:"synchronizedAt"`
+	Url            string    `json:"url" xml:"url"`
 }
 
 type HttpDescriptor struct {
 	Source *DescriptorSource `json:"source" xml:"source"`
+}
+
+type ListPublisherAssociationsRequest struct {
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+	PublisherArn string `json:"publisherArn" xml:"publisherArn"`
+}
+
+type ListPublisherAssociationsResponse struct {
+	Items     PublisherAssociationList `json:"items" xml:"items"`
+	NextToken string                   `json:"nextToken" xml:"nextToken"`
+}
+
+type ListPublishersRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListPublishersResponse struct {
+	Items     PublisherSummaryList `json:"items" xml:"items"`
+	NextToken string               `json:"nextToken" xml:"nextToken"`
 }
 
 type ListRegistriesRequest struct {
@@ -268,6 +396,18 @@ type McpToolsDescriptor struct {
 	DataSchemaVersion string `json:"dataSchemaVersion" xml:"dataSchemaVersion"`
 }
 
+type OAuth2AuthorizationData struct {
+	AuthorizationAttemptId string    `json:"authorizationAttemptId" xml:"authorizationAttemptId"`
+	AuthorizationUrl       string    `json:"authorizationUrl" xml:"authorizationUrl"`
+	ExpiresAt              time.Time `json:"expiresAt" xml:"expiresAt"`
+	UserId                 string    `json:"userId" xml:"userId"`
+}
+
+type PendingRecordVisibilityConfiguration struct {
+	Change   string `json:"change" xml:"change"`
+	Document string `json:"document" xml:"document"`
+}
+
 type PrivateEndpointOverride struct {
 	Domain          string      `json:"domain" xml:"domain"`
 	PrivateEndpoint interface{} `json:"privateEndpoint" xml:"privateEndpoint"`
@@ -286,9 +426,88 @@ type ProvenanceSummary struct {
 	SourceType string `json:"sourceType" xml:"sourceType"`
 }
 
+type Publisher struct {
+	CreatedAt       time.Time        `json:"createdAt" xml:"createdAt"`
+	DomainChallenge *DomainChallenge `json:"domainChallenge" xml:"domainChallenge"`
+	IdentifierType  string           `json:"identifierType" xml:"identifierType"`
+	PublisherArn    string           `json:"publisherArn" xml:"publisherArn"`
+	Status          string           `json:"status" xml:"status"`
+	StatusReason    string           `json:"statusReason" xml:"statusReason"`
+	Tags            TagMap           `json:"tags" xml:"tags"`
+	UpdatedAt       time.Time        `json:"updatedAt" xml:"updatedAt"`
+	Value           interface{}      `json:"value" xml:"value"`
+}
+
+type PublisherAssociation struct {
+	PublicIdentifier string `json:"publicIdentifier" xml:"publicIdentifier"`
+	Publisher        string `json:"publisher" xml:"publisher"`
+	RecordArn        string `json:"recordArn" xml:"recordArn"`
+	Status           string `json:"status" xml:"status"`
+	StatusReason     string `json:"statusReason" xml:"statusReason"`
+}
+
+type PublisherSummary struct {
+	AssociationCount                int32       `json:"associationCount" xml:"associationCount"`
+	CreatedAt                       time.Time   `json:"createdAt" xml:"createdAt"`
+	IdentifierType                  string      `json:"identifierType" xml:"identifierType"`
+	PendingAssociationApprovalCount int32       `json:"pendingAssociationApprovalCount" xml:"pendingAssociationApprovalCount"`
+	PublisherArn                    string      `json:"publisherArn" xml:"publisherArn"`
+	Status                          string      `json:"status" xml:"status"`
+	Value                           interface{} `json:"value" xml:"value"`
+}
+
+type QuarantineRegisteredWorkloadRequest struct {
+	Reason     string `json:"reason" xml:"reason"`
+	RecordId   string `json:"recordId" xml:"recordId"`
+	RegistryId string `json:"registryId" xml:"registryId"`
+}
+
+type QuarantineRegisteredWorkloadResponse struct {
+	QuarantineRequestedAt time.Time `json:"quarantineRequestedAt" xml:"quarantineRequestedAt"`
+	QuarantineStatus      string    `json:"quarantineStatus" xml:"quarantineStatus"`
+	Reason                string    `json:"reason" xml:"reason"`
+	RecordArn             string    `json:"recordArn" xml:"recordArn"`
+	RecordId              string    `json:"recordId" xml:"recordId"`
+	RegistryArn           string    `json:"registryArn" xml:"registryArn"`
+}
+
+type QuickAgentSourceDetails struct {
+	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type RecordTypeSchemaOverride struct {
+	RecordType string `json:"recordType" xml:"recordType"`
+	Schema     string `json:"schema" xml:"schema"`
+}
+
+type RecordVisibilityConfigurationDelete struct {
+	Revision string `json:"revision" xml:"revision"`
+}
+
+type RecordVisibilityConfigurationPut struct {
+	Document string `json:"document" xml:"document"`
+	Revision string `json:"revision" xml:"revision"`
+}
+
+type RecordVisibilityConfigurationState struct {
+	Current *CurrentRecordVisibilityConfiguration `json:"current" xml:"current"`
+	Pending *PendingRecordVisibilityConfiguration `json:"pending" xml:"pending"`
+}
+
 type RegistryFilter struct {
 	Name   string       `json:"name" xml:"name"`
 	Values FilterValues `json:"values" xml:"values"`
+}
+
+type RegistryRecordArtifactDownload struct {
+	DownloadUrl string `json:"downloadUrl" xml:"downloadUrl"`
+	Sha256      string `json:"sha256" xml:"sha256"`
+}
+
+type RegistryRecordArtifactUpload struct {
+	Content []byte `json:"content" xml:"content"`
+	Sha256  string `json:"sha256" xml:"sha256"`
 }
 
 type RegistryRecordCredentialProviderConfiguration struct {
@@ -311,24 +530,35 @@ type RegistryRecordOAuthCredentialProvider struct {
 	CustomParameters CustomParameterMap `json:"customParameters" xml:"customParameters"`
 	GrantType        string             `json:"grantType" xml:"grantType"`
 	ProviderArn      string             `json:"providerArn" xml:"providerArn"`
+	ReturnUrl        string             `json:"returnUrl" xml:"returnUrl"`
 	Scopes           ScopeList          `json:"scopes" xml:"scopes"`
 }
 
+type RegistryRecordPublisherAssociation struct {
+	PublicIdentifier string `json:"publicIdentifier" xml:"publicIdentifier"`
+	PublisherArn     string `json:"publisherArn" xml:"publisherArn"`
+	Status           string `json:"status" xml:"status"`
+	StatusReason     string `json:"statusReason" xml:"statusReason"`
+}
+
 type RegistryRecordSummary struct {
-	CreatedAt              time.Time             `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string                `json:"createdBy" xml:"createdBy"`
-	CreatedByAutoDetection bool                  `json:"createdByAutoDetection" xml:"createdByAutoDetection"`
-	Description            string                `json:"description" xml:"description"`
-	DisplayName            string                `json:"displayName" xml:"displayName"`
-	Name                   string                `json:"name" xml:"name"`
-	ProvenanceSummaryList  ProvenanceSummaryList `json:"provenanceSummaryList" xml:"provenanceSummaryList"`
-	RecordArn              string                `json:"recordArn" xml:"recordArn"`
-	RecordId               string                `json:"recordId" xml:"recordId"`
-	RecordType             string                `json:"recordType" xml:"recordType"`
-	RecordVersion          string                `json:"recordVersion" xml:"recordVersion"`
-	RegistryArn            string                `json:"registryArn" xml:"registryArn"`
-	Status                 string                `json:"status" xml:"status"`
-	UpdatedAt              time.Time             `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                            time.Time                           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                            string                              `json:"createdBy" xml:"createdBy"`
+	CreatedByAutoDetection               bool                                `json:"createdByAutoDetection" xml:"createdByAutoDetection"`
+	CustomMetadataSchemaComplianceStatus string                              `json:"customMetadataSchemaComplianceStatus" xml:"customMetadataSchemaComplianceStatus"`
+	Description                          string                              `json:"description" xml:"description"`
+	DisplayName                          string                              `json:"displayName" xml:"displayName"`
+	Name                                 string                              `json:"name" xml:"name"`
+	ProvenanceSummaryList                ProvenanceSummaryList               `json:"provenanceSummaryList" xml:"provenanceSummaryList"`
+	PublisherAssociation                 *RegistryRecordPublisherAssociation `json:"publisherAssociation" xml:"publisherAssociation"`
+	QuarantineStatus                     string                              `json:"quarantineStatus" xml:"quarantineStatus"`
+	RecordArn                            string                              `json:"recordArn" xml:"recordArn"`
+	RecordId                             string                              `json:"recordId" xml:"recordId"`
+	RecordType                           string                              `json:"recordType" xml:"recordType"`
+	RecordVersion                        string                              `json:"recordVersion" xml:"recordVersion"`
+	RegistryArn                          string                              `json:"registryArn" xml:"registryArn"`
+	Status                               string                              `json:"status" xml:"status"`
+	UpdatedAt                            time.Time                           `json:"updatedAt" xml:"updatedAt"`
 }
 
 type RegistrySummary struct {
@@ -342,6 +572,31 @@ type RegistrySummary struct {
 	Status                 string                  `json:"status" xml:"status"`
 	StatusReason           string                  `json:"statusReason" xml:"statusReason"`
 	UpdatedAt              time.Time               `json:"updatedAt" xml:"updatedAt"`
+}
+
+type S3SourceConfiguration struct {
+	BucketOwnerAccountId string `json:"bucketOwnerAccountId" xml:"bucketOwnerAccountId"`
+}
+
+type S3SynchronizedSource struct {
+	ETag           string    `json:"eTag" xml:"eTag"`
+	SynchronizedAt time.Time `json:"synchronizedAt" xml:"synchronizedAt"`
+	Url            string    `json:"url" xml:"url"`
+	VersionId      string    `json:"versionId" xml:"versionId"`
+}
+
+type SignatureAgentCardAdditionalData struct {
+	Category string `json:"category" xml:"category"`
+}
+
+type SignatureAgentCardDescriptor struct {
+	AdditionalData    *SignatureAgentCardAdditionalData `json:"additionalData" xml:"additionalData"`
+	Data              string                            `json:"data" xml:"data"`
+	DataSchemaVersion string                            `json:"dataSchemaVersion" xml:"dataSchemaVersion"`
+	Source            *DescriptorSource                 `json:"source" xml:"source"`
+}
+
+type SmithyUnit struct {
 }
 
 type SubmitRegistryRecordForApprovalRequest struct {
@@ -365,6 +620,18 @@ type TagResourceRequest struct {
 type TagResourceResponse struct {
 }
 
+type UnquarantineRegisteredWorkloadRequest struct {
+	RecordId   string `json:"recordId" xml:"recordId"`
+	RegistryId string `json:"registryId" xml:"registryId"`
+}
+
+type UnquarantineRegisteredWorkloadResponse struct {
+	QuarantineStatus string `json:"quarantineStatus" xml:"quarantineStatus"`
+	RecordArn        string `json:"recordArn" xml:"recordArn"`
+	RecordId         string `json:"recordId" xml:"recordId"`
+	RegistryArn      string `json:"registryArn" xml:"registryArn"`
+}
+
 type UntagResourceRequest struct {
 	ResourceArn string     `json:"resourceArn" xml:"resourceArn"`
 	TagKeys     TagKeyList `json:"tagKeys" xml:"tagKeys"`
@@ -373,36 +640,55 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type UpdatePublisherAssociationApprovalStatusRequest struct {
+	ApprovalStatus       string `json:"approvalStatus" xml:"approvalStatus"`
+	ApprovalStatusReason string `json:"approvalStatusReason" xml:"approvalStatusReason"`
+	RecordArn            string `json:"recordArn" xml:"recordArn"`
+}
+
+type UpdatePublisherAssociationApprovalStatusResponse struct {
+}
+
 type UpdateRegistryRecordRequest struct {
-	Description            *UpdatedDescription `json:"description" xml:"description"`
-	Descriptors            *UpdatedDescriptors `json:"descriptors" xml:"descriptors"`
-	DisplayName            *UpdatedDisplayName `json:"displayName" xml:"displayName"`
-	Name                   string              `json:"name" xml:"name"`
-	Provenance             ProvenanceList      `json:"provenance" xml:"provenance"`
-	RecordId               string              `json:"recordId" xml:"recordId"`
-	RecordType             string              `json:"recordType" xml:"recordType"`
-	RecordVersion          string              `json:"recordVersion" xml:"recordVersion"`
-	RegistryId             string              `json:"registryId" xml:"registryId"`
-	TriggerSynchronization bool                `json:"triggerSynchronization" xml:"triggerSynchronization"`
+	Artifact               *UpdatedRegistryRecordArtifact `json:"artifact" xml:"artifact"`
+	CustomMetadata         *UpdatedCustomMetadataMap      `json:"customMetadata" xml:"customMetadata"`
+	Description            *UpdatedDescription            `json:"description" xml:"description"`
+	Descriptors            *UpdatedDescriptors            `json:"descriptors" xml:"descriptors"`
+	DisplayName            *UpdatedDisplayName            `json:"displayName" xml:"displayName"`
+	ForceAuthentication    bool                           `json:"forceAuthentication" xml:"forceAuthentication"`
+	Name                   string                         `json:"name" xml:"name"`
+	Provenance             ProvenanceList                 `json:"provenance" xml:"provenance"`
+	RecordId               string                         `json:"recordId" xml:"recordId"`
+	RecordType             string                         `json:"recordType" xml:"recordType"`
+	RecordVersion          string                         `json:"recordVersion" xml:"recordVersion"`
+	RegistryId             string                         `json:"registryId" xml:"registryId"`
+	TriggerSynchronization bool                           `json:"triggerSynchronization" xml:"triggerSynchronization"`
 }
 
 type UpdateRegistryRecordResponse struct {
-	CreatedAt              time.Time      `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string         `json:"createdBy" xml:"createdBy"`
-	CreatedByAutoDetection bool           `json:"createdByAutoDetection" xml:"createdByAutoDetection"`
-	Description            string         `json:"description" xml:"description"`
-	Descriptors            *Descriptors   `json:"descriptors" xml:"descriptors"`
-	DisplayName            string         `json:"displayName" xml:"displayName"`
-	Name                   string         `json:"name" xml:"name"`
-	Provenance             ProvenanceList `json:"provenance" xml:"provenance"`
-	RecordArn              string         `json:"recordArn" xml:"recordArn"`
-	RecordId               string         `json:"recordId" xml:"recordId"`
-	RecordType             string         `json:"recordType" xml:"recordType"`
-	RecordVersion          string         `json:"recordVersion" xml:"recordVersion"`
-	RegistryArn            string         `json:"registryArn" xml:"registryArn"`
-	Status                 string         `json:"status" xml:"status"`
-	StatusReason           string         `json:"statusReason" xml:"statusReason"`
-	UpdatedAt              time.Time      `json:"updatedAt" xml:"updatedAt"`
+	AuthorizationData                    interface{}    `json:"authorizationData" xml:"authorizationData"`
+	CreatedAt                            time.Time      `json:"createdAt" xml:"createdAt"`
+	CreatedBy                            string         `json:"createdBy" xml:"createdBy"`
+	CreatedByAutoDetection               bool           `json:"createdByAutoDetection" xml:"createdByAutoDetection"`
+	CustomMetadata                       interface{}    `json:"customMetadata" xml:"customMetadata"`
+	CustomMetadataSchemaComplianceStatus string         `json:"customMetadataSchemaComplianceStatus" xml:"customMetadataSchemaComplianceStatus"`
+	Description                          string         `json:"description" xml:"description"`
+	Descriptors                          *Descriptors   `json:"descriptors" xml:"descriptors"`
+	DisplayName                          string         `json:"displayName" xml:"displayName"`
+	Name                                 string         `json:"name" xml:"name"`
+	Provenance                           ProvenanceList `json:"provenance" xml:"provenance"`
+	QuarantineReason                     string         `json:"quarantineReason" xml:"quarantineReason"`
+	QuarantineStatus                     string         `json:"quarantineStatus" xml:"quarantineStatus"`
+	QuarantinedAt                        time.Time      `json:"quarantinedAt" xml:"quarantinedAt"`
+	QuarantinedBy                        string         `json:"quarantinedBy" xml:"quarantinedBy"`
+	RecordArn                            string         `json:"recordArn" xml:"recordArn"`
+	RecordId                             string         `json:"recordId" xml:"recordId"`
+	RecordType                           string         `json:"recordType" xml:"recordType"`
+	RecordVersion                        string         `json:"recordVersion" xml:"recordVersion"`
+	RegistryArn                          string         `json:"registryArn" xml:"registryArn"`
+	Status                               string         `json:"status" xml:"status"`
+	StatusReason                         string         `json:"statusReason" xml:"statusReason"`
+	UpdatedAt                            time.Time      `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdateRegistryRecordStatusRequest struct {
@@ -422,27 +708,31 @@ type UpdateRegistryRecordStatusResponse struct {
 }
 
 type UpdateRegistryRequest struct {
-	ApprovalConfiguration      *UpdatedApprovalConfiguration      `json:"approvalConfiguration" xml:"approvalConfiguration"`
-	AutoDetectionConfiguration *UpdatedAutoDetectionConfiguration `json:"autoDetectionConfiguration" xml:"autoDetectionConfiguration"`
-	Description                *UpdatedDescription                `json:"description" xml:"description"`
-	DiscoveryConfiguration     *UpdatedDiscoveryConfiguration     `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
-	Name                       string                             `json:"name" xml:"name"`
-	RegistryId                 string                             `json:"registryId" xml:"registryId"`
+	ApprovalConfiguration             *UpdatedApprovalConfiguration             `json:"approvalConfiguration" xml:"approvalConfiguration"`
+	AutoDetectionConfiguration        *UpdatedAutoDetectionConfiguration        `json:"autoDetectionConfiguration" xml:"autoDetectionConfiguration"`
+	CustomMetadataSchemaConfiguration *UpdatedCustomMetadataSchemaConfiguration `json:"customMetadataSchemaConfiguration" xml:"customMetadataSchemaConfiguration"`
+	Description                       *UpdatedDescription                       `json:"description" xml:"description"`
+	DiscoveryConfiguration            *UpdatedDiscoveryConfiguration            `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
+	Name                              string                                    `json:"name" xml:"name"`
+	RecordVisibilityConfiguration     interface{}                               `json:"recordVisibilityConfiguration" xml:"recordVisibilityConfiguration"`
+	RegistryId                        string                                    `json:"registryId" xml:"registryId"`
 }
 
 type UpdateRegistryResponse struct {
-	ApprovalConfiguration   *ApprovalConfiguration   `json:"approvalConfiguration" xml:"approvalConfiguration"`
-	AutoDetection           *AutoDetection           `json:"autoDetection" xml:"autoDetection"`
-	CreatedAt               time.Time                `json:"createdAt" xml:"createdAt"`
-	Description             string                   `json:"description" xml:"description"`
-	DiscoveryConfiguration  *DiscoveryConfiguration  `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
-	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
-	Name                    string                   `json:"name" xml:"name"`
-	RegistryArn             string                   `json:"registryArn" xml:"registryArn"`
-	RegistryId              string                   `json:"registryId" xml:"registryId"`
-	Status                  string                   `json:"status" xml:"status"`
-	StatusReason            string                   `json:"statusReason" xml:"statusReason"`
-	UpdatedAt               time.Time                `json:"updatedAt" xml:"updatedAt"`
+	ApprovalConfiguration              *ApprovalConfiguration              `json:"approvalConfiguration" xml:"approvalConfiguration"`
+	AutoDetection                      *AutoDetection                      `json:"autoDetection" xml:"autoDetection"`
+	CreatedAt                          time.Time                           `json:"createdAt" xml:"createdAt"`
+	CustomMetadataSchemaConfiguration  *CustomMetadataSchemaConfiguration  `json:"customMetadataSchemaConfiguration" xml:"customMetadataSchemaConfiguration"`
+	Description                        string                              `json:"description" xml:"description"`
+	DiscoveryConfiguration             *DiscoveryConfiguration             `json:"discoveryConfiguration" xml:"discoveryConfiguration"`
+	EncryptionConfiguration            *EncryptionConfiguration            `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
+	Name                               string                              `json:"name" xml:"name"`
+	RecordVisibilityConfigurationState *RecordVisibilityConfigurationState `json:"recordVisibilityConfigurationState" xml:"recordVisibilityConfigurationState"`
+	RegistryArn                        string                              `json:"registryArn" xml:"registryArn"`
+	RegistryId                         string                              `json:"registryId" xml:"registryId"`
+	Status                             string                              `json:"status" xml:"status"`
+	StatusReason                       string                              `json:"statusReason" xml:"statusReason"`
+	UpdatedAt                          time.Time                           `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdatedA2aAgentCardDescriptor struct {
@@ -468,7 +758,10 @@ type UpdatedAgentSkillsAdditionalData struct {
 }
 
 type UpdatedAgentSkillsAdditionalDataFields struct {
-	SkillMd *UpdatedAgentSkillsMdDescriptor `json:"skillMd" xml:"skillMd"`
+	RepositoryProvider  *UpdatedAgentSkillsRepositoryProvider  `json:"repositoryProvider" xml:"repositoryProvider"`
+	SkillMd             *UpdatedAgentSkillsMdDescriptor        `json:"skillMd" xml:"skillMd"`
+	SkillPackage        *UpdatedAgentSkillsPackageDescriptor   `json:"skillPackage" xml:"skillPackage"`
+	SourceConfiguration *UpdatedAgentSkillsSourceConfiguration `json:"sourceConfiguration" xml:"sourceConfiguration"`
 }
 
 type UpdatedAgentSkillsDefinitionDescriptor struct {
@@ -491,6 +784,18 @@ type UpdatedAgentSkillsMdDescriptorFields struct {
 	Source            *UpdatedDescriptorSource  `json:"source" xml:"source"`
 }
 
+type UpdatedAgentSkillsPackageDescriptor struct {
+	OptionalValue *AgentSkillsPackageDescriptor `json:"optionalValue" xml:"optionalValue"`
+}
+
+type UpdatedAgentSkillsRepositoryProvider struct {
+	OptionalValue string `json:"optionalValue" xml:"optionalValue"`
+}
+
+type UpdatedAgentSkillsSourceConfiguration struct {
+	OptionalValue interface{} `json:"optionalValue" xml:"optionalValue"`
+}
+
 type UpdatedApprovalConfiguration struct {
 	OptionalValue *ApprovalConfiguration `json:"optionalValue" xml:"optionalValue"`
 }
@@ -503,12 +808,24 @@ type UpdatedAutoDetectionConfiguration struct {
 	OptionalValue *AutoDetectionConfiguration `json:"optionalValue" xml:"optionalValue"`
 }
 
+type UpdatedBotCategory struct {
+	OptionalValue string `json:"optionalValue" xml:"optionalValue"`
+}
+
 type UpdatedCustomDescriptor struct {
 	OptionalValue *UpdatedCustomDescriptorFields `json:"optionalValue" xml:"optionalValue"`
 }
 
 type UpdatedCustomDescriptorFields struct {
 	Data *UpdatedDescriptorData `json:"data" xml:"data"`
+}
+
+type UpdatedCustomMetadataMap struct {
+	OptionalValue interface{} `json:"optionalValue" xml:"optionalValue"`
+}
+
+type UpdatedCustomMetadataSchemaConfiguration struct {
+	OptionalValue *CustomMetadataSchemaConfiguration `json:"optionalValue" xml:"optionalValue"`
 }
 
 type UpdatedDataSchemaVersion struct {
@@ -538,6 +855,7 @@ type UpdatedDescriptorsFields struct {
 	Custom                *UpdatedCustomDescriptor                `json:"custom" xml:"custom"`
 	Http                  *UpdatedHttpDescriptor                  `json:"http" xml:"http"`
 	McpServer             *UpdatedMcpServerDescriptor             `json:"mcpServer" xml:"mcpServer"`
+	SignatureAgentCard    *UpdatedSignatureAgentCardDescriptor    `json:"signatureAgentCard" xml:"signatureAgentCard"`
 }
 
 type UpdatedDiscoveryConfiguration struct {
@@ -584,6 +902,45 @@ type UpdatedMcpToolsDescriptorFields struct {
 	DataSchemaVersion *UpdatedDataSchemaVersion `json:"dataSchemaVersion" xml:"dataSchemaVersion"`
 }
 
+type UpdatedRegistryRecordArtifact struct {
+	OptionalValue *RegistryRecordArtifactUpload `json:"optionalValue" xml:"optionalValue"`
+}
+
+type UpdatedSignatureAgentCardAdditionalData struct {
+	OptionalValue *UpdatedSignatureAgentCardAdditionalDataFields `json:"optionalValue" xml:"optionalValue"`
+}
+
+type UpdatedSignatureAgentCardAdditionalDataFields struct {
+	Category *UpdatedBotCategory `json:"category" xml:"category"`
+}
+
+type UpdatedSignatureAgentCardDescriptor struct {
+	OptionalValue *UpdatedSignatureAgentCardDescriptorFields `json:"optionalValue" xml:"optionalValue"`
+}
+
+type UpdatedSignatureAgentCardDescriptorFields struct {
+	AdditionalData    *UpdatedSignatureAgentCardAdditionalData `json:"additionalData" xml:"additionalData"`
+	Data              *UpdatedDescriptorData                   `json:"data" xml:"data"`
+	DataSchemaVersion *UpdatedDataSchemaVersion                `json:"dataSchemaVersion" xml:"dataSchemaVersion"`
+	Source            *UpdatedDescriptorSource                 `json:"source" xml:"source"`
+}
+
+type ValidatePublisherRequest struct {
+	PublisherArn string `json:"publisherArn" xml:"publisherArn"`
+}
+
+type ValidatePublisherResponse struct {
+	CreatedAt       time.Time        `json:"createdAt" xml:"createdAt"`
+	DomainChallenge *DomainChallenge `json:"domainChallenge" xml:"domainChallenge"`
+	IdentifierType  string           `json:"identifierType" xml:"identifierType"`
+	PublisherArn    string           `json:"publisherArn" xml:"publisherArn"`
+	Status          string           `json:"status" xml:"status"`
+	StatusReason    string           `json:"statusReason" xml:"statusReason"`
+	Tags            TagMap           `json:"tags" xml:"tags"`
+	UpdatedAt       time.Time        `json:"updatedAt" xml:"updatedAt"`
+	Value           interface{}      `json:"value" xml:"value"`
+}
+
 type ValidationExceptionField struct {
 	Message string `json:"message" xml:"message"`
 	Name    string `json:"name" xml:"name"`
@@ -601,6 +958,8 @@ type AllowedScopesType []string
 
 type AutoApprovalRuleList []string
 
+type CategoryList []string
+
 type CustomClaimValidationsType []*CustomClaimValidationType
 
 type FilterValues []string
@@ -612,6 +971,12 @@ type PrivateEndpointOverrides []*PrivateEndpointOverride
 type ProvenanceList []*Provenance
 
 type ProvenanceSummaryList []*ProvenanceSummary
+
+type PublisherAssociationList []*PublisherAssociation
+
+type PublisherSummaryList []*PublisherSummary
+
+type RecordTypeSchemaOverrideList []*RecordTypeSchemaOverride
 
 type RegistryFilterList []*RegistryFilter
 
@@ -637,15 +1002,29 @@ type CustomParameterMap map[string]string
 
 type ResourceTagsMap map[string]string
 
+type TagMap map[string]string
+
 type TagsMap map[string]string
+
+type AgentSkillsSourceConfiguration interface{}
+
+type AuthorizationData interface{}
 
 type AuthorizerConfiguration interface{}
 
 type ClaimMatchValueType interface{}
 
+type CustomMetadataDocument interface{}
+
+type Identifier interface{}
+
 type PrivateEndpoint interface{}
 
+type RecordVisibilityConfigurationUpdate interface{}
+
 type RegistryRecordCredentialProviderUnion interface{}
+
+type RegistryRecordSynchronizedSource interface{}
 
 type SelfManagedLatticeResource interface{}
 

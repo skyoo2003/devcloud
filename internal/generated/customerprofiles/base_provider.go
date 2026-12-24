@@ -23,6 +23,10 @@ func (b *BaseProvider) BatchGetCalculatedAttributeForProfile(ctx context.Context
 	return nil, fmt.Errorf("BatchGetCalculatedAttributeForProfile: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) BatchGetIntentForProfile(ctx context.Context, input *BatchGetIntentForProfileRequest) (*BatchGetIntentForProfileResponse, error) {
+	return nil, fmt.Errorf("BatchGetIntentForProfile: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchGetProfile(ctx context.Context, input *BatchGetProfileRequest) (*BatchGetProfileResponse, error) {
 	return nil, fmt.Errorf("BatchGetProfile: %w", ErrNotImplemented)
 }
@@ -41,6 +45,10 @@ func (b *BaseProvider) CreateDomain(ctx context.Context, input *CreateDomainRequ
 
 func (b *BaseProvider) CreateDomainLayout(ctx context.Context, input *CreateDomainLayoutRequest) (*CreateDomainLayoutResponse, error) {
 	return nil, fmt.Errorf("CreateDomainLayout: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateDomainReplicaDefinition(ctx context.Context, input *CreateDomainReplicaDefinitionRequest) (*CreateDomainReplicaDefinitionResponse, error) {
+	return nil, fmt.Errorf("CreateDomainReplicaDefinition: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateEventStream(ctx context.Context, input *CreateEventStreamRequest) (*CreateEventStreamResponse, error) {
@@ -115,6 +123,10 @@ func (b *BaseProvider) DeleteIntegration(ctx context.Context, input *DeleteInteg
 	return nil, fmt.Errorf("DeleteIntegration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteIntentDefinition(ctx context.Context, input *DeleteIntentDefinitionRequest) (*DeleteIntentDefinitionResponse, error) {
+	return nil, fmt.Errorf("DeleteIntentDefinition: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteProfile(ctx context.Context, input *DeleteProfileRequest) (*DeleteProfileResponse, error) {
 	return nil, fmt.Errorf("DeleteProfile: %w", ErrNotImplemented)
 }
@@ -187,6 +199,10 @@ func (b *BaseProvider) GetDomainObjectType(ctx context.Context, input *GetDomain
 	return nil, fmt.Errorf("GetDomainObjectType: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetDomainReplicaDefinition(ctx context.Context, input *GetDomainReplicaDefinitionRequest) (*GetDomainReplicaDefinitionResponse, error) {
+	return nil, fmt.Errorf("GetDomainReplicaDefinition: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetEventStream(ctx context.Context, input *GetEventStreamRequest) (*GetEventStreamResponse, error) {
 	return nil, fmt.Errorf("GetEventStream: %w", ErrNotImplemented)
 }
@@ -201,6 +217,10 @@ func (b *BaseProvider) GetIdentityResolutionJob(ctx context.Context, input *GetI
 
 func (b *BaseProvider) GetIntegration(ctx context.Context, input *GetIntegrationRequest) (*GetIntegrationResponse, error) {
 	return nil, fmt.Errorf("GetIntegration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIntentDefinition(ctx context.Context, input *GetIntentDefinitionRequest) (*GetIntentDefinitionResponse, error) {
+	return nil, fmt.Errorf("GetIntentDefinition: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetMatches(ctx context.Context, input *GetMatchesRequest) (*GetMatchesResponse, error) {
@@ -303,6 +323,10 @@ func (b *BaseProvider) ListDomainObjectTypes(ctx context.Context, input *ListDom
 	return nil, fmt.Errorf("ListDomainObjectTypes: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListDomainReplicaDefinitions(ctx context.Context, input *ListDomainReplicaDefinitionsRequest) (*ListDomainReplicaDefinitionsResponse, error) {
+	return nil, fmt.Errorf("ListDomainReplicaDefinitions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListDomains(ctx context.Context, input *ListDomainsRequest) (*ListDomainsResponse, error) {
 	return nil, fmt.Errorf("ListDomains: %w", ErrNotImplemented)
 }
@@ -321,6 +345,10 @@ func (b *BaseProvider) ListIdentityResolutionJobs(ctx context.Context, input *Li
 
 func (b *BaseProvider) ListIntegrations(ctx context.Context, input *ListIntegrationsRequest) (*ListIntegrationsResponse, error) {
 	return nil, fmt.Errorf("ListIntegrations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListIntentTypes(ctx context.Context, input *ListIntentTypesRequest) (*ListIntentTypesResponse, error) {
+	return nil, fmt.Errorf("ListIntentTypes: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListObjectTypeAttributeValues(ctx context.Context, input *ListObjectTypeAttributeValuesRequest) (*ListObjectTypeAttributeValuesResponse, error) {
@@ -403,6 +431,10 @@ func (b *BaseProvider) PutIntegration(ctx context.Context, input *PutIntegration
 	return nil, fmt.Errorf("PutIntegration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutIntentDefinition(ctx context.Context, input *PutIntentDefinitionRequest) (*PutIntentDefinitionResponse, error) {
+	return nil, fmt.Errorf("PutIntentDefinition: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutProfileObject(ctx context.Context, input *PutProfileObjectRequest) (*PutProfileObjectResponse, error) {
 	return nil, fmt.Errorf("PutProfileObject: %w", ErrNotImplemented)
 }
@@ -417,6 +449,10 @@ func (b *BaseProvider) PutSegmentSubscription(ctx context.Context, input *PutSeg
 
 func (b *BaseProvider) SearchProfiles(ctx context.Context, input *SearchProfilesRequest) (*SearchProfilesResponse, error) {
 	return nil, fmt.Errorf("SearchProfiles: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SearchRecommendations(ctx context.Context, input *SearchRecommendationsRequest) (*SearchRecommendationsResponse, error) {
+	return nil, fmt.Errorf("SearchRecommendations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartRecommender(ctx context.Context, input *StartRecommenderRequest) (*StartRecommenderResponse, error) {
@@ -453,6 +489,10 @@ func (b *BaseProvider) UpdateDomain(ctx context.Context, input *UpdateDomainRequ
 
 func (b *BaseProvider) UpdateDomainLayout(ctx context.Context, input *UpdateDomainLayoutRequest) (*UpdateDomainLayoutResponse, error) {
 	return nil, fmt.Errorf("UpdateDomainLayout: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateDomainReplicaDefinition(ctx context.Context, input *UpdateDomainReplicaDefinitionRequest) (*UpdateDomainReplicaDefinitionResponse, error) {
+	return nil, fmt.Errorf("UpdateDomainReplicaDefinition: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateEventTrigger(ctx context.Context, input *UpdateEventTriggerRequest) (*UpdateEventTriggerResponse, error) {

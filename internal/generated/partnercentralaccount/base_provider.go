@@ -19,6 +19,18 @@ func (b *BaseProvider) AssociateAwsTrainingCertificationEmailDomain(ctx context.
 	return nil, fmt.Errorf("AssociateAwsTrainingCertificationEmailDomain: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateBusinessPlan(ctx context.Context, input *AssociateBusinessPlanRequest) (*AssociateBusinessPlanResponse, error) {
+	return nil, fmt.Errorf("AssociateBusinessPlan: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CancelBusinessPlan(ctx context.Context, input *CancelBusinessPlanRequest) (*CancelBusinessPlanResponse, error) {
+	return nil, fmt.Errorf("CancelBusinessPlan: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CancelBusinessPlanSubmissionTask(ctx context.Context, input *CancelBusinessPlanSubmissionTaskRequest) (*CancelBusinessPlanSubmissionTaskResponse, error) {
+	return nil, fmt.Errorf("CancelBusinessPlanSubmissionTask: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CancelConnection(ctx context.Context, input *CancelConnectionRequest) (*CancelConnectionResponse, error) {
 	return nil, fmt.Errorf("CancelConnection: %w", ErrNotImplemented)
 }
@@ -31,6 +43,14 @@ func (b *BaseProvider) CancelProfileUpdateTask(ctx context.Context, input *Cance
 	return nil, fmt.Errorf("CancelProfileUpdateTask: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateBusinessPlan(ctx context.Context, input *CreateBusinessPlanRequest) (*CreateBusinessPlanResponse, error) {
+	return nil, fmt.Errorf("CreateBusinessPlan: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateBusinessPlanItem(ctx context.Context, input *CreateBusinessPlanItemRequest) (*CreateBusinessPlanItemResponse, error) {
+	return nil, fmt.Errorf("CreateBusinessPlanItem: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateConnectionInvitation(ctx context.Context, input *CreateConnectionInvitationRequest) (*CreateConnectionInvitationResponse, error) {
 	return nil, fmt.Errorf("CreateConnectionInvitation: %w", ErrNotImplemented)
 }
@@ -39,12 +59,52 @@ func (b *BaseProvider) CreatePartner(ctx context.Context, input *CreatePartnerRe
 	return nil, fmt.Errorf("CreatePartner: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteBusinessPlanAttachment(ctx context.Context, input *DeleteBusinessPlanAttachmentRequest) (*DeleteBusinessPlanAttachmentResponse, error) {
+	return nil, fmt.Errorf("DeleteBusinessPlanAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteBusinessPlanItem(ctx context.Context, input *DeleteBusinessPlanItemRequest) (*DeleteBusinessPlanItemResponse, error) {
+	return nil, fmt.Errorf("DeleteBusinessPlanItem: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateAwsTrainingCertificationEmailDomain(ctx context.Context, input *DisassociateAwsTrainingCertificationEmailDomainRequest) (*DisassociateAwsTrainingCertificationEmailDomainResponse, error) {
 	return nil, fmt.Errorf("DisassociateAwsTrainingCertificationEmailDomain: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateBusinessPlan(ctx context.Context, input *DisassociateBusinessPlanRequest) (*DisassociateBusinessPlanResponse, error) {
+	return nil, fmt.Errorf("DisassociateBusinessPlan: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAllianceLeadContact(ctx context.Context, input *GetAllianceLeadContactRequest) (*GetAllianceLeadContactResponse, error) {
 	return nil, fmt.Errorf("GetAllianceLeadContact: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetBusinessPlan(ctx context.Context, input *GetBusinessPlanRequest) (*GetBusinessPlanResponse, error) {
+	return nil, fmt.Errorf("GetBusinessPlan: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetBusinessPlanAttachment(ctx context.Context, input *GetBusinessPlanAttachmentRequest) (*GetBusinessPlanAttachmentResponse, error) {
+	return nil, fmt.Errorf("GetBusinessPlanAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetBusinessPlanAttachmentImportTask(ctx context.Context, input *GetBusinessPlanAttachmentImportTaskRequest) (*GetBusinessPlanAttachmentImportTaskResponse, error) {
+	return nil, fmt.Errorf("GetBusinessPlanAttachmentImportTask: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetBusinessPlanItem(ctx context.Context, input *GetBusinessPlanItemRequest) (*GetBusinessPlanItemResponse, error) {
+	return nil, fmt.Errorf("GetBusinessPlanItem: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetBusinessPlanItemSchema(ctx context.Context, input *GetBusinessPlanItemSchemaRequest) (*GetBusinessPlanItemSchemaResponse, error) {
+	return nil, fmt.Errorf("GetBusinessPlanItemSchema: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetBusinessPlanSettings(ctx context.Context, input *GetBusinessPlanSettingsRequest) (*GetBusinessPlanSettingsResponse, error) {
+	return nil, fmt.Errorf("GetBusinessPlanSettings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetBusinessPlanSubmissionTask(ctx context.Context, input *GetBusinessPlanSubmissionTaskRequest) (*GetBusinessPlanSubmissionTaskResponse, error) {
+	return nil, fmt.Errorf("GetBusinessPlanSubmissionTask: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetConnection(ctx context.Context, input *GetConnectionRequest) (*GetConnectionResponse, error) {
@@ -87,6 +147,34 @@ func (b *BaseProvider) GetVerification(ctx context.Context, input *GetVerificati
 	return nil, fmt.Errorf("GetVerification: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListBusinessPlanAssociations(ctx context.Context, input *ListBusinessPlanAssociationsRequest) (*ListBusinessPlanAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListBusinessPlanAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessPlanAttachmentImportTasks(ctx context.Context, input *ListBusinessPlanAttachmentImportTasksRequest) (*ListBusinessPlanAttachmentImportTasksResponse, error) {
+	return nil, fmt.Errorf("ListBusinessPlanAttachmentImportTasks: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessPlanAttachments(ctx context.Context, input *ListBusinessPlanAttachmentsRequest) (*ListBusinessPlanAttachmentsResponse, error) {
+	return nil, fmt.Errorf("ListBusinessPlanAttachments: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessPlanHistory(ctx context.Context, input *ListBusinessPlanHistoryRequest) (*ListBusinessPlanHistoryResponse, error) {
+	return nil, fmt.Errorf("ListBusinessPlanHistory: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessPlanItems(ctx context.Context, input *ListBusinessPlanItemsRequest) (*ListBusinessPlanItemsResponse, error) {
+	return nil, fmt.Errorf("ListBusinessPlanItems: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessPlanSubmissionTasks(ctx context.Context, input *ListBusinessPlanSubmissionTasksRequest) (*ListBusinessPlanSubmissionTasksResponse, error) {
+	return nil, fmt.Errorf("ListBusinessPlanSubmissionTasks: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessPlans(ctx context.Context, input *ListBusinessPlansRequest) (*ListBusinessPlansResponse, error) {
+	return nil, fmt.Errorf("ListBusinessPlans: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListConnectionInvitations(ctx context.Context, input *ListConnectionInvitationsRequest) (*ListConnectionInvitationsResponse, error) {
 	return nil, fmt.Errorf("ListConnectionInvitations: %w", ErrNotImplemented)
 }
@@ -107,6 +195,10 @@ func (b *BaseProvider) PutAllianceLeadContact(ctx context.Context, input *PutAll
 	return nil, fmt.Errorf("PutAllianceLeadContact: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutBusinessPlanSettings(ctx context.Context, input *PutBusinessPlanSettingsRequest) (*PutBusinessPlanSettingsResponse, error) {
+	return nil, fmt.Errorf("PutBusinessPlanSettings: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutProfileVisibility(ctx context.Context, input *PutProfileVisibilityRequest) (*PutProfileVisibilityResponse, error) {
 	return nil, fmt.Errorf("PutProfileVisibility: %w", ErrNotImplemented)
 }
@@ -117,6 +209,14 @@ func (b *BaseProvider) RejectConnectionInvitation(ctx context.Context, input *Re
 
 func (b *BaseProvider) SendEmailVerificationCode(ctx context.Context, input *SendEmailVerificationCodeRequest) (*SendEmailVerificationCodeResponse, error) {
 	return nil, fmt.Errorf("SendEmailVerificationCode: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartBusinessPlanAttachmentImportTask(ctx context.Context, input *StartBusinessPlanAttachmentImportTaskRequest) (*StartBusinessPlanAttachmentImportTaskResponse, error) {
+	return nil, fmt.Errorf("StartBusinessPlanAttachmentImportTask: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartBusinessPlanSubmissionTask(ctx context.Context, input *StartBusinessPlanSubmissionTaskRequest) (*StartBusinessPlanSubmissionTaskResponse, error) {
+	return nil, fmt.Errorf("StartBusinessPlanSubmissionTask: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartProfileUpdateTask(ctx context.Context, input *StartProfileUpdateTaskRequest) (*StartProfileUpdateTaskResponse, error) {
@@ -141,6 +241,14 @@ func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceReques
 
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateBusinessPlan(ctx context.Context, input *UpdateBusinessPlanRequest) (*UpdateBusinessPlanResponse, error) {
+	return nil, fmt.Errorf("UpdateBusinessPlan: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateBusinessPlanItem(ctx context.Context, input *UpdateBusinessPlanItemRequest) (*UpdateBusinessPlanItemResponse, error) {
+	return nil, fmt.Errorf("UpdateBusinessPlanItem: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateConnectionPreferences(ctx context.Context, input *UpdateConnectionPreferencesRequest) (*UpdateConnectionPreferencesResponse, error) {

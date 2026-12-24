@@ -97,36 +97,38 @@ type BatchStartViewerSessionRevocationViewerSession struct {
 }
 
 type Channel struct {
-	AdConfigurationArn           string                        `json:"adConfigurationArn" xml:"adConfigurationArn"`
-	Arn                          string                        `json:"arn" xml:"arn"`
-	Authorized                   bool                          `json:"authorized" xml:"authorized"`
-	ContainerFormat              string                        `json:"containerFormat" xml:"containerFormat"`
-	IngestEndpoint               string                        `json:"ingestEndpoint" xml:"ingestEndpoint"`
-	InsecureIngest               bool                          `json:"insecureIngest" xml:"insecureIngest"`
-	LatencyMode                  string                        `json:"latencyMode" xml:"latencyMode"`
-	MultitrackInputConfiguration *MultitrackInputConfiguration `json:"multitrackInputConfiguration" xml:"multitrackInputConfiguration"`
-	Name                         string                        `json:"name" xml:"name"`
-	PlaybackRestrictionPolicyArn string                        `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
-	PlaybackUrl                  string                        `json:"playbackUrl" xml:"playbackUrl"`
-	Preset                       string                        `json:"preset" xml:"preset"`
-	RecordingConfigurationArn    string                        `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
-	Srt                          *Srt                          `json:"srt" xml:"srt"`
-	Tags                         Tags                          `json:"tags" xml:"tags"`
-	Type                         string                        `json:"type" xml:"type"`
+	AdConfigurationArn            string                        `json:"adConfigurationArn" xml:"adConfigurationArn"`
+	Arn                           string                        `json:"arn" xml:"arn"`
+	Authorized                    bool                          `json:"authorized" xml:"authorized"`
+	ContainerFormat               string                        `json:"containerFormat" xml:"containerFormat"`
+	FailoverSlateConfigurationArn string                        `json:"failoverSlateConfigurationArn" xml:"failoverSlateConfigurationArn"`
+	IngestEndpoint                string                        `json:"ingestEndpoint" xml:"ingestEndpoint"`
+	InsecureIngest                bool                          `json:"insecureIngest" xml:"insecureIngest"`
+	LatencyMode                   string                        `json:"latencyMode" xml:"latencyMode"`
+	MultitrackInputConfiguration  *MultitrackInputConfiguration `json:"multitrackInputConfiguration" xml:"multitrackInputConfiguration"`
+	Name                          string                        `json:"name" xml:"name"`
+	PlaybackRestrictionPolicyArn  string                        `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
+	PlaybackUrl                   string                        `json:"playbackUrl" xml:"playbackUrl"`
+	Preset                        string                        `json:"preset" xml:"preset"`
+	RecordingConfigurationArn     string                        `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
+	Srt                           *Srt                          `json:"srt" xml:"srt"`
+	Tags                          Tags                          `json:"tags" xml:"tags"`
+	Type                          string                        `json:"type" xml:"type"`
 }
 
 type ChannelSummary struct {
-	AdConfigurationArn           string `json:"adConfigurationArn" xml:"adConfigurationArn"`
-	Arn                          string `json:"arn" xml:"arn"`
-	Authorized                   bool   `json:"authorized" xml:"authorized"`
-	InsecureIngest               bool   `json:"insecureIngest" xml:"insecureIngest"`
-	LatencyMode                  string `json:"latencyMode" xml:"latencyMode"`
-	Name                         string `json:"name" xml:"name"`
-	PlaybackRestrictionPolicyArn string `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
-	Preset                       string `json:"preset" xml:"preset"`
-	RecordingConfigurationArn    string `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
-	Tags                         Tags   `json:"tags" xml:"tags"`
-	Type                         string `json:"type" xml:"type"`
+	AdConfigurationArn            string `json:"adConfigurationArn" xml:"adConfigurationArn"`
+	Arn                           string `json:"arn" xml:"arn"`
+	Authorized                    bool   `json:"authorized" xml:"authorized"`
+	FailoverSlateConfigurationArn string `json:"failoverSlateConfigurationArn" xml:"failoverSlateConfigurationArn"`
+	InsecureIngest                bool   `json:"insecureIngest" xml:"insecureIngest"`
+	LatencyMode                   string `json:"latencyMode" xml:"latencyMode"`
+	Name                          string `json:"name" xml:"name"`
+	PlaybackRestrictionPolicyArn  string `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
+	Preset                        string `json:"preset" xml:"preset"`
+	RecordingConfigurationArn     string `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
+	Tags                          Tags   `json:"tags" xml:"tags"`
+	Type                          string `json:"type" xml:"type"`
 }
 
 type CreateAdConfigurationRequest struct {
@@ -141,23 +143,36 @@ type CreateAdConfigurationResponse struct {
 }
 
 type CreateChannelRequest struct {
-	AdConfigurationArn           string                        `json:"adConfigurationArn" xml:"adConfigurationArn"`
-	Authorized                   bool                          `json:"authorized" xml:"authorized"`
-	ContainerFormat              string                        `json:"containerFormat" xml:"containerFormat"`
-	InsecureIngest               bool                          `json:"insecureIngest" xml:"insecureIngest"`
-	LatencyMode                  string                        `json:"latencyMode" xml:"latencyMode"`
-	MultitrackInputConfiguration *MultitrackInputConfiguration `json:"multitrackInputConfiguration" xml:"multitrackInputConfiguration"`
-	Name                         string                        `json:"name" xml:"name"`
-	PlaybackRestrictionPolicyArn string                        `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
-	Preset                       string                        `json:"preset" xml:"preset"`
-	RecordingConfigurationArn    string                        `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
-	Tags                         Tags                          `json:"tags" xml:"tags"`
-	Type                         string                        `json:"type" xml:"type"`
+	AdConfigurationArn            string                        `json:"adConfigurationArn" xml:"adConfigurationArn"`
+	Authorized                    bool                          `json:"authorized" xml:"authorized"`
+	ContainerFormat               string                        `json:"containerFormat" xml:"containerFormat"`
+	FailoverSlateConfigurationArn string                        `json:"failoverSlateConfigurationArn" xml:"failoverSlateConfigurationArn"`
+	InsecureIngest                bool                          `json:"insecureIngest" xml:"insecureIngest"`
+	LatencyMode                   string                        `json:"latencyMode" xml:"latencyMode"`
+	MultitrackInputConfiguration  *MultitrackInputConfiguration `json:"multitrackInputConfiguration" xml:"multitrackInputConfiguration"`
+	Name                          string                        `json:"name" xml:"name"`
+	PlaybackRestrictionPolicyArn  string                        `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
+	Preset                        string                        `json:"preset" xml:"preset"`
+	RecordingConfigurationArn     string                        `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
+	Tags                          Tags                          `json:"tags" xml:"tags"`
+	Type                          string                        `json:"type" xml:"type"`
 }
 
 type CreateChannelResponse struct {
 	Channel   *Channel   `json:"channel" xml:"channel"`
 	StreamKey *StreamKey `json:"streamKey" xml:"streamKey"`
+}
+
+type CreateFailoverSlateConfigurationRequest struct {
+	ActivationThresholdSeconds int32  `json:"activationThresholdSeconds" xml:"activationThresholdSeconds"`
+	MaxSlateDisplaySeconds     int32  `json:"maxSlateDisplaySeconds" xml:"maxSlateDisplaySeconds"`
+	MinSlateDisplaySeconds     int32  `json:"minSlateDisplaySeconds" xml:"minSlateDisplaySeconds"`
+	Name                       string `json:"name" xml:"name"`
+	Tags                       Tags   `json:"tags" xml:"tags"`
+}
+
+type CreateFailoverSlateConfigurationResponse struct {
+	FailoverSlateConfiguration *FailoverSlateConfiguration `json:"failoverSlateConfiguration" xml:"failoverSlateConfiguration"`
 }
 
 type CreatePlaybackRestrictionPolicyRequest struct {
@@ -202,6 +217,10 @@ type DeleteChannelRequest struct {
 	Arn string `json:"arn" xml:"arn"`
 }
 
+type DeleteFailoverSlateConfigurationRequest struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
 type DeletePlaybackKeyPairRequest struct {
 	Arn string `json:"arn" xml:"arn"`
 }
@@ -225,6 +244,26 @@ type DestinationConfiguration struct {
 	S3 *S3DestinationConfiguration `json:"s3" xml:"s3"`
 }
 
+type FailoverSlateConfiguration struct {
+	ActivationThresholdSeconds int32  `json:"activationThresholdSeconds" xml:"activationThresholdSeconds"`
+	Arn                        string `json:"arn" xml:"arn"`
+	MaxSlateDisplaySeconds     int32  `json:"maxSlateDisplaySeconds" xml:"maxSlateDisplaySeconds"`
+	MinSlateDisplaySeconds     int32  `json:"minSlateDisplaySeconds" xml:"minSlateDisplaySeconds"`
+	Name                       string `json:"name" xml:"name"`
+	State                      string `json:"state" xml:"state"`
+	Tags                       Tags   `json:"tags" xml:"tags"`
+}
+
+type FailoverSlateConfigurationSummary struct {
+	ActivationThresholdSeconds int32  `json:"activationThresholdSeconds" xml:"activationThresholdSeconds"`
+	Arn                        string `json:"arn" xml:"arn"`
+	MaxSlateDisplaySeconds     int32  `json:"maxSlateDisplaySeconds" xml:"maxSlateDisplaySeconds"`
+	MinSlateDisplaySeconds     int32  `json:"minSlateDisplaySeconds" xml:"minSlateDisplaySeconds"`
+	Name                       string `json:"name" xml:"name"`
+	State                      string `json:"state" xml:"state"`
+	Tags                       Tags   `json:"tags" xml:"tags"`
+}
+
 type GetAdConfigurationRequest struct {
 	Arn string `json:"arn" xml:"arn"`
 }
@@ -239,6 +278,14 @@ type GetChannelRequest struct {
 
 type GetChannelResponse struct {
 	Channel *Channel `json:"channel" xml:"channel"`
+}
+
+type GetFailoverSlateConfigurationRequest struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
+type GetFailoverSlateConfigurationResponse struct {
+	FailoverSlateConfiguration *FailoverSlateConfiguration `json:"failoverSlateConfiguration" xml:"failoverSlateConfiguration"`
 }
 
 type GetPlaybackKeyPairRequest struct {
@@ -311,12 +358,15 @@ type IngestConfigurations struct {
 }
 
 type InsertAdBreakRequest struct {
-	ChannelArn      string `json:"channelArn" xml:"channelArn"`
-	DurationSeconds int32  `json:"durationSeconds" xml:"durationSeconds"`
+	AdBreakId       string    `json:"adBreakId" xml:"adBreakId"`
+	ChannelArn      string    `json:"channelArn" xml:"channelArn"`
+	DurationSeconds int32     `json:"durationSeconds" xml:"durationSeconds"`
+	TargetStartAt   time.Time `json:"targetStartAt" xml:"targetStartAt"`
 }
 
 type InsertAdBreakResponse struct {
-	AdBreakId string `json:"adBreakId" xml:"adBreakId"`
+	AdBreakId     string    `json:"adBreakId" xml:"adBreakId"`
+	TargetStartAt time.Time `json:"targetStartAt" xml:"targetStartAt"`
 }
 
 type ListAdConfigurationsRequest struct {
@@ -330,17 +380,28 @@ type ListAdConfigurationsResponse struct {
 }
 
 type ListChannelsRequest struct {
-	FilterByAdConfigurationArn           string `json:"filterByAdConfigurationArn" xml:"filterByAdConfigurationArn"`
-	FilterByName                         string `json:"filterByName" xml:"filterByName"`
-	FilterByPlaybackRestrictionPolicyArn string `json:"filterByPlaybackRestrictionPolicyArn" xml:"filterByPlaybackRestrictionPolicyArn"`
-	FilterByRecordingConfigurationArn    string `json:"filterByRecordingConfigurationArn" xml:"filterByRecordingConfigurationArn"`
-	MaxResults                           int32  `json:"maxResults" xml:"maxResults"`
-	NextToken                            string `json:"nextToken" xml:"nextToken"`
+	FilterByAdConfigurationArn            string `json:"filterByAdConfigurationArn" xml:"filterByAdConfigurationArn"`
+	FilterByFailoverSlateConfigurationArn string `json:"filterByFailoverSlateConfigurationArn" xml:"filterByFailoverSlateConfigurationArn"`
+	FilterByName                          string `json:"filterByName" xml:"filterByName"`
+	FilterByPlaybackRestrictionPolicyArn  string `json:"filterByPlaybackRestrictionPolicyArn" xml:"filterByPlaybackRestrictionPolicyArn"`
+	FilterByRecordingConfigurationArn     string `json:"filterByRecordingConfigurationArn" xml:"filterByRecordingConfigurationArn"`
+	MaxResults                            int32  `json:"maxResults" xml:"maxResults"`
+	NextToken                             string `json:"nextToken" xml:"nextToken"`
 }
 
 type ListChannelsResponse struct {
 	Channels  ChannelList `json:"channels" xml:"channels"`
 	NextToken string      `json:"nextToken" xml:"nextToken"`
+}
+
+type ListFailoverSlateConfigurationsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListFailoverSlateConfigurationsResponse struct {
+	FailoverSlateConfigurations FailoverSlateConfigurationList `json:"failoverSlateConfigurations" xml:"failoverSlateConfigurations"`
+	NextToken                   string                         `json:"nextToken" xml:"nextToken"`
 }
 
 type ListPlaybackKeyPairsRequest struct {
@@ -552,14 +613,15 @@ type StreamKeySummary struct {
 }
 
 type StreamSession struct {
-	Channel                *Channel                `json:"channel" xml:"channel"`
-	EndTime                time.Time               `json:"endTime" xml:"endTime"`
-	IngestConfiguration    *IngestConfiguration    `json:"ingestConfiguration" xml:"ingestConfiguration"`
-	IngestConfigurations   *IngestConfigurations   `json:"ingestConfigurations" xml:"ingestConfigurations"`
-	RecordingConfiguration *RecordingConfiguration `json:"recordingConfiguration" xml:"recordingConfiguration"`
-	StartTime              time.Time               `json:"startTime" xml:"startTime"`
-	StreamId               string                  `json:"streamId" xml:"streamId"`
-	TruncatedEvents        StreamEvents            `json:"truncatedEvents" xml:"truncatedEvents"`
+	Channel                    *Channel                    `json:"channel" xml:"channel"`
+	EndTime                    time.Time                   `json:"endTime" xml:"endTime"`
+	FailoverSlateConfiguration *FailoverSlateConfiguration `json:"failoverSlateConfiguration" xml:"failoverSlateConfiguration"`
+	IngestConfiguration        *IngestConfiguration        `json:"ingestConfiguration" xml:"ingestConfiguration"`
+	IngestConfigurations       *IngestConfigurations       `json:"ingestConfigurations" xml:"ingestConfigurations"`
+	RecordingConfiguration     *RecordingConfiguration     `json:"recordingConfiguration" xml:"recordingConfiguration"`
+	StartTime                  time.Time                   `json:"startTime" xml:"startTime"`
+	StreamId                   string                      `json:"streamId" xml:"streamId"`
+	TruncatedEvents            StreamEvents                `json:"truncatedEvents" xml:"truncatedEvents"`
 }
 
 type StreamSessionSummary struct {
@@ -613,22 +675,35 @@ type UpdateAdConfigurationResponse struct {
 }
 
 type UpdateChannelRequest struct {
-	AdConfigurationArn           string                        `json:"adConfigurationArn" xml:"adConfigurationArn"`
-	Arn                          string                        `json:"arn" xml:"arn"`
-	Authorized                   bool                          `json:"authorized" xml:"authorized"`
-	ContainerFormat              string                        `json:"containerFormat" xml:"containerFormat"`
-	InsecureIngest               bool                          `json:"insecureIngest" xml:"insecureIngest"`
-	LatencyMode                  string                        `json:"latencyMode" xml:"latencyMode"`
-	MultitrackInputConfiguration *MultitrackInputConfiguration `json:"multitrackInputConfiguration" xml:"multitrackInputConfiguration"`
-	Name                         string                        `json:"name" xml:"name"`
-	PlaybackRestrictionPolicyArn string                        `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
-	Preset                       string                        `json:"preset" xml:"preset"`
-	RecordingConfigurationArn    string                        `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
-	Type                         string                        `json:"type" xml:"type"`
+	AdConfigurationArn            string                        `json:"adConfigurationArn" xml:"adConfigurationArn"`
+	Arn                           string                        `json:"arn" xml:"arn"`
+	Authorized                    bool                          `json:"authorized" xml:"authorized"`
+	ContainerFormat               string                        `json:"containerFormat" xml:"containerFormat"`
+	FailoverSlateConfigurationArn string                        `json:"failoverSlateConfigurationArn" xml:"failoverSlateConfigurationArn"`
+	InsecureIngest                bool                          `json:"insecureIngest" xml:"insecureIngest"`
+	LatencyMode                   string                        `json:"latencyMode" xml:"latencyMode"`
+	MultitrackInputConfiguration  *MultitrackInputConfiguration `json:"multitrackInputConfiguration" xml:"multitrackInputConfiguration"`
+	Name                          string                        `json:"name" xml:"name"`
+	PlaybackRestrictionPolicyArn  string                        `json:"playbackRestrictionPolicyArn" xml:"playbackRestrictionPolicyArn"`
+	Preset                        string                        `json:"preset" xml:"preset"`
+	RecordingConfigurationArn     string                        `json:"recordingConfigurationArn" xml:"recordingConfigurationArn"`
+	Type                          string                        `json:"type" xml:"type"`
 }
 
 type UpdateChannelResponse struct {
 	Channel *Channel `json:"channel" xml:"channel"`
+}
+
+type UpdateFailoverSlateConfigurationRequest struct {
+	ActivationThresholdSeconds int32  `json:"activationThresholdSeconds" xml:"activationThresholdSeconds"`
+	Arn                        string `json:"arn" xml:"arn"`
+	MaxSlateDisplaySeconds     int32  `json:"maxSlateDisplaySeconds" xml:"maxSlateDisplaySeconds"`
+	MinSlateDisplaySeconds     int32  `json:"minSlateDisplaySeconds" xml:"minSlateDisplaySeconds"`
+	Name                       string `json:"name" xml:"name"`
+}
+
+type UpdateFailoverSlateConfigurationResponse struct {
+	FailoverSlateConfiguration *FailoverSlateConfiguration `json:"failoverSlateConfiguration" xml:"failoverSlateConfiguration"`
 }
 
 type UpdatePlaybackRestrictionPolicyRequest struct {
@@ -672,6 +747,8 @@ type ChannelArnList []string
 type ChannelList []*ChannelSummary
 
 type Channels []*Channel
+
+type FailoverSlateConfigurationList []*FailoverSlateConfigurationSummary
 
 type MediaTailorPlaybackConfigurationsList []*MediaTailorPlaybackConfiguration
 

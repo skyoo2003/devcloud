@@ -28,6 +28,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/StartRevenueAttributionAllocationsTask", Operation: "StartRevenueAttributionAllocationsTask"},
 	{Method: "POST", Pattern: "/TagResource", Operation: "TagResource"},
 	{Method: "POST", Pattern: "/UntagResource", Operation: "UntagResource"},
+	{Method: "POST", Pattern: "/UpdateMarketplaceRevenueShare", Operation: "UpdateMarketplaceRevenueShare"},
 	{Method: "POST", Pattern: "/UpdateMarketplaceRevenueShareAllocation", Operation: "UpdateMarketplaceRevenueShareAllocation"},
 	{Method: "POST", Pattern: "/UpdateRevenueAttribution", Operation: "UpdateRevenueAttribution"},
 }

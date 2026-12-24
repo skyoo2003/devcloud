@@ -17,6 +17,16 @@ type AzureBlobSasConfiguration struct {
 	Token string `json:"token" xml:"Token"`
 }
 
+type AzureFederatedIdentityConfig struct {
+	AwsIamRole string           `json:"awsIamRole" xml:"AwsIamRole"`
+	AzureOidc  *AzureOidcConfig `json:"azureOidc" xml:"AzureOidc"`
+}
+
+type AzureOidcConfig struct {
+	ClientId string `json:"clientId" xml:"ClientId"`
+	TenantId string `json:"tenantId" xml:"TenantId"`
+}
+
 type CancelTaskExecutionRequest struct {
 	TaskExecutionArn string `json:"taskExecutionArn" xml:"TaskExecutionArn"`
 }
@@ -43,16 +53,17 @@ type CreateAgentResponse struct {
 }
 
 type CreateLocationAzureBlobRequest struct {
-	AccessTier         string                     `json:"accessTier" xml:"AccessTier"`
-	AgentArns          AgentArnList               `json:"agentArns" xml:"AgentArns"`
-	AuthenticationType string                     `json:"authenticationType" xml:"AuthenticationType"`
-	BlobType           string                     `json:"blobType" xml:"BlobType"`
-	CmkSecretConfig    *CmkSecretConfig           `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
-	ContainerUrl       string                     `json:"containerUrl" xml:"ContainerUrl"`
-	CustomSecretConfig *CustomSecretConfig        `json:"customSecretConfig" xml:"CustomSecretConfig"`
-	SasConfiguration   *AzureBlobSasConfiguration `json:"sasConfiguration" xml:"SasConfiguration"`
-	Subdirectory       string                     `json:"subdirectory" xml:"Subdirectory"`
-	Tags               InputTagList               `json:"tags" xml:"Tags"`
+	AccessTier         string                        `json:"accessTier" xml:"AccessTier"`
+	AgentArns          AgentArnList                  `json:"agentArns" xml:"AgentArns"`
+	AuthenticationType string                        `json:"authenticationType" xml:"AuthenticationType"`
+	BlobType           string                        `json:"blobType" xml:"BlobType"`
+	CmkSecretConfig    *CmkSecretConfig              `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
+	ContainerUrl       string                        `json:"containerUrl" xml:"ContainerUrl"`
+	CustomSecretConfig *CustomSecretConfig           `json:"customSecretConfig" xml:"CustomSecretConfig"`
+	FederatedIdentity  *AzureFederatedIdentityConfig `json:"federatedIdentity" xml:"FederatedIdentity"`
+	SasConfiguration   *AzureBlobSasConfiguration    `json:"sasConfiguration" xml:"SasConfiguration"`
+	Subdirectory       string                        `json:"subdirectory" xml:"Subdirectory"`
+	Tags               InputTagList                  `json:"tags" xml:"Tags"`
 }
 
 type CreateLocationAzureBlobResponse struct {
@@ -159,18 +170,19 @@ type CreateLocationNfsResponse struct {
 }
 
 type CreateLocationObjectStorageRequest struct {
-	AccessKey          string              `json:"accessKey" xml:"AccessKey"`
-	AgentArns          AgentArnList        `json:"agentArns" xml:"AgentArns"`
-	BucketName         string              `json:"bucketName" xml:"BucketName"`
-	CmkSecretConfig    *CmkSecretConfig    `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
-	CustomSecretConfig *CustomSecretConfig `json:"customSecretConfig" xml:"CustomSecretConfig"`
-	SecretKey          string              `json:"secretKey" xml:"SecretKey"`
-	ServerCertificate  []byte              `json:"serverCertificate" xml:"ServerCertificate"`
-	ServerHostname     string              `json:"serverHostname" xml:"ServerHostname"`
-	ServerPort         int32               `json:"serverPort" xml:"ServerPort"`
-	ServerProtocol     string              `json:"serverProtocol" xml:"ServerProtocol"`
-	Subdirectory       string              `json:"subdirectory" xml:"Subdirectory"`
-	Tags               InputTagList        `json:"tags" xml:"Tags"`
+	AccessKey          string                                `json:"accessKey" xml:"AccessKey"`
+	AgentArns          AgentArnList                          `json:"agentArns" xml:"AgentArns"`
+	BucketName         string                                `json:"bucketName" xml:"BucketName"`
+	CmkSecretConfig    *CmkSecretConfig                      `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
+	CustomSecretConfig *CustomSecretConfig                   `json:"customSecretConfig" xml:"CustomSecretConfig"`
+	FederatedIdentity  *ObjectStorageFederatedIdentityConfig `json:"federatedIdentity" xml:"FederatedIdentity"`
+	SecretKey          string                                `json:"secretKey" xml:"SecretKey"`
+	ServerCertificate  []byte                                `json:"serverCertificate" xml:"ServerCertificate"`
+	ServerHostname     string                                `json:"serverHostname" xml:"ServerHostname"`
+	ServerPort         int32                                 `json:"serverPort" xml:"ServerPort"`
+	ServerProtocol     string                                `json:"serverProtocol" xml:"ServerProtocol"`
+	Subdirectory       string                                `json:"subdirectory" xml:"Subdirectory"`
+	Tags               InputTagList                          `json:"tags" xml:"Tags"`
 }
 
 type CreateLocationObjectStorageResponse struct {
@@ -277,16 +289,17 @@ type DescribeLocationAzureBlobRequest struct {
 }
 
 type DescribeLocationAzureBlobResponse struct {
-	AccessTier          string               `json:"accessTier" xml:"AccessTier"`
-	AgentArns           AgentArnList         `json:"agentArns" xml:"AgentArns"`
-	AuthenticationType  string               `json:"authenticationType" xml:"AuthenticationType"`
-	BlobType            string               `json:"blobType" xml:"BlobType"`
-	CmkSecretConfig     *CmkSecretConfig     `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
-	CreationTime        time.Time            `json:"creationTime" xml:"CreationTime"`
-	CustomSecretConfig  *CustomSecretConfig  `json:"customSecretConfig" xml:"CustomSecretConfig"`
-	LocationArn         string               `json:"locationArn" xml:"LocationArn"`
-	LocationUri         string               `json:"locationUri" xml:"LocationUri"`
-	ManagedSecretConfig *ManagedSecretConfig `json:"managedSecretConfig" xml:"ManagedSecretConfig"`
+	AccessTier          string                        `json:"accessTier" xml:"AccessTier"`
+	AgentArns           AgentArnList                  `json:"agentArns" xml:"AgentArns"`
+	AuthenticationType  string                        `json:"authenticationType" xml:"AuthenticationType"`
+	BlobType            string                        `json:"blobType" xml:"BlobType"`
+	CmkSecretConfig     *CmkSecretConfig              `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
+	CreationTime        time.Time                     `json:"creationTime" xml:"CreationTime"`
+	CustomSecretConfig  *CustomSecretConfig           `json:"customSecretConfig" xml:"CustomSecretConfig"`
+	FederatedIdentity   *AzureFederatedIdentityConfig `json:"federatedIdentity" xml:"FederatedIdentity"`
+	LocationArn         string                        `json:"locationArn" xml:"LocationArn"`
+	LocationUri         string                        `json:"locationUri" xml:"LocationUri"`
+	ManagedSecretConfig *ManagedSecretConfig          `json:"managedSecretConfig" xml:"ManagedSecretConfig"`
 }
 
 type DescribeLocationEfsRequest struct {
@@ -395,17 +408,18 @@ type DescribeLocationObjectStorageRequest struct {
 }
 
 type DescribeLocationObjectStorageResponse struct {
-	AccessKey           string               `json:"accessKey" xml:"AccessKey"`
-	AgentArns           AgentArnList         `json:"agentArns" xml:"AgentArns"`
-	CmkSecretConfig     *CmkSecretConfig     `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
-	CreationTime        time.Time            `json:"creationTime" xml:"CreationTime"`
-	CustomSecretConfig  *CustomSecretConfig  `json:"customSecretConfig" xml:"CustomSecretConfig"`
-	LocationArn         string               `json:"locationArn" xml:"LocationArn"`
-	LocationUri         string               `json:"locationUri" xml:"LocationUri"`
-	ManagedSecretConfig *ManagedSecretConfig `json:"managedSecretConfig" xml:"ManagedSecretConfig"`
-	ServerCertificate   []byte               `json:"serverCertificate" xml:"ServerCertificate"`
-	ServerPort          int32                `json:"serverPort" xml:"ServerPort"`
-	ServerProtocol      string               `json:"serverProtocol" xml:"ServerProtocol"`
+	AccessKey           string                                `json:"accessKey" xml:"AccessKey"`
+	AgentArns           AgentArnList                          `json:"agentArns" xml:"AgentArns"`
+	CmkSecretConfig     *CmkSecretConfig                      `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
+	CreationTime        time.Time                             `json:"creationTime" xml:"CreationTime"`
+	CustomSecretConfig  *CustomSecretConfig                   `json:"customSecretConfig" xml:"CustomSecretConfig"`
+	FederatedIdentity   *ObjectStorageFederatedIdentityConfig `json:"federatedIdentity" xml:"FederatedIdentity"`
+	LocationArn         string                                `json:"locationArn" xml:"LocationArn"`
+	LocationUri         string                                `json:"locationUri" xml:"LocationUri"`
+	ManagedSecretConfig *ManagedSecretConfig                  `json:"managedSecretConfig" xml:"ManagedSecretConfig"`
+	ServerCertificate   []byte                                `json:"serverCertificate" xml:"ServerCertificate"`
+	ServerPort          int32                                 `json:"serverPort" xml:"ServerPort"`
+	ServerProtocol      string                                `json:"serverProtocol" xml:"ServerProtocol"`
 }
 
 type DescribeLocationS3Request struct {
@@ -553,6 +567,13 @@ type FsxUpdateProtocolSmb struct {
 	User               string              `json:"user" xml:"User"`
 }
 
+type GoogleOidcConfig struct {
+	IdentityPoolName     string `json:"identityPoolName" xml:"IdentityPoolName"`
+	IdentityProviderName string `json:"identityProviderName" xml:"IdentityProviderName"`
+	ProjectName          string `json:"projectName" xml:"ProjectName"`
+	ProjectNumber        string `json:"projectNumber" xml:"ProjectNumber"`
+}
+
 type HdfsNameNode struct {
 	Hostname string `json:"hostname" xml:"Hostname"`
 	Port     int32  `json:"port" xml:"Port"`
@@ -637,6 +658,15 @@ type NfsMountOptions struct {
 	Version string `json:"version" xml:"Version"`
 }
 
+type ObjectStorageExternalIdentityConfig struct {
+	GoogleOidc *GoogleOidcConfig `json:"googleOidc" xml:"GoogleOidc"`
+}
+
+type ObjectStorageFederatedIdentityConfig struct {
+	AwsIamRole       string                               `json:"awsIamRole" xml:"AwsIamRole"`
+	ExternalIdentity *ObjectStorageExternalIdentityConfig `json:"externalIdentity" xml:"ExternalIdentity"`
+}
+
 type OnPremConfig struct {
 	AgentArns AgentArnList `json:"agentArns" xml:"AgentArns"`
 }
@@ -647,6 +677,7 @@ type Options struct {
 	Gid                         string `json:"gid" xml:"Gid"`
 	LogLevel                    string `json:"logLevel" xml:"LogLevel"`
 	Mtime                       string `json:"mtime" xml:"Mtime"`
+	ObjectMetadata              string `json:"objectMetadata" xml:"ObjectMetadata"`
 	ObjectTags                  string `json:"objectTags" xml:"ObjectTags"`
 	OverwriteMode               string `json:"overwriteMode" xml:"OverwriteMode"`
 	PosixPermissions            string `json:"posixPermissions" xml:"PosixPermissions"`
@@ -840,15 +871,16 @@ type UpdateAgentResponse struct {
 }
 
 type UpdateLocationAzureBlobRequest struct {
-	AccessTier         string                     `json:"accessTier" xml:"AccessTier"`
-	AgentArns          AgentArnList               `json:"agentArns" xml:"AgentArns"`
-	AuthenticationType string                     `json:"authenticationType" xml:"AuthenticationType"`
-	BlobType           string                     `json:"blobType" xml:"BlobType"`
-	CmkSecretConfig    *CmkSecretConfig           `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
-	CustomSecretConfig *CustomSecretConfig        `json:"customSecretConfig" xml:"CustomSecretConfig"`
-	LocationArn        string                     `json:"locationArn" xml:"LocationArn"`
-	SasConfiguration   *AzureBlobSasConfiguration `json:"sasConfiguration" xml:"SasConfiguration"`
-	Subdirectory       string                     `json:"subdirectory" xml:"Subdirectory"`
+	AccessTier         string                        `json:"accessTier" xml:"AccessTier"`
+	AgentArns          AgentArnList                  `json:"agentArns" xml:"AgentArns"`
+	AuthenticationType string                        `json:"authenticationType" xml:"AuthenticationType"`
+	BlobType           string                        `json:"blobType" xml:"BlobType"`
+	CmkSecretConfig    *CmkSecretConfig              `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
+	CustomSecretConfig *CustomSecretConfig           `json:"customSecretConfig" xml:"CustomSecretConfig"`
+	FederatedIdentity  *AzureFederatedIdentityConfig `json:"federatedIdentity" xml:"FederatedIdentity"`
+	LocationArn        string                        `json:"locationArn" xml:"LocationArn"`
+	SasConfiguration   *AzureBlobSasConfiguration    `json:"sasConfiguration" xml:"SasConfiguration"`
+	Subdirectory       string                        `json:"subdirectory" xml:"Subdirectory"`
 }
 
 type UpdateLocationAzureBlobResponse struct {
@@ -937,17 +969,18 @@ type UpdateLocationNfsResponse struct {
 }
 
 type UpdateLocationObjectStorageRequest struct {
-	AccessKey          string              `json:"accessKey" xml:"AccessKey"`
-	AgentArns          AgentArnList        `json:"agentArns" xml:"AgentArns"`
-	CmkSecretConfig    *CmkSecretConfig    `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
-	CustomSecretConfig *CustomSecretConfig `json:"customSecretConfig" xml:"CustomSecretConfig"`
-	LocationArn        string              `json:"locationArn" xml:"LocationArn"`
-	SecretKey          string              `json:"secretKey" xml:"SecretKey"`
-	ServerCertificate  []byte              `json:"serverCertificate" xml:"ServerCertificate"`
-	ServerHostname     string              `json:"serverHostname" xml:"ServerHostname"`
-	ServerPort         int32               `json:"serverPort" xml:"ServerPort"`
-	ServerProtocol     string              `json:"serverProtocol" xml:"ServerProtocol"`
-	Subdirectory       string              `json:"subdirectory" xml:"Subdirectory"`
+	AccessKey          string                                `json:"accessKey" xml:"AccessKey"`
+	AgentArns          AgentArnList                          `json:"agentArns" xml:"AgentArns"`
+	CmkSecretConfig    *CmkSecretConfig                      `json:"cmkSecretConfig" xml:"CmkSecretConfig"`
+	CustomSecretConfig *CustomSecretConfig                   `json:"customSecretConfig" xml:"CustomSecretConfig"`
+	FederatedIdentity  *ObjectStorageFederatedIdentityConfig `json:"federatedIdentity" xml:"FederatedIdentity"`
+	LocationArn        string                                `json:"locationArn" xml:"LocationArn"`
+	SecretKey          string                                `json:"secretKey" xml:"SecretKey"`
+	ServerCertificate  []byte                                `json:"serverCertificate" xml:"ServerCertificate"`
+	ServerHostname     string                                `json:"serverHostname" xml:"ServerHostname"`
+	ServerPort         int32                                 `json:"serverPort" xml:"ServerPort"`
+	ServerProtocol     string                                `json:"serverProtocol" xml:"ServerProtocol"`
+	Subdirectory       string                                `json:"subdirectory" xml:"Subdirectory"`
 }
 
 type UpdateLocationObjectStorageResponse struct {

@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+type Bm25Score struct {
+	MetadataKey string  `json:"metadataKey" xml:"metadataKey"`
+	Score       float32 `json:"score" xml:"score"`
+}
+
 type CreateIndexInput struct {
 	DataType                string                   `json:"dataType" xml:"dataType"`
 	Dimension               int32                    `json:"dimension" xml:"dimension"`
@@ -93,6 +98,15 @@ type GetVectorBucketInput struct {
 	VectorBucketName string `json:"vectorBucketName" xml:"vectorBucketName"`
 }
 
+type GetVectorBucketLoggingInput struct {
+	VectorBucketArn  string `json:"vectorBucketArn" xml:"vectorBucketArn"`
+	VectorBucketName string `json:"vectorBucketName" xml:"vectorBucketName"`
+}
+
+type GetVectorBucketLoggingOutput struct {
+	VectorBucketLoggingStatus *VectorBucketLoggingStatus `json:"vectorBucketLoggingStatus" xml:"vectorBucketLoggingStatus"`
+}
+
 type GetVectorBucketOutput struct {
 	VectorBucket *VectorBucket `json:"vectorBucket" xml:"vectorBucket"`
 }
@@ -126,6 +140,7 @@ type Index struct {
 	DistanceMetric          string                   `json:"distanceMetric" xml:"distanceMetric"`
 	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
 	IndexArn                string                   `json:"indexArn" xml:"indexArn"`
+	IndexMode               string                   `json:"indexMode" xml:"indexMode"`
 	IndexName               string                   `json:"indexName" xml:"indexName"`
 	MetadataConfiguration   *MetadataConfiguration   `json:"metadataConfiguration" xml:"metadataConfiguration"`
 	VectorBucketName        string                   `json:"vectorBucketName" xml:"vectorBucketName"`
@@ -193,14 +208,51 @@ type ListVectorsOutput struct {
 	Vectors   ListVectorsOutputList `json:"vectors" xml:"vectors"`
 }
 
+type LoggingEnabled struct {
+	TargetBucket          string                 `json:"targetBucket" xml:"targetBucket"`
+	TargetObjectKeyFormat *TargetObjectKeyFormat `json:"targetObjectKeyFormat" xml:"targetObjectKeyFormat"`
+	TargetPrefix          string                 `json:"targetPrefix" xml:"targetPrefix"`
+}
+
 type MetadataConfiguration struct {
 	NonFilterableMetadataKeys NonFilterableMetadataKeys `json:"nonFilterableMetadataKeys" xml:"nonFilterableMetadataKeys"`
+	TextSearchConfigurations  TextSearchConfigurations  `json:"textSearchConfigurations" xml:"textSearchConfigurations"`
+}
+
+type MetadataConfigurationAdd struct {
+	TextSearchConfigurations TextSearchConfigurations `json:"textSearchConfigurations" xml:"textSearchConfigurations"`
+}
+
+type MetadataConfigurationDelete struct {
+	TextSearchConfigurations TextSearchConfigurationKeys `json:"textSearchConfigurations" xml:"textSearchConfigurations"`
+}
+
+type PartitionedPrefix struct {
+	PartitionDateSource string `json:"partitionDateSource" xml:"partitionDateSource"`
 }
 
 type PutInputVector struct {
 	Data     interface{} `json:"data" xml:"data"`
 	Key      string      `json:"key" xml:"key"`
 	Metadata interface{} `json:"metadata" xml:"metadata"`
+}
+
+type PutVectorBucketDefaultIndexModeInput struct {
+	DefaultIndexMode string `json:"defaultIndexMode" xml:"defaultIndexMode"`
+	VectorBucketArn  string `json:"vectorBucketArn" xml:"vectorBucketArn"`
+	VectorBucketName string `json:"vectorBucketName" xml:"vectorBucketName"`
+}
+
+type PutVectorBucketDefaultIndexModeOutput struct {
+}
+
+type PutVectorBucketLoggingInput struct {
+	VectorBucketArn           string                     `json:"vectorBucketArn" xml:"vectorBucketArn"`
+	VectorBucketLoggingStatus *VectorBucketLoggingStatus `json:"vectorBucketLoggingStatus" xml:"vectorBucketLoggingStatus"`
+	VectorBucketName          string                     `json:"vectorBucketName" xml:"vectorBucketName"`
+}
+
+type PutVectorBucketLoggingOutput struct {
 }
 
 type PutVectorBucketPolicyInput struct {
@@ -223,21 +275,36 @@ type PutVectorsOutput struct {
 }
 
 type QueryOutputVector struct {
-	Distance float32     `json:"distance" xml:"distance"`
-	Key      string      `json:"key" xml:"key"`
-	Metadata interface{} `json:"metadata" xml:"metadata"`
+	Distance float32      `json:"distance" xml:"distance"`
+	Key      string       `json:"key" xml:"key"`
+	Metadata interface{}  `json:"metadata" xml:"metadata"`
+	Scores   *QueryScores `json:"scores" xml:"scores"`
+}
+
+type QueryScores struct {
+	Bm25Scores     Bm25ScoreList `json:"bm25Scores" xml:"bm25Scores"`
+	Fused          float32       `json:"fused" xml:"fused"`
+	VectorDistance float32       `json:"vectorDistance" xml:"vectorDistance"`
+}
+
+type QueryText struct {
+	MetadataKey string `json:"metadataKey" xml:"metadataKey"`
+	Text        string `json:"text" xml:"text"`
 }
 
 type QueryVectorsInput struct {
-	Filter           interface{} `json:"filter" xml:"filter"`
-	IndexArn         string      `json:"indexArn" xml:"indexArn"`
-	IndexName        string      `json:"indexName" xml:"indexName"`
-	NextToken        string      `json:"nextToken" xml:"nextToken"`
-	QueryVector      interface{} `json:"queryVector" xml:"queryVector"`
-	ReturnDistance   bool        `json:"returnDistance" xml:"returnDistance"`
-	ReturnMetadata   bool        `json:"returnMetadata" xml:"returnMetadata"`
-	TopK             int32       `json:"topK" xml:"topK"`
-	VectorBucketName string      `json:"vectorBucketName" xml:"vectorBucketName"`
+	Filter           interface{}   `json:"filter" xml:"filter"`
+	IndexArn         string        `json:"indexArn" xml:"indexArn"`
+	IndexName        string        `json:"indexName" xml:"indexName"`
+	NextToken        string        `json:"nextToken" xml:"nextToken"`
+	QueryMode        string        `json:"queryMode" xml:"queryMode"`
+	QueryTexts       QueryTextList `json:"queryTexts" xml:"queryTexts"`
+	QueryVector      interface{}   `json:"queryVector" xml:"queryVector"`
+	ReturnDistance   bool          `json:"returnDistance" xml:"returnDistance"`
+	ReturnMetadata   bool          `json:"returnMetadata" xml:"returnMetadata"`
+	ReturnScores     bool          `json:"returnScores" xml:"returnScores"`
+	TopK             int32         `json:"topK" xml:"topK"`
+	VectorBucketName string        `json:"vectorBucketName" xml:"vectorBucketName"`
 }
 
 type QueryVectorsOutput struct {
@@ -254,12 +321,48 @@ type TagResourceInput struct {
 type TagResourceOutput struct {
 }
 
+type TargetObjectKeyFormat struct {
+	PartitionedPrefix *PartitionedPrefix `json:"partitionedPrefix" xml:"partitionedPrefix"`
+}
+
+type TextSearchConfiguration struct {
+	Language    string `json:"language" xml:"language"`
+	MetadataKey string `json:"metadataKey" xml:"metadataKey"`
+	Status      string `json:"status" xml:"status"`
+}
+
+type TextSearchConfigurationKey struct {
+	MetadataKey string `json:"metadataKey" xml:"metadataKey"`
+}
+
 type UntagResourceInput struct {
 	ResourceArn string     `json:"resourceArn" xml:"resourceArn"`
 	TagKeys     TagKeyList `json:"tagKeys" xml:"tagKeys"`
 }
 
 type UntagResourceOutput struct {
+}
+
+type UpdateIndexModeInput struct {
+	IndexArn         string `json:"indexArn" xml:"indexArn"`
+	IndexMode        string `json:"indexMode" xml:"indexMode"`
+	IndexName        string `json:"indexName" xml:"indexName"`
+	VectorBucketName string `json:"vectorBucketName" xml:"vectorBucketName"`
+}
+
+type UpdateIndexModeOutput struct {
+}
+
+type UpdateMetadataConfigurationInput struct {
+	Add              *MetadataConfigurationAdd    `json:"add" xml:"add"`
+	Delete           *MetadataConfigurationDelete `json:"delete" xml:"delete"`
+	IndexArn         string                       `json:"indexArn" xml:"indexArn"`
+	IndexName        string                       `json:"indexName" xml:"indexName"`
+	VectorBucketName string                       `json:"vectorBucketName" xml:"vectorBucketName"`
+}
+
+type UpdateMetadataConfigurationOutput struct {
+	IndexArn string `json:"indexArn" xml:"indexArn"`
 }
 
 type ValidationExceptionField struct {
@@ -269,9 +372,14 @@ type ValidationExceptionField struct {
 
 type VectorBucket struct {
 	CreationTime            time.Time                `json:"creationTime" xml:"creationTime"`
+	DefaultIndexMode        string                   `json:"defaultIndexMode" xml:"defaultIndexMode"`
 	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
 	VectorBucketArn         string                   `json:"vectorBucketArn" xml:"vectorBucketArn"`
 	VectorBucketName        string                   `json:"vectorBucketName" xml:"vectorBucketName"`
+}
+
+type VectorBucketLoggingStatus struct {
+	LoggingEnabled *LoggingEnabled `json:"loggingEnabled" xml:"loggingEnabled"`
 }
 
 type VectorBucketSummary struct {
@@ -279,6 +387,8 @@ type VectorBucketSummary struct {
 	VectorBucketArn  string    `json:"vectorBucketArn" xml:"vectorBucketArn"`
 	VectorBucketName string    `json:"vectorBucketName" xml:"vectorBucketName"`
 }
+
+type Bm25ScoreList []*Bm25Score
 
 type DeleteVectorsInputList []string
 
@@ -298,9 +408,15 @@ type NonFilterableMetadataKeys []string
 
 type PutVectorsInputList []*PutInputVector
 
+type QueryTextList []*QueryText
+
 type QueryVectorsOutputList []*QueryOutputVector
 
 type TagKeyList []string
+
+type TextSearchConfigurationKeys []*TextSearchConfigurationKey
+
+type TextSearchConfigurations []*TextSearchConfiguration
 
 type ValidationExceptionFieldList []*ValidationExceptionField
 

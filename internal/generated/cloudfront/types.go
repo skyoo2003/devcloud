@@ -173,6 +173,10 @@ type CachePolicySummary struct {
 	Type        string       `json:"type" xml:"Type"`
 }
 
+type CacheTagConfig struct {
+	HeaderName string `json:"headerName" xml:"HeaderName"`
+}
+
 type CachedMethods struct {
 	Items    MethodsList `json:"items" xml:"Items"`
 	Quantity int32       `json:"quantity" xml:"Quantity"`
@@ -245,18 +249,19 @@ type ConnectionFunctionTestResult struct {
 }
 
 type ConnectionGroup struct {
-	AnycastIpListId  string    `json:"anycastIpListId" xml:"AnycastIpListId"`
-	Arn              string    `json:"arn" xml:"Arn"`
-	CreatedTime      time.Time `json:"createdTime" xml:"CreatedTime"`
-	Enabled          bool      `json:"enabled" xml:"Enabled"`
-	Id               string    `json:"id" xml:"Id"`
-	Ipv6Enabled      bool      `json:"ipv6Enabled" xml:"Ipv6Enabled"`
-	IsDefault        bool      `json:"isDefault" xml:"IsDefault"`
-	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name             string    `json:"name" xml:"Name"`
-	RoutingEndpoint  string    `json:"routingEndpoint" xml:"RoutingEndpoint"`
-	Status           string    `json:"status" xml:"Status"`
-	Tags             *Tags     `json:"tags" xml:"Tags"`
+	AnycastIpListId  string          `json:"anycastIpListId" xml:"AnycastIpListId"`
+	Arn              string          `json:"arn" xml:"Arn"`
+	CreatedTime      time.Time       `json:"createdTime" xml:"CreatedTime"`
+	Enabled          bool            `json:"enabled" xml:"Enabled"`
+	Id               string          `json:"id" xml:"Id"`
+	Ipv6Enabled      bool            `json:"ipv6Enabled" xml:"Ipv6Enabled"`
+	IsDefault        bool            `json:"isDefault" xml:"IsDefault"`
+	LastModifiedTime time.Time       `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name             string          `json:"name" xml:"Name"`
+	RoutingEndpoint  string          `json:"routingEndpoint" xml:"RoutingEndpoint"`
+	Status           string          `json:"status" xml:"Status"`
+	Tags             *Tags           `json:"tags" xml:"Tags"`
+	ViewerFallback   *ViewerFallback `json:"viewerFallback" xml:"ViewerFallback"`
 }
 
 type ConnectionGroupAssociationFilter struct {
@@ -264,17 +269,18 @@ type ConnectionGroupAssociationFilter struct {
 }
 
 type ConnectionGroupSummary struct {
-	AnycastIpListId  string    `json:"anycastIpListId" xml:"AnycastIpListId"`
-	Arn              string    `json:"arn" xml:"Arn"`
-	CreatedTime      time.Time `json:"createdTime" xml:"CreatedTime"`
-	ETag             string    `json:"eTag" xml:"ETag"`
-	Enabled          bool      `json:"enabled" xml:"Enabled"`
-	Id               string    `json:"id" xml:"Id"`
-	IsDefault        bool      `json:"isDefault" xml:"IsDefault"`
-	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name             string    `json:"name" xml:"Name"`
-	RoutingEndpoint  string    `json:"routingEndpoint" xml:"RoutingEndpoint"`
-	Status           string    `json:"status" xml:"Status"`
+	AnycastIpListId  string          `json:"anycastIpListId" xml:"AnycastIpListId"`
+	Arn              string          `json:"arn" xml:"Arn"`
+	CreatedTime      time.Time       `json:"createdTime" xml:"CreatedTime"`
+	ETag             string          `json:"eTag" xml:"ETag"`
+	Enabled          bool            `json:"enabled" xml:"Enabled"`
+	Id               string          `json:"id" xml:"Id"`
+	IsDefault        bool            `json:"isDefault" xml:"IsDefault"`
+	LastModifiedTime time.Time       `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name             string          `json:"name" xml:"Name"`
+	RoutingEndpoint  string          `json:"routingEndpoint" xml:"RoutingEndpoint"`
+	Status           string          `json:"status" xml:"Status"`
+	ViewerFallback   *ViewerFallback `json:"viewerFallback" xml:"ViewerFallback"`
 }
 
 type ContentTypeProfile struct {
@@ -397,11 +403,12 @@ type CreateConnectionFunctionResult struct {
 }
 
 type CreateConnectionGroupRequest struct {
-	AnycastIpListId string `json:"anycastIpListId" xml:"AnycastIpListId"`
-	Enabled         bool   `json:"enabled" xml:"Enabled"`
-	Ipv6Enabled     bool   `json:"ipv6Enabled" xml:"Ipv6Enabled"`
-	Name            string `json:"name" xml:"Name"`
-	Tags            *Tags  `json:"tags" xml:"Tags"`
+	AnycastIpListId string          `json:"anycastIpListId" xml:"AnycastIpListId"`
+	Enabled         bool            `json:"enabled" xml:"Enabled"`
+	Ipv6Enabled     bool            `json:"ipv6Enabled" xml:"Ipv6Enabled"`
+	Name            string          `json:"name" xml:"Name"`
+	Tags            *Tags           `json:"tags" xml:"Tags"`
+	ViewerFallback  *ViewerFallback `json:"viewerFallback" xml:"ViewerFallback"`
 }
 
 type CreateConnectionGroupResult struct {
@@ -437,6 +444,7 @@ type CreateDistributionTenantRequest struct {
 	Enabled                   bool                       `json:"enabled" xml:"Enabled"`
 	ManagedCertificateRequest *ManagedCertificateRequest `json:"managedCertificateRequest" xml:"ManagedCertificateRequest"`
 	Name                      string                     `json:"name" xml:"Name"`
+	OnDomainTakeover          string                     `json:"onDomainTakeover" xml:"OnDomainTakeover"`
 	Parameters                Parameters                 `json:"parameters" xml:"Parameters"`
 	Tags                      *Tags                      `json:"tags" xml:"Tags"`
 }
@@ -480,6 +488,7 @@ type CreateFunctionRequest struct {
 	FunctionCode   []byte          `json:"functionCode" xml:"FunctionCode"`
 	FunctionConfig *FunctionConfig `json:"functionConfig" xml:"FunctionConfig"`
 	Name           string          `json:"name" xml:"Name"`
+	Tags           *Tags           `json:"tags" xml:"Tags"`
 }
 
 type CreateFunctionResult struct {
@@ -522,6 +531,7 @@ type CreateKeyValueStoreRequest struct {
 	Comment      string        `json:"comment" xml:"Comment"`
 	ImportSource *ImportSource `json:"importSource" xml:"ImportSource"`
 	Name         string        `json:"name" xml:"Name"`
+	Tags         *Tags         `json:"tags" xml:"Tags"`
 }
 
 type CreateKeyValueStoreResult struct {
@@ -611,9 +621,10 @@ type CreateStreamingDistributionWithTagsResult struct {
 }
 
 type CreateTrustStoreRequest struct {
-	CaCertificatesBundleSource interface{} `json:"caCertificatesBundleSource" xml:"CaCertificatesBundleSource"`
-	Name                       string      `json:"name" xml:"Name"`
-	Tags                       *Tags       `json:"tags" xml:"Tags"`
+	CaCertificatesBundleSource       interface{} `json:"caCertificatesBundleSource" xml:"CaCertificatesBundleSource"`
+	Name                             string      `json:"name" xml:"Name"`
+	Tags                             *Tags       `json:"tags" xml:"Tags"`
+	UseClientCertificateOCSPEndpoint bool        `json:"useClientCertificateOCSPEndpoint" xml:"UseClientCertificateOCSPEndpoint"`
 }
 
 type CreateTrustStoreResult struct {
@@ -653,6 +664,7 @@ type CustomOriginConfig struct {
 	HTTPPort               int32               `json:"hTTPPort" xml:"HTTPPort"`
 	HTTPSPort              int32               `json:"hTTPSPort" xml:"HTTPSPort"`
 	IpAddressType          string              `json:"ipAddressType" xml:"IpAddressType"`
+	OriginHttpVersion      string              `json:"originHttpVersion" xml:"OriginHttpVersion"`
 	OriginKeepaliveTimeout int32               `json:"originKeepaliveTimeout" xml:"OriginKeepaliveTimeout"`
 	OriginMtlsConfig       *OriginMtlsConfig   `json:"originMtlsConfig" xml:"OriginMtlsConfig"`
 	OriginProtocolPolicy   string              `json:"originProtocolPolicy" xml:"OriginProtocolPolicy"`
@@ -875,6 +887,7 @@ type DistributionConfig struct {
 	Aliases                       *Aliases                       `json:"aliases" xml:"Aliases"`
 	AnycastIpListId               string                         `json:"anycastIpListId" xml:"AnycastIpListId"`
 	CacheBehaviors                *CacheBehaviors                `json:"cacheBehaviors" xml:"CacheBehaviors"`
+	CacheTagConfig                *CacheTagConfig                `json:"cacheTagConfig" xml:"CacheTagConfig"`
 	CallerReference               string                         `json:"callerReference" xml:"CallerReference"`
 	Comment                       string                         `json:"comment" xml:"Comment"`
 	ConnectionFunctionAssociation *ConnectionFunctionAssociation `json:"connectionFunctionAssociation" xml:"ConnectionFunctionAssociation"`
@@ -1019,12 +1032,16 @@ type DomainConflict struct {
 }
 
 type DomainItem struct {
-	Domain string `json:"domain" xml:"Domain"`
+	Domain  string `json:"domain" xml:"Domain"`
+	ServeOn string `json:"serveOn" xml:"ServeOn"`
 }
 
 type DomainResult struct {
-	Domain string `json:"domain" xml:"Domain"`
-	Status string `json:"status" xml:"Status"`
+	Domain           string `json:"domain" xml:"Domain"`
+	ServeOn          string `json:"serveOn" xml:"ServeOn"`
+	Status           string `json:"status" xml:"Status"`
+	StatusReason     string `json:"statusReason" xml:"StatusReason"`
+	StatusReasonCode string `json:"statusReasonCode" xml:"StatusReasonCode"`
 }
 
 type EncryptionEntities struct {
@@ -2593,13 +2610,14 @@ type TrafficConfig struct {
 }
 
 type TrustStore struct {
-	Arn                    string    `json:"arn" xml:"Arn"`
-	Id                     string    `json:"id" xml:"Id"`
-	LastModifiedTime       time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name                   string    `json:"name" xml:"Name"`
-	NumberOfCaCertificates int32     `json:"numberOfCaCertificates" xml:"NumberOfCaCertificates"`
-	Reason                 string    `json:"reason" xml:"Reason"`
-	Status                 string    `json:"status" xml:"Status"`
+	Arn                              string    `json:"arn" xml:"Arn"`
+	Id                               string    `json:"id" xml:"Id"`
+	LastModifiedTime                 time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name                             string    `json:"name" xml:"Name"`
+	NumberOfCaCertificates           int32     `json:"numberOfCaCertificates" xml:"NumberOfCaCertificates"`
+	Reason                           string    `json:"reason" xml:"Reason"`
+	Status                           string    `json:"status" xml:"Status"`
+	UseClientCertificateOCSPEndpoint bool      `json:"useClientCertificateOCSPEndpoint" xml:"UseClientCertificateOCSPEndpoint"`
 }
 
 type TrustStoreConfig struct {
@@ -2683,11 +2701,12 @@ type UpdateConnectionFunctionResult struct {
 }
 
 type UpdateConnectionGroupRequest struct {
-	AnycastIpListId string `json:"anycastIpListId" xml:"AnycastIpListId"`
-	Enabled         bool   `json:"enabled" xml:"Enabled"`
-	Id              string `json:"id" xml:"Id"`
-	IfMatch         string `json:"ifMatch" xml:"IfMatch"`
-	Ipv6Enabled     bool   `json:"ipv6Enabled" xml:"Ipv6Enabled"`
+	AnycastIpListId string          `json:"anycastIpListId" xml:"AnycastIpListId"`
+	Enabled         bool            `json:"enabled" xml:"Enabled"`
+	Id              string          `json:"id" xml:"Id"`
+	IfMatch         string          `json:"ifMatch" xml:"IfMatch"`
+	Ipv6Enabled     bool            `json:"ipv6Enabled" xml:"Ipv6Enabled"`
+	ViewerFallback  *ViewerFallback `json:"viewerFallback" xml:"ViewerFallback"`
 }
 
 type UpdateConnectionGroupResult struct {
@@ -2726,6 +2745,7 @@ type UpdateDistributionTenantRequest struct {
 	Id                        string                     `json:"id" xml:"Id"`
 	IfMatch                   string                     `json:"ifMatch" xml:"IfMatch"`
 	ManagedCertificateRequest *ManagedCertificateRequest `json:"managedCertificateRequest" xml:"ManagedCertificateRequest"`
+	OnDomainTakeover          string                     `json:"onDomainTakeover" xml:"OnDomainTakeover"`
 	Parameters                Parameters                 `json:"parameters" xml:"Parameters"`
 }
 
@@ -2881,9 +2901,10 @@ type UpdateStreamingDistributionResult struct {
 }
 
 type UpdateTrustStoreRequest struct {
-	CaCertificatesBundleSource interface{} `json:"caCertificatesBundleSource" xml:"CaCertificatesBundleSource"`
-	Id                         string      `json:"id" xml:"Id"`
-	IfMatch                    string      `json:"ifMatch" xml:"IfMatch"`
+	CaCertificatesBundleSource       interface{} `json:"caCertificatesBundleSource" xml:"CaCertificatesBundleSource"`
+	Id                               string      `json:"id" xml:"Id"`
+	IfMatch                          string      `json:"ifMatch" xml:"IfMatch"`
+	UseClientCertificateOCSPEndpoint bool        `json:"useClientCertificateOCSPEndpoint" xml:"UseClientCertificateOCSPEndpoint"`
 }
 
 type UpdateTrustStoreResult struct {
@@ -2927,6 +2948,10 @@ type ViewerCertificate struct {
 	SSLSupportMethod             string `json:"sSLSupportMethod" xml:"SSLSupportMethod"`
 }
 
+type ViewerFallback struct {
+	DistributionId string `json:"distributionId" xml:"DistributionId"`
+}
+
 type ViewerMtlsConfig struct {
 	Mode             string            `json:"mode" xml:"Mode"`
 	TrustStoreConfig *TrustStoreConfig `json:"trustStoreConfig" xml:"TrustStoreConfig"`
@@ -2943,6 +2968,7 @@ type VpcOrigin struct {
 }
 
 type VpcOriginConfig struct {
+	OriginHttpVersion      string `json:"originHttpVersion" xml:"OriginHttpVersion"`
 	OriginKeepaliveTimeout int32  `json:"originKeepaliveTimeout" xml:"OriginKeepaliveTimeout"`
 	OriginReadTimeout      int32  `json:"originReadTimeout" xml:"OriginReadTimeout"`
 	OwnerAccountId         string `json:"ownerAccountId" xml:"OwnerAccountId"`
@@ -2953,6 +2979,7 @@ type VpcOriginEndpointConfig struct {
 	Arn                  string              `json:"arn" xml:"Arn"`
 	HTTPPort             int32               `json:"hTTPPort" xml:"HTTPPort"`
 	HTTPSPort            int32               `json:"hTTPSPort" xml:"HTTPSPort"`
+	IpAddressType        string              `json:"ipAddressType" xml:"IpAddressType"`
 	Name                 string              `json:"name" xml:"Name"`
 	OriginProtocolPolicy string              `json:"originProtocolPolicy" xml:"OriginProtocolPolicy"`
 	OriginSslProtocols   *OriginSslProtocols `json:"originSslProtocols" xml:"OriginSslProtocols"`
@@ -2972,6 +2999,7 @@ type VpcOriginSummary struct {
 	Arn               string    `json:"arn" xml:"Arn"`
 	CreatedTime       time.Time `json:"createdTime" xml:"CreatedTime"`
 	Id                string    `json:"id" xml:"Id"`
+	IpAddressType     string    `json:"ipAddressType" xml:"IpAddressType"`
 	LastModifiedTime  time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	Name              string    `json:"name" xml:"Name"`
 	OriginEndpointArn string    `json:"originEndpointArn" xml:"OriginEndpointArn"`

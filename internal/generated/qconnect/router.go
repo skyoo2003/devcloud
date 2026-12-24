@@ -82,6 +82,8 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/assistants/{assistantId}/sessions/{sessionId}/recommendations/notify", Operation: "NotifyRecommendationsReceived"},
 	{Method: "PUT", Pattern: "/assistants/{assistantId}/feedback", Operation: "PutFeedback"},
 	{Method: "POST", Pattern: "/assistants/{assistantId}/query", Operation: "QueryAssistant"},
+	{Method: "PUT", Pattern: "/assistants/{assistantId}/replicaKey", Operation: "RegisterAssistantReplicaKey"},
+	{Method: "PUT", Pattern: "/knowledgeBases/{knowledgeBaseId}/replicaKey", Operation: "RegisterKnowledgeBaseReplicaKey"},
 	{Method: "DELETE", Pattern: "/assistants/{assistantId}/aiagentConfiguration", Operation: "RemoveAssistantAIAgent"},
 	{Method: "DELETE", Pattern: "/knowledgeBases/{knowledgeBaseId}/templateUri", Operation: "RemoveKnowledgeBaseTemplateUri"},
 	{Method: "POST", Pattern: "/knowledgeBases/{knowledgeBaseId}/messageTemplates/{messageTemplateId}/render", Operation: "RenderMessageTemplate"},

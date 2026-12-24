@@ -27,6 +27,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "GET", Pattern: "/tags/{ResourceArn}", Operation: "ListTagsForResource"},
 	{Method: "POST", Pattern: "/tags/{ResourceArn}", Operation: "TagResource"},
 	{Method: "DELETE", Pattern: "/tags/{ResourceArn}", Operation: "UntagResource"},
+	{Method: "PATCH", Pattern: "/profileassociation/{ProfileAssociationId}", Operation: "UpdateProfileAssociation"},
 	{Method: "PATCH", Pattern: "/profileresourceassociation/{ProfileResourceAssociationId}", Operation: "UpdateProfileResourceAssociation"},
 }
 

@@ -17,11 +17,12 @@ type AcceptResourceShareInvitationResponse struct {
 }
 
 type AssociateResourceSharePermissionRequest struct {
-	ClientToken       string `json:"clientToken" xml:"clientToken"`
-	PermissionArn     string `json:"permissionArn" xml:"permissionArn"`
-	PermissionVersion int32  `json:"permissionVersion" xml:"permissionVersion"`
-	Replace           bool   `json:"replace" xml:"replace"`
-	ResourceShareArn  string `json:"resourceShareArn" xml:"resourceShareArn"`
+	ClientToken                  string                               `json:"clientToken" xml:"clientToken"`
+	PermissionArn                string                               `json:"permissionArn" xml:"permissionArn"`
+	PermissionTemplateParameters PermissionTemplateParameterInputList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	PermissionVersion            int32                                `json:"permissionVersion" xml:"permissionVersion"`
+	Replace                      bool                                 `json:"replace" xml:"replace"`
+	ResourceShareArn             string                               `json:"resourceShareArn" xml:"resourceShareArn"`
 }
 
 type AssociateResourceSharePermissionResponse struct {
@@ -43,14 +44,15 @@ type AssociateResourceShareResponse struct {
 }
 
 type AssociatedPermission struct {
-	Arn               string    `json:"arn" xml:"arn"`
-	DefaultVersion    bool      `json:"defaultVersion" xml:"defaultVersion"`
-	FeatureSet        string    `json:"featureSet" xml:"featureSet"`
-	LastUpdatedTime   time.Time `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
-	PermissionVersion string    `json:"permissionVersion" xml:"permissionVersion"`
-	ResourceShareArn  string    `json:"resourceShareArn" xml:"resourceShareArn"`
-	ResourceType      string    `json:"resourceType" xml:"resourceType"`
-	Status            string    `json:"status" xml:"status"`
+	Arn                          string                          `json:"arn" xml:"arn"`
+	DefaultVersion               bool                            `json:"defaultVersion" xml:"defaultVersion"`
+	FeatureSet                   string                          `json:"featureSet" xml:"featureSet"`
+	LastUpdatedTime              time.Time                       `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	PermissionTemplateParameters PermissionTemplateParameterList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	PermissionVersion            string                          `json:"permissionVersion" xml:"permissionVersion"`
+	ResourceShareArn             string                          `json:"resourceShareArn" xml:"resourceShareArn"`
+	ResourceType                 string                          `json:"resourceType" xml:"resourceType"`
+	Status                       string                          `json:"status" xml:"status"`
 }
 
 type AssociatedSource struct {
@@ -64,11 +66,12 @@ type AssociatedSource struct {
 }
 
 type CreatePermissionRequest struct {
-	ClientToken    string  `json:"clientToken" xml:"clientToken"`
-	Name           string  `json:"name" xml:"name"`
-	PolicyTemplate string  `json:"policyTemplate" xml:"policyTemplate"`
-	ResourceType   string  `json:"resourceType" xml:"resourceType"`
-	Tags           TagList `json:"tags" xml:"tags"`
+	ClientToken                  string                                     `json:"clientToken" xml:"clientToken"`
+	Name                         string                                     `json:"name" xml:"name"`
+	PermissionTemplateParameters PermissionTemplateParameterDeclarationList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	PolicyTemplate               string                                     `json:"policyTemplate" xml:"policyTemplate"`
+	ResourceType                 string                                     `json:"resourceType" xml:"resourceType"`
+	Tags                         TagList                                    `json:"tags" xml:"tags"`
 }
 
 type CreatePermissionResponse struct {
@@ -77,9 +80,10 @@ type CreatePermissionResponse struct {
 }
 
 type CreatePermissionVersionRequest struct {
-	ClientToken    string `json:"clientToken" xml:"clientToken"`
-	PermissionArn  string `json:"permissionArn" xml:"permissionArn"`
-	PolicyTemplate string `json:"policyTemplate" xml:"policyTemplate"`
+	ClientToken                  string                                     `json:"clientToken" xml:"clientToken"`
+	PermissionArn                string                                     `json:"permissionArn" xml:"permissionArn"`
+	PermissionTemplateParameters PermissionTemplateParameterDeclarationList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	PolicyTemplate               string                                     `json:"policyTemplate" xml:"policyTemplate"`
 }
 
 type CreatePermissionVersionResponse struct {
@@ -88,15 +92,16 @@ type CreatePermissionVersionResponse struct {
 }
 
 type CreateResourceShareRequest struct {
-	AllowExternalPrincipals    bool                        `json:"allowExternalPrincipals" xml:"allowExternalPrincipals"`
-	ClientToken                string                      `json:"clientToken" xml:"clientToken"`
-	Name                       string                      `json:"name" xml:"name"`
-	PermissionArns             PermissionArnList           `json:"permissionArns" xml:"permissionArns"`
-	Principals                 PrincipalArnOrIdList        `json:"principals" xml:"principals"`
-	ResourceArns               ResourceArnList             `json:"resourceArns" xml:"resourceArns"`
-	ResourceShareConfiguration *ResourceShareConfiguration `json:"resourceShareConfiguration" xml:"resourceShareConfiguration"`
-	Sources                    SourceArnOrAccountList      `json:"sources" xml:"sources"`
-	Tags                       TagList                     `json:"tags" xml:"tags"`
+	AllowExternalPrincipals      bool                                   `json:"allowExternalPrincipals" xml:"allowExternalPrincipals"`
+	ClientToken                  string                                 `json:"clientToken" xml:"clientToken"`
+	Name                         string                                 `json:"name" xml:"name"`
+	PermissionArns               PermissionArnList                      `json:"permissionArns" xml:"permissionArns"`
+	PermissionTemplateParameters PermissionArnAndTemplateParametersList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	Principals                   PrincipalArnOrIdList                   `json:"principals" xml:"principals"`
+	ResourceArns                 ResourceArnList                        `json:"resourceArns" xml:"resourceArns"`
+	ResourceShareConfiguration   *ResourceShareConfiguration            `json:"resourceShareConfiguration" xml:"resourceShareConfiguration"`
+	Sources                      SourceArnOrAccountList                 `json:"sources" xml:"sources"`
+	Tags                         TagList                                `json:"tags" xml:"tags"`
 }
 
 type CreateResourceShareResponse struct {
@@ -169,8 +174,9 @@ type EnableSharingWithAwsOrganizationResponse struct {
 }
 
 type GetPermissionRequest struct {
-	PermissionArn     string `json:"permissionArn" xml:"permissionArn"`
-	PermissionVersion int32  `json:"permissionVersion" xml:"permissionVersion"`
+	PermissionArn                string                               `json:"permissionArn" xml:"permissionArn"`
+	PermissionTemplateParameters PermissionTemplateParameterInputList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	PermissionVersion            int32                                `json:"permissionVersion" xml:"permissionVersion"`
 }
 
 type GetPermissionResponse struct {
@@ -253,6 +259,8 @@ type ListPermissionAssociationsRequest struct {
 	NextToken         string `json:"nextToken" xml:"nextToken"`
 	PermissionArn     string `json:"permissionArn" xml:"permissionArn"`
 	PermissionVersion int32  `json:"permissionVersion" xml:"permissionVersion"`
+	ResourceOwner     string `json:"resourceOwner" xml:"resourceOwner"`
+	ResourceShareArn  string `json:"resourceShareArn" xml:"resourceShareArn"`
 	ResourceType      string `json:"resourceType" xml:"resourceType"`
 }
 
@@ -273,10 +281,12 @@ type ListPermissionVersionsResponse struct {
 }
 
 type ListPermissionsRequest struct {
-	MaxResults     int32  `json:"maxResults" xml:"maxResults"`
-	NextToken      string `json:"nextToken" xml:"nextToken"`
-	PermissionType string `json:"permissionType" xml:"permissionType"`
-	ResourceType   string `json:"resourceType" xml:"resourceType"`
+	MaxResults       int32  `json:"maxResults" xml:"maxResults"`
+	NextToken        string `json:"nextToken" xml:"nextToken"`
+	PermissionStatus string `json:"permissionStatus" xml:"permissionStatus"`
+	PermissionType   string `json:"permissionType" xml:"permissionType"`
+	ResourceOwner    string `json:"resourceOwner" xml:"resourceOwner"`
+	ResourceType     string `json:"resourceType" xml:"resourceType"`
 }
 
 type ListPermissionsResponse struct {
@@ -363,6 +373,29 @@ type ListSourceAssociationsResponse struct {
 	SourceAssociations AssociatedSourceList `json:"sourceAssociations" xml:"sourceAssociations"`
 }
 
+type PermissionArnAndTemplateParameters struct {
+	PermissionArn                string                               `json:"permissionArn" xml:"permissionArn"`
+	PermissionTemplateParameters PermissionTemplateParameterInputList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+}
+
+type PermissionTemplateParameter struct {
+	Description string                               `json:"description" xml:"description"`
+	Name        string                               `json:"name" xml:"name"`
+	Type        string                               `json:"type" xml:"type"`
+	Values      PermissionTemplateParameterValueList `json:"values" xml:"values"`
+}
+
+type PermissionTemplateParameterDeclaration struct {
+	Description string `json:"description" xml:"description"`
+	Name        string `json:"name" xml:"name"`
+	Type        string `json:"type" xml:"type"`
+}
+
+type PermissionTemplateParameterInput struct {
+	Name   string                               `json:"name" xml:"name"`
+	Values PermissionTemplateParameterValueList `json:"values" xml:"values"`
+}
+
 type Principal struct {
 	CreationTime     time.Time `json:"creationTime" xml:"creationTime"`
 	External         bool      `json:"external" xml:"external"`
@@ -401,10 +434,11 @@ type RejectResourceShareInvitationResponse struct {
 }
 
 type ReplacePermissionAssociationsRequest struct {
-	ClientToken           string `json:"clientToken" xml:"clientToken"`
-	FromPermissionArn     string `json:"fromPermissionArn" xml:"fromPermissionArn"`
-	FromPermissionVersion int32  `json:"fromPermissionVersion" xml:"fromPermissionVersion"`
-	ToPermissionArn       string `json:"toPermissionArn" xml:"toPermissionArn"`
+	ClientToken                  string                               `json:"clientToken" xml:"clientToken"`
+	FromPermissionArn            string                               `json:"fromPermissionArn" xml:"fromPermissionArn"`
+	FromPermissionVersion        int32                                `json:"fromPermissionVersion" xml:"fromPermissionVersion"`
+	PermissionTemplateParameters PermissionTemplateParameterInputList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	ToPermissionArn              string                               `json:"toPermissionArn" xml:"toPermissionArn"`
 }
 
 type ReplacePermissionAssociationsResponse struct {
@@ -413,15 +447,16 @@ type ReplacePermissionAssociationsResponse struct {
 }
 
 type ReplacePermissionAssociationsWork struct {
-	CreationTime          time.Time `json:"creationTime" xml:"creationTime"`
-	FromPermissionArn     string    `json:"fromPermissionArn" xml:"fromPermissionArn"`
-	FromPermissionVersion string    `json:"fromPermissionVersion" xml:"fromPermissionVersion"`
-	Id                    string    `json:"id" xml:"id"`
-	LastUpdatedTime       time.Time `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
-	Status                string    `json:"status" xml:"status"`
-	StatusMessage         string    `json:"statusMessage" xml:"statusMessage"`
-	ToPermissionArn       string    `json:"toPermissionArn" xml:"toPermissionArn"`
-	ToPermissionVersion   string    `json:"toPermissionVersion" xml:"toPermissionVersion"`
+	CreationTime                 time.Time                       `json:"creationTime" xml:"creationTime"`
+	FromPermissionArn            string                          `json:"fromPermissionArn" xml:"fromPermissionArn"`
+	FromPermissionVersion        string                          `json:"fromPermissionVersion" xml:"fromPermissionVersion"`
+	Id                           string                          `json:"id" xml:"id"`
+	LastUpdatedTime              time.Time                       `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	PermissionTemplateParameters PermissionTemplateParameterList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	Status                       string                          `json:"status" xml:"status"`
+	StatusMessage                string                          `json:"statusMessage" xml:"statusMessage"`
+	ToPermissionArn              string                          `json:"toPermissionArn" xml:"toPermissionArn"`
+	ToPermissionVersion          string                          `json:"toPermissionVersion" xml:"toPermissionVersion"`
 }
 
 type Resource struct {
@@ -479,34 +514,38 @@ type ResourceShareInvitation struct {
 }
 
 type ResourceSharePermissionDetail struct {
-	Arn                   string    `json:"arn" xml:"arn"`
-	CreationTime          time.Time `json:"creationTime" xml:"creationTime"`
-	DefaultVersion        bool      `json:"defaultVersion" xml:"defaultVersion"`
-	FeatureSet            string    `json:"featureSet" xml:"featureSet"`
-	IsResourceTypeDefault bool      `json:"isResourceTypeDefault" xml:"isResourceTypeDefault"`
-	LastUpdatedTime       time.Time `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
-	Name                  string    `json:"name" xml:"name"`
-	Permission            string    `json:"permission" xml:"permission"`
-	PermissionType        string    `json:"permissionType" xml:"permissionType"`
-	ResourceType          string    `json:"resourceType" xml:"resourceType"`
-	Status                string    `json:"status" xml:"status"`
-	Tags                  TagList   `json:"tags" xml:"tags"`
-	Version               string    `json:"version" xml:"version"`
+	Arn                          string                                     `json:"arn" xml:"arn"`
+	CreationTime                 time.Time                                  `json:"creationTime" xml:"creationTime"`
+	DefaultVersion               bool                                       `json:"defaultVersion" xml:"defaultVersion"`
+	FeatureSet                   string                                     `json:"featureSet" xml:"featureSet"`
+	IsResourceTypeDefault        bool                                       `json:"isResourceTypeDefault" xml:"isResourceTypeDefault"`
+	LastUpdatedTime              time.Time                                  `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	Name                         string                                     `json:"name" xml:"name"`
+	Permission                   string                                     `json:"permission" xml:"permission"`
+	PermissionTemplateParameters PermissionTemplateParameterDeclarationList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	PermissionType               string                                     `json:"permissionType" xml:"permissionType"`
+	ResourceOwner                string                                     `json:"resourceOwner" xml:"resourceOwner"`
+	ResourceType                 string                                     `json:"resourceType" xml:"resourceType"`
+	Status                       string                                     `json:"status" xml:"status"`
+	Tags                         TagList                                    `json:"tags" xml:"tags"`
+	Version                      string                                     `json:"version" xml:"version"`
 }
 
 type ResourceSharePermissionSummary struct {
-	Arn                   string    `json:"arn" xml:"arn"`
-	CreationTime          time.Time `json:"creationTime" xml:"creationTime"`
-	DefaultVersion        bool      `json:"defaultVersion" xml:"defaultVersion"`
-	FeatureSet            string    `json:"featureSet" xml:"featureSet"`
-	IsResourceTypeDefault bool      `json:"isResourceTypeDefault" xml:"isResourceTypeDefault"`
-	LastUpdatedTime       time.Time `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
-	Name                  string    `json:"name" xml:"name"`
-	PermissionType        string    `json:"permissionType" xml:"permissionType"`
-	ResourceType          string    `json:"resourceType" xml:"resourceType"`
-	Status                string    `json:"status" xml:"status"`
-	Tags                  TagList   `json:"tags" xml:"tags"`
-	Version               string    `json:"version" xml:"version"`
+	Arn                          string                          `json:"arn" xml:"arn"`
+	CreationTime                 time.Time                       `json:"creationTime" xml:"creationTime"`
+	DefaultVersion               bool                            `json:"defaultVersion" xml:"defaultVersion"`
+	FeatureSet                   string                          `json:"featureSet" xml:"featureSet"`
+	IsResourceTypeDefault        bool                            `json:"isResourceTypeDefault" xml:"isResourceTypeDefault"`
+	LastUpdatedTime              time.Time                       `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	Name                         string                          `json:"name" xml:"name"`
+	PermissionTemplateParameters PermissionTemplateParameterList `json:"permissionTemplateParameters" xml:"permissionTemplateParameters"`
+	PermissionType               string                          `json:"permissionType" xml:"permissionType"`
+	ResourceOwner                string                          `json:"resourceOwner" xml:"resourceOwner"`
+	ResourceType                 string                          `json:"resourceType" xml:"resourceType"`
+	Status                       string                          `json:"status" xml:"status"`
+	Tags                         TagList                         `json:"tags" xml:"tags"`
+	Version                      string                          `json:"version" xml:"version"`
 }
 
 type ServiceNameAndResourceType struct {
@@ -554,6 +593,17 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type UpdatePermissionRequest struct {
+	ClientToken   string `json:"clientToken" xml:"clientToken"`
+	PermissionArn string `json:"permissionArn" xml:"permissionArn"`
+	Status        string `json:"status" xml:"status"`
+}
+
+type UpdatePermissionResponse struct {
+	ClientToken      string `json:"clientToken" xml:"clientToken"`
+	PermissionStatus string `json:"permissionStatus" xml:"permissionStatus"`
+}
+
 type UpdateResourceShareRequest struct {
 	AllowExternalPrincipals bool   `json:"allowExternalPrincipals" xml:"allowExternalPrincipals"`
 	ClientToken             string `json:"clientToken" xml:"clientToken"`
@@ -570,7 +620,17 @@ type AssociatedPermissionList []*AssociatedPermission
 
 type AssociatedSourceList []*AssociatedSource
 
+type PermissionArnAndTemplateParametersList []*PermissionArnAndTemplateParameters
+
 type PermissionArnList []string
+
+type PermissionTemplateParameterDeclarationList []*PermissionTemplateParameterDeclaration
+
+type PermissionTemplateParameterInputList []*PermissionTemplateParameterInput
+
+type PermissionTemplateParameterList []*PermissionTemplateParameter
+
+type PermissionTemplateParameterValueList []string
 
 type PolicyList []string
 

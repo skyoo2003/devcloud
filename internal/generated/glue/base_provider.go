@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AssociateGlossaryTerms(ctx context.Context, input *AssociateGlossaryTermsRequest) (*AssociateGlossaryTermsResponse, error) {
+	return nil, fmt.Errorf("AssociateGlossaryTerms: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchCreatePartition(ctx context.Context, input *BatchCreatePartitionRequest) (*BatchCreatePartitionResponse, error) {
 	return nil, fmt.Errorf("BatchCreatePartition: %w", ErrNotImplemented)
 }
@@ -47,8 +51,20 @@ func (b *BaseProvider) BatchGetDataQualityResult(ctx context.Context, input *Bat
 	return nil, fmt.Errorf("BatchGetDataQualityResult: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) BatchGetDataQualityResultV2(ctx context.Context, input *BatchGetDataQualityResultV2Request) (*BatchGetDataQualityResultV2Response, error) {
+	return nil, fmt.Errorf("BatchGetDataQualityResultV2: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetDataQualityRulesetEvaluationRun(ctx context.Context, input *BatchGetDataQualityRulesetEvaluationRunRequest) (*BatchGetDataQualityRulesetEvaluationRunResponse, error) {
+	return nil, fmt.Errorf("BatchGetDataQualityRulesetEvaluationRun: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchGetDevEndpoints(ctx context.Context, input *BatchGetDevEndpointsRequest) (*BatchGetDevEndpointsResponse, error) {
 	return nil, fmt.Errorf("BatchGetDevEndpoints: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetIterableForms(ctx context.Context, input *BatchGetIterableFormsRequest) (*BatchGetIterableFormsResponse, error) {
+	return nil, fmt.Errorf("BatchGetIterableForms: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) BatchGetJobs(ctx context.Context, input *BatchGetJobsRequest) (*BatchGetJobsResponse, error) {
@@ -131,6 +147,10 @@ func (b *BaseProvider) CreateCustomEntityType(ctx context.Context, input *Create
 	return nil, fmt.Errorf("CreateCustomEntityType: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateDataQualityEvaluationConfig(ctx context.Context, input *CreateDataQualityEvaluationConfigRequest) (*CreateDataQualityEvaluationConfigResponse, error) {
+	return nil, fmt.Errorf("CreateDataQualityEvaluationConfig: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateDataQualityRuleset(ctx context.Context, input *CreateDataQualityRulesetRequest) (*CreateDataQualityRulesetResponse, error) {
 	return nil, fmt.Errorf("CreateDataQualityRuleset: %w", ErrNotImplemented)
 }
@@ -141,6 +161,14 @@ func (b *BaseProvider) CreateDatabase(ctx context.Context, input *CreateDatabase
 
 func (b *BaseProvider) CreateDevEndpoint(ctx context.Context, input *CreateDevEndpointRequest) (*CreateDevEndpointResponse, error) {
 	return nil, fmt.Errorf("CreateDevEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateGlossary(ctx context.Context, input *CreateGlossaryRequest) (*CreateGlossaryResponse, error) {
+	return nil, fmt.Errorf("CreateGlossary: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateGlossaryTerm(ctx context.Context, input *CreateGlossaryTermRequest) (*CreateGlossaryTermResponse, error) {
+	return nil, fmt.Errorf("CreateGlossaryTerm: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateGlueIdentityCenterConfiguration(ctx context.Context, input *CreateGlueIdentityCenterConfigurationRequest) (*CreateGlueIdentityCenterConfigurationResponse, error) {
@@ -219,6 +247,14 @@ func (b *BaseProvider) CreateWorkflow(ctx context.Context, input *CreateWorkflow
 	return nil, fmt.Errorf("CreateWorkflow: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteAsset(ctx context.Context, input *DeleteAssetRequest) (*DeleteAssetResponse, error) {
+	return nil, fmt.Errorf("DeleteAsset: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAttachment(ctx context.Context, input *DeleteAttachmentRequest) (*DeleteAttachmentResponse, error) {
+	return nil, fmt.Errorf("DeleteAttachment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteBlueprint(ctx context.Context, input *DeleteBlueprintRequest) (*DeleteBlueprintResponse, error) {
 	return nil, fmt.Errorf("DeleteBlueprint: %w", ErrNotImplemented)
 }
@@ -259,6 +295,10 @@ func (b *BaseProvider) DeleteCustomEntityType(ctx context.Context, input *Delete
 	return nil, fmt.Errorf("DeleteCustomEntityType: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteDataQualityEvaluationConfig(ctx context.Context, input *DeleteDataQualityEvaluationConfigRequest) (*DeleteDataQualityEvaluationConfigResponse, error) {
+	return nil, fmt.Errorf("DeleteDataQualityEvaluationConfig: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteDataQualityRuleset(ctx context.Context, input *DeleteDataQualityRulesetRequest) (*DeleteDataQualityRulesetResponse, error) {
 	return nil, fmt.Errorf("DeleteDataQualityRuleset: %w", ErrNotImplemented)
 }
@@ -269,6 +309,18 @@ func (b *BaseProvider) DeleteDatabase(ctx context.Context, input *DeleteDatabase
 
 func (b *BaseProvider) DeleteDevEndpoint(ctx context.Context, input *DeleteDevEndpointRequest) (*DeleteDevEndpointResponse, error) {
 	return nil, fmt.Errorf("DeleteDevEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteFormType(ctx context.Context, input *DeleteFormTypeRequest) (*DeleteFormTypeResponse, error) {
+	return nil, fmt.Errorf("DeleteFormType: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteGlossary(ctx context.Context, input *DeleteGlossaryRequest) (*DeleteGlossaryResponse, error) {
+	return nil, fmt.Errorf("DeleteGlossary: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteGlossaryTerm(ctx context.Context, input *DeleteGlossaryTermRequest) (*DeleteGlossaryTermResponse, error) {
+	return nil, fmt.Errorf("DeleteGlossaryTerm: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteGlueIdentityCenterConfiguration(ctx context.Context, input *DeleteGlueIdentityCenterConfigurationRequest) (*DeleteGlueIdentityCenterConfigurationResponse, error) {
@@ -371,6 +423,18 @@ func (b *BaseProvider) DescribeIntegrations(ctx context.Context, input *Describe
 	return nil, fmt.Errorf("DescribeIntegrations: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateGlossaryTerms(ctx context.Context, input *DisassociateGlossaryTermsRequest) (*DisassociateGlossaryTermsResponse, error) {
+	return nil, fmt.Errorf("DisassociateGlossaryTerms: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAsset(ctx context.Context, input *GetAssetInput) (*GetAssetOutput, error) {
+	return nil, fmt.Errorf("GetAsset: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAssetType(ctx context.Context, input *GetAssetTypeRequest) (*GetAssetTypeResponse, error) {
+	return nil, fmt.Errorf("GetAssetType: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetBlueprint(ctx context.Context, input *GetBlueprintRequest) (*GetBlueprintResponse, error) {
 	return nil, fmt.Errorf("GetBlueprint: %w", ErrNotImplemented)
 }
@@ -385,6 +449,10 @@ func (b *BaseProvider) GetBlueprintRuns(ctx context.Context, input *GetBlueprint
 
 func (b *BaseProvider) GetCatalog(ctx context.Context, input *GetCatalogRequest) (*GetCatalogResponse, error) {
 	return nil, fmt.Errorf("GetCatalog: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetCatalogDiscovery(ctx context.Context, input *GetCatalogDiscoveryInput) (*GetCatalogDiscoveryOutput, error) {
+	return nil, fmt.Errorf("GetCatalogDiscovery: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetCatalogImportStatus(ctx context.Context, input *GetCatalogImportStatusRequest) (*GetCatalogImportStatusResponse, error) {
@@ -447,8 +515,20 @@ func (b *BaseProvider) GetCustomEntityType(ctx context.Context, input *GetCustom
 	return nil, fmt.Errorf("GetCustomEntityType: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetDashboardUrl(ctx context.Context, input *GetDashboardUrlRequest) (*GetDashboardUrlResponse, error) {
+	return nil, fmt.Errorf("GetDashboardUrl: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetDataCatalogEncryptionSettings(ctx context.Context, input *GetDataCatalogEncryptionSettingsRequest) (*GetDataCatalogEncryptionSettingsResponse, error) {
 	return nil, fmt.Errorf("GetDataCatalogEncryptionSettings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDataCatalogExportConfiguration(ctx context.Context, input *GetDataCatalogExportConfigurationInput) (*GetDataCatalogExportConfigurationOutput, error) {
+	return nil, fmt.Errorf("GetDataCatalogExportConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDataQualityEvaluationConfig(ctx context.Context, input *GetDataQualityEvaluationConfigRequest) (*GetDataQualityEvaluationConfigResponse, error) {
+	return nil, fmt.Errorf("GetDataQualityEvaluationConfig: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetDataQualityModel(ctx context.Context, input *GetDataQualityModelRequest) (*GetDataQualityModelResponse, error) {
@@ -461,6 +541,10 @@ func (b *BaseProvider) GetDataQualityModelResult(ctx context.Context, input *Get
 
 func (b *BaseProvider) GetDataQualityResult(ctx context.Context, input *GetDataQualityResultRequest) (*GetDataQualityResultResponse, error) {
 	return nil, fmt.Errorf("GetDataQualityResult: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDataQualityResultV2(ctx context.Context, input *GetDataQualityResultV2Request) (*GetDataQualityResultV2Response, error) {
+	return nil, fmt.Errorf("GetDataQualityResultV2: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetDataQualityRuleRecommendationRun(ctx context.Context, input *GetDataQualityRuleRecommendationRunRequest) (*GetDataQualityRuleRecommendationRunResponse, error) {
@@ -499,6 +583,18 @@ func (b *BaseProvider) GetEntityRecords(ctx context.Context, input *GetEntityRec
 	return nil, fmt.Errorf("GetEntityRecords: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetFormType(ctx context.Context, input *GetFormTypeRequest) (*GetFormTypeResponse, error) {
+	return nil, fmt.Errorf("GetFormType: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetGlossary(ctx context.Context, input *GetGlossaryRequest) (*GetGlossaryResponse, error) {
+	return nil, fmt.Errorf("GetGlossary: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetGlossaryTerm(ctx context.Context, input *GetGlossaryTermRequest) (*GetGlossaryTermResponse, error) {
+	return nil, fmt.Errorf("GetGlossaryTerm: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetGlueIdentityCenterConfiguration(ctx context.Context, input *GetGlueIdentityCenterConfigurationRequest) (*GetGlueIdentityCenterConfigurationResponse, error) {
 	return nil, fmt.Errorf("GetGlueIdentityCenterConfiguration: %w", ErrNotImplemented)
 }
@@ -527,8 +623,16 @@ func (b *BaseProvider) GetJobRuns(ctx context.Context, input *GetJobRunsRequest)
 	return nil, fmt.Errorf("GetJobRuns: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetJobUpgradeAnalysis(ctx context.Context, input *GetJobUpgradeAnalysisRequest) (*GetJobUpgradeAnalysisResponse, error) {
+	return nil, fmt.Errorf("GetJobUpgradeAnalysis: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetJobs(ctx context.Context, input *GetJobsRequest) (*GetJobsResponse, error) {
 	return nil, fmt.Errorf("GetJobs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetLineageNode(ctx context.Context, input *GetLineageNodeRequest) (*GetLineageNodeResponse, error) {
+	return nil, fmt.Errorf("GetLineageNode: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetMLTaskRun(ctx context.Context, input *GetMLTaskRunRequest) (*GetMLTaskRunResponse, error) {
@@ -611,8 +715,24 @@ func (b *BaseProvider) GetSession(ctx context.Context, input *GetSessionRequest)
 	return nil, fmt.Errorf("GetSession: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetSessionEndpoint(ctx context.Context, input *GetSessionEndpointRequest) (*GetSessionEndpointResponse, error) {
+	return nil, fmt.Errorf("GetSessionEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetStatement(ctx context.Context, input *GetStatementRequest) (*GetStatementResponse, error) {
 	return nil, fmt.Errorf("GetStatement: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSystemLogsForJobRun(ctx context.Context, input *GetSystemLogsForJobRunRequest) (*GetSystemLogsForJobRunResponse, error) {
+	return nil, fmt.Errorf("GetSystemLogsForJobRun: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSystemLogsForSession(ctx context.Context, input *GetSystemLogsForSessionRequest) (*GetSystemLogsForSessionResponse, error) {
+	return nil, fmt.Errorf("GetSystemLogsForSession: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSystemTable(ctx context.Context, input *GetSystemTableRequest) (*GetSystemTableResponse, error) {
+	return nil, fmt.Errorf("GetSystemTable: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetTable(ctx context.Context, input *GetTableRequest) (*GetTableResponse, error) {
@@ -691,6 +811,10 @@ func (b *BaseProvider) ImportCatalogToGlue(ctx context.Context, input *ImportCat
 	return nil, fmt.Errorf("ImportCatalogToGlue: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListAssetTypes(ctx context.Context, input *ListAssetTypesRequest) (*ListAssetTypesResponse, error) {
+	return nil, fmt.Errorf("ListAssetTypes: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListBlueprints(ctx context.Context, input *ListBlueprintsRequest) (*ListBlueprintsResponse, error) {
 	return nil, fmt.Errorf("ListBlueprints: %w", ErrNotImplemented)
 }
@@ -715,8 +839,16 @@ func (b *BaseProvider) ListCustomEntityTypes(ctx context.Context, input *ListCus
 	return nil, fmt.Errorf("ListCustomEntityTypes: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListDataQualityEvaluationConfigs(ctx context.Context, input *ListDataQualityEvaluationConfigsRequest) (*ListDataQualityEvaluationConfigsResponse, error) {
+	return nil, fmt.Errorf("ListDataQualityEvaluationConfigs: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListDataQualityResults(ctx context.Context, input *ListDataQualityResultsRequest) (*ListDataQualityResultsResponse, error) {
 	return nil, fmt.Errorf("ListDataQualityResults: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDataQualityResultsV2(ctx context.Context, input *ListDataQualityResultsV2Request) (*ListDataQualityResultsV2Response, error) {
+	return nil, fmt.Errorf("ListDataQualityResultsV2: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListDataQualityRuleRecommendationRuns(ctx context.Context, input *ListDataQualityRuleRecommendationRunsRequest) (*ListDataQualityRuleRecommendationRunsResponse, error) {
@@ -747,8 +879,28 @@ func (b *BaseProvider) ListEntities(ctx context.Context, input *ListEntitiesRequ
 	return nil, fmt.Errorf("ListEntities: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListFormTypes(ctx context.Context, input *ListFormTypesRequest) (*ListFormTypesResponse, error) {
+	return nil, fmt.Errorf("ListFormTypes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListGlossaries(ctx context.Context, input *ListGlossariesRequest) (*ListGlossariesResponse, error) {
+	return nil, fmt.Errorf("ListGlossaries: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListGlossaryTerms(ctx context.Context, input *ListGlossaryTermsRequest) (*ListGlossaryTermsResponse, error) {
+	return nil, fmt.Errorf("ListGlossaryTerms: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListIntegrationResourceProperties(ctx context.Context, input *ListIntegrationResourcePropertiesRequest) (*ListIntegrationResourcePropertiesResponse, error) {
 	return nil, fmt.Errorf("ListIntegrationResourceProperties: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListIntegrationTableProperties(ctx context.Context, input *ListIntegrationTablePropertiesRequest) (*ListIntegrationTablePropertiesResponse, error) {
+	return nil, fmt.Errorf("ListIntegrationTableProperties: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListIterableForms(ctx context.Context, input *ListIterableFormsRequest) (*ListIterableFormsResponse, error) {
+	return nil, fmt.Errorf("ListIterableForms: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListJobs(ctx context.Context, input *ListJobsRequest) (*ListJobsResponse, error) {
@@ -803,12 +955,40 @@ func (b *BaseProvider) ModifyIntegration(ctx context.Context, input *ModifyInteg
 	return nil, fmt.Errorf("ModifyIntegration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PostLineageEvent(ctx context.Context, input *PostLineageEventRequest) (*PostLineageEventResponse, error) {
+	return nil, fmt.Errorf("PostLineageEvent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PublishDataQualityResultV2(ctx context.Context, input *PublishDataQualityResultV2Request) (*PublishDataQualityResultV2Response, error) {
+	return nil, fmt.Errorf("PublishDataQualityResultV2: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAsset(ctx context.Context, input *PutAssetRequest) (*PutAssetResponse, error) {
+	return nil, fmt.Errorf("PutAsset: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAttachment(ctx context.Context, input *PutAttachmentRequest) (*PutAttachmentResponse, error) {
+	return nil, fmt.Errorf("PutAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutCatalogDiscovery(ctx context.Context, input *PutCatalogDiscoveryInput) (*PutCatalogDiscoveryOutput, error) {
+	return nil, fmt.Errorf("PutCatalogDiscovery: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutDataCatalogEncryptionSettings(ctx context.Context, input *PutDataCatalogEncryptionSettingsRequest) (*PutDataCatalogEncryptionSettingsResponse, error) {
 	return nil, fmt.Errorf("PutDataCatalogEncryptionSettings: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutDataCatalogExportConfiguration(ctx context.Context, input *PutDataCatalogExportConfigurationInput) (*PutDataCatalogExportConfigurationOutput, error) {
+	return nil, fmt.Errorf("PutDataCatalogExportConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutDataQualityProfileAnnotation(ctx context.Context, input *PutDataQualityProfileAnnotationRequest) (*PutDataQualityProfileAnnotationResponse, error) {
 	return nil, fmt.Errorf("PutDataQualityProfileAnnotation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutFormType(ctx context.Context, input *PutFormTypeRequest) (*PutFormTypeResponse, error) {
+	return nil, fmt.Errorf("PutFormType: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutResourcePolicy(ctx context.Context, input *PutResourcePolicyRequest) (*PutResourcePolicyResponse, error) {
@@ -849,6 +1029,10 @@ func (b *BaseProvider) ResumeWorkflowRun(ctx context.Context, input *ResumeWorkf
 
 func (b *BaseProvider) RunStatement(ctx context.Context, input *RunStatementRequest) (*RunStatementResponse, error) {
 	return nil, fmt.Errorf("RunStatement: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SearchAssets(ctx context.Context, input *SearchAssetsInput) (*SearchAssetsOutput, error) {
+	return nil, fmt.Errorf("SearchAssets: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SearchTables(ctx context.Context, input *SearchTablesRequest) (*SearchTablesResponse, error) {
@@ -895,6 +1079,10 @@ func (b *BaseProvider) StartJobRun(ctx context.Context, input *StartJobRunReques
 	return nil, fmt.Errorf("StartJobRun: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartJobUpgradeAnalysis(ctx context.Context, input *StartJobUpgradeAnalysisRequest) (*StartJobUpgradeAnalysisResponse, error) {
+	return nil, fmt.Errorf("StartJobUpgradeAnalysis: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartMLEvaluationTaskRun(ctx context.Context, input *StartMLEvaluationTaskRunRequest) (*StartMLEvaluationTaskRunResponse, error) {
 	return nil, fmt.Errorf("StartMLEvaluationTaskRun: %w", ErrNotImplemented)
 }
@@ -931,6 +1119,10 @@ func (b *BaseProvider) StopCrawlerSchedule(ctx context.Context, input *StopCrawl
 	return nil, fmt.Errorf("StopCrawlerSchedule: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StopJobUpgradeAnalysis(ctx context.Context, input *StopJobUpgradeAnalysisRequest) (*StopJobUpgradeAnalysisResponse, error) {
+	return nil, fmt.Errorf("StopJobUpgradeAnalysis: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StopMaterializedViewRefreshTaskRun(ctx context.Context, input *StopMaterializedViewRefreshTaskRunRequest) (*StopMaterializedViewRefreshTaskRunResponse, error) {
 	return nil, fmt.Errorf("StopMaterializedViewRefreshTaskRun: %w", ErrNotImplemented)
 }
@@ -957,6 +1149,10 @@ func (b *BaseProvider) TestConnection(ctx context.Context, input *TestConnection
 
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAsset(ctx context.Context, input *UpdateAssetRequest) (*UpdateAssetResponse, error) {
+	return nil, fmt.Errorf("UpdateAsset: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateBlueprint(ctx context.Context, input *UpdateBlueprintRequest) (*UpdateBlueprintResponse, error) {
@@ -995,6 +1191,10 @@ func (b *BaseProvider) UpdateCrawlerSchedule(ctx context.Context, input *UpdateC
 	return nil, fmt.Errorf("UpdateCrawlerSchedule: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateDataQualityEvaluationConfig(ctx context.Context, input *UpdateDataQualityEvaluationConfigRequest) (*UpdateDataQualityEvaluationConfigResponse, error) {
+	return nil, fmt.Errorf("UpdateDataQualityEvaluationConfig: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateDataQualityRuleset(ctx context.Context, input *UpdateDataQualityRulesetRequest) (*UpdateDataQualityRulesetResponse, error) {
 	return nil, fmt.Errorf("UpdateDataQualityRuleset: %w", ErrNotImplemented)
 }
@@ -1005,6 +1205,14 @@ func (b *BaseProvider) UpdateDatabase(ctx context.Context, input *UpdateDatabase
 
 func (b *BaseProvider) UpdateDevEndpoint(ctx context.Context, input *UpdateDevEndpointRequest) (*UpdateDevEndpointResponse, error) {
 	return nil, fmt.Errorf("UpdateDevEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateGlossary(ctx context.Context, input *UpdateGlossaryRequest) (*UpdateGlossaryResponse, error) {
+	return nil, fmt.Errorf("UpdateGlossary: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateGlossaryTerm(ctx context.Context, input *UpdateGlossaryTermRequest) (*UpdateGlossaryTermResponse, error) {
+	return nil, fmt.Errorf("UpdateGlossaryTerm: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateGlueIdentityCenterConfiguration(ctx context.Context, input *UpdateGlueIdentityCenterConfigurationRequest) (*UpdateGlueIdentityCenterConfigurationResponse, error) {
@@ -1045,6 +1253,10 @@ func (b *BaseProvider) UpdateSchema(ctx context.Context, input *UpdateSchemaInpu
 
 func (b *BaseProvider) UpdateSourceControlFromJob(ctx context.Context, input *UpdateSourceControlFromJobRequest) (*UpdateSourceControlFromJobResponse, error) {
 	return nil, fmt.Errorf("UpdateSourceControlFromJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateSystemTable(ctx context.Context, input *UpdateSystemTableRequest) (*UpdateSystemTableResponse, error) {
+	return nil, fmt.Errorf("UpdateSystemTable: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateTable(ctx context.Context, input *UpdateTableRequest) (*UpdateTableResponse, error) {

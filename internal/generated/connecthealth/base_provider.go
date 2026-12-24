@@ -15,6 +15,10 @@ func (b *BaseProvider) ActivateSubscription(ctx context.Context, input *Activate
 	return nil, fmt.Errorf("ActivateSubscription: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateDataset(ctx context.Context, input *CreateDatasetInput) (*CreateDatasetOutput, error) {
+	return nil, fmt.Errorf("CreateDataset: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateDomain(ctx context.Context, input *CreateDomainInput) (*CreateDomainOutput, error) {
 	return nil, fmt.Errorf("CreateDomain: %w", ErrNotImplemented)
 }
@@ -27,12 +31,24 @@ func (b *BaseProvider) DeactivateSubscription(ctx context.Context, input *Deacti
 	return nil, fmt.Errorf("DeactivateSubscription: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteDataset(ctx context.Context, input *DeleteDatasetInput) (*DeleteDatasetOutput, error) {
+	return nil, fmt.Errorf("DeleteDataset: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteDomain(ctx context.Context, input *DeleteDomainInput) (*DeleteDomainOutput, error) {
 	return nil, fmt.Errorf("DeleteDomain: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetDataset(ctx context.Context, input *GetDatasetInput) (*GetDatasetOutput, error) {
+	return nil, fmt.Errorf("GetDataset: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetDomain(ctx context.Context, input *GetDomainInput) (*GetDomainOutput, error) {
 	return nil, fmt.Errorf("GetDomain: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetMedicalCodingJob(ctx context.Context, input *GetMedicalCodingJobRequest) (*GetMedicalCodingJobResponse, error) {
+	return nil, fmt.Errorf("GetMedicalCodingJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetMedicalScribeListeningSession(ctx context.Context, input *GetMedicalScribeListeningSessionInput) (*GetMedicalScribeListeningSessionOutput, error) {
@@ -47,6 +63,10 @@ func (b *BaseProvider) GetSubscription(ctx context.Context, input *GetSubscripti
 	return nil, fmt.Errorf("GetSubscription: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListDatasets(ctx context.Context, input *ListDatasetsInput) (*ListDatasetsOutput, error) {
+	return nil, fmt.Errorf("ListDatasets: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListDomains(ctx context.Context, input *ListDomainsInput) (*ListDomainsOutput, error) {
 	return nil, fmt.Errorf("ListDomains: %w", ErrNotImplemented)
 }
@@ -59,12 +79,20 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartMedicalCodingJob(ctx context.Context, input *StartMedicalCodingJobRequest) (*StartMedicalCodingJobResponse, error) {
+	return nil, fmt.Errorf("StartMedicalCodingJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartMedicalScribeListeningSession(ctx context.Context, input *StartMedicalScribeListeningSessionInput) (*StartMedicalScribeListeningSessionOutput, error) {
 	return nil, fmt.Errorf("StartMedicalScribeListeningSession: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartPatientInsightsJob(ctx context.Context, input *StartPatientInsightsJobRequest) (*StartPatientInsightsJobResponse, error) {
 	return nil, fmt.Errorf("StartPatientInsightsJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SubmitFeedback(ctx context.Context, input *SubmitFeedbackRequest) (*SubmitFeedbackResponse, error) {
+	return nil, fmt.Errorf("SubmitFeedback: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceInput) (*SmithyUnit, error) {

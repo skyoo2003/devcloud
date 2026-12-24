@@ -70,9 +70,10 @@ type DisconnectParticipantResponse struct {
 }
 
 type GetAttachmentRequest struct {
-	AttachmentId       string `json:"attachmentId" xml:"AttachmentId"`
-	ConnectionToken    string `json:"connectionToken" xml:"ConnectionToken"`
-	UrlExpiryInSeconds int32  `json:"urlExpiryInSeconds" xml:"UrlExpiryInSeconds"`
+	AttachmentId          string `json:"attachmentId" xml:"AttachmentId"`
+	ConnectionToken       string `json:"connectionToken" xml:"ConnectionToken"`
+	UrlContentDisposition string `json:"urlContentDisposition" xml:"UrlContentDisposition"`
+	UrlExpiryInSeconds    int32  `json:"urlExpiryInSeconds" xml:"UrlExpiryInSeconds"`
 }
 
 type GetAttachmentResponse struct {
@@ -187,9 +188,9 @@ type StartPosition struct {
 }
 
 type UploadMetadata struct {
-	HeadersToInclude UploadMetadataSignedHeaders `json:"headersToInclude" xml:"HeadersToInclude"`
-	Url              string                      `json:"url" xml:"Url"`
-	UrlExpiry        string                      `json:"urlExpiry" xml:"UrlExpiry"`
+	HeadersToInclude UrlMetadataSignedHeaders `json:"headersToInclude" xml:"HeadersToInclude"`
+	Url              string                   `json:"url" xml:"Url"`
+	UrlExpiry        string                   `json:"urlExpiry" xml:"UrlExpiry"`
 }
 
 type View struct {
@@ -241,4 +242,4 @@ type Transcript []*Item
 
 type ViewActions []string
 
-type UploadMetadataSignedHeaders map[string]string
+type UrlMetadataSignedHeaders map[string]string

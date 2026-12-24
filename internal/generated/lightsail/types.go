@@ -284,6 +284,17 @@ type CertificateSummary struct {
 	Tags              TagList      `json:"tags" xml:"tags"`
 }
 
+type CheckSubdomainAvailabilityRequest struct {
+	Reserve       bool   `json:"reserve" xml:"reserve"`
+	SubdomainName string `json:"subdomainName" xml:"subdomainName"`
+}
+
+type CheckSubdomainAvailabilityResult struct {
+	Available            bool      `json:"available" xml:"available"`
+	ReservationExpiresAt time.Time `json:"reservationExpiresAt" xml:"reservationExpiresAt"`
+	SubdomainName        string    `json:"subdomainName" xml:"subdomainName"`
+}
+
 type CloseInstancePublicPortsRequest struct {
 	InstanceName string    `json:"instanceName" xml:"instanceName"`
 	PortInfo     *PortInfo `json:"portInfo" xml:"portInfo"`
@@ -579,10 +590,13 @@ type CreateDistributionRequest struct {
 	DefaultRootObject               string                              `json:"defaultRootObject" xml:"defaultRootObject"`
 	DistributionName                string                              `json:"distributionName" xml:"distributionName"`
 	EnablePrivateOriginAccess       bool                                `json:"enablePrivateOriginAccess" xml:"enablePrivateOriginAccess"`
+	EnableWaf                       bool                                `json:"enableWaf" xml:"enableWaf"`
 	IpAddressType                   string                              `json:"ipAddressType" xml:"ipAddressType"`
 	Origin                          *InputOrigin                        `json:"origin" xml:"origin"`
+	SubdomainName                   string                              `json:"subdomainName" xml:"subdomainName"`
 	Tags                            TagList                             `json:"tags" xml:"tags"`
 	ViewerMinimumTlsProtocolVersion string                              `json:"viewerMinimumTlsProtocolVersion" xml:"viewerMinimumTlsProtocolVersion"`
+	WafRules                        WafRuleList                         `json:"wafRules" xml:"wafRules"`
 }
 
 type CreateDistributionResult struct {
@@ -749,6 +763,16 @@ type CreateRelationalDatabaseSnapshotRequest struct {
 
 type CreateRelationalDatabaseSnapshotResult struct {
 	Operations OperationList `json:"operations" xml:"operations"`
+}
+
+type CreateSubdomainRequest struct {
+	SubdomainName string  `json:"subdomainName" xml:"subdomainName"`
+	Tags          TagList `json:"tags" xml:"tags"`
+}
+
+type CreateSubdomainResult struct {
+	Operation *Operation `json:"operation" xml:"operation"`
+	Subdomain *Subdomain `json:"subdomain" xml:"subdomain"`
 }
 
 type DeleteAlarmRequest struct {
@@ -929,6 +953,15 @@ type DeleteRelationalDatabaseSnapshotResult struct {
 	Operations OperationList `json:"operations" xml:"operations"`
 }
 
+type DeleteSubdomainRequest struct {
+	SubdomainName string `json:"subdomainName" xml:"subdomainName"`
+}
+
+type DeleteSubdomainResult struct {
+	Operation *Operation `json:"operation" xml:"operation"`
+	Subdomain *Subdomain `json:"subdomain" xml:"subdomain"`
+}
+
 type DestinationInfo struct {
 	Id      string `json:"id" xml:"id"`
 	Service string `json:"service" xml:"service"`
@@ -1010,21 +1043,22 @@ type DiskMap struct {
 }
 
 type DiskSnapshot struct {
-	Arn                string            `json:"arn" xml:"arn"`
-	CreatedAt          time.Time         `json:"createdAt" xml:"createdAt"`
-	FromDiskArn        string            `json:"fromDiskArn" xml:"fromDiskArn"`
-	FromDiskName       string            `json:"fromDiskName" xml:"fromDiskName"`
-	FromInstanceArn    string            `json:"fromInstanceArn" xml:"fromInstanceArn"`
-	FromInstanceName   string            `json:"fromInstanceName" xml:"fromInstanceName"`
-	IsFromAutoSnapshot bool              `json:"isFromAutoSnapshot" xml:"isFromAutoSnapshot"`
-	Location           *ResourceLocation `json:"location" xml:"location"`
-	Name               string            `json:"name" xml:"name"`
-	Progress           string            `json:"progress" xml:"progress"`
-	ResourceType       string            `json:"resourceType" xml:"resourceType"`
-	SizeInGb           int32             `json:"sizeInGb" xml:"sizeInGb"`
-	State              string            `json:"state" xml:"state"`
-	SupportCode        string            `json:"supportCode" xml:"supportCode"`
-	Tags               TagList           `json:"tags" xml:"tags"`
+	Arn                     string            `json:"arn" xml:"arn"`
+	CreatedAt               time.Time         `json:"createdAt" xml:"createdAt"`
+	FromDiskArn             string            `json:"fromDiskArn" xml:"fromDiskArn"`
+	FromDiskName            string            `json:"fromDiskName" xml:"fromDiskName"`
+	FromInstanceArn         string            `json:"fromInstanceArn" xml:"fromInstanceArn"`
+	FromInstanceName        string            `json:"fromInstanceName" xml:"fromInstanceName"`
+	FullSnapshotSizeInBytes int64             `json:"fullSnapshotSizeInBytes" xml:"fullSnapshotSizeInBytes"`
+	IsFromAutoSnapshot      bool              `json:"isFromAutoSnapshot" xml:"isFromAutoSnapshot"`
+	Location                *ResourceLocation `json:"location" xml:"location"`
+	Name                    string            `json:"name" xml:"name"`
+	Progress                string            `json:"progress" xml:"progress"`
+	ResourceType            string            `json:"resourceType" xml:"resourceType"`
+	SizeInGb                int32             `json:"sizeInGb" xml:"sizeInGb"`
+	State                   string            `json:"state" xml:"state"`
+	SupportCode             string            `json:"supportCode" xml:"supportCode"`
+	Tags                    TagList           `json:"tags" xml:"tags"`
 }
 
 type DiskSnapshotInfo struct {
@@ -1472,7 +1506,8 @@ type GetInstancePortStatesResult struct {
 }
 
 type GetInstanceRequest struct {
-	InstanceName string `json:"instanceName" xml:"instanceName"`
+	IncludeHealthStatus bool   `json:"includeHealthStatus" xml:"includeHealthStatus"`
+	InstanceName        string `json:"instanceName" xml:"instanceName"`
 }
 
 type GetInstanceResult struct {
@@ -1505,7 +1540,8 @@ type GetInstanceStateResult struct {
 }
 
 type GetInstancesRequest struct {
-	PageToken string `json:"pageToken" xml:"pageToken"`
+	IncludeHealthStatus bool   `json:"includeHealthStatus" xml:"includeHealthStatus"`
+	PageToken           string `json:"pageToken" xml:"pageToken"`
 }
 
 type GetInstancesResult struct {
@@ -1774,6 +1810,16 @@ type GetStaticIpsResult struct {
 	StaticIps     StaticIpList `json:"staticIps" xml:"staticIps"`
 }
 
+type GetSubdomainsRequest struct {
+	PageToken     string `json:"pageToken" xml:"pageToken"`
+	SubdomainName string `json:"subdomainName" xml:"subdomainName"`
+}
+
+type GetSubdomainsResult struct {
+	NextPageToken string        `json:"nextPageToken" xml:"nextPageToken"`
+	Subdomains    SubdomainList `json:"subdomains" xml:"subdomains"`
+}
+
 type HeaderObject struct {
 	HeadersAllowList HeaderForwardList `json:"headersAllowList" xml:"headersAllowList"`
 	Option           string            `json:"option" xml:"option"`
@@ -1814,6 +1860,7 @@ type Instance struct {
 	BundleId         string                   `json:"bundleId" xml:"bundleId"`
 	CreatedAt        time.Time                `json:"createdAt" xml:"createdAt"`
 	Hardware         *InstanceHardware        `json:"hardware" xml:"hardware"`
+	InstanceStatus   *InstanceHealthStatus    `json:"instanceStatus" xml:"instanceStatus"`
 	IpAddressType    string                   `json:"ipAddressType" xml:"ipAddressType"`
 	Ipv6Addresses    Ipv6AddressList          `json:"ipv6Addresses" xml:"ipv6Addresses"`
 	IsStaticIp       bool                     `json:"isStaticIp" xml:"isStaticIp"`
@@ -1827,6 +1874,7 @@ type Instance struct {
 	SshKeyName       string                   `json:"sshKeyName" xml:"sshKeyName"`
 	State            *InstanceState           `json:"state" xml:"state"`
 	SupportCode      string                   `json:"supportCode" xml:"supportCode"`
+	SystemStatus     *InstanceHealthStatus    `json:"systemStatus" xml:"systemStatus"`
 	Tags             TagList                  `json:"tags" xml:"tags"`
 	Username         string                   `json:"username" xml:"username"`
 }
@@ -1845,6 +1893,10 @@ type InstanceAccessDetails struct {
 	Username      string          `json:"username" xml:"username"`
 }
 
+type InstanceAttributeUpdates struct {
+	BundleId string `json:"bundleId" xml:"bundleId"`
+}
+
 type InstanceEntry struct {
 	AvailabilityZone string `json:"availabilityZone" xml:"availabilityZone"`
 	InstanceType     string `json:"instanceType" xml:"instanceType"`
@@ -1857,6 +1909,17 @@ type InstanceHardware struct {
 	CpuCount    int32    `json:"cpuCount" xml:"cpuCount"`
 	Disks       DiskList `json:"disks" xml:"disks"`
 	RamSizeInGb float32  `json:"ramSizeInGb" xml:"ramSizeInGb"`
+}
+
+type InstanceHealthStatus struct {
+	Details InstanceHealthStatusDetailList `json:"details" xml:"details"`
+	Status  string                         `json:"status" xml:"status"`
+}
+
+type InstanceHealthStatusDetail struct {
+	ImpairedSince time.Time `json:"impairedSince" xml:"impairedSince"`
+	Name          string    `json:"name" xml:"name"`
+	Status        string    `json:"status" xml:"status"`
 }
 
 type InstanceHealthSummary struct {
@@ -1902,22 +1965,23 @@ type InstancePortState struct {
 }
 
 type InstanceSnapshot struct {
-	Arn                string            `json:"arn" xml:"arn"`
-	CreatedAt          time.Time         `json:"createdAt" xml:"createdAt"`
-	FromAttachedDisks  DiskList          `json:"fromAttachedDisks" xml:"fromAttachedDisks"`
-	FromBlueprintId    string            `json:"fromBlueprintId" xml:"fromBlueprintId"`
-	FromBundleId       string            `json:"fromBundleId" xml:"fromBundleId"`
-	FromInstanceArn    string            `json:"fromInstanceArn" xml:"fromInstanceArn"`
-	FromInstanceName   string            `json:"fromInstanceName" xml:"fromInstanceName"`
-	IsFromAutoSnapshot bool              `json:"isFromAutoSnapshot" xml:"isFromAutoSnapshot"`
-	Location           *ResourceLocation `json:"location" xml:"location"`
-	Name               string            `json:"name" xml:"name"`
-	Progress           string            `json:"progress" xml:"progress"`
-	ResourceType       string            `json:"resourceType" xml:"resourceType"`
-	SizeInGb           int32             `json:"sizeInGb" xml:"sizeInGb"`
-	State              string            `json:"state" xml:"state"`
-	SupportCode        string            `json:"supportCode" xml:"supportCode"`
-	Tags               TagList           `json:"tags" xml:"tags"`
+	Arn                     string            `json:"arn" xml:"arn"`
+	CreatedAt               time.Time         `json:"createdAt" xml:"createdAt"`
+	FromAttachedDisks       DiskList          `json:"fromAttachedDisks" xml:"fromAttachedDisks"`
+	FromBlueprintId         string            `json:"fromBlueprintId" xml:"fromBlueprintId"`
+	FromBundleId            string            `json:"fromBundleId" xml:"fromBundleId"`
+	FromInstanceArn         string            `json:"fromInstanceArn" xml:"fromInstanceArn"`
+	FromInstanceName        string            `json:"fromInstanceName" xml:"fromInstanceName"`
+	FullSnapshotSizeInBytes int64             `json:"fullSnapshotSizeInBytes" xml:"fullSnapshotSizeInBytes"`
+	IsFromAutoSnapshot      bool              `json:"isFromAutoSnapshot" xml:"isFromAutoSnapshot"`
+	Location                *ResourceLocation `json:"location" xml:"location"`
+	Name                    string            `json:"name" xml:"name"`
+	Progress                string            `json:"progress" xml:"progress"`
+	ResourceType            string            `json:"resourceType" xml:"resourceType"`
+	SizeInGb                int32             `json:"sizeInGb" xml:"sizeInGb"`
+	State                   string            `json:"state" xml:"state"`
+	SupportCode             string            `json:"supportCode" xml:"supportCode"`
+	Tags                    TagList           `json:"tags" xml:"tags"`
 }
 
 type InstanceSnapshotInfo struct {
@@ -1970,9 +2034,18 @@ type LightsailDistribution struct {
 	OriginPublicDNS                 string                              `json:"originPublicDNS" xml:"originPublicDNS"`
 	ResourceType                    string                              `json:"resourceType" xml:"resourceType"`
 	Status                          string                              `json:"status" xml:"status"`
+	Subdomain                       *LightsailDistributionSubdomain     `json:"subdomain" xml:"subdomain"`
 	SupportCode                     string                              `json:"supportCode" xml:"supportCode"`
 	Tags                            TagList                             `json:"tags" xml:"tags"`
 	ViewerMinimumTlsProtocolVersion string                              `json:"viewerMinimumTlsProtocolVersion" xml:"viewerMinimumTlsProtocolVersion"`
+	Waf                             *WafConfig                          `json:"waf" xml:"waf"`
+}
+
+type LightsailDistributionSubdomain struct {
+	ErrorCode    string `json:"errorCode" xml:"errorCode"`
+	ErrorDetails string `json:"errorDetails" xml:"errorDetails"`
+	Name         string `json:"name" xml:"name"`
+	State        string `json:"state" xml:"state"`
 }
 
 type LoadBalancer struct {
@@ -2484,7 +2557,8 @@ type StartGUISessionResult struct {
 }
 
 type StartInstanceRequest struct {
-	InstanceName string `json:"instanceName" xml:"instanceName"`
+	AttributeUpdates *InstanceAttributeUpdates `json:"attributeUpdates" xml:"attributeUpdates"`
+	InstanceName     string                    `json:"instanceName" xml:"instanceName"`
 }
 
 type StartInstanceResult struct {
@@ -2540,6 +2614,27 @@ type StopRelationalDatabaseRequest struct {
 
 type StopRelationalDatabaseResult struct {
 	Operations OperationList `json:"operations" xml:"operations"`
+}
+
+type Subdomain struct {
+	Arn               string                       `json:"arn" xml:"arn"`
+	AttachedResource  *SubdomainAttachableResource `json:"attachedResource" xml:"attachedResource"`
+	AttachingResource *SubdomainAttachableResource `json:"attachingResource" xml:"attachingResource"`
+	Children          SubdomainList                `json:"children" xml:"children"`
+	CreatedAt         time.Time                    `json:"createdAt" xml:"createdAt"`
+	Depth             int32                        `json:"depth" xml:"depth"`
+	Fqdn              string                       `json:"fqdn" xml:"fqdn"`
+	Location          *ResourceLocation            `json:"location" xml:"location"`
+	ParentFqdn        string                       `json:"parentFqdn" xml:"parentFqdn"`
+	State             string                       `json:"state" xml:"state"`
+	SubdomainName     string                       `json:"subdomainName" xml:"subdomainName"`
+	Tags              TagList                      `json:"tags" xml:"tags"`
+}
+
+type SubdomainAttachableResource struct {
+	Arn        string    `json:"arn" xml:"arn"`
+	AttachedAt time.Time `json:"attachedAt" xml:"attachedAt"`
+	Name       string    `json:"name" xml:"name"`
 }
 
 type Tag struct {
@@ -2642,10 +2737,12 @@ type UpdateDistributionRequest struct {
 	DefaultRootObject               string                              `json:"defaultRootObject" xml:"defaultRootObject"`
 	DistributionName                string                              `json:"distributionName" xml:"distributionName"`
 	EnablePrivateOriginAccess       bool                                `json:"enablePrivateOriginAccess" xml:"enablePrivateOriginAccess"`
+	EnableWaf                       bool                                `json:"enableWaf" xml:"enableWaf"`
 	IsEnabled                       bool                                `json:"isEnabled" xml:"isEnabled"`
 	Origin                          *InputOrigin                        `json:"origin" xml:"origin"`
 	UseDefaultCertificate           bool                                `json:"useDefaultCertificate" xml:"useDefaultCertificate"`
 	ViewerMinimumTlsProtocolVersion string                              `json:"viewerMinimumTlsProtocolVersion" xml:"viewerMinimumTlsProtocolVersion"`
+	WafRules                        WafRuleList                         `json:"wafRules" xml:"wafRules"`
 }
 
 type UpdateDistributionResult struct {
@@ -2708,6 +2805,53 @@ type UpdateRelationalDatabaseRequest struct {
 
 type UpdateRelationalDatabaseResult struct {
 	Operations OperationList `json:"operations" xml:"operations"`
+}
+
+type UpdateSubdomainAssociationRequest struct {
+	Action            string `json:"action" xml:"action"`
+	SubdomainName     string `json:"subdomainName" xml:"subdomainName"`
+	TargetResourceArn string `json:"targetResourceArn" xml:"targetResourceArn"`
+}
+
+type UpdateSubdomainAssociationResult struct {
+	Operation *Operation `json:"operation" xml:"operation"`
+	Subdomain *Subdomain `json:"subdomain" xml:"subdomain"`
+}
+
+type WafAcfpConfig struct {
+	CreationPath         string                 `json:"creationPath" xml:"creationPath"`
+	PayloadType          string                 `json:"payloadType" xml:"payloadType"`
+	RegistrationPagePath string                 `json:"registrationPagePath" xml:"registrationPagePath"`
+	ResponseInspection   *WafResponseInspection `json:"responseInspection" xml:"responseInspection"`
+}
+
+type WafAtpConfig struct {
+	LoginPath          string                 `json:"loginPath" xml:"loginPath"`
+	PasswordField      string                 `json:"passwordField" xml:"passwordField"`
+	PayloadType        string                 `json:"payloadType" xml:"payloadType"`
+	ResponseInspection *WafResponseInspection `json:"responseInspection" xml:"responseInspection"`
+	UsernameField      string                 `json:"usernameField" xml:"usernameField"`
+}
+
+type WafBotControlConfig struct {
+	InspectionLevel string `json:"inspectionLevel" xml:"inspectionLevel"`
+}
+
+type WafConfig struct {
+	IsWafEnabled bool        `json:"isWafEnabled" xml:"isWafEnabled"`
+	WafRules     WafRuleList `json:"wafRules" xml:"wafRules"`
+}
+
+type WafResponseInspection struct {
+	FailureCodes WafStatusCodeList `json:"failureCodes" xml:"failureCodes"`
+	SuccessCodes WafStatusCodeList `json:"successCodes" xml:"successCodes"`
+}
+
+type WafRule struct {
+	AcfpConfig       *WafAcfpConfig       `json:"acfpConfig" xml:"acfpConfig"`
+	AtpConfig        *WafAtpConfig        `json:"atpConfig" xml:"atpConfig"`
+	BotControlConfig *WafBotControlConfig `json:"botControlConfig" xml:"botControlConfig"`
+	Name             string               `json:"name" xml:"name"`
 }
 
 type AccessKeyList []*AccessKey
@@ -2808,6 +2952,8 @@ type HostKeysList []*HostKeyAttributes
 
 type InstanceEntryList []*InstanceEntry
 
+type InstanceHealthStatusDetailList []*InstanceHealthStatusDetail
+
 type InstanceHealthSummaryList []*InstanceHealthSummary
 
 type InstanceList []*Instance
@@ -2882,11 +3028,17 @@ type StaticIpList []*StaticIp
 
 type StringList []string
 
+type SubdomainList []*Subdomain
+
 type SubjectAlternativeNameList []string
 
 type TagKeyList []string
 
 type TagList []*Tag
+
+type WafRuleList []*WafRule
+
+type WafStatusCodeList []int32
 
 type setupHistoryList []*SetupHistory
 

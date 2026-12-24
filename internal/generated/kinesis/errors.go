@@ -21,6 +21,23 @@ func (e *AccessDeniedException) HTTPStatus() int {
 	return 0
 }
 
+// DryRunOperationException is returned with HTTP status 0.
+type DryRunOperationException struct {
+	Message string
+}
+
+func (e *DryRunOperationException) Error() string {
+	return fmt.Sprintf("DryRunOperationException: %s", e.Message)
+}
+
+func (e *DryRunOperationException) ErrorCode() string {
+	return "DryRunOperationException"
+}
+
+func (e *DryRunOperationException) HTTPStatus() int {
+	return 0
+}
+
 // ExpiredIteratorException is returned with HTTP status 0.
 type ExpiredIteratorException struct {
 	Message string
@@ -256,6 +273,23 @@ func (e *ResourceNotFoundException) ErrorCode() string {
 }
 
 func (e *ResourceNotFoundException) HTTPStatus() int {
+	return 0
+}
+
+// ThrottlingException is returned with HTTP status 0.
+type ThrottlingException struct {
+	Message string
+}
+
+func (e *ThrottlingException) Error() string {
+	return fmt.Sprintf("ThrottlingException: %s", e.Message)
+}
+
+func (e *ThrottlingException) ErrorCode() string {
+	return "ThrottlingException"
+}
+
+func (e *ThrottlingException) HTTPStatus() int {
 	return 0
 }
 

@@ -643,6 +643,7 @@ type GetDataAccessRequest struct {
 	AccountId       string `json:"accountId" xml:"AccountId"`
 	AuditContext    string `json:"auditContext" xml:"AuditContext"`
 	DurationSeconds int32  `json:"durationSeconds" xml:"DurationSeconds"`
+	InstanceScope   string `json:"instanceScope" xml:"InstanceScope"`
 	Permission      string `json:"permission" xml:"Permission"`
 	Privilege       string `json:"privilege" xml:"Privilege"`
 	Target          string `json:"target" xml:"Target"`
@@ -653,6 +654,7 @@ type GetDataAccessResult struct {
 	Credentials        *Credentials `json:"credentials" xml:"Credentials"`
 	Grantee            *Grantee     `json:"grantee" xml:"Grantee"`
 	MatchedGrantTarget string       `json:"matchedGrantTarget" xml:"MatchedGrantTarget"`
+	MatchedInstanceArn string       `json:"matchedInstanceArn" xml:"MatchedInstanceArn"`
 }
 
 type GetJobTaggingRequest struct {
@@ -744,6 +746,10 @@ type Grantee struct {
 type Include struct {
 	Buckets Buckets `json:"buckets" xml:"Buckets"`
 	Regions Regions `json:"regions" xml:"Regions"`
+}
+
+type IntAccessTiers struct {
+	IsEnabled bool `json:"isEnabled" xml:"IsEnabled"`
 }
 
 type JobDescriptor struct {
@@ -1000,15 +1006,17 @@ type ListAccessPointsResult struct {
 }
 
 type ListCallerAccessGrantsEntry struct {
-	ApplicationArn string `json:"applicationArn" xml:"ApplicationArn"`
-	GrantScope     string `json:"grantScope" xml:"GrantScope"`
-	Permission     string `json:"permission" xml:"Permission"`
+	AccessGrantsInstanceArn string `json:"accessGrantsInstanceArn" xml:"AccessGrantsInstanceArn"`
+	ApplicationArn          string `json:"applicationArn" xml:"ApplicationArn"`
+	GrantScope              string `json:"grantScope" xml:"GrantScope"`
+	Permission              string `json:"permission" xml:"Permission"`
 }
 
 type ListCallerAccessGrantsRequest struct {
 	AccountId            string `json:"accountId" xml:"AccountId"`
 	AllowedByApplication bool   `json:"allowedByApplication" xml:"AllowedByApplication"`
 	GrantScope           string `json:"grantScope" xml:"GrantScope"`
+	InstanceScope        string `json:"instanceScope" xml:"InstanceScope"`
 	MaxResults           int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken            string `json:"nextToken" xml:"NextToken"`
 }
@@ -1402,24 +1410,27 @@ type S3ComputeObjectChecksumOperation struct {
 }
 
 type S3CopyObjectOperation struct {
-	AccessControlGrants       S3GrantList       `json:"accessControlGrants" xml:"AccessControlGrants"`
-	BucketKeyEnabled          bool              `json:"bucketKeyEnabled" xml:"BucketKeyEnabled"`
-	CannedAccessControlList   string            `json:"cannedAccessControlList" xml:"CannedAccessControlList"`
-	ChecksumAlgorithm         string            `json:"checksumAlgorithm" xml:"ChecksumAlgorithm"`
-	MetadataDirective         string            `json:"metadataDirective" xml:"MetadataDirective"`
-	ModifiedSinceConstraint   time.Time         `json:"modifiedSinceConstraint" xml:"ModifiedSinceConstraint"`
-	NewObjectMetadata         *S3ObjectMetadata `json:"newObjectMetadata" xml:"NewObjectMetadata"`
-	NewObjectTagging          S3TagSet          `json:"newObjectTagging" xml:"NewObjectTagging"`
-	ObjectLockLegalHoldStatus string            `json:"objectLockLegalHoldStatus" xml:"ObjectLockLegalHoldStatus"`
-	ObjectLockMode            string            `json:"objectLockMode" xml:"ObjectLockMode"`
-	ObjectLockRetainUntilDate time.Time         `json:"objectLockRetainUntilDate" xml:"ObjectLockRetainUntilDate"`
-	RedirectLocation          string            `json:"redirectLocation" xml:"RedirectLocation"`
-	RequesterPays             bool              `json:"requesterPays" xml:"RequesterPays"`
-	SSEAwsKmsKeyId            string            `json:"sSEAwsKmsKeyId" xml:"SSEAwsKmsKeyId"`
-	StorageClass              string            `json:"storageClass" xml:"StorageClass"`
-	TargetKeyPrefix           string            `json:"targetKeyPrefix" xml:"TargetKeyPrefix"`
-	TargetResource            string            `json:"targetResource" xml:"TargetResource"`
-	UnModifiedSinceConstraint time.Time         `json:"unModifiedSinceConstraint" xml:"UnModifiedSinceConstraint"`
+	AccessControlGrants         S3GrantList                    `json:"accessControlGrants" xml:"AccessControlGrants"`
+	AnnotationDirective         string                         `json:"annotationDirective" xml:"AnnotationDirective"`
+	BucketKeyEnabled            bool                           `json:"bucketKeyEnabled" xml:"BucketKeyEnabled"`
+	CannedAccessControlList     string                         `json:"cannedAccessControlList" xml:"CannedAccessControlList"`
+	ChecksumAlgorithm           string                         `json:"checksumAlgorithm" xml:"ChecksumAlgorithm"`
+	MetadataDirective           string                         `json:"metadataDirective" xml:"MetadataDirective"`
+	ModifiedSinceConstraint     time.Time                      `json:"modifiedSinceConstraint" xml:"ModifiedSinceConstraint"`
+	NewObjectMetadata           *S3ObjectMetadata              `json:"newObjectMetadata" xml:"NewObjectMetadata"`
+	NewObjectTagging            S3TagSet                       `json:"newObjectTagging" xml:"NewObjectTagging"`
+	ObjectLockEventHold         string                         `json:"objectLockEventHold" xml:"ObjectLockEventHold"`
+	ObjectLockEventHoldDuration *S3ObjectLockEventHoldDuration `json:"objectLockEventHoldDuration" xml:"ObjectLockEventHoldDuration"`
+	ObjectLockLegalHoldStatus   string                         `json:"objectLockLegalHoldStatus" xml:"ObjectLockLegalHoldStatus"`
+	ObjectLockMode              string                         `json:"objectLockMode" xml:"ObjectLockMode"`
+	ObjectLockRetainUntilDate   time.Time                      `json:"objectLockRetainUntilDate" xml:"ObjectLockRetainUntilDate"`
+	RedirectLocation            string                         `json:"redirectLocation" xml:"RedirectLocation"`
+	RequesterPays               bool                           `json:"requesterPays" xml:"RequesterPays"`
+	SSEAwsKmsKeyId              string                         `json:"sSEAwsKmsKeyId" xml:"SSEAwsKmsKeyId"`
+	StorageClass                string                         `json:"storageClass" xml:"StorageClass"`
+	TargetKeyPrefix             string                         `json:"targetKeyPrefix" xml:"TargetKeyPrefix"`
+	TargetResource              string                         `json:"targetResource" xml:"TargetResource"`
+	UnModifiedSinceConstraint   time.Time                      `json:"unModifiedSinceConstraint" xml:"UnModifiedSinceConstraint"`
 }
 
 type S3DeleteObjectTaggingOperation struct {
@@ -1462,8 +1473,18 @@ type S3ManifestOutputLocation struct {
 	ManifestPrefix              string                       `json:"manifestPrefix" xml:"ManifestPrefix"`
 }
 
+type S3ObjectLockEventHoldDuration struct {
+	Days  int32 `json:"days" xml:"Days"`
+	Years int32 `json:"years" xml:"Years"`
+}
+
 type S3ObjectLockLegalHold struct {
 	Status string `json:"status" xml:"Status"`
+}
+
+type S3ObjectLockRetentionEventHoldDuration struct {
+	Days  int32 `json:"days" xml:"Days"`
+	Years int32 `json:"years" xml:"Years"`
 }
 
 type S3ObjectMetadata struct {
@@ -1489,8 +1510,10 @@ type S3ReplicateObjectOperation struct {
 }
 
 type S3Retention struct {
-	Mode            string    `json:"mode" xml:"Mode"`
-	RetainUntilDate time.Time `json:"retainUntilDate" xml:"RetainUntilDate"`
+	EventHold         string                                  `json:"eventHold" xml:"EventHold"`
+	EventHoldDuration *S3ObjectLockRetentionEventHoldDuration `json:"eventHoldDuration" xml:"EventHoldDuration"`
+	Mode              string                                  `json:"mode" xml:"Mode"`
+	RetainUntilDate   time.Time                               `json:"retainUntilDate" xml:"RetainUntilDate"`
 }
 
 type S3SetObjectAclOperation struct {
@@ -1579,14 +1602,30 @@ type StorageLensAwsOrg struct {
 type StorageLensConfiguration struct {
 	AccountLevel               *AccountLevel                          `json:"accountLevel" xml:"AccountLevel"`
 	AwsOrg                     *StorageLensAwsOrg                     `json:"awsOrg" xml:"AwsOrg"`
+	CostAndUsageReportsPublish *StorageLensCostAndUsageReportsPublish `json:"costAndUsageReportsPublish" xml:"CostAndUsageReportsPublish"`
 	DataExport                 *StorageLensDataExport                 `json:"dataExport" xml:"DataExport"`
 	Exclude                    *Exclude                               `json:"exclude" xml:"Exclude"`
 	ExpandedPrefixesDataExport *StorageLensExpandedPrefixesDataExport `json:"expandedPrefixesDataExport" xml:"ExpandedPrefixesDataExport"`
 	Id                         string                                 `json:"id" xml:"Id"`
 	Include                    *Include                               `json:"include" xml:"Include"`
+	IntAccessTiers             *IntAccessTiers                        `json:"intAccessTiers" xml:"IntAccessTiers"`
 	IsEnabled                  bool                                   `json:"isEnabled" xml:"IsEnabled"`
 	PrefixDelimiter            string                                 `json:"prefixDelimiter" xml:"PrefixDelimiter"`
 	StorageLensArn             string                                 `json:"storageLensArn" xml:"StorageLensArn"`
+}
+
+type StorageLensCostAndUsageReportsPrefixLevel struct {
+	IsEnabled         bool                                             `json:"isEnabled" xml:"IsEnabled"`
+	SelectionCriteria *StorageLensCostAndUsageReportsSelectionCriteria `json:"selectionCriteria" xml:"SelectionCriteria"`
+}
+
+type StorageLensCostAndUsageReportsPublish struct {
+	PrefixLevel *StorageLensCostAndUsageReportsPrefixLevel `json:"prefixLevel" xml:"PrefixLevel"`
+}
+
+type StorageLensCostAndUsageReportsSelectionCriteria struct {
+	MaxDepth int32 `json:"maxDepth" xml:"MaxDepth"`
+	MinDepth int32 `json:"minDepth" xml:"MinDepth"`
 }
 
 type StorageLensDataExport struct {

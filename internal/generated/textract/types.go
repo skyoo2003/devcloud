@@ -100,11 +100,34 @@ type Block struct {
 	TextType        string           `json:"textType" xml:"TextType"`
 }
 
+type BlueprintFilter struct {
+	BlueprintArn     string `json:"blueprintArn" xml:"BlueprintArn"`
+	BlueprintVersion string `json:"blueprintVersion" xml:"BlueprintVersion"`
+}
+
+type BlueprintItem struct {
+	BlueprintArn     string `json:"blueprintArn" xml:"BlueprintArn"`
+	BlueprintVersion string `json:"blueprintVersion" xml:"BlueprintVersion"`
+}
+
+type BlueprintSummary struct {
+	BlueprintArn     string    `json:"blueprintArn" xml:"BlueprintArn"`
+	BlueprintName    string    `json:"blueprintName" xml:"BlueprintName"`
+	BlueprintVersion string    `json:"blueprintVersion" xml:"BlueprintVersion"`
+	CreationTime     time.Time `json:"creationTime" xml:"CreationTime"`
+	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	ResourceOwner    string    `json:"resourceOwner" xml:"ResourceOwner"`
+}
+
 type BoundingBox struct {
 	Height float32 `json:"height" xml:"Height"`
 	Left   float32 `json:"left" xml:"Left"`
 	Top    float32 `json:"top" xml:"Top"`
 	Width  float32 `json:"width" xml:"Width"`
+}
+
+type BoundingBoxConfiguration struct {
+	State string `json:"state" xml:"State"`
 }
 
 type CreateAdapterRequest struct {
@@ -134,6 +157,51 @@ type CreateAdapterVersionResponse struct {
 	AdapterVersion string `json:"adapterVersion" xml:"AdapterVersion"`
 }
 
+type CreateBlueprintRequest struct {
+	BlueprintName           string                   `json:"blueprintName" xml:"BlueprintName"`
+	ClientRequestToken      string                   `json:"clientRequestToken" xml:"ClientRequestToken"`
+	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	Schema                  string                   `json:"schema" xml:"Schema"`
+	Tags                    TagMap                   `json:"tags" xml:"Tags"`
+}
+
+type CreateBlueprintResponse struct {
+	BlueprintArn string `json:"blueprintArn" xml:"BlueprintArn"`
+}
+
+type CreateBlueprintVersionRequest struct {
+	BlueprintArn       string `json:"blueprintArn" xml:"BlueprintArn"`
+	ClientRequestToken string `json:"clientRequestToken" xml:"ClientRequestToken"`
+}
+
+type CreateBlueprintVersionResponse struct {
+	BlueprintArn     string `json:"blueprintArn" xml:"BlueprintArn"`
+	BlueprintVersion string `json:"blueprintVersion" xml:"BlueprintVersion"`
+}
+
+type CreateProjectRequest struct {
+	ClientRequestToken         string                      `json:"clientRequestToken" xml:"ClientRequestToken"`
+	CustomConfiguration        *CustomConfiguration        `json:"customConfiguration" xml:"CustomConfiguration"`
+	EncryptionConfiguration    *EncryptionConfiguration    `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	ExtractionConfiguration    *ExtractionConfiguration    `json:"extractionConfiguration" xml:"ExtractionConfiguration"`
+	GenerativeConfiguration    *GenerativeConfiguration    `json:"generativeConfiguration" xml:"GenerativeConfiguration"`
+	ProjectDescription         string                      `json:"projectDescription" xml:"ProjectDescription"`
+	ProjectName                string                      `json:"projectName" xml:"ProjectName"`
+	SensitiveDataConfiguration *SensitiveDataConfiguration `json:"sensitiveDataConfiguration" xml:"SensitiveDataConfiguration"`
+	SplitterConfiguration      *SplitterConfiguration      `json:"splitterConfiguration" xml:"SplitterConfiguration"`
+	Tags                       TagMap                      `json:"tags" xml:"Tags"`
+}
+
+type CreateProjectResponse struct {
+	ProjectArn string `json:"projectArn" xml:"ProjectArn"`
+	Status     string `json:"status" xml:"Status"`
+}
+
+type CustomConfiguration struct {
+	Blueprints         BlueprintItems         `json:"blueprints" xml:"Blueprints"`
+	FallbackBlueprints FallbackBlueprintItems `json:"fallbackBlueprints" xml:"FallbackBlueprints"`
+}
+
 type DeleteAdapterRequest struct {
 	AdapterId string `json:"adapterId" xml:"AdapterId"`
 }
@@ -147,6 +215,21 @@ type DeleteAdapterVersionRequest struct {
 }
 
 type DeleteAdapterVersionResponse struct {
+}
+
+type DeleteBlueprintRequest struct {
+	BlueprintArn     string `json:"blueprintArn" xml:"BlueprintArn"`
+	BlueprintVersion string `json:"blueprintVersion" xml:"BlueprintVersion"`
+}
+
+type DeleteBlueprintResponse struct {
+}
+
+type DeleteProjectRequest struct {
+	ProjectArn string `json:"projectArn" xml:"ProjectArn"`
+}
+
+type DeleteProjectResponse struct {
 }
 
 type DetectDocumentTextRequest struct {
@@ -183,10 +266,19 @@ type DocumentMetadata struct {
 	Pages int32 `json:"pages" xml:"Pages"`
 }
 
+type EncryptionConfiguration struct {
+	KmsEncryptionContext KmsEncryptionContext `json:"kmsEncryptionContext" xml:"KmsEncryptionContext"`
+	KmsKeyId             string               `json:"kmsKeyId" xml:"KmsKeyId"`
+}
+
 type EvaluationMetric struct {
 	F1Score   float32 `json:"f1Score" xml:"F1Score"`
 	Precision float32 `json:"precision" xml:"Precision"`
 	Recall    float32 `json:"recall" xml:"Recall"`
+}
+
+type EventBridgeConfiguration struct {
+	State string `json:"state" xml:"State"`
 }
 
 type ExpenseCurrency struct {
@@ -232,6 +324,25 @@ type Extraction struct {
 	LendingDocument  *LendingDocument  `json:"lendingDocument" xml:"LendingDocument"`
 }
 
+type ExtractionConfiguration struct {
+	BoundingBox  *BoundingBoxConfiguration `json:"boundingBox" xml:"BoundingBox"`
+	Granularity  *ExtractionGranularity    `json:"granularity" xml:"Granularity"`
+	OutputFormat *OutputFormat             `json:"outputFormat" xml:"OutputFormat"`
+}
+
+type ExtractionGranularity struct {
+	Types ExtractionGranularityTypes `json:"types" xml:"Types"`
+}
+
+type FigureCaptionConfiguration struct {
+	State string `json:"state" xml:"State"`
+}
+
+type GenerativeConfiguration struct {
+	FigureCaption *FigureCaptionConfiguration `json:"figureCaption" xml:"FigureCaption"`
+	Summarization *SummarizationConfiguration `json:"summarization" xml:"Summarization"`
+}
+
 type Geometry struct {
 	BoundingBox   *BoundingBox `json:"boundingBox" xml:"BoundingBox"`
 	Polygon       Polygon      `json:"polygon" xml:"Polygon"`
@@ -271,6 +382,22 @@ type GetAdapterVersionResponse struct {
 	Tags              TagMap                          `json:"tags" xml:"Tags"`
 }
 
+type GetBlueprintRequest struct {
+	BlueprintArn     string `json:"blueprintArn" xml:"BlueprintArn"`
+	BlueprintVersion string `json:"blueprintVersion" xml:"BlueprintVersion"`
+}
+
+type GetBlueprintResponse struct {
+	BlueprintArn         string               `json:"blueprintArn" xml:"BlueprintArn"`
+	BlueprintName        string               `json:"blueprintName" xml:"BlueprintName"`
+	BlueprintVersion     string               `json:"blueprintVersion" xml:"BlueprintVersion"`
+	CreationTime         time.Time            `json:"creationTime" xml:"CreationTime"`
+	KmsEncryptionContext KmsEncryptionContext `json:"kmsEncryptionContext" xml:"KmsEncryptionContext"`
+	KmsKeyId             string               `json:"kmsKeyId" xml:"KmsKeyId"`
+	LastModifiedTime     time.Time            `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Schema               string               `json:"schema" xml:"Schema"`
+}
+
 type GetDocumentAnalysisRequest struct {
 	JobId      string `json:"jobId" xml:"JobId"`
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
@@ -285,6 +412,17 @@ type GetDocumentAnalysisResponse struct {
 	NextToken                   string            `json:"nextToken" xml:"NextToken"`
 	StatusMessage               string            `json:"statusMessage" xml:"StatusMessage"`
 	Warnings                    Warnings          `json:"warnings" xml:"Warnings"`
+}
+
+type GetDocumentInsightsRequest struct {
+	JobArn string `json:"jobArn" xml:"JobArn"`
+}
+
+type GetDocumentInsightsResponse struct {
+	ErrorMessage        string               `json:"errorMessage" xml:"ErrorMessage"`
+	ErrorType           string               `json:"errorType" xml:"ErrorType"`
+	OutputConfiguration *OutputConfiguration `json:"outputConfiguration" xml:"OutputConfiguration"`
+	Status              string               `json:"status" xml:"Status"`
 }
 
 type GetDocumentTextDetectionRequest struct {
@@ -348,6 +486,25 @@ type GetLendingAnalysisSummaryResponse struct {
 	Warnings                   Warnings          `json:"warnings" xml:"Warnings"`
 }
 
+type GetProjectRequest struct {
+	ProjectArn string `json:"projectArn" xml:"ProjectArn"`
+}
+
+type GetProjectResponse struct {
+	CreationTime               time.Time                   `json:"creationTime" xml:"CreationTime"`
+	CustomConfiguration        *CustomConfiguration        `json:"customConfiguration" xml:"CustomConfiguration"`
+	EncryptionConfiguration    *EncryptionConfiguration    `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	ExtractionConfiguration    *ExtractionConfiguration    `json:"extractionConfiguration" xml:"ExtractionConfiguration"`
+	GenerativeConfiguration    *GenerativeConfiguration    `json:"generativeConfiguration" xml:"GenerativeConfiguration"`
+	LastModifiedTime           time.Time                   `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	ProjectArn                 string                      `json:"projectArn" xml:"ProjectArn"`
+	ProjectDescription         string                      `json:"projectDescription" xml:"ProjectDescription"`
+	ProjectName                string                      `json:"projectName" xml:"ProjectName"`
+	SensitiveDataConfiguration *SensitiveDataConfiguration `json:"sensitiveDataConfiguration" xml:"SensitiveDataConfiguration"`
+	SplitterConfiguration      *SplitterConfiguration      `json:"splitterConfiguration" xml:"SplitterConfiguration"`
+	Status                     string                      `json:"status" xml:"Status"`
+}
+
 type HumanLoopActivationOutput struct {
 	HumanLoopActivationConditionsEvaluationResults string                     `json:"humanLoopActivationConditionsEvaluationResults" xml:"HumanLoopActivationConditionsEvaluationResults"`
 	HumanLoopActivationReasons                     HumanLoopActivationReasons `json:"humanLoopActivationReasons" xml:"HumanLoopActivationReasons"`
@@ -373,6 +530,10 @@ type IdentityDocument struct {
 type IdentityDocumentField struct {
 	Type           *AnalyzeIDDetections `json:"type" xml:"Type"`
 	ValueDetection *AnalyzeIDDetections `json:"valueDetection" xml:"ValueDetection"`
+}
+
+type InputConfiguration struct {
+	S3Uri string `json:"s3Uri" xml:"S3Uri"`
 }
 
 type LendingDetection struct {
@@ -438,6 +599,30 @@ type ListAdaptersResponse struct {
 	NextToken string      `json:"nextToken" xml:"NextToken"`
 }
 
+type ListBlueprintsRequest struct {
+	BlueprintArn  string         `json:"blueprintArn" xml:"BlueprintArn"`
+	MaxResults    int32          `json:"maxResults" xml:"MaxResults"`
+	NextToken     string         `json:"nextToken" xml:"NextToken"`
+	ProjectFilter *ProjectFilter `json:"projectFilter" xml:"ProjectFilter"`
+	ResourceOwner string         `json:"resourceOwner" xml:"ResourceOwner"`
+}
+
+type ListBlueprintsResponse struct {
+	Blueprints BlueprintSummaryList `json:"blueprints" xml:"Blueprints"`
+	NextToken  string               `json:"nextToken" xml:"NextToken"`
+}
+
+type ListProjectsRequest struct {
+	BlueprintFilter *BlueprintFilter `json:"blueprintFilter" xml:"BlueprintFilter"`
+	MaxResults      int32            `json:"maxResults" xml:"MaxResults"`
+	NextToken       string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListProjectsResponse struct {
+	NextToken string             `json:"nextToken" xml:"NextToken"`
+	Projects  ProjectSummaryList `json:"projects" xml:"Projects"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceARN string `json:"resourceARN" xml:"ResourceARN"`
 }
@@ -456,9 +641,35 @@ type NotificationChannel struct {
 	SNSTopicArn string `json:"sNSTopicArn" xml:"SNSTopicArn"`
 }
 
+type NotificationConfiguration struct {
+	EventBridgeConfiguration *EventBridgeConfiguration `json:"eventBridgeConfiguration" xml:"EventBridgeConfiguration"`
+}
+
+type OutputAdditionalFileFormat struct {
+	State string `json:"state" xml:"State"`
+}
+
 type OutputConfig struct {
 	S3Bucket string `json:"s3Bucket" xml:"S3Bucket"`
 	S3Prefix string `json:"s3Prefix" xml:"S3Prefix"`
+}
+
+type OutputConfiguration struct {
+	S3Uri string `json:"s3Uri" xml:"S3Uri"`
+}
+
+type OutputFormat struct {
+	AdditionalFileFormat *OutputAdditionalFileFormat `json:"additionalFileFormat" xml:"AdditionalFileFormat"`
+	TextFormat           *OutputTextFormat           `json:"textFormat" xml:"TextFormat"`
+}
+
+type OutputTextFormat struct {
+	Types OutputTextFormatTypes `json:"types" xml:"Types"`
+}
+
+type PIIEntitiesConfiguration struct {
+	PiiEntityTypes    PIIEntityTypes `json:"piiEntityTypes" xml:"PiiEntityTypes"`
+	RedactionMaskMode string         `json:"redactionMaskMode" xml:"RedactionMaskMode"`
 }
 
 type PageClassification struct {
@@ -474,6 +685,17 @@ type Point struct {
 type Prediction struct {
 	Confidence float32 `json:"confidence" xml:"Confidence"`
 	Value      string  `json:"value" xml:"Value"`
+}
+
+type ProjectFilter struct {
+	ProjectArn string `json:"projectArn" xml:"ProjectArn"`
+}
+
+type ProjectSummary struct {
+	CreationTime     time.Time `json:"creationTime" xml:"CreationTime"`
+	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	ProjectArn       string    `json:"projectArn" xml:"ProjectArn"`
+	ProjectName      string    `json:"projectName" xml:"ProjectName"`
 }
 
 type QueriesConfig struct {
@@ -497,6 +719,11 @@ type S3Object struct {
 	Version string `json:"version" xml:"Version"`
 }
 
+type SensitiveDataConfiguration struct {
+	DetectionMode            string                    `json:"detectionMode" xml:"DetectionMode"`
+	PiiEntitiesConfiguration *PIIEntitiesConfiguration `json:"piiEntitiesConfiguration" xml:"PiiEntitiesConfiguration"`
+}
+
 type SignatureDetection struct {
 	Confidence float32   `json:"confidence" xml:"Confidence"`
 	Geometry   *Geometry `json:"geometry" xml:"Geometry"`
@@ -505,6 +732,10 @@ type SignatureDetection struct {
 type SplitDocument struct {
 	Index int32    `json:"index" xml:"Index"`
 	Pages PageList `json:"pages" xml:"Pages"`
+}
+
+type SplitterConfiguration struct {
+	State string `json:"state" xml:"State"`
 }
 
 type StartDocumentAnalysisRequest struct {
@@ -521,6 +752,20 @@ type StartDocumentAnalysisRequest struct {
 
 type StartDocumentAnalysisResponse struct {
 	JobId string `json:"jobId" xml:"JobId"`
+}
+
+type StartDocumentInsightsRequest struct {
+	Blueprints                BlueprintItems             `json:"blueprints" xml:"Blueprints"`
+	EncryptionConfiguration   *EncryptionConfiguration   `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	InputConfiguration        *InputConfiguration        `json:"inputConfiguration" xml:"InputConfiguration"`
+	NotificationConfiguration *NotificationConfiguration `json:"notificationConfiguration" xml:"NotificationConfiguration"`
+	OutputConfiguration       *OutputConfiguration       `json:"outputConfiguration" xml:"OutputConfiguration"`
+	ProjectArn                string                     `json:"projectArn" xml:"ProjectArn"`
+	Tags                      TagMap                     `json:"tags" xml:"Tags"`
+}
+
+type StartDocumentInsightsResponse struct {
+	JobArn string `json:"jobArn" xml:"JobArn"`
 }
 
 type StartDocumentTextDetectionRequest struct {
@@ -562,6 +807,10 @@ type StartLendingAnalysisResponse struct {
 	JobId string `json:"jobId" xml:"JobId"`
 }
 
+type SummarizationConfiguration struct {
+	State string `json:"state" xml:"State"`
+}
+
 type TagResourceRequest struct {
 	ResourceARN string `json:"resourceARN" xml:"ResourceARN"`
 	Tags        TagMap `json:"tags" xml:"Tags"`
@@ -598,6 +847,32 @@ type UpdateAdapterResponse struct {
 	FeatureTypes FeatureTypes `json:"featureTypes" xml:"FeatureTypes"`
 }
 
+type UpdateBlueprintRequest struct {
+	BlueprintArn            string                   `json:"blueprintArn" xml:"BlueprintArn"`
+	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	Schema                  string                   `json:"schema" xml:"Schema"`
+}
+
+type UpdateBlueprintResponse struct {
+	BlueprintArn string `json:"blueprintArn" xml:"BlueprintArn"`
+}
+
+type UpdateProjectRequest struct {
+	CustomConfiguration        *CustomConfiguration        `json:"customConfiguration" xml:"CustomConfiguration"`
+	EncryptionConfiguration    *EncryptionConfiguration    `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	ExtractionConfiguration    *ExtractionConfiguration    `json:"extractionConfiguration" xml:"ExtractionConfiguration"`
+	GenerativeConfiguration    *GenerativeConfiguration    `json:"generativeConfiguration" xml:"GenerativeConfiguration"`
+	ProjectArn                 string                      `json:"projectArn" xml:"ProjectArn"`
+	ProjectDescription         string                      `json:"projectDescription" xml:"ProjectDescription"`
+	SensitiveDataConfiguration *SensitiveDataConfiguration `json:"sensitiveDataConfiguration" xml:"SensitiveDataConfiguration"`
+	SplitterConfiguration      *SplitterConfiguration      `json:"splitterConfiguration" xml:"SplitterConfiguration"`
+}
+
+type UpdateProjectResponse struct {
+	ProjectArn string `json:"projectArn" xml:"ProjectArn"`
+	Status     string `json:"status" xml:"Status"`
+}
+
 type Warning struct {
 	ErrorCode string `json:"errorCode" xml:"ErrorCode"`
 	Pages     Pages  `json:"pages" xml:"Pages"`
@@ -615,6 +890,10 @@ type Adapters []*Adapter
 
 type BlockList []*Block
 
+type BlueprintItems []*BlueprintItem
+
+type BlueprintSummaryList []*BlueprintSummary
+
 type ContentClassifiers []string
 
 type DetectedSignatureList []*DetectedSignature
@@ -631,7 +910,11 @@ type ExpenseFieldList []*ExpenseField
 
 type ExpenseGroupPropertyList []*ExpenseGroupProperty
 
+type ExtractionGranularityTypes []string
+
 type ExtractionList []*Extraction
+
+type FallbackBlueprintItems []*BlueprintItem
 
 type FeatureTypes []string
 
@@ -653,6 +936,10 @@ type LineItemGroupList []*LineItemGroup
 
 type LineItemList []*LineItemFields
 
+type OutputTextFormatTypes []string
+
+type PIIEntityTypes []string
+
 type PageList []int32
 
 type Pages []int32
@@ -660,6 +947,8 @@ type Pages []int32
 type Polygon []*Point
 
 type PredictionList []*Prediction
+
+type ProjectSummaryList []*ProjectSummary
 
 type Queries []*Query
 
@@ -680,5 +969,7 @@ type UndetectedDocumentTypeList []string
 type UndetectedSignatureList []*UndetectedSignature
 
 type Warnings []*Warning
+
+type KmsEncryptionContext map[string]string
 
 type TagMap map[string]string

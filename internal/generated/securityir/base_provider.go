@@ -47,6 +47,10 @@ func (b *BaseProvider) GetCaseAttachmentUploadUrl(ctx context.Context, input *Ge
 	return nil, fmt.Errorf("GetCaseAttachmentUploadUrl: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetFindingMetrics(ctx context.Context, input *GetFindingMetricsRequest) (*GetFindingMetricsResponse, error) {
+	return nil, fmt.Errorf("GetFindingMetrics: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetMembership(ctx context.Context, input *GetMembershipRequest) (*GetMembershipResponse, error) {
 	return nil, fmt.Errorf("GetMembership: %w", ErrNotImplemented)
 }

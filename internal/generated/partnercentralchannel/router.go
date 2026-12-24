@@ -13,13 +13,17 @@ type OperationRoute = httproute.Route
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/AcceptChannelHandshake", Operation: "AcceptChannelHandshake"},
+	{Method: "POST", Pattern: "/CancelChannelContract", Operation: "CancelChannelContract"},
 	{Method: "POST", Pattern: "/CancelChannelHandshake", Operation: "CancelChannelHandshake"},
+	{Method: "POST", Pattern: "/CreateChannelContract", Operation: "CreateChannelContract"},
 	{Method: "POST", Pattern: "/CreateChannelHandshake", Operation: "CreateChannelHandshake"},
 	{Method: "POST", Pattern: "/CreateProgramManagementAccount", Operation: "CreateProgramManagementAccount"},
 	{Method: "POST", Pattern: "/CreateRelationship", Operation: "CreateRelationship"},
 	{Method: "POST", Pattern: "/DeleteProgramManagementAccount", Operation: "DeleteProgramManagementAccount"},
 	{Method: "POST", Pattern: "/DeleteRelationship", Operation: "DeleteRelationship"},
+	{Method: "POST", Pattern: "/GetChannelContract", Operation: "GetChannelContract"},
 	{Method: "POST", Pattern: "/GetRelationship", Operation: "GetRelationship"},
+	{Method: "POST", Pattern: "/ListChannelContracts", Operation: "ListChannelContracts"},
 	{Method: "POST", Pattern: "/ListChannelHandshakes", Operation: "ListChannelHandshakes"},
 	{Method: "POST", Pattern: "/ListProgramManagementAccounts", Operation: "ListProgramManagementAccounts"},
 	{Method: "POST", Pattern: "/ListRelationships", Operation: "ListRelationships"},

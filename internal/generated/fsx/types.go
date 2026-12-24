@@ -96,6 +96,38 @@ type CancelDataRepositoryTaskResponse struct {
 	TaskId    string `json:"taskId" xml:"TaskId"`
 }
 
+type CloneConfiguration struct {
+	ParentVolumeId string `json:"parentVolumeId" xml:"ParentVolumeId"`
+	SnapshotId     string `json:"snapshotId" xml:"SnapshotId"`
+}
+
+type ClusterPeer struct {
+	AllowedSvmIds             AllowedSvmIds                    `json:"allowedSvmIds" xml:"AllowedSvmIds"`
+	AllowedSvmMode            string                           `json:"allowedSvmMode" xml:"AllowedSvmMode"`
+	AuthenticationStatus      *ClusterPeerAuthenticationStatus `json:"authenticationStatus" xml:"AuthenticationStatus"`
+	ClusterPeerId             string                           `json:"clusterPeerId" xml:"ClusterPeerId"`
+	FileSystemId              string                           `json:"fileSystemId" xml:"FileSystemId"`
+	Lifecycle                 string                           `json:"lifecycle" xml:"Lifecycle"`
+	LifecycleTransitionReason *LifecycleTransitionReason       `json:"lifecycleTransitionReason" xml:"LifecycleTransitionReason"`
+	PassphraseSecretArn       string                           `json:"passphraseSecretArn" xml:"PassphraseSecretArn"`
+	PeerAddresses             PeerAddresses                    `json:"peerAddresses" xml:"PeerAddresses"`
+	PeerClusterName           string                           `json:"peerClusterName" xml:"PeerClusterName"`
+	ResourceARN               string                           `json:"resourceARN" xml:"ResourceARN"`
+	Status                    string                           `json:"status" xml:"Status"`
+	Tags                      Tags                             `json:"tags" xml:"Tags"`
+	UUID                      string                           `json:"uUID" xml:"UUID"`
+}
+
+type ClusterPeerAuthenticationStatus struct {
+	InUse string `json:"inUse" xml:"InUse"`
+	State string `json:"state" xml:"State"`
+}
+
+type ClusterPeerFilter struct {
+	Name   string                  `json:"name" xml:"Name"`
+	Values ClusterPeerFilterValues `json:"values" xml:"Values"`
+}
+
 type CompletionReport struct {
 	Enabled bool   `json:"enabled" xml:"Enabled"`
 	Format  string `json:"format" xml:"Format"`
@@ -172,6 +204,26 @@ type CreateBackupRequest struct {
 
 type CreateBackupResponse struct {
 	Backup *Backup `json:"backup" xml:"Backup"`
+}
+
+type CreateCloneConfiguration struct {
+	ParentVolumeId string `json:"parentVolumeId" xml:"ParentVolumeId"`
+	SnapshotId     string `json:"snapshotId" xml:"SnapshotId"`
+}
+
+type CreateClusterPeerRequest struct {
+	AllowedSvmIds       AllowedSvmIds `json:"allowedSvmIds" xml:"AllowedSvmIds"`
+	AllowedSvmMode      string        `json:"allowedSvmMode" xml:"AllowedSvmMode"`
+	ClientRequestToken  string        `json:"clientRequestToken" xml:"ClientRequestToken"`
+	FileSystemId        string        `json:"fileSystemId" xml:"FileSystemId"`
+	PassphraseSecretArn string        `json:"passphraseSecretArn" xml:"PassphraseSecretArn"`
+	PeerAddresses       PeerAddresses `json:"peerAddresses" xml:"PeerAddresses"`
+	PeerClusterName     string        `json:"peerClusterName" xml:"PeerClusterName"`
+	Tags                Tags          `json:"tags" xml:"Tags"`
+}
+
+type CreateClusterPeerResponse struct {
+	ClusterPeer *ClusterPeer `json:"clusterPeer" xml:"ClusterPeer"`
 }
 
 type CreateDataRepositoryAssociationRequest struct {
@@ -345,8 +397,15 @@ type CreateFileSystemWindowsConfiguration struct {
 	WeeklyMaintenanceStartTime              string                                   `json:"weeklyMaintenanceStartTime" xml:"WeeklyMaintenanceStartTime"`
 }
 
+type CreateOntapSnapshotConfiguration struct {
+	ExpiryTime         time.Time `json:"expiryTime" xml:"ExpiryTime"`
+	SnaplockExpiryTime time.Time `json:"snaplockExpiryTime" xml:"SnaplockExpiryTime"`
+	SnapmirrorLabel    string    `json:"snapmirrorLabel" xml:"SnapmirrorLabel"`
+}
+
 type CreateOntapVolumeConfiguration struct {
 	AggregateConfiguration   *CreateAggregateConfiguration `json:"aggregateConfiguration" xml:"AggregateConfiguration"`
+	CloneConfiguration       *CreateCloneConfiguration     `json:"cloneConfiguration" xml:"CloneConfiguration"`
 	CopyTagsToBackups        bool                          `json:"copyTagsToBackups" xml:"CopyTagsToBackups"`
 	JunctionPath             string                        `json:"junctionPath" xml:"JunctionPath"`
 	OntapVolumeType          string                        `json:"ontapVolumeType" xml:"OntapVolumeType"`
@@ -388,15 +447,83 @@ type CreateSnaplockConfiguration struct {
 	VolumeAppendModeEnabled bool                     `json:"volumeAppendModeEnabled" xml:"VolumeAppendModeEnabled"`
 }
 
+type CreateSnapmirrorDestination struct {
+	VolumeId string `json:"volumeId" xml:"VolumeId"`
+}
+
+type CreateSnapmirrorPolicyRequest struct {
+	ClientRequestToken        string                         `json:"clientRequestToken" xml:"ClientRequestToken"`
+	FileSystemId              string                         `json:"fileSystemId" xml:"FileSystemId"`
+	Name                      string                         `json:"name" xml:"Name"`
+	NetworkCompressionEnabled bool                           `json:"networkCompressionEnabled" xml:"NetworkCompressionEnabled"`
+	RetentionRules            SnapmirrorPolicyRetentionRules `json:"retentionRules" xml:"RetentionRules"`
+	SnapshotCopyMode          string                         `json:"snapshotCopyMode" xml:"SnapshotCopyMode"`
+	StorageVirtualMachineId   string                         `json:"storageVirtualMachineId" xml:"StorageVirtualMachineId"`
+	Tags                      Tags                           `json:"tags" xml:"Tags"`
+	ThrottleInKbps            int64                          `json:"throttleInKbps" xml:"ThrottleInKbps"`
+	TransferSchedule          string                         `json:"transferSchedule" xml:"TransferSchedule"`
+}
+
+type CreateSnapmirrorPolicyResponse struct {
+	SnapmirrorPolicy *SnapmirrorPolicy `json:"snapmirrorPolicy" xml:"SnapmirrorPolicy"`
+}
+
+type CreateSnapmirrorRelationshipRequest struct {
+	ClientRequestToken string                       `json:"clientRequestToken" xml:"ClientRequestToken"`
+	Destination        *CreateSnapmirrorDestination `json:"destination" xml:"Destination"`
+	PolicyId           string                       `json:"policyId" xml:"PolicyId"`
+	Source             *CreateSnapmirrorSource      `json:"source" xml:"Source"`
+	Tags               Tags                         `json:"tags" xml:"Tags"`
+	ThrottleInKbps     int64                        `json:"throttleInKbps" xml:"ThrottleInKbps"`
+	TransferSchedule   string                       `json:"transferSchedule" xml:"TransferSchedule"`
+}
+
+type CreateSnapmirrorRelationshipResponse struct {
+	SnapmirrorRelationship *SnapmirrorRelationship `json:"snapmirrorRelationship" xml:"SnapmirrorRelationship"`
+}
+
+type CreateSnapmirrorSource struct {
+	Path string `json:"path" xml:"Path"`
+}
+
+type CreateSnapshotPolicyRequest struct {
+	ClientRequestToken      string                     `json:"clientRequestToken" xml:"ClientRequestToken"`
+	Enabled                 bool                       `json:"enabled" xml:"Enabled"`
+	FileSystemId            string                     `json:"fileSystemId" xml:"FileSystemId"`
+	Name                    string                     `json:"name" xml:"Name"`
+	Schedules               SnapshotPolicyScheduleList `json:"schedules" xml:"Schedules"`
+	StorageVirtualMachineId string                     `json:"storageVirtualMachineId" xml:"StorageVirtualMachineId"`
+	Tags                    Tags                       `json:"tags" xml:"Tags"`
+}
+
+type CreateSnapshotPolicyResponse struct {
+	SnapshotPolicy *SnapshotPolicy `json:"snapshotPolicy" xml:"SnapshotPolicy"`
+}
+
 type CreateSnapshotRequest struct {
-	ClientRequestToken string `json:"clientRequestToken" xml:"ClientRequestToken"`
-	Name               string `json:"name" xml:"Name"`
-	Tags               Tags   `json:"tags" xml:"Tags"`
-	VolumeId           string `json:"volumeId" xml:"VolumeId"`
+	ClientRequestToken string                            `json:"clientRequestToken" xml:"ClientRequestToken"`
+	Name               string                            `json:"name" xml:"Name"`
+	OntapConfiguration *CreateOntapSnapshotConfiguration `json:"ontapConfiguration" xml:"OntapConfiguration"`
+	Tags               Tags                              `json:"tags" xml:"Tags"`
+	VolumeId           string                            `json:"volumeId" xml:"VolumeId"`
 }
 
 type CreateSnapshotResponse struct {
 	Snapshot *Snapshot `json:"snapshot" xml:"Snapshot"`
+}
+
+type CreateStorageVirtualMachinePeerRequest struct {
+	Applications            StorageVirtualMachinePeerApplications `json:"applications" xml:"Applications"`
+	ClientRequestToken      string                                `json:"clientRequestToken" xml:"ClientRequestToken"`
+	PeerClusterName         string                                `json:"peerClusterName" xml:"PeerClusterName"`
+	PeerSvmAlias            string                                `json:"peerSvmAlias" xml:"PeerSvmAlias"`
+	PeerSvmName             string                                `json:"peerSvmName" xml:"PeerSvmName"`
+	StorageVirtualMachineId string                                `json:"storageVirtualMachineId" xml:"StorageVirtualMachineId"`
+	Tags                    Tags                                  `json:"tags" xml:"Tags"`
+}
+
+type CreateStorageVirtualMachinePeerResponse struct {
+	StorageVirtualMachinePeer *StorageVirtualMachinePeer `json:"storageVirtualMachinePeer" xml:"StorageVirtualMachinePeer"`
 }
 
 type CreateStorageVirtualMachineRequest struct {
@@ -521,6 +648,16 @@ type DeleteBackupResponse struct {
 	Lifecycle string `json:"lifecycle" xml:"Lifecycle"`
 }
 
+type DeleteClusterPeerRequest struct {
+	ClientRequestToken string `json:"clientRequestToken" xml:"ClientRequestToken"`
+	ClusterPeerId      string `json:"clusterPeerId" xml:"ClusterPeerId"`
+}
+
+type DeleteClusterPeerResponse struct {
+	ClusterPeerId string `json:"clusterPeerId" xml:"ClusterPeerId"`
+	Lifecycle     string `json:"lifecycle" xml:"Lifecycle"`
+}
+
 type DeleteDataRepositoryAssociationRequest struct {
 	AssociationId          string `json:"associationId" xml:"AssociationId"`
 	ClientRequestToken     string `json:"clientRequestToken" xml:"ClientRequestToken"`
@@ -590,6 +727,36 @@ type DeleteFileSystemWindowsResponse struct {
 	FinalBackupTags Tags   `json:"finalBackupTags" xml:"FinalBackupTags"`
 }
 
+type DeleteSnapmirrorPolicyRequest struct {
+	ClientRequestToken string `json:"clientRequestToken" xml:"ClientRequestToken"`
+	SnapmirrorPolicyId string `json:"snapmirrorPolicyId" xml:"SnapmirrorPolicyId"`
+}
+
+type DeleteSnapmirrorPolicyResponse struct {
+	Lifecycle          string `json:"lifecycle" xml:"Lifecycle"`
+	SnapmirrorPolicyId string `json:"snapmirrorPolicyId" xml:"SnapmirrorPolicyId"`
+}
+
+type DeleteSnapmirrorRelationshipRequest struct {
+	ClientRequestToken       string `json:"clientRequestToken" xml:"ClientRequestToken"`
+	SnapmirrorRelationshipId string `json:"snapmirrorRelationshipId" xml:"SnapmirrorRelationshipId"`
+}
+
+type DeleteSnapmirrorRelationshipResponse struct {
+	Lifecycle                string `json:"lifecycle" xml:"Lifecycle"`
+	SnapmirrorRelationshipId string `json:"snapmirrorRelationshipId" xml:"SnapmirrorRelationshipId"`
+}
+
+type DeleteSnapshotPolicyRequest struct {
+	ClientRequestToken string `json:"clientRequestToken" xml:"ClientRequestToken"`
+	SnapshotPolicyId   string `json:"snapshotPolicyId" xml:"SnapshotPolicyId"`
+}
+
+type DeleteSnapshotPolicyResponse struct {
+	Lifecycle        string `json:"lifecycle" xml:"Lifecycle"`
+	SnapshotPolicyId string `json:"snapshotPolicyId" xml:"SnapshotPolicyId"`
+}
+
 type DeleteSnapshotRequest struct {
 	ClientRequestToken string `json:"clientRequestToken" xml:"ClientRequestToken"`
 	SnapshotId         string `json:"snapshotId" xml:"SnapshotId"`
@@ -598,6 +765,16 @@ type DeleteSnapshotRequest struct {
 type DeleteSnapshotResponse struct {
 	Lifecycle  string `json:"lifecycle" xml:"Lifecycle"`
 	SnapshotId string `json:"snapshotId" xml:"SnapshotId"`
+}
+
+type DeleteStorageVirtualMachinePeerRequest struct {
+	ClientRequestToken          string `json:"clientRequestToken" xml:"ClientRequestToken"`
+	StorageVirtualMachinePeerId string `json:"storageVirtualMachinePeerId" xml:"StorageVirtualMachinePeerId"`
+}
+
+type DeleteStorageVirtualMachinePeerResponse struct {
+	Lifecycle                   string `json:"lifecycle" xml:"Lifecycle"`
+	StorageVirtualMachinePeerId string `json:"storageVirtualMachinePeerId" xml:"StorageVirtualMachinePeerId"`
 }
 
 type DeleteStorageVirtualMachineRequest struct {
@@ -648,6 +825,18 @@ type DescribeBackupsRequest struct {
 type DescribeBackupsResponse struct {
 	Backups   Backups `json:"backups" xml:"Backups"`
 	NextToken string  `json:"nextToken" xml:"NextToken"`
+}
+
+type DescribeClusterPeersRequest struct {
+	ClusterPeerIds ClusterPeerIds     `json:"clusterPeerIds" xml:"ClusterPeerIds"`
+	Filters        ClusterPeerFilters `json:"filters" xml:"Filters"`
+	MaxResults     int32              `json:"maxResults" xml:"MaxResults"`
+	NextToken      string             `json:"nextToken" xml:"NextToken"`
+}
+
+type DescribeClusterPeersResponse struct {
+	ClusterPeers ClusterPeers `json:"clusterPeers" xml:"ClusterPeers"`
+	NextToken    string       `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeDataRepositoryAssociationsRequest struct {
@@ -727,6 +916,42 @@ type DescribeSharedVpcConfigurationResponse struct {
 	EnableFsxRouteTableUpdatesFromParticipantAccounts string `json:"enableFsxRouteTableUpdatesFromParticipantAccounts" xml:"EnableFsxRouteTableUpdatesFromParticipantAccounts"`
 }
 
+type DescribeSnapmirrorPoliciesRequest struct {
+	Filters             SnapmirrorPolicyFilters `json:"filters" xml:"Filters"`
+	MaxResults          int32                   `json:"maxResults" xml:"MaxResults"`
+	NextToken           string                  `json:"nextToken" xml:"NextToken"`
+	SnapmirrorPolicyIds SnapmirrorPolicyIds     `json:"snapmirrorPolicyIds" xml:"SnapmirrorPolicyIds"`
+}
+
+type DescribeSnapmirrorPoliciesResponse struct {
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
+	SnapmirrorPolicies SnapmirrorPolicies `json:"snapmirrorPolicies" xml:"SnapmirrorPolicies"`
+}
+
+type DescribeSnapmirrorRelationshipsRequest struct {
+	Filters                   SnapmirrorRelationshipFilters `json:"filters" xml:"Filters"`
+	MaxResults                int32                         `json:"maxResults" xml:"MaxResults"`
+	NextToken                 string                        `json:"nextToken" xml:"NextToken"`
+	SnapmirrorRelationshipIds SnapmirrorRelationshipIds     `json:"snapmirrorRelationshipIds" xml:"SnapmirrorRelationshipIds"`
+}
+
+type DescribeSnapmirrorRelationshipsResponse struct {
+	NextToken               string                  `json:"nextToken" xml:"NextToken"`
+	SnapmirrorRelationships SnapmirrorRelationships `json:"snapmirrorRelationships" xml:"SnapmirrorRelationships"`
+}
+
+type DescribeSnapshotPoliciesRequest struct {
+	Filters           SnapshotPolicyFilters `json:"filters" xml:"Filters"`
+	MaxResults        int32                 `json:"maxResults" xml:"MaxResults"`
+	NextToken         string                `json:"nextToken" xml:"NextToken"`
+	SnapshotPolicyIds SnapshotPolicyIds     `json:"snapshotPolicyIds" xml:"SnapshotPolicyIds"`
+}
+
+type DescribeSnapshotPoliciesResponse struct {
+	NextToken        string           `json:"nextToken" xml:"NextToken"`
+	SnapshotPolicies SnapshotPolicies `json:"snapshotPolicies" xml:"SnapshotPolicies"`
+}
+
 type DescribeSnapshotsRequest struct {
 	Filters       SnapshotFilters `json:"filters" xml:"Filters"`
 	IncludeShared bool            `json:"includeShared" xml:"IncludeShared"`
@@ -738,6 +963,18 @@ type DescribeSnapshotsRequest struct {
 type DescribeSnapshotsResponse struct {
 	NextToken string    `json:"nextToken" xml:"NextToken"`
 	Snapshots Snapshots `json:"snapshots" xml:"Snapshots"`
+}
+
+type DescribeStorageVirtualMachinePeersRequest struct {
+	Filters                      StorageVirtualMachinePeerFilters `json:"filters" xml:"Filters"`
+	MaxResults                   int32                            `json:"maxResults" xml:"MaxResults"`
+	NextToken                    string                           `json:"nextToken" xml:"NextToken"`
+	StorageVirtualMachinePeerIds StorageVirtualMachinePeerIds     `json:"storageVirtualMachinePeerIds" xml:"StorageVirtualMachinePeerIds"`
+}
+
+type DescribeStorageVirtualMachinePeersResponse struct {
+	NextToken                  string                     `json:"nextToken" xml:"NextToken"`
+	StorageVirtualMachinePeers StorageVirtualMachinePeers `json:"storageVirtualMachinePeers" xml:"StorageVirtualMachinePeers"`
 }
 
 type DescribeStorageVirtualMachinesRequest struct {
@@ -914,7 +1151,8 @@ type Filter struct {
 }
 
 type LifecycleTransitionReason struct {
-	Message string `json:"message" xml:"Message"`
+	Message    string      `json:"message" xml:"Message"`
+	OntapError *OntapError `json:"ontapError" xml:"OntapError"`
 }
 
 type ListTagsForResourceRequest struct {
@@ -973,6 +1211,11 @@ type NFSDataRepositoryConfiguration struct {
 	Version          string            `json:"version" xml:"Version"`
 }
 
+type OntapError struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
 type OntapFileSystemConfiguration struct {
 	AutomaticBackupRetentionDays  int32                  `json:"automaticBackupRetentionDays" xml:"AutomaticBackupRetentionDays"`
 	DailyAutomaticBackupStartTime string                 `json:"dailyAutomaticBackupStartTime" xml:"DailyAutomaticBackupStartTime"`
@@ -996,12 +1239,21 @@ type OntapFileSystemIdentity struct {
 	WindowsUser *OntapWindowsFileSystemUser `json:"windowsUser" xml:"WindowsUser"`
 }
 
+type OntapSnapshotConfiguration struct {
+	ExpiryTime         time.Time `json:"expiryTime" xml:"ExpiryTime"`
+	SizeInMegabytes    int64     `json:"sizeInMegabytes" xml:"SizeInMegabytes"`
+	SnaplockExpiryTime time.Time `json:"snaplockExpiryTime" xml:"SnaplockExpiryTime"`
+	SnapmirrorLabel    string    `json:"snapmirrorLabel" xml:"SnapmirrorLabel"`
+	UUID               string    `json:"uUID" xml:"UUID"`
+}
+
 type OntapUnixFileSystemUser struct {
 	Name string `json:"name" xml:"Name"`
 }
 
 type OntapVolumeConfiguration struct {
 	AggregateConfiguration    *AggregateConfiguration `json:"aggregateConfiguration" xml:"AggregateConfiguration"`
+	CloneConfiguration        *CloneConfiguration     `json:"cloneConfiguration" xml:"CloneConfiguration"`
 	CopyTagsToBackups         bool                    `json:"copyTagsToBackups" xml:"CopyTagsToBackups"`
 	FlexCacheEndpointType     string                  `json:"flexCacheEndpointType" xml:"FlexCacheEndpointType"`
 	JunctionPath              string                  `json:"junctionPath" xml:"JunctionPath"`
@@ -1224,21 +1476,138 @@ type SnaplockRetentionPeriod struct {
 	MinimumRetention *RetentionPeriod `json:"minimumRetention" xml:"MinimumRetention"`
 }
 
+type SnapmirrorDestination struct {
+	Path     string `json:"path" xml:"Path"`
+	VolumeId string `json:"volumeId" xml:"VolumeId"`
+}
+
+type SnapmirrorExportedSnapshot struct {
+	SnapshotId   string `json:"snapshotId" xml:"SnapshotId"`
+	SnapshotName string `json:"snapshotName" xml:"SnapshotName"`
+}
+
+type SnapmirrorPolicy struct {
+	FileSystemId              string                         `json:"fileSystemId" xml:"FileSystemId"`
+	Lifecycle                 string                         `json:"lifecycle" xml:"Lifecycle"`
+	LifecycleTransitionReason *LifecycleTransitionReason     `json:"lifecycleTransitionReason" xml:"LifecycleTransitionReason"`
+	Name                      string                         `json:"name" xml:"Name"`
+	NetworkCompressionEnabled bool                           `json:"networkCompressionEnabled" xml:"NetworkCompressionEnabled"`
+	ResourceARN               string                         `json:"resourceARN" xml:"ResourceARN"`
+	RetentionRules            SnapmirrorPolicyRetentionRules `json:"retentionRules" xml:"RetentionRules"`
+	Scope                     string                         `json:"scope" xml:"Scope"`
+	SnapmirrorPolicyId        string                         `json:"snapmirrorPolicyId" xml:"SnapmirrorPolicyId"`
+	SnapshotCopyMode          string                         `json:"snapshotCopyMode" xml:"SnapshotCopyMode"`
+	StorageVirtualMachineId   string                         `json:"storageVirtualMachineId" xml:"StorageVirtualMachineId"`
+	Tags                      Tags                           `json:"tags" xml:"Tags"`
+	ThrottleInKbps            int64                          `json:"throttleInKbps" xml:"ThrottleInKbps"`
+	TransferSchedule          string                         `json:"transferSchedule" xml:"TransferSchedule"`
+	UUID                      string                         `json:"uUID" xml:"UUID"`
+}
+
+type SnapmirrorPolicyFilter struct {
+	Name   string                       `json:"name" xml:"Name"`
+	Values SnapmirrorPolicyFilterValues `json:"values" xml:"Values"`
+}
+
+type SnapmirrorPolicyRetentionRule struct {
+	Count            int32  `json:"count" xml:"Count"`
+	CreationSchedule string `json:"creationSchedule" xml:"CreationSchedule"`
+	Label            string `json:"label" xml:"Label"`
+}
+
+type SnapmirrorRelationship struct {
+	Destination               *SnapmirrorDestination        `json:"destination" xml:"Destination"`
+	ExportedSnapshot          *SnapmirrorExportedSnapshot   `json:"exportedSnapshot" xml:"ExportedSnapshot"`
+	FileSystemId              string                        `json:"fileSystemId" xml:"FileSystemId"`
+	Healthy                   bool                          `json:"healthy" xml:"Healthy"`
+	LagTimeInMinutes          int64                         `json:"lagTimeInMinutes" xml:"LagTimeInMinutes"`
+	Lifecycle                 string                        `json:"lifecycle" xml:"Lifecycle"`
+	LifecycleTransitionReason *LifecycleTransitionReason    `json:"lifecycleTransitionReason" xml:"LifecycleTransitionReason"`
+	ResourceARN               string                        `json:"resourceARN" xml:"ResourceARN"`
+	SnapmirrorPolicy          *SnapmirrorRelationshipPolicy `json:"snapmirrorPolicy" xml:"SnapmirrorPolicy"`
+	SnapmirrorRelationshipId  string                        `json:"snapmirrorRelationshipId" xml:"SnapmirrorRelationshipId"`
+	Source                    *SnapmirrorSource             `json:"source" xml:"Source"`
+	State                     string                        `json:"state" xml:"State"`
+	Tags                      Tags                          `json:"tags" xml:"Tags"`
+	ThrottleInKbps            int64                         `json:"throttleInKbps" xml:"ThrottleInKbps"`
+	TransferSchedule          string                        `json:"transferSchedule" xml:"TransferSchedule"`
+	TransferState             *SnapmirrorTransferState      `json:"transferState" xml:"TransferState"`
+	UUID                      string                        `json:"uUID" xml:"UUID"`
+	UnhealthyReason           string                        `json:"unhealthyReason" xml:"UnhealthyReason"`
+}
+
+type SnapmirrorRelationshipFilter struct {
+	Name   string                             `json:"name" xml:"Name"`
+	Values SnapmirrorRelationshipFilterValues `json:"values" xml:"Values"`
+}
+
+type SnapmirrorRelationshipPolicy struct {
+	PolicyId   string `json:"policyId" xml:"PolicyId"`
+	PolicyName string `json:"policyName" xml:"PolicyName"`
+}
+
+type SnapmirrorSource struct {
+	Path string `json:"path" xml:"Path"`
+}
+
+type SnapmirrorTransferState struct {
+	BytesTransferred int64     `json:"bytesTransferred" xml:"BytesTransferred"`
+	Duration         string    `json:"duration" xml:"Duration"`
+	EndTime          time.Time `json:"endTime" xml:"EndTime"`
+	State            string    `json:"state" xml:"State"`
+	Type             string    `json:"type" xml:"Type"`
+}
+
 type Snapshot struct {
-	AdministrativeActions     AdministrativeActions      `json:"administrativeActions" xml:"AdministrativeActions"`
-	CreationTime              time.Time                  `json:"creationTime" xml:"CreationTime"`
-	Lifecycle                 string                     `json:"lifecycle" xml:"Lifecycle"`
-	LifecycleTransitionReason *LifecycleTransitionReason `json:"lifecycleTransitionReason" xml:"LifecycleTransitionReason"`
-	Name                      string                     `json:"name" xml:"Name"`
-	ResourceARN               string                     `json:"resourceARN" xml:"ResourceARN"`
-	SnapshotId                string                     `json:"snapshotId" xml:"SnapshotId"`
-	Tags                      Tags                       `json:"tags" xml:"Tags"`
-	VolumeId                  string                     `json:"volumeId" xml:"VolumeId"`
+	AdministrativeActions     AdministrativeActions       `json:"administrativeActions" xml:"AdministrativeActions"`
+	CreationTime              time.Time                   `json:"creationTime" xml:"CreationTime"`
+	Lifecycle                 string                      `json:"lifecycle" xml:"Lifecycle"`
+	LifecycleTransitionReason *LifecycleTransitionReason  `json:"lifecycleTransitionReason" xml:"LifecycleTransitionReason"`
+	Name                      string                      `json:"name" xml:"Name"`
+	OntapConfiguration        *OntapSnapshotConfiguration `json:"ontapConfiguration" xml:"OntapConfiguration"`
+	ResourceARN               string                      `json:"resourceARN" xml:"ResourceARN"`
+	SnapshotId                string                      `json:"snapshotId" xml:"SnapshotId"`
+	SnapshotType              string                      `json:"snapshotType" xml:"SnapshotType"`
+	Tags                      Tags                        `json:"tags" xml:"Tags"`
+	VolumeId                  string                      `json:"volumeId" xml:"VolumeId"`
 }
 
 type SnapshotFilter struct {
 	Name   string               `json:"name" xml:"Name"`
 	Values SnapshotFilterValues `json:"values" xml:"Values"`
+}
+
+type SnapshotPolicy struct {
+	Enabled                   bool                       `json:"enabled" xml:"Enabled"`
+	FileSystemId              string                     `json:"fileSystemId" xml:"FileSystemId"`
+	Lifecycle                 string                     `json:"lifecycle" xml:"Lifecycle"`
+	LifecycleTransitionReason *LifecycleTransitionReason `json:"lifecycleTransitionReason" xml:"LifecycleTransitionReason"`
+	Name                      string                     `json:"name" xml:"Name"`
+	ResourceARN               string                     `json:"resourceARN" xml:"ResourceARN"`
+	Schedules                 SnapshotPolicyScheduleList `json:"schedules" xml:"Schedules"`
+	Scope                     string                     `json:"scope" xml:"Scope"`
+	SnapshotPolicyId          string                     `json:"snapshotPolicyId" xml:"SnapshotPolicyId"`
+	StorageVirtualMachineId   string                     `json:"storageVirtualMachineId" xml:"StorageVirtualMachineId"`
+	Tags                      Tags                       `json:"tags" xml:"Tags"`
+	UUID                      string                     `json:"uUID" xml:"UUID"`
+}
+
+type SnapshotPolicyFilter struct {
+	Name   string                     `json:"name" xml:"Name"`
+	Values SnapshotPolicyFilterValues `json:"values" xml:"Values"`
+}
+
+type SnapshotPolicyRetentionPeriod struct {
+	Type  string `json:"type" xml:"Type"`
+	Value int32  `json:"value" xml:"Value"`
+}
+
+type SnapshotPolicySchedule struct {
+	Count           int32                          `json:"count" xml:"Count"`
+	Name            string                         `json:"name" xml:"Name"`
+	Prefix          string                         `json:"prefix" xml:"Prefix"`
+	RetentionPeriod *SnapshotPolicyRetentionPeriod `json:"retentionPeriod" xml:"RetentionPeriod"`
+	SnapmirrorLabel string                         `json:"snapmirrorLabel" xml:"SnapmirrorLabel"`
 }
 
 type StartMisconfiguredStateRecoveryRequest struct {
@@ -1269,6 +1638,27 @@ type StorageVirtualMachine struct {
 type StorageVirtualMachineFilter struct {
 	Name   string                            `json:"name" xml:"Name"`
 	Values StorageVirtualMachineFilterValues `json:"values" xml:"Values"`
+}
+
+type StorageVirtualMachinePeer struct {
+	Applications                StorageVirtualMachinePeerApplications `json:"applications" xml:"Applications"`
+	FileSystemId                string                                `json:"fileSystemId" xml:"FileSystemId"`
+	Lifecycle                   string                                `json:"lifecycle" xml:"Lifecycle"`
+	LifecycleTransitionReason   *LifecycleTransitionReason            `json:"lifecycleTransitionReason" xml:"LifecycleTransitionReason"`
+	PeerClusterName             string                                `json:"peerClusterName" xml:"PeerClusterName"`
+	PeerSvmAlias                string                                `json:"peerSvmAlias" xml:"PeerSvmAlias"`
+	PeerSvmName                 string                                `json:"peerSvmName" xml:"PeerSvmName"`
+	ResourceARN                 string                                `json:"resourceARN" xml:"ResourceARN"`
+	State                       string                                `json:"state" xml:"State"`
+	StorageVirtualMachineId     string                                `json:"storageVirtualMachineId" xml:"StorageVirtualMachineId"`
+	StorageVirtualMachinePeerId string                                `json:"storageVirtualMachinePeerId" xml:"StorageVirtualMachinePeerId"`
+	Tags                        Tags                                  `json:"tags" xml:"Tags"`
+	UUID                        string                                `json:"uUID" xml:"UUID"`
+}
+
+type StorageVirtualMachinePeerFilter struct {
+	Name   string                                `json:"name" xml:"Name"`
+	Values StorageVirtualMachinePeerFilterValues `json:"values" xml:"Values"`
 }
 
 type SvmActiveDirectoryConfiguration struct {
@@ -1313,6 +1703,21 @@ type UntagResourceRequest struct {
 }
 
 type UntagResourceResponse struct {
+}
+
+type UpdateCloneConfiguration struct {
+	SplitAction string `json:"splitAction" xml:"SplitAction"`
+}
+
+type UpdateClusterPeerRequest struct {
+	ClientRequestToken string        `json:"clientRequestToken" xml:"ClientRequestToken"`
+	ClusterPeerId      string        `json:"clusterPeerId" xml:"ClusterPeerId"`
+	PeerAddresses      PeerAddresses `json:"peerAddresses" xml:"PeerAddresses"`
+	PeerClusterName    string        `json:"peerClusterName" xml:"PeerClusterName"`
+}
+
+type UpdateClusterPeerResponse struct {
+	ClusterPeer *ClusterPeer `json:"clusterPeer" xml:"ClusterPeer"`
 }
 
 type UpdateDataRepositoryAssociationRequest struct {
@@ -1415,7 +1820,14 @@ type UpdateFileSystemWindowsConfiguration struct {
 	WeeklyMaintenanceStartTime              string                                          `json:"weeklyMaintenanceStartTime" xml:"WeeklyMaintenanceStartTime"`
 }
 
+type UpdateOntapSnapshotConfiguration struct {
+	ExpiryTime         time.Time `json:"expiryTime" xml:"ExpiryTime"`
+	SnaplockExpiryTime time.Time `json:"snaplockExpiryTime" xml:"SnaplockExpiryTime"`
+	SnapmirrorLabel    string    `json:"snapmirrorLabel" xml:"SnapmirrorLabel"`
+}
+
 type UpdateOntapVolumeConfiguration struct {
+	CloneConfiguration       *UpdateCloneConfiguration    `json:"cloneConfiguration" xml:"CloneConfiguration"`
 	CopyTagsToBackups        bool                         `json:"copyTagsToBackups" xml:"CopyTagsToBackups"`
 	JunctionPath             string                       `json:"junctionPath" xml:"JunctionPath"`
 	SecurityStyle            string                       `json:"securityStyle" xml:"SecurityStyle"`
@@ -1454,14 +1866,63 @@ type UpdateSnaplockConfiguration struct {
 	VolumeAppendModeEnabled bool                     `json:"volumeAppendModeEnabled" xml:"VolumeAppendModeEnabled"`
 }
 
-type UpdateSnapshotRequest struct {
+type UpdateSnapmirrorPolicyRequest struct {
+	ClientRequestToken        string                         `json:"clientRequestToken" xml:"ClientRequestToken"`
+	NetworkCompressionEnabled bool                           `json:"networkCompressionEnabled" xml:"NetworkCompressionEnabled"`
+	RetentionRules            SnapmirrorPolicyRetentionRules `json:"retentionRules" xml:"RetentionRules"`
+	SnapmirrorPolicyId        string                         `json:"snapmirrorPolicyId" xml:"SnapmirrorPolicyId"`
+	ThrottleInKbps            int64                          `json:"throttleInKbps" xml:"ThrottleInKbps"`
+	TransferSchedule          string                         `json:"transferSchedule" xml:"TransferSchedule"`
+}
+
+type UpdateSnapmirrorPolicyResponse struct {
+	SnapmirrorPolicy *SnapmirrorPolicy `json:"snapmirrorPolicy" xml:"SnapmirrorPolicy"`
+}
+
+type UpdateSnapmirrorRelationshipRequest struct {
+	ClientRequestToken       string `json:"clientRequestToken" xml:"ClientRequestToken"`
+	PolicyId                 string `json:"policyId" xml:"PolicyId"`
+	SnapmirrorRelationshipId string `json:"snapmirrorRelationshipId" xml:"SnapmirrorRelationshipId"`
+	State                    string `json:"state" xml:"State"`
+	ThrottleInKbps           int64  `json:"throttleInKbps" xml:"ThrottleInKbps"`
+	TransferSchedule         string `json:"transferSchedule" xml:"TransferSchedule"`
+}
+
+type UpdateSnapmirrorRelationshipResponse struct {
+	SnapmirrorRelationship *SnapmirrorRelationship `json:"snapmirrorRelationship" xml:"SnapmirrorRelationship"`
+}
+
+type UpdateSnapshotPolicyRequest struct {
 	ClientRequestToken string `json:"clientRequestToken" xml:"ClientRequestToken"`
-	Name               string `json:"name" xml:"Name"`
-	SnapshotId         string `json:"snapshotId" xml:"SnapshotId"`
+	Enabled            bool   `json:"enabled" xml:"Enabled"`
+	SnapshotPolicyId   string `json:"snapshotPolicyId" xml:"SnapshotPolicyId"`
+}
+
+type UpdateSnapshotPolicyResponse struct {
+	SnapshotPolicy *SnapshotPolicy `json:"snapshotPolicy" xml:"SnapshotPolicy"`
+}
+
+type UpdateSnapshotRequest struct {
+	ClientRequestToken string                            `json:"clientRequestToken" xml:"ClientRequestToken"`
+	Name               string                            `json:"name" xml:"Name"`
+	OntapConfiguration *UpdateOntapSnapshotConfiguration `json:"ontapConfiguration" xml:"OntapConfiguration"`
+	SnapshotId         string                            `json:"snapshotId" xml:"SnapshotId"`
 }
 
 type UpdateSnapshotResponse struct {
 	Snapshot *Snapshot `json:"snapshot" xml:"Snapshot"`
+}
+
+type UpdateStorageVirtualMachinePeerRequest struct {
+	Applications                StorageVirtualMachinePeerApplications `json:"applications" xml:"Applications"`
+	ClientRequestToken          string                                `json:"clientRequestToken" xml:"ClientRequestToken"`
+	PeerSvmAlias                string                                `json:"peerSvmAlias" xml:"PeerSvmAlias"`
+	State                       string                                `json:"state" xml:"State"`
+	StorageVirtualMachinePeerId string                                `json:"storageVirtualMachinePeerId" xml:"StorageVirtualMachinePeerId"`
+}
+
+type UpdateStorageVirtualMachinePeerResponse struct {
+	StorageVirtualMachinePeer *StorageVirtualMachinePeer `json:"storageVirtualMachinePeer" xml:"StorageVirtualMachinePeer"`
 }
 
 type UpdateStorageVirtualMachineRequest struct {
@@ -1555,11 +2016,21 @@ type Aggregates []string
 
 type Aliases []*Alias
 
+type AllowedSvmIds []string
+
 type AlternateDNSNames []string
 
 type BackupIds []string
 
 type Backups []*Backup
+
+type ClusterPeerFilterValues []string
+
+type ClusterPeerFilters []*ClusterPeerFilter
+
+type ClusterPeerIds []string
+
+type ClusterPeers []*ClusterPeer
 
 type CreateFileCacheDataRepositoryAssociations []*FileCacheDataRepositoryAssociation
 
@@ -1613,6 +2084,8 @@ type OpenZFSNfsExports []*OpenZFSNfsExport
 
 type OpenZFSUserAndGroupQuotas []*OpenZFSUserOrGroupQuota
 
+type PeerAddresses []string
+
 type RepositoryDnsIps []string
 
 type RestoreOpenZFSVolumeOptions []string
@@ -1629,11 +2102,39 @@ type S3AccessPointAttachmentsFilters []*S3AccessPointAttachmentsFilter
 
 type SecurityGroupIds []string
 
+type SnapmirrorPolicies []*SnapmirrorPolicy
+
+type SnapmirrorPolicyFilterValues []string
+
+type SnapmirrorPolicyFilters []*SnapmirrorPolicyFilter
+
+type SnapmirrorPolicyIds []string
+
+type SnapmirrorPolicyRetentionRules []*SnapmirrorPolicyRetentionRule
+
+type SnapmirrorRelationshipFilterValues []string
+
+type SnapmirrorRelationshipFilters []*SnapmirrorRelationshipFilter
+
+type SnapmirrorRelationshipIds []string
+
+type SnapmirrorRelationships []*SnapmirrorRelationship
+
 type SnapshotFilterValues []string
 
 type SnapshotFilters []*SnapshotFilter
 
 type SnapshotIds []string
+
+type SnapshotPolicies []*SnapshotPolicy
+
+type SnapshotPolicyFilterValues []string
+
+type SnapshotPolicyFilters []*SnapshotPolicyFilter
+
+type SnapshotPolicyIds []string
+
+type SnapshotPolicyScheduleList []*SnapshotPolicySchedule
 
 type Snapshots []*Snapshot
 
@@ -1642,6 +2143,16 @@ type StorageVirtualMachineFilterValues []string
 type StorageVirtualMachineFilters []*StorageVirtualMachineFilter
 
 type StorageVirtualMachineIds []string
+
+type StorageVirtualMachinePeerApplications []string
+
+type StorageVirtualMachinePeerFilterValues []string
+
+type StorageVirtualMachinePeerFilters []*StorageVirtualMachinePeerFilter
+
+type StorageVirtualMachinePeerIds []string
+
+type StorageVirtualMachinePeers []*StorageVirtualMachinePeer
 
 type StorageVirtualMachines []*StorageVirtualMachine
 

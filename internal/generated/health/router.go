@@ -12,6 +12,8 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "", Pattern: "", Operation: "ConfigureTags"},
+	{Method: "", Pattern: "", Operation: "ConfigureTagsForOrganization"},
 	{Method: "", Pattern: "", Operation: "DescribeAffectedAccountsForOrganization"},
 	{Method: "", Pattern: "", Operation: "DescribeAffectedEntities"},
 	{Method: "", Pattern: "", Operation: "DescribeAffectedEntitiesForOrganization"},
@@ -24,8 +26,19 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "DescribeEvents"},
 	{Method: "", Pattern: "", Operation: "DescribeEventsForOrganization"},
 	{Method: "", Pattern: "", Operation: "DescribeHealthServiceStatusForOrganization"},
+	{Method: "", Pattern: "", Operation: "DescribeServiceLifecycle"},
+	{Method: "", Pattern: "", Operation: "DescribeTagKeys"},
+	{Method: "", Pattern: "", Operation: "DescribeTagKeysForOrganization"},
+	{Method: "", Pattern: "", Operation: "DescribeTags"},
+	{Method: "", Pattern: "", Operation: "DescribeTagsForOrganization"},
+	{Method: "", Pattern: "", Operation: "DescribeTagsOnboardingStatus"},
+	{Method: "", Pattern: "", Operation: "DescribeTagsOnboardingStatusForOrganization"},
 	{Method: "", Pattern: "", Operation: "DisableHealthServiceAccessForOrganization"},
+	{Method: "", Pattern: "", Operation: "DisableTags"},
+	{Method: "", Pattern: "", Operation: "DisableTagsForOrganization"},
 	{Method: "", Pattern: "", Operation: "EnableHealthServiceAccessForOrganization"},
+	{Method: "", Pattern: "", Operation: "EnableTags"},
+	{Method: "", Pattern: "", Operation: "EnableTagsForOrganization"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

@@ -35,6 +35,10 @@ func (b *BaseProvider) AddFlowVpcInterfaces(ctx context.Context, input *AddFlowV
 	return nil, fmt.Errorf("AddFlowVpcInterfaces: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) BatchGetDestinationEndpoint(ctx context.Context, input *BatchGetDestinationEndpointRequest) (*BatchGetDestinationEndpointResponse, error) {
+	return nil, fmt.Errorf("BatchGetDestinationEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchGetRouterInput(ctx context.Context, input *BatchGetRouterInputRequest) (*BatchGetRouterInputResponse, error) {
 	return nil, fmt.Errorf("BatchGetRouterInput: %w", ErrNotImplemented)
 }
@@ -45,6 +49,14 @@ func (b *BaseProvider) BatchGetRouterNetworkInterface(ctx context.Context, input
 
 func (b *BaseProvider) BatchGetRouterOutput(ctx context.Context, input *BatchGetRouterOutputRequest) (*BatchGetRouterOutputResponse, error) {
 	return nil, fmt.Errorf("BatchGetRouterOutput: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetSourceEndpoint(ctx context.Context, input *BatchGetSourceEndpointRequest) (*BatchGetSourceEndpointResponse, error) {
+	return nil, fmt.Errorf("BatchGetSourceEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ConnectEndpoints(ctx context.Context, input *ConnectEndpointsRequest) (*ConnectEndpointsResponse, error) {
+	return nil, fmt.Errorf("ConnectEndpoints: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateBridge(ctx context.Context, input *CreateBridgeRequest) (*CreateBridgeResponse, error) {
@@ -95,8 +107,16 @@ func (b *BaseProvider) DeleteRouterOutput(ctx context.Context, input *DeleteRout
 	return nil, fmt.Errorf("DeleteRouterOutput: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeregisterDestinationEndpoint(ctx context.Context, input *DeregisterDestinationEndpointRequest) (*DeregisterDestinationEndpointResponse, error) {
+	return nil, fmt.Errorf("DeregisterDestinationEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeregisterGatewayInstance(ctx context.Context, input *DeregisterGatewayInstanceRequest) (*DeregisterGatewayInstanceResponse, error) {
 	return nil, fmt.Errorf("DeregisterGatewayInstance: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeregisterSourceEndpoint(ctx context.Context, input *DeregisterSourceEndpointRequest) (*DeregisterSourceEndpointResponse, error) {
+	return nil, fmt.Errorf("DeregisterSourceEndpoint: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeBridge(ctx context.Context, input *DescribeBridgeRequest) (*DescribeBridgeResponse, error) {
@@ -131,6 +151,14 @@ func (b *BaseProvider) DescribeReservation(ctx context.Context, input *DescribeR
 	return nil, fmt.Errorf("DescribeReservation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisconnectEndpoints(ctx context.Context, input *DisconnectEndpointsRequest) (*DisconnectEndpointsResponse, error) {
+	return nil, fmt.Errorf("DisconnectEndpoints: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDestinationEndpoint(ctx context.Context, input *GetDestinationEndpointRequest) (*GetDestinationEndpointResponse, error) {
+	return nil, fmt.Errorf("GetDestinationEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetRouterInput(ctx context.Context, input *GetRouterInputRequest) (*GetRouterInputResponse, error) {
 	return nil, fmt.Errorf("GetRouterInput: %w", ErrNotImplemented)
 }
@@ -151,12 +179,20 @@ func (b *BaseProvider) GetRouterOutput(ctx context.Context, input *GetRouterOutp
 	return nil, fmt.Errorf("GetRouterOutput: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetSourceEndpoint(ctx context.Context, input *GetSourceEndpointRequest) (*GetSourceEndpointResponse, error) {
+	return nil, fmt.Errorf("GetSourceEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GrantFlowEntitlements(ctx context.Context, input *GrantFlowEntitlementsRequest) (*GrantFlowEntitlementsResponse, error) {
 	return nil, fmt.Errorf("GrantFlowEntitlements: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListBridges(ctx context.Context, input *ListBridgesRequest) (*ListBridgesResponse, error) {
 	return nil, fmt.Errorf("ListBridges: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDestinationEndpoints(ctx context.Context, input *ListDestinationEndpointsRequest) (*ListDestinationEndpointsResponse, error) {
+	return nil, fmt.Errorf("ListDestinationEndpoints: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListEntitlements(ctx context.Context, input *ListEntitlementsRequest) (*ListEntitlementsResponse, error) {
@@ -195,6 +231,10 @@ func (b *BaseProvider) ListRouterOutputs(ctx context.Context, input *ListRouterO
 	return nil, fmt.Errorf("ListRouterOutputs: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListSourceEndpoints(ctx context.Context, input *ListSourceEndpointsRequest) (*ListSourceEndpointsResponse, error) {
+	return nil, fmt.Errorf("ListSourceEndpoints: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForGlobalResource(ctx context.Context, input *ListTagsForGlobalResourceRequest) (*ListTagsForGlobalResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForGlobalResource: %w", ErrNotImplemented)
 }
@@ -205,6 +245,14 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 
 func (b *BaseProvider) PurchaseOffering(ctx context.Context, input *PurchaseOfferingRequest) (*PurchaseOfferingResponse, error) {
 	return nil, fmt.Errorf("PurchaseOffering: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RegisterDestinationEndpoint(ctx context.Context, input *RegisterDestinationEndpointRequest) (*RegisterDestinationEndpointResponse, error) {
+	return nil, fmt.Errorf("RegisterDestinationEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RegisterSourceEndpoint(ctx context.Context, input *RegisterSourceEndpointRequest) (*RegisterSourceEndpointResponse, error) {
+	return nil, fmt.Errorf("RegisterSourceEndpoint: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RemoveBridgeOutput(ctx context.Context, input *RemoveBridgeOutputRequest) (*RemoveBridgeOutputResponse, error) {
@@ -303,6 +351,10 @@ func (b *BaseProvider) UpdateBridgeState(ctx context.Context, input *UpdateBridg
 	return nil, fmt.Errorf("UpdateBridgeState: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateDestinationEndpoint(ctx context.Context, input *UpdateDestinationEndpointRequest) (*UpdateDestinationEndpointResponse, error) {
+	return nil, fmt.Errorf("UpdateDestinationEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateFlow(ctx context.Context, input *UpdateFlowRequest) (*UpdateFlowResponse, error) {
 	return nil, fmt.Errorf("UpdateFlow: %w", ErrNotImplemented)
 }
@@ -337,4 +389,8 @@ func (b *BaseProvider) UpdateRouterNetworkInterface(ctx context.Context, input *
 
 func (b *BaseProvider) UpdateRouterOutput(ctx context.Context, input *UpdateRouterOutputRequest) (*UpdateRouterOutputResponse, error) {
 	return nil, fmt.Errorf("UpdateRouterOutput: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateSourceEndpoint(ctx context.Context, input *UpdateSourceEndpointRequest) (*UpdateSourceEndpointResponse, error) {
+	return nil, fmt.Errorf("UpdateSourceEndpoint: %w", ErrNotImplemented)
 }

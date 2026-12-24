@@ -13,6 +13,7 @@ type AttributeMapping struct {
 
 type CreateProfileRequest struct {
 	AcceptRoleSessionName     bool              `json:"acceptRoleSessionName" xml:"acceptRoleSessionName"`
+	AliasName                 string            `json:"aliasName" xml:"aliasName"`
 	DurationSeconds           int32             `json:"durationSeconds" xml:"durationSeconds"`
 	Enabled                   bool              `json:"enabled" xml:"enabled"`
 	ManagedPolicyArns         ManagedPolicyList `json:"managedPolicyArns" xml:"managedPolicyArns"`
@@ -21,14 +22,17 @@ type CreateProfileRequest struct {
 	RoleArns                  RoleArnList       `json:"roleArns" xml:"roleArns"`
 	SessionPolicy             string            `json:"sessionPolicy" xml:"sessionPolicy"`
 	Tags                      TagList           `json:"tags" xml:"tags"`
+	TipConfiguration          *TipConfiguration `json:"tipConfiguration" xml:"tipConfiguration"`
 }
 
 type CreateTrustAnchorRequest struct {
-	Enabled              bool                 `json:"enabled" xml:"enabled"`
-	Name                 string               `json:"name" xml:"name"`
-	NotificationSettings NotificationSettings `json:"notificationSettings" xml:"notificationSettings"`
-	Source               *Source              `json:"source" xml:"source"`
-	Tags                 TagList              `json:"tags" xml:"tags"`
+	AliasName              string               `json:"aliasName" xml:"aliasName"`
+	CrlDpRevocationEnabled bool                 `json:"crlDpRevocationEnabled" xml:"crlDpRevocationEnabled"`
+	Enabled                bool                 `json:"enabled" xml:"enabled"`
+	Name                   string               `json:"name" xml:"name"`
+	NotificationSettings   NotificationSettings `json:"notificationSettings" xml:"notificationSettings"`
+	Source                 *Source              `json:"source" xml:"source"`
+	Tags                   TagList              `json:"tags" xml:"tags"`
 }
 
 type CredentialSummary struct {
@@ -41,14 +45,17 @@ type CredentialSummary struct {
 }
 
 type CrlDetail struct {
-	CreatedAt      time.Time `json:"createdAt" xml:"createdAt"`
-	CrlArn         string    `json:"crlArn" xml:"crlArn"`
-	CrlData        []byte    `json:"crlData" xml:"crlData"`
-	CrlId          string    `json:"crlId" xml:"crlId"`
-	Enabled        bool      `json:"enabled" xml:"enabled"`
-	Name           string    `json:"name" xml:"name"`
-	TrustAnchorArn string    `json:"trustAnchorArn" xml:"trustAnchorArn"`
-	UpdatedAt      time.Time `json:"updatedAt" xml:"updatedAt"`
+	AliasArn          string    `json:"aliasArn" xml:"aliasArn"`
+	AliasName         string    `json:"aliasName" xml:"aliasName"`
+	CreatedAt         time.Time `json:"createdAt" xml:"createdAt"`
+	CrlArn            string    `json:"crlArn" xml:"crlArn"`
+	CrlData           []byte    `json:"crlData" xml:"crlData"`
+	CrlId             string    `json:"crlId" xml:"crlId"`
+	Enabled           bool      `json:"enabled" xml:"enabled"`
+	Name              string    `json:"name" xml:"name"`
+	PreviousAliasName string    `json:"previousAliasName" xml:"previousAliasName"`
+	TrustAnchorArn    string    `json:"trustAnchorArn" xml:"trustAnchorArn"`
+	UpdatedAt         time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type CrlDetailResponse struct {
@@ -66,6 +73,7 @@ type DeleteAttributeMappingResponse struct {
 }
 
 type ImportCrlRequest struct {
+	AliasName      string  `json:"aliasName" xml:"aliasName"`
 	CrlData        []byte  `json:"crlData" xml:"crlData"`
 	Enabled        bool    `json:"enabled" xml:"enabled"`
 	Name           string  `json:"name" xml:"name"`
@@ -138,6 +146,8 @@ type NotificationSettingKey struct {
 
 type ProfileDetail struct {
 	AcceptRoleSessionName     bool              `json:"acceptRoleSessionName" xml:"acceptRoleSessionName"`
+	AliasArn                  string            `json:"aliasArn" xml:"aliasArn"`
+	AliasName                 string            `json:"aliasName" xml:"aliasName"`
 	AttributeMappings         AttributeMappings `json:"attributeMappings" xml:"attributeMappings"`
 	CreatedAt                 time.Time         `json:"createdAt" xml:"createdAt"`
 	CreatedBy                 string            `json:"createdBy" xml:"createdBy"`
@@ -145,11 +155,13 @@ type ProfileDetail struct {
 	Enabled                   bool              `json:"enabled" xml:"enabled"`
 	ManagedPolicyArns         ManagedPolicyList `json:"managedPolicyArns" xml:"managedPolicyArns"`
 	Name                      string            `json:"name" xml:"name"`
+	PreviousAliasName         string            `json:"previousAliasName" xml:"previousAliasName"`
 	ProfileArn                string            `json:"profileArn" xml:"profileArn"`
 	ProfileId                 string            `json:"profileId" xml:"profileId"`
 	RequireInstanceProperties bool              `json:"requireInstanceProperties" xml:"requireInstanceProperties"`
 	RoleArns                  RoleArnList       `json:"roleArns" xml:"roleArns"`
 	SessionPolicy             string            `json:"sessionPolicy" xml:"sessionPolicy"`
+	TipConfiguration          *TipConfiguration `json:"tipConfiguration" xml:"tipConfiguration"`
 	UpdatedAt                 time.Time         `json:"updatedAt" xml:"updatedAt"`
 }
 
@@ -245,15 +257,25 @@ type TagResourceRequest struct {
 type TagResourceResponse struct {
 }
 
+type TipConfiguration struct {
+	Status        string `json:"status" xml:"status"`
+	SubjectSource string `json:"subjectSource" xml:"subjectSource"`
+	SubjectType   string `json:"subjectType" xml:"subjectType"`
+}
+
 type TrustAnchorDetail struct {
-	CreatedAt            time.Time                  `json:"createdAt" xml:"createdAt"`
-	Enabled              bool                       `json:"enabled" xml:"enabled"`
-	Name                 string                     `json:"name" xml:"name"`
-	NotificationSettings NotificationSettingDetails `json:"notificationSettings" xml:"notificationSettings"`
-	Source               *Source                    `json:"source" xml:"source"`
-	TrustAnchorArn       string                     `json:"trustAnchorArn" xml:"trustAnchorArn"`
-	TrustAnchorId        string                     `json:"trustAnchorId" xml:"trustAnchorId"`
-	UpdatedAt            time.Time                  `json:"updatedAt" xml:"updatedAt"`
+	AliasArn               string                     `json:"aliasArn" xml:"aliasArn"`
+	AliasName              string                     `json:"aliasName" xml:"aliasName"`
+	CreatedAt              time.Time                  `json:"createdAt" xml:"createdAt"`
+	CrlDpRevocationEnabled bool                       `json:"crlDpRevocationEnabled" xml:"crlDpRevocationEnabled"`
+	Enabled                bool                       `json:"enabled" xml:"enabled"`
+	Name                   string                     `json:"name" xml:"name"`
+	NotificationSettings   NotificationSettingDetails `json:"notificationSettings" xml:"notificationSettings"`
+	PreviousAliasName      string                     `json:"previousAliasName" xml:"previousAliasName"`
+	Source                 *Source                    `json:"source" xml:"source"`
+	TrustAnchorArn         string                     `json:"trustAnchorArn" xml:"trustAnchorArn"`
+	TrustAnchorId          string                     `json:"trustAnchorId" xml:"trustAnchorId"`
+	UpdatedAt              time.Time                  `json:"updatedAt" xml:"updatedAt"`
 }
 
 type TrustAnchorDetailResponse struct {
@@ -269,25 +291,30 @@ type UntagResourceResponse struct {
 }
 
 type UpdateCrlRequest struct {
-	CrlData []byte `json:"crlData" xml:"crlData"`
-	CrlId   string `json:"crlId" xml:"crlId"`
-	Name    string `json:"name" xml:"name"`
+	AliasName string `json:"aliasName" xml:"aliasName"`
+	CrlData   []byte `json:"crlData" xml:"crlData"`
+	CrlId     string `json:"crlId" xml:"crlId"`
+	Name      string `json:"name" xml:"name"`
 }
 
 type UpdateProfileRequest struct {
 	AcceptRoleSessionName bool              `json:"acceptRoleSessionName" xml:"acceptRoleSessionName"`
+	AliasName             string            `json:"aliasName" xml:"aliasName"`
 	DurationSeconds       int32             `json:"durationSeconds" xml:"durationSeconds"`
 	ManagedPolicyArns     ManagedPolicyList `json:"managedPolicyArns" xml:"managedPolicyArns"`
 	Name                  string            `json:"name" xml:"name"`
 	ProfileId             string            `json:"profileId" xml:"profileId"`
 	RoleArns              RoleArnList       `json:"roleArns" xml:"roleArns"`
 	SessionPolicy         string            `json:"sessionPolicy" xml:"sessionPolicy"`
+	TipConfiguration      *TipConfiguration `json:"tipConfiguration" xml:"tipConfiguration"`
 }
 
 type UpdateTrustAnchorRequest struct {
-	Name          string  `json:"name" xml:"name"`
-	Source        *Source `json:"source" xml:"source"`
-	TrustAnchorId string  `json:"trustAnchorId" xml:"trustAnchorId"`
+	AliasName              string  `json:"aliasName" xml:"aliasName"`
+	CrlDpRevocationEnabled bool    `json:"crlDpRevocationEnabled" xml:"crlDpRevocationEnabled"`
+	Name                   string  `json:"name" xml:"name"`
+	Source                 *Source `json:"source" xml:"source"`
+	TrustAnchorId          string  `json:"trustAnchorId" xml:"trustAnchorId"`
 }
 
 type AttributeMappings []*AttributeMapping

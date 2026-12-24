@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package observabilityadmin
 
+import (
+	"time"
+)
+
 type ActionCondition struct {
 	Action string `json:"action" xml:"Action"`
 }
@@ -21,26 +25,153 @@ type AdvancedFieldSelector struct {
 	StartsWith    StringList `json:"startsWith" xml:"StartsWith"`
 }
 
+type AllSubscriptions struct {
+}
+
+type AzureAwsManagedFlowLogs struct {
+	RetentionDays int32 `json:"retentionDays" xml:"RetentionDays"`
+}
+
+type AzureConnectorConfiguration struct {
+	ClientIdentifier string `json:"clientIdentifier" xml:"ClientIdentifier"`
+	TenantIdentifier string `json:"tenantIdentifier" xml:"TenantIdentifier"`
+}
+
+type AzureCustomerManagedFlowLogs struct {
+	StorageAccounts AzureFlowLogStorageAccountScopeList `json:"storageAccounts" xml:"StorageAccounts"`
+}
+
+type AzureEventHubConfiguration struct {
+	PartitionCount int32  `json:"partitionCount" xml:"PartitionCount"`
+	Tier           string `json:"tier" xml:"Tier"`
+}
+
+type AzureEventHubSummary struct {
+	EventHubName            string `json:"eventHubName" xml:"EventHubName"`
+	FullyQualifiedNamespace string `json:"fullyQualifiedNamespace" xml:"FullyQualifiedNamespace"`
+	NamespaceName           string `json:"namespaceName" xml:"NamespaceName"`
+	Region                  string `json:"region" xml:"Region"`
+	ResourceId              string `json:"resourceId" xml:"ResourceId"`
+	SubscriptionId          string `json:"subscriptionId" xml:"SubscriptionId"`
+}
+
+type AzureEventHubsQuery struct {
+	NamespaceName string           `json:"namespaceName" xml:"NamespaceName"`
+	Region        string           `json:"region" xml:"Region"`
+	Scope         *AzureQueryScope `json:"scope" xml:"Scope"`
+}
+
+type AzureFlowLogStorageAccountScope struct {
+	Region            string                    `json:"region" xml:"Region"`
+	StorageAccountIds AzureStorageAccountIdList `json:"storageAccountIds" xml:"StorageAccountIds"`
+}
+
+type AzureInfrastructure struct {
+	EventHubs      AzureEventHubConfigurationList `json:"eventHubs" xml:"EventHubs"`
+	FlowLogs       interface{}                    `json:"flowLogs" xml:"FlowLogs"`
+	SubscriptionId string                         `json:"subscriptionId" xml:"SubscriptionId"`
+}
+
+type AzureManagementGroupSummary struct {
+	DisplayName string `json:"displayName" xml:"DisplayName"`
+	Id          string `json:"id" xml:"Id"`
+	Name        string `json:"name" xml:"Name"`
+}
+
+type AzureManagementGroupsQuery struct {
+	ParentManagementGroupId string `json:"parentManagementGroupId" xml:"ParentManagementGroupId"`
+}
+
+type AzureQueryScope struct {
+	ManagementGroupId string                  `json:"managementGroupId" xml:"ManagementGroupId"`
+	SubscriptionIds   AzureSubscriptionIdList `json:"subscriptionIds" xml:"SubscriptionIds"`
+}
+
+type AzureRegionsQuery struct {
+	Scope *AzureQueryScope `json:"scope" xml:"Scope"`
+}
+
+type AzureResourceIdScope struct {
+	Region      string              `json:"region" xml:"Region"`
+	ResourceIds AzureResourceIdList `json:"resourceIds" xml:"ResourceIds"`
+}
+
+type AzureResourceIdentifierSummary struct {
+	Region         string            `json:"region" xml:"Region"`
+	ResourceId     string            `json:"resourceId" xml:"ResourceId"`
+	ResourceType   string            `json:"resourceType" xml:"ResourceType"`
+	SubscriptionId string            `json:"subscriptionId" xml:"SubscriptionId"`
+	Tags           AzureResourceTags `json:"tags" xml:"Tags"`
+}
+
+type AzureResourceIdsQuery struct {
+	Region       string           `json:"region" xml:"Region"`
+	ResourceType string           `json:"resourceType" xml:"ResourceType"`
+	Scope        *AzureQueryScope `json:"scope" xml:"Scope"`
+	TagFilters   TagFilterList    `json:"tagFilters" xml:"TagFilters"`
+}
+
+type AzureResourceTypesQuery struct {
+	Scope *AzureQueryScope `json:"scope" xml:"Scope"`
+}
+
+type AzureScope struct {
+	Regions       AzureRegionList          `json:"regions" xml:"Regions"`
+	ResourceTypes AzureResourceTypeList    `json:"resourceTypes" xml:"ResourceTypes"`
+	Resources     AzureResourceIdScopeList `json:"resources" xml:"Resources"`
+	Subscriptions interface{}              `json:"subscriptions" xml:"Subscriptions"`
+	TagFilters    TagFilterList            `json:"tagFilters" xml:"TagFilters"`
+}
+
+type AzureScopeItem struct {
+	Scope          *AzureScope            `json:"scope" xml:"Scope"`
+	TelemetryTypes AzureTelemetryTypeList `json:"telemetryTypes" xml:"TelemetryTypes"`
+}
+
+type AzureSubscriptionSummary struct {
+	DisplayName       string `json:"displayName" xml:"DisplayName"`
+	ManagementGroupId string `json:"managementGroupId" xml:"ManagementGroupId"`
+	State             string `json:"state" xml:"State"`
+	SubscriptionId    string `json:"subscriptionId" xml:"SubscriptionId"`
+}
+
+type AzureSubscriptionsQuery struct {
+	ManagementGroupId string `json:"managementGroupId" xml:"ManagementGroupId"`
+}
+
+type AzureTelemetrySourceConfigurationInput struct {
+	AwsConfigConnectorArn string `json:"awsConfigConnectorArn" xml:"AwsConfigConnectorArn"`
+}
+
+type AzureTelemetrySourceConfigurationOutput struct {
+	AwsConfigConnectorArn    string `json:"awsConfigConnectorArn" xml:"AwsConfigConnectorArn"`
+	ServiceLinkedRecorderArn string `json:"serviceLinkedRecorderArn" xml:"ServiceLinkedRecorderArn"`
+}
+
 type CentralizationRule struct {
 	Destination *CentralizationRuleDestination `json:"destination" xml:"Destination"`
 	Source      *CentralizationRuleSource      `json:"source" xml:"Source"`
 }
 
 type CentralizationRuleDestination struct {
-	Account                         string                           `json:"account" xml:"Account"`
-	DestinationLogsConfiguration    *DestinationLogsConfiguration    `json:"destinationLogsConfiguration" xml:"DestinationLogsConfiguration"`
-	DestinationMetricsConfiguration *DestinationMetricsConfiguration `json:"destinationMetricsConfiguration" xml:"DestinationMetricsConfiguration"`
-	Region                          string                           `json:"region" xml:"Region"`
+	Account                          string                            `json:"account" xml:"Account"`
+	DestinationLogsConfiguration     *DestinationLogsConfiguration     `json:"destinationLogsConfiguration" xml:"DestinationLogsConfiguration"`
+	DestinationMetricsConfiguration  *DestinationMetricsConfiguration  `json:"destinationMetricsConfiguration" xml:"DestinationMetricsConfiguration"`
+	DestinationProfilesConfiguration *DestinationProfilesConfiguration `json:"destinationProfilesConfiguration" xml:"DestinationProfilesConfiguration"`
+	Region                           string                            `json:"region" xml:"Region"`
 }
 
 type CentralizationRuleSource struct {
-	Regions                    Regions                     `json:"regions" xml:"Regions"`
-	Scope                      string                      `json:"scope" xml:"Scope"`
-	SourceLogsConfiguration    *SourceLogsConfiguration    `json:"sourceLogsConfiguration" xml:"SourceLogsConfiguration"`
-	SourceMetricsConfiguration *SourceMetricsConfiguration `json:"sourceMetricsConfiguration" xml:"SourceMetricsConfiguration"`
+	Regions                         Regions                          `json:"regions" xml:"Regions"`
+	Scope                           string                           `json:"scope" xml:"Scope"`
+	SourceContextGraphConfiguration *SourceContextGraphConfiguration `json:"sourceContextGraphConfiguration" xml:"SourceContextGraphConfiguration"`
+	SourceLogsConfiguration         *SourceLogsConfiguration         `json:"sourceLogsConfiguration" xml:"SourceLogsConfiguration"`
+	SourceMetricsConfiguration      *SourceMetricsConfiguration      `json:"sourceMetricsConfiguration" xml:"SourceMetricsConfiguration"`
+	SourceProfilesConfiguration     *SourceProfilesConfiguration     `json:"sourceProfilesConfiguration" xml:"SourceProfilesConfiguration"`
 }
 
 type CentralizationRuleSummary struct {
+	ContextGraphStatus          string `json:"contextGraphStatus" xml:"ContextGraphStatus"`
 	CreatedRegion               string `json:"createdRegion" xml:"CreatedRegion"`
 	CreatedTimeStamp            int64  `json:"createdTimeStamp" xml:"CreatedTimeStamp"`
 	CreatorAccountId            string `json:"creatorAccountId" xml:"CreatorAccountId"`
@@ -72,6 +203,22 @@ type ConfigurationSummary struct {
 	Sources        Sources     `json:"sources" xml:"Sources"`
 }
 
+type Connector struct {
+	Arn                    string      `json:"arn" xml:"Arn"`
+	ConnectorConfiguration interface{} `json:"connectorConfiguration" xml:"ConnectorConfiguration"`
+	CreatedTimeStamp       int64       `json:"createdTimeStamp" xml:"CreatedTimeStamp"`
+	Name                   string      `json:"name" xml:"Name"`
+	Provider               string      `json:"provider" xml:"Provider"`
+	RoleArn                string      `json:"roleArn" xml:"RoleArn"`
+}
+
+type ConnectorSummary struct {
+	Arn              string `json:"arn" xml:"Arn"`
+	CreatedTimeStamp int64  `json:"createdTimeStamp" xml:"CreatedTimeStamp"`
+	Name             string `json:"name" xml:"Name"`
+	Provider         string `json:"provider" xml:"Provider"`
+}
+
 type CreateCentralizationRuleForOrganizationInput struct {
 	Rule     *CentralizationRule `json:"rule" xml:"Rule"`
 	RuleName string              `json:"ruleName" xml:"RuleName"`
@@ -80,6 +227,30 @@ type CreateCentralizationRuleForOrganizationInput struct {
 
 type CreateCentralizationRuleForOrganizationOutput struct {
 	RuleArn string `json:"ruleArn" xml:"RuleArn"`
+}
+
+type CreateConnectorInput struct {
+	ClientToken            string      `json:"clientToken" xml:"ClientToken"`
+	ConnectorConfiguration interface{} `json:"connectorConfiguration" xml:"ConnectorConfiguration"`
+	Name                   string      `json:"name" xml:"Name"`
+	RoleArn                string      `json:"roleArn" xml:"RoleArn"`
+	Tags                   TagMapInput `json:"tags" xml:"Tags"`
+}
+
+type CreateConnectorOutput struct {
+	Connector *Connector `json:"connector" xml:"Connector"`
+}
+
+type CreateDatasetIntegrationInput struct {
+	RoleArn string      `json:"roleArn" xml:"RoleArn"`
+	Tags    TagMapInput `json:"tags" xml:"Tags"`
+}
+
+type CreateDatasetIntegrationOutput struct {
+	Arn       string    `json:"arn" xml:"Arn"`
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	RoleArn   string    `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type CreateS3TableIntegrationInput struct {
@@ -127,8 +298,26 @@ type DataSource struct {
 	Type string `json:"type" xml:"Type"`
 }
 
+type DatasetIntegrationSummary struct {
+	Arn       string    `json:"arn" xml:"Arn"`
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	RoleArn   string    `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type DeleteCentralizationRuleForOrganizationInput struct {
 	RuleIdentifier string `json:"ruleIdentifier" xml:"RuleIdentifier"`
+}
+
+type DeleteConnectorInput struct {
+	ConnectorIdentifier string `json:"connectorIdentifier" xml:"ConnectorIdentifier"`
+}
+
+type DeleteConnectorOutput struct {
+}
+
+type DeleteDatasetIntegrationInput struct {
+	Arn string `json:"arn" xml:"Arn"`
 }
 
 type DeleteS3TableIntegrationInput struct {
@@ -152,6 +341,7 @@ type DeleteTelemetryRuleInput struct {
 
 type DestinationLogsConfiguration struct {
 	BackupConfiguration         *LogsBackupConfiguration     `json:"backupConfiguration" xml:"BackupConfiguration"`
+	LogGroupDeletionProtection  string                       `json:"logGroupDeletionProtection" xml:"LogGroupDeletionProtection"`
 	LogGroupNameConfiguration   *LogGroupNameConfiguration   `json:"logGroupNameConfiguration" xml:"LogGroupNameConfiguration"`
 	LogsEncryptionConfiguration *LogsEncryptionConfiguration `json:"logsEncryptionConfiguration" xml:"LogsEncryptionConfiguration"`
 	TagPropagationConfiguration *TagPropagationConfiguration `json:"tagPropagationConfiguration" xml:"TagPropagationConfiguration"`
@@ -159,6 +349,10 @@ type DestinationLogsConfiguration struct {
 
 type DestinationMetricsConfiguration struct {
 	BackupConfiguration *MetricsBackupConfiguration `json:"backupConfiguration" xml:"BackupConfiguration"`
+}
+
+type DestinationProfilesConfiguration struct {
+	BackupConfiguration *ProfilesBackupConfiguration `json:"backupConfiguration" xml:"BackupConfiguration"`
 }
 
 type ELBLoadBalancerLoggingParameters struct {
@@ -190,6 +384,7 @@ type GetCentralizationRuleForOrganizationInput struct {
 
 type GetCentralizationRuleForOrganizationOutput struct {
 	CentralizationRule          *CentralizationRule `json:"centralizationRule" xml:"CentralizationRule"`
+	ContextGraphStatus          string              `json:"contextGraphStatus" xml:"ContextGraphStatus"`
 	CreatedRegion               string              `json:"createdRegion" xml:"CreatedRegion"`
 	CreatedTimeStamp            int64               `json:"createdTimeStamp" xml:"CreatedTimeStamp"`
 	CreatorAccountId            string              `json:"creatorAccountId" xml:"CreatorAccountId"`
@@ -200,6 +395,48 @@ type GetCentralizationRuleForOrganizationOutput struct {
 	RuleName                    string              `json:"ruleName" xml:"RuleName"`
 	TagPropagationFailureReason string              `json:"tagPropagationFailureReason" xml:"TagPropagationFailureReason"`
 	TagPropagationStatus        string              `json:"tagPropagationStatus" xml:"TagPropagationStatus"`
+}
+
+type GetConnectorInput struct {
+	ConnectorIdentifier string `json:"connectorIdentifier" xml:"ConnectorIdentifier"`
+}
+
+type GetConnectorOutput struct {
+	Connector *Connector `json:"connector" xml:"Connector"`
+}
+
+type GetConnectorTelemetryManifestInput struct {
+	ConnectorIdentifier string `json:"connectorIdentifier" xml:"ConnectorIdentifier"`
+}
+
+type GetConnectorTelemetryManifestOutput struct {
+	LastUpdateTimeStamp int64              `json:"lastUpdateTimeStamp" xml:"LastUpdateTimeStamp"`
+	Manifest            *TelemetryManifest `json:"manifest" xml:"Manifest"`
+	Version             int64              `json:"version" xml:"Version"`
+}
+
+type GetConnectorTelemetrySetupInput struct {
+	ConnectorIdentifier string `json:"connectorIdentifier" xml:"ConnectorIdentifier"`
+	Format              string `json:"format" xml:"Format"`
+}
+
+type GetConnectorTelemetrySetupOutput struct {
+	Artifacts                  SetupArtifactList `json:"artifacts" xml:"Artifacts"`
+	Format                     string            `json:"format" xml:"Format"`
+	ManifestVersion            int64             `json:"manifestVersion" xml:"ManifestVersion"`
+	Provider                   string            `json:"provider" xml:"Provider"`
+	RequiredPermissionsToApply PermissionList    `json:"requiredPermissionsToApply" xml:"RequiredPermissionsToApply"`
+}
+
+type GetDatasetIntegrationInput struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type GetDatasetIntegrationOutput struct {
+	Arn       string    `json:"arn" xml:"Arn"`
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	RoleArn   string    `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type GetS3TableIntegrationInput struct {
@@ -272,6 +509,19 @@ type GetTelemetryRuleOutput struct {
 	TelemetryRule       *TelemetryRule `json:"telemetryRule" xml:"TelemetryRule"`
 }
 
+type GetThirdPartyTelemetryEnrichmentInput struct {
+	TelemetryEnrichmentIdentifier string `json:"telemetryEnrichmentIdentifier" xml:"TelemetryEnrichmentIdentifier"`
+}
+
+type GetThirdPartyTelemetryEnrichmentOutput struct {
+	Arn                          string       `json:"arn" xml:"Arn"`
+	Name                         string       `json:"name" xml:"Name"`
+	Status                       string       `json:"status" xml:"Status"`
+	StatusReason                 string       `json:"statusReason" xml:"StatusReason"`
+	Tags                         TagMapOutput `json:"tags" xml:"Tags"`
+	TelemetrySourceConfiguration interface{}  `json:"telemetrySourceConfiguration" xml:"TelemetrySourceConfiguration"`
+}
+
 type IntegrationSummary struct {
 	Arn    string `json:"arn" xml:"Arn"`
 	Status string `json:"status" xml:"Status"`
@@ -290,6 +540,26 @@ type ListCentralizationRulesForOrganizationInput struct {
 
 type ListCentralizationRulesForOrganizationOutput struct {
 	CentralizationRuleSummaries CentralizationRuleSummaries `json:"centralizationRuleSummaries" xml:"CentralizationRuleSummaries"`
+	NextToken                   string                      `json:"nextToken" xml:"NextToken"`
+}
+
+type ListConnectorsInput struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListConnectorsOutput struct {
+	ConnectorSummaries ConnectorSummaries `json:"connectorSummaries" xml:"ConnectorSummaries"`
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
+}
+
+type ListDatasetIntegrationsInput struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListDatasetIntegrationsOutput struct {
+	DatasetIntegrationSummaries DatasetIntegrationSummaries `json:"datasetIntegrationSummaries" xml:"DatasetIntegrationSummaries"`
 	NextToken                   string                      `json:"nextToken" xml:"NextToken"`
 }
 
@@ -320,6 +590,18 @@ type ListResourceTelemetryInput struct {
 type ListResourceTelemetryOutput struct {
 	NextToken               string                  `json:"nextToken" xml:"NextToken"`
 	TelemetryConfigurations TelemetryConfigurations `json:"telemetryConfigurations" xml:"TelemetryConfigurations"`
+}
+
+type ListResourcesByConnectorInput struct {
+	ConnectorIdentifier string      `json:"connectorIdentifier" xml:"ConnectorIdentifier"`
+	MaxResults          int32       `json:"maxResults" xml:"MaxResults"`
+	NextToken           string      `json:"nextToken" xml:"NextToken"`
+	Selector            interface{} `json:"selector" xml:"Selector"`
+}
+
+type ListResourcesByConnectorOutput struct {
+	NextToken string      `json:"nextToken" xml:"NextToken"`
+	Results   interface{} `json:"results" xml:"Results"`
 }
 
 type ListS3TableIntegrationsInput struct {
@@ -374,6 +656,18 @@ type ListTelemetryRulesOutput struct {
 	TelemetryRuleSummaries TelemetryRuleSummaries `json:"telemetryRuleSummaries" xml:"TelemetryRuleSummaries"`
 }
 
+type ListThirdPartyTelemetryEnrichmentsInput struct {
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+	Status          string `json:"status" xml:"Status"`
+	TelemetrySource string `json:"telemetrySource" xml:"TelemetrySource"`
+}
+
+type ListThirdPartyTelemetryEnrichmentsOutput struct {
+	NextToken            string                                 `json:"nextToken" xml:"NextToken"`
+	TelemetryEnrichments ThirdPartyTelemetryEnrichmentSummaries `json:"telemetryEnrichments" xml:"TelemetryEnrichments"`
+}
+
 type LogDeliveryParameters struct {
 	LogTypes LogTypes `json:"logTypes" xml:"LogTypes"`
 }
@@ -416,6 +710,21 @@ type PipelineOutputError struct {
 	Message string `json:"message" xml:"Message"`
 }
 
+type ProfilesBackupConfiguration struct {
+	Region string `json:"region" xml:"Region"`
+}
+
+type PutConnectorTelemetryManifestInput struct {
+	ClientToken         string             `json:"clientToken" xml:"ClientToken"`
+	ConnectorIdentifier string             `json:"connectorIdentifier" xml:"ConnectorIdentifier"`
+	ExpectedVersion     int64              `json:"expectedVersion" xml:"ExpectedVersion"`
+	Manifest            *TelemetryManifest `json:"manifest" xml:"Manifest"`
+}
+
+type PutConnectorTelemetryManifestOutput struct {
+	Version int64 `json:"version" xml:"Version"`
+}
+
 type Record struct {
 	Data string `json:"data" xml:"Data"`
 	Type string `json:"type" xml:"Type"`
@@ -426,6 +735,13 @@ type RegionStatus struct {
 	Region        string `json:"region" xml:"Region"`
 	RuleArn       string `json:"ruleArn" xml:"RuleArn"`
 	Status        string `json:"status" xml:"Status"`
+}
+
+type SetupArtifact struct {
+	Content     string `json:"content" xml:"Content"`
+	ContentType string `json:"contentType" xml:"ContentType"`
+	FileName    string `json:"fileName" xml:"FileName"`
+	Format      string `json:"format" xml:"Format"`
 }
 
 type SingleHeader struct {
@@ -439,14 +755,27 @@ type Source struct {
 	Type string `json:"type" xml:"Type"`
 }
 
+type SourceContextGraphConfiguration struct {
+}
+
 type SourceLogsConfiguration struct {
-	DataSourceSelectionCriteria string `json:"dataSourceSelectionCriteria" xml:"DataSourceSelectionCriteria"`
-	EncryptedLogGroupStrategy   string `json:"encryptedLogGroupStrategy" xml:"EncryptedLogGroupStrategy"`
-	LogGroupSelectionCriteria   string `json:"logGroupSelectionCriteria" xml:"LogGroupSelectionCriteria"`
+	CentralizeWithDataProtection string `json:"centralizeWithDataProtection" xml:"CentralizeWithDataProtection"`
+	DataSourceSelectionCriteria  string `json:"dataSourceSelectionCriteria" xml:"DataSourceSelectionCriteria"`
+	EncryptedLogGroupStrategy    string `json:"encryptedLogGroupStrategy" xml:"EncryptedLogGroupStrategy"`
+	LogGroupSelectionCriteria    string `json:"logGroupSelectionCriteria" xml:"LogGroupSelectionCriteria"`
 }
 
 type SourceMetricsConfiguration struct {
 	MetricsSelectionCriteria string `json:"metricsSelectionCriteria" xml:"MetricsSelectionCriteria"`
+}
+
+type SourceProfilesConfiguration struct {
+	ProfilesSelectionCriteria string `json:"profilesSelectionCriteria" xml:"ProfilesSelectionCriteria"`
+}
+
+type SourceProgress struct {
+	Active int32 `json:"active" xml:"Active"`
+	Total  int32 `json:"total" xml:"Total"`
 }
 
 type StartTelemetryEnrichmentOutput struct {
@@ -464,8 +793,46 @@ type StartTelemetryEvaluationInput struct {
 	Regions    Regions `json:"regions" xml:"Regions"`
 }
 
+type StartTelemetryPipelineRefreshInput struct {
+	PipelineIdentifier string `json:"pipelineIdentifier" xml:"PipelineIdentifier"`
+}
+
+type StartTelemetryPipelineRefreshOutput struct {
+}
+
+type StartThirdPartyTelemetryEnrichmentInput struct {
+	Name                         string      `json:"name" xml:"Name"`
+	Tags                         TagMapInput `json:"tags" xml:"Tags"`
+	TelemetrySourceConfiguration interface{} `json:"telemetrySourceConfiguration" xml:"TelemetrySourceConfiguration"`
+}
+
+type StartThirdPartyTelemetryEnrichmentOutput struct {
+	Arn                          string       `json:"arn" xml:"Arn"`
+	Name                         string       `json:"name" xml:"Name"`
+	Status                       string       `json:"status" xml:"Status"`
+	StatusReason                 string       `json:"statusReason" xml:"StatusReason"`
+	Tags                         TagMapOutput `json:"tags" xml:"Tags"`
+	TelemetrySourceConfiguration interface{}  `json:"telemetrySourceConfiguration" xml:"TelemetrySourceConfiguration"`
+}
+
 type StopTelemetryEnrichmentOutput struct {
 	Status string `json:"status" xml:"Status"`
+}
+
+type StopThirdPartyTelemetryEnrichmentInput struct {
+	TelemetryEnrichmentIdentifier string `json:"telemetryEnrichmentIdentifier" xml:"TelemetryEnrichmentIdentifier"`
+}
+
+type StopThirdPartyTelemetryEnrichmentOutput struct {
+	Name            string `json:"name" xml:"Name"`
+	Status          string `json:"status" xml:"Status"`
+	StatusReason    string `json:"statusReason" xml:"StatusReason"`
+	TelemetrySource string `json:"telemetrySource" xml:"TelemetrySource"`
+}
+
+type TagFilter struct {
+	Key    string          `json:"key" xml:"Key"`
+	Values TagFilterValues `json:"values" xml:"Values"`
 }
 
 type TagPropagationConfiguration struct {
@@ -501,15 +868,23 @@ type TelemetryDestinationConfiguration struct {
 	WAFLoggingParameters             *WAFLoggingParameters             `json:"wAFLoggingParameters" xml:"WAFLoggingParameters"`
 }
 
+type TelemetryManifest struct {
+	Infrastructure interface{} `json:"infrastructure" xml:"Infrastructure"`
+	Source         interface{} `json:"source" xml:"Source"`
+}
+
 type TelemetryPipeline struct {
-	Arn                 string                          `json:"arn" xml:"Arn"`
-	Configuration       *TelemetryPipelineConfiguration `json:"configuration" xml:"Configuration"`
-	CreatedTimeStamp    int64                           `json:"createdTimeStamp" xml:"CreatedTimeStamp"`
-	LastUpdateTimeStamp int64                           `json:"lastUpdateTimeStamp" xml:"LastUpdateTimeStamp"`
-	Name                string                          `json:"name" xml:"Name"`
-	Status              string                          `json:"status" xml:"Status"`
-	StatusReason        *TelemetryPipelineStatusReason  `json:"statusReason" xml:"StatusReason"`
-	Tags                TagMapOutput                    `json:"tags" xml:"Tags"`
+	Arn                  string                          `json:"arn" xml:"Arn"`
+	Configuration        *TelemetryPipelineConfiguration `json:"configuration" xml:"Configuration"`
+	ConfigurationSummary *ConfigurationSummary           `json:"configurationSummary" xml:"ConfigurationSummary"`
+	CreatedTimeStamp     int64                           `json:"createdTimeStamp" xml:"CreatedTimeStamp"`
+	LastRefreshTimeStamp int64                           `json:"lastRefreshTimeStamp" xml:"LastRefreshTimeStamp"`
+	LastUpdateTimeStamp  int64                           `json:"lastUpdateTimeStamp" xml:"LastUpdateTimeStamp"`
+	Name                 string                          `json:"name" xml:"Name"`
+	SourceProgress       *SourceProgress                 `json:"sourceProgress" xml:"SourceProgress"`
+	Status               string                          `json:"status" xml:"Status"`
+	StatusReason         *TelemetryPipelineStatusReason  `json:"statusReason" xml:"StatusReason"`
+	Tags                 TagMapOutput                    `json:"tags" xml:"Tags"`
 }
 
 type TelemetryPipelineConfiguration struct {
@@ -562,6 +937,12 @@ type TestTelemetryPipelineOutput struct {
 	Results PipelineOutputs `json:"results" xml:"Results"`
 }
 
+type ThirdPartyTelemetryEnrichmentSummary struct {
+	Name            string `json:"name" xml:"Name"`
+	Status          string `json:"status" xml:"Status"`
+	TelemetrySource string `json:"telemetrySource" xml:"TelemetrySource"`
+}
+
 type UntagResourceInput struct {
 	ResourceARN string     `json:"resourceARN" xml:"ResourceARN"`
 	TagKeys     TagKeyList `json:"tagKeys" xml:"TagKeys"`
@@ -574,6 +955,18 @@ type UpdateCentralizationRuleForOrganizationInput struct {
 
 type UpdateCentralizationRuleForOrganizationOutput struct {
 	RuleArn string `json:"ruleArn" xml:"RuleArn"`
+}
+
+type UpdateDatasetIntegrationInput struct {
+	Arn     string `json:"arn" xml:"Arn"`
+	RoleArn string `json:"roleArn" xml:"RoleArn"`
+}
+
+type UpdateDatasetIntegrationOutput struct {
+	Arn       string    `json:"arn" xml:"Arn"`
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	RoleArn   string    `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type UpdateTelemetryPipelineInput struct {
@@ -603,9 +996,15 @@ type UpdateTelemetryRuleOutput struct {
 }
 
 type VPCFlowLogParameters struct {
-	LogFormat              string `json:"logFormat" xml:"LogFormat"`
-	MaxAggregationInterval int32  `json:"maxAggregationInterval" xml:"MaxAggregationInterval"`
-	TrafficType            string `json:"trafficType" xml:"TrafficType"`
+	LogFormat              string                           `json:"logFormat" xml:"LogFormat"`
+	MaxAggregationInterval int32                            `json:"maxAggregationInterval" xml:"MaxAggregationInterval"`
+	TagFieldSpecifications VPCFlowLogTagFieldSpecifications `json:"tagFieldSpecifications" xml:"TagFieldSpecifications"`
+	TrafficType            string                           `json:"trafficType" xml:"TrafficType"`
+}
+
+type VPCFlowLogTagFieldSpecification struct {
+	ResourceType string            `json:"resourceType" xml:"ResourceType"`
+	TagKeys      VPCFlowLogTagKeys `json:"tagKeys" xml:"TagKeys"`
 }
 
 type ValidateTelemetryPipelineConfigurationInput struct {
@@ -632,11 +1031,43 @@ type AccountIdentifiers []string
 
 type AdvancedEventSelectors []*AdvancedEventSelector
 
+type AzureEventHubConfigurationList []*AzureEventHubConfiguration
+
+type AzureEventHubSummaries []*AzureEventHubSummary
+
+type AzureFlowLogStorageAccountScopeList []*AzureFlowLogStorageAccountScope
+
+type AzureManagementGroupSummaries []*AzureManagementGroupSummary
+
+type AzureRegionList []string
+
+type AzureResourceIdList []string
+
+type AzureResourceIdScopeList []*AzureResourceIdScope
+
+type AzureResourceIdentifierSummaries []*AzureResourceIdentifierSummary
+
+type AzureResourceTypeList []string
+
+type AzureSources []*AzureScopeItem
+
+type AzureStorageAccountIdList []string
+
+type AzureSubscriptionIdList []string
+
+type AzureSubscriptionSummaries []*AzureSubscriptionSummary
+
+type AzureTelemetryTypeList []string
+
 type CentralizationRuleSummaries []*CentralizationRuleSummary
 
 type Conditions []*Condition
 
+type ConnectorSummaries []*ConnectorSummary
+
 type DataSources []*DataSource
+
+type DatasetIntegrationSummaries []*DatasetIntegrationSummary
 
 type FieldSelectors []*AdvancedFieldSelector
 
@@ -647,6 +1078,8 @@ type IntegrationSummaries []*IntegrationSummary
 type LogTypes []string
 
 type OrganizationUnitIdentifiers []string
+
+type PermissionList []string
 
 type PipelineOutputs []*PipelineOutput
 
@@ -662,11 +1095,17 @@ type Regions []string
 
 type ResourceTypes []string
 
+type SetupArtifactList []*SetupArtifact
+
 type Sinks []string
 
 type Sources []*Source
 
 type StringList []string
+
+type TagFilterList []*TagFilter
+
+type TagFilterValues []string
 
 type TagKeyList []string
 
@@ -678,7 +1117,15 @@ type TelemetryRuleSummaries []*TelemetryRuleSummary
 
 type TelemetrySourceTypes []string
 
+type ThirdPartyTelemetryEnrichmentSummaries []*ThirdPartyTelemetryEnrichmentSummary
+
+type VPCFlowLogTagFieldSpecifications []*VPCFlowLogTagFieldSpecification
+
+type VPCFlowLogTagKeys []string
+
 type ValidationErrors []*ValidationError
+
+type AzureResourceTags map[string]string
 
 type FieldMap map[string]string
 
@@ -687,3 +1134,25 @@ type TagMapInput map[string]string
 type TagMapOutput map[string]string
 
 type TelemetryConfigurationState map[string]string
+
+type AzureConnectorQuery interface{}
+
+type AzureConnectorQueryResults interface{}
+
+type AzureFlowLogsInfrastructure interface{}
+
+type AzureSubscriptionScope interface{}
+
+type ConnectorConfiguration interface{}
+
+type ConnectorQuery interface{}
+
+type ConnectorQueryResults interface{}
+
+type TelemetryManifestInfrastructure interface{}
+
+type TelemetryManifestSource interface{}
+
+type TelemetrySourceConfigurationInput interface{}
+
+type TelemetrySourceConfigurationOutput interface{}

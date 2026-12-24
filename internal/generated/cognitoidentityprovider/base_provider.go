@@ -31,6 +31,10 @@ func (b *BaseProvider) AdminCreateUser(ctx context.Context, input *AdminCreateUs
 	return nil, fmt.Errorf("AdminCreateUser: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AdminDeleteSoftwareToken(ctx context.Context, input *AdminDeleteSoftwareTokenRequest) (*AdminDeleteSoftwareTokenResponse, error) {
+	return nil, fmt.Errorf("AdminDeleteSoftwareToken: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AdminDeleteUser(ctx context.Context, input *AdminDeleteUserRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("AdminDeleteUser: %w", ErrNotImplemented)
 }
@@ -63,6 +67,10 @@ func (b *BaseProvider) AdminGetUser(ctx context.Context, input *AdminGetUserRequ
 	return nil, fmt.Errorf("AdminGetUser: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AdminGetUserAuthFactors(ctx context.Context, input *AdminGetUserAuthFactorsRequest) (*AdminGetUserAuthFactorsResponse, error) {
+	return nil, fmt.Errorf("AdminGetUserAuthFactors: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AdminInitiateAuth(ctx context.Context, input *AdminInitiateAuthRequest) (*AdminInitiateAuthResponse, error) {
 	return nil, fmt.Errorf("AdminInitiateAuth: %w", ErrNotImplemented)
 }
@@ -83,6 +91,10 @@ func (b *BaseProvider) AdminListUserAuthEvents(ctx context.Context, input *Admin
 	return nil, fmt.Errorf("AdminListUserAuthEvents: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AdminListUserSessions(ctx context.Context, input *AdminListUserSessionsRequest) (*AdminListUserSessionsResponse, error) {
+	return nil, fmt.Errorf("AdminListUserSessions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AdminRemoveUserFromGroup(ctx context.Context, input *AdminRemoveUserFromGroupRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("AdminRemoveUserFromGroup: %w", ErrNotImplemented)
 }
@@ -93,6 +105,10 @@ func (b *BaseProvider) AdminResetUserPassword(ctx context.Context, input *AdminR
 
 func (b *BaseProvider) AdminRespondToAuthChallenge(ctx context.Context, input *AdminRespondToAuthChallengeRequest) (*AdminRespondToAuthChallengeResponse, error) {
 	return nil, fmt.Errorf("AdminRespondToAuthChallenge: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AdminRevokeUserSession(ctx context.Context, input *AdminRevokeUserSessionRequest) (*AdminRevokeUserSessionResponse, error) {
+	return nil, fmt.Errorf("AdminRevokeUserSession: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AdminSetUserMFAPreference(ctx context.Context, input *AdminSetUserMFAPreferenceRequest) (*AdminSetUserMFAPreferenceResponse, error) {
@@ -123,8 +139,20 @@ func (b *BaseProvider) AdminUserGlobalSignOut(ctx context.Context, input *AdminU
 	return nil, fmt.Errorf("AdminUserGlobalSignOut: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateManagedLoginBranding(ctx context.Context, input *AssociateManagedLoginBrandingRequest) (*AssociateManagedLoginBrandingResponse, error) {
+	return nil, fmt.Errorf("AssociateManagedLoginBranding: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateSoftwareToken(ctx context.Context, input *AssociateSoftwareTokenRequest) (*AssociateSoftwareTokenResponse, error) {
 	return nil, fmt.Errorf("AssociateSoftwareToken: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AssociateTerms(ctx context.Context, input *AssociateTermsRequest) (*AssociateTermsResponse, error) {
+	return nil, fmt.Errorf("AssociateTerms: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CancelPointInTimeRecovery(ctx context.Context, input *CancelPointInTimeRecoveryRequest) (*CancelPointInTimeRecoveryResponse, error) {
+	return nil, fmt.Errorf("CancelPointInTimeRecovery: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ChangePassword(ctx context.Context, input *ChangePasswordRequest) (*ChangePasswordResponse, error) {
@@ -145,6 +173,10 @@ func (b *BaseProvider) ConfirmForgotPassword(ctx context.Context, input *Confirm
 
 func (b *BaseProvider) ConfirmSignUp(ctx context.Context, input *ConfirmSignUpRequest) (*ConfirmSignUpResponse, error) {
 	return nil, fmt.Errorf("ConfirmSignUp: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateCIMDPolicy(ctx context.Context, input *CreateCIMDPolicyRequest) (*CreateCIMDPolicyResponse, error) {
+	return nil, fmt.Errorf("CreateCIMDPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateGroup(ctx context.Context, input *CreateGroupRequest) (*CreateGroupResponse, error) {
@@ -181,6 +213,14 @@ func (b *BaseProvider) CreateUserPoolClient(ctx context.Context, input *CreateUs
 
 func (b *BaseProvider) CreateUserPoolDomain(ctx context.Context, input *CreateUserPoolDomainRequest) (*CreateUserPoolDomainResponse, error) {
 	return nil, fmt.Errorf("CreateUserPoolDomain: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateUserPoolReplica(ctx context.Context, input *CreateUserPoolReplicaRequest) (*CreateUserPoolReplicaResponse, error) {
+	return nil, fmt.Errorf("CreateUserPoolReplica: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteCIMDPolicy(ctx context.Context, input *DeleteCIMDPolicyRequest) (*DeleteCIMDPolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteCIMDPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteGroup(ctx context.Context, input *DeleteGroupRequest) (*SmithyUnit, error) {
@@ -227,8 +267,16 @@ func (b *BaseProvider) DeleteUserPoolDomain(ctx context.Context, input *DeleteUs
 	return nil, fmt.Errorf("DeleteUserPoolDomain: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteUserPoolReplica(ctx context.Context, input *DeleteUserPoolReplicaRequest) (*DeleteUserPoolReplicaResponse, error) {
+	return nil, fmt.Errorf("DeleteUserPoolReplica: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteWebAuthnCredential(ctx context.Context, input *DeleteWebAuthnCredentialRequest) (*DeleteWebAuthnCredentialResponse, error) {
 	return nil, fmt.Errorf("DeleteWebAuthnCredential: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeCIMDPolicy(ctx context.Context, input *DescribeCIMDPolicyRequest) (*DescribeCIMDPolicyResponse, error) {
+	return nil, fmt.Errorf("DescribeCIMDPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeIdentityProvider(ctx context.Context, input *DescribeIdentityProviderRequest) (*DescribeIdentityProviderResponse, error) {
@@ -243,6 +291,10 @@ func (b *BaseProvider) DescribeManagedLoginBrandingByClient(ctx context.Context,
 	return nil, fmt.Errorf("DescribeManagedLoginBrandingByClient: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribePointInTimeRecovery(ctx context.Context, input *DescribePointInTimeRecoveryRequest) (*DescribePointInTimeRecoveryResponse, error) {
+	return nil, fmt.Errorf("DescribePointInTimeRecovery: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeResourceServer(ctx context.Context, input *DescribeResourceServerRequest) (*DescribeResourceServerResponse, error) {
 	return nil, fmt.Errorf("DescribeResourceServer: %w", ErrNotImplemented)
 }
@@ -253,6 +305,10 @@ func (b *BaseProvider) DescribeRiskConfiguration(ctx context.Context, input *Des
 
 func (b *BaseProvider) DescribeTerms(ctx context.Context, input *DescribeTermsRequest) (*DescribeTermsResponse, error) {
 	return nil, fmt.Errorf("DescribeTerms: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTermsByClient(ctx context.Context, input *DescribeTermsByClientRequest) (*DescribeTermsByClientResponse, error) {
+	return nil, fmt.Errorf("DescribeTermsByClient: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeUserImportJob(ctx context.Context, input *DescribeUserImportJobRequest) (*DescribeUserImportJobResponse, error) {
@@ -271,6 +327,14 @@ func (b *BaseProvider) DescribeUserPoolDomain(ctx context.Context, input *Descri
 	return nil, fmt.Errorf("DescribeUserPoolDomain: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateManagedLoginBranding(ctx context.Context, input *DisassociateManagedLoginBrandingRequest) (*DisassociateManagedLoginBrandingResponse, error) {
+	return nil, fmt.Errorf("DisassociateManagedLoginBranding: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisassociateTerms(ctx context.Context, input *DisassociateTermsRequest) (*DisassociateTermsResponse, error) {
+	return nil, fmt.Errorf("DisassociateTerms: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ForgetDevice(ctx context.Context, input *ForgetDeviceRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("ForgetDevice: %w", ErrNotImplemented)
 }
@@ -281,6 +345,14 @@ func (b *BaseProvider) ForgotPassword(ctx context.Context, input *ForgotPassword
 
 func (b *BaseProvider) GetCSVHeader(ctx context.Context, input *GetCSVHeaderRequest) (*GetCSVHeaderResponse, error) {
 	return nil, fmt.Errorf("GetCSVHeader: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetClientToken(ctx context.Context, input *GetClientTokenRequest) (*GetClientTokenResponse, error) {
+	return nil, fmt.Errorf("GetClientToken: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDerivedToken(ctx context.Context, input *GetDerivedTokenRequest) (*GetDerivedTokenResponse, error) {
+	return nil, fmt.Errorf("GetDerivedToken: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetDevice(ctx context.Context, input *GetDeviceRequest) (*GetDeviceResponse, error) {
@@ -297,6 +369,10 @@ func (b *BaseProvider) GetIdentityProviderByIdentifier(ctx context.Context, inpu
 
 func (b *BaseProvider) GetLogDeliveryConfiguration(ctx context.Context, input *GetLogDeliveryConfigurationRequest) (*GetLogDeliveryConfigurationResponse, error) {
 	return nil, fmt.Errorf("GetLogDeliveryConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetProvisionedLimit(ctx context.Context, input *GetProvisionedLimitRequest) (*GetProvisionedLimitResponse, error) {
+	return nil, fmt.Errorf("GetProvisionedLimit: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetSigningCertificate(ctx context.Context, input *GetSigningCertificateRequest) (*GetSigningCertificateResponse, error) {
@@ -323,8 +399,16 @@ func (b *BaseProvider) GetUserAuthFactors(ctx context.Context, input *GetUserAut
 	return nil, fmt.Errorf("GetUserAuthFactors: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetUserPoolClientSessionConfiguration(ctx context.Context, input *GetUserPoolClientSessionConfigurationRequest) (*GetUserPoolClientSessionConfigurationResponse, error) {
+	return nil, fmt.Errorf("GetUserPoolClientSessionConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetUserPoolMfaConfig(ctx context.Context, input *GetUserPoolMfaConfigRequest) (*GetUserPoolMfaConfigResponse, error) {
 	return nil, fmt.Errorf("GetUserPoolMfaConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetUserPoolSessionConfiguration(ctx context.Context, input *GetUserPoolSessionConfigurationRequest) (*GetUserPoolSessionConfigurationResponse, error) {
+	return nil, fmt.Errorf("GetUserPoolSessionConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GlobalSignOut(ctx context.Context, input *GlobalSignOutRequest) (*GlobalSignOutResponse, error) {
@@ -333,6 +417,18 @@ func (b *BaseProvider) GlobalSignOut(ctx context.Context, input *GlobalSignOutRe
 
 func (b *BaseProvider) InitiateAuth(ctx context.Context, input *InitiateAuthRequest) (*InitiateAuthResponse, error) {
 	return nil, fmt.Errorf("InitiateAuth: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) InitiatePointInTimeRecovery(ctx context.Context, input *InitiatePointInTimeRecoveryRequest) (*InitiatePointInTimeRecoveryResponse, error) {
+	return nil, fmt.Errorf("InitiatePointInTimeRecovery: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCIMDPolicies(ctx context.Context, input *ListCIMDPoliciesRequest) (*ListCIMDPoliciesResponse, error) {
+	return nil, fmt.Errorf("ListCIMDPolicies: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListClientMetadataURLs(ctx context.Context, input *ListClientMetadataURLsRequest) (*ListClientMetadataURLsResponse, error) {
+	return nil, fmt.Errorf("ListClientMetadataURLs: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListDevices(ctx context.Context, input *ListDevicesRequest) (*ListDevicesResponse, error) {
@@ -347,6 +443,18 @@ func (b *BaseProvider) ListIdentityProviders(ctx context.Context, input *ListIde
 	return nil, fmt.Errorf("ListIdentityProviders: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListManagedLoginBrandingAssociations(ctx context.Context, input *ListManagedLoginBrandingAssociationsRequest) (*ListManagedLoginBrandingAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListManagedLoginBrandingAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListManagedLoginBrandings(ctx context.Context, input *ListManagedLoginBrandingsRequest) (*ListManagedLoginBrandingsResponse, error) {
+	return nil, fmt.Errorf("ListManagedLoginBrandings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListPointInTimeRecoveries(ctx context.Context, input *ListPointInTimeRecoveriesRequest) (*ListPointInTimeRecoveriesResponse, error) {
+	return nil, fmt.Errorf("ListPointInTimeRecoveries: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListResourceServers(ctx context.Context, input *ListResourceServersRequest) (*ListResourceServersResponse, error) {
 	return nil, fmt.Errorf("ListResourceServers: %w", ErrNotImplemented)
 }
@@ -357,6 +465,10 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 
 func (b *BaseProvider) ListTerms(ctx context.Context, input *ListTermsRequest) (*ListTermsResponse, error) {
 	return nil, fmt.Errorf("ListTerms: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListTermsAssociations(ctx context.Context, input *ListTermsAssociationsRequest) (*ListTermsAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListTermsAssociations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListUserImportJobs(ctx context.Context, input *ListUserImportJobsRequest) (*ListUserImportJobsResponse, error) {
@@ -371,8 +483,16 @@ func (b *BaseProvider) ListUserPoolClients(ctx context.Context, input *ListUserP
 	return nil, fmt.Errorf("ListUserPoolClients: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListUserPoolReplicas(ctx context.Context, input *ListUserPoolReplicasRequest) (*ListUserPoolReplicasResponse, error) {
+	return nil, fmt.Errorf("ListUserPoolReplicas: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListUserPools(ctx context.Context, input *ListUserPoolsRequest) (*ListUserPoolsResponse, error) {
 	return nil, fmt.Errorf("ListUserPools: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListUserSessions(ctx context.Context, input *ListUserSessionsRequest) (*ListUserSessionsResponse, error) {
+	return nil, fmt.Errorf("ListUserSessions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListUsers(ctx context.Context, input *ListUsersRequest) (*ListUsersResponse, error) {
@@ -399,6 +519,10 @@ func (b *BaseProvider) RevokeToken(ctx context.Context, input *RevokeTokenReques
 	return nil, fmt.Errorf("RevokeToken: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RevokeUserSession(ctx context.Context, input *RevokeUserSessionRequest) (*RevokeUserSessionResponse, error) {
+	return nil, fmt.Errorf("RevokeUserSession: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) SetLogDeliveryConfiguration(ctx context.Context, input *SetLogDeliveryConfigurationRequest) (*SetLogDeliveryConfigurationResponse, error) {
 	return nil, fmt.Errorf("SetLogDeliveryConfiguration: %w", ErrNotImplemented)
 }
@@ -415,8 +539,16 @@ func (b *BaseProvider) SetUserMFAPreference(ctx context.Context, input *SetUserM
 	return nil, fmt.Errorf("SetUserMFAPreference: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) SetUserPoolClientSessionConfiguration(ctx context.Context, input *SetUserPoolClientSessionConfigurationRequest) (*SetUserPoolClientSessionConfigurationResponse, error) {
+	return nil, fmt.Errorf("SetUserPoolClientSessionConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) SetUserPoolMfaConfig(ctx context.Context, input *SetUserPoolMfaConfigRequest) (*SetUserPoolMfaConfigResponse, error) {
 	return nil, fmt.Errorf("SetUserPoolMfaConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SetUserPoolSessionConfiguration(ctx context.Context, input *SetUserPoolSessionConfigurationRequest) (*SetUserPoolSessionConfigurationResponse, error) {
+	return nil, fmt.Errorf("SetUserPoolSessionConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SetUserSettings(ctx context.Context, input *SetUserSettingsRequest) (*SetUserSettingsResponse, error) {
@@ -425,6 +557,10 @@ func (b *BaseProvider) SetUserSettings(ctx context.Context, input *SetUserSettin
 
 func (b *BaseProvider) SignUp(ctx context.Context, input *SignUpRequest) (*SignUpResponse, error) {
 	return nil, fmt.Errorf("SignUp: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartPointInTimeRecovery(ctx context.Context, input *StartPointInTimeRecoveryRequest) (*StartPointInTimeRecoveryResponse, error) {
+	return nil, fmt.Errorf("StartPointInTimeRecovery: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartUserImportJob(ctx context.Context, input *StartUserImportJobRequest) (*StartUserImportJobResponse, error) {
@@ -451,6 +587,14 @@ func (b *BaseProvider) UpdateAuthEventFeedback(ctx context.Context, input *Updat
 	return nil, fmt.Errorf("UpdateAuthEventFeedback: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateCIMDPolicy(ctx context.Context, input *UpdateCIMDPolicyRequest) (*UpdateCIMDPolicyResponse, error) {
+	return nil, fmt.Errorf("UpdateCIMDPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateClientMetadataURLState(ctx context.Context, input *UpdateClientMetadataURLStateRequest) (*UpdateClientMetadataURLStateResponse, error) {
+	return nil, fmt.Errorf("UpdateClientMetadataURLState: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateDeviceStatus(ctx context.Context, input *UpdateDeviceStatusRequest) (*UpdateDeviceStatusResponse, error) {
 	return nil, fmt.Errorf("UpdateDeviceStatus: %w", ErrNotImplemented)
 }
@@ -465,6 +609,10 @@ func (b *BaseProvider) UpdateIdentityProvider(ctx context.Context, input *Update
 
 func (b *BaseProvider) UpdateManagedLoginBranding(ctx context.Context, input *UpdateManagedLoginBrandingRequest) (*UpdateManagedLoginBrandingResponse, error) {
 	return nil, fmt.Errorf("UpdateManagedLoginBranding: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateProvisionedLimit(ctx context.Context, input *UpdateProvisionedLimitRequest) (*UpdateProvisionedLimitResponse, error) {
+	return nil, fmt.Errorf("UpdateProvisionedLimit: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateResourceServer(ctx context.Context, input *UpdateResourceServerRequest) (*UpdateResourceServerResponse, error) {
@@ -489,6 +637,10 @@ func (b *BaseProvider) UpdateUserPoolClient(ctx context.Context, input *UpdateUs
 
 func (b *BaseProvider) UpdateUserPoolDomain(ctx context.Context, input *UpdateUserPoolDomainRequest) (*UpdateUserPoolDomainResponse, error) {
 	return nil, fmt.Errorf("UpdateUserPoolDomain: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateUserPoolReplica(ctx context.Context, input *UpdateUserPoolReplicaRequest) (*UpdateUserPoolReplicaResponse, error) {
+	return nil, fmt.Errorf("UpdateUserPoolReplica: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) VerifySoftwareToken(ctx context.Context, input *VerifySoftwareTokenRequest) (*VerifySoftwareTokenResponse, error) {

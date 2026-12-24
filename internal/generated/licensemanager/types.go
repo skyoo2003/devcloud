@@ -99,8 +99,10 @@ type CreateGrantRequest struct {
 	AllowedOperations AllowedOperationList `json:"allowedOperations" xml:"AllowedOperations"`
 	ClientToken       string               `json:"clientToken" xml:"ClientToken"`
 	GrantName         string               `json:"grantName" xml:"GrantName"`
+	GrantType         string               `json:"grantType" xml:"GrantType"`
 	HomeRegion        string               `json:"homeRegion" xml:"HomeRegion"`
 	LicenseArn        string               `json:"licenseArn" xml:"LicenseArn"`
+	Options           *Options             `json:"options" xml:"Options"`
 	Principals        PrincipalArnList     `json:"principals" xml:"Principals"`
 	Tags              TagList              `json:"tags" xml:"Tags"`
 }
@@ -479,6 +481,7 @@ type Grant struct {
 	GrantArn            string               `json:"grantArn" xml:"GrantArn"`
 	GrantName           string               `json:"grantName" xml:"GrantName"`
 	GrantStatus         string               `json:"grantStatus" xml:"GrantStatus"`
+	GrantType           string               `json:"grantType" xml:"GrantType"`
 	GrantedOperations   AllowedOperationList `json:"grantedOperations" xml:"GrantedOperations"`
 	GranteePrincipalArn string               `json:"granteePrincipalArn" xml:"GranteePrincipalArn"`
 	HomeRegion          string               `json:"homeRegion" xml:"HomeRegion"`
@@ -924,6 +927,7 @@ type Metadata struct {
 
 type Options struct {
 	ActivationOverrideBehavior string `json:"activationOverrideBehavior" xml:"ActivationOverrideBehavior"`
+	DesiredStatus              string `json:"desiredStatus" xml:"DesiredStatus"`
 }
 
 type OrRuleStatement struct {
@@ -957,6 +961,7 @@ type ProvisionalConfiguration struct {
 
 type ReceivedMetadata struct {
 	AllowedOperations    AllowedOperationList `json:"allowedOperations" xml:"AllowedOperations"`
+	GrantType            string               `json:"grantType" xml:"GrantType"`
 	ReceivedStatus       string               `json:"receivedStatus" xml:"ReceivedStatus"`
 	ReceivedStatusReason string               `json:"receivedStatusReason" xml:"ReceivedStatusReason"`
 }

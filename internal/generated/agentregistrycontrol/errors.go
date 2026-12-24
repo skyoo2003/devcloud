@@ -38,6 +38,23 @@ func (e *ConflictException) HTTPStatus() int {
 	return 409
 }
 
+// DependencyException is returned with HTTP status 503.
+type DependencyException struct {
+	Message string
+}
+
+func (e *DependencyException) Error() string {
+	return fmt.Sprintf("DependencyException: %s", e.Message)
+}
+
+func (e *DependencyException) ErrorCode() string {
+	return "DependencyException"
+}
+
+func (e *DependencyException) HTTPStatus() int {
+	return 503
+}
+
 // InternalServerException is returned with HTTP status 500.
 type InternalServerException struct {
 	Message string

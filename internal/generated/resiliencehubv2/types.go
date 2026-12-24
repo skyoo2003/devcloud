@@ -69,6 +69,14 @@ type AssociatedSystem struct {
 	UserJourneyIds UserJourneyIdList `json:"userJourneyIds" xml:"userJourneyIds"`
 }
 
+type AttributedResource struct {
+	AwsRegion    string `json:"awsRegion" xml:"awsRegion"`
+	Identifier   string `json:"identifier" xml:"identifier"`
+	Name         string `json:"name" xml:"name"`
+	QueryCount   int64  `json:"queryCount" xml:"queryCount"`
+	ResourceType string `json:"resourceType" xml:"resourceType"`
+}
+
 type AvailabilitySlo struct {
 	Target float64 `json:"target" xml:"target"`
 }
@@ -103,6 +111,7 @@ type CreatePolicyRequest struct {
 	MultiAz         *MultiAzTargets      `json:"multiAz" xml:"multiAz"`
 	MultiRegion     *MultiRegionTargets  `json:"multiRegion" xml:"multiRegion"`
 	Name            string               `json:"name" xml:"name"`
+	SharingEnabled  bool                 `json:"sharingEnabled" xml:"sharingEnabled"`
 	Tags            TagMap               `json:"tags" xml:"tags"`
 }
 
@@ -114,6 +123,7 @@ type CreateReportRequest struct {
 	ClientToken string `json:"clientToken" xml:"clientToken"`
 	ReportType  string `json:"reportType" xml:"reportType"`
 	ServiceArn  string `json:"serviceArn" xml:"serviceArn"`
+	TestRunId   string `json:"testRunId" xml:"testRunId"`
 }
 
 type CreateReportResponse struct {
@@ -145,17 +155,18 @@ type CreateServiceFunctionResponse struct {
 }
 
 type CreateServiceRequest struct {
-	AssociatedSystems   AssociatedSystemList        `json:"associatedSystems" xml:"associatedSystems"`
-	ClientToken         string                      `json:"clientToken" xml:"clientToken"`
-	DependencyDiscovery string                      `json:"dependencyDiscovery" xml:"dependencyDiscovery"`
-	Description         string                      `json:"description" xml:"description"`
-	KmsKeyId            string                      `json:"kmsKeyId" xml:"kmsKeyId"`
-	Name                string                      `json:"name" xml:"name"`
-	PermissionModel     *PermissionModel            `json:"permissionModel" xml:"permissionModel"`
-	PolicyArn           string                      `json:"policyArn" xml:"policyArn"`
-	Regions             RegionList                  `json:"regions" xml:"regions"`
-	ReportConfiguration *ServiceReportConfiguration `json:"reportConfiguration" xml:"reportConfiguration"`
-	Tags                TagMap                      `json:"tags" xml:"tags"`
+	AssociatedSystems        AssociatedSystemList        `json:"associatedSystems" xml:"associatedSystems"`
+	ClientToken              string                      `json:"clientToken" xml:"clientToken"`
+	DependencyDiscovery      string                      `json:"dependencyDiscovery" xml:"dependencyDiscovery"`
+	Description              string                      `json:"description" xml:"description"`
+	DevOpsAgentConfiguration *DevOpsAgentConfiguration   `json:"devOpsAgentConfiguration" xml:"devOpsAgentConfiguration"`
+	KmsKeyId                 string                      `json:"kmsKeyId" xml:"kmsKeyId"`
+	Name                     string                      `json:"name" xml:"name"`
+	PermissionModel          *PermissionModel            `json:"permissionModel" xml:"permissionModel"`
+	PolicyArn                string                      `json:"policyArn" xml:"policyArn"`
+	Regions                  RegionList                  `json:"regions" xml:"regions"`
+	ReportConfiguration      *ServiceReportConfiguration `json:"reportConfiguration" xml:"reportConfiguration"`
+	Tags                     TagMap                      `json:"tags" xml:"tags"`
 }
 
 type CreateServiceResponse struct {
@@ -182,10 +193,38 @@ type CreateTestRequest struct {
 	ServiceArn           string                `json:"serviceArn" xml:"serviceArn"`
 	StopConditions       StopConditionList     `json:"stopConditions" xml:"stopConditions"`
 	TestTemplateArn      string                `json:"testTemplateArn" xml:"testTemplateArn"`
+	TestTemplateVersion  string                `json:"testTemplateVersion" xml:"testTemplateVersion"`
 }
 
 type CreateTestResponse struct {
 	Test *Test `json:"test" xml:"test"`
+}
+
+type CreateTestTemplateRequest struct {
+	Actions            TestTemplateActionInputsList `json:"actions" xml:"actions"`
+	ClientToken        string                       `json:"clientToken" xml:"clientToken"`
+	Description        string                       `json:"description" xml:"description"`
+	EvaluationCriteria string                       `json:"evaluationCriteria" xml:"evaluationCriteria"`
+	Name               string                       `json:"name" xml:"name"`
+	SharingEnabled     bool                         `json:"sharingEnabled" xml:"sharingEnabled"`
+	Tags               TagMap                       `json:"tags" xml:"tags"`
+	TestBoundary       string                       `json:"testBoundary" xml:"testBoundary"`
+}
+
+type CreateTestTemplateResponse struct {
+	TestTemplate *TestTemplate `json:"testTemplate" xml:"testTemplate"`
+}
+
+type CreateTestTemplateVersionRequest struct {
+	Actions            TestTemplateActionInputsList `json:"actions" xml:"actions"`
+	ClientToken        string                       `json:"clientToken" xml:"clientToken"`
+	EvaluationCriteria string                       `json:"evaluationCriteria" xml:"evaluationCriteria"`
+	TestTemplateArn    string                       `json:"testTemplateArn" xml:"testTemplateArn"`
+	VersionDescription string                       `json:"versionDescription" xml:"versionDescription"`
+}
+
+type CreateTestTemplateVersionResponse struct {
+	TestTemplate *TestTemplate `json:"testTemplate" xml:"testTemplate"`
 }
 
 type CreateUserJourneyRequest struct {
@@ -291,6 +330,14 @@ type DeleteTestSourcesRequest struct {
 type DeleteTestSourcesResponse struct {
 }
 
+type DeleteTestTemplateRequest struct {
+	TestTemplateArn string `json:"testTemplateArn" xml:"testTemplateArn"`
+}
+
+type DeleteTestTemplateResponse struct {
+	TestTemplateArn string `json:"testTemplateArn" xml:"testTemplateArn"`
+}
+
 type DeleteUserJourneyRequest struct {
 	SystemArn     string `json:"systemArn" xml:"systemArn"`
 	UserJourneyId string `json:"userJourneyId" xml:"userJourneyId"`
@@ -307,18 +354,47 @@ type DependencyDiscoveryConfig struct {
 	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type DependencyInsight struct {
+	Category    string `json:"category" xml:"category"`
+	Description string `json:"description" xml:"description"`
+}
+
 type DependencySummary struct {
-	Comment          string      `json:"comment" xml:"comment"`
-	Criticality      string      `json:"criticality" xml:"criticality"`
-	DependencyId     string      `json:"dependencyId" xml:"dependencyId"`
-	DependencyName   string      `json:"dependencyName" xml:"dependencyName"`
-	DnsName          string      `json:"dnsName" xml:"dnsName"`
-	LastDetectedTime time.Time   `json:"lastDetectedTime" xml:"lastDetectedTime"`
-	Location         string      `json:"location" xml:"location"`
-	Provider         string      `json:"provider" xml:"provider"`
-	QueryRange       *QueryRange `json:"queryRange" xml:"queryRange"`
-	ServiceArn       string      `json:"serviceArn" xml:"serviceArn"`
-	SourceRegions    RegionList  `json:"sourceRegions" xml:"sourceRegions"`
+	AttributedResourceCount int32                     `json:"attributedResourceCount" xml:"attributedResourceCount"`
+	Comment                 string                    `json:"comment" xml:"comment"`
+	Criticality             string                    `json:"criticality" xml:"criticality"`
+	DependencyId            string                    `json:"dependencyId" xml:"dependencyId"`
+	DependencyName          string                    `json:"dependencyName" xml:"dependencyName"`
+	DnsName                 string                    `json:"dnsName" xml:"dnsName"`
+	LastDetectedTime        time.Time                 `json:"lastDetectedTime" xml:"lastDetectedTime"`
+	Location                string                    `json:"location" xml:"location"`
+	Provider                string                    `json:"provider" xml:"provider"`
+	QueryRange              *QueryRange               `json:"queryRange" xml:"queryRange"`
+	ServiceArn              string                    `json:"serviceArn" xml:"serviceArn"`
+	SourceRegions           RegionList                `json:"sourceRegions" xml:"sourceRegions"`
+	TopAttributedResources  TopAttributedResourceList `json:"topAttributedResources" xml:"topAttributedResources"`
+}
+
+type DevOpsAgentConfiguration struct {
+	AgentSpaceArn string `json:"agentSpaceArn" xml:"agentSpaceArn"`
+}
+
+type DevOpsAgentConfigurationView struct {
+	AgentSpaceArn  string    `json:"agentSpaceArn" xml:"agentSpaceArn"`
+	AgentSpaceId   string    `json:"agentSpaceId" xml:"agentSpaceId"`
+	ConnectedAt    time.Time `json:"connectedAt" xml:"connectedAt"`
+	OperatorAppUrl string    `json:"operatorAppUrl" xml:"operatorAppUrl"`
+	Region         string    `json:"region" xml:"region"`
+	Status         string    `json:"status" xml:"status"`
+	StatusReason   string    `json:"statusReason" xml:"statusReason"`
+}
+
+type DevOpsAgentInvestigation struct {
+	Confidence string `json:"confidence" xml:"confidence"`
+	DeepLink   string `json:"deepLink" xml:"deepLink"`
+	Status     string `json:"status" xml:"status"`
+	Summary    string `json:"summary" xml:"summary"`
+	Verdict    string `json:"verdict" xml:"verdict"`
 }
 
 type DisasterRecoverySource struct {
@@ -377,12 +453,50 @@ type FailedReportOutput struct {
 	ErrorMessage string `json:"errorMessage" xml:"errorMessage"`
 }
 
+type FailureModeAssessmentRecencySignal struct {
+	StalenessThresholdDays int32  `json:"stalenessThresholdDays" xml:"stalenessThresholdDays"`
+	Status                 string `json:"status" xml:"status"`
+	Weight                 int32  `json:"weight" xml:"weight"`
+}
+
+type FailureModeAssessmentSignals struct {
+	FailureModeAssessmentRecency     *FailureModeAssessmentRecencySignal     `json:"failureModeAssessmentRecency" xml:"failureModeAssessmentRecency"`
+	FailureModeFindingResolutionRate *FailureModeFindingResolutionRateSignal `json:"failureModeFindingResolutionRate" xml:"failureModeFindingResolutionRate"`
+	FailureModeFindingSeverity       *FailureModeFindingSeveritySignal       `json:"failureModeFindingSeverity" xml:"failureModeFindingSeverity"`
+	PolicyAchievability              *PolicyAchievabilitySignal              `json:"policyAchievability" xml:"policyAchievability"`
+}
+
+type FailureModeFindingResolutionRateDetails struct {
+	OpenFindingCount     int32 `json:"openFindingCount" xml:"openFindingCount"`
+	ResolvedFindingCount int32 `json:"resolvedFindingCount" xml:"resolvedFindingCount"`
+	TotalOpenDays        int32 `json:"totalOpenDays" xml:"totalOpenDays"`
+	TotalResolutionDays  int32 `json:"totalResolutionDays" xml:"totalResolutionDays"`
+}
+
+type FailureModeFindingResolutionRateSignal struct {
+	ResolutionTargetDays int32  `json:"resolutionTargetDays" xml:"resolutionTargetDays"`
+	Status               string `json:"status" xml:"status"`
+	Weight               int32  `json:"weight" xml:"weight"`
+}
+
+type FailureModeFindingSeverityDetails struct {
+	OpenHighFindingCount   int32 `json:"openHighFindingCount" xml:"openHighFindingCount"`
+	OpenLowFindingCount    int32 `json:"openLowFindingCount" xml:"openLowFindingCount"`
+	OpenMediumFindingCount int32 `json:"openMediumFindingCount" xml:"openMediumFindingCount"`
+}
+
+type FailureModeFindingSeveritySignal struct {
+	Status string `json:"status" xml:"status"`
+	Weight int32  `json:"weight" xml:"weight"`
+}
+
 type Finding struct {
 	Comment                              string                                   `json:"comment" xml:"comment"`
 	Description                          string                                   `json:"description" xml:"description"`
 	FailureCategory                      string                                   `json:"failureCategory" xml:"failureCategory"`
 	FindingId                            string                                   `json:"findingId" xml:"findingId"`
 	InfrastructureAndCodeRecommendations InfrastructureAndCodeRecommendationsList `json:"infrastructureAndCodeRecommendations" xml:"infrastructureAndCodeRecommendations"`
+	InvestigationDeepLink                string                                   `json:"investigationDeepLink" xml:"investigationDeepLink"`
 	Name                                 string                                   `json:"name" xml:"name"`
 	ObservabilityRecommendations         ObservabilityRecommendationsList         `json:"observabilityRecommendations" xml:"observabilityRecommendations"`
 	PolicyComponent                      string                                   `json:"policyComponent" xml:"policyComponent"`
@@ -395,15 +509,29 @@ type Finding struct {
 }
 
 type FindingSummary struct {
-	Description     string    `json:"description" xml:"description"`
-	FailureCategory string    `json:"failureCategory" xml:"failureCategory"`
-	FindingId       string    `json:"findingId" xml:"findingId"`
-	Name            string    `json:"name" xml:"name"`
-	PolicyComponent string    `json:"policyComponent" xml:"policyComponent"`
-	ServiceArn      string    `json:"serviceArn" xml:"serviceArn"`
-	Severity        string    `json:"severity" xml:"severity"`
-	Status          string    `json:"status" xml:"status"`
-	UpdatedAt       time.Time `json:"updatedAt" xml:"updatedAt"`
+	Description           string    `json:"description" xml:"description"`
+	FailureCategory       string    `json:"failureCategory" xml:"failureCategory"`
+	FindingId             string    `json:"findingId" xml:"findingId"`
+	InvestigationDeepLink string    `json:"investigationDeepLink" xml:"investigationDeepLink"`
+	Name                  string    `json:"name" xml:"name"`
+	PolicyComponent       string    `json:"policyComponent" xml:"policyComponent"`
+	ServiceArn            string    `json:"serviceArn" xml:"serviceArn"`
+	Severity              string    `json:"severity" xml:"severity"`
+	Status                string    `json:"status" xml:"status"`
+	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetDependencyInsightsRequest struct {
+	ServiceArn string `json:"serviceArn" xml:"serviceArn"`
+}
+
+type GetDependencyInsightsResponse struct {
+	CreatedAt    time.Time              `json:"createdAt" xml:"createdAt"`
+	ErrorCode    string                 `json:"errorCode" xml:"errorCode"`
+	ErrorMessage string                 `json:"errorMessage" xml:"errorMessage"`
+	Insights     DependencyInsightsList `json:"insights" xml:"insights"`
+	Overview     string                 `json:"overview" xml:"overview"`
+	Status       string                 `json:"status" xml:"status"`
 }
 
 type GetFailureModeFindingRequest struct {
@@ -421,6 +549,24 @@ type GetPolicyRequest struct {
 
 type GetPolicyResponse struct {
 	Policy *Policy `json:"policy" xml:"policy"`
+}
+
+type GetResilienceScoreRequest struct {
+	ScoreThresholds *ScoreThresholds `json:"scoreThresholds" xml:"scoreThresholds"`
+	ServiceArn      string           `json:"serviceArn" xml:"serviceArn"`
+	Signals         *ScoringSignals  `json:"signals" xml:"signals"`
+}
+
+type GetResilienceScoreResponse struct {
+	ResilienceScore *ResilienceScore `json:"resilienceScore" xml:"resilienceScore"`
+	ServiceArn      string           `json:"serviceArn" xml:"serviceArn"`
+}
+
+type GetScoringConfigurationRequest struct {
+}
+
+type GetScoringConfigurationResponse struct {
+	ScoringConfiguration *ScoringConfiguration `json:"scoringConfiguration" xml:"scoringConfiguration"`
 }
 
 type GetServiceRequest struct {
@@ -458,7 +604,8 @@ type GetTestRunResponse struct {
 }
 
 type GetTestTemplateRequest struct {
-	TestTemplateArn string `json:"testTemplateArn" xml:"testTemplateArn"`
+	TestTemplateArn     string `json:"testTemplateArn" xml:"testTemplateArn"`
+	TestTemplateVersion string `json:"testTemplateVersion" xml:"testTemplateVersion"`
 }
 
 type GetTestTemplateResponse struct {
@@ -591,6 +738,7 @@ type ListInputSourcesResponse struct {
 }
 
 type ListPoliciesRequest struct {
+	AccountId  string `json:"accountId" xml:"accountId"`
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
 	NextToken  string `json:"nextToken" xml:"nextToken"`
 }
@@ -598,6 +746,20 @@ type ListPoliciesRequest struct {
 type ListPoliciesResponse struct {
 	NextToken       string            `json:"nextToken" xml:"nextToken"`
 	PolicySummaries PolicySummaryList `json:"policySummaries" xml:"policySummaries"`
+}
+
+type ListPolicyEventsRequest struct {
+	EndTime    time.Time           `json:"endTime" xml:"endTime"`
+	EventTypes PolicyEventTypeList `json:"eventTypes" xml:"eventTypes"`
+	MaxResults int32               `json:"maxResults" xml:"maxResults"`
+	NextToken  string              `json:"nextToken" xml:"nextToken"`
+	PolicyArn  string              `json:"policyArn" xml:"policyArn"`
+	StartTime  time.Time           `json:"startTime" xml:"startTime"`
+}
+
+type ListPolicyEventsResponse struct {
+	Events    PolicyEventList `json:"events" xml:"events"`
+	NextToken string          `json:"nextToken" xml:"nextToken"`
 }
 
 type ListReportsRequest struct {
@@ -664,6 +826,19 @@ type ListServiceFunctionsRequest struct {
 type ListServiceFunctionsResponse struct {
 	NextToken        string              `json:"nextToken" xml:"nextToken"`
 	ServiceFunctions ServiceFunctionList `json:"serviceFunctions" xml:"serviceFunctions"`
+}
+
+type ListServiceScoreEventsRequest struct {
+	EndTime    time.Time `json:"endTime" xml:"endTime"`
+	MaxResults int32     `json:"maxResults" xml:"maxResults"`
+	NextToken  string    `json:"nextToken" xml:"nextToken"`
+	ServiceArn string    `json:"serviceArn" xml:"serviceArn"`
+	StartTime  time.Time `json:"startTime" xml:"startTime"`
+}
+
+type ListServiceScoreEventsResponse struct {
+	Events    ServiceScoreEventList `json:"events" xml:"events"`
+	NextToken string                `json:"nextToken" xml:"nextToken"`
 }
 
 type ListServiceTopologyEdgesRequest struct {
@@ -803,10 +978,25 @@ type ListTestSourcesResponse struct {
 	TestSources TestSourceSummaryList `json:"testSources" xml:"testSources"`
 }
 
+type ListTestTemplateVersionsRequest struct {
+	MaxResults      int32  `json:"maxResults" xml:"maxResults"`
+	NextToken       string `json:"nextToken" xml:"nextToken"`
+	TestTemplateArn string `json:"testTemplateArn" xml:"testTemplateArn"`
+}
+
+type ListTestTemplateVersionsResponse struct {
+	NextToken            string                         `json:"nextToken" xml:"nextToken"`
+	TestTemplateVersions TestTemplateVersionSummaryList `json:"testTemplateVersions" xml:"testTemplateVersions"`
+}
+
 type ListTestTemplatesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	Source     string `json:"source" xml:"source"`
 }
 
 type ListTestTemplatesResponse struct {
+	NextToken     string                  `json:"nextToken" xml:"nextToken"`
 	TestTemplates TestTemplateSummaryList `json:"testTemplates" xml:"testTemplates"`
 }
 
@@ -881,9 +1071,49 @@ type Policy struct {
 	MultiAz                *MultiAzTargets      `json:"multiAz" xml:"multiAz"`
 	MultiRegion            *MultiRegionTargets  `json:"multiRegion" xml:"multiRegion"`
 	Name                   string               `json:"name" xml:"name"`
+	OrganizationId         string               `json:"organizationId" xml:"organizationId"`
 	PolicyArn              string               `json:"policyArn" xml:"policyArn"`
+	SharingEnabled         bool                 `json:"sharingEnabled" xml:"sharingEnabled"`
 	Tags                   TagMap               `json:"tags" xml:"tags"`
 	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
+}
+
+type PolicyAchievabilitySignal struct {
+	Status string `json:"status" xml:"status"`
+	Weight int32  `json:"weight" xml:"weight"`
+}
+
+type PolicyAttachedToServiceMetadata struct {
+	AccountId  string `json:"accountId" xml:"accountId"`
+	ServiceArn string `json:"serviceArn" xml:"serviceArn"`
+}
+
+type PolicyDeletedMetadata struct {
+	AffectedServiceCount int32 `json:"affectedServiceCount" xml:"affectedServiceCount"`
+}
+
+type PolicyDetachedFromServiceMetadata struct {
+	AccountId  string `json:"accountId" xml:"accountId"`
+	ServiceArn string `json:"serviceArn" xml:"serviceArn"`
+}
+
+type PolicyEvent struct {
+	Actor        *EventActor         `json:"actor" xml:"actor"`
+	EventDetails *PolicyEventDetails `json:"eventDetails" xml:"eventDetails"`
+	EventId      string              `json:"eventId" xml:"eventId"`
+	EventType    string              `json:"eventType" xml:"eventType"`
+	PolicyArn    string              `json:"policyArn" xml:"policyArn"`
+	Timestamp    time.Time           `json:"timestamp" xml:"timestamp"`
+}
+
+type PolicyEventDetails struct {
+	Description   string      `json:"description" xml:"description"`
+	EventMetadata interface{} `json:"eventMetadata" xml:"eventMetadata"`
+	Title         string      `json:"title" xml:"title"`
+}
+
+type PolicySharingRevokedMetadata struct {
+	AffectedServiceCount int32 `json:"affectedServiceCount" xml:"affectedServiceCount"`
 }
 
 type PolicySummary struct {
@@ -894,8 +1124,21 @@ type PolicySummary struct {
 	MultiAz                *MultiAzTargets      `json:"multiAz" xml:"multiAz"`
 	MultiRegion            *MultiRegionTargets  `json:"multiRegion" xml:"multiRegion"`
 	Name                   string               `json:"name" xml:"name"`
+	OrganizationId         string               `json:"organizationId" xml:"organizationId"`
 	PolicyArn              string               `json:"policyArn" xml:"policyArn"`
+	SharingEnabled         bool                 `json:"sharingEnabled" xml:"sharingEnabled"`
 	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
+}
+
+type PutScoringConfigurationRequest struct {
+	Scope           string           `json:"scope" xml:"scope"`
+	ScoreThresholds *ScoreThresholds `json:"scoreThresholds" xml:"scoreThresholds"`
+	Signals         *ScoringSignals  `json:"signals" xml:"signals"`
+	Status          string           `json:"status" xml:"status"`
+}
+
+type PutScoringConfigurationResponse struct {
+	ScoringConfiguration *ScoringConfiguration `json:"scoringConfiguration" xml:"scoringConfiguration"`
 }
 
 type PutTestSourcesRequest struct {
@@ -908,8 +1151,9 @@ type PutTestSourcesResponse struct {
 }
 
 type QueryDataPoint struct {
-	QueryCount int64     `json:"queryCount" xml:"queryCount"`
-	Timestamp  time.Time `json:"timestamp" xml:"timestamp"`
+	AttributedResourceCount int32     `json:"attributedResourceCount" xml:"attributedResourceCount"`
+	QueryCount              int64     `json:"queryCount" xml:"queryCount"`
+	Timestamp               time.Time `json:"timestamp" xml:"timestamp"`
 }
 
 type QueryRange struct {
@@ -930,6 +1174,21 @@ type ReportGenerationResult struct {
 	TestTemplateArn string      `json:"testTemplateArn" xml:"testTemplateArn"`
 }
 
+type ResilienceScore struct {
+	Band    string          `json:"band" xml:"band"`
+	Score   float64         `json:"score" xml:"score"`
+	Signals ScoreSignalList `json:"signals" xml:"signals"`
+}
+
+type ResilienceScoreSummary struct {
+	Band  string  `json:"band" xml:"band"`
+	Score float64 `json:"score" xml:"score"`
+}
+
+type ResilienceTestingSignals struct {
+	TestRunSuccessRate *TestRunSuccessRateSignal `json:"testRunSuccessRate" xml:"testRunSuccessRate"`
+}
+
 type ResolvedTargetResource struct {
 	ResourceType      string                    `json:"resourceType" xml:"resourceType"`
 	TargetInformation ResolvedTargetInformation `json:"targetInformation" xml:"targetInformation"`
@@ -937,10 +1196,14 @@ type ResolvedTargetResource struct {
 }
 
 type Resource struct {
-	AwsAccountId string `json:"awsAccountId" xml:"awsAccountId"`
-	AwsRegion    string `json:"awsRegion" xml:"awsRegion"`
-	Identifier   string `json:"identifier" xml:"identifier"`
-	ResourceType string `json:"resourceType" xml:"resourceType"`
+	AvailabilityZoneId     string `json:"availabilityZoneId" xml:"availabilityZoneId"`
+	AvailabilityZoneName   string `json:"availabilityZoneName" xml:"availabilityZoneName"`
+	AwsAccountId           string `json:"awsAccountId" xml:"awsAccountId"`
+	AwsRegion              string `json:"awsRegion" xml:"awsRegion"`
+	ContainmentParentId    string `json:"containmentParentId" xml:"containmentParentId"`
+	Identifier             string `json:"identifier" xml:"identifier"`
+	LogicalResourceGroupId string `json:"logicalResourceGroupId" xml:"logicalResourceGroupId"`
+	ResourceType           string `json:"resourceType" xml:"resourceType"`
 }
 
 type ResourceDiscoveryStatus struct {
@@ -964,38 +1227,68 @@ type S3ReportOutputConfiguration struct {
 	BucketPath  string `json:"bucketPath" xml:"bucketPath"`
 }
 
+type ScoreSignal struct {
+	Details  interface{} `json:"details" xml:"details"`
+	Name     string      `json:"name" xml:"name"`
+	Status   string      `json:"status" xml:"status"`
+	SubScore float64     `json:"subScore" xml:"subScore"`
+	Weight   int32       `json:"weight" xml:"weight"`
+}
+
+type ScoreThresholds struct {
+	Fair int32 `json:"fair" xml:"fair"`
+	Good int32 `json:"good" xml:"good"`
+}
+
+type ScoringConfiguration struct {
+	Scope           string           `json:"scope" xml:"scope"`
+	ScoreThresholds *ScoreThresholds `json:"scoreThresholds" xml:"scoreThresholds"`
+	Signals         *ScoringSignals  `json:"signals" xml:"signals"`
+	Source          string           `json:"source" xml:"source"`
+	Status          string           `json:"status" xml:"status"`
+	UpdatedAt       time.Time        `json:"updatedAt" xml:"updatedAt"`
+}
+
+type ScoringSignals struct {
+	FailureModeAssessment *FailureModeAssessmentSignals `json:"failureModeAssessment" xml:"failureModeAssessment"`
+	ResilienceTesting     *ResilienceTestingSignals     `json:"resilienceTesting" xml:"resilienceTesting"`
+}
+
 type Service struct {
-	AccountId               string                      `json:"accountId" xml:"accountId"`
-	Achievability           *Achievability              `json:"achievability" xml:"achievability"`
-	AssessmentStatus        string                      `json:"assessmentStatus" xml:"assessmentStatus"`
-	AssociatedSystems       AssociatedSystemList        `json:"associatedSystems" xml:"associatedSystems"`
-	CreatedAt               time.Time                   `json:"createdAt" xml:"createdAt"`
-	DependencyDiscovery     *DependencyDiscoveryConfig  `json:"dependencyDiscovery" xml:"dependencyDiscovery"`
-	Description             string                      `json:"description" xml:"description"`
-	EffectivePolicyValues   *EffectivePolicyValues      `json:"effectivePolicyValues" xml:"effectivePolicyValues"`
-	EstimatedAssessmentCost *AssessmentCost             `json:"estimatedAssessmentCost" xml:"estimatedAssessmentCost"`
-	KmsKeyId                string                      `json:"kmsKeyId" xml:"kmsKeyId"`
-	Name                    string                      `json:"name" xml:"name"`
-	OpenFindingsCount       int32                       `json:"openFindingsCount" xml:"openFindingsCount"`
-	OrganizationId          string                      `json:"organizationId" xml:"organizationId"`
-	OuId                    string                      `json:"ouId" xml:"ouId"`
-	PermissionModel         *PermissionModel            `json:"permissionModel" xml:"permissionModel"`
-	PolicyArn               string                      `json:"policyArn" xml:"policyArn"`
-	Regions                 RegionList                  `json:"regions" xml:"regions"`
-	ReportConfiguration     *ServiceReportConfiguration `json:"reportConfiguration" xml:"reportConfiguration"`
-	RerunAssessment         bool                        `json:"rerunAssessment" xml:"rerunAssessment"`
-	ResolvedFindingsCount   int32                       `json:"resolvedFindingsCount" xml:"resolvedFindingsCount"`
-	ResourceDiscovery       *ResourceDiscoveryStatus    `json:"resourceDiscovery" xml:"resourceDiscovery"`
-	ServiceArn              string                      `json:"serviceArn" xml:"serviceArn"`
-	Tags                    TagMap                      `json:"tags" xml:"tags"`
-	UpdatedAt               time.Time                   `json:"updatedAt" xml:"updatedAt"`
+	AccountId                string                        `json:"accountId" xml:"accountId"`
+	Achievability            *Achievability                `json:"achievability" xml:"achievability"`
+	AssessmentStatus         string                        `json:"assessmentStatus" xml:"assessmentStatus"`
+	AssociatedSystems        AssociatedSystemList          `json:"associatedSystems" xml:"associatedSystems"`
+	CreatedAt                time.Time                     `json:"createdAt" xml:"createdAt"`
+	DependencyDiscovery      *DependencyDiscoveryConfig    `json:"dependencyDiscovery" xml:"dependencyDiscovery"`
+	Description              string                        `json:"description" xml:"description"`
+	DevOpsAgentConfiguration *DevOpsAgentConfigurationView `json:"devOpsAgentConfiguration" xml:"devOpsAgentConfiguration"`
+	EffectivePolicyValues    *EffectivePolicyValues        `json:"effectivePolicyValues" xml:"effectivePolicyValues"`
+	EstimatedAssessmentCost  *AssessmentCost               `json:"estimatedAssessmentCost" xml:"estimatedAssessmentCost"`
+	KmsKeyId                 string                        `json:"kmsKeyId" xml:"kmsKeyId"`
+	Name                     string                        `json:"name" xml:"name"`
+	OpenFindingsCount        int32                         `json:"openFindingsCount" xml:"openFindingsCount"`
+	OrganizationId           string                        `json:"organizationId" xml:"organizationId"`
+	OuId                     string                        `json:"ouId" xml:"ouId"`
+	PermissionModel          *PermissionModel              `json:"permissionModel" xml:"permissionModel"`
+	PolicyArn                string                        `json:"policyArn" xml:"policyArn"`
+	Regions                  RegionList                    `json:"regions" xml:"regions"`
+	ReportConfiguration      *ServiceReportConfiguration   `json:"reportConfiguration" xml:"reportConfiguration"`
+	RerunAssessment          bool                          `json:"rerunAssessment" xml:"rerunAssessment"`
+	ResilienceScore          *ResilienceScore              `json:"resilienceScore" xml:"resilienceScore"`
+	ResolvedFindingsCount    int32                         `json:"resolvedFindingsCount" xml:"resolvedFindingsCount"`
+	ResourceDiscovery        *ResourceDiscoveryStatus      `json:"resourceDiscovery" xml:"resourceDiscovery"`
+	ServiceArn               string                        `json:"serviceArn" xml:"serviceArn"`
+	Tags                     TagMap                        `json:"tags" xml:"tags"`
+	UpdatedAt                time.Time                     `json:"updatedAt" xml:"updatedAt"`
 }
 
 type ServiceAchievabilityUpdatedMetadata struct {
-	AssessmentId      string `json:"assessmentId" xml:"assessmentId"`
-	AvailabilitySlo   string `json:"availabilitySlo" xml:"availabilitySlo"`
-	MultiAzRtoRpo     string `json:"multiAzRtoRpo" xml:"multiAzRtoRpo"`
-	MultiRegionRtoRpo string `json:"multiRegionRtoRpo" xml:"multiRegionRtoRpo"`
+	AssessmentId                   string `json:"assessmentId" xml:"assessmentId"`
+	AvailabilitySlo                string `json:"availabilitySlo" xml:"availabilitySlo"`
+	DataRecoveryTimeBetweenBackups string `json:"dataRecoveryTimeBetweenBackups" xml:"dataRecoveryTimeBetweenBackups"`
+	MultiAzRtoRpo                  string `json:"multiAzRtoRpo" xml:"multiAzRtoRpo"`
+	MultiRegionRtoRpo              string `json:"multiRegionRtoRpo" xml:"multiRegionRtoRpo"`
 }
 
 type ServiceCreatedMetadata struct {
@@ -1064,13 +1357,18 @@ type ServiceInputSourcesUpdatedMetadata struct {
 }
 
 type ServicePolicyAssociatedMetadata struct {
-	PolicyArn  string `json:"policyArn" xml:"policyArn"`
-	PolicyName string `json:"policyName" xml:"policyName"`
+	PolicyArn            string `json:"policyArn" xml:"policyArn"`
+	PolicyName           string `json:"policyName" xml:"policyName"`
+	PolicyOwnerAccountId string `json:"policyOwnerAccountId" xml:"policyOwnerAccountId"`
+	PolicySource         string `json:"policySource" xml:"policySource"`
 }
 
 type ServicePolicyDisassociatedMetadata struct {
-	PolicyArn  string `json:"policyArn" xml:"policyArn"`
-	PolicyName string `json:"policyName" xml:"policyName"`
+	PolicyArn            string `json:"policyArn" xml:"policyArn"`
+	PolicyName           string `json:"policyName" xml:"policyName"`
+	PolicyOwnerAccountId string `json:"policyOwnerAccountId" xml:"policyOwnerAccountId"`
+	PolicySource         string `json:"policySource" xml:"policySource"`
+	Reason               string `json:"reason" xml:"reason"`
 }
 
 type ServiceReference struct {
@@ -1103,6 +1401,22 @@ type ServiceResourcesDisassociatedMetadata struct {
 	ResourceTypes ResourceTypeList `json:"resourceTypes" xml:"resourceTypes"`
 }
 
+type ServiceScoreEvent struct {
+	Band         string                    `json:"band" xml:"band"`
+	EventDetails *ServiceScoreEventDetails `json:"eventDetails" xml:"eventDetails"`
+	EventId      string                    `json:"eventId" xml:"eventId"`
+	EventType    string                    `json:"eventType" xml:"eventType"`
+	NewScore     float64                   `json:"newScore" xml:"newScore"`
+	OldScore     float64                   `json:"oldScore" xml:"oldScore"`
+	ServiceArn   string                    `json:"serviceArn" xml:"serviceArn"`
+	Timestamp    time.Time                 `json:"timestamp" xml:"timestamp"`
+}
+
+type ServiceScoreEventDetails struct {
+	Description string `json:"description" xml:"description"`
+	Title       string `json:"title" xml:"title"`
+}
+
 type ServiceSummary struct {
 	AccountId             string                     `json:"accountId" xml:"accountId"`
 	Achievability         *Achievability             `json:"achievability" xml:"achievability"`
@@ -1110,12 +1424,15 @@ type ServiceSummary struct {
 	AssociatedSystems     AssociatedSystemList       `json:"associatedSystems" xml:"associatedSystems"`
 	CreatedAt             time.Time                  `json:"createdAt" xml:"createdAt"`
 	DependencyDiscovery   *DependencyDiscoveryConfig `json:"dependencyDiscovery" xml:"dependencyDiscovery"`
+	DevOpsAgentSpaceArn   string                     `json:"devOpsAgentSpaceArn" xml:"devOpsAgentSpaceArn"`
+	DevOpsAgentStatus     string                     `json:"devOpsAgentStatus" xml:"devOpsAgentStatus"`
 	Name                  string                     `json:"name" xml:"name"`
 	OpenFindingsCount     int32                      `json:"openFindingsCount" xml:"openFindingsCount"`
 	OrganizationId        string                     `json:"organizationId" xml:"organizationId"`
 	OuId                  string                     `json:"ouId" xml:"ouId"`
 	PolicyArn             string                     `json:"policyArn" xml:"policyArn"`
 	Regions               RegionList                 `json:"regions" xml:"regions"`
+	ResilienceScore       *ResilienceScoreSummary    `json:"resilienceScore" xml:"resilienceScore"`
 	ResolvedFindingsCount int32                      `json:"resolvedFindingsCount" xml:"resolvedFindingsCount"`
 	ServiceArn            string                     `json:"serviceArn" xml:"serviceArn"`
 	UpdatedAt             time.Time                  `json:"updatedAt" xml:"updatedAt"`
@@ -1151,6 +1468,15 @@ type SloSource struct {
 	PolicyName string  `json:"policyName" xml:"policyName"`
 	Source     string  `json:"source" xml:"source"`
 	Value      float64 `json:"value" xml:"value"`
+}
+
+type StartDependencyInsightsRequest struct {
+	ClientToken string `json:"clientToken" xml:"clientToken"`
+	ServiceArn  string `json:"serviceArn" xml:"serviceArn"`
+}
+
+type StartDependencyInsightsResponse struct {
+	Status string `json:"status" xml:"status"`
 }
 
 type StartFailureModeAssessmentRequest struct {
@@ -1310,47 +1636,59 @@ type TargetSource struct {
 type Test struct {
 	Actions              TestActionList        `json:"actions" xml:"actions"`
 	CreationTime         time.Time             `json:"creationTime" xml:"creationTime"`
+	EvaluationCriteria   string                `json:"evaluationCriteria" xml:"evaluationCriteria"`
 	LoggingConfiguration *LoggingConfiguration `json:"loggingConfiguration" xml:"loggingConfiguration"`
+	MaxDurationInMinutes int32                 `json:"maxDurationInMinutes" xml:"maxDurationInMinutes"`
 	Name                 string                `json:"name" xml:"name"`
 	Parameters           TestParameters        `json:"parameters" xml:"parameters"`
 	RoleName             string                `json:"roleName" xml:"roleName"`
 	ServiceArn           string                `json:"serviceArn" xml:"serviceArn"`
 	StopConditions       StopConditionList     `json:"stopConditions" xml:"stopConditions"`
 	SuccessfulTestRuns   int32                 `json:"successfulTestRuns" xml:"successfulTestRuns"`
+	TestBoundary         string                `json:"testBoundary" xml:"testBoundary"`
 	TestId               string                `json:"testId" xml:"testId"`
 	TestTemplateArn      string                `json:"testTemplateArn" xml:"testTemplateArn"`
+	TestTemplateVersion  string                `json:"testTemplateVersion" xml:"testTemplateVersion"`
 	TotalTestRuns        int32                 `json:"totalTestRuns" xml:"totalTestRuns"`
 }
 
 type TestAction struct {
-	ActionId     string `json:"actionId" xml:"actionId"`
-	Description  string `json:"description" xml:"description"`
-	ResourceType string `json:"resourceType" xml:"resourceType"`
+	ActionId     string                           `json:"actionId" xml:"actionId"`
+	ActionName   string                           `json:"actionName" xml:"actionName"`
+	Description  string                           `json:"description" xml:"description"`
+	Parameters   TestTemplateActionParameters     `json:"parameters" xml:"parameters"`
+	ResourceType string                           `json:"resourceType" xml:"resourceType"`
+	StartAfter   TestTemplateActionStartAfterList `json:"startAfter" xml:"startAfter"`
 }
 
 type TestRun struct {
-	AccountTargeting        string                      `json:"accountTargeting" xml:"accountTargeting"`
-	EndedAt                 time.Time                   `json:"endedAt" xml:"endedAt"`
-	ErrorMessage            string                      `json:"errorMessage" xml:"errorMessage"`
-	EventCount              int32                       `json:"eventCount" xml:"eventCount"`
-	Experiments             ExperimentDetailsList       `json:"experiments" xml:"experiments"`
-	LoggingConfiguration    *LoggingConfiguration       `json:"loggingConfiguration" xml:"loggingConfiguration"`
-	Parameters              TestParameters              `json:"parameters" xml:"parameters"`
-	PermissionModel         *PermissionModel            `json:"permissionModel" xml:"permissionModel"`
-	Policy                  *TestRunPolicySnapshot      `json:"policy" xml:"policy"`
-	RegionSwitchExecutionId string                      `json:"regionSwitchExecutionId" xml:"regionSwitchExecutionId"`
-	RegionSwitchPlanArn     string                      `json:"regionSwitchPlanArn" xml:"regionSwitchPlanArn"`
-	Regions                 RegionList                  `json:"regions" xml:"regions"`
-	ReportConfiguration     *TestRunReportConfiguration `json:"reportConfiguration" xml:"reportConfiguration"`
-	ReportOutput            *ReportGenerationResult     `json:"reportOutput" xml:"reportOutput"`
-	RoleName                string                      `json:"roleName" xml:"roleName"`
-	ServiceArn              string                      `json:"serviceArn" xml:"serviceArn"`
-	StartedAt               time.Time                   `json:"startedAt" xml:"startedAt"`
-	Status                  string                      `json:"status" xml:"status"`
-	StopConditions          StopConditionList           `json:"stopConditions" xml:"stopConditions"`
-	TestId                  string                      `json:"testId" xml:"testId"`
-	TestRunId               string                      `json:"testRunId" xml:"testRunId"`
-	TestTemplateArn         string                      `json:"testTemplateArn" xml:"testTemplateArn"`
+	AccountTargeting         string                        `json:"accountTargeting" xml:"accountTargeting"`
+	DevOpsAgentInvestigation *DevOpsAgentInvestigation     `json:"devOpsAgentInvestigation" xml:"devOpsAgentInvestigation"`
+	EffectivePolicyValues    *TestRunEffectivePolicyValues `json:"effectivePolicyValues" xml:"effectivePolicyValues"`
+	EndedAt                  time.Time                     `json:"endedAt" xml:"endedAt"`
+	ErrorMessage             string                        `json:"errorMessage" xml:"errorMessage"`
+	EventCount               int32                         `json:"eventCount" xml:"eventCount"`
+	Experiments              ExperimentDetailsList         `json:"experiments" xml:"experiments"`
+	LoggingConfiguration     *LoggingConfiguration         `json:"loggingConfiguration" xml:"loggingConfiguration"`
+	MaxDurationInMinutes     int32                         `json:"maxDurationInMinutes" xml:"maxDurationInMinutes"`
+	Parameters               TestParameters                `json:"parameters" xml:"parameters"`
+	PermissionModel          *PermissionModel              `json:"permissionModel" xml:"permissionModel"`
+	Policy                   *TestRunPolicySnapshot        `json:"policy" xml:"policy"`
+	ReasonCode               string                        `json:"reasonCode" xml:"reasonCode"`
+	RegionSwitchExecutionId  string                        `json:"regionSwitchExecutionId" xml:"regionSwitchExecutionId"`
+	RegionSwitchPlanArn      string                        `json:"regionSwitchPlanArn" xml:"regionSwitchPlanArn"`
+	Regions                  RegionList                    `json:"regions" xml:"regions"`
+	ReportConfiguration      *TestRunReportConfiguration   `json:"reportConfiguration" xml:"reportConfiguration"`
+	ReportOutput             *ReportGenerationResult       `json:"reportOutput" xml:"reportOutput"`
+	RoleName                 string                        `json:"roleName" xml:"roleName"`
+	ServiceArn               string                        `json:"serviceArn" xml:"serviceArn"`
+	StartedAt                time.Time                     `json:"startedAt" xml:"startedAt"`
+	Status                   string                        `json:"status" xml:"status"`
+	StopConditions           StopConditionList             `json:"stopConditions" xml:"stopConditions"`
+	TestId                   string                        `json:"testId" xml:"testId"`
+	TestRunId                string                        `json:"testRunId" xml:"testRunId"`
+	TestTemplateArn          string                        `json:"testTemplateArn" xml:"testTemplateArn"`
+	TestTemplateVersion      string                        `json:"testTemplateVersion" xml:"testTemplateVersion"`
 }
 
 type TestRunDependencySummary struct {
@@ -1362,6 +1700,17 @@ type TestRunDependencySummary struct {
 	Provider       string     `json:"provider" xml:"provider"`
 	Source         string     `json:"source" xml:"source"`
 	SourceRegions  RegionList `json:"sourceRegions" xml:"sourceRegions"`
+}
+
+type TestRunEffectivePolicyValues struct {
+	AvailabilitySlo                *SloSource              `json:"availabilitySlo" xml:"availabilitySlo"`
+	DataRecoveryTimeBetweenBackups *TargetSource           `json:"dataRecoveryTimeBetweenBackups" xml:"dataRecoveryTimeBetweenBackups"`
+	MultiAzDrApproach              *DisasterRecoverySource `json:"multiAzDrApproach" xml:"multiAzDrApproach"`
+	MultiAzRpo                     *TargetSource           `json:"multiAzRpo" xml:"multiAzRpo"`
+	MultiAzRto                     *TargetSource           `json:"multiAzRto" xml:"multiAzRto"`
+	MultiRegionDrApproach          *DisasterRecoverySource `json:"multiRegionDrApproach" xml:"multiRegionDrApproach"`
+	MultiRegionRpo                 *TargetSource           `json:"multiRegionRpo" xml:"multiRegionRpo"`
+	MultiRegionRto                 *TargetSource           `json:"multiRegionRto" xml:"multiRegionRto"`
 }
 
 type TestRunEvent struct {
@@ -1413,32 +1762,63 @@ type TestRunSuccessCriteriaAlarmSummary struct {
 	Region        string `json:"region" xml:"region"`
 }
 
+type TestRunSuccessRateDetails struct {
+	PassedTestRunCount int32 `json:"passedTestRunCount" xml:"passedTestRunCount"`
+	TotalTestRunCount  int32 `json:"totalTestRunCount" xml:"totalTestRunCount"`
+}
+
+type TestRunSuccessRateSignal struct {
+	Status string `json:"status" xml:"status"`
+	Weight int32  `json:"weight" xml:"weight"`
+}
+
 type TestRunSummary struct {
-	AccountTargeting string    `json:"accountTargeting" xml:"accountTargeting"`
-	EndedAt          time.Time `json:"endedAt" xml:"endedAt"`
-	ErrorMessage     string    `json:"errorMessage" xml:"errorMessage"`
-	ServiceArn       string    `json:"serviceArn" xml:"serviceArn"`
-	StartedAt        time.Time `json:"startedAt" xml:"startedAt"`
-	Status           string    `json:"status" xml:"status"`
-	TestRunId        string    `json:"testRunId" xml:"testRunId"`
-	TestTemplateArn  string    `json:"testTemplateArn" xml:"testTemplateArn"`
+	AccountTargeting    string    `json:"accountTargeting" xml:"accountTargeting"`
+	EndedAt             time.Time `json:"endedAt" xml:"endedAt"`
+	ErrorMessage        string    `json:"errorMessage" xml:"errorMessage"`
+	ReasonCode          string    `json:"reasonCode" xml:"reasonCode"`
+	ServiceArn          string    `json:"serviceArn" xml:"serviceArn"`
+	StartedAt           time.Time `json:"startedAt" xml:"startedAt"`
+	Status              string    `json:"status" xml:"status"`
+	TestRunId           string    `json:"testRunId" xml:"testRunId"`
+	TestTemplateArn     string    `json:"testTemplateArn" xml:"testTemplateArn"`
+	TestTemplateVersion string    `json:"testTemplateVersion" xml:"testTemplateVersion"`
 }
 
 type TestSummary struct {
-	CreationTime       time.Time `json:"creationTime" xml:"creationTime"`
-	ServiceArn         string    `json:"serviceArn" xml:"serviceArn"`
-	SuccessfulTestRuns int32     `json:"successfulTestRuns" xml:"successfulTestRuns"`
-	TestId             string    `json:"testId" xml:"testId"`
-	TestTemplateArn    string    `json:"testTemplateArn" xml:"testTemplateArn"`
-	TotalTestRuns      int32     `json:"totalTestRuns" xml:"totalTestRuns"`
+	CreationTime        time.Time `json:"creationTime" xml:"creationTime"`
+	ServiceArn          string    `json:"serviceArn" xml:"serviceArn"`
+	SuccessfulTestRuns  int32     `json:"successfulTestRuns" xml:"successfulTestRuns"`
+	TestId              string    `json:"testId" xml:"testId"`
+	TestTemplateArn     string    `json:"testTemplateArn" xml:"testTemplateArn"`
+	TestTemplateVersion string    `json:"testTemplateVersion" xml:"testTemplateVersion"`
+	TotalTestRuns       int32     `json:"totalTestRuns" xml:"totalTestRuns"`
 }
 
 type TestTemplate struct {
-	Actions         TestActionList            `json:"actions" xml:"actions"`
-	Description     string                    `json:"description" xml:"description"`
-	Name            string                    `json:"name" xml:"name"`
-	Parameters      TestTemplateParameterList `json:"parameters" xml:"parameters"`
-	TestTemplateArn string                    `json:"testTemplateArn" xml:"testTemplateArn"`
+	Actions              TestActionList            `json:"actions" xml:"actions"`
+	CreatedAt            time.Time                 `json:"createdAt" xml:"createdAt"`
+	Description          string                    `json:"description" xml:"description"`
+	EvaluationCriteria   string                    `json:"evaluationCriteria" xml:"evaluationCriteria"`
+	MaxDurationInMinutes int32                     `json:"maxDurationInMinutes" xml:"maxDurationInMinutes"`
+	Name                 string                    `json:"name" xml:"name"`
+	OrganizationId       string                    `json:"organizationId" xml:"organizationId"`
+	Parameters           TestTemplateParameterList `json:"parameters" xml:"parameters"`
+	SharingEnabled       bool                      `json:"sharingEnabled" xml:"sharingEnabled"`
+	Tags                 TagMap                    `json:"tags" xml:"tags"`
+	TestBoundary         string                    `json:"testBoundary" xml:"testBoundary"`
+	TestTemplateArn      string                    `json:"testTemplateArn" xml:"testTemplateArn"`
+	UpdatedAt            time.Time                 `json:"updatedAt" xml:"updatedAt"`
+	Version              string                    `json:"version" xml:"version"`
+	VersionCreatedAt     time.Time                 `json:"versionCreatedAt" xml:"versionCreatedAt"`
+	VersionDescription   string                    `json:"versionDescription" xml:"versionDescription"`
+}
+
+type TestTemplateActionInput struct {
+	ActionId   string                           `json:"actionId" xml:"actionId"`
+	ActionName string                           `json:"actionName" xml:"actionName"`
+	Parameters TestTemplateActionParameters     `json:"parameters" xml:"parameters"`
+	StartAfter TestTemplateActionStartAfterList `json:"startAfter" xml:"startAfter"`
 }
 
 type TestTemplateParameter struct {
@@ -1451,9 +1831,24 @@ type TestTemplateParameter struct {
 }
 
 type TestTemplateSummary struct {
-	Description     string `json:"description" xml:"description"`
-	Name            string `json:"name" xml:"name"`
-	TestTemplateArn string `json:"testTemplateArn" xml:"testTemplateArn"`
+	CreatedAt       time.Time `json:"createdAt" xml:"createdAt"`
+	Description     string    `json:"description" xml:"description"`
+	LatestVersion   string    `json:"latestVersion" xml:"latestVersion"`
+	Name            string    `json:"name" xml:"name"`
+	OrganizationId  string    `json:"organizationId" xml:"organizationId"`
+	SharingEnabled  bool      `json:"sharingEnabled" xml:"sharingEnabled"`
+	Source          string    `json:"source" xml:"source"`
+	TestBoundary    string    `json:"testBoundary" xml:"testBoundary"`
+	TestTemplateArn string    `json:"testTemplateArn" xml:"testTemplateArn"`
+}
+
+type TestTemplateVersionSummary struct {
+	Description        string    `json:"description" xml:"description"`
+	Name               string    `json:"name" xml:"name"`
+	TestTemplateArn    string    `json:"testTemplateArn" xml:"testTemplateArn"`
+	Version            string    `json:"version" xml:"version"`
+	VersionCreatedAt   time.Time `json:"versionCreatedAt" xml:"versionCreatedAt"`
+	VersionDescription string    `json:"versionDescription" xml:"versionDescription"`
 }
 
 type TestingRecommendation struct {
@@ -1513,6 +1908,7 @@ type UpdatePolicyRequest struct {
 	MultiAz         *MultiAzTargets      `json:"multiAz" xml:"multiAz"`
 	MultiRegion     *MultiRegionTargets  `json:"multiRegion" xml:"multiRegion"`
 	PolicyArn       string               `json:"policyArn" xml:"policyArn"`
+	SharingEnabled  bool                 `json:"sharingEnabled" xml:"sharingEnabled"`
 }
 
 type UpdatePolicyResponse struct {
@@ -1532,14 +1928,15 @@ type UpdateServiceFunctionResponse struct {
 }
 
 type UpdateServiceRequest struct {
-	AssociatedSystems   AssociatedSystemList        `json:"associatedSystems" xml:"associatedSystems"`
-	DependencyDiscovery string                      `json:"dependencyDiscovery" xml:"dependencyDiscovery"`
-	Description         string                      `json:"description" xml:"description"`
-	PermissionModel     *PermissionModel            `json:"permissionModel" xml:"permissionModel"`
-	PolicyArn           string                      `json:"policyArn" xml:"policyArn"`
-	Regions             RegionList                  `json:"regions" xml:"regions"`
-	ReportConfiguration *ServiceReportConfiguration `json:"reportConfiguration" xml:"reportConfiguration"`
-	ServiceArn          string                      `json:"serviceArn" xml:"serviceArn"`
+	AssociatedSystems        AssociatedSystemList        `json:"associatedSystems" xml:"associatedSystems"`
+	DependencyDiscovery      string                      `json:"dependencyDiscovery" xml:"dependencyDiscovery"`
+	Description              string                      `json:"description" xml:"description"`
+	DevOpsAgentConfiguration *DevOpsAgentConfiguration   `json:"devOpsAgentConfiguration" xml:"devOpsAgentConfiguration"`
+	PermissionModel          *PermissionModel            `json:"permissionModel" xml:"permissionModel"`
+	PolicyArn                string                      `json:"policyArn" xml:"policyArn"`
+	Regions                  RegionList                  `json:"regions" xml:"regions"`
+	ReportConfiguration      *ServiceReportConfiguration `json:"reportConfiguration" xml:"reportConfiguration"`
+	ServiceArn               string                      `json:"serviceArn" xml:"serviceArn"`
 }
 
 type UpdateServiceResponse struct {
@@ -1563,10 +1960,21 @@ type UpdateTestRequest struct {
 	ServiceArn           string                `json:"serviceArn" xml:"serviceArn"`
 	StopConditions       StopConditionList     `json:"stopConditions" xml:"stopConditions"`
 	TestId               string                `json:"testId" xml:"testId"`
+	TestTemplateVersion  string                `json:"testTemplateVersion" xml:"testTemplateVersion"`
 }
 
 type UpdateTestResponse struct {
 	Test *Test `json:"test" xml:"test"`
+}
+
+type UpdateTestTemplateRequest struct {
+	Description     string `json:"description" xml:"description"`
+	SharingEnabled  bool   `json:"sharingEnabled" xml:"sharingEnabled"`
+	TestTemplateArn string `json:"testTemplateArn" xml:"testTemplateArn"`
+}
+
+type UpdateTestTemplateResponse struct {
+	TestTemplate *TestTemplate `json:"testTemplate" xml:"testTemplate"`
 }
 
 type UpdateUserJourneyRequest struct {
@@ -1619,6 +2027,8 @@ type AssociatedSystemList []*AssociatedSystem
 
 type CrossAccountRoleList []*CrossAccountRole
 
+type DependencyInsightsList []*DependencyInsight
+
 type DependencySummaryList []*DependencySummary
 
 type EdgePropertyList []*EdgePropertySummary
@@ -1643,6 +2053,10 @@ type InputSourceSummaryList []*InputSourceSummary
 
 type ObservabilityRecommendationsList []*ObservabilityRecommendation
 
+type PolicyEventList []*PolicyEvent
+
+type PolicyEventTypeList []string
+
 type PolicySummaryList []*PolicySummary
 
 type QueryDataPointList []*QueryDataPoint
@@ -1663,6 +2077,8 @@ type ResourceTypeFilterList []string
 
 type ResourceTypeList []string
 
+type ScoreSignalList []*ScoreSignal
+
 type ServiceEventList []*ServiceEvent
 
 type ServiceEventTypeList []string
@@ -1672,6 +2088,8 @@ type ServiceFunctionList []*ServiceFunction
 type ServiceReferenceList []*ServiceReference
 
 type ServiceResourceList []*ServiceResource
+
+type ServiceScoreEventList []*ServiceScoreEvent
 
 type ServiceSummaryList []*ServiceSummary
 
@@ -1711,11 +2129,19 @@ type TestSourceSummaryList []interface{}
 
 type TestSummaryList []*TestSummary
 
+type TestTemplateActionInputsList []*TestTemplateActionInput
+
+type TestTemplateActionStartAfterList []string
+
 type TestTemplateParameterList []*TestTemplateParameter
 
 type TestTemplateSummaryList []*TestTemplateSummary
 
+type TestTemplateVersionSummaryList []*TestTemplateVersionSummary
+
 type TestingRecommendationsList []*TestingRecommendation
+
+type TopAttributedResourceList []*AttributedResource
 
 type UserJourneyIdList []string
 
@@ -1735,11 +2161,17 @@ type TestParameters map[string]StringList
 
 type TestRunEventAttributes map[string]string
 
+type TestTemplateActionParameters map[string]string
+
+type PolicyEventMetadata interface{}
+
 type ReportOutput interface{}
 
 type ReportOutputConfiguration interface{}
 
 type ResourceConfiguration interface{}
+
+type ScoreSignalDetails interface{}
 
 type ServiceEventMetadata interface{}
 

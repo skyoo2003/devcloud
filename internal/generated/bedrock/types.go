@@ -28,9 +28,39 @@ type AccountEnforcedGuardrailOutputConfiguration struct {
 	UpdatedBy                string                    `json:"updatedBy" xml:"updatedBy"`
 }
 
+type AdvancedPromptOptimizationInputConfig struct {
+	S3Uri string `json:"s3Uri" xml:"s3Uri"`
+}
+
+type AdvancedPromptOptimizationJobSummary struct {
+	CreationTime     time.Time `json:"creationTime" xml:"creationTime"`
+	JobArn           string    `json:"jobArn" xml:"jobArn"`
+	JobName          string    `json:"jobName" xml:"jobName"`
+	JobStatus        string    `json:"jobStatus" xml:"jobStatus"`
+	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"lastModifiedTime"`
+}
+
+type AdvancedPromptOptimizationOutputConfig struct {
+	S3Uri string `json:"s3Uri" xml:"s3Uri"`
+}
+
 type AgreementAvailability struct {
 	ErrorMessage string `json:"errorMessage" xml:"errorMessage"`
 	Status       string `json:"status" xml:"status"`
+}
+
+type ArchiveProjectRequest struct {
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type ArchiveProjectResponse struct {
+	ArchivedAt    time.Time             `json:"archivedAt" xml:"archivedAt"`
+	Arn           string                `json:"arn" xml:"arn"`
+	CreatedAt     time.Time             `json:"createdAt" xml:"createdAt"`
+	DataRetention *ProjectDataRetention `json:"dataRetention" xml:"dataRetention"`
+	Id            string                `json:"id" xml:"id"`
+	Name          string                `json:"name" xml:"name"`
+	Status        string                `json:"status" xml:"status"`
 }
 
 type AutomatedEvaluationConfig struct {
@@ -327,6 +357,11 @@ type AutomatedReasoningPolicyIngestContentAnnotation struct {
 	Content string `json:"content" xml:"content"`
 }
 
+type AutomatedReasoningPolicyIterativeRefinementContent struct {
+	Documents AutomatedReasoningPolicyIterativeRefinementDocumentList `json:"documents" xml:"documents"`
+	Feedback  string                                                  `json:"feedback" xml:"feedback"`
+}
+
 type AutomatedReasoningPolicyPlanning struct {
 }
 
@@ -459,6 +494,26 @@ type AutomatedReasoningPolicyVariableReport struct {
 	PolicyVariable          string                                         `json:"policyVariable" xml:"policyVariable"`
 }
 
+type BatchDeleteAdvancedPromptOptimizationJobError struct {
+	Code          string `json:"code" xml:"code"`
+	JobIdentifier string `json:"jobIdentifier" xml:"jobIdentifier"`
+	Message       string `json:"message" xml:"message"`
+}
+
+type BatchDeleteAdvancedPromptOptimizationJobItem struct {
+	JobIdentifier string `json:"jobIdentifier" xml:"jobIdentifier"`
+	JobStatus     string `json:"jobStatus" xml:"jobStatus"`
+}
+
+type BatchDeleteAdvancedPromptOptimizationJobRequest struct {
+	JobIdentifiers AdvancedPromptOptimizationJobIdentifiers `json:"jobIdentifiers" xml:"jobIdentifiers"`
+}
+
+type BatchDeleteAdvancedPromptOptimizationJobResponse struct {
+	AdvancedPromptOptimizationJobs BatchDeleteAdvancedPromptOptimizationJobItems  `json:"advancedPromptOptimizationJobs" xml:"advancedPromptOptimizationJobs"`
+	Errors                         BatchDeleteAdvancedPromptOptimizationJobErrors `json:"errors" xml:"errors"`
+}
+
 type BatchDeleteEvaluationJobError struct {
 	Code          string `json:"code" xml:"code"`
 	JobIdentifier string `json:"jobIdentifier" xml:"jobIdentifier"`
@@ -501,6 +556,21 @@ type CloudWatchConfig struct {
 	LargeDataDeliveryS3Config *S3Config `json:"largeDataDeliveryS3Config" xml:"largeDataDeliveryS3Config"`
 	LogGroupName              string    `json:"logGroupName" xml:"logGroupName"`
 	RoleArn                   string    `json:"roleArn" xml:"roleArn"`
+}
+
+type CreateAdvancedPromptOptimizationJobRequest struct {
+	ClientToken         string                                  `json:"clientToken" xml:"clientToken"`
+	EncryptionKeyArn    string                                  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	InputConfig         *AdvancedPromptOptimizationInputConfig  `json:"inputConfig" xml:"inputConfig"`
+	JobDescription      string                                  `json:"jobDescription" xml:"jobDescription"`
+	JobName             string                                  `json:"jobName" xml:"jobName"`
+	ModelConfigurations ModelConfigurations                     `json:"modelConfigurations" xml:"modelConfigurations"`
+	OutputConfig        *AdvancedPromptOptimizationOutputConfig `json:"outputConfig" xml:"outputConfig"`
+	Tags                TagList                                 `json:"tags" xml:"tags"`
+}
+
+type CreateAdvancedPromptOptimizationJobResponse struct {
+	JobArn string `json:"jobArn" xml:"jobArn"`
 }
 
 type CreateAutomatedReasoningPolicyRequest struct {
@@ -565,12 +635,13 @@ type CreateCustomModelDeploymentResponse struct {
 }
 
 type CreateCustomModelRequest struct {
-	ClientRequestToken string      `json:"clientRequestToken" xml:"clientRequestToken"`
-	ModelKmsKeyArn     string      `json:"modelKmsKeyArn" xml:"modelKmsKeyArn"`
-	ModelName          string      `json:"modelName" xml:"modelName"`
-	ModelSourceConfig  interface{} `json:"modelSourceConfig" xml:"modelSourceConfig"`
-	ModelTags          TagList     `json:"modelTags" xml:"modelTags"`
-	RoleArn            string      `json:"roleArn" xml:"roleArn"`
+	ClientRequestToken    string      `json:"clientRequestToken" xml:"clientRequestToken"`
+	CustomModelDataSource interface{} `json:"customModelDataSource" xml:"customModelDataSource"`
+	ModelKmsKeyArn        string      `json:"modelKmsKeyArn" xml:"modelKmsKeyArn"`
+	ModelName             string      `json:"modelName" xml:"modelName"`
+	ModelSourceConfig     interface{} `json:"modelSourceConfig" xml:"modelSourceConfig"`
+	ModelTags             TagList     `json:"modelTags" xml:"modelTags"`
+	RoleArn               string      `json:"roleArn" xml:"roleArn"`
 }
 
 type CreateCustomModelResponse struct {
@@ -731,6 +802,22 @@ type CreateModelInvocationJobResponse struct {
 	JobArn string `json:"jobArn" xml:"jobArn"`
 }
 
+type CreateProjectRequest struct {
+	DataRetention *ProjectDataRetention `json:"dataRetention" xml:"dataRetention"`
+	Name          string                `json:"name" xml:"name"`
+	Tags          TagList               `json:"tags" xml:"tags"`
+}
+
+type CreateProjectResponse struct {
+	ArchivedAt    time.Time             `json:"archivedAt" xml:"archivedAt"`
+	Arn           string                `json:"arn" xml:"arn"`
+	CreatedAt     time.Time             `json:"createdAt" xml:"createdAt"`
+	DataRetention *ProjectDataRetention `json:"dataRetention" xml:"dataRetention"`
+	Id            string                `json:"id" xml:"id"`
+	Name          string                `json:"name" xml:"name"`
+	Status        string                `json:"status" xml:"status"`
+}
+
 type CreatePromptRouterRequest struct {
 	ClientRequestToken string                   `json:"clientRequestToken" xml:"clientRequestToken"`
 	Description        string                   `json:"description" xml:"description"`
@@ -807,6 +894,19 @@ type DataProcessingDetails struct {
 	CreationTime     time.Time `json:"creationTime" xml:"creationTime"`
 	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Status           string    `json:"status" xml:"status"`
+}
+
+type DataRetentionStorageConfiguration struct {
+	KmsKeyArn     string `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	S3BucketArn   string `json:"s3BucketArn" xml:"s3BucketArn"`
+	S3BucketOwner string `json:"s3BucketOwner" xml:"s3BucketOwner"`
+}
+
+type DeleteAccountDataRetentionStorageRequest struct {
+	ModelProvider string `json:"modelProvider" xml:"modelProvider"`
+}
+
+type DeleteAccountDataRetentionStorageResponse struct {
 }
 
 type DeleteAutomatedReasoningPolicyBuildWorkflowRequest struct {
@@ -896,6 +996,21 @@ type DeleteModelInvocationLoggingConfigurationRequest struct {
 }
 
 type DeleteModelInvocationLoggingConfigurationResponse struct {
+}
+
+type DeleteOrganizationDataRetentionStorageRequest struct {
+	ModelProvider string `json:"modelProvider" xml:"modelProvider"`
+}
+
+type DeleteOrganizationDataRetentionStorageResponse struct {
+}
+
+type DeleteProjectDataRetentionStorageRequest struct {
+	ModelProvider     string `json:"modelProvider" xml:"modelProvider"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type DeleteProjectDataRetentionStorageResponse struct {
 }
 
 type DeletePromptRouterRequest struct {
@@ -1077,6 +1192,46 @@ type GenerationConfiguration struct {
 	PromptTemplate               *PromptTemplate              `json:"promptTemplate" xml:"promptTemplate"`
 }
 
+type GetAccountDataRetentionRequest struct {
+}
+
+type GetAccountDataRetentionResponse struct {
+	Mode      string    `json:"mode" xml:"mode"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetAccountDataRetentionStorageRequest struct {
+	ModelProvider string `json:"modelProvider" xml:"modelProvider"`
+}
+
+type GetAccountDataRetentionStorageResponse struct {
+	KmsKeyStatus         string                             `json:"kmsKeyStatus" xml:"kmsKeyStatus"`
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	S3BucketStatus       string                             `json:"s3BucketStatus" xml:"s3BucketStatus"`
+	Scope                string                             `json:"scope" xml:"scope"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+	UpdatedAt            time.Time                          `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetAdvancedPromptOptimizationJobRequest struct {
+	JobIdentifier string `json:"jobIdentifier" xml:"jobIdentifier"`
+}
+
+type GetAdvancedPromptOptimizationJobResponse struct {
+	CreationTime        time.Time                               `json:"creationTime" xml:"creationTime"`
+	EncryptionKeyArn    string                                  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	FailureMessage      string                                  `json:"failureMessage" xml:"failureMessage"`
+	InputConfig         *AdvancedPromptOptimizationInputConfig  `json:"inputConfig" xml:"inputConfig"`
+	JobArn              string                                  `json:"jobArn" xml:"jobArn"`
+	JobDescription      string                                  `json:"jobDescription" xml:"jobDescription"`
+	JobName             string                                  `json:"jobName" xml:"jobName"`
+	JobStatus           string                                  `json:"jobStatus" xml:"jobStatus"`
+	LastModifiedTime    time.Time                               `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	ModelConfigurations ModelConfigurations                     `json:"modelConfigurations" xml:"modelConfigurations"`
+	OutputConfig        *AdvancedPromptOptimizationOutputConfig `json:"outputConfig" xml:"outputConfig"`
+}
+
 type GetAutomatedReasoningPolicyAnnotationsRequest struct {
 	BuildWorkflowId string `json:"buildWorkflowId" xml:"buildWorkflowId"`
 	PolicyArn       string `json:"policyArn" xml:"policyArn"`
@@ -1241,7 +1396,8 @@ type GetFoundationModelAvailabilityResponse struct {
 }
 
 type GetFoundationModelRequest struct {
-	ModelIdentifier string `json:"modelIdentifier" xml:"modelIdentifier"`
+	ModelIdentifier   string `json:"modelIdentifier" xml:"modelIdentifier"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
 }
 
 type GetFoundationModelResponse struct {
@@ -1295,6 +1451,7 @@ type GetImportedModelResponse struct {
 
 type GetInferenceProfileRequest struct {
 	InferenceProfileIdentifier string `json:"inferenceProfileIdentifier" xml:"inferenceProfileIdentifier"`
+	ProjectIdentifier          string `json:"projectIdentifier" xml:"projectIdentifier"`
 }
 
 type GetInferenceProfileResponse struct {
@@ -1419,6 +1576,50 @@ type GetModelInvocationLoggingConfigurationResponse struct {
 	LoggingConfig *LoggingConfig `json:"loggingConfig" xml:"loggingConfig"`
 }
 
+type GetOrganizationDataRetentionStorageRequest struct {
+	ModelProvider string `json:"modelProvider" xml:"modelProvider"`
+}
+
+type GetOrganizationDataRetentionStorageResponse struct {
+	KmsKeyStatus         string                             `json:"kmsKeyStatus" xml:"kmsKeyStatus"`
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	S3BucketStatus       string                             `json:"s3BucketStatus" xml:"s3BucketStatus"`
+	Scope                string                             `json:"scope" xml:"scope"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+	UpdatedAt            time.Time                          `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetProjectDataRetentionStorageRequest struct {
+	ModelProvider     string `json:"modelProvider" xml:"modelProvider"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type GetProjectDataRetentionStorageResponse struct {
+	KmsKeyStatus         string                             `json:"kmsKeyStatus" xml:"kmsKeyStatus"`
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	ProjectArn           string                             `json:"projectArn" xml:"projectArn"`
+	S3BucketStatus       string                             `json:"s3BucketStatus" xml:"s3BucketStatus"`
+	Scope                string                             `json:"scope" xml:"scope"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+	UpdatedAt            time.Time                          `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetProjectRequest struct {
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type GetProjectResponse struct {
+	ArchivedAt    time.Time             `json:"archivedAt" xml:"archivedAt"`
+	Arn           string                `json:"arn" xml:"arn"`
+	CreatedAt     time.Time             `json:"createdAt" xml:"createdAt"`
+	DataRetention *ProjectDataRetention `json:"dataRetention" xml:"dataRetention"`
+	Id            string                `json:"id" xml:"id"`
+	Name          string                `json:"name" xml:"name"`
+	Status        string                `json:"status" xml:"status"`
+}
+
 type GetPromptRouterRequest struct {
 	PromptRouterArn string `json:"promptRouterArn" xml:"promptRouterArn"`
 }
@@ -1462,6 +1663,55 @@ type GetResourcePolicyRequest struct {
 
 type GetResourcePolicyResponse struct {
 	ResourcePolicy string `json:"resourcePolicy" xml:"resourcePolicy"`
+}
+
+type GetTrustedAccessProgramAccountEnrollmentRequest struct {
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+}
+
+type GetTrustedAccessProgramAccountEnrollmentResponse struct {
+	OptIn     string    `json:"optIn" xml:"optIn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetTrustedAccessProgramOrganizationEnrollmentRequest struct {
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+}
+
+type GetTrustedAccessProgramOrganizationEnrollmentResponse struct {
+	OptIn     string    `json:"optIn" xml:"optIn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetTrustedAccessProgramProjectEnrollmentRequest struct {
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type GetTrustedAccessProgramProjectEnrollmentResponse struct {
+	OptIn     string    `json:"optIn" xml:"optIn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetTrustedAccessProgramRequest struct {
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type GetTrustedAccessProgramResponse struct {
+	Description      string                          `json:"description" xml:"description"`
+	DetailsUrl       string                          `json:"detailsUrl" xml:"detailsUrl"`
+	EligibilityScope string                          `json:"eligibilityScope" xml:"eligibilityScope"`
+	EnrollmentUrl    string                          `json:"enrollmentUrl" xml:"enrollmentUrl"`
+	Name             string                          `json:"name" xml:"name"`
+	OptIn            string                          `json:"optIn" xml:"optIn"`
+	ProgramId        string                          `json:"programId" xml:"programId"`
+	ProviderName     string                          `json:"providerName" xml:"providerName"`
+	ResolvedFor      *TrustedAccessResolutionContext `json:"resolvedFor" xml:"resolvedFor"`
+	Source           string                          `json:"source" xml:"source"`
+	Status           string                          `json:"status" xml:"status"`
+	StatusReason     string                          `json:"statusReason" xml:"statusReason"`
+	UpdatedAt        time.Time                       `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetUseCaseForModelAccessRequest struct {
@@ -1544,10 +1794,20 @@ type GuardrailContextualGroundingFilterConfig struct {
 
 type GuardrailContextualGroundingPolicy struct {
 	Filters GuardrailContextualGroundingFilters `json:"filters" xml:"filters"`
+	Tier    *GuardrailContextualGroundingTier   `json:"tier" xml:"tier"`
 }
 
 type GuardrailContextualGroundingPolicyConfig struct {
 	FiltersConfig GuardrailContextualGroundingFiltersConfig `json:"filtersConfig" xml:"filtersConfig"`
+	TierConfig    *GuardrailContextualGroundingTierConfig   `json:"tierConfig" xml:"tierConfig"`
+}
+
+type GuardrailContextualGroundingTier struct {
+	TierName string `json:"tierName" xml:"tierName"`
+}
+
+type GuardrailContextualGroundingTierConfig struct {
+	TierName string `json:"tierName" xml:"tierName"`
 }
 
 type GuardrailCrossRegionConfig struct {
@@ -1733,6 +1993,13 @@ type ImportedModelSummary struct {
 	ModelName         string    `json:"modelName" xml:"modelName"`
 }
 
+type InferenceConfiguration struct {
+	MaxTokens     int32              `json:"maxTokens" xml:"maxTokens"`
+	StopSequences NonEmptyStringList `json:"stopSequences" xml:"stopSequences"`
+	Temperature   float32            `json:"temperature" xml:"temperature"`
+	TopP          float32            `json:"topP" xml:"topP"`
+}
+
 type InferenceProfileModel struct {
 	ModelArn string `json:"modelArn" xml:"modelArn"`
 }
@@ -1785,6 +2052,18 @@ type LambdaGraderConfig struct {
 
 type LegalTerm struct {
 	Url string `json:"url" xml:"url"`
+}
+
+type ListAdvancedPromptOptimizationJobsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	SortBy     string `json:"sortBy" xml:"sortBy"`
+	SortOrder  string `json:"sortOrder" xml:"sortOrder"`
+}
+
+type ListAdvancedPromptOptimizationJobsResponse struct {
+	JobSummaries AdvancedPromptOptimizationJobSummaries `json:"jobSummaries" xml:"jobSummaries"`
+	NextToken    string                                 `json:"nextToken" xml:"nextToken"`
 }
 
 type ListAutomatedReasoningPoliciesRequest struct {
@@ -1909,6 +2188,7 @@ type ListFoundationModelsRequest struct {
 	ByInferenceType     string `json:"byInferenceType" xml:"byInferenceType"`
 	ByOutputModality    string `json:"byOutputModality" xml:"byOutputModality"`
 	ByProvider          string `json:"byProvider" xml:"byProvider"`
+	ProjectIdentifier   string `json:"projectIdentifier" xml:"projectIdentifier"`
 }
 
 type ListFoundationModelsResponse struct {
@@ -1942,9 +2222,10 @@ type ListImportedModelsResponse struct {
 }
 
 type ListInferenceProfilesRequest struct {
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
-	TypeEquals string `json:"typeEquals" xml:"typeEquals"`
+	MaxResults        int32  `json:"maxResults" xml:"maxResults"`
+	NextToken         string `json:"nextToken" xml:"nextToken"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+	TypeEquals        string `json:"typeEquals" xml:"typeEquals"`
 }
 
 type ListInferenceProfilesResponse struct {
@@ -2029,6 +2310,17 @@ type ListModelInvocationJobsResponse struct {
 	NextToken              string                      `json:"nextToken" xml:"nextToken"`
 }
 
+type ListProjectsRequest struct {
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+	StatusFilter string `json:"statusFilter" xml:"statusFilter"`
+}
+
+type ListProjectsResponse struct {
+	NextToken        string             `json:"nextToken" xml:"nextToken"`
+	ProjectSummaries ProjectSummaryList `json:"projectSummaries" xml:"projectSummaries"`
+}
+
 type ListPromptRoutersRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
 	NextToken  string `json:"nextToken" xml:"nextToken"`
@@ -2063,6 +2355,17 @@ type ListTagsForResourceRequest struct {
 
 type ListTagsForResourceResponse struct {
 	Tags TagList `json:"tags" xml:"tags"`
+}
+
+type ListTrustedAccessProgramsRequest struct {
+	MaxResults        int32  `json:"maxResults" xml:"maxResults"`
+	NextToken         string `json:"nextToken" xml:"nextToken"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type ListTrustedAccessProgramsResponse struct {
+	NextToken        string                        `json:"nextToken" xml:"nextToken"`
+	ProgramSummaries TrustedAccessProgramSummaries `json:"programSummaries" xml:"programSummaries"`
 }
 
 type LoggingConfig struct {
@@ -2105,6 +2408,12 @@ type MetadataAttributeSchema struct {
 type MetadataConfigurationForReranking struct {
 	SelectionMode              string      `json:"selectionMode" xml:"selectionMode"`
 	SelectiveModeConfiguration interface{} `json:"selectiveModeConfiguration" xml:"selectiveModeConfiguration"`
+}
+
+type ModelConfiguration struct {
+	AdditionalModelRequestFields AdditionalModelRequestFields `json:"additionalModelRequestFields" xml:"additionalModelRequestFields"`
+	InferenceConfig              *InferenceConfiguration      `json:"inferenceConfig" xml:"inferenceConfig"`
+	ModelId                      string                       `json:"modelId" xml:"modelId"`
 }
 
 type ModelCopyJobSummary struct {
@@ -2186,6 +2495,10 @@ type ModelInvocationJobSummary struct {
 	VpcConfig              *VpcConfig  `json:"vpcConfig" xml:"vpcConfig"`
 }
 
+type ModelPackageArnDataSource struct {
+	ModelPackageArn string `json:"modelPackageArn" xml:"modelPackageArn"`
+}
+
 type Offer struct {
 	OfferId     string       `json:"offerId" xml:"offerId"`
 	OfferToken  string       `json:"offerToken" xml:"offerToken"`
@@ -2206,6 +2519,20 @@ type PerformanceConfiguration struct {
 
 type PricingTerm struct {
 	RateCard RateCard `json:"rateCard" xml:"rateCard"`
+}
+
+type ProjectDataRetention struct {
+	Mode string `json:"mode" xml:"mode"`
+}
+
+type ProjectSummary struct {
+	ArchivedAt    time.Time             `json:"archivedAt" xml:"archivedAt"`
+	Arn           string                `json:"arn" xml:"arn"`
+	CreatedAt     time.Time             `json:"createdAt" xml:"createdAt"`
+	DataRetention *ProjectDataRetention `json:"dataRetention" xml:"dataRetention"`
+	Id            string                `json:"id" xml:"id"`
+	Name          string                `json:"name" xml:"name"`
+	Status        string                `json:"status" xml:"status"`
 }
 
 type PromptRouterSummary struct {
@@ -2244,6 +2571,31 @@ type ProvisionedModelSummary struct {
 	Status                   string    `json:"status" xml:"status"`
 }
 
+type PutAccountDataRetentionRequest struct {
+	Mode string `json:"mode" xml:"mode"`
+}
+
+type PutAccountDataRetentionResponse struct {
+	Mode      string    `json:"mode" xml:"mode"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type PutAccountDataRetentionStorageRequest struct {
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+}
+
+type PutAccountDataRetentionStorageResponse struct {
+	KmsKeyStatus         string                             `json:"kmsKeyStatus" xml:"kmsKeyStatus"`
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	S3BucketStatus       string                             `json:"s3BucketStatus" xml:"s3BucketStatus"`
+	Scope                string                             `json:"scope" xml:"scope"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+	UpdatedAt            time.Time                          `json:"updatedAt" xml:"updatedAt"`
+}
+
 type PutEnforcedGuardrailConfigurationRequest struct {
 	ConfigId                 string                                               `json:"configId" xml:"configId"`
 	GuardrailInferenceConfig *AccountEnforcedGuardrailInferenceInputConfiguration `json:"guardrailInferenceConfig" xml:"guardrailInferenceConfig"`
@@ -2262,6 +2614,40 @@ type PutModelInvocationLoggingConfigurationRequest struct {
 type PutModelInvocationLoggingConfigurationResponse struct {
 }
 
+type PutOrganizationDataRetentionStorageRequest struct {
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+}
+
+type PutOrganizationDataRetentionStorageResponse struct {
+	KmsKeyStatus         string                             `json:"kmsKeyStatus" xml:"kmsKeyStatus"`
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	S3BucketStatus       string                             `json:"s3BucketStatus" xml:"s3BucketStatus"`
+	Scope                string                             `json:"scope" xml:"scope"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+	UpdatedAt            time.Time                          `json:"updatedAt" xml:"updatedAt"`
+}
+
+type PutProjectDataRetentionStorageRequest struct {
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	ProjectIdentifier    string                             `json:"projectIdentifier" xml:"projectIdentifier"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+}
+
+type PutProjectDataRetentionStorageResponse struct {
+	KmsKeyStatus         string                             `json:"kmsKeyStatus" xml:"kmsKeyStatus"`
+	ModelProvider        string                             `json:"modelProvider" xml:"modelProvider"`
+	ProjectArn           string                             `json:"projectArn" xml:"projectArn"`
+	S3BucketStatus       string                             `json:"s3BucketStatus" xml:"s3BucketStatus"`
+	Scope                string                             `json:"scope" xml:"scope"`
+	StorageConfiguration *DataRetentionStorageConfiguration `json:"storageConfiguration" xml:"storageConfiguration"`
+	StorageDestination   string                             `json:"storageDestination" xml:"storageDestination"`
+	UpdatedAt            time.Time                          `json:"updatedAt" xml:"updatedAt"`
+}
+
 type PutResourcePolicyRequest struct {
 	ResourceArn    string `json:"resourceArn" xml:"resourceArn"`
 	ResourcePolicy string `json:"resourcePolicy" xml:"resourcePolicy"`
@@ -2269,6 +2655,37 @@ type PutResourcePolicyRequest struct {
 
 type PutResourcePolicyResponse struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
+}
+
+type PutTrustedAccessProgramAccountEnrollmentRequest struct {
+	OptIn             string `json:"optIn" xml:"optIn"`
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+}
+
+type PutTrustedAccessProgramAccountEnrollmentResponse struct {
+	OptIn     string    `json:"optIn" xml:"optIn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type PutTrustedAccessProgramOrganizationEnrollmentRequest struct {
+	OptIn             string `json:"optIn" xml:"optIn"`
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+}
+
+type PutTrustedAccessProgramOrganizationEnrollmentResponse struct {
+	OptIn     string    `json:"optIn" xml:"optIn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type PutTrustedAccessProgramProjectEnrollmentRequest struct {
+	OptIn             string `json:"optIn" xml:"optIn"`
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type PutTrustedAccessProgramProjectEnrollmentResponse struct {
+	OptIn     string    `json:"optIn" xml:"optIn"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type PutUseCaseForModelAccessRequest struct {
@@ -2381,10 +2798,42 @@ type StartAutomatedReasoningPolicyTestWorkflowResponse struct {
 	PolicyArn string `json:"policyArn" xml:"policyArn"`
 }
 
+type StartTrustedAccessProgramAccountApplicationRequest struct {
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+}
+
+type StartTrustedAccessProgramAccountApplicationResponse struct {
+	Result interface{} `json:"result" xml:"result"`
+}
+
+type StartTrustedAccessProgramOrganizationApplicationRequest struct {
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+}
+
+type StartTrustedAccessProgramOrganizationApplicationResponse struct {
+	Result interface{} `json:"result" xml:"result"`
+}
+
+type StartTrustedAccessProgramProjectApplicationRequest struct {
+	ProgramIdentifier string `json:"programIdentifier" xml:"programIdentifier"`
+	ProjectIdentifier string `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type StartTrustedAccessProgramProjectApplicationResponse struct {
+	Result interface{} `json:"result" xml:"result"`
+}
+
 type StatusDetails struct {
 	DataProcessingDetails *DataProcessingDetails `json:"dataProcessingDetails" xml:"dataProcessingDetails"`
 	TrainingDetails       *TrainingDetails       `json:"trainingDetails" xml:"trainingDetails"`
 	ValidationDetails     *ValidationDetails     `json:"validationDetails" xml:"validationDetails"`
+}
+
+type StopAdvancedPromptOptimizationJobRequest struct {
+	JobIdentifier string `json:"jobIdentifier" xml:"jobIdentifier"`
+}
+
+type StopAdvancedPromptOptimizationJobResponse struct {
 }
 
 type StopEvaluationJobRequest struct {
@@ -2457,6 +2906,33 @@ type TrainingDetails struct {
 
 type TrainingMetrics struct {
 	TrainingLoss float32 `json:"trainingLoss" xml:"trainingLoss"`
+}
+
+type TrustedAccessProgramProviderHandoff struct {
+	ApplicationToken          string    `json:"applicationToken" xml:"applicationToken"`
+	ApplicationTokenExpiresAt time.Time `json:"applicationTokenExpiresAt" xml:"applicationTokenExpiresAt"`
+	EnrollmentUrl             string    `json:"enrollmentUrl" xml:"enrollmentUrl"`
+}
+
+type TrustedAccessProgramSummary struct {
+	Description      string                          `json:"description" xml:"description"`
+	DetailsUrl       string                          `json:"detailsUrl" xml:"detailsUrl"`
+	EligibilityScope string                          `json:"eligibilityScope" xml:"eligibilityScope"`
+	EnrollmentUrl    string                          `json:"enrollmentUrl" xml:"enrollmentUrl"`
+	Name             string                          `json:"name" xml:"name"`
+	OptIn            string                          `json:"optIn" xml:"optIn"`
+	ProgramId        string                          `json:"programId" xml:"programId"`
+	ProviderName     string                          `json:"providerName" xml:"providerName"`
+	ResolvedFor      *TrustedAccessResolutionContext `json:"resolvedFor" xml:"resolvedFor"`
+	Source           string                          `json:"source" xml:"source"`
+	Status           string                          `json:"status" xml:"status"`
+	StatusReason     string                          `json:"statusReason" xml:"statusReason"`
+	UpdatedAt        time.Time                       `json:"updatedAt" xml:"updatedAt"`
+}
+
+type TrustedAccessResolutionContext struct {
+	AccountId  string `json:"accountId" xml:"accountId"`
+	ProjectArn string `json:"projectArn" xml:"projectArn"`
 }
 
 type UntagResourceRequest struct {
@@ -2553,6 +3029,22 @@ type UpdateMarketplaceModelEndpointResponse struct {
 	MarketplaceModelEndpoint *MarketplaceModelEndpoint `json:"marketplaceModelEndpoint" xml:"marketplaceModelEndpoint"`
 }
 
+type UpdateProjectRequest struct {
+	DataRetention     *ProjectDataRetention `json:"dataRetention" xml:"dataRetention"`
+	Name              string                `json:"name" xml:"name"`
+	ProjectIdentifier string                `json:"projectIdentifier" xml:"projectIdentifier"`
+}
+
+type UpdateProjectResponse struct {
+	ArchivedAt    time.Time             `json:"archivedAt" xml:"archivedAt"`
+	Arn           string                `json:"arn" xml:"arn"`
+	CreatedAt     time.Time             `json:"createdAt" xml:"createdAt"`
+	DataRetention *ProjectDataRetention `json:"dataRetention" xml:"dataRetention"`
+	Id            string                `json:"id" xml:"id"`
+	Name          string                `json:"name" xml:"name"`
+	Status        string                `json:"status" xml:"status"`
+}
+
 type UpdateProvisionedModelThroughputRequest struct {
 	DesiredModelId              string `json:"desiredModelId" xml:"desiredModelId"`
 	DesiredProvisionedModelName string `json:"desiredProvisionedModelName" xml:"desiredProvisionedModelName"`
@@ -2606,6 +3098,10 @@ type VpcConfig struct {
 }
 
 type AccountEnforcedGuardrailsOutputConfiguration []*AccountEnforcedGuardrailOutputConfiguration
+
+type AdvancedPromptOptimizationJobIdentifiers []string
+
+type AdvancedPromptOptimizationJobSummaries []*AdvancedPromptOptimizationJobSummary
 
 type AutomatedEvaluationCustomMetrics []interface{}
 
@@ -2671,6 +3167,8 @@ type AutomatedReasoningPolicyGenerateFidelityReportDocumentList []*AutomatedReas
 
 type AutomatedReasoningPolicyGeneratedTestCaseList []*AutomatedReasoningPolicyGeneratedTestCase
 
+type AutomatedReasoningPolicyIterativeRefinementDocumentList []*AutomatedReasoningPolicyBuildWorkflowDocument
+
 type AutomatedReasoningPolicyJustificationList []string
 
 type AutomatedReasoningPolicyLineNumberList []int32
@@ -2690,6 +3188,10 @@ type AutomatedReasoningPolicyTestCaseList []*AutomatedReasoningPolicyTestCase
 type AutomatedReasoningPolicyTestList []*AutomatedReasoningPolicyTestResult
 
 type AutomatedReasoningPolicyTypeValueAnnotationList []interface{}
+
+type BatchDeleteAdvancedPromptOptimizationJobErrors []*BatchDeleteAdvancedPromptOptimizationJobError
+
+type BatchDeleteAdvancedPromptOptimizationJobItems []*BatchDeleteAdvancedPromptOptimizationJobItem
 
 type BatchDeleteEvaluationJobErrors []*BatchDeleteEvaluationJobError
 
@@ -2789,6 +3291,8 @@ type MarketplaceModelEndpointSummaries []*MarketplaceModelEndpointSummary
 
 type MetadataAttributeSchemaList []*MetadataAttributeSchema
 
+type ModelConfigurations []*ModelConfiguration
+
 type ModelCopyJobSummaries []*ModelCopyJobSummary
 
 type ModelCustomizationJobSummaries []*ModelCustomizationJobSummary
@@ -2801,7 +3305,11 @@ type ModelInvocationJobSummaries []*ModelInvocationJobSummary
 
 type ModelModalityList []string
 
+type NonEmptyStringList []string
+
 type Offers []*Offer
+
+type ProjectSummaryList []*ProjectSummary
 
 type PromptRouterSummaries []*PromptRouterSummary
 
@@ -2828,6 +3336,8 @@ type SubnetIds []string
 type TagKeyList []string
 
 type TagList []*Tag
+
+type TrustedAccessProgramSummaries []*TrustedAccessProgramSummary
 
 type ValidationMetrics []*ValidatorMetric
 
@@ -2866,6 +3376,8 @@ type AutomatedReasoningPolicyMutation interface{}
 type AutomatedReasoningPolicyTypeValueAnnotation interface{}
 
 type AutomatedReasoningPolicyWorkflowTypeContent interface{}
+
+type CustomModelDataSource interface{}
 
 type CustomizationConfig interface{}
 
@@ -2908,3 +3420,5 @@ type RequestMetadataFilters interface{}
 type RerankingMetadataSelectiveModeConfiguration interface{}
 
 type RetrievalFilter interface{}
+
+type TrustedAccessProgramApplicationResult interface{}

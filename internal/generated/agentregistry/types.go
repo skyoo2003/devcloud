@@ -67,6 +67,7 @@ type Descriptors struct {
 	Custom                *CustomDescriptor                `json:"custom" xml:"custom"`
 	Http                  *HttpDescriptor                  `json:"http" xml:"http"`
 	McpServer             *McpServerDescriptor             `json:"mcpServer" xml:"mcpServer"`
+	SignatureAgentCard    *SignatureAgentCardDescriptor    `json:"signatureAgentCard" xml:"signatureAgentCard"`
 }
 
 type DiscoverableRegistryRecordSummary struct {
@@ -116,24 +117,31 @@ type McpToolsDescriptor struct {
 	DataSchemaVersion string `json:"dataSchemaVersion" xml:"dataSchemaVersion"`
 }
 
+type RegistryRecordArtifactDownload struct {
+	DownloadUrl string `json:"downloadUrl" xml:"downloadUrl"`
+	Sha256      string `json:"sha256" xml:"sha256"`
+}
+
 type RegistryRecordFilter struct {
 	Name   string                   `json:"name" xml:"name"`
 	Values DiscoverableFilterValues `json:"values" xml:"values"`
 }
 
 type RegistryRecordSummary struct {
-	CreatedAt     time.Time    `json:"createdAt" xml:"createdAt"`
-	Description   string       `json:"description" xml:"description"`
-	Descriptors   *Descriptors `json:"descriptors" xml:"descriptors"`
-	DisplayName   string       `json:"displayName" xml:"displayName"`
-	Name          string       `json:"name" xml:"name"`
-	RecordArn     string       `json:"recordArn" xml:"recordArn"`
-	RecordId      string       `json:"recordId" xml:"recordId"`
-	RecordType    string       `json:"recordType" xml:"recordType"`
-	RecordVersion string       `json:"recordVersion" xml:"recordVersion"`
-	RegistryArn   string       `json:"registryArn" xml:"registryArn"`
-	Status        string       `json:"status" xml:"status"`
-	UpdatedAt     time.Time    `json:"updatedAt" xml:"updatedAt"`
+	Artifact       *RegistryRecordArtifactDownload `json:"artifact" xml:"artifact"`
+	CreatedAt      time.Time                       `json:"createdAt" xml:"createdAt"`
+	CustomMetadata interface{}                     `json:"customMetadata" xml:"customMetadata"`
+	Description    string                          `json:"description" xml:"description"`
+	Descriptors    *Descriptors                    `json:"descriptors" xml:"descriptors"`
+	DisplayName    string                          `json:"displayName" xml:"displayName"`
+	Name           string                          `json:"name" xml:"name"`
+	RecordArn      string                          `json:"recordArn" xml:"recordArn"`
+	RecordId       string                          `json:"recordId" xml:"recordId"`
+	RecordType     string                          `json:"recordType" xml:"recordType"`
+	RecordVersion  string                          `json:"recordVersion" xml:"recordVersion"`
+	RegistryArn    string                          `json:"registryArn" xml:"registryArn"`
+	Status         string                          `json:"status" xml:"status"`
+	UpdatedAt      time.Time                       `json:"updatedAt" xml:"updatedAt"`
 }
 
 type RegistryRecordsEntry struct {
@@ -144,12 +152,27 @@ type RegistryRecordsEntry struct {
 type SearchDiscoverableRegistryRecordsRequest struct {
 	Filters     interface{}    `json:"filters" xml:"filters"`
 	MaxResults  int32          `json:"maxResults" xml:"maxResults"`
+	NextToken   string         `json:"nextToken" xml:"nextToken"`
 	RegistryIds RegistryIdList `json:"registryIds" xml:"registryIds"`
 	SearchQuery string         `json:"searchQuery" xml:"searchQuery"`
+	SearchType  string         `json:"searchType" xml:"searchType"`
 }
 
 type SearchDiscoverableRegistryRecordsResponse struct {
+	NextToken       string                    `json:"nextToken" xml:"nextToken"`
 	RegistryRecords RegistryRecordSummaryList `json:"registryRecords" xml:"registryRecords"`
+	SearchType      string                    `json:"searchType" xml:"searchType"`
+}
+
+type SignatureAgentCardAdditionalData struct {
+	Category string `json:"category" xml:"category"`
+}
+
+type SignatureAgentCardDescriptor struct {
+	AdditionalData    *SignatureAgentCardAdditionalData `json:"additionalData" xml:"additionalData"`
+	Data              string                            `json:"data" xml:"data"`
+	DataSchemaVersion string                            `json:"dataSchemaVersion" xml:"dataSchemaVersion"`
+	Source            *DescriptorSource                 `json:"source" xml:"source"`
 }
 
 type ValidationExceptionField struct {
@@ -176,5 +199,7 @@ type RegistryRecordSummaryList []*RegistryRecordSummary
 type RegistryRecordsEntryList []*RegistryRecordsEntry
 
 type ValidationExceptionFieldList []*ValidationExceptionField
+
+type CustomMetadataDocument interface{}
 
 type MetadataFilterExpression interface{}

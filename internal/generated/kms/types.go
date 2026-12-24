@@ -53,14 +53,16 @@ type CreateCustomKeyStoreResponse struct {
 }
 
 type CreateGrantRequest struct {
-	Constraints       *GrantConstraints  `json:"constraints" xml:"Constraints"`
-	DryRun            bool               `json:"dryRun" xml:"DryRun"`
-	GrantTokens       GrantTokenList     `json:"grantTokens" xml:"GrantTokens"`
-	GranteePrincipal  string             `json:"granteePrincipal" xml:"GranteePrincipal"`
-	KeyId             string             `json:"keyId" xml:"KeyId"`
-	Name              string             `json:"name" xml:"Name"`
-	Operations        GrantOperationList `json:"operations" xml:"Operations"`
-	RetiringPrincipal string             `json:"retiringPrincipal" xml:"RetiringPrincipal"`
+	Constraints              *GrantConstraints  `json:"constraints" xml:"Constraints"`
+	DryRun                   bool               `json:"dryRun" xml:"DryRun"`
+	GrantTokens              GrantTokenList     `json:"grantTokens" xml:"GrantTokens"`
+	GranteePrincipal         string             `json:"granteePrincipal" xml:"GranteePrincipal"`
+	GranteeServicePrincipal  string             `json:"granteeServicePrincipal" xml:"GranteeServicePrincipal"`
+	KeyId                    string             `json:"keyId" xml:"KeyId"`
+	Name                     string             `json:"name" xml:"Name"`
+	Operations               GrantOperationList `json:"operations" xml:"Operations"`
+	RetiringPrincipal        string             `json:"retiringPrincipal" xml:"RetiringPrincipal"`
+	RetiringServicePrincipal string             `json:"retiringServicePrincipal" xml:"RetiringServicePrincipal"`
 }
 
 type CreateGrantResponse struct {
@@ -96,6 +98,20 @@ type CustomKeyStoresListEntry struct {
 	CustomKeyStoreType     string                     `json:"customKeyStoreType" xml:"CustomKeyStoreType"`
 	TrustAnchorCertificate string                     `json:"trustAnchorCertificate" xml:"TrustAnchorCertificate"`
 	XksProxyConfiguration  *XksProxyConfigurationType `json:"xksProxyConfiguration" xml:"XksProxyConfiguration"`
+}
+
+type DecapsulateRequest struct {
+	DryRun                     bool           `json:"dryRun" xml:"DryRun"`
+	EncapsulationAlgorithm     string         `json:"encapsulationAlgorithm" xml:"EncapsulationAlgorithm"`
+	GrantTokens                GrantTokenList `json:"grantTokens" xml:"GrantTokens"`
+	KeyId                      string         `json:"keyId" xml:"KeyId"`
+	SharedSecretCiphertextBlob []byte         `json:"sharedSecretCiphertextBlob" xml:"SharedSecretCiphertextBlob"`
+}
+
+type DecapsulateResponse struct {
+	EncapsulationAlgorithm string `json:"encapsulationAlgorithm" xml:"EncapsulationAlgorithm"`
+	KeyId                  string `json:"keyId" xml:"KeyId"`
+	SharedSecret           []byte `json:"sharedSecret" xml:"SharedSecret"`
 }
 
 type DecryptRequest struct {
@@ -199,6 +215,20 @@ type EnableKeyRequest struct {
 type EnableKeyRotationRequest struct {
 	KeyId                string `json:"keyId" xml:"KeyId"`
 	RotationPeriodInDays int32  `json:"rotationPeriodInDays" xml:"RotationPeriodInDays"`
+}
+
+type EncapsulateRequest struct {
+	DryRun                 bool           `json:"dryRun" xml:"DryRun"`
+	EncapsulationAlgorithm string         `json:"encapsulationAlgorithm" xml:"EncapsulationAlgorithm"`
+	GrantTokens            GrantTokenList `json:"grantTokens" xml:"GrantTokens"`
+	KeyId                  string         `json:"keyId" xml:"KeyId"`
+}
+
+type EncapsulateResponse struct {
+	EncapsulationAlgorithm     string `json:"encapsulationAlgorithm" xml:"EncapsulationAlgorithm"`
+	KeyId                      string `json:"keyId" xml:"KeyId"`
+	SharedSecret               []byte `json:"sharedSecret" xml:"SharedSecret"`
+	SharedSecretCiphertextBlob []byte `json:"sharedSecretCiphertextBlob" xml:"SharedSecretCiphertextBlob"`
 }
 
 type EncryptRequest struct {
@@ -309,6 +339,17 @@ type GenerateRandomResponse struct {
 	Plaintext              []byte `json:"plaintext" xml:"Plaintext"`
 }
 
+type GetKeyLastUsageRequest struct {
+	KeyId string `json:"keyId" xml:"KeyId"`
+}
+
+type GetKeyLastUsageResponse struct {
+	KeyCreationDate   time.Time         `json:"keyCreationDate" xml:"KeyCreationDate"`
+	KeyId             string            `json:"keyId" xml:"KeyId"`
+	KeyLastUsage      *KeyLastUsageData `json:"keyLastUsage" xml:"KeyLastUsage"`
+	TrackingStartDate time.Time         `json:"trackingStartDate" xml:"TrackingStartDate"`
+}
+
 type GetKeyPolicyRequest struct {
 	KeyId      string `json:"keyId" xml:"KeyId"`
 	PolicyName string `json:"policyName" xml:"PolicyName"`
@@ -350,31 +391,35 @@ type GetPublicKeyRequest struct {
 }
 
 type GetPublicKeyResponse struct {
-	CustomerMasterKeySpec  string                        `json:"customerMasterKeySpec" xml:"CustomerMasterKeySpec"`
-	EncryptionAlgorithms   EncryptionAlgorithmSpecList   `json:"encryptionAlgorithms" xml:"EncryptionAlgorithms"`
-	KeyAgreementAlgorithms KeyAgreementAlgorithmSpecList `json:"keyAgreementAlgorithms" xml:"KeyAgreementAlgorithms"`
-	KeyId                  string                        `json:"keyId" xml:"KeyId"`
-	KeySpec                string                        `json:"keySpec" xml:"KeySpec"`
-	KeyUsage               string                        `json:"keyUsage" xml:"KeyUsage"`
-	PublicKey              []byte                        `json:"publicKey" xml:"PublicKey"`
-	SigningAlgorithms      SigningAlgorithmSpecList      `json:"signingAlgorithms" xml:"SigningAlgorithms"`
+	CustomerMasterKeySpec   string                         `json:"customerMasterKeySpec" xml:"CustomerMasterKeySpec"`
+	EncapsulationAlgorithms EncapsulationAlgorithmSpecList `json:"encapsulationAlgorithms" xml:"EncapsulationAlgorithms"`
+	EncryptionAlgorithms    EncryptionAlgorithmSpecList    `json:"encryptionAlgorithms" xml:"EncryptionAlgorithms"`
+	KeyAgreementAlgorithms  KeyAgreementAlgorithmSpecList  `json:"keyAgreementAlgorithms" xml:"KeyAgreementAlgorithms"`
+	KeyId                   string                         `json:"keyId" xml:"KeyId"`
+	KeySpec                 string                         `json:"keySpec" xml:"KeySpec"`
+	KeyUsage                string                         `json:"keyUsage" xml:"KeyUsage"`
+	PublicKey               []byte                         `json:"publicKey" xml:"PublicKey"`
+	SigningAlgorithms       SigningAlgorithmSpecList       `json:"signingAlgorithms" xml:"SigningAlgorithms"`
 }
 
 type GrantConstraints struct {
 	EncryptionContextEquals EncryptionContextType `json:"encryptionContextEquals" xml:"EncryptionContextEquals"`
 	EncryptionContextSubset EncryptionContextType `json:"encryptionContextSubset" xml:"EncryptionContextSubset"`
+	SourceArn               string                `json:"sourceArn" xml:"SourceArn"`
 }
 
 type GrantListEntry struct {
-	Constraints       *GrantConstraints  `json:"constraints" xml:"Constraints"`
-	CreationDate      time.Time          `json:"creationDate" xml:"CreationDate"`
-	GrantId           string             `json:"grantId" xml:"GrantId"`
-	GranteePrincipal  string             `json:"granteePrincipal" xml:"GranteePrincipal"`
-	IssuingAccount    string             `json:"issuingAccount" xml:"IssuingAccount"`
-	KeyId             string             `json:"keyId" xml:"KeyId"`
-	Name              string             `json:"name" xml:"Name"`
-	Operations        GrantOperationList `json:"operations" xml:"Operations"`
-	RetiringPrincipal string             `json:"retiringPrincipal" xml:"RetiringPrincipal"`
+	Constraints              *GrantConstraints  `json:"constraints" xml:"Constraints"`
+	CreationDate             time.Time          `json:"creationDate" xml:"CreationDate"`
+	GrantId                  string             `json:"grantId" xml:"GrantId"`
+	GranteePrincipal         string             `json:"granteePrincipal" xml:"GranteePrincipal"`
+	GranteeServicePrincipal  string             `json:"granteeServicePrincipal" xml:"GranteeServicePrincipal"`
+	IssuingAccount           string             `json:"issuingAccount" xml:"IssuingAccount"`
+	KeyId                    string             `json:"keyId" xml:"KeyId"`
+	Name                     string             `json:"name" xml:"Name"`
+	Operations               GrantOperationList `json:"operations" xml:"Operations"`
+	RetiringPrincipal        string             `json:"retiringPrincipal" xml:"RetiringPrincipal"`
+	RetiringServicePrincipal string             `json:"retiringServicePrincipal" xml:"RetiringServicePrincipal"`
 }
 
 type ImportKeyMaterialRequest struct {
@@ -393,38 +438,46 @@ type ImportKeyMaterialResponse struct {
 	KeyMaterialId string `json:"keyMaterialId" xml:"KeyMaterialId"`
 }
 
+type KeyLastUsageData struct {
+	CloudTrailEventId string    `json:"cloudTrailEventId" xml:"CloudTrailEventId"`
+	KmsRequestId      string    `json:"kmsRequestId" xml:"KmsRequestId"`
+	Operation         string    `json:"operation" xml:"Operation"`
+	Timestamp         time.Time `json:"timestamp" xml:"Timestamp"`
+}
+
 type KeyListEntry struct {
 	KeyArn string `json:"keyArn" xml:"KeyArn"`
 	KeyId  string `json:"keyId" xml:"KeyId"`
 }
 
 type KeyMetadata struct {
-	AWSAccountId                string                        `json:"aWSAccountId" xml:"AWSAccountId"`
-	Arn                         string                        `json:"arn" xml:"Arn"`
-	CloudHsmClusterId           string                        `json:"cloudHsmClusterId" xml:"CloudHsmClusterId"`
-	CreationDate                time.Time                     `json:"creationDate" xml:"CreationDate"`
-	CurrentKeyMaterialId        string                        `json:"currentKeyMaterialId" xml:"CurrentKeyMaterialId"`
-	CustomKeyStoreId            string                        `json:"customKeyStoreId" xml:"CustomKeyStoreId"`
-	CustomerMasterKeySpec       string                        `json:"customerMasterKeySpec" xml:"CustomerMasterKeySpec"`
-	DeletionDate                time.Time                     `json:"deletionDate" xml:"DeletionDate"`
-	Description                 string                        `json:"description" xml:"Description"`
-	Enabled                     bool                          `json:"enabled" xml:"Enabled"`
-	EncryptionAlgorithms        EncryptionAlgorithmSpecList   `json:"encryptionAlgorithms" xml:"EncryptionAlgorithms"`
-	ExpirationModel             string                        `json:"expirationModel" xml:"ExpirationModel"`
-	KeyAgreementAlgorithms      KeyAgreementAlgorithmSpecList `json:"keyAgreementAlgorithms" xml:"KeyAgreementAlgorithms"`
-	KeyId                       string                        `json:"keyId" xml:"KeyId"`
-	KeyManager                  string                        `json:"keyManager" xml:"KeyManager"`
-	KeySpec                     string                        `json:"keySpec" xml:"KeySpec"`
-	KeyState                    string                        `json:"keyState" xml:"KeyState"`
-	KeyUsage                    string                        `json:"keyUsage" xml:"KeyUsage"`
-	MacAlgorithms               MacAlgorithmSpecList          `json:"macAlgorithms" xml:"MacAlgorithms"`
-	MultiRegion                 bool                          `json:"multiRegion" xml:"MultiRegion"`
-	MultiRegionConfiguration    *MultiRegionConfiguration     `json:"multiRegionConfiguration" xml:"MultiRegionConfiguration"`
-	Origin                      string                        `json:"origin" xml:"Origin"`
-	PendingDeletionWindowInDays int32                         `json:"pendingDeletionWindowInDays" xml:"PendingDeletionWindowInDays"`
-	SigningAlgorithms           SigningAlgorithmSpecList      `json:"signingAlgorithms" xml:"SigningAlgorithms"`
-	ValidTo                     time.Time                     `json:"validTo" xml:"ValidTo"`
-	XksKeyConfiguration         *XksKeyConfigurationType      `json:"xksKeyConfiguration" xml:"XksKeyConfiguration"`
+	AWSAccountId                string                         `json:"aWSAccountId" xml:"AWSAccountId"`
+	Arn                         string                         `json:"arn" xml:"Arn"`
+	CloudHsmClusterId           string                         `json:"cloudHsmClusterId" xml:"CloudHsmClusterId"`
+	CreationDate                time.Time                      `json:"creationDate" xml:"CreationDate"`
+	CurrentKeyMaterialId        string                         `json:"currentKeyMaterialId" xml:"CurrentKeyMaterialId"`
+	CustomKeyStoreId            string                         `json:"customKeyStoreId" xml:"CustomKeyStoreId"`
+	CustomerMasterKeySpec       string                         `json:"customerMasterKeySpec" xml:"CustomerMasterKeySpec"`
+	DeletionDate                time.Time                      `json:"deletionDate" xml:"DeletionDate"`
+	Description                 string                         `json:"description" xml:"Description"`
+	Enabled                     bool                           `json:"enabled" xml:"Enabled"`
+	EncapsulationAlgorithms     EncapsulationAlgorithmSpecList `json:"encapsulationAlgorithms" xml:"EncapsulationAlgorithms"`
+	EncryptionAlgorithms        EncryptionAlgorithmSpecList    `json:"encryptionAlgorithms" xml:"EncryptionAlgorithms"`
+	ExpirationModel             string                         `json:"expirationModel" xml:"ExpirationModel"`
+	KeyAgreementAlgorithms      KeyAgreementAlgorithmSpecList  `json:"keyAgreementAlgorithms" xml:"KeyAgreementAlgorithms"`
+	KeyId                       string                         `json:"keyId" xml:"KeyId"`
+	KeyManager                  string                         `json:"keyManager" xml:"KeyManager"`
+	KeySpec                     string                         `json:"keySpec" xml:"KeySpec"`
+	KeyState                    string                         `json:"keyState" xml:"KeyState"`
+	KeyUsage                    string                         `json:"keyUsage" xml:"KeyUsage"`
+	MacAlgorithms               MacAlgorithmSpecList           `json:"macAlgorithms" xml:"MacAlgorithms"`
+	MultiRegion                 bool                           `json:"multiRegion" xml:"MultiRegion"`
+	MultiRegionConfiguration    *MultiRegionConfiguration      `json:"multiRegionConfiguration" xml:"MultiRegionConfiguration"`
+	Origin                      string                         `json:"origin" xml:"Origin"`
+	PendingDeletionWindowInDays int32                          `json:"pendingDeletionWindowInDays" xml:"PendingDeletionWindowInDays"`
+	SigningAlgorithms           SigningAlgorithmSpecList       `json:"signingAlgorithms" xml:"SigningAlgorithms"`
+	ValidTo                     time.Time                      `json:"validTo" xml:"ValidTo"`
+	XksKeyConfiguration         *XksKeyConfigurationType       `json:"xksKeyConfiguration" xml:"XksKeyConfiguration"`
 }
 
 type ListAliasesRequest struct {
@@ -440,11 +493,12 @@ type ListAliasesResponse struct {
 }
 
 type ListGrantsRequest struct {
-	GrantId          string `json:"grantId" xml:"GrantId"`
-	GranteePrincipal string `json:"granteePrincipal" xml:"GranteePrincipal"`
-	KeyId            string `json:"keyId" xml:"KeyId"`
-	Limit            int32  `json:"limit" xml:"Limit"`
-	Marker           string `json:"marker" xml:"Marker"`
+	GrantId                 string `json:"grantId" xml:"GrantId"`
+	GranteePrincipal        string `json:"granteePrincipal" xml:"GranteePrincipal"`
+	GranteeServicePrincipal string `json:"granteeServicePrincipal" xml:"GranteeServicePrincipal"`
+	KeyId                   string `json:"keyId" xml:"KeyId"`
+	Limit                   int32  `json:"limit" xml:"Limit"`
+	Marker                  string `json:"marker" xml:"Marker"`
 }
 
 type ListGrantsResponse struct {
@@ -479,8 +533,9 @@ type ListKeyRotationsResponse struct {
 }
 
 type ListKeysRequest struct {
-	Limit  int32  `json:"limit" xml:"Limit"`
-	Marker string `json:"marker" xml:"Marker"`
+	Limit          int32              `json:"limit" xml:"Limit"`
+	Marker         string             `json:"marker" xml:"Marker"`
+	ResourceOwners ResourceOwnersList `json:"resourceOwners" xml:"ResourceOwners"`
 }
 
 type ListKeysResponse struct {
@@ -502,9 +557,10 @@ type ListResourceTagsResponse struct {
 }
 
 type ListRetirableGrantsRequest struct {
-	Limit             int32  `json:"limit" xml:"Limit"`
-	Marker            string `json:"marker" xml:"Marker"`
-	RetiringPrincipal string `json:"retiringPrincipal" xml:"RetiringPrincipal"`
+	Limit                    int32  `json:"limit" xml:"Limit"`
+	Marker                   string `json:"marker" xml:"Marker"`
+	RetiringPrincipal        string `json:"retiringPrincipal" xml:"RetiringPrincipal"`
+	RetiringServicePrincipal string `json:"retiringServicePrincipal" xml:"RetiringServicePrincipal"`
 }
 
 type MultiRegionConfiguration struct {
@@ -732,6 +788,8 @@ type CustomKeyStoresList []*CustomKeyStoresListEntry
 
 type DryRunModifierList []string
 
+type EncapsulationAlgorithmSpecList []string
+
 type EncryptionAlgorithmSpecList []string
 
 type GrantList []*GrantListEntry
@@ -749,6 +807,8 @@ type MacAlgorithmSpecList []string
 type MultiRegionKeyList []*MultiRegionKey
 
 type PolicyNameList []string
+
+type ResourceOwnersList []string
 
 type RotationsList []*RotationsListEntry
 

@@ -187,6 +187,10 @@ func (b *BaseProvider) DescribePendingMaintenanceActions(ctx context.Context, in
 	return nil, fmt.Errorf("DescribePendingMaintenanceActions: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeServerlessV2PlatformVersions(ctx context.Context, input *DescribeServerlessV2PlatformVersionsMessage) (*ServerlessV2PlatformVersionsMessage, error) {
+	return nil, fmt.Errorf("DescribeServerlessV2PlatformVersions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeValidDBInstanceModifications(ctx context.Context, input *DescribeValidDBInstanceModificationsMessage) (*DescribeValidDBInstanceModificationsResult, error) {
 	return nil, fmt.Errorf("DescribeValidDBInstanceModifications: %w", ErrNotImplemented)
 }

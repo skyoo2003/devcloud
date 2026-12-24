@@ -14,6 +14,7 @@ type OperationRoute = httproute.Route
 var OperationRoutes = []OperationRoute{
 	{Method: "PUT", Pattern: "/access-points", Operation: "CreateAccessPoint"},
 	{Method: "PUT", Pattern: "/file-systems", Operation: "CreateFileSystem"},
+	{Method: "POST", Pattern: "/file-systems/{fileSystemId}/mount-sessions", Operation: "CreateMountSession"},
 	{Method: "PUT", Pattern: "/mount-targets", Operation: "CreateMountTarget"},
 	{Method: "DELETE", Pattern: "/access-points/{accessPointId}", Operation: "DeleteAccessPoint"},
 	{Method: "DELETE", Pattern: "/file-systems/{fileSystemId}", Operation: "DeleteFileSystem"},

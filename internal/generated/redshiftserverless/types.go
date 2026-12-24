@@ -55,18 +55,19 @@ type CreateEndpointAccessResponse struct {
 }
 
 type CreateNamespaceRequest struct {
-	AdminPasswordSecretKmsKeyId string         `json:"adminPasswordSecretKmsKeyId" xml:"adminPasswordSecretKmsKeyId"`
-	AdminUserPassword           string         `json:"adminUserPassword" xml:"adminUserPassword"`
-	AdminUsername               string         `json:"adminUsername" xml:"adminUsername"`
-	DbName                      string         `json:"dbName" xml:"dbName"`
-	DefaultIamRoleArn           string         `json:"defaultIamRoleArn" xml:"defaultIamRoleArn"`
-	IamRoles                    IamRoleArnList `json:"iamRoles" xml:"iamRoles"`
-	KmsKeyId                    string         `json:"kmsKeyId" xml:"kmsKeyId"`
-	LogExports                  LogExportList  `json:"logExports" xml:"logExports"`
-	ManageAdminPassword         bool           `json:"manageAdminPassword" xml:"manageAdminPassword"`
-	NamespaceName               string         `json:"namespaceName" xml:"namespaceName"`
-	RedshiftIdcApplicationArn   string         `json:"redshiftIdcApplicationArn" xml:"redshiftIdcApplicationArn"`
-	Tags                        TagList        `json:"tags" xml:"tags"`
+	AdminPasswordSecretKmsKeyId string                 `json:"adminPasswordSecretKmsKeyId" xml:"adminPasswordSecretKmsKeyId"`
+	AdminUserPassword           string                 `json:"adminUserPassword" xml:"adminUserPassword"`
+	AdminUsername               string                 `json:"adminUsername" xml:"adminUsername"`
+	DbName                      string                 `json:"dbName" xml:"dbName"`
+	DefaultIamRoleArn           string                 `json:"defaultIamRoleArn" xml:"defaultIamRoleArn"`
+	IamRoles                    IamRoleArnList         `json:"iamRoles" xml:"iamRoles"`
+	IdentityConfiguration       *IdentityConfiguration `json:"identityConfiguration" xml:"identityConfiguration"`
+	KmsKeyId                    string                 `json:"kmsKeyId" xml:"kmsKeyId"`
+	LogExports                  LogExportList          `json:"logExports" xml:"logExports"`
+	ManageAdminPassword         bool                   `json:"manageAdminPassword" xml:"manageAdminPassword"`
+	NamespaceName               string                 `json:"namespaceName" xml:"namespaceName"`
+	RedshiftIdcApplicationArn   string                 `json:"redshiftIdcApplicationArn" xml:"redshiftIdcApplicationArn"`
+	Tags                        TagList                `json:"tags" xml:"tags"`
 }
 
 type CreateNamespaceResponse struct {
@@ -81,6 +82,18 @@ type CreateReservationRequest struct {
 
 type CreateReservationResponse struct {
 	Reservation *Reservation `json:"reservation" xml:"reservation"`
+}
+
+type CreateRoleAssociationRequest struct {
+	Principal interface{} `json:"principal" xml:"principal"`
+	RoleType  string      `json:"roleType" xml:"roleType"`
+	TargetArn string      `json:"targetArn" xml:"targetArn"`
+}
+
+type CreateRoleAssociationResponse struct {
+	Principal interface{} `json:"principal" xml:"principal"`
+	RoleType  string      `json:"roleType" xml:"roleType"`
+	TargetArn string      `json:"targetArn" xml:"targetArn"`
 }
 
 type CreateScheduledActionRequest struct {
@@ -195,6 +208,18 @@ type DeleteResourcePolicyRequest struct {
 type DeleteResourcePolicyResponse struct {
 }
 
+type DeleteRoleAssociationRequest struct {
+	Principal interface{} `json:"principal" xml:"principal"`
+	RoleType  string      `json:"roleType" xml:"roleType"`
+	TargetArn string      `json:"targetArn" xml:"targetArn"`
+}
+
+type DeleteRoleAssociationResponse struct {
+	Principal interface{} `json:"principal" xml:"principal"`
+	RoleType  string      `json:"roleType" xml:"roleType"`
+	TargetArn string      `json:"targetArn" xml:"targetArn"`
+}
+
 type DeleteScheduledActionRequest struct {
 	ScheduledActionName string `json:"scheduledActionName" xml:"scheduledActionName"`
 }
@@ -254,6 +279,24 @@ type EndpointAccess struct {
 	WorkgroupName      string                         `json:"workgroupName" xml:"workgroupName"`
 }
 
+type ExpressConfiguration struct {
+	ConfigParameters     ConfigParameterList         `json:"configParameters" xml:"configParameters"`
+	DbName               string                      `json:"dbName" xml:"dbName"`
+	Endpoint             *Endpoint                   `json:"endpoint" xml:"endpoint"`
+	LoggingConfiguration *LoggingConfigurationStatus `json:"loggingConfiguration" xml:"loggingConfiguration"`
+	MaxCapacity          int32                       `json:"maxCapacity" xml:"maxCapacity"`
+	WorkgroupArn         string                      `json:"workgroupArn" xml:"workgroupArn"`
+	WorkgroupName        string                      `json:"workgroupName" xml:"workgroupName"`
+}
+
+type ExpressS3TablePublishStatus struct {
+	EnabledAll         bool                        `json:"enabledAll" xml:"enabledAll"`
+	LastIngestionTimes S3TableLastIngestionTimeMap `json:"lastIngestionTimes" xml:"lastIngestionTimes"`
+	S3TableGranularity string                      `json:"s3TableGranularity" xml:"s3TableGranularity"`
+	S3TableNamespace   string                      `json:"s3TableNamespace" xml:"s3TableNamespace"`
+	S3Tables           S3TableNameList             `json:"s3Tables" xml:"s3Tables"`
+}
+
 type GetCredentialsRequest struct {
 	CustomDomainName string `json:"customDomainName" xml:"customDomainName"`
 	DbName           string `json:"dbName" xml:"dbName"`
@@ -286,6 +329,13 @@ type GetEndpointAccessRequest struct {
 
 type GetEndpointAccessResponse struct {
 	Endpoint *EndpointAccess `json:"endpoint" xml:"endpoint"`
+}
+
+type GetExpressConfigurationRequest struct {
+}
+
+type GetExpressConfigurationResponse struct {
+	ExpressConfiguration *ExpressConfiguration `json:"expressConfiguration" xml:"expressConfiguration"`
 }
 
 type GetIdentityCenterAuthTokenRequest struct {
@@ -387,6 +437,25 @@ type GetWorkgroupResponse struct {
 	Workgroup *Workgroup `json:"workgroup" xml:"workgroup"`
 }
 
+type IamPrincipalInput struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
+type IamPrincipalOutput struct {
+	Arn              string `json:"arn" xml:"arn"`
+	ResolvedUniqueId string `json:"resolvedUniqueId" xml:"resolvedUniqueId"`
+}
+
+type IdentityConfiguration struct {
+	IdentityFederation    *IdentityFederationSetting    `json:"identityFederation" xml:"identityFederation"`
+	SystemRolesFederation *SystemRolesFederationSetting `json:"systemRolesFederation" xml:"systemRolesFederation"`
+}
+
+type IdentityFederationSetting struct {
+	Inherited bool   `json:"inherited" xml:"inherited"`
+	Mode      string `json:"mode" xml:"mode"`
+}
+
 type ListCustomDomainAssociationsRequest struct {
 	CustomDomainCertificateArn string `json:"customDomainCertificateArn" xml:"customDomainCertificateArn"`
 	CustomDomainName           string `json:"customDomainName" xml:"customDomainName"`
@@ -465,6 +534,16 @@ type ListReservationsRequest struct {
 type ListReservationsResponse struct {
 	NextToken        string           `json:"nextToken" xml:"nextToken"`
 	ReservationsList ReservationsList `json:"reservationsList" xml:"reservationsList"`
+}
+
+type ListRoleAssociationsRequest struct {
+	RoleType  string `json:"roleType" xml:"roleType"`
+	TargetArn string `json:"targetArn" xml:"targetArn"`
+}
+
+type ListRoleAssociationsResponse struct {
+	RoleAssociations RoleAssociationList `json:"roleAssociations" xml:"roleAssociations"`
+	TargetArn        string              `json:"targetArn" xml:"targetArn"`
 }
 
 type ListScheduledActionsRequest struct {
@@ -557,6 +636,20 @@ type ListWorkgroupsResponse struct {
 	Workgroups WorkgroupList `json:"workgroups" xml:"workgroups"`
 }
 
+type LoggingConfiguration struct {
+	LogDestinationType string          `json:"logDestinationType" xml:"logDestinationType"`
+	LogExports         LogExportList   `json:"logExports" xml:"logExports"`
+	S3TableAction      string          `json:"s3TableAction" xml:"s3TableAction"`
+	S3TableGranularity string          `json:"s3TableGranularity" xml:"s3TableGranularity"`
+	S3TableKmsKeyId    string          `json:"s3TableKmsKeyId" xml:"s3TableKmsKeyId"`
+	S3TableNames       S3TableNameList `json:"s3TableNames" xml:"s3TableNames"`
+}
+
+type LoggingConfigurationStatus struct {
+	LogExports           LogExportList                `json:"logExports" xml:"logExports"`
+	S3TablePublishStatus *ExpressS3TablePublishStatus `json:"s3TablePublishStatus" xml:"s3TablePublishStatus"`
+}
+
 type ManagedWorkgroupListItem struct {
 	CreationDate         time.Time `json:"creationDate" xml:"creationDate"`
 	ManagedWorkgroupId   string    `json:"managedWorkgroupId" xml:"managedWorkgroupId"`
@@ -566,22 +659,23 @@ type ManagedWorkgroupListItem struct {
 }
 
 type Namespace struct {
-	AdminPasswordSecretArn      string                `json:"adminPasswordSecretArn" xml:"adminPasswordSecretArn"`
-	AdminPasswordSecretKmsKeyId string                `json:"adminPasswordSecretKmsKeyId" xml:"adminPasswordSecretKmsKeyId"`
-	AdminUsername               string                `json:"adminUsername" xml:"adminUsername"`
-	CatalogArn                  string                `json:"catalogArn" xml:"catalogArn"`
-	CreationDate                time.Time             `json:"creationDate" xml:"creationDate"`
-	DbName                      string                `json:"dbName" xml:"dbName"`
-	DefaultIamRoleArn           string                `json:"defaultIamRoleArn" xml:"defaultIamRoleArn"`
-	IamRoles                    IamRoleArnList        `json:"iamRoles" xml:"iamRoles"`
-	KmsKeyId                    string                `json:"kmsKeyId" xml:"kmsKeyId"`
-	LakehouseRegistrationStatus string                `json:"lakehouseRegistrationStatus" xml:"lakehouseRegistrationStatus"`
-	LogExports                  LogExportList         `json:"logExports" xml:"logExports"`
-	NamespaceArn                string                `json:"namespaceArn" xml:"namespaceArn"`
-	NamespaceId                 string                `json:"namespaceId" xml:"namespaceId"`
-	NamespaceName               string                `json:"namespaceName" xml:"namespaceName"`
-	S3TablePublishStatus        *S3TablePublishStatus `json:"s3TablePublishStatus" xml:"s3TablePublishStatus"`
-	Status                      string                `json:"status" xml:"status"`
+	AdminPasswordSecretArn      string                 `json:"adminPasswordSecretArn" xml:"adminPasswordSecretArn"`
+	AdminPasswordSecretKmsKeyId string                 `json:"adminPasswordSecretKmsKeyId" xml:"adminPasswordSecretKmsKeyId"`
+	AdminUsername               string                 `json:"adminUsername" xml:"adminUsername"`
+	CatalogArn                  string                 `json:"catalogArn" xml:"catalogArn"`
+	CreationDate                time.Time              `json:"creationDate" xml:"creationDate"`
+	DbName                      string                 `json:"dbName" xml:"dbName"`
+	DefaultIamRoleArn           string                 `json:"defaultIamRoleArn" xml:"defaultIamRoleArn"`
+	IamRoles                    IamRoleArnList         `json:"iamRoles" xml:"iamRoles"`
+	IdentityConfiguration       *IdentityConfiguration `json:"identityConfiguration" xml:"identityConfiguration"`
+	KmsKeyId                    string                 `json:"kmsKeyId" xml:"kmsKeyId"`
+	LakehouseRegistrationStatus string                 `json:"lakehouseRegistrationStatus" xml:"lakehouseRegistrationStatus"`
+	LogExports                  LogExportList          `json:"logExports" xml:"logExports"`
+	NamespaceArn                string                 `json:"namespaceArn" xml:"namespaceArn"`
+	NamespaceId                 string                 `json:"namespaceId" xml:"namespaceId"`
+	NamespaceName               string                 `json:"namespaceName" xml:"namespaceName"`
+	S3TablePublishStatus        *S3TablePublishStatus  `json:"s3TablePublishStatus" xml:"s3TablePublishStatus"`
+	Status                      string                 `json:"status" xml:"status"`
 }
 
 type NetworkInterface struct {
@@ -702,6 +796,11 @@ type RestoreTableFromSnapshotResponse struct {
 	TableRestoreStatus *TableRestoreStatus `json:"tableRestoreStatus" xml:"tableRestoreStatus"`
 }
 
+type RoleAssociationEntry struct {
+	Principals PrincipalOutputList `json:"principals" xml:"principals"`
+	RoleType   string              `json:"roleType" xml:"roleType"`
+}
+
 type S3TablePublishStatus struct {
 	EnabledAll         bool                        `json:"enabledAll" xml:"enabledAll"`
 	LastIngestionTimes S3TableLastIngestionTimeMap `json:"lastIngestionTimes" xml:"lastIngestionTimes"`
@@ -769,6 +868,11 @@ type SnapshotCopyConfiguration struct {
 	SnapshotRetentionPeriod      int32  `json:"snapshotRetentionPeriod" xml:"snapshotRetentionPeriod"`
 }
 
+type SystemRolesFederationSetting struct {
+	Inherited bool               `json:"inherited" xml:"inherited"`
+	Roles     SystemRoleNameList `json:"roles" xml:"roles"`
+}
+
 type TableRestoreStatus struct {
 	Message               string    `json:"message" xml:"message"`
 	NamespaceName         string    `json:"namespaceName" xml:"namespaceName"`
@@ -831,6 +935,16 @@ type UpdateEndpointAccessResponse struct {
 	Endpoint *EndpointAccess `json:"endpoint" xml:"endpoint"`
 }
 
+type UpdateExpressConfigurationRequest struct {
+	ConfigParameters     ConfigParameterList   `json:"configParameters" xml:"configParameters"`
+	LoggingConfiguration *LoggingConfiguration `json:"loggingConfiguration" xml:"loggingConfiguration"`
+	MaxCapacity          int32                 `json:"maxCapacity" xml:"maxCapacity"`
+}
+
+type UpdateExpressConfigurationResponse struct {
+	ExpressConfiguration *ExpressConfiguration `json:"expressConfiguration" xml:"expressConfiguration"`
+}
+
 type UpdateLakehouseConfigurationRequest struct {
 	CatalogName                string `json:"catalogName" xml:"catalogName"`
 	DryRun                     bool   `json:"dryRun" xml:"dryRun"`
@@ -848,20 +962,21 @@ type UpdateLakehouseConfigurationResponse struct {
 }
 
 type UpdateNamespaceRequest struct {
-	AdminPasswordSecretKmsKeyId string          `json:"adminPasswordSecretKmsKeyId" xml:"adminPasswordSecretKmsKeyId"`
-	AdminUserPassword           string          `json:"adminUserPassword" xml:"adminUserPassword"`
-	AdminUsername               string          `json:"adminUsername" xml:"adminUsername"`
-	DefaultIamRoleArn           string          `json:"defaultIamRoleArn" xml:"defaultIamRoleArn"`
-	IamRoles                    IamRoleArnList  `json:"iamRoles" xml:"iamRoles"`
-	KmsKeyId                    string          `json:"kmsKeyId" xml:"kmsKeyId"`
-	LogDestinationType          string          `json:"logDestinationType" xml:"logDestinationType"`
-	LogExports                  LogExportList   `json:"logExports" xml:"logExports"`
-	ManageAdminPassword         bool            `json:"manageAdminPassword" xml:"manageAdminPassword"`
-	NamespaceName               string          `json:"namespaceName" xml:"namespaceName"`
-	S3TableAction               string          `json:"s3TableAction" xml:"s3TableAction"`
-	S3TableGranularity          string          `json:"s3TableGranularity" xml:"s3TableGranularity"`
-	S3TableKmsKeyId             string          `json:"s3TableKmsKeyId" xml:"s3TableKmsKeyId"`
-	S3TableNames                S3TableNameList `json:"s3TableNames" xml:"s3TableNames"`
+	AdminPasswordSecretKmsKeyId string                 `json:"adminPasswordSecretKmsKeyId" xml:"adminPasswordSecretKmsKeyId"`
+	AdminUserPassword           string                 `json:"adminUserPassword" xml:"adminUserPassword"`
+	AdminUsername               string                 `json:"adminUsername" xml:"adminUsername"`
+	DefaultIamRoleArn           string                 `json:"defaultIamRoleArn" xml:"defaultIamRoleArn"`
+	IamRoles                    IamRoleArnList         `json:"iamRoles" xml:"iamRoles"`
+	IdentityConfiguration       *IdentityConfiguration `json:"identityConfiguration" xml:"identityConfiguration"`
+	KmsKeyId                    string                 `json:"kmsKeyId" xml:"kmsKeyId"`
+	LogDestinationType          string                 `json:"logDestinationType" xml:"logDestinationType"`
+	LogExports                  LogExportList          `json:"logExports" xml:"logExports"`
+	ManageAdminPassword         bool                   `json:"manageAdminPassword" xml:"manageAdminPassword"`
+	NamespaceName               string                 `json:"namespaceName" xml:"namespaceName"`
+	S3TableAction               string                 `json:"s3TableAction" xml:"s3TableAction"`
+	S3TableGranularity          string                 `json:"s3TableGranularity" xml:"s3TableGranularity"`
+	S3TableKmsKeyId             string                 `json:"s3TableKmsKeyId" xml:"s3TableKmsKeyId"`
+	S3TableNames                S3TableNameList        `json:"s3TableNames" xml:"s3TableNames"`
 }
 
 type UpdateNamespaceResponse struct {
@@ -1006,11 +1121,15 @@ type NetworkInterfaceList []*NetworkInterface
 
 type NextInvocationsList []time.Time
 
+type PrincipalOutputList []interface{}
+
 type RecoveryPointList []*RecoveryPoint
 
 type ReservationOfferingsList []*ReservationOffering
 
 type ReservationsList []*Reservation
+
+type RoleAssociationList []*RoleAssociationEntry
 
 type S3TableNameList []string
 
@@ -1023,6 +1142,8 @@ type SnapshotCopyConfigurations []*SnapshotCopyConfiguration
 type SnapshotList []*Snapshot
 
 type SubnetIdList []string
+
+type SystemRoleNameList []string
 
 type TableRestoreStatusList []*TableRestoreStatus
 
@@ -1049,6 +1170,10 @@ type WorkgroupList []*Workgroup
 type WorkgroupNameList []string
 
 type S3TableLastIngestionTimeMap map[string]string
+
+type PrincipalInput interface{}
+
+type PrincipalOutput interface{}
 
 type Schedule interface{}
 

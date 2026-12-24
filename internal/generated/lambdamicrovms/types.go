@@ -37,6 +37,7 @@ type CreateMicrovmImageRequest struct {
 	EgressNetworkConnectors  NetworkConnectorList   `json:"egressNetworkConnectors" xml:"egressNetworkConnectors"`
 	EnvironmentVariables     EnvironmentVariableMap `json:"environmentVariables" xml:"environmentVariables"`
 	Hooks                    *Hooks                 `json:"hooks" xml:"hooks"`
+	KmsKeyIdentifier         string                 `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	Logging                  interface{}            `json:"logging" xml:"logging"`
 	Name                     string                 `json:"name" xml:"name"`
 	Resources                ResourcesList          `json:"resources" xml:"resources"`
@@ -57,6 +58,7 @@ type CreateMicrovmImageResponse struct {
 	Hooks                    *Hooks                 `json:"hooks" xml:"hooks"`
 	ImageArn                 string                 `json:"imageArn" xml:"imageArn"`
 	ImageVersion             string                 `json:"imageVersion" xml:"imageVersion"`
+	KmsKeyIdentifier         string                 `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	LatestActiveImageVersion string                 `json:"latestActiveImageVersion" xml:"latestActiveImageVersion"`
 	LatestFailedImageVersion string                 `json:"latestFailedImageVersion" xml:"latestFailedImageVersion"`
 	Logging                  interface{}            `json:"logging" xml:"logging"`
@@ -149,6 +151,7 @@ type GetMicrovmImageVersionOutput struct {
 	Hooks                    *Hooks                 `json:"hooks" xml:"hooks"`
 	ImageArn                 string                 `json:"imageArn" xml:"imageArn"`
 	ImageVersion             string                 `json:"imageVersion" xml:"imageVersion"`
+	KmsKeyIdentifier         string                 `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	Logging                  interface{}            `json:"logging" xml:"logging"`
 	Resources                ResourcesList          `json:"resources" xml:"resources"`
 	State                    string                 `json:"state" xml:"state"`
@@ -170,6 +173,7 @@ type GetMicrovmResponse struct {
 	ImageArn                 string               `json:"imageArn" xml:"imageArn"`
 	ImageVersion             string               `json:"imageVersion" xml:"imageVersion"`
 	IngressNetworkConnectors NetworkConnectorList `json:"ingressNetworkConnectors" xml:"ingressNetworkConnectors"`
+	KmsKeyIdentifier         string               `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	MaximumDurationInSeconds int32                `json:"maximumDurationInSeconds" xml:"maximumDurationInSeconds"`
 	MicrovmId                string               `json:"microvmId" xml:"microvmId"`
 	StartedAt                time.Time            `json:"startedAt" xml:"startedAt"`
@@ -278,11 +282,12 @@ type ManagedMicrovmImageSummary struct {
 }
 
 type ManagedMicrovmImageVersion struct {
-	CreatedAt    time.Time `json:"createdAt" xml:"createdAt"`
-	ImageArn     string    `json:"imageArn" xml:"imageArn"`
-	ImageVersion string    `json:"imageVersion" xml:"imageVersion"`
-	Status       string    `json:"status" xml:"status"`
-	UpdatedAt    time.Time `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                  time.Time            `json:"createdAt" xml:"createdAt"`
+	ImageArn                   string               `json:"imageArn" xml:"imageArn"`
+	ImageVersion               string               `json:"imageVersion" xml:"imageVersion"`
+	Status                     string               `json:"status" xml:"status"`
+	SupportedCpuConfigurations CpuConfigurationList `json:"supportedCpuConfigurations" xml:"supportedCpuConfigurations"`
+	UpdatedAt                  time.Time            `json:"updatedAt" xml:"updatedAt"`
 }
 
 type MicrovmHooks struct {
@@ -338,6 +343,7 @@ type MicrovmImageVersionSummary struct {
 	Hooks                    *Hooks                 `json:"hooks" xml:"hooks"`
 	ImageArn                 string                 `json:"imageArn" xml:"imageArn"`
 	ImageVersion             string                 `json:"imageVersion" xml:"imageVersion"`
+	KmsKeyIdentifier         string                 `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	Logging                  interface{}            `json:"logging" xml:"logging"`
 	Resources                ResourcesList          `json:"resources" xml:"resources"`
 	State                    string                 `json:"state" xml:"state"`
@@ -379,6 +385,7 @@ type RunMicrovmRequest struct {
 	ImageIdentifier          string               `json:"imageIdentifier" xml:"imageIdentifier"`
 	ImageVersion             string               `json:"imageVersion" xml:"imageVersion"`
 	IngressNetworkConnectors NetworkConnectorList `json:"ingressNetworkConnectors" xml:"ingressNetworkConnectors"`
+	KmsKeyIdentifier         string               `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	Logging                  interface{}          `json:"logging" xml:"logging"`
 	MaximumDurationInSeconds int32                `json:"maximumDurationInSeconds" xml:"maximumDurationInSeconds"`
 	RunHookPayload           string               `json:"runHookPayload" xml:"runHookPayload"`
@@ -392,6 +399,7 @@ type RunMicrovmResponse struct {
 	ImageArn                 string               `json:"imageArn" xml:"imageArn"`
 	ImageVersion             string               `json:"imageVersion" xml:"imageVersion"`
 	IngressNetworkConnectors NetworkConnectorList `json:"ingressNetworkConnectors" xml:"ingressNetworkConnectors"`
+	KmsKeyIdentifier         string               `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	MaximumDurationInSeconds int32                `json:"maximumDurationInSeconds" xml:"maximumDurationInSeconds"`
 	MicrovmId                string               `json:"microvmId" xml:"microvmId"`
 	StartedAt                time.Time            `json:"startedAt" xml:"startedAt"`
@@ -446,6 +454,7 @@ type UpdateMicrovmImageRequest struct {
 	EnvironmentVariables     EnvironmentVariableMap `json:"environmentVariables" xml:"environmentVariables"`
 	Hooks                    *Hooks                 `json:"hooks" xml:"hooks"`
 	ImageIdentifier          string                 `json:"imageIdentifier" xml:"imageIdentifier"`
+	KmsKeyIdentifier         string                 `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	Logging                  interface{}            `json:"logging" xml:"logging"`
 	Resources                ResourcesList          `json:"resources" xml:"resources"`
 }
@@ -464,6 +473,7 @@ type UpdateMicrovmImageResponse struct {
 	Hooks                    *Hooks                 `json:"hooks" xml:"hooks"`
 	ImageArn                 string                 `json:"imageArn" xml:"imageArn"`
 	ImageVersion             string                 `json:"imageVersion" xml:"imageVersion"`
+	KmsKeyIdentifier         string                 `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	LatestActiveImageVersion string                 `json:"latestActiveImageVersion" xml:"latestActiveImageVersion"`
 	LatestFailedImageVersion string                 `json:"latestFailedImageVersion" xml:"latestFailedImageVersion"`
 	Logging                  interface{}            `json:"logging" xml:"logging"`
@@ -493,6 +503,7 @@ type UpdateMicrovmImageVersionResponse struct {
 	Hooks                    *Hooks                 `json:"hooks" xml:"hooks"`
 	ImageArn                 string                 `json:"imageArn" xml:"imageArn"`
 	ImageVersion             string                 `json:"imageVersion" xml:"imageVersion"`
+	KmsKeyIdentifier         string                 `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
 	Logging                  interface{}            `json:"logging" xml:"logging"`
 	Resources                ResourcesList          `json:"resources" xml:"resources"`
 	State                    string                 `json:"state" xml:"state"`

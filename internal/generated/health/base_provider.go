@@ -11,6 +11,14 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) ConfigureTags(ctx context.Context, input *ConfigureTagsRequest) (*ConfigureTagsResponse, error) {
+	return nil, fmt.Errorf("ConfigureTags: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ConfigureTagsForOrganization(ctx context.Context, input *ConfigureTagsForOrganizationRequest) (*ConfigureTagsForOrganizationResponse, error) {
+	return nil, fmt.Errorf("ConfigureTagsForOrganization: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeAffectedAccountsForOrganization(ctx context.Context, input *DescribeAffectedAccountsForOrganizationRequest) (*DescribeAffectedAccountsForOrganizationResponse, error) {
 	return nil, fmt.Errorf("DescribeAffectedAccountsForOrganization: %w", ErrNotImplemented)
 }
@@ -59,10 +67,54 @@ func (b *BaseProvider) DescribeHealthServiceStatusForOrganization(ctx context.Co
 	return nil, fmt.Errorf("DescribeHealthServiceStatusForOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeServiceLifecycle(ctx context.Context, input *DescribeServiceLifecycleRequest) (*DescribeServiceLifecycleResponse, error) {
+	return nil, fmt.Errorf("DescribeServiceLifecycle: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTagKeys(ctx context.Context, input *SmithyUnit) (*DescribeTagKeysResponse, error) {
+	return nil, fmt.Errorf("DescribeTagKeys: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTagKeysForOrganization(ctx context.Context, input *SmithyUnit) (*DescribeTagKeysForOrganizationResponse, error) {
+	return nil, fmt.Errorf("DescribeTagKeysForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTags(ctx context.Context, input *DescribeTagsRequest) (*DescribeTagsResponse, error) {
+	return nil, fmt.Errorf("DescribeTags: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTagsForOrganization(ctx context.Context, input *DescribeTagsForOrganizationRequest) (*DescribeTagsForOrganizationResponse, error) {
+	return nil, fmt.Errorf("DescribeTagsForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTagsOnboardingStatus(ctx context.Context, input *SmithyUnit) (*DescribeTagsOnboardingStatusResponse, error) {
+	return nil, fmt.Errorf("DescribeTagsOnboardingStatus: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTagsOnboardingStatusForOrganization(ctx context.Context, input *SmithyUnit) (*DescribeTagsOnboardingStatusForOrganizationResponse, error) {
+	return nil, fmt.Errorf("DescribeTagsOnboardingStatusForOrganization: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisableHealthServiceAccessForOrganization(ctx context.Context, input *SmithyUnit) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DisableHealthServiceAccessForOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisableTags(ctx context.Context, input *SmithyUnit) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DisableTags: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisableTagsForOrganization(ctx context.Context, input *SmithyUnit) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DisableTagsForOrganization: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) EnableHealthServiceAccessForOrganization(ctx context.Context, input *SmithyUnit) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("EnableHealthServiceAccessForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) EnableTags(ctx context.Context, input *SmithyUnit) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("EnableTags: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) EnableTagsForOrganization(ctx context.Context, input *SmithyUnit) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("EnableTagsForOrganization: %w", ErrNotImplemented)
 }

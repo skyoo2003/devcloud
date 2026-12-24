@@ -104,6 +104,13 @@ type Cipher struct {
 	Priority int32  `json:"priority" xml:"Priority"`
 }
 
+type ClientCertificateIdentityFilter struct {
+	Action    string `json:"action" xml:"Action"`
+	Field     string `json:"field" xml:"Field"`
+	MatchType string `json:"matchType" xml:"MatchType"`
+	Value     string `json:"value" xml:"Value"`
+}
+
 type CreateListenerInput struct {
 	AlpnPolicy           AlpnPolicyName                  `json:"alpnPolicy" xml:"AlpnPolicy"`
 	Certificates         CertificateList                 `json:"certificates" xml:"Certificates"`
@@ -165,6 +172,7 @@ type CreateTargetGroupInput struct {
 	Port                       int32    `json:"port" xml:"Port"`
 	Protocol                   string   `json:"protocol" xml:"Protocol"`
 	ProtocolVersion            string   `json:"protocolVersion" xml:"ProtocolVersion"`
+	QuicCidEncryptionEnabled   bool     `json:"quicCidEncryptionEnabled" xml:"QuicCidEncryptionEnabled"`
 	Tags                       TagList  `json:"tags" xml:"Tags"`
 	TargetControlPort          int32    `json:"targetControlPort" xml:"TargetControlPort"`
 	TargetType                 string   `json:"targetType" xml:"TargetType"`
@@ -660,11 +668,12 @@ type ModifyTrustStoreOutput struct {
 }
 
 type MutualAuthenticationAttributes struct {
-	AdvertiseTrustStoreCaNames    string `json:"advertiseTrustStoreCaNames" xml:"AdvertiseTrustStoreCaNames"`
-	IgnoreClientCertificateExpiry bool   `json:"ignoreClientCertificateExpiry" xml:"IgnoreClientCertificateExpiry"`
-	Mode                          string `json:"mode" xml:"Mode"`
-	TrustStoreArn                 string `json:"trustStoreArn" xml:"TrustStoreArn"`
-	TrustStoreAssociationStatus   string `json:"trustStoreAssociationStatus" xml:"TrustStoreAssociationStatus"`
+	AdvertiseTrustStoreCaNames       string                           `json:"advertiseTrustStoreCaNames" xml:"AdvertiseTrustStoreCaNames"`
+	ClientCertificateIdentityFilters ClientCertificateIdentityFilters `json:"clientCertificateIdentityFilters" xml:"ClientCertificateIdentityFilters"`
+	IgnoreClientCertificateExpiry    bool                             `json:"ignoreClientCertificateExpiry" xml:"IgnoreClientCertificateExpiry"`
+	Mode                             string                           `json:"mode" xml:"Mode"`
+	TrustStoreArn                    string                           `json:"trustStoreArn" xml:"TrustStoreArn"`
+	TrustStoreAssociationStatus      string                           `json:"trustStoreAssociationStatus" xml:"TrustStoreAssociationStatus"`
 }
 
 type PathPatternConditionConfig struct {
@@ -679,6 +688,12 @@ type QueryStringConditionConfig struct {
 type QueryStringKeyValuePair struct {
 	Key   string `json:"key" xml:"Key"`
 	Value string `json:"value" xml:"Value"`
+}
+
+type QuicCidEncryption struct {
+	Reason       string `json:"reason" xml:"Reason"`
+	SecretArn    string `json:"secretArn" xml:"SecretArn"`
+	SecretStatus string `json:"secretStatus" xml:"SecretStatus"`
 }
 
 type RedirectActionConfig struct {
@@ -809,7 +824,8 @@ type SetSubnetsOutput struct {
 }
 
 type SourceIpConditionConfig struct {
-	Values ListOfString `json:"values" xml:"Values"`
+	IpAddressType string       `json:"ipAddressType" xml:"IpAddressType"`
+	Values        ListOfString `json:"values" xml:"Values"`
 }
 
 type SslPolicy struct {
@@ -845,25 +861,26 @@ type TargetDescription struct {
 }
 
 type TargetGroup struct {
-	HealthCheckEnabled         bool             `json:"healthCheckEnabled" xml:"HealthCheckEnabled"`
-	HealthCheckIntervalSeconds int32            `json:"healthCheckIntervalSeconds" xml:"HealthCheckIntervalSeconds"`
-	HealthCheckPath            string           `json:"healthCheckPath" xml:"HealthCheckPath"`
-	HealthCheckPort            string           `json:"healthCheckPort" xml:"HealthCheckPort"`
-	HealthCheckProtocol        string           `json:"healthCheckProtocol" xml:"HealthCheckProtocol"`
-	HealthCheckTimeoutSeconds  int32            `json:"healthCheckTimeoutSeconds" xml:"HealthCheckTimeoutSeconds"`
-	HealthyThresholdCount      int32            `json:"healthyThresholdCount" xml:"HealthyThresholdCount"`
-	IpAddressType              string           `json:"ipAddressType" xml:"IpAddressType"`
-	LoadBalancerArns           LoadBalancerArns `json:"loadBalancerArns" xml:"LoadBalancerArns"`
-	Matcher                    *Matcher         `json:"matcher" xml:"Matcher"`
-	Port                       int32            `json:"port" xml:"Port"`
-	Protocol                   string           `json:"protocol" xml:"Protocol"`
-	ProtocolVersion            string           `json:"protocolVersion" xml:"ProtocolVersion"`
-	TargetControlPort          int32            `json:"targetControlPort" xml:"TargetControlPort"`
-	TargetGroupArn             string           `json:"targetGroupArn" xml:"TargetGroupArn"`
-	TargetGroupName            string           `json:"targetGroupName" xml:"TargetGroupName"`
-	TargetType                 string           `json:"targetType" xml:"TargetType"`
-	UnhealthyThresholdCount    int32            `json:"unhealthyThresholdCount" xml:"UnhealthyThresholdCount"`
-	VpcId                      string           `json:"vpcId" xml:"VpcId"`
+	HealthCheckEnabled         bool               `json:"healthCheckEnabled" xml:"HealthCheckEnabled"`
+	HealthCheckIntervalSeconds int32              `json:"healthCheckIntervalSeconds" xml:"HealthCheckIntervalSeconds"`
+	HealthCheckPath            string             `json:"healthCheckPath" xml:"HealthCheckPath"`
+	HealthCheckPort            string             `json:"healthCheckPort" xml:"HealthCheckPort"`
+	HealthCheckProtocol        string             `json:"healthCheckProtocol" xml:"HealthCheckProtocol"`
+	HealthCheckTimeoutSeconds  int32              `json:"healthCheckTimeoutSeconds" xml:"HealthCheckTimeoutSeconds"`
+	HealthyThresholdCount      int32              `json:"healthyThresholdCount" xml:"HealthyThresholdCount"`
+	IpAddressType              string             `json:"ipAddressType" xml:"IpAddressType"`
+	LoadBalancerArns           LoadBalancerArns   `json:"loadBalancerArns" xml:"LoadBalancerArns"`
+	Matcher                    *Matcher           `json:"matcher" xml:"Matcher"`
+	Port                       int32              `json:"port" xml:"Port"`
+	Protocol                   string             `json:"protocol" xml:"Protocol"`
+	ProtocolVersion            string             `json:"protocolVersion" xml:"ProtocolVersion"`
+	QuicCidEncryption          *QuicCidEncryption `json:"quicCidEncryption" xml:"QuicCidEncryption"`
+	TargetControlPort          int32              `json:"targetControlPort" xml:"TargetControlPort"`
+	TargetGroupArn             string             `json:"targetGroupArn" xml:"TargetGroupArn"`
+	TargetGroupName            string             `json:"targetGroupName" xml:"TargetGroupName"`
+	TargetType                 string             `json:"targetType" xml:"TargetType"`
+	UnhealthyThresholdCount    int32              `json:"unhealthyThresholdCount" xml:"UnhealthyThresholdCount"`
+	VpcId                      string             `json:"vpcId" xml:"VpcId"`
 }
 
 type TargetGroupAttribute struct {
@@ -933,6 +950,8 @@ type AvailabilityZones []*AvailabilityZone
 type CertificateList []*Certificate
 
 type Ciphers []*Cipher
+
+type ClientCertificateIdentityFilters []*ClientCertificateIdentityFilter
 
 type DescribeTrustStoreRevocationResponse []*DescribeTrustStoreRevocation
 

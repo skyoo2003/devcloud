@@ -63,6 +63,7 @@ type Application struct {
 	CreatedDate            time.Time      `json:"createdDate" xml:"CreatedDate"`
 	CreatedFrom            string         `json:"createdFrom" xml:"CreatedFrom"`
 	Description            string         `json:"description" xml:"Description"`
+	IdentityStoreArn       string         `json:"identityStoreArn" xml:"IdentityStoreArn"`
 	InstanceArn            string         `json:"instanceArn" xml:"InstanceArn"`
 	Name                   string         `json:"name" xml:"Name"`
 	PortalOptions          *PortalOptions `json:"portalOptions" xml:"PortalOptions"`
@@ -159,7 +160,9 @@ type CreateApplicationRequest struct {
 }
 
 type CreateApplicationResponse struct {
-	ApplicationArn string `json:"applicationArn" xml:"ApplicationArn"`
+	ApplicationArn   string `json:"applicationArn" xml:"ApplicationArn"`
+	IdentityStoreArn string `json:"identityStoreArn" xml:"IdentityStoreArn"`
+	InstanceArn      string `json:"instanceArn" xml:"InstanceArn"`
 }
 
 type CreateInstanceAccessControlAttributeConfigurationRequest struct {
@@ -352,6 +355,7 @@ type DescribeApplicationResponse struct {
 	CreatedDate            time.Time      `json:"createdDate" xml:"CreatedDate"`
 	CreatedFrom            string         `json:"createdFrom" xml:"CreatedFrom"`
 	Description            string         `json:"description" xml:"Description"`
+	IdentityStoreArn       string         `json:"identityStoreArn" xml:"IdentityStoreArn"`
 	InstanceArn            string         `json:"instanceArn" xml:"InstanceArn"`
 	Name                   string         `json:"name" xml:"Name"`
 	PortalOptions          *PortalOptions `json:"portalOptions" xml:"PortalOptions"`
@@ -374,11 +378,17 @@ type DescribeInstanceRequest struct {
 
 type DescribeInstanceResponse struct {
 	CreatedDate                    time.Time                       `json:"createdDate" xml:"CreatedDate"`
+	DelegatedAdministrators        DelegatedAdministratorList      `json:"delegatedAdministrators" xml:"DelegatedAdministrators"`
 	EncryptionConfigurationDetails *EncryptionConfigurationDetails `json:"encryptionConfigurationDetails" xml:"EncryptionConfigurationDetails"`
+	IdentityStoreArn               string                          `json:"identityStoreArn" xml:"IdentityStoreArn"`
 	IdentityStoreId                string                          `json:"identityStoreId" xml:"IdentityStoreId"`
 	InstanceArn                    string                          `json:"instanceArn" xml:"InstanceArn"`
 	Name                           string                          `json:"name" xml:"Name"`
+	NetworkConfigurationDetails    *NetworkConfigurationInfo       `json:"networkConfigurationDetails" xml:"NetworkConfigurationDetails"`
 	OwnerAccountId                 string                          `json:"ownerAccountId" xml:"OwnerAccountId"`
+	PermissionSetsEnabled          bool                            `json:"permissionSetsEnabled" xml:"PermissionSetsEnabled"`
+	PrimaryRegion                  string                          `json:"primaryRegion" xml:"PrimaryRegion"`
+	Regions                        RegionMetadataList              `json:"regions" xml:"Regions"`
 	Status                         string                          `json:"status" xml:"Status"`
 	StatusReason                   string                          `json:"statusReason" xml:"StatusReason"`
 }
@@ -536,13 +546,16 @@ type InstanceAccessControlAttributeConfiguration struct {
 }
 
 type InstanceMetadata struct {
-	CreatedDate     time.Time `json:"createdDate" xml:"CreatedDate"`
-	IdentityStoreId string    `json:"identityStoreId" xml:"IdentityStoreId"`
-	InstanceArn     string    `json:"instanceArn" xml:"InstanceArn"`
-	Name            string    `json:"name" xml:"Name"`
-	OwnerAccountId  string    `json:"ownerAccountId" xml:"OwnerAccountId"`
-	Status          string    `json:"status" xml:"Status"`
-	StatusReason    string    `json:"statusReason" xml:"StatusReason"`
+	CreatedDate      time.Time          `json:"createdDate" xml:"CreatedDate"`
+	IdentityStoreArn string             `json:"identityStoreArn" xml:"IdentityStoreArn"`
+	IdentityStoreId  string             `json:"identityStoreId" xml:"IdentityStoreId"`
+	InstanceArn      string             `json:"instanceArn" xml:"InstanceArn"`
+	Name             string             `json:"name" xml:"Name"`
+	OwnerAccountId   string             `json:"ownerAccountId" xml:"OwnerAccountId"`
+	PrimaryRegion    string             `json:"primaryRegion" xml:"PrimaryRegion"`
+	Regions          RegionMetadataList `json:"regions" xml:"Regions"`
+	Status           string             `json:"status" xml:"Status"`
+	StatusReason     string             `json:"statusReason" xml:"StatusReason"`
 }
 
 type JwtBearerGrant struct {
@@ -717,8 +730,9 @@ type ListCustomerManagedPolicyReferencesInPermissionSetResponse struct {
 }
 
 type ListInstancesRequest struct {
-	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken  string `json:"nextToken" xml:"NextToken"`
+	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken   string `json:"nextToken" xml:"NextToken"`
+	RegionScope string `json:"regionScope" xml:"RegionScope"`
 }
 
 type ListInstancesResponse struct {
@@ -805,6 +819,13 @@ type ListTrustedTokenIssuersRequest struct {
 type ListTrustedTokenIssuersResponse struct {
 	NextToken           string                 `json:"nextToken" xml:"NextToken"`
 	TrustedTokenIssuers TrustedTokenIssuerList `json:"trustedTokenIssuers" xml:"TrustedTokenIssuers"`
+}
+
+type NetworkConfigurationInfo struct {
+	AllowSourceIps         IpCidrList         `json:"allowSourceIps" xml:"AllowSourceIps"`
+	ExcludeApplicationArns ApplicationArnList `json:"excludeApplicationArns" xml:"ExcludeApplicationArns"`
+	RestrictSourceVpcs     VpcArnList         `json:"restrictSourceVpcs" xml:"RestrictSourceVpcs"`
+	VpceAccessRequired     bool               `json:"vpceAccessRequired" xml:"VpceAccessRequired"`
 }
 
 type OidcJwtConfiguration struct {
@@ -1018,9 +1039,11 @@ type UpdateInstanceAccessControlAttributeConfigurationResponse struct {
 }
 
 type UpdateInstanceRequest struct {
-	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
-	InstanceArn             string                   `json:"instanceArn" xml:"InstanceArn"`
-	Name                    string                   `json:"name" xml:"Name"`
+	EncryptionConfiguration *EncryptionConfiguration  `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	InstanceArn             string                    `json:"instanceArn" xml:"InstanceArn"`
+	Name                    string                    `json:"name" xml:"Name"`
+	NetworkConfiguration    *NetworkConfigurationInfo `json:"networkConfiguration" xml:"NetworkConfiguration"`
+	PermissionSetsEnabled   bool                      `json:"permissionSetsEnabled" xml:"PermissionSetsEnabled"`
 }
 
 type UpdateInstanceResponse struct {
@@ -1058,6 +1081,8 @@ type AccountAssignmentOperationStatusList []*AccountAssignmentOperationStatusMet
 
 type AccountList []string
 
+type ApplicationArnList []string
+
 type ApplicationAssignmentListForPrincipal []*ApplicationAssignmentForPrincipal
 
 type ApplicationAssignmentsList []*ApplicationAssignment
@@ -1074,9 +1099,13 @@ type AuthorizedTokenIssuers []*AuthorizedTokenIssuer
 
 type CustomerManagedPolicyReferenceList []*CustomerManagedPolicyReference
 
+type DelegatedAdministratorList []string
+
 type Grants []*GrantItem
 
 type InstanceList []*InstanceMetadata
+
+type IpCidrList []string
 
 type PermissionSetList []string
 
@@ -1097,6 +1126,8 @@ type TagList []*Tag
 type TokenIssuerAudiences []string
 
 type TrustedTokenIssuerList []*TrustedTokenIssuerMetadata
+
+type VpcArnList []string
 
 type ResourceServerScopes map[string]*ResourceServerScopeDetails
 

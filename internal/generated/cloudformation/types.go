@@ -119,6 +119,7 @@ type ChangeSetSummary struct {
 
 type ContinueUpdateRollbackInput struct {
 	ClientRequestToken string          `json:"clientRequestToken" xml:"ClientRequestToken"`
+	ForceRollback      bool            `json:"forceRollback" xml:"ForceRollback"`
 	ResourcesToSkip    ResourcesToSkip `json:"resourcesToSkip" xml:"ResourcesToSkip"`
 	RoleARN            string          `json:"roleARN" xml:"RoleARN"`
 	StackName          string          `json:"stackName" xml:"StackName"`
@@ -132,8 +133,10 @@ type CreateChangeSetInput struct {
 	ChangeSetName           string                 `json:"changeSetName" xml:"ChangeSetName"`
 	ChangeSetType           string                 `json:"changeSetType" xml:"ChangeSetType"`
 	ClientToken             string                 `json:"clientToken" xml:"ClientToken"`
+	DeploymentConfig        *DeploymentConfig      `json:"deploymentConfig" xml:"DeploymentConfig"`
 	DeploymentMode          string                 `json:"deploymentMode" xml:"DeploymentMode"`
 	Description             string                 `json:"description" xml:"Description"`
+	DisableValidation       bool                   `json:"disableValidation" xml:"DisableValidation"`
 	ImportExistingResources bool                   `json:"importExistingResources" xml:"ImportExistingResources"`
 	IncludeNestedStacks     bool                   `json:"includeNestedStacks" xml:"IncludeNestedStacks"`
 	NotificationARNs        NotificationARNs       `json:"notificationARNs" xml:"NotificationARNs"`
@@ -169,7 +172,9 @@ type CreateGeneratedTemplateOutput struct {
 type CreateStackInput struct {
 	Capabilities                Capabilities           `json:"capabilities" xml:"Capabilities"`
 	ClientRequestToken          string                 `json:"clientRequestToken" xml:"ClientRequestToken"`
+	DeploymentConfig            *DeploymentConfig      `json:"deploymentConfig" xml:"DeploymentConfig"`
 	DisableRollback             bool                   `json:"disableRollback" xml:"DisableRollback"`
+	DisableValidation           bool                   `json:"disableValidation" xml:"DisableValidation"`
 	EnableTerminationProtection bool                   `json:"enableTerminationProtection" xml:"EnableTerminationProtection"`
 	NotificationARNs            NotificationARNs       `json:"notificationARNs" xml:"NotificationARNs"`
 	OnFailure                   string                 `json:"onFailure" xml:"OnFailure"`
@@ -219,21 +224,24 @@ type CreateStackRefactorOutput struct {
 }
 
 type CreateStackSetInput struct {
-	AdministrationRoleARN string            `json:"administrationRoleARN" xml:"AdministrationRoleARN"`
-	AutoDeployment        *AutoDeployment   `json:"autoDeployment" xml:"AutoDeployment"`
-	CallAs                string            `json:"callAs" xml:"CallAs"`
-	Capabilities          Capabilities      `json:"capabilities" xml:"Capabilities"`
-	ClientRequestToken    string            `json:"clientRequestToken" xml:"ClientRequestToken"`
-	Description           string            `json:"description" xml:"Description"`
-	ExecutionRoleName     string            `json:"executionRoleName" xml:"ExecutionRoleName"`
-	ManagedExecution      *ManagedExecution `json:"managedExecution" xml:"ManagedExecution"`
-	Parameters            Parameters        `json:"parameters" xml:"Parameters"`
-	PermissionModel       string            `json:"permissionModel" xml:"PermissionModel"`
-	StackId               string            `json:"stackId" xml:"StackId"`
-	StackSetName          string            `json:"stackSetName" xml:"StackSetName"`
-	Tags                  Tags              `json:"tags" xml:"Tags"`
-	TemplateBody          string            `json:"templateBody" xml:"TemplateBody"`
-	TemplateURL           string            `json:"templateURL" xml:"TemplateURL"`
+	AdministrationRoleARN     string            `json:"administrationRoleARN" xml:"AdministrationRoleARN"`
+	AutoDeployment            *AutoDeployment   `json:"autoDeployment" xml:"AutoDeployment"`
+	CallAs                    string            `json:"callAs" xml:"CallAs"`
+	Capabilities              Capabilities      `json:"capabilities" xml:"Capabilities"`
+	ClientRequestToken        string            `json:"clientRequestToken" xml:"ClientRequestToken"`
+	Description               string            `json:"description" xml:"Description"`
+	ExecutionRoleName         string            `json:"executionRoleName" xml:"ExecutionRoleName"`
+	ExecutionRoleTemplateBody string            `json:"executionRoleTemplateBody" xml:"ExecutionRoleTemplateBody"`
+	ExecutionRoleTemplateUrl  string            `json:"executionRoleTemplateUrl" xml:"ExecutionRoleTemplateUrl"`
+	ManagedExecution          *ManagedExecution `json:"managedExecution" xml:"ManagedExecution"`
+	Parameters                Parameters        `json:"parameters" xml:"Parameters"`
+	PermissionModel           string            `json:"permissionModel" xml:"PermissionModel"`
+	StackId                   string            `json:"stackId" xml:"StackId"`
+	StackSetName              string            `json:"stackSetName" xml:"StackSetName"`
+	StackSetOutputBucket      string            `json:"stackSetOutputBucket" xml:"StackSetOutputBucket"`
+	Tags                      Tags              `json:"tags" xml:"Tags"`
+	TemplateBody              string            `json:"templateBody" xml:"TemplateBody"`
+	TemplateURL               string            `json:"templateURL" xml:"TemplateURL"`
 }
 
 type CreateStackSetOutput struct {
@@ -268,11 +276,12 @@ type DeleteGeneratedTemplateInput struct {
 }
 
 type DeleteStackInput struct {
-	ClientRequestToken string          `json:"clientRequestToken" xml:"ClientRequestToken"`
-	DeletionMode       string          `json:"deletionMode" xml:"DeletionMode"`
-	RetainResources    RetainResources `json:"retainResources" xml:"RetainResources"`
-	RoleARN            string          `json:"roleARN" xml:"RoleARN"`
-	StackName          string          `json:"stackName" xml:"StackName"`
+	ClientRequestToken string            `json:"clientRequestToken" xml:"ClientRequestToken"`
+	DeletionMode       string            `json:"deletionMode" xml:"DeletionMode"`
+	DeploymentConfig   *DeploymentConfig `json:"deploymentConfig" xml:"DeploymentConfig"`
+	RetainResources    RetainResources   `json:"retainResources" xml:"RetainResources"`
+	RoleARN            string            `json:"roleARN" xml:"RoleARN"`
+	StackName          string            `json:"stackName" xml:"StackName"`
 }
 
 type DeleteStackInstancesInput struct {
@@ -296,6 +305,19 @@ type DeleteStackSetInput struct {
 }
 
 type DeleteStackSetOutput struct {
+}
+
+type DeleteTypePolicyInput struct {
+	Type     string `json:"type" xml:"Type"`
+	TypeName string `json:"typeName" xml:"TypeName"`
+}
+
+type DeleteTypePolicyOutput struct {
+}
+
+type DeploymentConfig struct {
+	DisableRollback bool   `json:"disableRollback" xml:"DisableRollback"`
+	Mode            string `json:"mode" xml:"Mode"`
 }
 
 type DeploymentTargets struct {
@@ -354,6 +376,7 @@ type DescribeChangeSetOutput struct {
 	ChangeSetName           string                 `json:"changeSetName" xml:"ChangeSetName"`
 	Changes                 Changes                `json:"changes" xml:"Changes"`
 	CreationTime            time.Time              `json:"creationTime" xml:"CreationTime"`
+	DeploymentConfig        *DeploymentConfig      `json:"deploymentConfig" xml:"DeploymentConfig"`
 	DeploymentMode          string                 `json:"deploymentMode" xml:"DeploymentMode"`
 	Description             string                 `json:"description" xml:"Description"`
 	ExecutionStatus         string                 `json:"executionStatus" xml:"ExecutionStatus"`
@@ -735,8 +758,21 @@ type GetTemplateSummaryOutput struct {
 	Warnings                    *Warnings                   `json:"warnings" xml:"Warnings"`
 }
 
+type GetTypePolicyInput struct {
+	Type     string `json:"type" xml:"Type"`
+	TypeName string `json:"typeName" xml:"TypeName"`
+}
+
+type GetTypePolicyOutput struct {
+	OrganizationId string    `json:"organizationId" xml:"OrganizationId"`
+	OwnerAccountId string    `json:"ownerAccountId" xml:"OwnerAccountId"`
+	PolicyDocument string    `json:"policyDocument" xml:"PolicyDocument"`
+	UpdatedAt      time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type HookResultSummary struct {
 	FailureMode                string    `json:"failureMode" xml:"FailureMode"`
+	HookCategory               string    `json:"hookCategory" xml:"HookCategory"`
 	HookExecutionTarget        string    `json:"hookExecutionTarget" xml:"HookExecutionTarget"`
 	HookResultId               string    `json:"hookResultId" xml:"HookResultId"`
 	HookStatusReason           string    `json:"hookStatusReason" xml:"HookStatusReason"`
@@ -802,11 +838,12 @@ type ListGeneratedTemplatesOutput struct {
 }
 
 type ListHookResultsInput struct {
-	NextToken  string `json:"nextToken" xml:"NextToken"`
-	Status     string `json:"status" xml:"Status"`
-	TargetId   string `json:"targetId" xml:"TargetId"`
-	TargetType string `json:"targetType" xml:"TargetType"`
-	TypeArn    string `json:"typeArn" xml:"TypeArn"`
+	HookCategory string `json:"hookCategory" xml:"HookCategory"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+	Status       string `json:"status" xml:"Status"`
+	TargetId     string `json:"targetId" xml:"TargetId"`
+	TargetType   string `json:"targetType" xml:"TargetType"`
+	TypeArn      string `json:"typeArn" xml:"TypeArn"`
 }
 
 type ListHookResultsOutput struct {
@@ -1141,6 +1178,15 @@ type PublishTypeOutput struct {
 	PublicTypeArn string `json:"publicTypeArn" xml:"PublicTypeArn"`
 }
 
+type PutTypePolicyInput struct {
+	PolicyDocument string `json:"policyDocument" xml:"PolicyDocument"`
+	Type           string `json:"type" xml:"Type"`
+	TypeName       string `json:"typeName" xml:"TypeName"`
+}
+
+type PutTypePolicyOutput struct {
+}
+
 type RecordHandlerProgressInput struct {
 	BearerToken            string `json:"bearerToken" xml:"BearerToken"`
 	ClientRequestToken     string `json:"clientRequestToken" xml:"ClientRequestToken"`
@@ -1152,6 +1198,26 @@ type RecordHandlerProgressInput struct {
 }
 
 type RecordHandlerProgressOutput struct {
+}
+
+type RegionalStackInstancesDeployment struct {
+	CancelledStackInstancesCount int32   `json:"cancelledStackInstancesCount" xml:"CancelledStackInstancesCount"`
+	CompletedStackInstancesCount int32   `json:"completedStackInstancesCount" xml:"CompletedStackInstancesCount"`
+	FailedStackInstancesCount    int32   `json:"failedStackInstancesCount" xml:"FailedStackInstancesCount"`
+	PendingStackInstancesCount   int32   `json:"pendingStackInstancesCount" xml:"PendingStackInstancesCount"`
+	PercentageCompleted          float64 `json:"percentageCompleted" xml:"PercentageCompleted"`
+	SkippedStackInstancesCount   int32   `json:"skippedStackInstancesCount" xml:"SkippedStackInstancesCount"`
+	Status                       string  `json:"status" xml:"Status"`
+	SucceededStackInstancesCount int32   `json:"succeededStackInstancesCount" xml:"SucceededStackInstancesCount"`
+	TotalStackInstancesCount     int32   `json:"totalStackInstancesCount" xml:"TotalStackInstancesCount"`
+}
+
+type RegionalStages struct {
+	RegionalStackInstancesDeployment *RegionalStackInstancesDeployment `json:"regionalStackInstancesDeployment" xml:"RegionalStackInstancesDeployment"`
+}
+
+type RegionalStatusDetail struct {
+	Stages *RegionalStages `json:"stages" xml:"Stages"`
 }
 
 type RegisterPublisherInput struct {
@@ -1174,6 +1240,10 @@ type RegisterTypeInput struct {
 
 type RegisterTypeOutput struct {
 	RegistrationToken string `json:"registrationToken" xml:"RegistrationToken"`
+}
+
+type RemoveAliasInput struct {
+	AliasName string `json:"aliasName" xml:"AliasName"`
 }
 
 type RequiredActivatedType struct {
@@ -1273,16 +1343,26 @@ type ResourceToImport struct {
 	ResourceType       string                       `json:"resourceType" xml:"ResourceType"`
 }
 
+type RoleProvisioning struct {
+	CompletedAccountsCount int32   `json:"completedAccountsCount" xml:"CompletedAccountsCount"`
+	FailedAccountsCount    int32   `json:"failedAccountsCount" xml:"FailedAccountsCount"`
+	PendingAccountsCount   int32   `json:"pendingAccountsCount" xml:"PendingAccountsCount"`
+	PercentageCompleted    float64 `json:"percentageCompleted" xml:"PercentageCompleted"`
+	Status                 string  `json:"status" xml:"Status"`
+	SucceededAccountsCount int32   `json:"succeededAccountsCount" xml:"SucceededAccountsCount"`
+}
+
 type RollbackConfiguration struct {
 	MonitoringTimeInMinutes int32            `json:"monitoringTimeInMinutes" xml:"MonitoringTimeInMinutes"`
 	RollbackTriggers        RollbackTriggers `json:"rollbackTriggers" xml:"RollbackTriggers"`
 }
 
 type RollbackStackInput struct {
-	ClientRequestToken   string `json:"clientRequestToken" xml:"ClientRequestToken"`
-	RetainExceptOnCreate bool   `json:"retainExceptOnCreate" xml:"RetainExceptOnCreate"`
-	RoleARN              string `json:"roleARN" xml:"RoleARN"`
-	StackName            string `json:"stackName" xml:"StackName"`
+	ClientRequestToken   string            `json:"clientRequestToken" xml:"ClientRequestToken"`
+	DeploymentConfig     *DeploymentConfig `json:"deploymentConfig" xml:"DeploymentConfig"`
+	RetainExceptOnCreate bool              `json:"retainExceptOnCreate" xml:"RetainExceptOnCreate"`
+	RoleARN              string            `json:"roleARN" xml:"RoleARN"`
+	StackName            string            `json:"stackName" xml:"StackName"`
 }
 
 type RollbackStackOutput struct {
@@ -1308,6 +1388,11 @@ type ScannedResource struct {
 type ScannedResourceIdentifier struct {
 	ResourceIdentifier JazzResourceIdentifierProperties `json:"resourceIdentifier" xml:"ResourceIdentifier"`
 	ResourceType       string                           `json:"resourceType" xml:"ResourceType"`
+}
+
+type SetAliasInput struct {
+	AliasName string `json:"aliasName" xml:"AliasName"`
+	StackName string `json:"stackName" xml:"StackName"`
 }
 
 type SetStackPolicyInput struct {
@@ -1349,11 +1434,13 @@ type SmithyUnit struct {
 }
 
 type Stack struct {
+	AliasName                   string                 `json:"aliasName" xml:"AliasName"`
 	Capabilities                Capabilities           `json:"capabilities" xml:"Capabilities"`
 	ChangeSetId                 string                 `json:"changeSetId" xml:"ChangeSetId"`
 	CreationTime                time.Time              `json:"creationTime" xml:"CreationTime"`
 	DeletionMode                string                 `json:"deletionMode" xml:"DeletionMode"`
 	DeletionTime                time.Time              `json:"deletionTime" xml:"DeletionTime"`
+	DeploymentConfig            *DeploymentConfig      `json:"deploymentConfig" xml:"DeploymentConfig"`
 	Description                 string                 `json:"description" xml:"Description"`
 	DetailedStatus              string                 `json:"detailedStatus" xml:"DetailedStatus"`
 	DisableRollback             bool                   `json:"disableRollback" xml:"DisableRollback"`
@@ -1464,6 +1551,17 @@ type StackInstanceSummary struct {
 	StatusReason            string                            `json:"statusReason" xml:"StatusReason"`
 }
 
+type StackInstancesDeployment struct {
+	CancelledStackInstancesCount int32   `json:"cancelledStackInstancesCount" xml:"CancelledStackInstancesCount"`
+	CompletedStackInstancesCount int32   `json:"completedStackInstancesCount" xml:"CompletedStackInstancesCount"`
+	FailedStackInstancesCount    int32   `json:"failedStackInstancesCount" xml:"FailedStackInstancesCount"`
+	PendingStackInstancesCount   int32   `json:"pendingStackInstancesCount" xml:"PendingStackInstancesCount"`
+	PercentageCompleted          float64 `json:"percentageCompleted" xml:"PercentageCompleted"`
+	SkippedStackInstancesCount   int32   `json:"skippedStackInstancesCount" xml:"SkippedStackInstancesCount"`
+	Status                       string  `json:"status" xml:"Status"`
+	SucceededStackInstancesCount int32   `json:"succeededStackInstancesCount" xml:"SucceededStackInstancesCount"`
+}
+
 type StackRefactorAction struct {
 	Action             string                      `json:"action" xml:"Action"`
 	Description        string                      `json:"description" xml:"Description"`
@@ -1566,6 +1664,7 @@ type StackSet struct {
 	StackSetDriftDetectionDetails *StackSetDriftDetectionDetails `json:"stackSetDriftDetectionDetails" xml:"StackSetDriftDetectionDetails"`
 	StackSetId                    string                         `json:"stackSetId" xml:"StackSetId"`
 	StackSetName                  string                         `json:"stackSetName" xml:"StackSetName"`
+	StackSetOutputBucketPath      string                         `json:"stackSetOutputBucketPath" xml:"StackSetOutputBucketPath"`
 	Status                        string                         `json:"status" xml:"Status"`
 	Tags                          Tags                           `json:"tags" xml:"Tags"`
 	TemplateBody                  string                         `json:"templateBody" xml:"TemplateBody"`
@@ -1596,6 +1695,7 @@ type StackSetOperation struct {
 	ExecutionRoleName             string                          `json:"executionRoleName" xml:"ExecutionRoleName"`
 	OperationId                   string                          `json:"operationId" xml:"OperationId"`
 	OperationPreferences          *StackSetOperationPreferences   `json:"operationPreferences" xml:"OperationPreferences"`
+	RegionalStatusDetails         RegionalStatusDetails           `json:"regionalStatusDetails" xml:"RegionalStatusDetails"`
 	RetainStacks                  bool                            `json:"retainStacks" xml:"RetainStacks"`
 	StackSetDriftDetectionDetails *StackSetDriftDetectionDetails  `json:"stackSetDriftDetectionDetails" xml:"StackSetDriftDetectionDetails"`
 	StackSetId                    string                          `json:"stackSetId" xml:"StackSetId"`
@@ -1624,7 +1724,10 @@ type StackSetOperationResultSummary struct {
 }
 
 type StackSetOperationStatusDetails struct {
-	FailedStackInstancesCount int32 `json:"failedStackInstancesCount" xml:"FailedStackInstancesCount"`
+	FailedStackInstancesCount int32   `json:"failedStackInstancesCount" xml:"FailedStackInstancesCount"`
+	Stages                    *Stages `json:"stages" xml:"Stages"`
+	TotalAccountsCount        int32   `json:"totalAccountsCount" xml:"TotalAccountsCount"`
+	TotalStackInstancesCount  int32   `json:"totalStackInstancesCount" xml:"TotalStackInstancesCount"`
 }
 
 type StackSetOperationSummary struct {
@@ -1651,6 +1754,7 @@ type StackSetSummary struct {
 }
 
 type StackSummary struct {
+	AliasName           string                        `json:"aliasName" xml:"AliasName"`
 	CreationTime        time.Time                     `json:"creationTime" xml:"CreationTime"`
 	DeletionTime        time.Time                     `json:"deletionTime" xml:"DeletionTime"`
 	DriftInformation    *StackDriftInformationSummary `json:"driftInformation" xml:"DriftInformation"`
@@ -1663,6 +1767,11 @@ type StackSummary struct {
 	StackStatus         string                        `json:"stackStatus" xml:"StackStatus"`
 	StackStatusReason   string                        `json:"stackStatusReason" xml:"StackStatusReason"`
 	TemplateDescription string                        `json:"templateDescription" xml:"TemplateDescription"`
+}
+
+type Stages struct {
+	RoleProvisioning         *RoleProvisioning         `json:"roleProvisioning" xml:"RoleProvisioning"`
+	StackInstancesDeployment *StackInstancesDeployment `json:"stackInstancesDeployment" xml:"StackInstancesDeployment"`
 }
 
 type StartResourceScanInput struct {
@@ -1800,7 +1909,9 @@ type UpdateGeneratedTemplateOutput struct {
 type UpdateStackInput struct {
 	Capabilities                Capabilities           `json:"capabilities" xml:"Capabilities"`
 	ClientRequestToken          string                 `json:"clientRequestToken" xml:"ClientRequestToken"`
+	DeploymentConfig            *DeploymentConfig      `json:"deploymentConfig" xml:"DeploymentConfig"`
 	DisableRollback             bool                   `json:"disableRollback" xml:"DisableRollback"`
+	DisableValidation           bool                   `json:"disableValidation" xml:"DisableValidation"`
 	NotificationARNs            NotificationARNs       `json:"notificationARNs" xml:"NotificationARNs"`
 	Parameters                  Parameters             `json:"parameters" xml:"Parameters"`
 	ResourceTypes               ResourceTypes          `json:"resourceTypes" xml:"ResourceTypes"`
@@ -1839,25 +1950,29 @@ type UpdateStackOutput struct {
 }
 
 type UpdateStackSetInput struct {
-	Accounts              AccountList                   `json:"accounts" xml:"Accounts"`
-	AdministrationRoleARN string                        `json:"administrationRoleARN" xml:"AdministrationRoleARN"`
-	AutoDeployment        *AutoDeployment               `json:"autoDeployment" xml:"AutoDeployment"`
-	CallAs                string                        `json:"callAs" xml:"CallAs"`
-	Capabilities          Capabilities                  `json:"capabilities" xml:"Capabilities"`
-	DeploymentTargets     *DeploymentTargets            `json:"deploymentTargets" xml:"DeploymentTargets"`
-	Description           string                        `json:"description" xml:"Description"`
-	ExecutionRoleName     string                        `json:"executionRoleName" xml:"ExecutionRoleName"`
-	ManagedExecution      *ManagedExecution             `json:"managedExecution" xml:"ManagedExecution"`
-	OperationId           string                        `json:"operationId" xml:"OperationId"`
-	OperationPreferences  *StackSetOperationPreferences `json:"operationPreferences" xml:"OperationPreferences"`
-	Parameters            Parameters                    `json:"parameters" xml:"Parameters"`
-	PermissionModel       string                        `json:"permissionModel" xml:"PermissionModel"`
-	Regions               RegionList                    `json:"regions" xml:"Regions"`
-	StackSetName          string                        `json:"stackSetName" xml:"StackSetName"`
-	Tags                  Tags                          `json:"tags" xml:"Tags"`
-	TemplateBody          string                        `json:"templateBody" xml:"TemplateBody"`
-	TemplateURL           string                        `json:"templateURL" xml:"TemplateURL"`
-	UsePreviousTemplate   bool                          `json:"usePreviousTemplate" xml:"UsePreviousTemplate"`
+	Accounts                  AccountList                   `json:"accounts" xml:"Accounts"`
+	AdministrationRoleARN     string                        `json:"administrationRoleARN" xml:"AdministrationRoleARN"`
+	AutoDeployment            *AutoDeployment               `json:"autoDeployment" xml:"AutoDeployment"`
+	CallAs                    string                        `json:"callAs" xml:"CallAs"`
+	Capabilities              Capabilities                  `json:"capabilities" xml:"Capabilities"`
+	DeploymentTargets         *DeploymentTargets            `json:"deploymentTargets" xml:"DeploymentTargets"`
+	Description               string                        `json:"description" xml:"Description"`
+	ExecutionRoleName         string                        `json:"executionRoleName" xml:"ExecutionRoleName"`
+	ExecutionRoleTemplateBody string                        `json:"executionRoleTemplateBody" xml:"ExecutionRoleTemplateBody"`
+	ExecutionRoleTemplateUrl  string                        `json:"executionRoleTemplateUrl" xml:"ExecutionRoleTemplateUrl"`
+	ManagedExecution          *ManagedExecution             `json:"managedExecution" xml:"ManagedExecution"`
+	OperationId               string                        `json:"operationId" xml:"OperationId"`
+	OperationPreferences      *StackSetOperationPreferences `json:"operationPreferences" xml:"OperationPreferences"`
+	Parameters                Parameters                    `json:"parameters" xml:"Parameters"`
+	PermissionModel           string                        `json:"permissionModel" xml:"PermissionModel"`
+	Regions                   RegionList                    `json:"regions" xml:"Regions"`
+	StackSetName              string                        `json:"stackSetName" xml:"StackSetName"`
+	StackSetOutputBucket      string                        `json:"stackSetOutputBucket" xml:"StackSetOutputBucket"`
+	Tags                      Tags                          `json:"tags" xml:"Tags"`
+	TemplateBody              string                        `json:"templateBody" xml:"TemplateBody"`
+	TemplateURL               string                        `json:"templateURL" xml:"TemplateURL"`
+	UseAdminExecutionRole     bool                          `json:"useAdminExecutionRole" xml:"UseAdminExecutionRole"`
+	UsePreviousTemplate       bool                          `json:"usePreviousTemplate" xml:"UsePreviousTemplate"`
 }
 
 type UpdateStackSetOutput struct {
@@ -2068,5 +2183,7 @@ type WarningDetails []*WarningDetail
 type WarningProperties []*WarningProperty
 
 type JazzResourceIdentifierProperties map[string]string
+
+type RegionalStatusDetails map[string]*RegionalStatusDetail
 
 type ResourceIdentifierProperties map[string]string

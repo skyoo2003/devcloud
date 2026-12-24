@@ -82,6 +82,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "GET", Pattern: "/detector/{DetectorId}/filter", Operation: "ListFilters"},
 	{Method: "POST", Pattern: "/detector/{DetectorId}/findings", Operation: "ListFindings"},
 	{Method: "GET", Pattern: "/detector/{DetectorId}/ipset", Operation: "ListIPSets"},
+	{Method: "POST", Pattern: "/detector/{DetectorId}/investigation/records", Operation: "ListInvestigationRecords"},
 	{Method: "POST", Pattern: "/detector/{DetectorId}/investigation/list", Operation: "ListInvestigations"},
 	{Method: "GET", Pattern: "/invitation", Operation: "ListInvitations"},
 	{Method: "GET", Pattern: "/malware-protection-plan", Operation: "ListMalwareProtectionPlans"},

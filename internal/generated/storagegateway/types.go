@@ -592,13 +592,14 @@ type DescribeSMBSettingsInput struct {
 }
 
 type DescribeSMBSettingsOutput struct {
-	ActiveDirectoryStatus string          `json:"activeDirectoryStatus" xml:"ActiveDirectoryStatus"`
-	DomainName            string          `json:"domainName" xml:"DomainName"`
-	FileSharesVisible     bool            `json:"fileSharesVisible" xml:"FileSharesVisible"`
-	GatewayARN            string          `json:"gatewayARN" xml:"GatewayARN"`
-	SMBGuestPasswordSet   bool            `json:"sMBGuestPasswordSet" xml:"SMBGuestPasswordSet"`
-	SMBLocalGroups        *SMBLocalGroups `json:"sMBLocalGroups" xml:"SMBLocalGroups"`
-	SMBSecurityStrategy   string          `json:"sMBSecurityStrategy" xml:"SMBSecurityStrategy"`
+	ActiveDirectoryStatus string            `json:"activeDirectoryStatus" xml:"ActiveDirectoryStatus"`
+	DomainName            string            `json:"domainName" xml:"DomainName"`
+	FileSharesVisible     bool              `json:"fileSharesVisible" xml:"FileSharesVisible"`
+	GatewayARN            string            `json:"gatewayARN" xml:"GatewayARN"`
+	SMBGuestPasswordSet   bool              `json:"sMBGuestPasswordSet" xml:"SMBGuestPasswordSet"`
+	SMBLdapsSettings      *SMBLdapsSettings `json:"sMBLdapsSettings" xml:"SMBLdapsSettings"`
+	SMBLocalGroups        *SMBLocalGroups   `json:"sMBLocalGroups" xml:"SMBLocalGroups"`
+	SMBSecurityStrategy   string            `json:"sMBSecurityStrategy" xml:"SMBSecurityStrategy"`
 }
 
 type DescribeSnapshotScheduleInput struct {
@@ -1070,6 +1071,18 @@ type SMBFileShareInfo struct {
 	ValidUserList          UserList         `json:"validUserList" xml:"ValidUserList"`
 }
 
+type SMBLdapsCertificateInfo struct {
+	CommonName string    `json:"commonName" xml:"CommonName"`
+	ExpiresAt  time.Time `json:"expiresAt" xml:"ExpiresAt"`
+	ImportedAt time.Time `json:"importedAt" xml:"ImportedAt"`
+	Issuer     string    `json:"issuer" xml:"Issuer"`
+}
+
+type SMBLdapsSettings struct {
+	Certificates SMBLdapsCertificateInfoList `json:"certificates" xml:"Certificates"`
+	Transport    string                      `json:"transport" xml:"Transport"`
+}
+
 type SMBLocalGroups struct {
 	GatewayAdmins UserList `json:"gatewayAdmins" xml:"GatewayAdmins"`
 }
@@ -1280,11 +1293,13 @@ type UpdateGatewayInformationOutput struct {
 }
 
 type UpdateGatewaySoftwareNowInput struct {
-	GatewayARN string `json:"gatewayARN" xml:"GatewayARN"`
+	GatewayARN            string `json:"gatewayARN" xml:"GatewayARN"`
+	TargetSoftwareVersion string `json:"targetSoftwareVersion" xml:"TargetSoftwareVersion"`
 }
 
 type UpdateGatewaySoftwareNowOutput struct {
-	GatewayARN string `json:"gatewayARN" xml:"GatewayARN"`
+	GatewayARN            string `json:"gatewayARN" xml:"GatewayARN"`
+	TargetSoftwareVersion string `json:"targetSoftwareVersion" xml:"TargetSoftwareVersion"`
 }
 
 type UpdateMaintenanceStartTimeInput struct {
@@ -1356,6 +1371,16 @@ type UpdateSMBFileShareVisibilityInput struct {
 }
 
 type UpdateSMBFileShareVisibilityOutput struct {
+	GatewayARN string `json:"gatewayARN" xml:"GatewayARN"`
+}
+
+type UpdateSMBLdapsSettingsInput struct {
+	GatewayARN               string `json:"gatewayARN" xml:"GatewayARN"`
+	LdapsCaCertificateBundle string `json:"ldapsCaCertificateBundle" xml:"LdapsCaCertificateBundle"`
+	Transport                string `json:"transport" xml:"Transport"`
+}
+
+type UpdateSMBLdapsSettingsOutput struct {
 	GatewayARN string `json:"gatewayARN" xml:"GatewayARN"`
 }
 
@@ -1488,6 +1513,8 @@ type PoolARNs []string
 type PoolInfos []*PoolInfo
 
 type SMBFileShareInfoList []*SMBFileShareInfo
+
+type SMBLdapsCertificateInfoList []*SMBLdapsCertificateInfo
 
 type StorediSCSIVolumes []*StorediSCSIVolume
 

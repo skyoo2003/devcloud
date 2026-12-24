@@ -4,7 +4,7 @@ package ecs
 
 import "fmt"
 
-// AccessDeniedException is returned with HTTP status 0.
+// AccessDeniedException is returned with HTTP status 403.
 type AccessDeniedException struct {
 	Message string
 }
@@ -18,7 +18,7 @@ func (e *AccessDeniedException) ErrorCode() string {
 }
 
 func (e *AccessDeniedException) HTTPStatus() int {
-	return 0
+	return 403
 }
 
 // AttributeLimitExceededException is returned with HTTP status 0.
@@ -205,6 +205,23 @@ func (e *DaemonNotFoundException) ErrorCode() string {
 }
 
 func (e *DaemonNotFoundException) HTTPStatus() int {
+	return 0
+}
+
+// GatewayNotFoundException is returned with HTTP status 0.
+type GatewayNotFoundException struct {
+	Message string
+}
+
+func (e *GatewayNotFoundException) Error() string {
+	return fmt.Sprintf("GatewayNotFoundException: %s", e.Message)
+}
+
+func (e *GatewayNotFoundException) ErrorCode() string {
+	return "GatewayNotFoundException"
+}
+
+func (e *GatewayNotFoundException) HTTPStatus() int {
 	return 0
 }
 

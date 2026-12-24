@@ -133,6 +133,7 @@ type AddOutputRequest struct {
 	MediaStreamOutputConfigurations    __listOfMediaStreamOutputConfigurationRequest `json:"mediaStreamOutputConfigurations" xml:"MediaStreamOutputConfigurations"`
 	MinLatency                         int32                                         `json:"minLatency" xml:"MinLatency"`
 	Name                               string                                        `json:"name" xml:"Name"`
+	NdiAudioReferenceLevel             int32                                         `json:"ndiAudioReferenceLevel" xml:"NdiAudioReferenceLevel"`
 	NdiOutputTimecodeSource            string                                        `json:"ndiOutputTimecodeSource" xml:"NdiOutputTimecodeSource"`
 	NdiProgramName                     string                                        `json:"ndiProgramName" xml:"NdiProgramName"`
 	NdiSpeedHqQuality                  int32                                         `json:"ndiSpeedHqQuality" xml:"NdiSpeedHqQuality"`
@@ -143,6 +144,7 @@ type AddOutputRequest struct {
 	RemoteId                           string                                        `json:"remoteId" xml:"RemoteId"`
 	RouterIntegrationState             string                                        `json:"routerIntegrationState" xml:"RouterIntegrationState"`
 	RouterIntegrationTransitEncryption *FlowTransitEncryption                        `json:"routerIntegrationTransitEncryption" xml:"RouterIntegrationTransitEncryption"`
+	RtmpPushSettings                   *RtmpPushOutputSettings                       `json:"rtmpPushSettings" xml:"RtmpPushSettings"`
 	SenderControlPort                  int32                                         `json:"senderControlPort" xml:"SenderControlPort"`
 	SmoothingLatency                   int32                                         `json:"smoothingLatency" xml:"SmoothingLatency"`
 	StreamId                           string                                        `json:"streamId" xml:"StreamId"`
@@ -153,7 +155,33 @@ type AudioMonitoringSetting struct {
 	SilentAudio *SilentAudio `json:"silentAudio" xml:"SilentAudio"`
 }
 
+type AutoPidMapConfiguration struct {
+	PidsPerProgram int32 `json:"pidsPerProgram" xml:"PidsPerProgram"`
+	StartPid       int32 `json:"startPid" xml:"StartPid"`
+}
+
 type AutomaticEncryptionKeyConfiguration struct {
+}
+
+type AutomaticEndpointEncryptionConfiguration struct {
+}
+
+type AutomaticRtmpPushNamingConfiguration struct {
+}
+
+type BatchGetDestinationEndpointError struct {
+	Arn     string `json:"arn" xml:"Arn"`
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type BatchGetDestinationEndpointRequest struct {
+	Arns DestinationEndpointArnList `json:"arns" xml:"Arns"`
+}
+
+type BatchGetDestinationEndpointResponse struct {
+	DestinationEndpoints DestinationEndpointList              `json:"destinationEndpoints" xml:"DestinationEndpoints"`
+	Errors               BatchGetDestinationEndpointErrorList `json:"errors" xml:"Errors"`
 }
 
 type BatchGetRouterInputError struct {
@@ -199,6 +227,21 @@ type BatchGetRouterOutputRequest struct {
 type BatchGetRouterOutputResponse struct {
 	Errors        BatchGetRouterOutputErrorList `json:"errors" xml:"Errors"`
 	RouterOutputs RouterOutputList              `json:"routerOutputs" xml:"RouterOutputs"`
+}
+
+type BatchGetSourceEndpointError struct {
+	Arn     string `json:"arn" xml:"Arn"`
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type BatchGetSourceEndpointRequest struct {
+	Arns SourceEndpointArnList `json:"arns" xml:"Arns"`
+}
+
+type BatchGetSourceEndpointResponse struct {
+	Errors          BatchGetSourceEndpointErrorList `json:"errors" xml:"Errors"`
+	SourceEndpoints SourceEndpointList              `json:"sourceEndpoints" xml:"SourceEndpoints"`
 }
 
 type BlackFrames struct {
@@ -263,6 +306,28 @@ type BridgeOutput struct {
 type BridgeSource struct {
 	FlowSource    *BridgeFlowSource    `json:"flowSource" xml:"FlowSource"`
 	NetworkSource *BridgeNetworkSource `json:"networkSource" xml:"NetworkSource"`
+}
+
+type ColorInformation struct {
+	Colorimetry             string `json:"colorimetry" xml:"Colorimetry"`
+	MatrixCoefficients      string `json:"matrixCoefficients" xml:"MatrixCoefficients"`
+	TransferCharacteristics string `json:"transferCharacteristics" xml:"TransferCharacteristics"`
+}
+
+type ConnectEndpointsRequest struct {
+	DestinationEndpointArn string `json:"destinationEndpointArn" xml:"DestinationEndpointArn"`
+	SourceEndpointArn      string `json:"sourceEndpointArn" xml:"SourceEndpointArn"`
+}
+
+type ConnectEndpointsResponse struct {
+	DestinationEndpointArn  string `json:"destinationEndpointArn" xml:"DestinationEndpointArn"`
+	DestinationEndpointName string `json:"destinationEndpointName" xml:"DestinationEndpointName"`
+	SourceEndpointArn       string `json:"sourceEndpointArn" xml:"SourceEndpointArn"`
+	SourceEndpointName      string `json:"sourceEndpointName" xml:"SourceEndpointName"`
+}
+
+type ConsumedResourceShareDetails struct {
+	OwnerAccountId string `json:"ownerAccountId" xml:"OwnerAccountId"`
 }
 
 type ContentQualityAnalysisFeatureConfiguration struct {
@@ -349,17 +414,18 @@ type CreateRouterNetworkInterfaceResponse struct {
 }
 
 type CreateRouterOutputRequest struct {
-	AvailabilityZone         string               `json:"availabilityZone" xml:"AvailabilityZone"`
-	ClientToken              string               `json:"clientToken" xml:"ClientToken"`
-	Configuration            interface{}          `json:"configuration" xml:"Configuration"`
-	FabricConfiguration      *FabricConfiguration `json:"fabricConfiguration" xml:"FabricConfiguration"`
-	MaintenanceConfiguration interface{}          `json:"maintenanceConfiguration" xml:"MaintenanceConfiguration"`
-	MaximumBitrate           int64                `json:"maximumBitrate" xml:"MaximumBitrate"`
-	Name                     string               `json:"name" xml:"Name"`
-	RegionName               string               `json:"regionName" xml:"RegionName"`
-	RoutingScope             string               `json:"routingScope" xml:"RoutingScope"`
-	Tags                     __mapOfString        `json:"tags" xml:"Tags"`
-	Tier                     string               `json:"tier" xml:"Tier"`
+	AvailabilityZone         string                  `json:"availabilityZone" xml:"AvailabilityZone"`
+	ClientToken              string                  `json:"clientToken" xml:"ClientToken"`
+	Configuration            interface{}             `json:"configuration" xml:"Configuration"`
+	FabricConfiguration      *FabricConfiguration    `json:"fabricConfiguration" xml:"FabricConfiguration"`
+	MaintenanceConfiguration interface{}             `json:"maintenanceConfiguration" xml:"MaintenanceConfiguration"`
+	MaximumBitrate           int64                   `json:"maximumBitrate" xml:"MaximumBitrate"`
+	Name                     string                  `json:"name" xml:"Name"`
+	Processors               *RouterOutputProcessors `json:"processors" xml:"Processors"`
+	RegionName               string                  `json:"regionName" xml:"RegionName"`
+	RoutingScope             string                  `json:"routingScope" xml:"RoutingScope"`
+	Tags                     __mapOfString           `json:"tags" xml:"Tags"`
+	Tier                     string                  `json:"tier" xml:"Tier"`
 }
 
 type CreateRouterOutputResponse struct {
@@ -424,6 +490,15 @@ type DeleteRouterOutputResponse struct {
 	State string `json:"state" xml:"State"`
 }
 
+type DeregisterDestinationEndpointRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type DeregisterDestinationEndpointResponse struct {
+	Arn  string `json:"arn" xml:"Arn"`
+	Name string `json:"name" xml:"Name"`
+}
+
 type DeregisterGatewayInstanceRequest struct {
 	Force              bool   `json:"force" xml:"Force"`
 	GatewayInstanceArn string `json:"gatewayInstanceArn" xml:"GatewayInstanceArn"`
@@ -432,6 +507,15 @@ type DeregisterGatewayInstanceRequest struct {
 type DeregisterGatewayInstanceResponse struct {
 	GatewayInstanceArn string `json:"gatewayInstanceArn" xml:"GatewayInstanceArn"`
 	InstanceState      string `json:"instanceState" xml:"InstanceState"`
+}
+
+type DeregisterSourceEndpointRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type DeregisterSourceEndpointResponse struct {
+	Arn  string `json:"arn" xml:"Arn"`
+	Name string `json:"name" xml:"Name"`
 }
 
 type DescribeBridgeRequest struct {
@@ -456,11 +540,12 @@ type DescribeFlowSourceMetadataRequest struct {
 }
 
 type DescribeFlowSourceMetadataResponse struct {
-	FlowArn            string                 `json:"flowArn" xml:"FlowArn"`
-	Messages           __listOfMessageDetail  `json:"messages" xml:"Messages"`
-	NdiInfo            *NdiSourceMetadataInfo `json:"ndiInfo" xml:"NdiInfo"`
-	Timestamp          time.Time              `json:"timestamp" xml:"Timestamp"`
-	TransportMediaInfo *TransportMediaInfo    `json:"transportMediaInfo" xml:"TransportMediaInfo"`
+	FlowArn            string                  `json:"flowArn" xml:"FlowArn"`
+	Messages           __listOfMessageDetail   `json:"messages" xml:"Messages"`
+	NdiInfo            *NdiSourceMetadataInfo  `json:"ndiInfo" xml:"NdiInfo"`
+	RtmpInfo           *RtmpSourceMetadataInfo `json:"rtmpInfo" xml:"RtmpInfo"`
+	Timestamp          time.Time               `json:"timestamp" xml:"Timestamp"`
+	TransportMediaInfo *TransportMediaInfo     `json:"transportMediaInfo" xml:"TransportMediaInfo"`
 }
 
 type DescribeFlowSourceThumbnailRequest struct {
@@ -516,6 +601,58 @@ type DestinationConfigurationRequest struct {
 	Interface       *InterfaceRequest `json:"interface" xml:"Interface"`
 }
 
+type DestinationEndpoint struct {
+	Arn                       string                         `json:"arn" xml:"Arn"`
+	AssociatedResourceDetails interface{}                    `json:"associatedResourceDetails" xml:"AssociatedResourceDetails"`
+	AvailabilityZone          string                         `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string                         `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	Configuration             interface{}                    `json:"configuration" xml:"Configuration"`
+	ConnectedSource           string                         `json:"connectedSource" xml:"ConnectedSource"`
+	ConnectionDetails         interface{}                    `json:"connectionDetails" xml:"ConnectionDetails"`
+	ConnectionState           string                         `json:"connectionState" xml:"ConnectionState"`
+	CreatedAt                 time.Time                      `json:"createdAt" xml:"CreatedAt"`
+	DecryptionConfiguration   interface{}                    `json:"decryptionConfiguration" xml:"DecryptionConfiguration"`
+	DecryptionType            string                         `json:"decryptionType" xml:"DecryptionType"`
+	Description               string                         `json:"description" xml:"Description"`
+	DestinationType           string                         `json:"destinationType" xml:"DestinationType"`
+	Id                        string                         `json:"id" xml:"Id"`
+	LifecycleManagement       string                         `json:"lifecycleManagement" xml:"LifecycleManagement"`
+	Messages                  DestinationEndpointMessageList `json:"messages" xml:"Messages"`
+	Name                      string                         `json:"name" xml:"Name"`
+	RegionName                string                         `json:"regionName" xml:"RegionName"`
+	RegistrationState         string                         `json:"registrationState" xml:"RegistrationState"`
+	ResourceShareDetails      interface{}                    `json:"resourceShareDetails" xml:"ResourceShareDetails"`
+	ResourceShareOwnership    string                         `json:"resourceShareOwnership" xml:"ResourceShareOwnership"`
+	Tags                      __mapOfString                  `json:"tags" xml:"Tags"`
+	UpdatedAt                 time.Time                      `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type DestinationEndpointMessage struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type DestinationEndpointRouterInputConfiguration struct {
+	EndpointLifecycleManagement string      `json:"endpointLifecycleManagement" xml:"EndpointLifecycleManagement"`
+	SourceTransitDecryption     interface{} `json:"sourceTransitDecryption" xml:"SourceTransitDecryption"`
+	SourceTransitDecryptionType string      `json:"sourceTransitDecryptionType" xml:"SourceTransitDecryptionType"`
+}
+
+type DestinationEndpointRouterInputStreamDetails struct {
+}
+
+type DisconnectEndpointsRequest struct {
+	DestinationEndpointArn string `json:"destinationEndpointArn" xml:"DestinationEndpointArn"`
+	SourceEndpointArn      string `json:"sourceEndpointArn" xml:"SourceEndpointArn"`
+}
+
+type DisconnectEndpointsResponse struct {
+	DestinationEndpointArn  string `json:"destinationEndpointArn" xml:"DestinationEndpointArn"`
+	DestinationEndpointName string `json:"destinationEndpointName" xml:"DestinationEndpointName"`
+	SourceEndpointArn       string `json:"sourceEndpointArn" xml:"SourceEndpointArn"`
+	SourceEndpointName      string `json:"sourceEndpointName" xml:"SourceEndpointName"`
+}
+
 type EgressGatewayBridge struct {
 	InstanceId string `json:"instanceId" xml:"InstanceId"`
 	MaxBitrate int32  `json:"maxBitrate" xml:"MaxBitrate"`
@@ -548,6 +685,10 @@ type Encryption struct {
 	Url                          string `json:"url" xml:"Url"`
 }
 
+type EndpointEncryptionSecretConfiguration struct {
+	SecretArn string `json:"secretArn" xml:"SecretArn"`
+}
+
 type Entitlement struct {
 	DataTransferSubscriberFeePercent int32          `json:"dataTransferSubscriberFeePercent" xml:"DataTransferSubscriberFeePercent"`
 	Description                      string         `json:"description" xml:"Description"`
@@ -559,7 +700,9 @@ type Entitlement struct {
 }
 
 type FabricConfiguration struct {
-	RecoveryLatencyMode string `json:"recoveryLatencyMode" xml:"RecoveryLatencyMode"`
+	RecoveryLatencyMode    string      `json:"recoveryLatencyMode" xml:"RecoveryLatencyMode"`
+	SwitchingConfiguration interface{} `json:"switchingConfiguration" xml:"SwitchingConfiguration"`
+	SwitchingMode          string      `json:"switchingMode" xml:"SwitchingMode"`
 }
 
 type FailoverConfig struct {
@@ -577,8 +720,9 @@ type FailoverRouterInputConfiguration struct {
 }
 
 type FailoverRouterInputIndexedStreamDetails struct {
-	SourceIndex     int32  `json:"sourceIndex" xml:"SourceIndex"`
-	SourceIpAddress string `json:"sourceIpAddress" xml:"SourceIpAddress"`
+	RtmpPush        *RtmpPushStreamDetails `json:"rtmpPush" xml:"RtmpPush"`
+	SourceIndex     int32                  `json:"sourceIndex" xml:"SourceIndex"`
+	SourceIpAddress string                 `json:"sourceIpAddress" xml:"SourceIpAddress"`
 }
 
 type FailoverRouterInputStreamDetails struct {
@@ -677,6 +821,14 @@ type GatewayNetwork struct {
 	Name      string `json:"name" xml:"Name"`
 }
 
+type GetDestinationEndpointRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type GetDestinationEndpointResponse struct {
+	DestinationEndpoint *DestinationEndpoint `json:"destinationEndpoint" xml:"DestinationEndpoint"`
+}
+
 type GetRouterInputRequest struct {
 	Arn string `json:"arn" xml:"Arn"`
 }
@@ -721,6 +873,14 @@ type GetRouterOutputResponse struct {
 	RouterOutput *RouterOutput `json:"routerOutput" xml:"RouterOutput"`
 }
 
+type GetSourceEndpointRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type GetSourceEndpointResponse struct {
+	SourceEndpoint *SourceEndpoint `json:"sourceEndpoint" xml:"SourceEndpoint"`
+}
+
 type GrantEntitlementRequest struct {
 	DataTransferSubscriberFeePercent int32          `json:"dataTransferSubscriberFeePercent" xml:"DataTransferSubscriberFeePercent"`
 	Description                      string         `json:"description" xml:"Description"`
@@ -739,6 +899,9 @@ type GrantFlowEntitlementsRequest struct {
 type GrantFlowEntitlementsResponse struct {
 	Entitlements __listOfEntitlement `json:"entitlements" xml:"Entitlements"`
 	FlowArn      string              `json:"flowArn" xml:"FlowArn"`
+}
+
+type ImmediateFabricSwitchingConfiguration struct {
 }
 
 type IngressGatewayBridge struct {
@@ -766,6 +929,10 @@ type InterfaceRequest struct {
 	Name string `json:"name" xml:"Name"`
 }
 
+type KeyFrameFabricSwitchingConfiguration struct {
+	KeyFrameWaitMilliseconds int64 `json:"keyFrameWaitMilliseconds" xml:"KeyFrameWaitMilliseconds"`
+}
+
 type ListBridgesRequest struct {
 	FilterArn  string `json:"filterArn" xml:"FilterArn"`
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
@@ -775,6 +942,17 @@ type ListBridgesRequest struct {
 type ListBridgesResponse struct {
 	Bridges   __listOfListedBridge `json:"bridges" xml:"Bridges"`
 	NextToken string               `json:"nextToken" xml:"NextToken"`
+}
+
+type ListDestinationEndpointsRequest struct {
+	Filters    DestinationEndpointFilterList `json:"filters" xml:"Filters"`
+	MaxResults int32                         `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                        `json:"nextToken" xml:"NextToken"`
+}
+
+type ListDestinationEndpointsResponse struct {
+	DestinationEndpoints ListedDestinationEndpointList `json:"destinationEndpoints" xml:"DestinationEndpoints"`
+	NextToken            string                        `json:"nextToken" xml:"NextToken"`
 }
 
 type ListEntitlementsRequest struct {
@@ -871,6 +1049,17 @@ type ListRouterOutputsResponse struct {
 	RouterOutputs ListedRouterOutputList `json:"routerOutputs" xml:"RouterOutputs"`
 }
 
+type ListSourceEndpointsRequest struct {
+	Filters    SourceEndpointFilterList `json:"filters" xml:"Filters"`
+	MaxResults int32                    `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                   `json:"nextToken" xml:"NextToken"`
+}
+
+type ListSourceEndpointsResponse struct {
+	NextToken       string                   `json:"nextToken" xml:"NextToken"`
+	SourceEndpoints ListedSourceEndpointList `json:"sourceEndpoints" xml:"SourceEndpoints"`
+}
+
 type ListTagsForGlobalResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
 }
@@ -893,6 +1082,27 @@ type ListedBridge struct {
 	BridgeType   string `json:"bridgeType" xml:"BridgeType"`
 	Name         string `json:"name" xml:"Name"`
 	PlacementArn string `json:"placementArn" xml:"PlacementArn"`
+}
+
+type ListedDestinationEndpoint struct {
+	Arn                    string    `json:"arn" xml:"Arn"`
+	AssociatedResourceArn  string    `json:"associatedResourceArn" xml:"AssociatedResourceArn"`
+	AvailabilityZone       string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId     string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	ConnectedSource        string    `json:"connectedSource" xml:"ConnectedSource"`
+	ConnectionState        string    `json:"connectionState" xml:"ConnectionState"`
+	CreatedAt              time.Time `json:"createdAt" xml:"CreatedAt"`
+	DecryptionType         string    `json:"decryptionType" xml:"DecryptionType"`
+	DestinationType        string    `json:"destinationType" xml:"DestinationType"`
+	Id                     string    `json:"id" xml:"Id"`
+	LifecycleManagement    string    `json:"lifecycleManagement" xml:"LifecycleManagement"`
+	MessageCount           int32     `json:"messageCount" xml:"MessageCount"`
+	Name                   string    `json:"name" xml:"Name"`
+	RegionName             string    `json:"regionName" xml:"RegionName"`
+	RegistrationState      string    `json:"registrationState" xml:"RegistrationState"`
+	ResourceShareOwnership string    `json:"resourceShareOwnership" xml:"ResourceShareOwnership"`
+	ResourceShareState     string    `json:"resourceShareState" xml:"ResourceShareState"`
+	UpdatedAt              time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type ListedEntitlement struct {
@@ -976,11 +1186,37 @@ type ListedRouterOutput struct {
 	UpdatedAt               time.Time   `json:"updatedAt" xml:"UpdatedAt"`
 }
 
+type ListedSourceEndpoint struct {
+	Arn                       string    `json:"arn" xml:"Arn"`
+	AssociatedResourceArn     string    `json:"associatedResourceArn" xml:"AssociatedResourceArn"`
+	AvailabilityZone          string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	ConnectedDestinationCount int32     `json:"connectedDestinationCount" xml:"ConnectedDestinationCount"`
+	ConnectionState           string    `json:"connectionState" xml:"ConnectionState"`
+	CreatedAt                 time.Time `json:"createdAt" xml:"CreatedAt"`
+	EncryptionType            string    `json:"encryptionType" xml:"EncryptionType"`
+	Id                        string    `json:"id" xml:"Id"`
+	LifecycleManagement       string    `json:"lifecycleManagement" xml:"LifecycleManagement"`
+	MessageCount              int32     `json:"messageCount" xml:"MessageCount"`
+	Name                      string    `json:"name" xml:"Name"`
+	RegionName                string    `json:"regionName" xml:"RegionName"`
+	RegistrationState         string    `json:"registrationState" xml:"RegistrationState"`
+	ResourceShareOwnership    string    `json:"resourceShareOwnership" xml:"ResourceShareOwnership"`
+	ResourceShareState        string    `json:"resourceShareState" xml:"ResourceShareState"`
+	SourceType                string    `json:"sourceType" xml:"SourceType"`
+	UpdatedAt                 time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type Maintenance struct {
 	MaintenanceDay           string `json:"maintenanceDay" xml:"MaintenanceDay"`
 	MaintenanceDeadline      string `json:"maintenanceDeadline" xml:"MaintenanceDeadline"`
 	MaintenanceScheduledDate string `json:"maintenanceScheduledDate" xml:"MaintenanceScheduledDate"`
 	MaintenanceStartHour     string `json:"maintenanceStartHour" xml:"MaintenanceStartHour"`
+}
+
+type ManualRtmpPushNamingConfiguration struct {
+	ApplicationName string `json:"applicationName" xml:"ApplicationName"`
+	StreamName      string `json:"streamName" xml:"StreamName"`
 }
 
 type MediaConnectFlowRouterInputConfiguration struct {
@@ -1126,14 +1362,15 @@ type NdiMediaInfo struct {
 }
 
 type NdiMediaStreamInfo struct {
-	Channels        int32            `json:"channels" xml:"Channels"`
-	Codec           string           `json:"codec" xml:"Codec"`
-	FrameRate       string           `json:"frameRate" xml:"FrameRate"`
-	FrameResolution *FrameResolution `json:"frameResolution" xml:"FrameResolution"`
-	SampleRate      int32            `json:"sampleRate" xml:"SampleRate"`
-	ScanMode        string           `json:"scanMode" xml:"ScanMode"`
-	StreamId        int32            `json:"streamId" xml:"StreamId"`
-	StreamType      string           `json:"streamType" xml:"StreamType"`
+	Channels        int32             `json:"channels" xml:"Channels"`
+	Codec           string            `json:"codec" xml:"Codec"`
+	Color           *ColorInformation `json:"color" xml:"Color"`
+	FrameRate       string            `json:"frameRate" xml:"FrameRate"`
+	FrameResolution *FrameResolution  `json:"frameResolution" xml:"FrameResolution"`
+	SampleRate      int32             `json:"sampleRate" xml:"SampleRate"`
+	ScanMode        string            `json:"scanMode" xml:"ScanMode"`
+	StreamId        int32             `json:"streamId" xml:"StreamId"`
+	StreamType      string            `json:"streamType" xml:"StreamType"`
 }
 
 type NdiSourceInfo struct {
@@ -1148,7 +1385,8 @@ type NdiSourceMetadataInfo struct {
 }
 
 type NdiSourceSettings struct {
-	SourceName string `json:"sourceName" xml:"SourceName"`
+	AudioReferenceLevel int32  `json:"audioReferenceLevel" xml:"AudioReferenceLevel"`
+	SourceName          string `json:"sourceName" xml:"SourceName"`
 }
 
 type Offering struct {
@@ -1185,9 +1423,29 @@ type Output struct {
 	VpcInterfaceAttachment             *VpcInterfaceAttachment                `json:"vpcInterfaceAttachment" xml:"VpcInterfaceAttachment"`
 }
 
+type OwnedResourceShareDetails struct {
+	ShareState string `json:"shareState" xml:"ShareState"`
+}
+
+type Passthrough struct {
+}
+
+type PidMapRule struct {
+	Action          string `json:"action" xml:"Action"`
+	MatchExpression string `json:"matchExpression" xml:"MatchExpression"`
+}
+
 type PreferredDayTimeMaintenanceConfiguration struct {
 	Day  string `json:"day" xml:"Day"`
 	Time string `json:"time" xml:"Time"`
+}
+
+type PublicDestinationEndpointNetworkingConfiguration struct {
+	DestinationAllowRules PublicDestinationEndpointNetworkingConfigurationAllowRuleList `json:"destinationAllowRules" xml:"DestinationAllowRules"`
+}
+
+type PublicDestinationEndpointNetworkingConfigurationAllowRule struct {
+	Cidr string `json:"cidr" xml:"Cidr"`
 }
 
 type PublicRouterNetworkInterfaceConfiguration struct {
@@ -1198,6 +1456,17 @@ type PublicRouterNetworkInterfaceRule struct {
 	Cidr string `json:"cidr" xml:"Cidr"`
 }
 
+type PublicSourceEndpointNetworkingConfiguration struct {
+	SourceAllowRules PublicSourceEndpointNetworkingConfigurationAllowRuleList `json:"sourceAllowRules" xml:"SourceAllowRules"`
+}
+
+type PublicSourceEndpointNetworkingConfigurationAllowRule struct {
+	Cidr string `json:"cidr" xml:"Cidr"`
+}
+
+type PublicTlsEncryptionConfiguration struct {
+}
+
 type PurchaseOfferingRequest struct {
 	OfferingArn     string `json:"offeringArn" xml:"OfferingArn"`
 	ReservationName string `json:"reservationName" xml:"ReservationName"`
@@ -1206,6 +1475,30 @@ type PurchaseOfferingRequest struct {
 
 type PurchaseOfferingResponse struct {
 	Reservation *Reservation `json:"reservation" xml:"Reservation"`
+}
+
+type RegisterDestinationEndpointRequest struct {
+	ClientToken   string        `json:"clientToken" xml:"ClientToken"`
+	Configuration interface{}   `json:"configuration" xml:"Configuration"`
+	Description   string        `json:"description" xml:"Description"`
+	RegionName    string        `json:"regionName" xml:"RegionName"`
+	Tags          __mapOfString `json:"tags" xml:"Tags"`
+}
+
+type RegisterDestinationEndpointResponse struct {
+	DestinationEndpoint *DestinationEndpoint `json:"destinationEndpoint" xml:"DestinationEndpoint"`
+}
+
+type RegisterSourceEndpointRequest struct {
+	ClientToken   string        `json:"clientToken" xml:"ClientToken"`
+	Configuration interface{}   `json:"configuration" xml:"Configuration"`
+	Description   string        `json:"description" xml:"Description"`
+	RegionName    string        `json:"regionName" xml:"RegionName"`
+	Tags          __mapOfString `json:"tags" xml:"Tags"`
+}
+
+type RegisterSourceEndpointResponse struct {
+	SourceEndpoint *SourceEndpoint `json:"sourceEndpoint" xml:"SourceEndpoint"`
 }
 
 type RemoveBridgeOutputRequest struct {
@@ -1330,8 +1623,19 @@ type RistRouterOutputConfiguration struct {
 	DestinationPort    int32  `json:"destinationPort" xml:"DestinationPort"`
 }
 
+type RistStandardDestinationEndpointConfiguration struct {
+	DestinationAddress    string `json:"destinationAddress" xml:"DestinationAddress"`
+	DestinationIngestPort int32  `json:"destinationIngestPort" xml:"DestinationIngestPort"`
+}
+
+type RistStandardSourceEndpointConfiguration struct {
+	DestinationIngestPort       int32 `json:"destinationIngestPort" xml:"DestinationIngestPort"`
+	RecoveryLatencyMilliseconds int64 `json:"recoveryLatencyMilliseconds" xml:"RecoveryLatencyMilliseconds"`
+}
+
 type RouterInput struct {
 	Arn                                 string                        `json:"arn" xml:"Arn"`
+	AssociatedDestinationEndpointArns   DestinationEndpointArnList    `json:"associatedDestinationEndpointArns" xml:"AssociatedDestinationEndpointArns"`
 	AvailabilityZone                    string                        `json:"availabilityZone" xml:"AvailabilityZone"`
 	Configuration                       interface{}                   `json:"configuration" xml:"Configuration"`
 	ContentQualityAnalysisConfiguration interface{}                   `json:"contentQualityAnalysisConfiguration" xml:"ContentQualityAnalysisConfiguration"`
@@ -1357,6 +1661,23 @@ type RouterInput struct {
 	Tier                                string                        `json:"tier" xml:"Tier"`
 	TransitEncryption                   *RouterInputTransitEncryption `json:"transitEncryption" xml:"TransitEncryption"`
 	UpdatedAt                           time.Time                     `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type RouterInputDestinationEndpointAssociatedResourceDetails struct {
+	MaximumBitrate int64               `json:"maximumBitrate" xml:"MaximumBitrate"`
+	Messages       RouterInputMessages `json:"messages" xml:"Messages"`
+	Name           string              `json:"name" xml:"Name"`
+	State          string              `json:"state" xml:"State"`
+}
+
+type RouterInputDestinationEndpointConfiguration struct {
+	RouterInputArn string `json:"routerInputArn" xml:"RouterInputArn"`
+}
+
+type RouterInputDestinationEndpointConnectionDetails struct {
+	SourceEncryptionConfiguration interface{} `json:"sourceEncryptionConfiguration" xml:"SourceEncryptionConfiguration"`
+	SourceEncryptionType          string      `json:"sourceEncryptionType" xml:"SourceEncryptionType"`
+	SourceEndpointType            string      `json:"sourceEndpointType" xml:"SourceEndpointType"`
 }
 
 type RouterInputMessage struct {
@@ -1398,35 +1719,113 @@ type RouterNetworkInterface struct {
 }
 
 type RouterOutput struct {
-	Arn                      string               `json:"arn" xml:"Arn"`
-	AvailabilityZone         string               `json:"availabilityZone" xml:"AvailabilityZone"`
-	Configuration            interface{}          `json:"configuration" xml:"Configuration"`
-	CreatedAt                time.Time            `json:"createdAt" xml:"CreatedAt"`
-	FabricConfiguration      *FabricConfiguration `json:"fabricConfiguration" xml:"FabricConfiguration"`
-	Id                       string               `json:"id" xml:"Id"`
-	IpAddress                string               `json:"ipAddress" xml:"IpAddress"`
-	MaintenanceConfiguration interface{}          `json:"maintenanceConfiguration" xml:"MaintenanceConfiguration"`
-	MaintenanceSchedule      interface{}          `json:"maintenanceSchedule" xml:"MaintenanceSchedule"`
-	MaintenanceScheduleType  string               `json:"maintenanceScheduleType" xml:"MaintenanceScheduleType"`
-	MaintenanceType          string               `json:"maintenanceType" xml:"MaintenanceType"`
-	MaximumBitrate           int64                `json:"maximumBitrate" xml:"MaximumBitrate"`
-	Messages                 RouterOutputMessages `json:"messages" xml:"Messages"`
-	Name                     string               `json:"name" xml:"Name"`
-	OutputType               string               `json:"outputType" xml:"OutputType"`
-	RegionName               string               `json:"regionName" xml:"RegionName"`
-	RoutedInputArn           string               `json:"routedInputArn" xml:"RoutedInputArn"`
-	RoutedState              string               `json:"routedState" xml:"RoutedState"`
-	RoutingScope             string               `json:"routingScope" xml:"RoutingScope"`
-	State                    string               `json:"state" xml:"State"`
-	StreamDetails            interface{}          `json:"streamDetails" xml:"StreamDetails"`
-	Tags                     __mapOfString        `json:"tags" xml:"Tags"`
-	Tier                     string               `json:"tier" xml:"Tier"`
-	UpdatedAt                time.Time            `json:"updatedAt" xml:"UpdatedAt"`
+	Arn                          string                  `json:"arn" xml:"Arn"`
+	AssociatedSourceEndpointArns SourceEndpointArnList   `json:"associatedSourceEndpointArns" xml:"AssociatedSourceEndpointArns"`
+	AvailabilityZone             string                  `json:"availabilityZone" xml:"AvailabilityZone"`
+	Configuration                interface{}             `json:"configuration" xml:"Configuration"`
+	CreatedAt                    time.Time               `json:"createdAt" xml:"CreatedAt"`
+	FabricConfiguration          *FabricConfiguration    `json:"fabricConfiguration" xml:"FabricConfiguration"`
+	Id                           string                  `json:"id" xml:"Id"`
+	IpAddress                    string                  `json:"ipAddress" xml:"IpAddress"`
+	MaintenanceConfiguration     interface{}             `json:"maintenanceConfiguration" xml:"MaintenanceConfiguration"`
+	MaintenanceSchedule          interface{}             `json:"maintenanceSchedule" xml:"MaintenanceSchedule"`
+	MaintenanceScheduleType      string                  `json:"maintenanceScheduleType" xml:"MaintenanceScheduleType"`
+	MaintenanceType              string                  `json:"maintenanceType" xml:"MaintenanceType"`
+	MaximumBitrate               int64                   `json:"maximumBitrate" xml:"MaximumBitrate"`
+	Messages                     RouterOutputMessages    `json:"messages" xml:"Messages"`
+	Name                         string                  `json:"name" xml:"Name"`
+	OutputType                   string                  `json:"outputType" xml:"OutputType"`
+	Processors                   *RouterOutputProcessors `json:"processors" xml:"Processors"`
+	RegionName                   string                  `json:"regionName" xml:"RegionName"`
+	RoutedInputArn               string                  `json:"routedInputArn" xml:"RoutedInputArn"`
+	RoutedState                  string                  `json:"routedState" xml:"RoutedState"`
+	RoutingScope                 string                  `json:"routingScope" xml:"RoutingScope"`
+	State                        string                  `json:"state" xml:"State"`
+	StreamDetails                interface{}             `json:"streamDetails" xml:"StreamDetails"`
+	Tags                         __mapOfString           `json:"tags" xml:"Tags"`
+	Tier                         string                  `json:"tier" xml:"Tier"`
+	UpdatedAt                    time.Time               `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type RouterOutputMessage struct {
 	Code    string `json:"code" xml:"Code"`
 	Message string `json:"message" xml:"Message"`
+}
+
+type RouterOutputProcessors struct {
+	SingleProgramTransportStreamPidMap *SingleProgramTransportStreamPidMapConfiguration `json:"singleProgramTransportStreamPidMap" xml:"SingleProgramTransportStreamPidMap"`
+}
+
+type RouterOutputSourceEndpointAssociatedResourceDetails struct {
+	MaximumBitrate int64                `json:"maximumBitrate" xml:"MaximumBitrate"`
+	Messages       RouterOutputMessages `json:"messages" xml:"Messages"`
+	Name           string               `json:"name" xml:"Name"`
+	State          string               `json:"state" xml:"State"`
+}
+
+type RouterOutputSourceEndpointConfiguration struct {
+	RouterOutputArn string `json:"routerOutputArn" xml:"RouterOutputArn"`
+}
+
+type RouterOutputSourceEndpointConnectionDetails struct {
+	DestinationDecryptionConfiguration interface{} `json:"destinationDecryptionConfiguration" xml:"DestinationDecryptionConfiguration"`
+	DestinationDecryptionType          string      `json:"destinationDecryptionType" xml:"DestinationDecryptionType"`
+	DestinationEndpointType            string      `json:"destinationEndpointType" xml:"DestinationEndpointType"`
+}
+
+type RtmpMediaInfo struct {
+	Streams RtmpMediaStreamInfoList `json:"streams" xml:"Streams"`
+}
+
+type RtmpMediaStreamInfo struct {
+	Channels        int32             `json:"channels" xml:"Channels"`
+	Codec           string            `json:"codec" xml:"Codec"`
+	Color           *ColorInformation `json:"color" xml:"Color"`
+	FrameRate       string            `json:"frameRate" xml:"FrameRate"`
+	FrameResolution *FrameResolution  `json:"frameResolution" xml:"FrameResolution"`
+	Language        string            `json:"language" xml:"Language"`
+	SampleRate      int32             `json:"sampleRate" xml:"SampleRate"`
+	SampleSize      int32             `json:"sampleSize" xml:"SampleSize"`
+	ScanMode        string            `json:"scanMode" xml:"ScanMode"`
+	StreamId        int32             `json:"streamId" xml:"StreamId"`
+	StreamType      string            `json:"streamType" xml:"StreamType"`
+}
+
+type RtmpPushOutputSettings struct {
+	ApplicationName string         `json:"applicationName" xml:"ApplicationName"`
+	StreamName      string         `json:"streamName" xml:"StreamName"`
+	TlsEncryption   *TlsEncryption `json:"tlsEncryption" xml:"TlsEncryption"`
+}
+
+type RtmpPushRouterInputConfiguration struct {
+	NamingConfiguration interface{} `json:"namingConfiguration" xml:"NamingConfiguration"`
+	NamingType          string      `json:"namingType" xml:"NamingType"`
+	Port                int32       `json:"port" xml:"Port"`
+}
+
+type RtmpPushRouterOutputConfiguration struct {
+	ApplicationName    string         `json:"applicationName" xml:"ApplicationName"`
+	DestinationAddress string         `json:"destinationAddress" xml:"DestinationAddress"`
+	DestinationPort    int32          `json:"destinationPort" xml:"DestinationPort"`
+	StreamName         string         `json:"streamName" xml:"StreamName"`
+	TlsEncryption      *TlsEncryption `json:"tlsEncryption" xml:"TlsEncryption"`
+}
+
+type RtmpPushSourceSettings struct {
+	ApplicationName string `json:"applicationName" xml:"ApplicationName"`
+	NamingType      string `json:"namingType" xml:"NamingType"`
+	StreamName      string `json:"streamName" xml:"StreamName"`
+}
+
+type RtmpPushStreamDetails struct {
+	ApplicationName string `json:"applicationName" xml:"ApplicationName"`
+	StreamName      string `json:"streamName" xml:"StreamName"`
+}
+
+type RtmpSourceMetadataInfo struct {
+	ApplicationName string         `json:"applicationName" xml:"ApplicationName"`
+	MediaInfo       *RtmpMediaInfo `json:"mediaInfo" xml:"MediaInfo"`
+	StreamName      string         `json:"streamName" xml:"StreamName"`
 }
 
 type RtpRouterInputConfiguration struct {
@@ -1440,14 +1839,34 @@ type RtpRouterOutputConfiguration struct {
 	ForwardErrorCorrection string `json:"forwardErrorCorrection" xml:"ForwardErrorCorrection"`
 }
 
+type RtpStandardDestinationEndpointConfiguration struct {
+	DestinationAddress          string `json:"destinationAddress" xml:"DestinationAddress"`
+	DestinationIngestPort       int32  `json:"destinationIngestPort" xml:"DestinationIngestPort"`
+	ForwardErrorCorrectionState string `json:"forwardErrorCorrectionState" xml:"ForwardErrorCorrectionState"`
+}
+
+type RtpStandardSourceEndpointConfiguration struct {
+	DestinationIngestPort       int32  `json:"destinationIngestPort" xml:"DestinationIngestPort"`
+	ForwardErrorCorrectionState string `json:"forwardErrorCorrectionState" xml:"ForwardErrorCorrectionState"`
+}
+
 type SecretsManagerEncryptionKeyConfiguration struct {
 	RoleArn   string `json:"roleArn" xml:"RoleArn"`
 	SecretArn string `json:"secretArn" xml:"SecretArn"`
 }
 
+type SecretsManagerEndpointEncryptionConfiguration struct {
+	EncryptionSecret     *EndpointEncryptionSecretConfiguration `json:"encryptionSecret" xml:"EncryptionSecret"`
+	EncryptionSecretType string                                 `json:"encryptionSecretType" xml:"EncryptionSecretType"`
+}
+
 type SetGatewayBridgeSourceRequest struct {
 	BridgeArn              string                  `json:"bridgeArn" xml:"BridgeArn"`
 	VpcInterfaceAttachment *VpcInterfaceAttachment `json:"vpcInterfaceAttachment" xml:"VpcInterfaceAttachment"`
+}
+
+type SetRtmpPushSourceSettings struct {
+	NamingConfiguration interface{} `json:"namingConfiguration" xml:"NamingConfiguration"`
 }
 
 type SetSourceRequest struct {
@@ -1466,6 +1885,7 @@ type SetSourceRequest struct {
 	Protocol                           string                                        `json:"protocol" xml:"Protocol"`
 	RouterIntegrationState             string                                        `json:"routerIntegrationState" xml:"RouterIntegrationState"`
 	RouterIntegrationTransitDecryption *FlowTransitEncryption                        `json:"routerIntegrationTransitDecryption" xml:"RouterIntegrationTransitDecryption"`
+	RtmpPushSettings                   *SetRtmpPushSourceSettings                    `json:"rtmpPushSettings" xml:"RtmpPushSettings"`
 	SenderControlPort                  int32                                         `json:"senderControlPort" xml:"SenderControlPort"`
 	SenderIpAddress                    string                                        `json:"senderIpAddress" xml:"SenderIpAddress"`
 	SourceListenerAddress              string                                        `json:"sourceListenerAddress" xml:"SourceListenerAddress"`
@@ -1484,6 +1904,16 @@ type SilentAudio struct {
 type SilentAudioConfiguration struct {
 	State            string `json:"state" xml:"State"`
 	ThresholdSeconds int32  `json:"thresholdSeconds" xml:"ThresholdSeconds"`
+}
+
+type SingleProgramTransportStreamPidMapConfiguration struct {
+	Auto                     *AutoPidMapConfiguration `json:"auto" xml:"Auto"`
+	DefaultAction            string                   `json:"defaultAction" xml:"DefaultAction"`
+	ProgramClockReferencePid interface{}              `json:"programClockReferencePid" xml:"ProgramClockReferencePid"`
+	ProgramMapTablePid       interface{}              `json:"programMapTablePid" xml:"ProgramMapTablePid"`
+	ProgramNumber            interface{}              `json:"programNumber" xml:"ProgramNumber"`
+	Rules                    PidMapRules              `json:"rules" xml:"Rules"`
+	TransportStreamId        interface{}              `json:"transportStreamId" xml:"TransportStreamId"`
 }
 
 type SmithyUnit struct {
@@ -1511,6 +1941,46 @@ type Source struct {
 	WhitelistCidr                      string                                 `json:"whitelistCidr" xml:"WhitelistCidr"`
 }
 
+type SourceEndpoint struct {
+	Arn                       string                     `json:"arn" xml:"Arn"`
+	AssociatedResourceDetails interface{}                `json:"associatedResourceDetails" xml:"AssociatedResourceDetails"`
+	AvailabilityZone          string                     `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string                     `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	Configuration             interface{}                `json:"configuration" xml:"Configuration"`
+	ConnectedDestinations     DestinationEndpointArnList `json:"connectedDestinations" xml:"ConnectedDestinations"`
+	ConnectionDetails         interface{}                `json:"connectionDetails" xml:"ConnectionDetails"`
+	ConnectionState           string                     `json:"connectionState" xml:"ConnectionState"`
+	CreatedAt                 time.Time                  `json:"createdAt" xml:"CreatedAt"`
+	Description               string                     `json:"description" xml:"Description"`
+	EncryptionConfiguration   interface{}                `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	EncryptionType            string                     `json:"encryptionType" xml:"EncryptionType"`
+	Id                        string                     `json:"id" xml:"Id"`
+	LifecycleManagement       string                     `json:"lifecycleManagement" xml:"LifecycleManagement"`
+	Messages                  SourceEndpointMessageList  `json:"messages" xml:"Messages"`
+	Name                      string                     `json:"name" xml:"Name"`
+	RegionName                string                     `json:"regionName" xml:"RegionName"`
+	RegistrationState         string                     `json:"registrationState" xml:"RegistrationState"`
+	ResourceShareDetails      interface{}                `json:"resourceShareDetails" xml:"ResourceShareDetails"`
+	ResourceShareOwnership    string                     `json:"resourceShareOwnership" xml:"ResourceShareOwnership"`
+	SourceType                string                     `json:"sourceType" xml:"SourceType"`
+	Tags                      __mapOfString              `json:"tags" xml:"Tags"`
+	UpdatedAt                 time.Time                  `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type SourceEndpointMessage struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type SourceEndpointRouterOutputConfiguration struct {
+	DestinationTransitEncryption     interface{} `json:"destinationTransitEncryption" xml:"DestinationTransitEncryption"`
+	DestinationTransitEncryptionType string      `json:"destinationTransitEncryptionType" xml:"DestinationTransitEncryptionType"`
+	EndpointLifecycleManagement      string      `json:"endpointLifecycleManagement" xml:"EndpointLifecycleManagement"`
+}
+
+type SourceEndpointRouterOutputStreamDetails struct {
+}
+
 type SourcePriority struct {
 	PrimarySource string `json:"primarySource" xml:"PrimarySource"`
 }
@@ -1529,6 +1999,18 @@ type SrtCallerRouterOutputConfiguration struct {
 	EncryptionConfiguration    *SrtEncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
 	MinimumLatencyMilliseconds int64                       `json:"minimumLatencyMilliseconds" xml:"MinimumLatencyMilliseconds"`
 	StreamId                   string                      `json:"streamId" xml:"StreamId"`
+}
+
+type SrtCallerStandardDestinationEndpointConfiguration struct {
+	EncryptionPassphrase       *EndpointEncryptionSecretConfiguration `json:"encryptionPassphrase" xml:"EncryptionPassphrase"`
+	MinimumLatencyMilliseconds int64                                  `json:"minimumLatencyMilliseconds" xml:"MinimumLatencyMilliseconds"`
+	SourceListenerPort         int32                                  `json:"sourceListenerPort" xml:"SourceListenerPort"`
+}
+
+type SrtCallerStandardSourceEndpointConfiguration struct {
+	DestinationIngestPort      int32                                  `json:"destinationIngestPort" xml:"DestinationIngestPort"`
+	EncryptionPassphrase       *EndpointEncryptionSecretConfiguration `json:"encryptionPassphrase" xml:"EncryptionPassphrase"`
+	MinimumLatencyMilliseconds int64                                  `json:"minimumLatencyMilliseconds" xml:"MinimumLatencyMilliseconds"`
 }
 
 type SrtDecryptionConfiguration struct {
@@ -1551,6 +2033,41 @@ type SrtListenerRouterOutputConfiguration struct {
 	Port                       int32                       `json:"port" xml:"Port"`
 }
 
+type SrtListenerStandardDestinationEndpointConfiguration struct {
+	DestinationAddress         string                                 `json:"destinationAddress" xml:"DestinationAddress"`
+	DestinationIngestPort      int32                                  `json:"destinationIngestPort" xml:"DestinationIngestPort"`
+	EncryptionPassphrase       *EndpointEncryptionSecretConfiguration `json:"encryptionPassphrase" xml:"EncryptionPassphrase"`
+	MinimumLatencyMilliseconds int64                                  `json:"minimumLatencyMilliseconds" xml:"MinimumLatencyMilliseconds"`
+	StreamId                   string                                 `json:"streamId" xml:"StreamId"`
+}
+
+type SrtListenerStandardSourceEndpointConfiguration struct {
+	EncryptionPassphrase       *EndpointEncryptionSecretConfiguration `json:"encryptionPassphrase" xml:"EncryptionPassphrase"`
+	MinimumLatencyMilliseconds int64                                  `json:"minimumLatencyMilliseconds" xml:"MinimumLatencyMilliseconds"`
+	SourceAddress              string                                 `json:"sourceAddress" xml:"SourceAddress"`
+	SourceListenerPort         int32                                  `json:"sourceListenerPort" xml:"SourceListenerPort"`
+	StreamId                   string                                 `json:"streamId" xml:"StreamId"`
+}
+
+type StandardDestinationEndpointAssociatedResourceDetails struct {
+}
+
+type StandardDestinationEndpointConfiguration struct {
+	DestinationNetworkingConfiguration interface{} `json:"destinationNetworkingConfiguration" xml:"DestinationNetworkingConfiguration"`
+	DestinationNetworkingType          string      `json:"destinationNetworkingType" xml:"DestinationNetworkingType"`
+	Name                               string      `json:"name" xml:"Name"`
+	Protocol                           string      `json:"protocol" xml:"Protocol"`
+	ProtocolConfiguration              interface{} `json:"protocolConfiguration" xml:"ProtocolConfiguration"`
+}
+
+type StandardDestinationEndpointConnectionDetails struct {
+	SourceEncryptionConfiguration interface{} `json:"sourceEncryptionConfiguration" xml:"SourceEncryptionConfiguration"`
+	SourceEncryptionType          string      `json:"sourceEncryptionType" xml:"SourceEncryptionType"`
+	SourceEndpointType            string      `json:"sourceEndpointType" xml:"SourceEndpointType"`
+	SourceIpAddress               string      `json:"sourceIpAddress" xml:"SourceIpAddress"`
+	SourceListenerPort            int32       `json:"sourceListenerPort" xml:"SourceListenerPort"`
+}
+
 type StandardRouterInputConfiguration struct {
 	NetworkInterfaceArn   string      `json:"networkInterfaceArn" xml:"NetworkInterfaceArn"`
 	Protocol              string      `json:"protocol" xml:"Protocol"`
@@ -1558,7 +2075,8 @@ type StandardRouterInputConfiguration struct {
 }
 
 type StandardRouterInputStreamDetails struct {
-	SourceIpAddress string `json:"sourceIpAddress" xml:"SourceIpAddress"`
+	RtmpPush        *RtmpPushStreamDetails `json:"rtmpPush" xml:"RtmpPush"`
+	SourceIpAddress string                 `json:"sourceIpAddress" xml:"SourceIpAddress"`
 }
 
 type StandardRouterOutputConfiguration struct {
@@ -1569,6 +2087,25 @@ type StandardRouterOutputConfiguration struct {
 
 type StandardRouterOutputStreamDetails struct {
 	DestinationIpAddress string `json:"destinationIpAddress" xml:"DestinationIpAddress"`
+}
+
+type StandardSourceEndpointAssociatedResourceDetails struct {
+}
+
+type StandardSourceEndpointConfiguration struct {
+	Name                          string      `json:"name" xml:"Name"`
+	Protocol                      string      `json:"protocol" xml:"Protocol"`
+	ProtocolConfiguration         interface{} `json:"protocolConfiguration" xml:"ProtocolConfiguration"`
+	SourceNetworkingConfiguration interface{} `json:"sourceNetworkingConfiguration" xml:"SourceNetworkingConfiguration"`
+	SourceNetworkingType          string      `json:"sourceNetworkingType" xml:"SourceNetworkingType"`
+}
+
+type StandardSourceEndpointConnectionDetails struct {
+	DestinationDecryptionConfiguration interface{} `json:"destinationDecryptionConfiguration" xml:"DestinationDecryptionConfiguration"`
+	DestinationDecryptionType          string      `json:"destinationDecryptionType" xml:"DestinationDecryptionType"`
+	DestinationEndpointType            string      `json:"destinationEndpointType" xml:"DestinationEndpointType"`
+	DestinationIngestPort              int32       `json:"destinationIngestPort" xml:"DestinationIngestPort"`
+	DestinationIpAddress               string      `json:"destinationIpAddress" xml:"DestinationIpAddress"`
 }
 
 type StartFlowRequest struct {
@@ -1664,39 +2201,51 @@ type ThumbnailDetails struct {
 	Timestamp         time.Time             `json:"timestamp" xml:"Timestamp"`
 }
 
+type TlsEncryption struct {
+	EncryptionConfiguration interface{} `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	EncryptionType          string      `json:"encryptionType" xml:"EncryptionType"`
+}
+
 type Transport struct {
-	CidrAllowList           __listOfString     `json:"cidrAllowList" xml:"CidrAllowList"`
-	MaxBitrate              int32              `json:"maxBitrate" xml:"MaxBitrate"`
-	MaxLatency              int32              `json:"maxLatency" xml:"MaxLatency"`
-	MaxSyncBuffer           int32              `json:"maxSyncBuffer" xml:"MaxSyncBuffer"`
-	MinLatency              int32              `json:"minLatency" xml:"MinLatency"`
-	NdiOutputTimecodeSource string             `json:"ndiOutputTimecodeSource" xml:"NdiOutputTimecodeSource"`
-	NdiProgramName          string             `json:"ndiProgramName" xml:"NdiProgramName"`
-	NdiSourceSettings       *NdiSourceSettings `json:"ndiSourceSettings" xml:"NdiSourceSettings"`
-	NdiSpeedHqQuality       int32              `json:"ndiSpeedHqQuality" xml:"NdiSpeedHqQuality"`
-	Protocol                string             `json:"protocol" xml:"Protocol"`
-	RemoteId                string             `json:"remoteId" xml:"RemoteId"`
-	SenderControlPort       int32              `json:"senderControlPort" xml:"SenderControlPort"`
-	SenderIpAddress         string             `json:"senderIpAddress" xml:"SenderIpAddress"`
-	SmoothingLatency        int32              `json:"smoothingLatency" xml:"SmoothingLatency"`
-	SourceListenerAddress   string             `json:"sourceListenerAddress" xml:"SourceListenerAddress"`
-	SourceListenerPort      int32              `json:"sourceListenerPort" xml:"SourceListenerPort"`
-	StreamId                string             `json:"streamId" xml:"StreamId"`
+	CidrAllowList           __listOfString          `json:"cidrAllowList" xml:"CidrAllowList"`
+	MaxBitrate              int32                   `json:"maxBitrate" xml:"MaxBitrate"`
+	MaxLatency              int32                   `json:"maxLatency" xml:"MaxLatency"`
+	MaxSyncBuffer           int32                   `json:"maxSyncBuffer" xml:"MaxSyncBuffer"`
+	MinLatency              int32                   `json:"minLatency" xml:"MinLatency"`
+	NdiAudioReferenceLevel  int32                   `json:"ndiAudioReferenceLevel" xml:"NdiAudioReferenceLevel"`
+	NdiOutputTimecodeSource string                  `json:"ndiOutputTimecodeSource" xml:"NdiOutputTimecodeSource"`
+	NdiProgramName          string                  `json:"ndiProgramName" xml:"NdiProgramName"`
+	NdiSourceSettings       *NdiSourceSettings      `json:"ndiSourceSettings" xml:"NdiSourceSettings"`
+	NdiSpeedHqQuality       int32                   `json:"ndiSpeedHqQuality" xml:"NdiSpeedHqQuality"`
+	Protocol                string                  `json:"protocol" xml:"Protocol"`
+	RemoteId                string                  `json:"remoteId" xml:"RemoteId"`
+	RtmpPushOutputSettings  *RtmpPushOutputSettings `json:"rtmpPushOutputSettings" xml:"RtmpPushOutputSettings"`
+	RtmpPushSourceSettings  *RtmpPushSourceSettings `json:"rtmpPushSourceSettings" xml:"RtmpPushSourceSettings"`
+	SenderControlPort       int32                   `json:"senderControlPort" xml:"SenderControlPort"`
+	SenderIpAddress         string                  `json:"senderIpAddress" xml:"SenderIpAddress"`
+	SmoothingLatency        int32                   `json:"smoothingLatency" xml:"SmoothingLatency"`
+	SourceListenerAddress   string                  `json:"sourceListenerAddress" xml:"SourceListenerAddress"`
+	SourceListenerPort      int32                   `json:"sourceListenerPort" xml:"SourceListenerPort"`
+	StreamId                string                  `json:"streamId" xml:"StreamId"`
 }
 
 type TransportMediaInfo struct {
 	Programs __listOfTransportStreamProgram `json:"programs" xml:"Programs"`
+	TsId     int32                          `json:"tsId" xml:"TsId"`
 }
 
 type TransportStream struct {
-	Channels        int32            `json:"channels" xml:"Channels"`
-	Codec           string           `json:"codec" xml:"Codec"`
-	FrameRate       string           `json:"frameRate" xml:"FrameRate"`
-	FrameResolution *FrameResolution `json:"frameResolution" xml:"FrameResolution"`
-	Pid             int32            `json:"pid" xml:"Pid"`
-	SampleRate      int32            `json:"sampleRate" xml:"SampleRate"`
-	SampleSize      int32            `json:"sampleSize" xml:"SampleSize"`
-	StreamType      string           `json:"streamType" xml:"StreamType"`
+	Channels        int32             `json:"channels" xml:"Channels"`
+	Codec           string            `json:"codec" xml:"Codec"`
+	Color           *ColorInformation `json:"color" xml:"Color"`
+	FrameRate       string            `json:"frameRate" xml:"FrameRate"`
+	FrameResolution *FrameResolution  `json:"frameResolution" xml:"FrameResolution"`
+	Language        string            `json:"language" xml:"Language"`
+	Pid             int32             `json:"pid" xml:"Pid"`
+	SampleRate      int32             `json:"sampleRate" xml:"SampleRate"`
+	SampleSize      int32             `json:"sampleSize" xml:"SampleSize"`
+	ScanMode        string            `json:"scanMode" xml:"ScanMode"`
+	StreamType      string            `json:"streamType" xml:"StreamType"`
 }
 
 type TransportStreamProgram struct {
@@ -1782,6 +2331,16 @@ type UpdateBridgeStateResponse struct {
 	DesiredState string `json:"desiredState" xml:"DesiredState"`
 }
 
+type UpdateDestinationEndpointRequest struct {
+	Arn           string      `json:"arn" xml:"Arn"`
+	Configuration interface{} `json:"configuration" xml:"Configuration"`
+	Description   string      `json:"description" xml:"Description"`
+}
+
+type UpdateDestinationEndpointResponse struct {
+	DestinationEndpoint *DestinationEndpoint `json:"destinationEndpoint" xml:"DestinationEndpoint"`
+}
+
 type UpdateEgressGatewayBridgeRequest struct {
 	MaxBitrate int32 `json:"maxBitrate" xml:"MaxBitrate"`
 }
@@ -1843,6 +2402,7 @@ type UpdateFlowOutputRequest struct {
 	MaxLatency                         int32                                         `json:"maxLatency" xml:"MaxLatency"`
 	MediaStreamOutputConfigurations    __listOfMediaStreamOutputConfigurationRequest `json:"mediaStreamOutputConfigurations" xml:"MediaStreamOutputConfigurations"`
 	MinLatency                         int32                                         `json:"minLatency" xml:"MinLatency"`
+	NdiAudioReferenceLevel             int32                                         `json:"ndiAudioReferenceLevel" xml:"NdiAudioReferenceLevel"`
 	NdiOutputTimecodeSource            string                                        `json:"ndiOutputTimecodeSource" xml:"NdiOutputTimecodeSource"`
 	NdiProgramName                     string                                        `json:"ndiProgramName" xml:"NdiProgramName"`
 	NdiSpeedHqQuality                  int32                                         `json:"ndiSpeedHqQuality" xml:"NdiSpeedHqQuality"`
@@ -1853,6 +2413,7 @@ type UpdateFlowOutputRequest struct {
 	RemoteId                           string                                        `json:"remoteId" xml:"RemoteId"`
 	RouterIntegrationState             string                                        `json:"routerIntegrationState" xml:"RouterIntegrationState"`
 	RouterIntegrationTransitEncryption *FlowTransitEncryption                        `json:"routerIntegrationTransitEncryption" xml:"RouterIntegrationTransitEncryption"`
+	RtmpPushSettings                   *RtmpPushOutputSettings                       `json:"rtmpPushSettings" xml:"RtmpPushSettings"`
 	SenderControlPort                  int32                                         `json:"senderControlPort" xml:"SenderControlPort"`
 	SenderIpAddress                    string                                        `json:"senderIpAddress" xml:"SenderIpAddress"`
 	SmoothingLatency                   int32                                         `json:"smoothingLatency" xml:"SmoothingLatency"`
@@ -1895,6 +2456,7 @@ type UpdateFlowSourceRequest struct {
 	Protocol                           string                                        `json:"protocol" xml:"Protocol"`
 	RouterIntegrationState             string                                        `json:"routerIntegrationState" xml:"RouterIntegrationState"`
 	RouterIntegrationTransitDecryption *FlowTransitEncryption                        `json:"routerIntegrationTransitDecryption" xml:"RouterIntegrationTransitDecryption"`
+	RtmpPushSettings                   *SetRtmpPushSourceSettings                    `json:"rtmpPushSettings" xml:"RtmpPushSettings"`
 	SenderControlPort                  int32                                         `json:"senderControlPort" xml:"SenderControlPort"`
 	SenderIpAddress                    string                                        `json:"senderIpAddress" xml:"SenderIpAddress"`
 	SourceArn                          string                                        `json:"sourceArn" xml:"SourceArn"`
@@ -1963,23 +2525,39 @@ type UpdateRouterNetworkInterfaceResponse struct {
 }
 
 type UpdateRouterOutputRequest struct {
-	Arn                      string               `json:"arn" xml:"Arn"`
-	Configuration            interface{}          `json:"configuration" xml:"Configuration"`
-	FabricConfiguration      *FabricConfiguration `json:"fabricConfiguration" xml:"FabricConfiguration"`
-	MaintenanceConfiguration interface{}          `json:"maintenanceConfiguration" xml:"MaintenanceConfiguration"`
-	MaximumBitrate           int64                `json:"maximumBitrate" xml:"MaximumBitrate"`
-	Name                     string               `json:"name" xml:"Name"`
-	RoutingScope             string               `json:"routingScope" xml:"RoutingScope"`
-	Tier                     string               `json:"tier" xml:"Tier"`
+	Arn                      string                  `json:"arn" xml:"Arn"`
+	Configuration            interface{}             `json:"configuration" xml:"Configuration"`
+	FabricConfiguration      *FabricConfiguration    `json:"fabricConfiguration" xml:"FabricConfiguration"`
+	MaintenanceConfiguration interface{}             `json:"maintenanceConfiguration" xml:"MaintenanceConfiguration"`
+	MaximumBitrate           int64                   `json:"maximumBitrate" xml:"MaximumBitrate"`
+	Name                     string                  `json:"name" xml:"Name"`
+	Processors               *RouterOutputProcessors `json:"processors" xml:"Processors"`
+	RoutingScope             string                  `json:"routingScope" xml:"RoutingScope"`
+	Tier                     string                  `json:"tier" xml:"Tier"`
 }
 
 type UpdateRouterOutputResponse struct {
 	RouterOutput *RouterOutput `json:"routerOutput" xml:"RouterOutput"`
 }
 
+type UpdateSourceEndpointRequest struct {
+	Arn           string      `json:"arn" xml:"Arn"`
+	Configuration interface{} `json:"configuration" xml:"Configuration"`
+	Description   string      `json:"description" xml:"Description"`
+}
+
+type UpdateSourceEndpointResponse struct {
+	SourceEndpoint *SourceEndpoint `json:"sourceEndpoint" xml:"SourceEndpoint"`
+}
+
 type VideoMonitoringSetting struct {
 	BlackFrames  *BlackFrames  `json:"blackFrames" xml:"BlackFrames"`
 	FrozenFrames *FrozenFrames `json:"frozenFrames" xml:"FrozenFrames"`
+}
+
+type VpcDestinationEndpointNetworkingConfiguration struct {
+	SecurityGroupIds SecurityGroupIdList `json:"securityGroupIds" xml:"SecurityGroupIds"`
+	SubnetId         string              `json:"subnetId" xml:"SubnetId"`
 }
 
 type VpcInterface struct {
@@ -2009,11 +2587,18 @@ type VpcRouterNetworkInterfaceConfiguration struct {
 	SubnetId         string              `json:"subnetId" xml:"SubnetId"`
 }
 
+type VpcSourceEndpointNetworkingConfiguration struct {
+	SecurityGroupIds SecurityGroupIdList `json:"securityGroupIds" xml:"SecurityGroupIds"`
+	SubnetId         string              `json:"subnetId" xml:"SubnetId"`
+}
+
 type WindowMaintenanceSchedule struct {
 	End           time.Time `json:"end" xml:"End"`
 	ScheduledTime time.Time `json:"scheduledTime" xml:"ScheduledTime"`
 	Start         time.Time `json:"start" xml:"Start"`
 }
+
+type BatchGetDestinationEndpointErrorList []*BatchGetDestinationEndpointError
 
 type BatchGetRouterInputErrorList []*BatchGetRouterInputError
 
@@ -2021,7 +2606,21 @@ type BatchGetRouterNetworkInterfaceErrorList []*BatchGetRouterNetworkInterfaceEr
 
 type BatchGetRouterOutputErrorList []*BatchGetRouterOutputError
 
+type BatchGetSourceEndpointErrorList []*BatchGetSourceEndpointError
+
+type DestinationEndpointArnList []string
+
+type DestinationEndpointFilterList []interface{}
+
+type DestinationEndpointList []*DestinationEndpoint
+
+type DestinationEndpointMessageList []*DestinationEndpointMessage
+
+type DestinationEndpointTypeList []string
+
 type FailoverRouterInputProtocolConfigurationList []interface{}
+
+type ListedDestinationEndpointList []*ListedDestinationEndpoint
 
 type ListedRouterInputList []*ListedRouterInput
 
@@ -2029,9 +2628,17 @@ type ListedRouterNetworkInterfaceList []*ListedRouterNetworkInterface
 
 type ListedRouterOutputList []*ListedRouterOutput
 
+type ListedSourceEndpointList []*ListedSourceEndpoint
+
 type MergeRouterInputProtocolConfigurationList []interface{}
 
 type NetworkInterfaceRuleList []*PublicRouterNetworkInterfaceRule
+
+type PidMapRules []*PidMapRule
+
+type PublicDestinationEndpointNetworkingConfigurationAllowRuleList []*PublicDestinationEndpointNetworkingConfigurationAllowRule
+
+type PublicSourceEndpointNetworkingConfigurationAllowRuleList []*PublicSourceEndpointNetworkingConfigurationAllowRule
 
 type RouterInputArnList []string
 
@@ -2063,7 +2670,19 @@ type RouterOutputTypeList []string
 
 type RoutingScopeList []string
 
+type RtmpMediaStreamInfoList []*RtmpMediaStreamInfo
+
 type SecurityGroupIdList []string
+
+type SourceEndpointArnList []string
+
+type SourceEndpointFilterList []interface{}
+
+type SourceEndpointList []*SourceEndpoint
+
+type SourceEndpointMessageList []*SourceEndpointMessage
+
+type SourceEndpointTypeList []string
 
 type StringList []string
 
@@ -2149,6 +2768,18 @@ type __listOfVpcInterfaceRequest []*VpcInterfaceRequest
 
 type __mapOfString map[string]string
 
+type DestinationEndpointAssociatedResourceDetails interface{}
+
+type DestinationEndpointConfiguration interface{}
+
+type DestinationEndpointConnectionDetails interface{}
+
+type DestinationEndpointFilter interface{}
+
+type EndpointEncryptionConfiguration interface{}
+
+type FabricSwitchingConfiguration interface{}
+
 type FailoverRouterInputProtocolConfiguration interface{}
 
 type FlowTransitEncryptionKeyConfiguration interface{}
@@ -2160,6 +2791,14 @@ type MaintenanceSchedule interface{}
 type MediaLiveTransitEncryptionKeyConfiguration interface{}
 
 type MergeRouterInputProtocolConfiguration interface{}
+
+type ProgramClockReferencePidConfiguration interface{}
+
+type ProgramMapTablePidConfiguration interface{}
+
+type ProgramNumberConfiguration interface{}
+
+type ResourceShareDetails interface{}
 
 type RouterContentQualityAnalysisConfiguration interface{}
 
@@ -2186,3 +2825,25 @@ type RouterOutputFilter interface{}
 type RouterOutputProtocolConfiguration interface{}
 
 type RouterOutputStreamDetails interface{}
+
+type RtmpPushNamingConfiguration interface{}
+
+type SourceEndpointAssociatedResourceDetails interface{}
+
+type SourceEndpointConfiguration interface{}
+
+type SourceEndpointConnectionDetails interface{}
+
+type SourceEndpointFilter interface{}
+
+type StandardDestinationEndpointNetworkingConfiguration interface{}
+
+type StandardDestinationEndpointProtocolConfiguration interface{}
+
+type StandardSourceEndpointNetworkingConfiguration interface{}
+
+type StandardSourceEndpointProtocolConfiguration interface{}
+
+type TlsEncryptionConfiguration interface{}
+
+type TransportStreamIdConfiguration interface{}

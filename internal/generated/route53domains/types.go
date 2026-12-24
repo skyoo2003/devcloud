@@ -46,7 +46,8 @@ type CheckDomainAvailabilityRequest struct {
 }
 
 type CheckDomainAvailabilityResponse struct {
-	Availability string `json:"availability" xml:"Availability"`
+	Availability string             `json:"availability" xml:"Availability"`
+	Price        *PriceWithCurrency `json:"price" xml:"Price"`
 }
 
 type CheckDomainTransferabilityRequest struct {
@@ -56,6 +57,7 @@ type CheckDomainTransferabilityRequest struct {
 
 type CheckDomainTransferabilityResponse struct {
 	Message         string                 `json:"message" xml:"Message"`
+	Price           *PriceWithCurrency     `json:"price" xml:"Price"`
 	Transferability *DomainTransferability `json:"transferability" xml:"Transferability"`
 }
 
@@ -147,8 +149,9 @@ type DomainPrice struct {
 }
 
 type DomainSuggestion struct {
-	Availability string `json:"availability" xml:"Availability"`
-	DomainName   string `json:"domainName" xml:"DomainName"`
+	Availability string             `json:"availability" xml:"Availability"`
+	DomainName   string             `json:"domainName" xml:"DomainName"`
+	Price        *PriceWithCurrency `json:"price" xml:"Price"`
 }
 
 type DomainSummary struct {
@@ -228,10 +231,19 @@ type GetDomainDetailResponse struct {
 	WhoIsServer       string           `json:"whoIsServer" xml:"WhoIsServer"`
 }
 
+type GetDomainPricesRequest struct {
+	DomainName string `json:"domainName" xml:"DomainName"`
+}
+
+type GetDomainPricesResponse struct {
+	DomainPrice *DomainPrice `json:"domainPrice" xml:"DomainPrice"`
+}
+
 type GetDomainSuggestionsRequest struct {
-	DomainName      string `json:"domainName" xml:"DomainName"`
-	OnlyAvailable   bool   `json:"onlyAvailable" xml:"OnlyAvailable"`
-	SuggestionCount int32  `json:"suggestionCount" xml:"SuggestionCount"`
+	DomainName         string `json:"domainName" xml:"DomainName"`
+	OnlyAvailable      bool   `json:"onlyAvailable" xml:"OnlyAvailable"`
+	OnlyStandardPrices bool   `json:"onlyStandardPrices" xml:"OnlyStandardPrices"`
+	SuggestionCount    int32  `json:"suggestionCount" xml:"SuggestionCount"`
 }
 
 type GetDomainSuggestionsResponse struct {
@@ -316,8 +328,9 @@ type OperationSummary struct {
 }
 
 type PriceWithCurrency struct {
-	Currency string  `json:"currency" xml:"Currency"`
-	Price    float64 `json:"price" xml:"Price"`
+	Currency  string  `json:"currency" xml:"Currency"`
+	Price     float64 `json:"price" xml:"Price"`
+	PriceType string  `json:"priceType" xml:"PriceType"`
 }
 
 type PushDomainRequest struct {
@@ -329,6 +342,7 @@ type RegisterDomainRequest struct {
 	AdminContact                    *ContactDetail `json:"adminContact" xml:"AdminContact"`
 	AutoRenew                       bool           `json:"autoRenew" xml:"AutoRenew"`
 	BillingContact                  *ContactDetail `json:"billingContact" xml:"BillingContact"`
+	Consent                         *Consent       `json:"consent" xml:"Consent"`
 	DomainName                      string         `json:"domainName" xml:"DomainName"`
 	DurationInYears                 int32          `json:"durationInYears" xml:"DurationInYears"`
 	IdnLangCode                     string         `json:"idnLangCode" xml:"IdnLangCode"`
@@ -353,9 +367,10 @@ type RejectDomainTransferFromAnotherAwsAccountResponse struct {
 }
 
 type RenewDomainRequest struct {
-	CurrentExpiryYear int32  `json:"currentExpiryYear" xml:"CurrentExpiryYear"`
-	DomainName        string `json:"domainName" xml:"DomainName"`
-	DurationInYears   int32  `json:"durationInYears" xml:"DurationInYears"`
+	Consent           *Consent `json:"consent" xml:"Consent"`
+	CurrentExpiryYear int32    `json:"currentExpiryYear" xml:"CurrentExpiryYear"`
+	DomainName        string   `json:"domainName" xml:"DomainName"`
+	DurationInYears   int32    `json:"durationInYears" xml:"DurationInYears"`
 }
 
 type RenewDomainResponse struct {
@@ -373,6 +388,15 @@ type ResendContactReachabilityEmailResponse struct {
 }
 
 type ResendOperationAuthorizationRequest struct {
+	OperationId string `json:"operationId" xml:"OperationId"`
+}
+
+type RestoreDomainRequest struct {
+	Consent    *Consent `json:"consent" xml:"Consent"`
+	DomainName string   `json:"domainName" xml:"DomainName"`
+}
+
+type RestoreDomainResponse struct {
 	OperationId string `json:"operationId" xml:"OperationId"`
 }
 
@@ -402,6 +426,7 @@ type TransferDomainRequest struct {
 	AuthCode                        string         `json:"authCode" xml:"AuthCode"`
 	AutoRenew                       bool           `json:"autoRenew" xml:"AutoRenew"`
 	BillingContact                  *ContactDetail `json:"billingContact" xml:"BillingContact"`
+	Consent                         *Consent       `json:"consent" xml:"Consent"`
 	DomainName                      string         `json:"domainName" xml:"DomainName"`
 	DurationInYears                 int32          `json:"durationInYears" xml:"DurationInYears"`
 	IdnLangCode                     string         `json:"idnLangCode" xml:"IdnLangCode"`

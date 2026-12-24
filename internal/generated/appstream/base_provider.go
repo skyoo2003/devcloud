@@ -355,6 +355,10 @@ func (b *BaseProvider) UpdateFleet(ctx context.Context, input *UpdateFleetReques
 	return nil, fmt.Errorf("UpdateFleet: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateImageBuilder(ctx context.Context, input *UpdateImageBuilderRequest) (*UpdateImageBuilderResult, error) {
+	return nil, fmt.Errorf("UpdateImageBuilder: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateImagePermissions(ctx context.Context, input *UpdateImagePermissionsRequest) (*UpdateImagePermissionsResult, error) {
 	return nil, fmt.Errorf("UpdateImagePermissions: %w", ErrNotImplemented)
 }

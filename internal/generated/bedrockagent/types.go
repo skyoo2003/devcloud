@@ -236,10 +236,11 @@ type BedrockDataAutomationConfiguration struct {
 }
 
 type BedrockEmbeddingModelConfiguration struct {
-	Audio             AudioConfigurations `json:"audio" xml:"audio"`
-	Dimensions        int32               `json:"dimensions" xml:"dimensions"`
-	EmbeddingDataType string              `json:"embeddingDataType" xml:"embeddingDataType"`
-	Video             VideoConfigurations `json:"video" xml:"video"`
+	Audio              AudioConfigurations `json:"audio" xml:"audio"`
+	Dimensions         int32               `json:"dimensions" xml:"dimensions"`
+	EmbeddingDataType  string              `json:"embeddingDataType" xml:"embeddingDataType"`
+	ModelConfiguration interface{}         `json:"modelConfiguration" xml:"modelConfiguration"`
+	Video              VideoConfigurations `json:"video" xml:"video"`
 }
 
 type BedrockFoundationModelConfiguration struct {
@@ -443,13 +444,15 @@ type CreateFlowVersionResponse struct {
 }
 
 type CreateKnowledgeBaseRequest struct {
-	ClientToken                string                      `json:"clientToken" xml:"clientToken"`
-	Description                string                      `json:"description" xml:"description"`
-	KnowledgeBaseConfiguration *KnowledgeBaseConfiguration `json:"knowledgeBaseConfiguration" xml:"knowledgeBaseConfiguration"`
-	Name                       string                      `json:"name" xml:"name"`
-	RoleArn                    string                      `json:"roleArn" xml:"roleArn"`
-	StorageConfiguration       *StorageConfiguration       `json:"storageConfiguration" xml:"storageConfiguration"`
-	Tags                       TagsMap                     `json:"tags" xml:"tags"`
+	ClientToken                 string                      `json:"clientToken" xml:"clientToken"`
+	Description                 string                      `json:"description" xml:"description"`
+	KnowledgeBaseConfiguration  *KnowledgeBaseConfiguration `json:"knowledgeBaseConfiguration" xml:"knowledgeBaseConfiguration"`
+	Name                        string                      `json:"name" xml:"name"`
+	RoleArn                     string                      `json:"roleArn" xml:"roleArn"`
+	StorageConfiguration        *StorageConfiguration       `json:"storageConfiguration" xml:"storageConfiguration"`
+	Tags                        TagsMap                     `json:"tags" xml:"tags"`
+	TrustedIdentitySources      TrustedIdentitySources      `json:"trustedIdentitySources" xml:"trustedIdentitySources"`
+	UserContextModeForRetrieval string                      `json:"userContextModeForRetrieval" xml:"userContextModeForRetrieval"`
 }
 
 type CreateKnowledgeBaseResponse struct {
@@ -497,6 +500,59 @@ type CreatePromptVersionResponse struct {
 	UpdatedAt                time.Time         `json:"updatedAt" xml:"updatedAt"`
 	Variants                 PromptVariantList `json:"variants" xml:"variants"`
 	Version                  string            `json:"version" xml:"version"`
+}
+
+type CreateRetrievalInstructionRequest struct {
+	ClientToken              string                       `json:"clientToken" xml:"clientToken"`
+	CustomerEncryptionKeyArn string                       `json:"customerEncryptionKeyArn" xml:"customerEncryptionKeyArn"`
+	Description              string                       `json:"description" xml:"description"`
+	Instruction              *RetrievalInstructionContent `json:"instruction" xml:"instruction"`
+	Name                     string                       `json:"name" xml:"name"`
+	Tags                     TagsMap                      `json:"tags" xml:"tags"`
+}
+
+type CreateRetrievalInstructionResponse struct {
+	CreatedAt               time.Time `json:"createdAt" xml:"createdAt"`
+	LastTransitionStatus    string    `json:"lastTransitionStatus" xml:"lastTransitionStatus"`
+	Name                    string    `json:"name" xml:"name"`
+	RetrievalInstructionArn string    `json:"retrievalInstructionArn" xml:"retrievalInstructionArn"`
+	RetrievalInstructionId  string    `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	Status                  string    `json:"status" xml:"status"`
+	UpdatedAt               time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type CreateRetrievalInstructionVersionRequest struct {
+	ClientToken            string `json:"clientToken" xml:"clientToken"`
+	Description            string `json:"description" xml:"description"`
+	RetrievalInstructionId string `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+}
+
+type CreateRetrievalInstructionVersionResponse struct {
+	CreatedAt               time.Time `json:"createdAt" xml:"createdAt"`
+	Description             string    `json:"description" xml:"description"`
+	RetrievalInstructionArn string    `json:"retrievalInstructionArn" xml:"retrievalInstructionArn"`
+	RetrievalInstructionId  string    `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	Version                 string    `json:"version" xml:"version"`
+}
+
+type CreateVpcConfigurationRequest struct {
+	ClientToken     string       `json:"clientToken" xml:"clientToken"`
+	Description     string       `json:"description" xml:"description"`
+	HostHeader      string       `json:"hostHeader" xml:"hostHeader"`
+	KnowledgeBaseId string       `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	Name            string       `json:"name" xml:"name"`
+	Port            int32        `json:"port" xml:"port"`
+	Protocol        string       `json:"protocol" xml:"protocol"`
+	ResolutionMode  string       `json:"resolutionMode" xml:"resolutionMode"`
+	ResourceTarget  string       `json:"resourceTarget" xml:"resourceTarget"`
+	SubnetIds       SubnetIdList `json:"subnetIds" xml:"subnetIds"`
+	TlsServerName   string       `json:"tlsServerName" xml:"tlsServerName"`
+	VpcId           string       `json:"vpcId" xml:"vpcId"`
+}
+
+type CreateVpcConfigurationResponse struct {
+	Status             string `json:"status" xml:"status"`
+	VpcConfigurationId string `json:"vpcConfigurationId" xml:"vpcConfigurationId"`
 }
 
 type CuratedQuery struct {
@@ -692,6 +748,27 @@ type DeleteResourcePolicyRequest struct {
 type DeleteResourcePolicyResponse struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 	RevisionId  string `json:"revisionId" xml:"revisionId"`
+}
+
+type DeleteRetrievalInstructionRequest struct {
+	RetrievalInstructionId      string `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	RetrievalInstructionVersion string `json:"retrievalInstructionVersion" xml:"retrievalInstructionVersion"`
+}
+
+type DeleteRetrievalInstructionResponse struct {
+	RetrievalInstructionArn string `json:"retrievalInstructionArn" xml:"retrievalInstructionArn"`
+	RetrievalInstructionId  string `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	Version                 string `json:"version" xml:"version"`
+}
+
+type DeleteVpcConfigurationRequest struct {
+	KnowledgeBaseId    string `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	VpcConfigurationId string `json:"vpcConfigurationId" xml:"vpcConfigurationId"`
+}
+
+type DeleteVpcConfigurationResponse struct {
+	Status             string `json:"status" xml:"status"`
+	VpcConfigurationId string `json:"vpcConfigurationId" xml:"vpcConfigurationId"`
 }
 
 type DeletionProtectionConfiguration struct {
@@ -1048,6 +1125,36 @@ type GetResourcePolicyResponse struct {
 	RevisionId  string `json:"revisionId" xml:"revisionId"`
 }
 
+type GetRetrievalInstructionRequest struct {
+	RetrievalInstructionId      string `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	RetrievalInstructionVersion string `json:"retrievalInstructionVersion" xml:"retrievalInstructionVersion"`
+}
+
+type GetRetrievalInstructionResponse struct {
+	CreatedAt                   time.Time                          `json:"createdAt" xml:"createdAt"`
+	CustomerEncryptionKeyArn    string                             `json:"customerEncryptionKeyArn" xml:"customerEncryptionKeyArn"`
+	Description                 string                             `json:"description" xml:"description"`
+	Instruction                 *RetrievalInstructionContent       `json:"instruction" xml:"instruction"`
+	LastTransitionStatus        string                             `json:"lastTransitionStatus" xml:"lastTransitionStatus"`
+	LastTransitionStatusReasons RetrievalInstructionFailureReasons `json:"lastTransitionStatusReasons" xml:"lastTransitionStatusReasons"`
+	LatestVersion               string                             `json:"latestVersion" xml:"latestVersion"`
+	Name                        string                             `json:"name" xml:"name"`
+	RetrievalInstructionArn     string                             `json:"retrievalInstructionArn" xml:"retrievalInstructionArn"`
+	RetrievalInstructionId      string                             `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	Status                      string                             `json:"status" xml:"status"`
+	UpdatedAt                   time.Time                          `json:"updatedAt" xml:"updatedAt"`
+	Version                     string                             `json:"version" xml:"version"`
+}
+
+type GetVpcConfigurationRequest struct {
+	KnowledgeBaseId    string `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	VpcConfigurationId string `json:"vpcConfigurationId" xml:"vpcConfigurationId"`
+}
+
+type GetVpcConfigurationResponse struct {
+	VpcConfiguration *VpcConfiguration `json:"vpcConfiguration" xml:"vpcConfiguration"`
+}
+
 type GuardrailConfiguration struct {
 	GuardrailIdentifier string `json:"guardrailIdentifier" xml:"guardrailIdentifier"`
 	GuardrailVersion    string `json:"guardrailVersion" xml:"guardrailVersion"`
@@ -1098,6 +1205,7 @@ type IngestionJob struct {
 	StartedAt       time.Time               `json:"startedAt" xml:"startedAt"`
 	Statistics      *IngestionJobStatistics `json:"statistics" xml:"statistics"`
 	Status          string                  `json:"status" xml:"status"`
+	TextReadyAt     time.Time               `json:"textReadyAt" xml:"textReadyAt"`
 	UpdatedAt       time.Time               `json:"updatedAt" xml:"updatedAt"`
 }
 
@@ -1131,6 +1239,7 @@ type IngestionJobSummary struct {
 	StartedAt       time.Time               `json:"startedAt" xml:"startedAt"`
 	Statistics      *IngestionJobStatistics `json:"statistics" xml:"statistics"`
 	Status          string                  `json:"status" xml:"status"`
+	TextReadyAt     time.Time               `json:"textReadyAt" xml:"textReadyAt"`
 	UpdatedAt       time.Time               `json:"updatedAt" xml:"updatedAt"`
 }
 
@@ -1166,17 +1275,20 @@ type KendraKnowledgeBaseConfiguration struct {
 }
 
 type KnowledgeBase struct {
-	CreatedAt                  time.Time                   `json:"createdAt" xml:"createdAt"`
-	Description                string                      `json:"description" xml:"description"`
-	FailureReasons             FailureReasons              `json:"failureReasons" xml:"failureReasons"`
-	KnowledgeBaseArn           string                      `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
-	KnowledgeBaseConfiguration *KnowledgeBaseConfiguration `json:"knowledgeBaseConfiguration" xml:"knowledgeBaseConfiguration"`
-	KnowledgeBaseId            string                      `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
-	Name                       string                      `json:"name" xml:"name"`
-	RoleArn                    string                      `json:"roleArn" xml:"roleArn"`
-	Status                     string                      `json:"status" xml:"status"`
-	StorageConfiguration       *StorageConfiguration       `json:"storageConfiguration" xml:"storageConfiguration"`
-	UpdatedAt                  time.Time                   `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                   time.Time                   `json:"createdAt" xml:"createdAt"`
+	Description                 string                      `json:"description" xml:"description"`
+	FailureReasons              FailureReasons              `json:"failureReasons" xml:"failureReasons"`
+	KnowledgeBaseArn            string                      `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
+	KnowledgeBaseConfiguration  *KnowledgeBaseConfiguration `json:"knowledgeBaseConfiguration" xml:"knowledgeBaseConfiguration"`
+	KnowledgeBaseId             string                      `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	MetadataConfigurations      MetadataConfigurations      `json:"metadataConfigurations" xml:"metadataConfigurations"`
+	Name                        string                      `json:"name" xml:"name"`
+	RoleArn                     string                      `json:"roleArn" xml:"roleArn"`
+	Status                      string                      `json:"status" xml:"status"`
+	StorageConfiguration        *StorageConfiguration       `json:"storageConfiguration" xml:"storageConfiguration"`
+	TrustedIdentitySources      TrustedIdentitySources      `json:"trustedIdentitySources" xml:"trustedIdentitySources"`
+	UpdatedAt                   time.Time                   `json:"updatedAt" xml:"updatedAt"`
+	UserContextModeForRetrieval string                      `json:"userContextModeForRetrieval" xml:"userContextModeForRetrieval"`
 }
 
 type KnowledgeBaseConfiguration struct {
@@ -1401,12 +1513,46 @@ type ListPromptsResponse struct {
 	PromptSummaries PromptSummaries `json:"promptSummaries" xml:"promptSummaries"`
 }
 
+type ListRetrievalInstructionVersionsRequest struct {
+	MaxResults             int32  `json:"maxResults" xml:"maxResults"`
+	NextToken              string `json:"nextToken" xml:"nextToken"`
+	RetrievalInstructionId string `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+}
+
+type ListRetrievalInstructionVersionsResponse struct {
+	NextToken                            string                               `json:"nextToken" xml:"nextToken"`
+	RetrievalInstructionVersionSummaries RetrievalInstructionVersionSummaries `json:"retrievalInstructionVersionSummaries" xml:"retrievalInstructionVersionSummaries"`
+}
+
+type ListRetrievalInstructionsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	Status     string `json:"status" xml:"status"`
+}
+
+type ListRetrievalInstructionsResponse struct {
+	NextToken                     string                        `json:"nextToken" xml:"nextToken"`
+	RetrievalInstructionSummaries RetrievalInstructionSummaries `json:"retrievalInstructionSummaries" xml:"retrievalInstructionSummaries"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 }
 
 type ListTagsForResourceResponse struct {
 	Tags TagsMap `json:"tags" xml:"tags"`
+}
+
+type ListVpcConfigurationsRequest struct {
+	KnowledgeBaseId string `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	MaxResults      int32  `json:"maxResults" xml:"maxResults"`
+	NextToken       string `json:"nextToken" xml:"nextToken"`
+	StatusFilter    string `json:"statusFilter" xml:"statusFilter"`
+}
+
+type ListVpcConfigurationsResponse struct {
+	Items     VpcConfigurationSummaryList `json:"items" xml:"items"`
+	NextToken string                      `json:"nextToken" xml:"nextToken"`
 }
 
 type LoopControllerFlowNodeConfiguration struct {
@@ -1440,10 +1586,11 @@ type MalformedNodeInputExpressionFlowValidationDetails struct {
 }
 
 type ManagedKnowledgeBaseConfiguration struct {
-	EmbeddingModelArn                 string                             `json:"embeddingModelArn" xml:"embeddingModelArn"`
-	EmbeddingModelConfiguration       *EmbeddingModelConfiguration       `json:"embeddingModelConfiguration" xml:"embeddingModelConfiguration"`
-	EmbeddingModelType                string                             `json:"embeddingModelType" xml:"embeddingModelType"`
-	ServerSideEncryptionConfiguration *ServerSideEncryptionConfiguration `json:"serverSideEncryptionConfiguration" xml:"serverSideEncryptionConfiguration"`
+	EmbeddingModelArn                    string                                `json:"embeddingModelArn" xml:"embeddingModelArn"`
+	EmbeddingModelConfiguration          *EmbeddingModelConfiguration          `json:"embeddingModelConfiguration" xml:"embeddingModelConfiguration"`
+	EmbeddingModelType                   string                                `json:"embeddingModelType" xml:"embeddingModelType"`
+	ServerSideEncryptionConfiguration    *ServerSideEncryptionConfiguration    `json:"serverSideEncryptionConfiguration" xml:"serverSideEncryptionConfiguration"`
+	SupplementalDataStorageConfiguration *SupplementalDataStorageConfiguration `json:"supplementalDataStorageConfiguration" xml:"supplementalDataStorageConfiguration"`
 }
 
 type ManagedKnowledgeBaseConnectorConfiguration struct {
@@ -1481,6 +1628,12 @@ type MetadataAttributeValue struct {
 	StringListValue StringListValue `json:"stringListValue" xml:"stringListValue"`
 	StringValue     string          `json:"stringValue" xml:"stringValue"`
 	Type            string          `json:"type" xml:"type"`
+}
+
+type MetadataConfiguration struct {
+	Name          string `json:"name" xml:"name"`
+	Searchability string `json:"searchability" xml:"searchability"`
+	Type          string `json:"type" xml:"type"`
 }
 
 type MetadataConfigurationForReranking struct {
@@ -1862,6 +2015,35 @@ type RetrievalFlowNodeS3Configuration struct {
 	BucketName string `json:"bucketName" xml:"bucketName"`
 }
 
+type RetrievalInstructionContent struct {
+	AnswerFormat      string `json:"answerFormat" xml:"answerFormat"`
+	AnswerPolicy      string `json:"answerPolicy" xml:"answerPolicy"`
+	Persona           string `json:"persona" xml:"persona"`
+	RetrievalGuidance string `json:"retrievalGuidance" xml:"retrievalGuidance"`
+}
+
+type RetrievalInstructionFailureReason struct {
+	Code      string `json:"code" xml:"code"`
+	FieldName string `json:"fieldName" xml:"fieldName"`
+	Message   string `json:"message" xml:"message"`
+}
+
+type RetrievalInstructionSummary struct {
+	CreatedAt               time.Time `json:"createdAt" xml:"createdAt"`
+	Description             string    `json:"description" xml:"description"`
+	LastTransitionStatus    string    `json:"lastTransitionStatus" xml:"lastTransitionStatus"`
+	Name                    string    `json:"name" xml:"name"`
+	RetrievalInstructionArn string    `json:"retrievalInstructionArn" xml:"retrievalInstructionArn"`
+	RetrievalInstructionId  string    `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	Status                  string    `json:"status" xml:"status"`
+	UpdatedAt               time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type RetrievalInstructionVersionSummary struct {
+	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+	Version   string    `json:"version" xml:"version"`
+}
+
 type S3Content struct {
 	S3Location *S3Location `json:"s3Location" xml:"s3Location"`
 }
@@ -2232,12 +2414,15 @@ type UpdateFlowResponse struct {
 }
 
 type UpdateKnowledgeBaseRequest struct {
-	Description                string                      `json:"description" xml:"description"`
-	KnowledgeBaseConfiguration *KnowledgeBaseConfiguration `json:"knowledgeBaseConfiguration" xml:"knowledgeBaseConfiguration"`
-	KnowledgeBaseId            string                      `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
-	Name                       string                      `json:"name" xml:"name"`
-	RoleArn                    string                      `json:"roleArn" xml:"roleArn"`
-	StorageConfiguration       *StorageConfiguration       `json:"storageConfiguration" xml:"storageConfiguration"`
+	Description                 string                      `json:"description" xml:"description"`
+	KnowledgeBaseConfiguration  *KnowledgeBaseConfiguration `json:"knowledgeBaseConfiguration" xml:"knowledgeBaseConfiguration"`
+	KnowledgeBaseId             string                      `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	MetadataConfigurations      MetadataConfigurations      `json:"metadataConfigurations" xml:"metadataConfigurations"`
+	Name                        string                      `json:"name" xml:"name"`
+	RoleArn                     string                      `json:"roleArn" xml:"roleArn"`
+	StorageConfiguration        *StorageConfiguration       `json:"storageConfiguration" xml:"storageConfiguration"`
+	TrustedIdentitySources      TrustedIdentitySources      `json:"trustedIdentitySources" xml:"trustedIdentitySources"`
+	UserContextModeForRetrieval string                      `json:"userContextModeForRetrieval" xml:"userContextModeForRetrieval"`
 }
 
 type UpdateKnowledgeBaseResponse struct {
@@ -2264,6 +2449,22 @@ type UpdatePromptResponse struct {
 	UpdatedAt                time.Time         `json:"updatedAt" xml:"updatedAt"`
 	Variants                 PromptVariantList `json:"variants" xml:"variants"`
 	Version                  string            `json:"version" xml:"version"`
+}
+
+type UpdateRetrievalInstructionRequest struct {
+	Description            string                       `json:"description" xml:"description"`
+	Instruction            *RetrievalInstructionContent `json:"instruction" xml:"instruction"`
+	RetrievalInstructionId string                       `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+}
+
+type UpdateRetrievalInstructionResponse struct {
+	CreatedAt               time.Time `json:"createdAt" xml:"createdAt"`
+	LastTransitionStatus    string    `json:"lastTransitionStatus" xml:"lastTransitionStatus"`
+	Name                    string    `json:"name" xml:"name"`
+	RetrievalInstructionArn string    `json:"retrievalInstructionArn" xml:"retrievalInstructionArn"`
+	RetrievalInstructionId  string    `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	Status                  string    `json:"status" xml:"status"`
+	UpdatedAt               time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UrlConfiguration struct {
@@ -2322,6 +2523,40 @@ type VideoExtractionConfiguration struct {
 
 type VideoSegmentationConfiguration struct {
 	FixedLengthDuration int32 `json:"fixedLengthDuration" xml:"fixedLengthDuration"`
+}
+
+type VpcConfiguration struct {
+	CreatedAt          time.Time    `json:"createdAt" xml:"createdAt"`
+	Description        string       `json:"description" xml:"description"`
+	HostHeader         string       `json:"hostHeader" xml:"hostHeader"`
+	Name               string       `json:"name" xml:"name"`
+	Port               int32        `json:"port" xml:"port"`
+	Protocol           string       `json:"protocol" xml:"protocol"`
+	ResolutionMode     string       `json:"resolutionMode" xml:"resolutionMode"`
+	ResourceTarget     string       `json:"resourceTarget" xml:"resourceTarget"`
+	Status             string       `json:"status" xml:"status"`
+	StatusMessage      string       `json:"statusMessage" xml:"statusMessage"`
+	SubnetIds          SubnetIdList `json:"subnetIds" xml:"subnetIds"`
+	TlsServerName      string       `json:"tlsServerName" xml:"tlsServerName"`
+	UpdatedAt          time.Time    `json:"updatedAt" xml:"updatedAt"`
+	VpcConfigurationId string       `json:"vpcConfigurationId" xml:"vpcConfigurationId"`
+	VpcId              string       `json:"vpcId" xml:"vpcId"`
+}
+
+type VpcConfigurationSummary struct {
+	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
+	Description        string    `json:"description" xml:"description"`
+	HostHeader         string    `json:"hostHeader" xml:"hostHeader"`
+	Name               string    `json:"name" xml:"name"`
+	Port               int32     `json:"port" xml:"port"`
+	Protocol           string    `json:"protocol" xml:"protocol"`
+	ResolutionMode     string    `json:"resolutionMode" xml:"resolutionMode"`
+	ResourceTarget     string    `json:"resourceTarget" xml:"resourceTarget"`
+	Status             string    `json:"status" xml:"status"`
+	StatusMessage      string    `json:"statusMessage" xml:"statusMessage"`
+	TlsServerName      string    `json:"tlsServerName" xml:"tlsServerName"`
+	VpcConfigurationId string    `json:"vpcConfigurationId" xml:"vpcConfigurationId"`
+	VpcId              string    `json:"vpcId" xml:"vpcId"`
 }
 
 type WebCrawlerConfiguration struct {
@@ -2429,6 +2664,8 @@ type Messages []*Message
 
 type MetadataAttributes []*MetadataAttribute
 
+type MetadataConfigurations []*MetadataConfiguration
+
 type PatternObjectFilterList []*PatternObjectFilter
 
 type PromptConfigurations []*PromptConfiguration
@@ -2449,6 +2686,12 @@ type RecommendedActions []string
 
 type RedshiftQueryEngineStorageConfigurations []*RedshiftQueryEngineStorageConfiguration
 
+type RetrievalInstructionFailureReasons []*RetrievalInstructionFailureReason
+
+type RetrievalInstructionSummaries []*RetrievalInstructionSummary
+
+type RetrievalInstructionVersionSummaries []*RetrievalInstructionVersionSummary
+
 type S3Prefixes []string
 
 type SeedUrls []*SeedUrl
@@ -2458,6 +2701,8 @@ type SharePointSiteUrls []string
 type StopSequences []string
 
 type StringListValue []string
+
+type SubnetIdList []string
 
 type SupplementalDataStorageLocations []*SupplementalDataStorageLocation
 
@@ -2469,9 +2714,13 @@ type Tools []interface{}
 
 type Transformations []*Transformation
 
+type TrustedIdentitySources []interface{}
+
 type ValidationExceptionFieldList []*ValidationExceptionField
 
 type VideoConfigurations []*VideoConfiguration
+
+type VpcConfigurationSummaryList []*VpcConfigurationSummary
 
 type ActionGroupSignatureParams map[string]string
 
@@ -2524,3 +2773,5 @@ type Tool interface{}
 type ToolChoice interface{}
 
 type ToolInputSchema interface{}
+
+type TrustedIdentitySource interface{}

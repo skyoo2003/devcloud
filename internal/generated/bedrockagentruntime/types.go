@@ -58,6 +58,7 @@ type AgentCollaboratorOutputPayload struct {
 }
 
 type AgenticRetrieveAction struct {
+	CodeExecution         *AgenticRetrieveCodeExecutionDetails    `json:"codeExecution" xml:"codeExecution"`
 	FullDocumentExpansion *AgenticRetrieveFullDocExpansionDetails `json:"fullDocumentExpansion" xml:"fullDocumentExpansion"`
 	MemoryRetrieve        *AgenticRetrieveMemoryRetrieveDetails   `json:"memoryRetrieve" xml:"memoryRetrieve"`
 	Retrieve              *AgenticRetrieveActionDetails           `json:"retrieve" xml:"retrieve"`
@@ -66,6 +67,11 @@ type AgenticRetrieveAction struct {
 type AgenticRetrieveActionDetails struct {
 	InputQuery       *AgenticRetrieveMessageContent     `json:"inputQuery" xml:"inputQuery"`
 	SourceRetrievers AgenticRetrieveSourceRetrieverList `json:"sourceRetrievers" xml:"sourceRetrievers"`
+}
+
+type AgenticRetrieveAppliedInstruction struct {
+	Id      string `json:"id" xml:"id"`
+	Version string `json:"version" xml:"version"`
 }
 
 type AgenticRetrieveBedrockGuardrailConfiguration struct {
@@ -89,6 +95,15 @@ type AgenticRetrieveCitation struct {
 
 type AgenticRetrieveCitationReference struct {
 	ResultIndex int32 `json:"resultIndex" xml:"resultIndex"`
+}
+
+type AgenticRetrieveCodeExecutionDetails struct {
+	Documents AgenticRetrieveCodeExecutionDocumentList `json:"documents" xml:"documents"`
+}
+
+type AgenticRetrieveCodeExecutionDocument struct {
+	DocumentId      string                          `json:"documentId" xml:"documentId"`
+	SourceRetriever *AgenticRetrieveSourceRetriever `json:"sourceRetriever" xml:"sourceRetriever"`
 }
 
 type AgenticRetrieveConfiguration struct {
@@ -118,6 +133,11 @@ type AgenticRetrieveGuardrailWarning struct {
 	Id      string `json:"id" xml:"id"`
 	Message string `json:"message" xml:"message"`
 	Version string `json:"version" xml:"version"`
+}
+
+type AgenticRetrieveInstructionConfiguration struct {
+	RetrievalInstructionId string `json:"retrievalInstructionId" xml:"retrievalInstructionId"`
+	Version                string `json:"version" xml:"version"`
 }
 
 type AgenticRetrieveMemoryConfiguration struct {
@@ -197,14 +217,15 @@ type AgenticRetrieveSourceRetriever struct {
 }
 
 type AgenticRetrieveStreamRequest struct {
-	AgenticRetrieveConfiguration *AgenticRetrieveConfiguration       `json:"agenticRetrieveConfiguration" xml:"agenticRetrieveConfiguration"`
-	GenerateResponse             bool                                `json:"generateResponse" xml:"generateResponse"`
-	MemoryConfiguration          *AgenticRetrieveMemoryConfiguration `json:"memoryConfiguration" xml:"memoryConfiguration"`
-	Messages                     AgenticRetrieveMessages             `json:"messages" xml:"messages"`
-	NextToken                    string                              `json:"nextToken" xml:"nextToken"`
-	PolicyConfiguration          *AgenticRetrievePolicyConfiguration `json:"policyConfiguration" xml:"policyConfiguration"`
-	Retrievers                   AgenticRetrievers                   `json:"retrievers" xml:"retrievers"`
-	UserContext                  *UserContext                        `json:"userContext" xml:"userContext"`
+	AgenticRetrieveConfiguration      *AgenticRetrieveConfiguration            `json:"agenticRetrieveConfiguration" xml:"agenticRetrieveConfiguration"`
+	GenerateResponse                  bool                                     `json:"generateResponse" xml:"generateResponse"`
+	MemoryConfiguration               *AgenticRetrieveMemoryConfiguration      `json:"memoryConfiguration" xml:"memoryConfiguration"`
+	Messages                          AgenticRetrieveMessages                  `json:"messages" xml:"messages"`
+	NextToken                         string                                   `json:"nextToken" xml:"nextToken"`
+	PolicyConfiguration               *AgenticRetrievePolicyConfiguration      `json:"policyConfiguration" xml:"policyConfiguration"`
+	RetrievalInstructionConfiguration *AgenticRetrieveInstructionConfiguration `json:"retrievalInstructionConfiguration" xml:"retrievalInstructionConfiguration"`
+	Retrievers                        AgenticRetrievers                        `json:"retrievers" xml:"retrievers"`
+	UserContext                       *UserContext                             `json:"userContext" xml:"userContext"`
 }
 
 type AgenticRetrieveStreamResponse struct {
@@ -218,14 +239,15 @@ type AgenticRetrieveTraceEvent struct {
 }
 
 type AgenticRetrieveTraceEventAttributes struct {
-	Actions           AgenticRetrieveActions            `json:"actions" xml:"actions"`
-	Failures          AgenticRetrieveFailures           `json:"failures" xml:"failures"`
-	Message           string                            `json:"message" xml:"message"`
-	RetrievalMetadata AgenticRetrieveSourceMetadataList `json:"retrievalMetadata" xml:"retrievalMetadata"`
-	RetrievalResponse AgenticRetrieveTraceResults       `json:"retrievalResponse" xml:"retrievalResponse"`
-	Status            string                            `json:"status" xml:"status"`
-	Step              string                            `json:"step" xml:"step"`
-	Warnings          AgenticRetrieveWarnings           `json:"warnings" xml:"warnings"`
+	Actions            AgenticRetrieveActions             `json:"actions" xml:"actions"`
+	AppliedInstruction *AgenticRetrieveAppliedInstruction `json:"appliedInstruction" xml:"appliedInstruction"`
+	Failures           AgenticRetrieveFailures            `json:"failures" xml:"failures"`
+	Message            string                             `json:"message" xml:"message"`
+	RetrievalMetadata  AgenticRetrieveSourceMetadataList  `json:"retrievalMetadata" xml:"retrievalMetadata"`
+	RetrievalResponse  AgenticRetrieveTraceResults        `json:"retrievalResponse" xml:"retrievalResponse"`
+	Status             string                             `json:"status" xml:"status"`
+	Step               string                             `json:"step" xml:"step"`
+	Warnings           AgenticRetrieveWarnings            `json:"warnings" xml:"warnings"`
 }
 
 type AgenticRetrieveTraceResultItem struct {
@@ -678,6 +700,7 @@ type FlowTraceNodeOutputNext struct {
 
 type FoundationModelConfiguration struct {
 	BedrockFoundationModelConfiguration *BedrockFoundationModelConfiguration `json:"bedrockFoundationModelConfiguration" xml:"bedrockFoundationModelConfiguration"`
+	MantleFoundationModelConfiguration  *MantleFoundationModelConfiguration  `json:"mantleFoundationModelConfiguration" xml:"mantleFoundationModelConfiguration"`
 	Type                                string                               `json:"type" xml:"type"`
 }
 
@@ -756,6 +779,7 @@ type GetDocumentContentRequest struct {
 	DataSourceId    string       `json:"dataSourceId" xml:"dataSourceId"`
 	DocumentId      string       `json:"documentId" xml:"documentId"`
 	KnowledgeBaseId string       `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	MediaId         string       `json:"mediaId" xml:"mediaId"`
 	OutputFormat    string       `json:"outputFormat" xml:"outputFormat"`
 	UserContext     *UserContext `json:"userContext" xml:"userContext"`
 }
@@ -1234,6 +1258,15 @@ type ManagedSearchConfiguration struct {
 type ManagedSearchRerankingConfiguration struct {
 	BedrockRerankingConfiguration *ManagedSearchBedrockRerankingConfiguration `json:"bedrockRerankingConfiguration" xml:"bedrockRerankingConfiguration"`
 	Type                          string                                      `json:"type" xml:"type"`
+}
+
+type MantleFoundationModelConfiguration struct {
+	ModelConfiguration *MantleFoundationModelModelConfiguration `json:"modelConfiguration" xml:"modelConfiguration"`
+}
+
+type MantleFoundationModelModelConfiguration struct {
+	ModelArn  string `json:"modelArn" xml:"modelArn"`
+	ProjectId string `json:"projectId" xml:"projectId"`
 }
 
 type MemorySessionSummary struct {
@@ -1907,6 +1940,8 @@ type AgenticRetrieveActions []*AgenticRetrieveAction
 type AgenticRetrieveCitationList []*AgenticRetrieveCitation
 
 type AgenticRetrieveCitationReferenceList []*AgenticRetrieveCitationReference
+
+type AgenticRetrieveCodeExecutionDocumentList []*AgenticRetrieveCodeExecutionDocument
 
 type AgenticRetrieveFailures []*AgenticRetrieveFailure
 

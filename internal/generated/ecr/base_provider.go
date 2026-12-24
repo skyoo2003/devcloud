@@ -99,6 +99,10 @@ func (b *BaseProvider) DescribeRegistry(ctx context.Context, input *DescribeRegi
 	return nil, fmt.Errorf("DescribeRegistry: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeReplicationBackfillResults(ctx context.Context, input *DescribeReplicationBackfillResultsRequest) (*DescribeReplicationBackfillResultsResponse, error) {
+	return nil, fmt.Errorf("DescribeReplicationBackfillResults: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeRepositories(ctx context.Context, input *DescribeRepositoriesRequest) (*DescribeRepositoriesResponse, error) {
 	return nil, fmt.Errorf("DescribeRepositories: %w", ErrNotImplemented)
 }
@@ -159,6 +163,10 @@ func (b *BaseProvider) ListPullTimeUpdateExclusions(ctx context.Context, input *
 	return nil, fmt.Errorf("ListPullTimeUpdateExclusions: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListReplicationBackfills(ctx context.Context, input *ListReplicationBackfillsRequest) (*ListReplicationBackfillsResponse, error) {
+	return nil, fmt.Errorf("ListReplicationBackfills: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
@@ -213,6 +221,14 @@ func (b *BaseProvider) StartImageScan(ctx context.Context, input *StartImageScan
 
 func (b *BaseProvider) StartLifecyclePolicyPreview(ctx context.Context, input *StartLifecyclePolicyPreviewRequest) (*StartLifecyclePolicyPreviewResponse, error) {
 	return nil, fmt.Errorf("StartLifecyclePolicyPreview: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartReplicationBackfill(ctx context.Context, input *StartReplicationBackfillRequest) (*StartReplicationBackfillResponse, error) {
+	return nil, fmt.Errorf("StartReplicationBackfill: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopReplicationBackfill(ctx context.Context, input *StopReplicationBackfillRequest) (*StopReplicationBackfillResponse, error) {
+	return nil, fmt.Errorf("StopReplicationBackfill: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {

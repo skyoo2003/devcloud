@@ -19,6 +19,10 @@ func (b *BaseProvider) BatchDeleteKnowledgeBase(ctx context.Context, input *Batc
 	return nil, fmt.Errorf("BatchDeleteKnowledgeBase: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) BatchDeletePolicyAssignmentByPolicy(ctx context.Context, input *BatchDeletePolicyAssignmentByPolicyRequest) (*BatchDeletePolicyAssignmentByPolicyResponse, error) {
+	return nil, fmt.Errorf("BatchDeletePolicyAssignmentByPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchDeleteTopicReviewedAnswer(ctx context.Context, input *BatchDeleteTopicReviewedAnswerRequest) (*BatchDeleteTopicReviewedAnswerResponse, error) {
 	return nil, fmt.Errorf("BatchDeleteTopicReviewedAnswer: %w", ErrNotImplemented)
 }
@@ -27,8 +31,20 @@ func (b *BaseProvider) BatchDescribeUserLimits(ctx context.Context, input *Batch
 	return nil, fmt.Errorf("BatchDescribeUserLimits: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) BatchPutPolicyAssignmentByPolicy(ctx context.Context, input *BatchPutPolicyAssignmentByPolicyRequest) (*BatchPutPolicyAssignmentByPolicyResponse, error) {
+	return nil, fmt.Errorf("BatchPutPolicyAssignmentByPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CancelIngestion(ctx context.Context, input *CancelIngestionRequest) (*CancelIngestionResponse, error) {
 	return nil, fmt.Errorf("CancelIngestion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAccessControlApplication(ctx context.Context, input *CreateAccessControlApplicationRequest) (*CreateAccessControlApplicationResponse, error) {
+	return nil, fmt.Errorf("CreateAccessControlApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAccessControlApplicationSecret(ctx context.Context, input *CreateAccessControlApplicationSecretRequest) (*CreateAccessControlApplicationSecretResponse, error) {
+	return nil, fmt.Errorf("CreateAccessControlApplicationSecret: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateAccountCustomization(ctx context.Context, input *CreateAccountCustomizationRequest) (*CreateAccountCustomizationResponse, error) {
@@ -103,12 +119,20 @@ func (b *BaseProvider) CreateIAMPolicyAssignment(ctx context.Context, input *Cre
 	return nil, fmt.Errorf("CreateIAMPolicyAssignment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateInboundConnector(ctx context.Context, input *CreateInboundConnectorRequest) (*CreateInboundConnectorResponse, error) {
+	return nil, fmt.Errorf("CreateInboundConnector: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateIngestion(ctx context.Context, input *CreateIngestionRequest) (*CreateIngestionResponse, error) {
 	return nil, fmt.Errorf("CreateIngestion: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateKnowledgeBase(ctx context.Context, input *CreateKnowledgeBaseRequest) (*CreateKnowledgeBaseResponse, error) {
 	return nil, fmt.Errorf("CreateKnowledgeBase: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateKnowledgeBaseRefreshSchedule(ctx context.Context, input *CreateKnowledgeBaseRefreshScheduleRequest) (*CreateKnowledgeBaseRefreshScheduleResponse, error) {
+	return nil, fmt.Errorf("CreateKnowledgeBaseRefreshSchedule: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateLimitsProfile(ctx context.Context, input *CreateLimitsProfileRequest) (*CreateLimitsProfileResponse, error) {
@@ -165,6 +189,14 @@ func (b *BaseProvider) CreateTopicV2(ctx context.Context, input *CreateTopicV2Re
 
 func (b *BaseProvider) CreateVPCConnection(ctx context.Context, input *CreateVPCConnectionRequest) (*CreateVPCConnectionResponse, error) {
 	return nil, fmt.Errorf("CreateVPCConnection: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAccessControlApplication(ctx context.Context, input *DeleteAccessControlApplicationRequest) (*DeleteAccessControlApplicationResponse, error) {
+	return nil, fmt.Errorf("DeleteAccessControlApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAccessControlApplicationSecret(ctx context.Context, input *DeleteAccessControlApplicationSecretRequest) (*DeleteAccessControlApplicationSecretResponse, error) {
+	return nil, fmt.Errorf("DeleteAccessControlApplicationSecret: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteAccountCustomPermission(ctx context.Context, input *DeleteAccountCustomPermissionRequest) (*DeleteAccountCustomPermissionResponse, error) {
@@ -263,8 +295,16 @@ func (b *BaseProvider) DeleteIdentityPropagationConfig(ctx context.Context, inpu
 	return nil, fmt.Errorf("DeleteIdentityPropagationConfig: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteInboundConnector(ctx context.Context, input *DeleteInboundConnectorRequest) (*DeleteInboundConnectorResponse, error) {
+	return nil, fmt.Errorf("DeleteInboundConnector: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteKnowledgeBase(ctx context.Context, input *DeleteKnowledgeBaseRequest) (*DeleteKnowledgeBaseResponse, error) {
 	return nil, fmt.Errorf("DeleteKnowledgeBase: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteKnowledgeBaseRefreshSchedule(ctx context.Context, input *DeleteKnowledgeBaseRefreshScheduleRequest) (*DeleteKnowledgeBaseRefreshScheduleResponse, error) {
+	return nil, fmt.Errorf("DeleteKnowledgeBaseRefreshSchedule: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteLimitsProfile(ctx context.Context, input *DeleteLimitsProfileRequest) (*DeleteLimitsProfileResponse, error) {
@@ -277,6 +317,10 @@ func (b *BaseProvider) DeleteNamespace(ctx context.Context, input *DeleteNamespa
 
 func (b *BaseProvider) DeleteOAuthClientApplication(ctx context.Context, input *DeleteOAuthClientApplicationRequest) (*DeleteOAuthClientApplicationResponse, error) {
 	return nil, fmt.Errorf("DeleteOAuthClientApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeletePolicyAssignment(ctx context.Context, input *DeletePolicyAssignmentRequest) (*DeletePolicyAssignmentResponse, error) {
+	return nil, fmt.Errorf("DeletePolicyAssignment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteRefreshSchedule(ctx context.Context, input *DeleteRefreshScheduleRequest) (*DeleteRefreshScheduleResponse, error) {
@@ -337,6 +381,10 @@ func (b *BaseProvider) DeleteUserCustomPermission(ctx context.Context, input *De
 
 func (b *BaseProvider) DeleteVPCConnection(ctx context.Context, input *DeleteVPCConnectionRequest) (*DeleteVPCConnectionResponse, error) {
 	return nil, fmt.Errorf("DeleteVPCConnection: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAccessControlApplication(ctx context.Context, input *DescribeAccessControlApplicationRequest) (*DescribeAccessControlApplicationResponse, error) {
+	return nil, fmt.Errorf("DescribeAccessControlApplication: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeAccountCustomPermission(ctx context.Context, input *DescribeAccountCustomPermissionRequest) (*DescribeAccountCustomPermissionResponse, error) {
@@ -503,6 +551,10 @@ func (b *BaseProvider) DescribeIAMPolicyAssignment(ctx context.Context, input *D
 	return nil, fmt.Errorf("DescribeIAMPolicyAssignment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeInboundConnector(ctx context.Context, input *DescribeInboundConnectorRequest) (*DescribeInboundConnectorResponse, error) {
+	return nil, fmt.Errorf("DescribeInboundConnector: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeIngestion(ctx context.Context, input *DescribeIngestionRequest) (*DescribeIngestionResponse, error) {
 	return nil, fmt.Errorf("DescribeIngestion: %w", ErrNotImplemented)
 }
@@ -521,6 +573,10 @@ func (b *BaseProvider) DescribeKnowledgeBase(ctx context.Context, input *Describ
 
 func (b *BaseProvider) DescribeKnowledgeBasePermissions(ctx context.Context, input *DescribeKnowledgeBasePermissionsRequest) (*DescribeKnowledgeBasePermissionsResponse, error) {
 	return nil, fmt.Errorf("DescribeKnowledgeBasePermissions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeKnowledgeBaseRefreshSchedule(ctx context.Context, input *DescribeKnowledgeBaseRefreshScheduleRequest) (*DescribeKnowledgeBaseRefreshScheduleResponse, error) {
+	return nil, fmt.Errorf("DescribeKnowledgeBaseRefreshSchedule: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeLimitsProfile(ctx context.Context, input *DescribeLimitsProfileRequest) (*DescribeLimitsProfileResponse, error) {
@@ -545,6 +601,10 @@ func (b *BaseProvider) DescribeQuickSightQSearchConfiguration(ctx context.Contex
 
 func (b *BaseProvider) DescribeRefreshSchedule(ctx context.Context, input *DescribeRefreshScheduleRequest) (*DescribeRefreshScheduleResponse, error) {
 	return nil, fmt.Errorf("DescribeRefreshSchedule: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeResourcePermissions(ctx context.Context, input *DescribeResourcePermissionsRequest) (*DescribeResourcePermissionsResponse, error) {
+	return nil, fmt.Errorf("DescribeResourcePermissions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeRoleCustomPermission(ctx context.Context, input *DescribeRoleCustomPermissionRequest) (*DescribeRoleCustomPermissionResponse, error) {
@@ -651,8 +711,16 @@ func (b *BaseProvider) GetIdentityContext(ctx context.Context, input *GetIdentit
 	return nil, fmt.Errorf("GetIdentityContext: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetPolicyAssignment(ctx context.Context, input *GetPolicyAssignmentRequest) (*GetPolicyAssignmentResponse, error) {
+	return nil, fmt.Errorf("GetPolicyAssignment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetSessionEmbedUrl(ctx context.Context, input *GetSessionEmbedUrlRequest) (*GetSessionEmbedUrlResponse, error) {
 	return nil, fmt.Errorf("GetSessionEmbedUrl: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAccessControlApplications(ctx context.Context, input *ListAccessControlApplicationsRequest) (*ListAccessControlApplicationsResponse, error) {
+	return nil, fmt.Errorf("ListAccessControlApplications: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListActionConnectors(ctx context.Context, input *ListActionConnectorsRequest) (*ListActionConnectorsResponse, error) {
@@ -747,8 +815,20 @@ func (b *BaseProvider) ListIdentityPropagationConfigs(ctx context.Context, input
 	return nil, fmt.Errorf("ListIdentityPropagationConfigs: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListInboundConnectorApplicationAssociations(ctx context.Context, input *ListInboundConnectorApplicationAssociationsRequest) (*ListInboundConnectorApplicationAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListInboundConnectorApplicationAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListInboundConnectors(ctx context.Context, input *ListInboundConnectorsRequest) (*ListInboundConnectorsResponse, error) {
+	return nil, fmt.Errorf("ListInboundConnectors: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListIngestions(ctx context.Context, input *ListIngestionsRequest) (*ListIngestionsResponse, error) {
 	return nil, fmt.Errorf("ListIngestions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListKnowledgeBaseRefreshSchedules(ctx context.Context, input *ListKnowledgeBaseRefreshSchedulesRequest) (*ListKnowledgeBaseRefreshSchedulesResponse, error) {
+	return nil, fmt.Errorf("ListKnowledgeBaseRefreshSchedules: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListKnowledgeBases(ctx context.Context, input *ListKnowledgeBasesRequest) (*ListKnowledgeBasesResponse, error) {
@@ -765,6 +845,10 @@ func (b *BaseProvider) ListNamespaces(ctx context.Context, input *ListNamespaces
 
 func (b *BaseProvider) ListOAuthClientApplications(ctx context.Context, input *ListOAuthClientApplicationsRequest) (*ListOAuthClientApplicationsResponse, error) {
 	return nil, fmt.Errorf("ListOAuthClientApplications: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListPrincipalsForPolicy(ctx context.Context, input *ListPrincipalsForPolicyRequest) (*ListPrincipalsForPolicyResponse, error) {
+	return nil, fmt.Errorf("ListPrincipalsForPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListRefreshSchedules(ctx context.Context, input *ListRefreshSchedulesRequest) (*ListRefreshSchedulesResponse, error) {
@@ -853,6 +937,10 @@ func (b *BaseProvider) PredictQAResults(ctx context.Context, input *PredictQARes
 
 func (b *BaseProvider) PutDataSetRefreshProperties(ctx context.Context, input *PutDataSetRefreshPropertiesRequest) (*PutDataSetRefreshPropertiesResponse, error) {
 	return nil, fmt.Errorf("PutDataSetRefreshProperties: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutPolicyAssignment(ctx context.Context, input *PutPolicyAssignmentRequest) (*PutPolicyAssignmentResponse, error) {
+	return nil, fmt.Errorf("PutPolicyAssignment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RegisterUser(ctx context.Context, input *RegisterUserRequest) (*RegisterUserResponse, error) {
@@ -945,6 +1033,14 @@ func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceReques
 
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAccessControlApplication(ctx context.Context, input *UpdateAccessControlApplicationRequest) (*UpdateAccessControlApplicationResponse, error) {
+	return nil, fmt.Errorf("UpdateAccessControlApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAccessControlApplicationSecret(ctx context.Context, input *UpdateAccessControlApplicationSecretRequest) (*UpdateAccessControlApplicationSecretResponse, error) {
+	return nil, fmt.Errorf("UpdateAccessControlApplicationSecret: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateAccountCustomPermission(ctx context.Context, input *UpdateAccountCustomPermissionRequest) (*UpdateAccountCustomPermissionResponse, error) {
@@ -1083,6 +1179,14 @@ func (b *BaseProvider) UpdateIdentityPropagationConfig(ctx context.Context, inpu
 	return nil, fmt.Errorf("UpdateIdentityPropagationConfig: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateInboundConnector(ctx context.Context, input *UpdateInboundConnectorRequest) (*UpdateInboundConnectorResponse, error) {
+	return nil, fmt.Errorf("UpdateInboundConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateInboundConnectorApplicationAssociations(ctx context.Context, input *UpdateInboundConnectorApplicationAssociationsRequest) (*UpdateInboundConnectorApplicationAssociationsResponse, error) {
+	return nil, fmt.Errorf("UpdateInboundConnectorApplicationAssociations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateIpRestriction(ctx context.Context, input *UpdateIpRestrictionRequest) (*UpdateIpRestrictionResponse, error) {
 	return nil, fmt.Errorf("UpdateIpRestriction: %w", ErrNotImplemented)
 }
@@ -1097,6 +1201,10 @@ func (b *BaseProvider) UpdateKnowledgeBase(ctx context.Context, input *UpdateKno
 
 func (b *BaseProvider) UpdateKnowledgeBasePermissions(ctx context.Context, input *UpdateKnowledgeBasePermissionsRequest) (*UpdateKnowledgeBasePermissionsResponse, error) {
 	return nil, fmt.Errorf("UpdateKnowledgeBasePermissions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateKnowledgeBaseRefreshSchedule(ctx context.Context, input *UpdateKnowledgeBaseRefreshScheduleRequest) (*UpdateKnowledgeBaseRefreshScheduleResponse, error) {
+	return nil, fmt.Errorf("UpdateKnowledgeBaseRefreshSchedule: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateLimitsProfile(ctx context.Context, input *UpdateLimitsProfileRequest) (*UpdateLimitsProfileResponse, error) {
@@ -1121,6 +1229,10 @@ func (b *BaseProvider) UpdateQuickSightQSearchConfiguration(ctx context.Context,
 
 func (b *BaseProvider) UpdateRefreshSchedule(ctx context.Context, input *UpdateRefreshScheduleRequest) (*UpdateRefreshScheduleResponse, error) {
 	return nil, fmt.Errorf("UpdateRefreshSchedule: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateResourcePermissions(ctx context.Context, input *UpdateResourcePermissionsRequest) (*UpdateResourcePermissionsResponse, error) {
+	return nil, fmt.Errorf("UpdateResourcePermissions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateRoleCustomPermission(ctx context.Context, input *UpdateRoleCustomPermissionRequest) (*UpdateRoleCustomPermissionResponse, error) {

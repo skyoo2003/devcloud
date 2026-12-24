@@ -23,9 +23,27 @@ type AssociateFeedResponse struct {
 	Id  string `json:"id" xml:"id"`
 }
 
+type BedrockFunctionTarget struct {
+	Api   string `json:"api" xml:"api"`
+	Model string `json:"model" xml:"model"`
+}
+
+type ChooseOneQuestion struct {
+	Name     string              `json:"name" xml:"name"`
+	Options  ChooseOneOptionList `json:"options" xml:"options"`
+	Question string              `json:"question" xml:"question"`
+}
+
+type ClipTrigger struct {
+}
+
 type ClippingConfig struct {
 	CallbackMetadata        string                   `json:"callbackMetadata" xml:"callbackMetadata"`
 	DataSourceConfiguration *DataSourceConfiguration `json:"dataSourceConfiguration" xml:"dataSourceConfiguration"`
+}
+
+type ClippingSettings struct {
+	OutputName string `json:"outputName" xml:"outputName"`
 }
 
 type Competitor struct {
@@ -34,7 +52,13 @@ type Competitor struct {
 }
 
 type ContextualMetadataConfig struct {
-	SummaryGeneration string `json:"summaryGeneration" xml:"summaryGeneration"`
+	CustomQuestions   *CustomQuestionsConfig `json:"customQuestions" xml:"customQuestions"`
+	ExtendedAnalysis  string                 `json:"extendedAnalysis" xml:"extendedAnalysis"`
+	SummaryGeneration string                 `json:"summaryGeneration" xml:"summaryGeneration"`
+}
+
+type ContextualMetadataSettings struct {
+	OutputName string `json:"outputName" xml:"outputName"`
 }
 
 type CreateDictionaryRequest struct {
@@ -73,6 +97,31 @@ type CreateFeedResponse struct {
 	Tags          TagMap           `json:"tags" xml:"tags"`
 }
 
+type CreateFunctionRequest struct {
+	Description         string      `json:"description" xml:"description"`
+	EventBridgeDelivery string      `json:"eventBridgeDelivery" xml:"eventBridgeDelivery"`
+	Name                string      `json:"name" xml:"name"`
+	RequestExpression   string      `json:"requestExpression" xml:"requestExpression"`
+	ResponseExpression  string      `json:"responseExpression" xml:"responseExpression"`
+	Tags                TagMap      `json:"tags" xml:"tags"`
+	Target              interface{} `json:"target" xml:"target"`
+}
+
+type CreateFunctionResponse struct {
+	Arn                 string          `json:"arn" xml:"arn"`
+	ContextTypes        ContextTypeList `json:"contextTypes" xml:"contextTypes"`
+	Description         string          `json:"description" xml:"description"`
+	EventBridgeDelivery string          `json:"eventBridgeDelivery" xml:"eventBridgeDelivery"`
+	Id                  string          `json:"id" xml:"id"`
+	Name                string          `json:"name" xml:"name"`
+	References          FeedReferences  `json:"references" xml:"references"`
+	RequestExpression   string          `json:"requestExpression" xml:"requestExpression"`
+	ResponseExpression  string          `json:"responseExpression" xml:"responseExpression"`
+	Status              string          `json:"status" xml:"status"`
+	Tags                TagMap          `json:"tags" xml:"tags"`
+	Target              interface{}     `json:"target" xml:"target"`
+}
+
 type CreateOutput struct {
 	Description  string      `json:"description" xml:"description"`
 	Name         string      `json:"name" xml:"name"`
@@ -80,8 +129,72 @@ type CreateOutput struct {
 	Status       string      `json:"status" xml:"status"`
 }
 
+type CreateQuestionSetRequest struct {
+	ChooseOne      ChooseOneQuestionList      `json:"chooseOne" xml:"chooseOne"`
+	Name           string                     `json:"name" xml:"name"`
+	Tags           TagMap                     `json:"tags" xml:"tags"`
+	YesNo          YesNoQuestionList          `json:"yesNo" xml:"yesNo"`
+	YesNoPerOption YesNoPerOptionQuestionList `json:"yesNoPerOption" xml:"yesNoPerOption"`
+}
+
+type CreateQuestionSetResponse struct {
+	Arn            string                     `json:"arn" xml:"arn"`
+	ChooseOne      ChooseOneQuestionList      `json:"chooseOne" xml:"chooseOne"`
+	Description    string                     `json:"description" xml:"description"`
+	Id             string                     `json:"id" xml:"id"`
+	LatestVersion  string                     `json:"latestVersion" xml:"latestVersion"`
+	Name           string                     `json:"name" xml:"name"`
+	References     FeedReferences             `json:"references" xml:"references"`
+	Sha256         string                     `json:"sha256" xml:"sha256"`
+	Tags           TagMap                     `json:"tags" xml:"tags"`
+	Version        string                     `json:"version" xml:"version"`
+	YesNo          YesNoQuestionList          `json:"yesNo" xml:"yesNo"`
+	YesNoPerOption YesNoPerOptionQuestionList `json:"yesNoPerOption" xml:"yesNoPerOption"`
+}
+
+type CreateQuestionSetVersionRequest struct {
+	Description string `json:"description" xml:"description"`
+	Id          string `json:"id" xml:"id"`
+	Sha256      string `json:"sha256" xml:"sha256"`
+}
+
+type CreateQuestionSetVersionResponse struct {
+	Arn            string                     `json:"arn" xml:"arn"`
+	ChooseOne      ChooseOneQuestionList      `json:"chooseOne" xml:"chooseOne"`
+	Description    string                     `json:"description" xml:"description"`
+	Id             string                     `json:"id" xml:"id"`
+	LatestVersion  string                     `json:"latestVersion" xml:"latestVersion"`
+	Name           string                     `json:"name" xml:"name"`
+	References     FeedReferences             `json:"references" xml:"references"`
+	Sha256         string                     `json:"sha256" xml:"sha256"`
+	Tags           TagMap                     `json:"tags" xml:"tags"`
+	Version        string                     `json:"version" xml:"version"`
+	YesNo          YesNoQuestionList          `json:"yesNo" xml:"yesNo"`
+	YesNoPerOption YesNoPerOptionQuestionList `json:"yesNoPerOption" xml:"yesNoPerOption"`
+}
+
+type CreateScheduleActionRequest struct {
+	ActionName         string                   `json:"actionName" xml:"actionName"`
+	Id                 string                   `json:"id" xml:"id"`
+	Operations         ScheduleActionOperations `json:"operations" xml:"operations"`
+	StartConfiguration interface{}              `json:"startConfiguration" xml:"startConfiguration"`
+}
+
+type CreateScheduleActionResponse struct {
+	ActionName         string                   `json:"actionName" xml:"actionName"`
+	Error              *ScheduleActionError     `json:"error" xml:"error"`
+	Operations         ScheduleActionOperations `json:"operations" xml:"operations"`
+	StartConfiguration interface{}              `json:"startConfiguration" xml:"startConfiguration"`
+	Status             string                   `json:"status" xml:"status"`
+}
+
 type CroppingConfig struct {
 	TemplateGroups TemplateGroupList `json:"templateGroups" xml:"templateGroups"`
+}
+
+type CustomQuestionsConfig struct {
+	Scene *QuestionSetReference `json:"scene" xml:"scene"`
+	Shot  *QuestionSetReference `json:"shot" xml:"shot"`
 }
 
 type DataSourceConfiguration struct {
@@ -110,6 +223,42 @@ type DeleteFeedResponse struct {
 	Arn    string `json:"arn" xml:"arn"`
 	Id     string `json:"id" xml:"id"`
 	Status string `json:"status" xml:"status"`
+}
+
+type DeleteFunctionRequest struct {
+	Id string `json:"id" xml:"id"`
+}
+
+type DeleteFunctionResponse struct {
+	Arn    string `json:"arn" xml:"arn"`
+	Id     string `json:"id" xml:"id"`
+	Status string `json:"status" xml:"status"`
+}
+
+type DeleteQuestionSetRequest struct {
+	Id string `json:"id" xml:"id"`
+}
+
+type DeleteQuestionSetResponse struct {
+	Arn string `json:"arn" xml:"arn"`
+	Id  string `json:"id" xml:"id"`
+}
+
+type DeleteQuestionSetVersionRequest struct {
+	Id                 string `json:"id" xml:"id"`
+	QuestionSetVersion string `json:"questionSetVersion" xml:"questionSetVersion"`
+}
+
+type DeleteQuestionSetVersionResponse struct {
+}
+
+type DeleteScheduleActionRequest struct {
+	ActionName string `json:"actionName" xml:"actionName"`
+	Id         string `json:"id" xml:"id"`
+}
+
+type DeleteScheduleActionResponse struct {
+	ActionName string `json:"actionName" xml:"actionName"`
 }
 
 type DictionarySummary struct {
@@ -151,6 +300,14 @@ type FeedSummary struct {
 	Status      string           `json:"status" xml:"status"`
 }
 
+type FixedIntervalTrigger struct {
+	IntervalSeconds int32 `json:"intervalSeconds" xml:"intervalSeconds"`
+}
+
+type FixedModeScheduleActionStartSettings struct {
+	ScheduledAt time.Time `json:"scheduledAt" xml:"scheduledAt"`
+}
+
 type FixtureSummary struct {
 	Competitors    CompetitorList `json:"competitors" xml:"competitors"`
 	FixtureGroup   string         `json:"fixtureGroup" xml:"fixtureGroup"`
@@ -158,6 +315,40 @@ type FixtureSummary struct {
 	Name           string         `json:"name" xml:"name"`
 	ScheduledStart time.Time      `json:"scheduledStart" xml:"scheduledStart"`
 	Status         string         `json:"status" xml:"status"`
+}
+
+type FrameSamplingStrategy struct {
+	Count int32  `json:"count" xml:"count"`
+	Mode  string `json:"mode" xml:"mode"`
+}
+
+type FrameSettings struct {
+	FrameSampling *FrameSamplingStrategy `json:"frameSampling" xml:"frameSampling"`
+	FrameSize     *FrameSize             `json:"frameSize" xml:"frameSize"`
+}
+
+type FrameSize struct {
+	HeightPixels int32 `json:"heightPixels" xml:"heightPixels"`
+	WidthPixels  int32 `json:"widthPixels" xml:"widthPixels"`
+}
+
+type FunctionConfig struct {
+	ClippingSettings           *ClippingSettings           `json:"clippingSettings" xml:"clippingSettings"`
+	ContextualMetadataSettings *ContextualMetadataSettings `json:"contextualMetadataSettings" xml:"contextualMetadataSettings"`
+	FrameSettings              *FrameSettings              `json:"frameSettings" xml:"frameSettings"`
+	FunctionArn                string                      `json:"functionArn" xml:"functionArn"`
+	SubtitlingSettings         *SubtitlingSettings         `json:"subtitlingSettings" xml:"subtitlingSettings"`
+	Trigger                    interface{}                 `json:"trigger" xml:"trigger"`
+}
+
+type FunctionSummary struct {
+	Arn          string          `json:"arn" xml:"arn"`
+	ContextTypes ContextTypeList `json:"contextTypes" xml:"contextTypes"`
+	Description  string          `json:"description" xml:"description"`
+	Id           string          `json:"id" xml:"id"`
+	Name         string          `json:"name" xml:"name"`
+	Status       string          `json:"status" xml:"status"`
+	Target       interface{}     `json:"target" xml:"target"`
 }
 
 type GetDictionaryRequest struct {
@@ -211,12 +402,51 @@ type GetFixtureResponse struct {
 	Status         string         `json:"status" xml:"status"`
 }
 
+type GetFunctionRequest struct {
+	Id string `json:"id" xml:"id"`
+}
+
+type GetFunctionResponse struct {
+	Arn                 string          `json:"arn" xml:"arn"`
+	ContextTypes        ContextTypeList `json:"contextTypes" xml:"contextTypes"`
+	Description         string          `json:"description" xml:"description"`
+	EventBridgeDelivery string          `json:"eventBridgeDelivery" xml:"eventBridgeDelivery"`
+	Id                  string          `json:"id" xml:"id"`
+	Name                string          `json:"name" xml:"name"`
+	References          FeedReferences  `json:"references" xml:"references"`
+	RequestExpression   string          `json:"requestExpression" xml:"requestExpression"`
+	ResponseExpression  string          `json:"responseExpression" xml:"responseExpression"`
+	Status              string          `json:"status" xml:"status"`
+	Tags                TagMap          `json:"tags" xml:"tags"`
+	Target              interface{}     `json:"target" xml:"target"`
+}
+
 type GetOutput struct {
 	Description     string      `json:"description" xml:"description"`
 	FromAssociation bool        `json:"fromAssociation" xml:"fromAssociation"`
 	Name            string      `json:"name" xml:"name"`
 	OutputConfig    interface{} `json:"outputConfig" xml:"outputConfig"`
 	Status          string      `json:"status" xml:"status"`
+}
+
+type GetQuestionSetRequest struct {
+	Id                 string `json:"id" xml:"id"`
+	QuestionSetVersion string `json:"questionSetVersion" xml:"questionSetVersion"`
+}
+
+type GetQuestionSetResponse struct {
+	Arn            string                     `json:"arn" xml:"arn"`
+	ChooseOne      ChooseOneQuestionList      `json:"chooseOne" xml:"chooseOne"`
+	Description    string                     `json:"description" xml:"description"`
+	Id             string                     `json:"id" xml:"id"`
+	LatestVersion  string                     `json:"latestVersion" xml:"latestVersion"`
+	Name           string                     `json:"name" xml:"name"`
+	References     FeedReferences             `json:"references" xml:"references"`
+	Sha256         string                     `json:"sha256" xml:"sha256"`
+	Tags           TagMap                     `json:"tags" xml:"tags"`
+	Version        string                     `json:"version" xml:"version"`
+	YesNo          YesNoQuestionList          `json:"yesNo" xml:"yesNo"`
+	YesNoPerOption YesNoPerOptionQuestionList `json:"yesNoPerOption" xml:"yesNoPerOption"`
 }
 
 type ListDictionariesRequest struct {
@@ -239,6 +469,48 @@ type ListFeedsResponse struct {
 	NextToken string          `json:"nextToken" xml:"nextToken"`
 }
 
+type ListFunctionsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListFunctionsResponse struct {
+	Functions FunctionSummaryList `json:"functions" xml:"functions"`
+	NextToken string              `json:"nextToken" xml:"nextToken"`
+}
+
+type ListQuestionSetVersionsRequest struct {
+	Id         string `json:"id" xml:"id"`
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListQuestionSetVersionsResponse struct {
+	NextToken string                        `json:"nextToken" xml:"nextToken"`
+	Versions  QuestionSetVersionSummaryList `json:"versions" xml:"versions"`
+}
+
+type ListQuestionSetsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListQuestionSetsResponse struct {
+	NextToken    string                 `json:"nextToken" xml:"nextToken"`
+	QuestionSets QuestionSetSummaryList `json:"questionSets" xml:"questionSets"`
+}
+
+type ListScheduleActionsRequest struct {
+	Id         string `json:"id" xml:"id"`
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListScheduleActionsResponse struct {
+	NextToken       string             `json:"nextToken" xml:"nextToken"`
+	ScheduleActions ScheduleActionList `json:"scheduleActions" xml:"scheduleActions"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 }
@@ -247,12 +519,59 @@ type ListTagsForResourceResponse struct {
 	Tags TagMap `json:"tags" xml:"tags"`
 }
 
+type PassthroughFunctionTarget struct {
+}
+
 type PutFeedPolicyRequest struct {
 	Id     string `json:"id" xml:"id"`
 	Policy string `json:"policy" xml:"policy"`
 }
 
 type PutFeedPolicyResponse struct {
+}
+
+type QuestionOption struct {
+	Name string `json:"name" xml:"name"`
+	Text string `json:"text" xml:"text"`
+}
+
+type QuestionSetReference struct {
+	QuestionSetId string `json:"questionSetId" xml:"questionSetId"`
+	Version       string `json:"version" xml:"version"`
+}
+
+type QuestionSetSummary struct {
+	Arn           string `json:"arn" xml:"arn"`
+	Id            string `json:"id" xml:"id"`
+	LatestVersion string `json:"latestVersion" xml:"latestVersion"`
+	Name          string `json:"name" xml:"name"`
+}
+
+type QuestionSetVersionSummary struct {
+	Description    string    `json:"description" xml:"description"`
+	LastModifiedAt time.Time `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	Sha256         string    `json:"sha256" xml:"sha256"`
+	Version        string    `json:"version" xml:"version"`
+}
+
+type RemoveClippingDataSourceConfiguration struct {
+	OutputName string `json:"outputName" xml:"outputName"`
+}
+
+type SceneTrigger struct {
+}
+
+type ScheduleAction struct {
+	ActionName         string                   `json:"actionName" xml:"actionName"`
+	Error              *ScheduleActionError     `json:"error" xml:"error"`
+	Operations         ScheduleActionOperations `json:"operations" xml:"operations"`
+	StartConfiguration interface{}              `json:"startConfiguration" xml:"startConfiguration"`
+	Status             string                   `json:"status" xml:"status"`
+}
+
+type ScheduleActionError struct {
+	ErrorCode    string `json:"errorCode" xml:"errorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"errorMessage"`
 }
 
 type SearchFilter struct {
@@ -274,6 +593,9 @@ type SearchFixturesResponse struct {
 	NextToken string             `json:"nextToken" xml:"nextToken"`
 }
 
+type ShotTrigger struct {
+}
+
 type SmithyUnit struct {
 }
 
@@ -282,6 +604,10 @@ type SubtitlingConfig struct {
 	Dictionary      string       `json:"dictionary" xml:"dictionary"`
 	Language        string       `json:"language" xml:"language"`
 	ProfanityFilter string       `json:"profanityFilter" xml:"profanityFilter"`
+}
+
+type SubtitlingSettings struct {
+	OutputName string `json:"outputName" xml:"outputName"`
 }
 
 type TagResourceRequest struct {
@@ -297,6 +623,11 @@ type TemplateGroup struct {
 type UntagResourceRequest struct {
 	ResourceArn string     `json:"resourceArn" xml:"resourceArn"`
 	TagKeys     TagKeyList `json:"tagKeys" xml:"tagKeys"`
+}
+
+type UpdateClippingDataSourceConfiguration struct {
+	DataSourceConfiguration *DataSourceConfiguration `json:"dataSourceConfiguration" xml:"dataSourceConfiguration"`
+	OutputName              string                   `json:"outputName" xml:"outputName"`
 }
 
 type UpdateDictionaryRequest struct {
@@ -335,6 +666,31 @@ type UpdateFeedResponse struct {
 	Tags          TagMap           `json:"tags" xml:"tags"`
 }
 
+type UpdateFunctionRequest struct {
+	Description         string      `json:"description" xml:"description"`
+	EventBridgeDelivery string      `json:"eventBridgeDelivery" xml:"eventBridgeDelivery"`
+	Id                  string      `json:"id" xml:"id"`
+	Name                string      `json:"name" xml:"name"`
+	RequestExpression   string      `json:"requestExpression" xml:"requestExpression"`
+	ResponseExpression  string      `json:"responseExpression" xml:"responseExpression"`
+	Target              interface{} `json:"target" xml:"target"`
+}
+
+type UpdateFunctionResponse struct {
+	Arn                 string          `json:"arn" xml:"arn"`
+	ContextTypes        ContextTypeList `json:"contextTypes" xml:"contextTypes"`
+	Description         string          `json:"description" xml:"description"`
+	EventBridgeDelivery string          `json:"eventBridgeDelivery" xml:"eventBridgeDelivery"`
+	Id                  string          `json:"id" xml:"id"`
+	Name                string          `json:"name" xml:"name"`
+	References          FeedReferences  `json:"references" xml:"references"`
+	RequestExpression   string          `json:"requestExpression" xml:"requestExpression"`
+	ResponseExpression  string          `json:"responseExpression" xml:"responseExpression"`
+	Status              string          `json:"status" xml:"status"`
+	Tags                TagMap          `json:"tags" xml:"tags"`
+	Target              interface{}     `json:"target" xml:"target"`
+}
+
 type UpdateOutput struct {
 	Description     string      `json:"description" xml:"description"`
 	FromAssociation bool        `json:"fromAssociation" xml:"fromAssociation"`
@@ -343,7 +699,52 @@ type UpdateOutput struct {
 	Status          string      `json:"status" xml:"status"`
 }
 
+type UpdateOutputStatus struct {
+	OutputName string `json:"outputName" xml:"outputName"`
+	Status     string `json:"status" xml:"status"`
+}
+
+type UpdateQuestionSetRequest struct {
+	ChooseOne      ChooseOneQuestionList      `json:"chooseOne" xml:"chooseOne"`
+	Id             string                     `json:"id" xml:"id"`
+	Name           string                     `json:"name" xml:"name"`
+	YesNo          YesNoQuestionList          `json:"yesNo" xml:"yesNo"`
+	YesNoPerOption YesNoPerOptionQuestionList `json:"yesNoPerOption" xml:"yesNoPerOption"`
+}
+
+type UpdateQuestionSetResponse struct {
+	Arn            string                     `json:"arn" xml:"arn"`
+	ChooseOne      ChooseOneQuestionList      `json:"chooseOne" xml:"chooseOne"`
+	Description    string                     `json:"description" xml:"description"`
+	Id             string                     `json:"id" xml:"id"`
+	LatestVersion  string                     `json:"latestVersion" xml:"latestVersion"`
+	Name           string                     `json:"name" xml:"name"`
+	References     FeedReferences             `json:"references" xml:"references"`
+	Sha256         string                     `json:"sha256" xml:"sha256"`
+	Tags           TagMap                     `json:"tags" xml:"tags"`
+	Version        string                     `json:"version" xml:"version"`
+	YesNo          YesNoQuestionList          `json:"yesNo" xml:"yesNo"`
+	YesNoPerOption YesNoPerOptionQuestionList `json:"yesNoPerOption" xml:"yesNoPerOption"`
+}
+
+type YesNoPerOptionQuestion struct {
+	Name     string                   `json:"name" xml:"name"`
+	Options  YesNoPerOptionOptionList `json:"options" xml:"options"`
+	Question string                   `json:"question" xml:"question"`
+}
+
+type YesNoQuestion struct {
+	Name     string `json:"name" xml:"name"`
+	Question string `json:"question" xml:"question"`
+}
+
+type ChooseOneOptionList []*QuestionOption
+
+type ChooseOneQuestionList []*ChooseOneQuestion
+
 type CompetitorList []*Competitor
+
+type ContextTypeList []string
 
 type CreateOutputList []*CreateOutput
 
@@ -357,7 +758,17 @@ type FilterValueList []string
 
 type FixtureSummaryList []*FixtureSummary
 
+type FunctionSummaryList []*FunctionSummary
+
 type GetOutputList []*GetOutput
+
+type QuestionSetSummaryList []*QuestionSetSummary
+
+type QuestionSetVersionSummaryList []*QuestionSetVersionSummary
+
+type ScheduleActionList []*ScheduleAction
+
+type ScheduleActionOperations []interface{}
 
 type SearchFilterList []*SearchFilter
 
@@ -371,6 +782,20 @@ type TemplateUriList []string
 
 type UpdateOutputList []*UpdateOutput
 
+type YesNoPerOptionOptionList []*QuestionOption
+
+type YesNoPerOptionQuestionList []*YesNoPerOptionQuestion
+
+type YesNoQuestionList []*YesNoQuestion
+
 type TagMap map[string]string
 
+type FunctionTarget interface{}
+
 type OutputConfig interface{}
+
+type ScheduleActionOperation interface{}
+
+type ScheduleActionStartConfiguration interface{}
+
+type Trigger interface{}

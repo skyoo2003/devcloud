@@ -15,6 +15,14 @@ func (b *BaseProvider) AcceptAccountLinkInvitation(ctx context.Context, input *A
 	return nil, fmt.Errorf("AcceptAccountLinkInvitation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateAccountModels(ctx context.Context, input *AssociateAccountModelsRequest) (*AssociateAccountModelsResult, error) {
+	return nil, fmt.Errorf("AssociateAccountModels: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AssociateAgentEnforcedPolicy(ctx context.Context, input *AssociateAgentEnforcedPolicyRequest) (*AssociateAgentEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("AssociateAgentEnforcedPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateConnectionAlias(ctx context.Context, input *AssociateConnectionAliasRequest) (*AssociateConnectionAliasResult, error) {
 	return nil, fmt.Errorf("AssociateConnectionAlias: %w", ErrNotImplemented)
 }
@@ -23,12 +31,56 @@ func (b *BaseProvider) AssociateIpGroups(ctx context.Context, input *AssociateIp
 	return nil, fmt.Errorf("AssociateIpGroups: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateWorkspaceAgenticConnectors(ctx context.Context, input *AssociateWorkspaceAgenticConnectorsRequest) (*AssociateWorkspaceAgenticConnectorsResult, error) {
+	return nil, fmt.Errorf("AssociateWorkspaceAgenticConnectors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AssociateWorkspaceAgenticContexts(ctx context.Context, input *AssociateWorkspaceAgenticContextsRequest) (*AssociateWorkspaceAgenticContextsResult, error) {
+	return nil, fmt.Errorf("AssociateWorkspaceAgenticContexts: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateWorkspaceApplication(ctx context.Context, input *AssociateWorkspaceApplicationRequest) (*AssociateWorkspaceApplicationResult, error) {
 	return nil, fmt.Errorf("AssociateWorkspaceApplication: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateWorkspaceEnforcedPolicy(ctx context.Context, input *AssociateWorkspaceEnforcedPolicyRequest) (*AssociateWorkspaceEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("AssociateWorkspaceEnforcedPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AssociateWorkspaceModels(ctx context.Context, input *AssociateWorkspaceModelsRequest) (*AssociateWorkspaceModelsResult, error) {
+	return nil, fmt.Errorf("AssociateWorkspaceModels: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AuthorizeIpRules(ctx context.Context, input *AuthorizeIpRulesRequest) (*AuthorizeIpRulesResult, error) {
 	return nil, fmt.Errorf("AuthorizeIpRules: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetAgentEnforcedPolicy(ctx context.Context, input *BatchGetAgentEnforcedPolicyRequest) (*BatchGetAgentEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("BatchGetAgentEnforcedPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetAgentRuntime(ctx context.Context, input *BatchGetAgentRuntimeRequest) (*BatchGetAgentRuntimeResult, error) {
+	return nil, fmt.Errorf("BatchGetAgentRuntime: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetAgenticConnector(ctx context.Context, input *BatchGetAgenticConnectorRequest) (*BatchGetAgenticConnectorResult, error) {
+	return nil, fmt.Errorf("BatchGetAgenticConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetAgenticContextMetadata(ctx context.Context, input *BatchGetAgenticContextMetadataRequest) (*BatchGetAgenticContextMetadataResult, error) {
+	return nil, fmt.Errorf("BatchGetAgenticContextMetadata: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetAgenticPersonaConfiguration(ctx context.Context, input *BatchGetAgenticPersonaConfigurationRequest) (*BatchGetAgenticPersonaConfigurationResult, error) {
+	return nil, fmt.Errorf("BatchGetAgenticPersonaConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetModel(ctx context.Context, input *BatchGetModelRequest) (*BatchGetModelResult, error) {
+	return nil, fmt.Errorf("BatchGetModel: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetWorkspaceEnforcedPolicy(ctx context.Context, input *BatchGetWorkspaceEnforcedPolicyRequest) (*BatchGetWorkspaceEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("BatchGetWorkspaceEnforcedPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CopyWorkspaceImage(ctx context.Context, input *CopyWorkspaceImageRequest) (*CopyWorkspaceImageResult, error) {
@@ -37,6 +89,18 @@ func (b *BaseProvider) CopyWorkspaceImage(ctx context.Context, input *CopyWorksp
 
 func (b *BaseProvider) CreateAccountLinkInvitation(ctx context.Context, input *CreateAccountLinkInvitationRequest) (*CreateAccountLinkInvitationResult, error) {
 	return nil, fmt.Errorf("CreateAccountLinkInvitation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAgentEnforcedPolicy(ctx context.Context, input *CreateAgentEnforcedPolicyRequest) (*CreateAgentEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("CreateAgentEnforcedPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAgenticContext(ctx context.Context, input *CreateAgenticContextRequest) (*CreateAgenticContextResult, error) {
+	return nil, fmt.Errorf("CreateAgenticContext: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAgenticPersonaConfiguration(ctx context.Context, input *CreateAgenticPersonaConfigurationRequest) (*CreateAgenticPersonaConfigurationResult, error) {
+	return nil, fmt.Errorf("CreateAgenticPersonaConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateConnectClientAddIn(ctx context.Context, input *CreateConnectClientAddInRequest) (*CreateConnectClientAddInResult, error) {
@@ -67,6 +131,10 @@ func (b *BaseProvider) CreateWorkspaceBundle(ctx context.Context, input *CreateW
 	return nil, fmt.Errorf("CreateWorkspaceBundle: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateWorkspaceEnforcedPolicy(ctx context.Context, input *CreateWorkspaceEnforcedPolicyRequest) (*CreateWorkspaceEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("CreateWorkspaceEnforcedPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateWorkspaceImage(ctx context.Context, input *CreateWorkspaceImageRequest) (*CreateWorkspaceImageResult, error) {
 	return nil, fmt.Errorf("CreateWorkspaceImage: %w", ErrNotImplemented)
 }
@@ -81,6 +149,18 @@ func (b *BaseProvider) CreateWorkspacesPool(ctx context.Context, input *CreateWo
 
 func (b *BaseProvider) DeleteAccountLinkInvitation(ctx context.Context, input *DeleteAccountLinkInvitationRequest) (*DeleteAccountLinkInvitationResult, error) {
 	return nil, fmt.Errorf("DeleteAccountLinkInvitation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAgentEnforcedPolicy(ctx context.Context, input *DeleteAgentEnforcedPolicyRequest) (*DeleteAgentEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("DeleteAgentEnforcedPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAgenticContext(ctx context.Context, input *DeleteAgenticContextRequest) (*DeleteAgenticContextResult, error) {
+	return nil, fmt.Errorf("DeleteAgenticContext: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAgenticPersonaConfiguration(ctx context.Context, input *DeleteAgenticPersonaConfigurationRequest) (*DeleteAgenticPersonaConfigurationResult, error) {
+	return nil, fmt.Errorf("DeleteAgenticPersonaConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteClientBranding(ctx context.Context, input *DeleteClientBrandingRequest) (*DeleteClientBrandingResult, error) {
@@ -105,6 +185,10 @@ func (b *BaseProvider) DeleteTags(ctx context.Context, input *DeleteTagsRequest)
 
 func (b *BaseProvider) DeleteWorkspaceBundle(ctx context.Context, input *DeleteWorkspaceBundleRequest) (*DeleteWorkspaceBundleResult, error) {
 	return nil, fmt.Errorf("DeleteWorkspaceBundle: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteWorkspaceEnforcedPolicy(ctx context.Context, input *DeleteWorkspaceEnforcedPolicyRequest) (*DeleteWorkspaceEnforcedPolicyResult, error) {
+	return nil, fmt.Errorf("DeleteWorkspaceEnforcedPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteWorkspaceImage(ctx context.Context, input *DeleteWorkspaceImageRequest) (*DeleteWorkspaceImageResult, error) {
@@ -215,6 +299,10 @@ func (b *BaseProvider) DescribeWorkspacesPools(ctx context.Context, input *Descr
 	return nil, fmt.Errorf("DescribeWorkspacesPools: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateAccountModels(ctx context.Context, input *DisassociateAccountModelsRequest) (*DisassociateAccountModelsResult, error) {
+	return nil, fmt.Errorf("DisassociateAccountModels: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateConnectionAlias(ctx context.Context, input *DisassociateConnectionAliasRequest) (*DisassociateConnectionAliasResult, error) {
 	return nil, fmt.Errorf("DisassociateConnectionAlias: %w", ErrNotImplemented)
 }
@@ -223,12 +311,36 @@ func (b *BaseProvider) DisassociateIpGroups(ctx context.Context, input *Disassoc
 	return nil, fmt.Errorf("DisassociateIpGroups: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateWorkspaceAgenticConnectors(ctx context.Context, input *DisassociateWorkspaceAgenticConnectorsRequest) (*DisassociateWorkspaceAgenticConnectorsResult, error) {
+	return nil, fmt.Errorf("DisassociateWorkspaceAgenticConnectors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisassociateWorkspaceAgenticContexts(ctx context.Context, input *DisassociateWorkspaceAgenticContextsRequest) (*DisassociateWorkspaceAgenticContextsResult, error) {
+	return nil, fmt.Errorf("DisassociateWorkspaceAgenticContexts: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateWorkspaceApplication(ctx context.Context, input *DisassociateWorkspaceApplicationRequest) (*DisassociateWorkspaceApplicationResult, error) {
 	return nil, fmt.Errorf("DisassociateWorkspaceApplication: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateWorkspaceModels(ctx context.Context, input *DisassociateWorkspaceModelsRequest) (*DisassociateWorkspaceModelsResult, error) {
+	return nil, fmt.Errorf("DisassociateWorkspaceModels: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAccountLink(ctx context.Context, input *GetAccountLinkRequest) (*GetAccountLinkResult, error) {
 	return nil, fmt.Errorf("GetAccountLink: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgenticAccountSetup(ctx context.Context, input *GetAgenticAccountSetupRequest) (*GetAgenticAccountSetupResult, error) {
+	return nil, fmt.Errorf("GetAgenticAccountSetup: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgenticContext(ctx context.Context, input *GetAgenticContextRequest) (*GetAgenticContextResult, error) {
+	return nil, fmt.Errorf("GetAgenticContext: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgenticWorkspaceConfiguration(ctx context.Context, input *GetAgenticWorkspaceConfigurationRequest) (*GetAgenticWorkspaceConfigurationResult, error) {
+	return nil, fmt.Errorf("GetAgenticWorkspaceConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ImportClientBranding(ctx context.Context, input *ImportClientBrandingRequest) (*ImportClientBrandingResult, error) {
@@ -247,8 +359,36 @@ func (b *BaseProvider) ListAccountLinks(ctx context.Context, input *ListAccountL
 	return nil, fmt.Errorf("ListAccountLinks: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListAccountModels(ctx context.Context, input *ListAccountModelsRequest) (*ListAccountModelsResult, error) {
+	return nil, fmt.Errorf("ListAccountModels: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgentEnforcedPolicies(ctx context.Context, input *ListAgentEnforcedPoliciesRequest) (*ListAgentEnforcedPoliciesResult, error) {
+	return nil, fmt.Errorf("ListAgentEnforcedPolicies: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgenticConnectors(ctx context.Context, input *ListAgenticConnectorsRequest) (*ListAgenticConnectorsResult, error) {
+	return nil, fmt.Errorf("ListAgenticConnectors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgenticContexts(ctx context.Context, input *ListAgenticContextsRequest) (*ListAgenticContextsResult, error) {
+	return nil, fmt.Errorf("ListAgenticContexts: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgenticPersonaConfigurations(ctx context.Context, input *ListAgenticPersonaConfigurationsRequest) (*ListAgenticPersonaConfigurationsResult, error) {
+	return nil, fmt.Errorf("ListAgenticPersonaConfigurations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListAvailableManagementCidrRanges(ctx context.Context, input *ListAvailableManagementCidrRangesRequest) (*ListAvailableManagementCidrRangesResult, error) {
 	return nil, fmt.Errorf("ListAvailableManagementCidrRanges: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSupportedModels(ctx context.Context, input *ListSupportedModelsRequest) (*ListSupportedModelsResult, error) {
+	return nil, fmt.Errorf("ListSupportedModels: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListWorkspaceEnforcedPolicies(ctx context.Context, input *ListWorkspaceEnforcedPoliciesRequest) (*ListWorkspaceEnforcedPoliciesResult, error) {
+	return nil, fmt.Errorf("ListWorkspaceEnforcedPolicies: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) MigrateWorkspace(ctx context.Context, input *MigrateWorkspaceRequest) (*MigrateWorkspaceResult, error) {
@@ -323,6 +463,10 @@ func (b *BaseProvider) RevokeIpRules(ctx context.Context, input *RevokeIpRulesRe
 	return nil, fmt.Errorf("RevokeIpRules: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartAgenticAccountSetup(ctx context.Context, input *StartAgenticAccountSetupRequest) (*StartAgenticAccountSetupResult, error) {
+	return nil, fmt.Errorf("StartAgenticAccountSetup: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartWorkspaces(ctx context.Context, input *StartWorkspacesRequest) (*StartWorkspacesResult, error) {
 	return nil, fmt.Errorf("StartWorkspaces: %w", ErrNotImplemented)
 }
@@ -349,6 +493,10 @@ func (b *BaseProvider) TerminateWorkspacesPool(ctx context.Context, input *Termi
 
 func (b *BaseProvider) TerminateWorkspacesPoolSession(ctx context.Context, input *TerminateWorkspacesPoolSessionRequest) (*TerminateWorkspacesPoolSessionResult, error) {
 	return nil, fmt.Errorf("TerminateWorkspacesPoolSession: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAgenticConnectorActivationStatus(ctx context.Context, input *UpdateAgenticConnectorActivationStatusRequest) (*UpdateAgenticConnectorActivationStatusResult, error) {
+	return nil, fmt.Errorf("UpdateAgenticConnectorActivationStatus: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateConnectClientAddIn(ctx context.Context, input *UpdateConnectClientAddInRequest) (*UpdateConnectClientAddInResult, error) {

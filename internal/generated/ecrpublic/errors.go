@@ -4,6 +4,74 @@ package ecrpublic
 
 import "fmt"
 
+// AssociationAlreadyExistsException is returned with HTTP status 0.
+type AssociationAlreadyExistsException struct {
+	Message string
+}
+
+func (e *AssociationAlreadyExistsException) Error() string {
+	return fmt.Sprintf("AssociationAlreadyExistsException: %s", e.Message)
+}
+
+func (e *AssociationAlreadyExistsException) ErrorCode() string {
+	return "AssociationAlreadyExistsException"
+}
+
+func (e *AssociationAlreadyExistsException) HTTPStatus() int {
+	return 0
+}
+
+// AssociationNotFoundException is returned with HTTP status 0.
+type AssociationNotFoundException struct {
+	Message string
+}
+
+func (e *AssociationNotFoundException) Error() string {
+	return fmt.Sprintf("AssociationNotFoundException: %s", e.Message)
+}
+
+func (e *AssociationNotFoundException) ErrorCode() string {
+	return "AssociationNotFoundException"
+}
+
+func (e *AssociationNotFoundException) HTTPStatus() int {
+	return 0
+}
+
+// ConflictException is returned with HTTP status 0.
+type ConflictException struct {
+	Message string
+}
+
+func (e *ConflictException) Error() string {
+	return fmt.Sprintf("ConflictException: %s", e.Message)
+}
+
+func (e *ConflictException) ErrorCode() string {
+	return "ConflictException"
+}
+
+func (e *ConflictException) HTTPStatus() int {
+	return 0
+}
+
+// DeletionNotAllowedException is returned with HTTP status 0.
+type DeletionNotAllowedException struct {
+	Message string
+}
+
+func (e *DeletionNotAllowedException) Error() string {
+	return fmt.Sprintf("DeletionNotAllowedException: %s", e.Message)
+}
+
+func (e *DeletionNotAllowedException) ErrorCode() string {
+	return "DeletionNotAllowedException"
+}
+
+func (e *DeletionNotAllowedException) HTTPStatus() int {
+	return 0
+}
+
 // EmptyUploadException is returned with HTTP status 0.
 type EmptyUploadException struct {
 	Message string
@@ -18,6 +86,23 @@ func (e *EmptyUploadException) ErrorCode() string {
 }
 
 func (e *EmptyUploadException) HTTPStatus() int {
+	return 0
+}
+
+// EntitlementNotFoundException is returned with HTTP status 0.
+type EntitlementNotFoundException struct {
+	Message string
+}
+
+func (e *EntitlementNotFoundException) Error() string {
+	return fmt.Sprintf("EntitlementNotFoundException: %s", e.Message)
+}
+
+func (e *EntitlementNotFoundException) ErrorCode() string {
+	return "EntitlementNotFoundException"
+}
+
+func (e *EntitlementNotFoundException) HTTPStatus() int {
 	return 0
 }
 
@@ -225,6 +310,23 @@ func (e *LimitExceededException) HTTPStatus() int {
 	return 0
 }
 
+// PublisherReportNotFoundException is returned with HTTP status 0.
+type PublisherReportNotFoundException struct {
+	Message string
+}
+
+func (e *PublisherReportNotFoundException) Error() string {
+	return fmt.Sprintf("PublisherReportNotFoundException: %s", e.Message)
+}
+
+func (e *PublisherReportNotFoundException) ErrorCode() string {
+	return "PublisherReportNotFoundException"
+}
+
+func (e *PublisherReportNotFoundException) HTTPStatus() int {
+	return 0
+}
+
 // ReferencedImagesNotFoundException is returned with HTTP status 0.
 type ReferencedImagesNotFoundException struct {
 	Message string
@@ -344,6 +446,23 @@ func (e *RepositoryPolicyNotFoundException) HTTPStatus() int {
 	return 0
 }
 
+// ScanNotFoundException is returned with HTTP status 0.
+type ScanNotFoundException struct {
+	Message string
+}
+
+func (e *ScanNotFoundException) Error() string {
+	return fmt.Sprintf("ScanNotFoundException: %s", e.Message)
+}
+
+func (e *ScanNotFoundException) ErrorCode() string {
+	return "ScanNotFoundException"
+}
+
+func (e *ScanNotFoundException) HTTPStatus() int {
+	return 0
+}
+
 // ServerException is returned with HTTP status 0.
 type ServerException struct {
 	Message string
@@ -409,5 +528,22 @@ func (e *UploadNotFoundException) ErrorCode() string {
 }
 
 func (e *UploadNotFoundException) HTTPStatus() int {
+	return 0
+}
+
+// ValidationException is returned with HTTP status 0.
+type ValidationException struct {
+	Message string
+}
+
+func (e *ValidationException) Error() string {
+	return fmt.Sprintf("ValidationException: %s", e.Message)
+}
+
+func (e *ValidationException) ErrorCode() string {
+	return "ValidationException"
+}
+
+func (e *ValidationException) HTTPStatus() int {
 	return 0
 }

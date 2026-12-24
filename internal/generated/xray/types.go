@@ -47,6 +47,10 @@ type CancelTraceRetrievalRequest struct {
 type CancelTraceRetrievalResult struct {
 }
 
+type CloudWatchLogsConfiguration struct {
+	SpansLogGroupKmsKeyId string `json:"spansLogGroupKmsKeyId" xml:"SpansLogGroupKmsKeyId"`
+}
+
 type CreateGroupRequest struct {
 	FilterExpression      string                 `json:"filterExpression" xml:"FilterExpression"`
 	GroupName             string                 `json:"groupName" xml:"GroupName"`
@@ -854,7 +858,8 @@ type UpdateSamplingRuleResult struct {
 }
 
 type UpdateTraceSegmentDestinationRequest struct {
-	Destination string `json:"destination" xml:"Destination"`
+	CloudWatchLogsConfiguration *CloudWatchLogsConfiguration `json:"cloudWatchLogsConfiguration" xml:"CloudWatchLogsConfiguration"`
+	Destination                 string                       `json:"destination" xml:"Destination"`
 }
 
 type UpdateTraceSegmentDestinationResult struct {

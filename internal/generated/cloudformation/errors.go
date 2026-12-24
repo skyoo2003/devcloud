@@ -496,3 +496,37 @@ func (e *TypeNotFoundException) ErrorCode() string {
 func (e *TypeNotFoundException) HTTPStatus() int {
 	return 404
 }
+
+// TypePolicyNotFoundException is returned with HTTP status 404.
+type TypePolicyNotFoundException struct {
+	Message string
+}
+
+func (e *TypePolicyNotFoundException) Error() string {
+	return fmt.Sprintf("TypePolicyNotFoundException: %s", e.Message)
+}
+
+func (e *TypePolicyNotFoundException) ErrorCode() string {
+	return "TypePolicyNotFoundException"
+}
+
+func (e *TypePolicyNotFoundException) HTTPStatus() int {
+	return 404
+}
+
+// ValidationException is returned with HTTP status 400.
+type ValidationException struct {
+	Message string
+}
+
+func (e *ValidationException) Error() string {
+	return fmt.Sprintf("ValidationException: %s", e.Message)
+}
+
+func (e *ValidationException) ErrorCode() string {
+	return "ValidationException"
+}
+
+func (e *ValidationException) HTTPStatus() int {
+	return 400
+}

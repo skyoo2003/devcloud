@@ -22,6 +22,8 @@ type AdminAppLicenseUsageRecord struct {
 }
 
 type AgentAccessConfig struct {
+	KmsKeyArn                string                 `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	ReplaySessionEnabled     bool                   `json:"replaySessionEnabled" xml:"ReplaySessionEnabled"`
 	S3BucketArn              string                 `json:"s3BucketArn" xml:"S3BucketArn"`
 	ScreenImageFormat        string                 `json:"screenImageFormat" xml:"ScreenImageFormat"`
 	ScreenResolution         string                 `json:"screenResolution" xml:"ScreenResolution"`
@@ -31,6 +33,8 @@ type AgentAccessConfig struct {
 }
 
 type AgentAccessConfigForUpdate struct {
+	KmsKeyArn                string                 `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	ReplaySessionEnabled     bool                   `json:"replaySessionEnabled" xml:"ReplaySessionEnabled"`
 	S3BucketArn              string                 `json:"s3BucketArn" xml:"S3BucketArn"`
 	ScreenImageFormat        string                 `json:"screenImageFormat" xml:"ScreenImageFormat"`
 	ScreenResolution         string                 `json:"screenResolution" xml:"ScreenResolution"`
@@ -356,23 +360,24 @@ type CreateFleetResult struct {
 }
 
 type CreateImageBuilderRequest struct {
-	AccessEndpoints             AccessEndpointList `json:"accessEndpoints" xml:"AccessEndpoints"`
-	AppstreamAgentVersion       string             `json:"appstreamAgentVersion" xml:"AppstreamAgentVersion"`
-	Description                 string             `json:"description" xml:"Description"`
-	DisableIMDSV1               bool               `json:"disableIMDSV1" xml:"DisableIMDSV1"`
-	DisplayName                 string             `json:"displayName" xml:"DisplayName"`
-	DomainJoinInfo              *DomainJoinInfo    `json:"domainJoinInfo" xml:"DomainJoinInfo"`
-	EnableDefaultInternetAccess bool               `json:"enableDefaultInternetAccess" xml:"EnableDefaultInternetAccess"`
-	IamRoleArn                  string             `json:"iamRoleArn" xml:"IamRoleArn"`
-	ImageArn                    string             `json:"imageArn" xml:"ImageArn"`
-	ImageName                   string             `json:"imageName" xml:"ImageName"`
-	InstanceType                string             `json:"instanceType" xml:"InstanceType"`
-	Name                        string             `json:"name" xml:"Name"`
-	RootVolumeConfig            *VolumeConfig      `json:"rootVolumeConfig" xml:"RootVolumeConfig"`
-	SoftwaresToInstall          StringList         `json:"softwaresToInstall" xml:"SoftwaresToInstall"`
-	SoftwaresToUninstall        StringList         `json:"softwaresToUninstall" xml:"SoftwaresToUninstall"`
-	Tags                        Tags               `json:"tags" xml:"Tags"`
-	VpcConfig                   *VpcConfig         `json:"vpcConfig" xml:"VpcConfig"`
+	AccessEndpoints             AccessEndpointList             `json:"accessEndpoints" xml:"AccessEndpoints"`
+	AgentAccessConfig           *ImageBuilderAgentAccessConfig `json:"agentAccessConfig" xml:"AgentAccessConfig"`
+	AppstreamAgentVersion       string                         `json:"appstreamAgentVersion" xml:"AppstreamAgentVersion"`
+	Description                 string                         `json:"description" xml:"Description"`
+	DisableIMDSV1               bool                           `json:"disableIMDSV1" xml:"DisableIMDSV1"`
+	DisplayName                 string                         `json:"displayName" xml:"DisplayName"`
+	DomainJoinInfo              *DomainJoinInfo                `json:"domainJoinInfo" xml:"DomainJoinInfo"`
+	EnableDefaultInternetAccess bool                           `json:"enableDefaultInternetAccess" xml:"EnableDefaultInternetAccess"`
+	IamRoleArn                  string                         `json:"iamRoleArn" xml:"IamRoleArn"`
+	ImageArn                    string                         `json:"imageArn" xml:"ImageArn"`
+	ImageName                   string                         `json:"imageName" xml:"ImageName"`
+	InstanceType                string                         `json:"instanceType" xml:"InstanceType"`
+	Name                        string                         `json:"name" xml:"Name"`
+	RootVolumeConfig            *VolumeConfig                  `json:"rootVolumeConfig" xml:"RootVolumeConfig"`
+	SoftwaresToInstall          StringList                     `json:"softwaresToInstall" xml:"SoftwaresToInstall"`
+	SoftwaresToUninstall        StringList                     `json:"softwaresToUninstall" xml:"SoftwaresToUninstall"`
+	Tags                        Tags                           `json:"tags" xml:"Tags"`
+	VpcConfig                   *VpcConfig                     `json:"vpcConfig" xml:"VpcConfig"`
 }
 
 type CreateImageBuilderResult struct {
@@ -408,20 +413,23 @@ type CreateImportedImageResult struct {
 }
 
 type CreateStackRequest struct {
-	AccessEndpoints             AccessEndpointList           `json:"accessEndpoints" xml:"AccessEndpoints"`
-	AgentAccessConfig           *AgentAccessConfig           `json:"agentAccessConfig" xml:"AgentAccessConfig"`
-	ApplicationSettings         *ApplicationSettings         `json:"applicationSettings" xml:"ApplicationSettings"`
-	ContentRedirection          *ContentRedirection          `json:"contentRedirection" xml:"ContentRedirection"`
-	Description                 string                       `json:"description" xml:"Description"`
-	DisplayName                 string                       `json:"displayName" xml:"DisplayName"`
-	EmbedHostDomains            EmbedHostDomains             `json:"embedHostDomains" xml:"EmbedHostDomains"`
-	FeedbackURL                 string                       `json:"feedbackURL" xml:"FeedbackURL"`
-	Name                        string                       `json:"name" xml:"Name"`
-	RedirectURL                 string                       `json:"redirectURL" xml:"RedirectURL"`
-	StorageConnectors           StorageConnectorList         `json:"storageConnectors" xml:"StorageConnectors"`
-	StreamingExperienceSettings *StreamingExperienceSettings `json:"streamingExperienceSettings" xml:"StreamingExperienceSettings"`
-	Tags                        Tags                         `json:"tags" xml:"Tags"`
-	UserSettings                UserSettingList              `json:"userSettings" xml:"UserSettings"`
+	AccessEndpoints                AccessEndpointList             `json:"accessEndpoints" xml:"AccessEndpoints"`
+	AgentAccessConfig              *AgentAccessConfig             `json:"agentAccessConfig" xml:"AgentAccessConfig"`
+	ApplicationSettings            *ApplicationSettings           `json:"applicationSettings" xml:"ApplicationSettings"`
+	ContentRedirection             *ContentRedirection            `json:"contentRedirection" xml:"ContentRedirection"`
+	Description                    string                         `json:"description" xml:"Description"`
+	DisplayName                    string                         `json:"displayName" xml:"DisplayName"`
+	EmbedHostDomains               EmbedHostDomains               `json:"embedHostDomains" xml:"EmbedHostDomains"`
+	FeedbackURL                    string                         `json:"feedbackURL" xml:"FeedbackURL"`
+	Name                           string                         `json:"name" xml:"Name"`
+	NetworkOptimizerConfiguration  *NetworkOptimizerConfiguration `json:"networkOptimizerConfiguration" xml:"NetworkOptimizerConfiguration"`
+	RedirectURL                    string                         `json:"redirectURL" xml:"RedirectURL"`
+	StorageConnectorAuthentication string                         `json:"storageConnectorAuthentication" xml:"StorageConnectorAuthentication"`
+	StorageConnectors              StorageConnectorList           `json:"storageConnectors" xml:"StorageConnectors"`
+	StreamingExperienceSettings    *StreamingExperienceSettings   `json:"streamingExperienceSettings" xml:"StreamingExperienceSettings"`
+	Tags                           Tags                           `json:"tags" xml:"Tags"`
+	UserSettings                   UserSettingList                `json:"userSettings" xml:"UserSettings"`
+	WebAuthnRedirection            *WebAuthnRedirection           `json:"webAuthnRedirection" xml:"WebAuthnRedirection"`
 }
 
 type CreateStackResult struct {
@@ -982,12 +990,14 @@ type Image struct {
 	ImageErrors                 ResourceErrors          `json:"imageErrors" xml:"ImageErrors"`
 	ImagePermissions            *ImagePermissions       `json:"imagePermissions" xml:"ImagePermissions"`
 	ImageSharedWithOthers       string                  `json:"imageSharedWithOthers" xml:"ImageSharedWithOthers"`
+	ImageSoftwareMetadata       *ImageSoftwareMetadata  `json:"imageSoftwareMetadata" xml:"ImageSoftwareMetadata"`
 	ImageType                   string                  `json:"imageType" xml:"ImageType"`
 	LatestAppstreamAgentVersion string                  `json:"latestAppstreamAgentVersion" xml:"LatestAppstreamAgentVersion"`
 	ManagedSoftwareIncluded     bool                    `json:"managedSoftwareIncluded" xml:"ManagedSoftwareIncluded"`
 	Name                        string                  `json:"name" xml:"Name"`
 	Platform                    string                  `json:"platform" xml:"Platform"`
 	PublicBaseImageReleasedDate time.Time               `json:"publicBaseImageReleasedDate" xml:"PublicBaseImageReleasedDate"`
+	RootVolumeConfig            *VolumeConfig           `json:"rootVolumeConfig" xml:"RootVolumeConfig"`
 	State                       string                  `json:"state" xml:"State"`
 	StateChangeReason           *ImageStateChangeReason `json:"stateChangeReason" xml:"StateChangeReason"`
 	SupportedInstanceFamilies   StringList              `json:"supportedInstanceFamilies" xml:"SupportedInstanceFamilies"`
@@ -996,6 +1006,7 @@ type Image struct {
 
 type ImageBuilder struct {
 	AccessEndpoints             AccessEndpointList             `json:"accessEndpoints" xml:"AccessEndpoints"`
+	AgentAccessConfig           *ImageBuilderAgentAccessConfig `json:"agentAccessConfig" xml:"AgentAccessConfig"`
 	AppstreamAgentVersion       string                         `json:"appstreamAgentVersion" xml:"AppstreamAgentVersion"`
 	Arn                         string                         `json:"arn" xml:"Arn"`
 	CreatedTime                 time.Time                      `json:"createdTime" xml:"CreatedTime"`
@@ -1018,6 +1029,24 @@ type ImageBuilder struct {
 	VpcConfig                   *VpcConfig                     `json:"vpcConfig" xml:"VpcConfig"`
 }
 
+type ImageBuilderAgentAccessConfig struct {
+	S3BucketArn              string                 `json:"s3BucketArn" xml:"S3BucketArn"`
+	ScreenImageFormat        string                 `json:"screenImageFormat" xml:"ScreenImageFormat"`
+	ScreenResolution         string                 `json:"screenResolution" xml:"ScreenResolution"`
+	ScreenshotsUploadEnabled bool                   `json:"screenshotsUploadEnabled" xml:"ScreenshotsUploadEnabled"`
+	Settings                 AgentAccessSettingList `json:"settings" xml:"Settings"`
+	UserControlMode          string                 `json:"userControlMode" xml:"UserControlMode"`
+}
+
+type ImageBuilderAgentAccessConfigForUpdate struct {
+	S3BucketArn              string                 `json:"s3BucketArn" xml:"S3BucketArn"`
+	ScreenImageFormat        string                 `json:"screenImageFormat" xml:"ScreenImageFormat"`
+	ScreenResolution         string                 `json:"screenResolution" xml:"ScreenResolution"`
+	ScreenshotsUploadEnabled bool                   `json:"screenshotsUploadEnabled" xml:"ScreenshotsUploadEnabled"`
+	Settings                 AgentAccessSettingList `json:"settings" xml:"Settings"`
+	UserControlMode          string                 `json:"userControlMode" xml:"UserControlMode"`
+}
+
 type ImageBuilderStateChangeReason struct {
 	Code    string `json:"code" xml:"Code"`
 	Message string `json:"message" xml:"Message"`
@@ -1026,6 +1055,10 @@ type ImageBuilderStateChangeReason struct {
 type ImagePermissions struct {
 	AllowFleet        bool `json:"allowFleet" xml:"allowFleet"`
 	AllowImageBuilder bool `json:"allowImageBuilder" xml:"allowImageBuilder"`
+}
+
+type ImageSoftwareMetadata struct {
+	NvidiaGridDriverVersion string `json:"nvidiaGridDriverVersion" xml:"nvidiaGridDriverVersion"`
 }
 
 type ImageStateChangeReason struct {
@@ -1095,6 +1128,10 @@ type NetworkAccessConfiguration struct {
 	EniPrivateIpAddress string     `json:"eniPrivateIpAddress" xml:"EniPrivateIpAddress"`
 }
 
+type NetworkOptimizerConfiguration struct {
+	Status string `json:"status" xml:"Status"`
+}
+
 type ResourceError struct {
 	ErrorCode      string    `json:"errorCode" xml:"ErrorCode"`
 	ErrorMessage   string    `json:"errorMessage" xml:"ErrorMessage"`
@@ -1149,22 +1186,25 @@ type SoftwareAssociations struct {
 }
 
 type Stack struct {
-	AccessEndpoints             AccessEndpointList           `json:"accessEndpoints" xml:"AccessEndpoints"`
-	AgentAccessConfig           *AgentAccessConfig           `json:"agentAccessConfig" xml:"AgentAccessConfig"`
-	ApplicationSettings         *ApplicationSettingsResponse `json:"applicationSettings" xml:"ApplicationSettings"`
-	Arn                         string                       `json:"arn" xml:"Arn"`
-	ContentRedirection          *ContentRedirection          `json:"contentRedirection" xml:"ContentRedirection"`
-	CreatedTime                 time.Time                    `json:"createdTime" xml:"CreatedTime"`
-	Description                 string                       `json:"description" xml:"Description"`
-	DisplayName                 string                       `json:"displayName" xml:"DisplayName"`
-	EmbedHostDomains            EmbedHostDomains             `json:"embedHostDomains" xml:"EmbedHostDomains"`
-	FeedbackURL                 string                       `json:"feedbackURL" xml:"FeedbackURL"`
-	Name                        string                       `json:"name" xml:"Name"`
-	RedirectURL                 string                       `json:"redirectURL" xml:"RedirectURL"`
-	StackErrors                 StackErrors                  `json:"stackErrors" xml:"StackErrors"`
-	StorageConnectors           StorageConnectorList         `json:"storageConnectors" xml:"StorageConnectors"`
-	StreamingExperienceSettings *StreamingExperienceSettings `json:"streamingExperienceSettings" xml:"StreamingExperienceSettings"`
-	UserSettings                UserSettingList              `json:"userSettings" xml:"UserSettings"`
+	AccessEndpoints                AccessEndpointList             `json:"accessEndpoints" xml:"AccessEndpoints"`
+	AgentAccessConfig              *AgentAccessConfig             `json:"agentAccessConfig" xml:"AgentAccessConfig"`
+	ApplicationSettings            *ApplicationSettingsResponse   `json:"applicationSettings" xml:"ApplicationSettings"`
+	Arn                            string                         `json:"arn" xml:"Arn"`
+	ContentRedirection             *ContentRedirection            `json:"contentRedirection" xml:"ContentRedirection"`
+	CreatedTime                    time.Time                      `json:"createdTime" xml:"CreatedTime"`
+	Description                    string                         `json:"description" xml:"Description"`
+	DisplayName                    string                         `json:"displayName" xml:"DisplayName"`
+	EmbedHostDomains               EmbedHostDomains               `json:"embedHostDomains" xml:"EmbedHostDomains"`
+	FeedbackURL                    string                         `json:"feedbackURL" xml:"FeedbackURL"`
+	Name                           string                         `json:"name" xml:"Name"`
+	NetworkOptimizerConfiguration  *NetworkOptimizerConfiguration `json:"networkOptimizerConfiguration" xml:"NetworkOptimizerConfiguration"`
+	RedirectURL                    string                         `json:"redirectURL" xml:"RedirectURL"`
+	StackErrors                    StackErrors                    `json:"stackErrors" xml:"StackErrors"`
+	StorageConnectorAuthentication string                         `json:"storageConnectorAuthentication" xml:"StorageConnectorAuthentication"`
+	StorageConnectors              StorageConnectorList           `json:"storageConnectors" xml:"StorageConnectors"`
+	StreamingExperienceSettings    *StreamingExperienceSettings   `json:"streamingExperienceSettings" xml:"StreamingExperienceSettings"`
+	UserSettings                   UserSettingList                `json:"userSettings" xml:"UserSettings"`
+	WebAuthnRedirection            *WebAuthnRedirection           `json:"webAuthnRedirection" xml:"WebAuthnRedirection"`
 }
 
 type StackError struct {
@@ -1358,6 +1398,18 @@ type UpdateFleetResult struct {
 	Fleet *Fleet `json:"fleet" xml:"Fleet"`
 }
 
+type UpdateImageBuilderRequest struct {
+	AgentAccessConfig  *ImageBuilderAgentAccessConfigForUpdate `json:"agentAccessConfig" xml:"AgentAccessConfig"`
+	AttributesToDelete ImageBuilderAttributes                  `json:"attributesToDelete" xml:"AttributesToDelete"`
+	Description        string                                  `json:"description" xml:"Description"`
+	DisplayName        string                                  `json:"displayName" xml:"DisplayName"`
+	Name               string                                  `json:"name" xml:"Name"`
+}
+
+type UpdateImageBuilderResult struct {
+	ImageBuilder *ImageBuilder `json:"imageBuilder" xml:"ImageBuilder"`
+}
+
 type UpdateImagePermissionsRequest struct {
 	ImagePermissions *ImagePermissions `json:"imagePermissions" xml:"ImagePermissions"`
 	Name             string            `json:"name" xml:"Name"`
@@ -1368,21 +1420,24 @@ type UpdateImagePermissionsResult struct {
 }
 
 type UpdateStackRequest struct {
-	AccessEndpoints             AccessEndpointList           `json:"accessEndpoints" xml:"AccessEndpoints"`
-	AgentAccessConfig           *AgentAccessConfigForUpdate  `json:"agentAccessConfig" xml:"AgentAccessConfig"`
-	ApplicationSettings         *ApplicationSettings         `json:"applicationSettings" xml:"ApplicationSettings"`
-	AttributesToDelete          StackAttributes              `json:"attributesToDelete" xml:"AttributesToDelete"`
-	ContentRedirection          *ContentRedirection          `json:"contentRedirection" xml:"ContentRedirection"`
-	DeleteStorageConnectors     bool                         `json:"deleteStorageConnectors" xml:"DeleteStorageConnectors"`
-	Description                 string                       `json:"description" xml:"Description"`
-	DisplayName                 string                       `json:"displayName" xml:"DisplayName"`
-	EmbedHostDomains            EmbedHostDomains             `json:"embedHostDomains" xml:"EmbedHostDomains"`
-	FeedbackURL                 string                       `json:"feedbackURL" xml:"FeedbackURL"`
-	Name                        string                       `json:"name" xml:"Name"`
-	RedirectURL                 string                       `json:"redirectURL" xml:"RedirectURL"`
-	StorageConnectors           StorageConnectorList         `json:"storageConnectors" xml:"StorageConnectors"`
-	StreamingExperienceSettings *StreamingExperienceSettings `json:"streamingExperienceSettings" xml:"StreamingExperienceSettings"`
-	UserSettings                UserSettingList              `json:"userSettings" xml:"UserSettings"`
+	AccessEndpoints                AccessEndpointList             `json:"accessEndpoints" xml:"AccessEndpoints"`
+	AgentAccessConfig              *AgentAccessConfigForUpdate    `json:"agentAccessConfig" xml:"AgentAccessConfig"`
+	ApplicationSettings            *ApplicationSettings           `json:"applicationSettings" xml:"ApplicationSettings"`
+	AttributesToDelete             StackAttributes                `json:"attributesToDelete" xml:"AttributesToDelete"`
+	ContentRedirection             *ContentRedirection            `json:"contentRedirection" xml:"ContentRedirection"`
+	DeleteStorageConnectors        bool                           `json:"deleteStorageConnectors" xml:"DeleteStorageConnectors"`
+	Description                    string                         `json:"description" xml:"Description"`
+	DisplayName                    string                         `json:"displayName" xml:"DisplayName"`
+	EmbedHostDomains               EmbedHostDomains               `json:"embedHostDomains" xml:"EmbedHostDomains"`
+	FeedbackURL                    string                         `json:"feedbackURL" xml:"FeedbackURL"`
+	Name                           string                         `json:"name" xml:"Name"`
+	NetworkOptimizerConfiguration  *NetworkOptimizerConfiguration `json:"networkOptimizerConfiguration" xml:"NetworkOptimizerConfiguration"`
+	RedirectURL                    string                         `json:"redirectURL" xml:"RedirectURL"`
+	StorageConnectorAuthentication string                         `json:"storageConnectorAuthentication" xml:"StorageConnectorAuthentication"`
+	StorageConnectors              StorageConnectorList           `json:"storageConnectors" xml:"StorageConnectors"`
+	StreamingExperienceSettings    *StreamingExperienceSettings   `json:"streamingExperienceSettings" xml:"StreamingExperienceSettings"`
+	UserSettings                   UserSettingList                `json:"userSettings" xml:"UserSettings"`
+	WebAuthnRedirection            *WebAuthnRedirection           `json:"webAuthnRedirection" xml:"WebAuthnRedirection"`
 }
 
 type UpdateStackResult struct {
@@ -1456,6 +1511,11 @@ type VpcConfig struct {
 	SubnetIds        SubnetIdList        `json:"subnetIds" xml:"SubnetIds"`
 }
 
+type WebAuthnRedirection struct {
+	Enabled                  bool                     `json:"enabled" xml:"Enabled"`
+	ProcessCompatibilityList ProcessCompatibilityList `json:"processCompatibilityList" xml:"ProcessCompatibilityList"`
+}
+
 type AccessEndpointList []*AccessEndpoint
 
 type AdminAppLicenseUsageList []*AdminAppLicenseUsageRecord
@@ -1510,6 +1570,8 @@ type FleetErrors []*FleetError
 
 type FleetList []*Fleet
 
+type ImageBuilderAttributes []string
+
 type ImageBuilderList []*ImageBuilder
 
 type ImageList []*Image
@@ -1519,6 +1581,8 @@ type LastReportGenerationExecutionErrors []*LastReportGenerationExecutionError
 type OrganizationalUnitDistinguishedNamesList []string
 
 type Platforms []string
+
+type ProcessCompatibilityList []string
 
 type ResourceErrors []*ResourceError
 

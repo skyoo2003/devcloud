@@ -166,7 +166,9 @@ type CreateDeploymentGroupInput struct {
 	BlueGreenDeploymentConfiguration *BlueGreenDeploymentConfiguration `json:"blueGreenDeploymentConfiguration" xml:"blueGreenDeploymentConfiguration"`
 	DeploymentConfigName             string                            `json:"deploymentConfigName" xml:"deploymentConfigName"`
 	DeploymentGroupName              string                            `json:"deploymentGroupName" xml:"deploymentGroupName"`
+	DeploymentQueue                  *DeploymentQueue                  `json:"deploymentQueue" xml:"deploymentQueue"`
 	DeploymentStyle                  *DeploymentStyle                  `json:"deploymentStyle" xml:"deploymentStyle"`
+	Ec2DeploymentOptions             *EC2DeploymentOptions             `json:"ec2DeploymentOptions" xml:"ec2DeploymentOptions"`
 	Ec2TagFilters                    EC2TagFilterList                  `json:"ec2TagFilters" xml:"ec2TagFilters"`
 	Ec2TagSet                        *EC2TagSet                        `json:"ec2TagSet" xml:"ec2TagSet"`
 	EcsServices                      ECSServiceList                    `json:"ecsServices" xml:"ecsServices"`
@@ -189,10 +191,13 @@ type CreateDeploymentInput struct {
 	AutoRollbackConfiguration     *AutoRollbackConfiguration `json:"autoRollbackConfiguration" xml:"autoRollbackConfiguration"`
 	DeploymentConfigName          string                     `json:"deploymentConfigName" xml:"deploymentConfigName"`
 	DeploymentGroupName           string                     `json:"deploymentGroupName" xml:"deploymentGroupName"`
+	DeploymentMode                string                     `json:"deploymentMode" xml:"deploymentMode"`
 	Description                   string                     `json:"description" xml:"description"`
+	Ec2DeploymentOptions          *EC2DeploymentOptions      `json:"ec2DeploymentOptions" xml:"ec2DeploymentOptions"`
 	FileExistsBehavior            string                     `json:"fileExistsBehavior" xml:"fileExistsBehavior"`
 	IgnoreApplicationStopFailures bool                       `json:"ignoreApplicationStopFailures" xml:"ignoreApplicationStopFailures"`
 	OverrideAlarmConfiguration    *AlarmConfiguration        `json:"overrideAlarmConfiguration" xml:"overrideAlarmConfiguration"`
+	Priority                      string                     `json:"priority" xml:"priority"`
 	Revision                      *RevisionLocation          `json:"revision" xml:"revision"`
 	TargetInstances               *TargetInstances           `json:"targetInstances" xml:"targetInstances"`
 	UpdateOutdatedInstancesOnly   bool                       `json:"updateOutdatedInstancesOnly" xml:"updateOutdatedInstancesOnly"`
@@ -254,7 +259,9 @@ type DeploymentGroupInfo struct {
 	DeploymentConfigName             string                            `json:"deploymentConfigName" xml:"deploymentConfigName"`
 	DeploymentGroupId                string                            `json:"deploymentGroupId" xml:"deploymentGroupId"`
 	DeploymentGroupName              string                            `json:"deploymentGroupName" xml:"deploymentGroupName"`
+	DeploymentQueue                  *DeploymentQueue                  `json:"deploymentQueue" xml:"deploymentQueue"`
 	DeploymentStyle                  *DeploymentStyle                  `json:"deploymentStyle" xml:"deploymentStyle"`
+	Ec2DeploymentOptions             *EC2DeploymentOptions             `json:"ec2DeploymentOptions" xml:"ec2DeploymentOptions"`
 	Ec2TagFilters                    EC2TagFilterList                  `json:"ec2TagFilters" xml:"ec2TagFilters"`
 	Ec2TagSet                        *EC2TagSet                        `json:"ec2TagSet" xml:"ec2TagSet"`
 	EcsServices                      ECSServiceList                    `json:"ecsServices" xml:"ecsServices"`
@@ -282,10 +289,12 @@ type DeploymentInfo struct {
 	DeploymentConfigName               string                            `json:"deploymentConfigName" xml:"deploymentConfigName"`
 	DeploymentGroupName                string                            `json:"deploymentGroupName" xml:"deploymentGroupName"`
 	DeploymentId                       string                            `json:"deploymentId" xml:"deploymentId"`
+	DeploymentMode                     string                            `json:"deploymentMode" xml:"deploymentMode"`
 	DeploymentOverview                 *DeploymentOverview               `json:"deploymentOverview" xml:"deploymentOverview"`
 	DeploymentStatusMessages           DeploymentStatusMessageList       `json:"deploymentStatusMessages" xml:"deploymentStatusMessages"`
 	DeploymentStyle                    *DeploymentStyle                  `json:"deploymentStyle" xml:"deploymentStyle"`
 	Description                        string                            `json:"description" xml:"description"`
+	Ec2DeploymentOptions               *EC2DeploymentOptions             `json:"ec2DeploymentOptions" xml:"ec2DeploymentOptions"`
 	ErrorInformation                   *ErrorInformation                 `json:"errorInformation" xml:"errorInformation"`
 	ExternalId                         string                            `json:"externalId" xml:"externalId"`
 	FileExistsBehavior                 string                            `json:"fileExistsBehavior" xml:"fileExistsBehavior"`
@@ -294,6 +303,7 @@ type DeploymentInfo struct {
 	LoadBalancerInfo                   *LoadBalancerInfo                 `json:"loadBalancerInfo" xml:"loadBalancerInfo"`
 	OverrideAlarmConfiguration         *AlarmConfiguration               `json:"overrideAlarmConfiguration" xml:"overrideAlarmConfiguration"`
 	PreviousRevision                   *RevisionLocation                 `json:"previousRevision" xml:"previousRevision"`
+	Priority                           string                            `json:"priority" xml:"priority"`
 	RelatedDeployments                 *RelatedDeployments               `json:"relatedDeployments" xml:"relatedDeployments"`
 	Revision                           *RevisionLocation                 `json:"revision" xml:"revision"`
 	RollbackInfo                       *RollbackInfo                     `json:"rollbackInfo" xml:"rollbackInfo"`
@@ -301,6 +311,7 @@ type DeploymentInfo struct {
 	Status                             string                            `json:"status" xml:"status"`
 	TargetInstances                    *TargetInstances                  `json:"targetInstances" xml:"targetInstances"`
 	UpdateOutdatedInstancesOnly        bool                              `json:"updateOutdatedInstancesOnly" xml:"updateOutdatedInstancesOnly"`
+	WaitInfo                           *DeploymentWaitInfo               `json:"waitInfo" xml:"waitInfo"`
 }
 
 type DeploymentOverview struct {
@@ -310,6 +321,10 @@ type DeploymentOverview struct {
 	Ready      int64 `json:"ready" xml:"Ready"`
 	Skipped    int64 `json:"skipped" xml:"Skipped"`
 	Succeeded  int64 `json:"succeeded" xml:"Succeeded"`
+}
+
+type DeploymentQueue struct {
+	Status string `json:"status" xml:"status"`
 }
 
 type DeploymentReadyOption struct {
@@ -330,6 +345,11 @@ type DeploymentTarget struct {
 	LambdaTarget         *LambdaTarget         `json:"lambdaTarget" xml:"lambdaTarget"`
 }
 
+type DeploymentWaitInfo struct {
+	Reason                    string `json:"reason" xml:"reason"`
+	WaitingBehindDeploymentId string `json:"waitingBehindDeploymentId" xml:"waitingBehindDeploymentId"`
+}
+
 type DeregisterOnPremisesInstanceInput struct {
 	InstanceName string `json:"instanceName" xml:"instanceName"`
 }
@@ -339,6 +359,10 @@ type Diagnostics struct {
 	LogTail    string `json:"logTail" xml:"logTail"`
 	Message    string `json:"message" xml:"message"`
 	ScriptName string `json:"scriptName" xml:"scriptName"`
+}
+
+type EC2DeploymentOptions struct {
+	AutoScalingGroupProcessesToSuspend AutoScalingGroupProcessesToSuspendList `json:"autoScalingGroupProcessesToSuspend" xml:"autoScalingGroupProcessesToSuspend"`
 }
 
 type EC2TagFilter struct {
@@ -834,7 +858,9 @@ type UpdateDeploymentGroupInput struct {
 	BlueGreenDeploymentConfiguration *BlueGreenDeploymentConfiguration `json:"blueGreenDeploymentConfiguration" xml:"blueGreenDeploymentConfiguration"`
 	CurrentDeploymentGroupName       string                            `json:"currentDeploymentGroupName" xml:"currentDeploymentGroupName"`
 	DeploymentConfigName             string                            `json:"deploymentConfigName" xml:"deploymentConfigName"`
+	DeploymentQueue                  *DeploymentQueue                  `json:"deploymentQueue" xml:"deploymentQueue"`
 	DeploymentStyle                  *DeploymentStyle                  `json:"deploymentStyle" xml:"deploymentStyle"`
+	Ec2DeploymentOptions             *EC2DeploymentOptions             `json:"ec2DeploymentOptions" xml:"ec2DeploymentOptions"`
 	Ec2TagFilters                    EC2TagFilterList                  `json:"ec2TagFilters" xml:"ec2TagFilters"`
 	Ec2TagSet                        *EC2TagSet                        `json:"ec2TagSet" xml:"ec2TagSet"`
 	EcsServices                      ECSServiceList                    `json:"ecsServices" xml:"ecsServices"`
@@ -869,6 +895,8 @@ type AutoRollbackEventsList []string
 type AutoScalingGroupList []*AutoScalingGroup
 
 type AutoScalingGroupNameList []string
+
+type AutoScalingGroupProcessesToSuspendList []string
 
 type DeploymentConfigsList []string
 

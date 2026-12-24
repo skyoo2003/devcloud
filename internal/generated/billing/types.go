@@ -17,9 +17,27 @@ type AdditionalCharge struct {
 	Description string `json:"description" xml:"description"`
 }
 
+type AdditionalRecipient struct {
+	Email string `json:"email" xml:"email"`
+}
+
 type Amount struct {
 	CurrencyAmount string `json:"currencyAmount" xml:"currencyAmount"`
 	CurrencyCode   string `json:"currencyCode" xml:"currencyCode"`
+}
+
+type ApproverDetails struct {
+	Email string `json:"email" xml:"email"`
+	Name  string `json:"name" xml:"name"`
+	Title string `json:"title" xml:"title"`
+}
+
+type AssociateContractRequest struct {
+	ContractArn        string `json:"contractArn" xml:"contractArn"`
+	ContractDocumentId string `json:"contractDocumentId" xml:"contractDocumentId"`
+}
+
+type AssociateContractResponse struct {
 }
 
 type AssociateSourceViewsRequest struct {
@@ -29,6 +47,16 @@ type AssociateSourceViewsRequest struct {
 
 type AssociateSourceViewsResponse struct {
 	Arn string `json:"arn" xml:"arn"`
+}
+
+type AttestationDetails struct {
+	AttestationValue        interface{}             `json:"attestationValue" xml:"attestationValue"`
+	InvestmentDistributions InvestmentDistributions `json:"investmentDistributions" xml:"investmentDistributions"`
+}
+
+type AttestationQuantity struct {
+	AttestationUnit   string `json:"attestationUnit" xml:"attestationUnit"`
+	AttestationVolume string `json:"attestationVolume" xml:"attestationVolume"`
 }
 
 type BillingFeatureFilter struct {
@@ -86,14 +114,90 @@ type BillingViewListElement struct {
 	SourceAccountId string                   `json:"sourceAccountId" xml:"sourceAccountId"`
 }
 
+type BillingViewSegmentTimeRange struct {
+	BeginDateInclusive time.Time `json:"beginDateInclusive" xml:"beginDateInclusive"`
+	EndDateExclusive   time.Time `json:"endDateExclusive" xml:"endDateExclusive"`
+}
+
+type BillingViewSegmentsListElement struct {
+	BillingGroupPrimaryAccountId string                       `json:"billingGroupPrimaryAccountId" xml:"billingGroupPrimaryAccountId"`
+	BillingTransferAccountId     string                       `json:"billingTransferAccountId" xml:"billingTransferAccountId"`
+	Domain                       string                       `json:"domain" xml:"domain"`
+	ManagementAccountId          string                       `json:"managementAccountId" xml:"managementAccountId"`
+	TimeRange                    *BillingViewSegmentTimeRange `json:"timeRange" xml:"timeRange"`
+}
+
+type BusinessSupportAccountCharge struct {
+	AccountId                     string                          `json:"accountId" xml:"accountId"`
+	SupportDiscount               *BusinessSupportDiscount        `json:"supportDiscount" xml:"supportDiscount"`
+	SupportEligibleSpendByService BusinessSupportServiceSpendList `json:"supportEligibleSpendByService" xml:"supportEligibleSpendByService"`
+	SupportPlanName               string                          `json:"supportPlanName" xml:"supportPlanName"`
+	TierCharges                   BusinessSupportTierChargeList   `json:"tierCharges" xml:"tierCharges"`
+	TotalCharge                   string                          `json:"totalCharge" xml:"totalCharge"`
+	TotalUsageBasis               string                          `json:"totalUsageBasis" xml:"totalUsageBasis"`
+}
+
+type BusinessSupportDiscount struct {
+	DiscountAmount     string `json:"discountAmount" xml:"discountAmount"`
+	DiscountPercentage string `json:"discountPercentage" xml:"discountPercentage"`
+	DiscountSource     string `json:"discountSource" xml:"discountSource"`
+	DiscountType       string `json:"discountType" xml:"discountType"`
+}
+
+type BusinessSupportServiceSpend struct {
+	ChargeAmount        string `json:"chargeAmount" xml:"chargeAmount"`
+	ContributingService string `json:"contributingService" xml:"contributingService"`
+	Currency            string `json:"currency" xml:"currency"`
+	Description         string `json:"description" xml:"description"`
+	ItemType            string `json:"itemType" xml:"itemType"`
+}
+
+type BusinessSupportSubscriptionContract struct {
+	AccountId         string    `json:"accountId" xml:"accountId"`
+	ContractEndDate   time.Time `json:"contractEndDate" xml:"contractEndDate"`
+	ContractStartDate time.Time `json:"contractStartDate" xml:"contractStartDate"`
+	PlanName          string    `json:"planName" xml:"planName"`
+}
+
+type BusinessSupportTierCharge struct {
+	ChargePeriodEndDate   time.Time `json:"chargePeriodEndDate" xml:"chargePeriodEndDate"`
+	ChargePeriodStartDate time.Time `json:"chargePeriodStartDate" xml:"chargePeriodStartDate"`
+	TierCharge            string    `json:"tierCharge" xml:"tierCharge"`
+	TierDescription       string    `json:"tierDescription" xml:"tierDescription"`
+	TierRate              string    `json:"tierRate" xml:"tierRate"`
+	UsageSlice            string    `json:"usageSlice" xml:"usageSlice"`
+}
+
+type CancelContractualInvestmentAttestationRequest struct {
+	AttestationId string `json:"attestationId" xml:"attestationId"`
+	ContractArn   string `json:"contractArn" xml:"contractArn"`
+	Reason        string `json:"reason" xml:"reason"`
+}
+
+type CancelContractualInvestmentAttestationResponse struct {
+}
+
 type ChargeAccount struct {
 	AccountId        string `json:"accountId" xml:"accountId"`
 	ChargePercentage string `json:"chargePercentage" xml:"chargePercentage"`
 }
 
+type ChildCredit struct {
+	Amount   string `json:"amount" xml:"amount"`
+	CreditId string `json:"creditId" xml:"creditId"`
+}
+
 type ContractAccount struct {
 	AccountId string `json:"accountId" xml:"accountId"`
 	IsGdn     bool   `json:"isGdn" xml:"isGdn"`
+}
+
+type ContractSummary struct {
+	AssociationStatus string    `json:"associationStatus" xml:"associationStatus"`
+	ContractArn       string    `json:"contractArn" xml:"contractArn"`
+	ContractTerm      *Interval `json:"contractTerm" xml:"contractTerm"`
+	ContractType      string    `json:"contractType" xml:"contractType"`
+	LastUpdatedAt     time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
 }
 
 type CostCategoryValues struct {
@@ -113,6 +217,22 @@ type CreateBillingViewRequest struct {
 type CreateBillingViewResponse struct {
 	Arn       string    `json:"arn" xml:"arn"`
 	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+}
+
+type CreateContractualInvestmentAttestationRequest struct {
+	AdditionalRecipients  AdditionalRecipients `json:"additionalRecipients" xml:"additionalRecipients"`
+	ApproverDetails       *ApproverDetails     `json:"approverDetails" xml:"approverDetails"`
+	AttestationDetails    *AttestationDetails  `json:"attestationDetails" xml:"attestationDetails"`
+	ClientToken           string               `json:"clientToken" xml:"clientToken"`
+	ContractArn           string               `json:"contractArn" xml:"contractArn"`
+	ContractDocumentId    string               `json:"contractDocumentId" xml:"contractDocumentId"`
+	InvestmentDisbursedAt time.Time            `json:"investmentDisbursedAt" xml:"investmentDisbursedAt"`
+	InvestmentId          string               `json:"investmentId" xml:"investmentId"`
+	InvestmentSummaryId   string               `json:"investmentSummaryId" xml:"investmentSummaryId"`
+}
+
+type CreateContractualInvestmentAttestationResponse struct {
+	AttestationId string `json:"attestationId" xml:"attestationId"`
 }
 
 type CreditAllocationHistoryEntry struct {
@@ -162,6 +282,13 @@ type DimensionValues struct {
 	Values Values `json:"values" xml:"values"`
 }
 
+type DisassociateContractRequest struct {
+	ContractArn string `json:"contractArn" xml:"contractArn"`
+}
+
+type DisassociateContractResponse struct {
+}
+
 type DisassociateSourceViewsRequest struct {
 	Arn         string                     `json:"arn" xml:"arn"`
 	SourceViews BillingViewSourceViewsList `json:"sourceViews" xml:"sourceViews"`
@@ -201,6 +328,14 @@ type GetBillingViewRequest struct {
 
 type GetBillingViewResponse struct {
 	BillingView *BillingViewElement `json:"billingView" xml:"billingView"`
+}
+
+type GetContractInformationRequest struct {
+	ContractArn string `json:"contractArn" xml:"contractArn"`
+}
+
+type GetContractInformationResponse struct {
+	Contract interface{} `json:"contract" xml:"contract"`
 }
 
 type GetCreditAllocationHistoryRequest struct {
@@ -280,6 +415,53 @@ type GetResourcePolicyResponse struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 }
 
+type Interval struct {
+	EndDateInclusive   time.Time `json:"endDateInclusive" xml:"endDateInclusive"`
+	StartDateInclusive time.Time `json:"startDateInclusive" xml:"startDateInclusive"`
+}
+
+type InvestmentAttestation struct {
+	AttestationId           string                  `json:"attestationId" xml:"attestationId"`
+	AttestationStatus       string                  `json:"attestationStatus" xml:"attestationStatus"`
+	AttestedAt              time.Time               `json:"attestedAt" xml:"attestedAt"`
+	AttestedValue           *Amount                 `json:"attestedValue" xml:"attestedValue"`
+	InvestmentDisbursedAt   time.Time               `json:"investmentDisbursedAt" xml:"investmentDisbursedAt"`
+	InvestmentDistributions InvestmentDistributions `json:"investmentDistributions" xml:"investmentDistributions"`
+	InvestmentId            string                  `json:"investmentId" xml:"investmentId"`
+	InvestmentName          string                  `json:"investmentName" xml:"investmentName"`
+	InvestmentSummaryId     string                  `json:"investmentSummaryId" xml:"investmentSummaryId"`
+	IsCancellable           bool                    `json:"isCancellable" xml:"isCancellable"`
+	OutcomeDescription      string                  `json:"outcomeDescription" xml:"outcomeDescription"`
+	RejectionReasons        RejectionReasons        `json:"rejectionReasons" xml:"rejectionReasons"`
+	UpdatedAt               time.Time               `json:"updatedAt" xml:"updatedAt"`
+}
+
+type InvestmentDistribution struct {
+	AccountId        string  `json:"accountId" xml:"accountId"`
+	InvestmentAmount *Amount `json:"investmentAmount" xml:"investmentAmount"`
+}
+
+type InvestmentMultiplier struct {
+	InvestmentAttestationInputUnit string `json:"investmentAttestationInputUnit" xml:"investmentAttestationInputUnit"`
+	MultiplierType                 string `json:"multiplierType" xml:"multiplierType"`
+	Value                          string `json:"value" xml:"value"`
+}
+
+type InvestmentRestriction struct {
+	Amount *Amount `json:"amount" xml:"amount"`
+}
+
+type InvestmentSummary struct {
+	InvestmentName                        string  `json:"investmentName" xml:"investmentName"`
+	InvestmentSummaryId                   string  `json:"investmentSummaryId" xml:"investmentSummaryId"`
+	InvestmentType                        string  `json:"investmentType" xml:"investmentType"`
+	MaxAllowedInvestmentDisbursementValue *Amount `json:"maxAllowedInvestmentDisbursementValue" xml:"maxAllowedInvestmentDisbursementValue"`
+}
+
+type LegalEntity struct {
+	LegalEntityName string `json:"legalEntityName" xml:"legalEntityName"`
+}
+
 type LinkedAccountCharge struct {
 	AccountId                                 string                       `json:"accountId" xml:"accountId"`
 	AccountType                               string                       `json:"accountType" xml:"accountType"`
@@ -293,6 +475,18 @@ type LinkedAccountCharge struct {
 	TotalSupportEligibleReservedInstanceSpend string                       `json:"totalSupportEligibleReservedInstanceSpend" xml:"totalSupportEligibleReservedInstanceSpend"`
 	TotalSupportEligibleSavingsPlanSpend      string                       `json:"totalSupportEligibleSavingsPlanSpend" xml:"totalSupportEligibleSavingsPlanSpend"`
 	TotalSupportEligibleSpend                 string                       `json:"totalSupportEligibleSpend" xml:"totalSupportEligibleSpend"`
+}
+
+type ListBillingViewSegmentsRequest struct {
+	Arn        string                       `json:"arn" xml:"arn"`
+	MaxResults int32                        `json:"maxResults" xml:"maxResults"`
+	NextToken  string                       `json:"nextToken" xml:"nextToken"`
+	TimeRange  *BillingViewSegmentTimeRange `json:"timeRange" xml:"timeRange"`
+}
+
+type ListBillingViewSegmentsResponse struct {
+	Items     BillingViewSegmentsList `json:"items" xml:"items"`
+	NextToken string                  `json:"nextToken" xml:"nextToken"`
 }
 
 type ListBillingViewsRequest struct {
@@ -309,6 +503,82 @@ type ListBillingViewsRequest struct {
 type ListBillingViewsResponse struct {
 	BillingViews BillingViewList `json:"billingViews" xml:"billingViews"`
 	NextToken    string          `json:"nextToken" xml:"nextToken"`
+}
+
+type ListBusinessSupportAccountChargesRequest struct {
+	AccountId    string `json:"accountId" xml:"accountId"`
+	BillingMonth string `json:"billingMonth" xml:"billingMonth"`
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListBusinessSupportAccountChargesResponse struct {
+	AccountCharges            BusinessSupportAccountChargeList `json:"accountCharges" xml:"accountCharges"`
+	AccountCount              int32                            `json:"accountCount" xml:"accountCount"`
+	BillingMonth              string                           `json:"billingMonth" xml:"billingMonth"`
+	IsEstimated               bool                             `json:"isEstimated" xml:"isEstimated"`
+	NextToken                 string                           `json:"nextToken" xml:"nextToken"`
+	TotalSupportCharge        string                           `json:"totalSupportCharge" xml:"totalSupportCharge"`
+	TotalSupportEligibleSpend string                           `json:"totalSupportEligibleSpend" xml:"totalSupportEligibleSpend"`
+}
+
+type ListBusinessSupportSubscriptionHistoryRequest struct {
+	AccountId    string    `json:"accountId" xml:"accountId"`
+	BillingMonth string    `json:"billingMonth" xml:"billingMonth"`
+	EndDate      time.Time `json:"endDate" xml:"endDate"`
+	MaxResults   int32     `json:"maxResults" xml:"maxResults"`
+	NextToken    string    `json:"nextToken" xml:"nextToken"`
+	StartDate    time.Time `json:"startDate" xml:"startDate"`
+}
+
+type ListBusinessSupportSubscriptionHistoryResponse struct {
+	NextToken             string                                  `json:"nextToken" xml:"nextToken"`
+	SubscriptionContracts BusinessSupportSubscriptionContractList `json:"subscriptionContracts" xml:"subscriptionContracts"`
+}
+
+type ListContractsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListContractsResponse struct {
+	Items     ContractSummaries `json:"items" xml:"items"`
+	NextToken string            `json:"nextToken" xml:"nextToken"`
+}
+
+type ListContractualInvestmentAttestationsRequest struct {
+	ContractArn         string `json:"contractArn" xml:"contractArn"`
+	InvestmentSummaryId string `json:"investmentSummaryId" xml:"investmentSummaryId"`
+	MaxResults          int32  `json:"maxResults" xml:"maxResults"`
+	NextToken           string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListContractualInvestmentAttestationsResponse struct {
+	Items     InvestmentAttestations `json:"items" xml:"items"`
+	NextToken string                 `json:"nextToken" xml:"nextToken"`
+}
+
+type ListContractualInvestmentSummariesRequest struct {
+	ContractArn string `json:"contractArn" xml:"contractArn"`
+	MaxResults  int32  `json:"maxResults" xml:"maxResults"`
+	NextToken   string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListContractualInvestmentSummariesResponse struct {
+	Items     InvestmentSummaries `json:"items" xml:"items"`
+	NextToken string              `json:"nextToken" xml:"nextToken"`
+}
+
+type ListContractualInvestmentsRequest struct {
+	ContractArn         string `json:"contractArn" xml:"contractArn"`
+	InvestmentSummaryId string `json:"investmentSummaryId" xml:"investmentSummaryId"`
+	MaxResults          int32  `json:"maxResults" xml:"maxResults"`
+	NextToken           string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListContractualInvestmentsResponse struct {
+	Items     Investments `json:"items" xml:"items"`
+	NextToken string      `json:"nextToken" xml:"nextToken"`
 }
 
 type ListEnterpriseSupportLinkedAccountChargesRequest struct {
@@ -342,6 +612,21 @@ type ListTagsForResourceResponse struct {
 	ResourceTags ResourceTagList `json:"resourceTags" xml:"resourceTags"`
 }
 
+type MilestoneBasedInvestment struct {
+	InvestmentDisbursedAt time.Time `json:"investmentDisbursedAt" xml:"investmentDisbursedAt"`
+	InvestmentId          string    `json:"investmentId" xml:"investmentId"`
+	InvestmentValue       *Amount   `json:"investmentValue" xml:"investmentValue"`
+}
+
+type OutcomeBasedInvestment struct {
+	AttestationWindow      *Interval              `json:"attestationWindow" xml:"attestationWindow"`
+	DisbursedValue         *Amount                `json:"disbursedValue" xml:"disbursedValue"`
+	InvestmentId           string                 `json:"investmentId" xml:"investmentId"`
+	InvestmentMultipliers  InvestmentMultipliers  `json:"investmentMultipliers" xml:"investmentMultipliers"`
+	InvestmentRestrictions InvestmentRestrictions `json:"investmentRestrictions" xml:"investmentRestrictions"`
+	OutcomeDescription     string                 `json:"outcomeDescription" xml:"outcomeDescription"`
+}
+
 type PricingPlan struct {
 	Description                    string              `json:"description" xml:"description"`
 	DiscountAppliesToMinimumCharge bool                `json:"discountAppliesToMinimumCharge" xml:"discountAppliesToMinimumCharge"`
@@ -366,6 +651,15 @@ type PricingPlanTier struct {
 	TierMinimum                            string `json:"tierMinimum" xml:"tierMinimum"`
 }
 
+type PrivatePricingAddendum struct {
+	ContractArn           string               `json:"contractArn" xml:"contractArn"`
+	ContractRestrictions  ContractRestrictions `json:"contractRestrictions" xml:"contractRestrictions"`
+	ContractTerm          *Interval            `json:"contractTerm" xml:"contractTerm"`
+	EligiblePayerAccounts AccountList          `json:"eligiblePayerAccounts" xml:"eligiblePayerAccounts"`
+	InvestmentAccounts    AccountList          `json:"investmentAccounts" xml:"investmentAccounts"`
+	LegalEntities         LegalEntities        `json:"legalEntities" xml:"legalEntities"`
+}
+
 type RedeemCreditsRequest struct {
 	PromoCode string `json:"promoCode" xml:"promoCode"`
 }
@@ -381,6 +675,24 @@ type ResourceTag struct {
 type ServiceLevelAccountUsage struct {
 	ServiceCode               string `json:"serviceCode" xml:"serviceCode"`
 	TotalSupportEligibleSpend string `json:"totalSupportEligibleSpend" xml:"totalSupportEligibleSpend"`
+}
+
+type SplitCreditRequest struct {
+	ClientToken string        `json:"clientToken" xml:"clientToken"`
+	CreditId    string        `json:"creditId" xml:"creditId"`
+	DryRun      bool          `json:"dryRun" xml:"dryRun"`
+	Portions    SplitPortions `json:"portions" xml:"portions"`
+}
+
+type SplitCreditResponse struct {
+	ChildCredits   ChildCredits `json:"childCredits" xml:"childCredits"`
+	DryRun         bool         `json:"dryRun" xml:"dryRun"`
+	ParentCreditId string       `json:"parentCreditId" xml:"parentCreditId"`
+}
+
+type SplitPortion struct {
+	Amount      string `json:"amount" xml:"amount"`
+	Description string `json:"description" xml:"description"`
 }
 
 type StringSearch struct {
@@ -404,6 +716,21 @@ type TagValues struct {
 type TimeRange struct {
 	BeginDateInclusive time.Time `json:"beginDateInclusive" xml:"beginDateInclusive"`
 	EndDateInclusive   time.Time `json:"endDateInclusive" xml:"endDateInclusive"`
+}
+
+type TransferCreditRequest struct {
+	ClientToken          string `json:"clientToken" xml:"clientToken"`
+	CreditId             string `json:"creditId" xml:"creditId"`
+	DestinationAccountId string `json:"destinationAccountId" xml:"destinationAccountId"`
+	DryRun               bool   `json:"dryRun" xml:"dryRun"`
+}
+
+type TransferCreditResponse struct {
+	Amount               string `json:"amount" xml:"amount"`
+	DestinationAccountId string `json:"destinationAccountId" xml:"destinationAccountId"`
+	DryRun               bool   `json:"dryRun" xml:"dryRun"`
+	NewCreditId          string `json:"newCreditId" xml:"newCreditId"`
+	SourceCreditId       string `json:"sourceCreditId" xml:"sourceCreditId"`
 }
 
 type UntagResourceRequest struct {
@@ -439,7 +766,13 @@ type ValidationExceptionField struct {
 	Name    string `json:"name" xml:"name"`
 }
 
+type AccountList []string
+
 type AdditionalChargeList []*AdditionalCharge
+
+type AdditionalRecipients []*AdditionalRecipient
+
+type AttestationQuantities []*AttestationQuantity
 
 type BillingFeatureFilterValues []string
 
@@ -455,21 +788,51 @@ type BillingViewArnList []string
 
 type BillingViewList []*BillingViewListElement
 
+type BillingViewSegmentsList []*BillingViewSegmentsListElement
+
 type BillingViewSourceViewsList []string
 
 type BillingViewStatusReasons []string
 
 type BillingViewTypeList []string
 
+type BusinessSupportAccountChargeList []*BusinessSupportAccountCharge
+
+type BusinessSupportServiceSpendList []*BusinessSupportServiceSpend
+
+type BusinessSupportSubscriptionContractList []*BusinessSupportSubscriptionContract
+
+type BusinessSupportTierChargeList []*BusinessSupportTierCharge
+
 type ChargeAccountList []*ChargeAccount
 
+type ChildCredits []*ChildCredit
+
 type ContractAccountList []*ContractAccount
+
+type ContractRestrictions []string
+
+type ContractSummaries []*ContractSummary
 
 type CreditAllocationHistoryList []*CreditAllocationHistoryEntry
 
 type CreditDataList []*CreditData
 
 type FailedMonthsList []string
+
+type InvestmentAttestations []*InvestmentAttestation
+
+type InvestmentDistributions []*InvestmentDistribution
+
+type InvestmentMultipliers []*InvestmentMultiplier
+
+type InvestmentRestrictions []*InvestmentRestriction
+
+type InvestmentSummaries []*InvestmentSummary
+
+type Investments []interface{}
+
+type LegalEntities []*LegalEntity
 
 type LinkedAccountChargeList []*LinkedAccountCharge
 
@@ -481,6 +844,8 @@ type ProductNames []string
 
 type PurchaseTypeApplications []string
 
+type RejectionReasons []string
+
 type ResourceTagKeyList []string
 
 type ResourceTagList []*ResourceTag
@@ -489,6 +854,8 @@ type ServiceLevelAccountUsageList []*ServiceLevelAccountUsage
 
 type ShareableAccountIds []string
 
+type SplitPortions []*SplitPortion
+
 type StringSearches []*StringSearch
 
 type TimePeriodList []*EnterpriseSupportTimePeriod
@@ -496,3 +863,9 @@ type TimePeriodList []*EnterpriseSupportTimePeriod
 type ValidationExceptionFieldList []*ValidationExceptionField
 
 type Values []string
+
+type AttestationValue interface{}
+
+type ContractDetails interface{}
+
+type Investment interface{}

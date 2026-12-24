@@ -75,6 +75,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceIn
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateMarketplaceRevenueShare(ctx context.Context, input *UpdateMarketplaceRevenueShareInput) (*UpdateMarketplaceRevenueShareOutput, error) {
+	return nil, fmt.Errorf("UpdateMarketplaceRevenueShare: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateMarketplaceRevenueShareAllocation(ctx context.Context, input *UpdateMarketplaceRevenueShareAllocationInput) (*UpdateMarketplaceRevenueShareAllocationOutput, error) {
 	return nil, fmt.Errorf("UpdateMarketplaceRevenueShareAllocation: %w", ErrNotImplemented)
 }

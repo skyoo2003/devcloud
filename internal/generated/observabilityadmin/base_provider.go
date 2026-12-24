@@ -15,6 +15,14 @@ func (b *BaseProvider) CreateCentralizationRuleForOrganization(ctx context.Conte
 	return nil, fmt.Errorf("CreateCentralizationRuleForOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateConnector(ctx context.Context, input *CreateConnectorInput) (*CreateConnectorOutput, error) {
+	return nil, fmt.Errorf("CreateConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateDatasetIntegration(ctx context.Context, input *CreateDatasetIntegrationInput) (*CreateDatasetIntegrationOutput, error) {
+	return nil, fmt.Errorf("CreateDatasetIntegration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateS3TableIntegration(ctx context.Context, input *CreateS3TableIntegrationInput) (*CreateS3TableIntegrationOutput, error) {
 	return nil, fmt.Errorf("CreateS3TableIntegration: %w", ErrNotImplemented)
 }
@@ -35,6 +43,14 @@ func (b *BaseProvider) DeleteCentralizationRuleForOrganization(ctx context.Conte
 	return nil, fmt.Errorf("DeleteCentralizationRuleForOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteConnector(ctx context.Context, input *DeleteConnectorInput) (*DeleteConnectorOutput, error) {
+	return nil, fmt.Errorf("DeleteConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDatasetIntegration(ctx context.Context, input *DeleteDatasetIntegrationInput) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteDatasetIntegration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteS3TableIntegration(ctx context.Context, input *DeleteS3TableIntegrationInput) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteS3TableIntegration: %w", ErrNotImplemented)
 }
@@ -53,6 +69,22 @@ func (b *BaseProvider) DeleteTelemetryRuleForOrganization(ctx context.Context, i
 
 func (b *BaseProvider) GetCentralizationRuleForOrganization(ctx context.Context, input *GetCentralizationRuleForOrganizationInput) (*GetCentralizationRuleForOrganizationOutput, error) {
 	return nil, fmt.Errorf("GetCentralizationRuleForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetConnector(ctx context.Context, input *GetConnectorInput) (*GetConnectorOutput, error) {
+	return nil, fmt.Errorf("GetConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetConnectorTelemetryManifest(ctx context.Context, input *GetConnectorTelemetryManifestInput) (*GetConnectorTelemetryManifestOutput, error) {
+	return nil, fmt.Errorf("GetConnectorTelemetryManifest: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetConnectorTelemetrySetup(ctx context.Context, input *GetConnectorTelemetrySetupInput) (*GetConnectorTelemetrySetupOutput, error) {
+	return nil, fmt.Errorf("GetConnectorTelemetrySetup: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDatasetIntegration(ctx context.Context, input *GetDatasetIntegrationInput) (*GetDatasetIntegrationOutput, error) {
+	return nil, fmt.Errorf("GetDatasetIntegration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetS3TableIntegration(ctx context.Context, input *GetS3TableIntegrationInput) (*GetS3TableIntegrationOutput, error) {
@@ -83,8 +115,20 @@ func (b *BaseProvider) GetTelemetryRuleForOrganization(ctx context.Context, inpu
 	return nil, fmt.Errorf("GetTelemetryRuleForOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetThirdPartyTelemetryEnrichment(ctx context.Context, input *GetThirdPartyTelemetryEnrichmentInput) (*GetThirdPartyTelemetryEnrichmentOutput, error) {
+	return nil, fmt.Errorf("GetThirdPartyTelemetryEnrichment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListCentralizationRulesForOrganization(ctx context.Context, input *ListCentralizationRulesForOrganizationInput) (*ListCentralizationRulesForOrganizationOutput, error) {
 	return nil, fmt.Errorf("ListCentralizationRulesForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListConnectors(ctx context.Context, input *ListConnectorsInput) (*ListConnectorsOutput, error) {
+	return nil, fmt.Errorf("ListConnectors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDatasetIntegrations(ctx context.Context, input *ListDatasetIntegrationsInput) (*ListDatasetIntegrationsOutput, error) {
+	return nil, fmt.Errorf("ListDatasetIntegrations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListResourceTelemetry(ctx context.Context, input *ListResourceTelemetryInput) (*ListResourceTelemetryOutput, error) {
@@ -93,6 +137,10 @@ func (b *BaseProvider) ListResourceTelemetry(ctx context.Context, input *ListRes
 
 func (b *BaseProvider) ListResourceTelemetryForOrganization(ctx context.Context, input *ListResourceTelemetryForOrganizationInput) (*ListResourceTelemetryForOrganizationOutput, error) {
 	return nil, fmt.Errorf("ListResourceTelemetryForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListResourcesByConnector(ctx context.Context, input *ListResourcesByConnectorInput) (*ListResourcesByConnectorOutput, error) {
+	return nil, fmt.Errorf("ListResourcesByConnector: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListS3TableIntegrations(ctx context.Context, input *ListS3TableIntegrationsInput) (*ListS3TableIntegrationsOutput, error) {
@@ -115,6 +163,14 @@ func (b *BaseProvider) ListTelemetryRulesForOrganization(ctx context.Context, in
 	return nil, fmt.Errorf("ListTelemetryRulesForOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListThirdPartyTelemetryEnrichments(ctx context.Context, input *ListThirdPartyTelemetryEnrichmentsInput) (*ListThirdPartyTelemetryEnrichmentsOutput, error) {
+	return nil, fmt.Errorf("ListThirdPartyTelemetryEnrichments: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutConnectorTelemetryManifest(ctx context.Context, input *PutConnectorTelemetryManifestInput) (*PutConnectorTelemetryManifestOutput, error) {
+	return nil, fmt.Errorf("PutConnectorTelemetryManifest: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartTelemetryEnrichment(ctx context.Context, input *SmithyUnit) (*StartTelemetryEnrichmentOutput, error) {
 	return nil, fmt.Errorf("StartTelemetryEnrichment: %w", ErrNotImplemented)
 }
@@ -127,6 +183,14 @@ func (b *BaseProvider) StartTelemetryEvaluationForOrganization(ctx context.Conte
 	return nil, fmt.Errorf("StartTelemetryEvaluationForOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartTelemetryPipelineRefresh(ctx context.Context, input *StartTelemetryPipelineRefreshInput) (*StartTelemetryPipelineRefreshOutput, error) {
+	return nil, fmt.Errorf("StartTelemetryPipelineRefresh: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartThirdPartyTelemetryEnrichment(ctx context.Context, input *StartThirdPartyTelemetryEnrichmentInput) (*StartThirdPartyTelemetryEnrichmentOutput, error) {
+	return nil, fmt.Errorf("StartThirdPartyTelemetryEnrichment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StopTelemetryEnrichment(ctx context.Context, input *SmithyUnit) (*StopTelemetryEnrichmentOutput, error) {
 	return nil, fmt.Errorf("StopTelemetryEnrichment: %w", ErrNotImplemented)
 }
@@ -137,6 +201,10 @@ func (b *BaseProvider) StopTelemetryEvaluation(ctx context.Context, input *Smith
 
 func (b *BaseProvider) StopTelemetryEvaluationForOrganization(ctx context.Context, input *SmithyUnit) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("StopTelemetryEvaluationForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopThirdPartyTelemetryEnrichment(ctx context.Context, input *StopThirdPartyTelemetryEnrichmentInput) (*StopThirdPartyTelemetryEnrichmentOutput, error) {
+	return nil, fmt.Errorf("StopThirdPartyTelemetryEnrichment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceInput) (*SmithyUnit, error) {
@@ -153,6 +221,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceIn
 
 func (b *BaseProvider) UpdateCentralizationRuleForOrganization(ctx context.Context, input *UpdateCentralizationRuleForOrganizationInput) (*UpdateCentralizationRuleForOrganizationOutput, error) {
 	return nil, fmt.Errorf("UpdateCentralizationRuleForOrganization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateDatasetIntegration(ctx context.Context, input *UpdateDatasetIntegrationInput) (*UpdateDatasetIntegrationOutput, error) {
+	return nil, fmt.Errorf("UpdateDatasetIntegration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateTelemetryPipeline(ctx context.Context, input *UpdateTelemetryPipelineInput) (*UpdateTelemetryPipelineOutput, error) {

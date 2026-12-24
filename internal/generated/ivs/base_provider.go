@@ -31,6 +31,10 @@ func (b *BaseProvider) CreateChannel(ctx context.Context, input *CreateChannelRe
 	return nil, fmt.Errorf("CreateChannel: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateFailoverSlateConfiguration(ctx context.Context, input *CreateFailoverSlateConfigurationRequest) (*CreateFailoverSlateConfigurationResponse, error) {
+	return nil, fmt.Errorf("CreateFailoverSlateConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreatePlaybackRestrictionPolicy(ctx context.Context, input *CreatePlaybackRestrictionPolicyRequest) (*CreatePlaybackRestrictionPolicyResponse, error) {
 	return nil, fmt.Errorf("CreatePlaybackRestrictionPolicy: %w", ErrNotImplemented)
 }
@@ -49,6 +53,10 @@ func (b *BaseProvider) DeleteAdConfiguration(ctx context.Context, input *DeleteA
 
 func (b *BaseProvider) DeleteChannel(ctx context.Context, input *DeleteChannelRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteChannel: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteFailoverSlateConfiguration(ctx context.Context, input *DeleteFailoverSlateConfigurationRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteFailoverSlateConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeletePlaybackKeyPair(ctx context.Context, input *DeletePlaybackKeyPairRequest) (*DeletePlaybackKeyPairResponse, error) {
@@ -73,6 +81,10 @@ func (b *BaseProvider) GetAdConfiguration(ctx context.Context, input *GetAdConfi
 
 func (b *BaseProvider) GetChannel(ctx context.Context, input *GetChannelRequest) (*GetChannelResponse, error) {
 	return nil, fmt.Errorf("GetChannel: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetFailoverSlateConfiguration(ctx context.Context, input *GetFailoverSlateConfigurationRequest) (*GetFailoverSlateConfigurationResponse, error) {
+	return nil, fmt.Errorf("GetFailoverSlateConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetPlaybackKeyPair(ctx context.Context, input *GetPlaybackKeyPairRequest) (*GetPlaybackKeyPairResponse, error) {
@@ -113,6 +125,10 @@ func (b *BaseProvider) ListAdConfigurations(ctx context.Context, input *ListAdCo
 
 func (b *BaseProvider) ListChannels(ctx context.Context, input *ListChannelsRequest) (*ListChannelsResponse, error) {
 	return nil, fmt.Errorf("ListChannels: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListFailoverSlateConfigurations(ctx context.Context, input *ListFailoverSlateConfigurationsRequest) (*ListFailoverSlateConfigurationsResponse, error) {
+	return nil, fmt.Errorf("ListFailoverSlateConfigurations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListPlaybackKeyPairs(ctx context.Context, input *ListPlaybackKeyPairsRequest) (*ListPlaybackKeyPairsResponse, error) {
@@ -169,6 +185,10 @@ func (b *BaseProvider) UpdateAdConfiguration(ctx context.Context, input *UpdateA
 
 func (b *BaseProvider) UpdateChannel(ctx context.Context, input *UpdateChannelRequest) (*UpdateChannelResponse, error) {
 	return nil, fmt.Errorf("UpdateChannel: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateFailoverSlateConfiguration(ctx context.Context, input *UpdateFailoverSlateConfigurationRequest) (*UpdateFailoverSlateConfigurationResponse, error) {
+	return nil, fmt.Errorf("UpdateFailoverSlateConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdatePlaybackRestrictionPolicy(ctx context.Context, input *UpdatePlaybackRestrictionPolicyRequest) (*UpdatePlaybackRestrictionPolicyResponse, error) {

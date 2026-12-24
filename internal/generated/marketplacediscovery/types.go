@@ -6,7 +6,17 @@ import (
 	"time"
 )
 
+type AmazonMachineImageEbsVolume struct {
+	Iops        int32                               `json:"iops" xml:"iops"`
+	VolumeTypes AmazonMachineImageEbsVolumeTypeList `json:"volumeTypes" xml:"volumeTypes"`
+}
+
 type AmazonMachineImageFulfillmentOption struct {
+	AccessUrlTemplate            string                                `json:"accessUrlTemplate" xml:"accessUrlTemplate"`
+	AmiAlias                     string                                `json:"amiAlias" xml:"amiAlias"`
+	Architecture                 string                                `json:"architecture" xml:"architecture"`
+	AvailableFromTime            time.Time                             `json:"availableFromTime" xml:"availableFromTime"`
+	EbsVolume                    *AmazonMachineImageEbsVolume          `json:"ebsVolume" xml:"ebsVolume"`
 	FulfillmentOptionDisplayName string                                `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
 	FulfillmentOptionId          string                                `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
 	FulfillmentOptionName        string                                `json:"fulfillmentOptionName" xml:"fulfillmentOptionName"`
@@ -15,6 +25,7 @@ type AmazonMachineImageFulfillmentOption struct {
 	OperatingSystems             AmazonMachineImageOperatingSystemList `json:"operatingSystems" xml:"operatingSystems"`
 	Recommendation               *AmazonMachineImageRecommendation     `json:"recommendation" xml:"recommendation"`
 	ReleaseNotes                 string                                `json:"releaseNotes" xml:"releaseNotes"`
+	ShortDescription             string                                `json:"shortDescription" xml:"shortDescription"`
 	UsageInstructions            string                                `json:"usageInstructions" xml:"usageInstructions"`
 }
 
@@ -25,15 +36,74 @@ type AmazonMachineImageOperatingSystem struct {
 }
 
 type AmazonMachineImageRecommendation struct {
-	InstanceType string `json:"instanceType" xml:"instanceType"`
+	InstanceType   string                              `json:"instanceType" xml:"instanceType"`
+	SecurityGroups AmazonMachineImageSecurityGroupList `json:"securityGroups" xml:"securityGroups"`
+}
+
+type AmazonMachineImageSecurityGroup struct {
+	CidrIpAddresses AmazonMachineImageCidrIpAddressList `json:"cidrIpAddresses" xml:"cidrIpAddresses"`
+	FromPort        int32                               `json:"fromPort" xml:"fromPort"`
+	Protocol        string                              `json:"protocol" xml:"protocol"`
+	ToPort          int32                               `json:"toPort" xml:"toPort"`
+}
+
+type ApiAgenticCommerceConfiguration struct {
+	PaymentProtocols ApiPaymentProtocolList `json:"paymentProtocols" xml:"paymentProtocols"`
+	PublicKeySource  interface{}            `json:"publicKeySource" xml:"publicKeySource"`
+}
+
+type ApiEndpoint struct {
+	AuthorizationTypes       ApiAuthorizationTypeList    `json:"authorizationTypes" xml:"authorizationTypes"`
+	Description              string                      `json:"description" xml:"description"`
+	EndpointType             string                      `json:"endpointType" xml:"endpointType"`
+	EndpointUrl              string                      `json:"endpointUrl" xml:"endpointUrl"`
+	EndpointUrlParameters    ApiEndpointUrlParameterList `json:"endpointUrlParameters" xml:"endpointUrlParameters"`
+	EstimatedCostDescription string                      `json:"estimatedCostDescription" xml:"estimatedCostDescription"`
+	IntegrationProtocols     ApiIntegrationProtocolList  `json:"integrationProtocols" xml:"integrationProtocols"`
+	Name                     string                      `json:"name" xml:"name"`
+	Schemas                  ApiEndpointSchemaList       `json:"schemas" xml:"schemas"`
+}
+
+type ApiEndpointSchema struct {
+	EndpointSchemaType string `json:"endpointSchemaType" xml:"endpointSchemaType"`
+	SchemaUrl          string `json:"schemaUrl" xml:"schemaUrl"`
+}
+
+type ApiEndpointUrlParameter struct {
+	DefaultValue string `json:"defaultValue" xml:"defaultValue"`
+	Description  string `json:"description" xml:"description"`
+	Name         string `json:"name" xml:"name"`
 }
 
 type ApiFulfillmentOption struct {
-	AwsSupportedServices         AwsSupportedServiceList `json:"awsSupportedServices" xml:"awsSupportedServices"`
-	FulfillmentOptionDisplayName string                  `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
-	FulfillmentOptionId          string                  `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
-	FulfillmentOptionType        string                  `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
-	UsageInstructions            string                  `json:"usageInstructions" xml:"usageInstructions"`
+	AccessModels                 ApiAccessConfigurationList `json:"accessModels" xml:"accessModels"`
+	ApiType                      string                     `json:"apiType" xml:"apiType"`
+	AvailableFromTime            time.Time                  `json:"availableFromTime" xml:"availableFromTime"`
+	AwsSupportedServices         AwsSupportedServiceList    `json:"awsSupportedServices" xml:"awsSupportedServices"`
+	Endpoints                    ApiEndpointList            `json:"endpoints" xml:"endpoints"`
+	FulfillmentOptionDisplayName string                     `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
+	FulfillmentOptionId          string                     `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
+	FulfillmentOptionType        string                     `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
+	QuickLaunch                  string                     `json:"quickLaunch" xml:"quickLaunch"`
+	UsageInstructions            string                     `json:"usageInstructions" xml:"usageInstructions"`
+}
+
+type ApiIntegrationProtocol struct {
+	IntegrationProtocolType string `json:"integrationProtocolType" xml:"integrationProtocolType"`
+	UsageInstructions       string `json:"usageInstructions" xml:"usageInstructions"`
+}
+
+type ApiJwksKeySource struct {
+	JwksUri string `json:"jwksUri" xml:"jwksUri"`
+}
+
+type ApiKmsKeySource struct {
+	AliasArn string `json:"aliasArn" xml:"aliasArn"`
+	RoleArn  string `json:"roleArn" xml:"roleArn"`
+}
+
+type ApiRegistrationWithSellerConfiguration struct {
+	FulfillmentUrl string `json:"fulfillmentUrl" xml:"fulfillmentUrl"`
 }
 
 type AwsSupportedService struct {
@@ -42,9 +112,74 @@ type AwsSupportedService struct {
 	SupportedServiceType string `json:"supportedServiceType" xml:"supportedServiceType"`
 }
 
+type AwsVpcSseConnectFulfillmentOption struct {
+	FulfillmentOptionDisplayName string `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
+	FulfillmentOptionId          string `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
+	FulfillmentOptionType        string `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
+	FulfillmentUrl               string `json:"fulfillmentUrl" xml:"fulfillmentUrl"`
+	UsageInstructions            string `json:"usageInstructions" xml:"usageInstructions"`
+}
+
+type BatchGetError struct {
+	Code       string `json:"code" xml:"code"`
+	Identifier string `json:"identifier" xml:"identifier"`
+	Message    string `json:"message" xml:"message"`
+}
+
+type BatchGetOfferInput struct {
+	Requests BatchGetOfferRequestEntryList `json:"requests" xml:"requests"`
+}
+
+type BatchGetOfferOutput struct {
+	Errors BatchGetErrorList       `json:"errors" xml:"errors"`
+	Offers BatchGetOfferResultList `json:"offers" xml:"offers"`
+}
+
+type BatchGetOfferRequestEntry struct {
+	Locale  string `json:"locale" xml:"locale"`
+	OfferId string `json:"offerId" xml:"offerId"`
+}
+
+type BatchGetProductInput struct {
+	Requests BatchGetProductRequestEntryList `json:"requests" xml:"requests"`
+}
+
+type BatchGetProductOutput struct {
+	Errors   BatchGetErrorList         `json:"errors" xml:"errors"`
+	Products BatchGetProductResultList `json:"products" xml:"products"`
+}
+
+type BatchGetProductRequestEntry struct {
+	Locale    string `json:"locale" xml:"locale"`
+	ProductId string `json:"productId" xml:"productId"`
+}
+
 type ByolPricingTerm struct {
 	Id   string `json:"id" xml:"id"`
 	Type string `json:"type" xml:"type"`
+}
+
+type CaseStudiesSummary struct {
+	CaseStudyCount int64 `json:"caseStudyCount" xml:"caseStudyCount"`
+}
+
+type CaseStudy struct {
+	CaseStudyId            string                `json:"caseStudyId" xml:"caseStudyId"`
+	CaseStudyName          string                `json:"caseStudyName" xml:"caseStudyName"`
+	Challenge              string                `json:"challenge" xml:"challenge"`
+	EngagementDates        *EngagementDates      `json:"engagementDates" xml:"engagementDates"`
+	ImplementationApproach string                `json:"implementationApproach" xml:"implementationApproach"`
+	Outcome                string                `json:"outcome" xml:"outcome"`
+	Resolution             string                `json:"resolution" xml:"resolution"`
+	Resources              CaseStudyResourceList `json:"resources" xml:"resources"`
+	ShortDescription       string                `json:"shortDescription" xml:"shortDescription"`
+}
+
+type CaseStudyResource struct {
+	ContentType  string `json:"contentType" xml:"contentType"`
+	DisplayName  string `json:"displayName" xml:"displayName"`
+	ResourceType string `json:"resourceType" xml:"resourceType"`
+	Value        string `json:"value" xml:"value"`
 }
 
 type Category struct {
@@ -53,13 +188,25 @@ type Category struct {
 }
 
 type CloudFormationFulfillmentOption struct {
-	FulfillmentOptionDisplayName string `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
-	FulfillmentOptionId          string `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
-	FulfillmentOptionName        string `json:"fulfillmentOptionName" xml:"fulfillmentOptionName"`
-	FulfillmentOptionType        string `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
-	FulfillmentOptionVersion     string `json:"fulfillmentOptionVersion" xml:"fulfillmentOptionVersion"`
-	ReleaseNotes                 string `json:"releaseNotes" xml:"releaseNotes"`
-	UsageInstructions            string `json:"usageInstructions" xml:"usageInstructions"`
+	ArchitectureDiagramUrl       string    `json:"architectureDiagramUrl" xml:"architectureDiagramUrl"`
+	AvailableFromTime            time.Time `json:"availableFromTime" xml:"availableFromTime"`
+	DeploymentTemplateUrl        string    `json:"deploymentTemplateUrl" xml:"deploymentTemplateUrl"`
+	FulfillmentOptionDisplayName string    `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
+	FulfillmentOptionId          string    `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
+	FulfillmentOptionName        string    `json:"fulfillmentOptionName" xml:"fulfillmentOptionName"`
+	FulfillmentOptionType        string    `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
+	FulfillmentOptionVersion     string    `json:"fulfillmentOptionVersion" xml:"fulfillmentOptionVersion"`
+	LongDescription              string    `json:"longDescription" xml:"longDescription"`
+	ReleaseNotes                 string    `json:"releaseNotes" xml:"releaseNotes"`
+	ShortDescription             string    `json:"shortDescription" xml:"shortDescription"`
+	UsageInstructions            string    `json:"usageInstructions" xml:"usageInstructions"`
+}
+
+type CommitmentTerm struct {
+	CurrencyCode string `json:"currencyCode" xml:"currencyCode"`
+	Id           string `json:"id" xml:"id"`
+	TotalAmount  string `json:"totalAmount" xml:"totalAmount"`
+	Type         string `json:"type" xml:"type"`
 }
 
 type ConfigurableUpfrontPricingTerm struct {
@@ -104,6 +251,14 @@ type DataArtifact struct {
 	ResourceType       string `json:"resourceType" xml:"resourceType"`
 }
 
+type DataAsAServiceFulfillmentOption struct {
+	FulfillmentOptionDisplayName string `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
+	FulfillmentOptionId          string `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
+	FulfillmentOptionType        string `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
+	FulfillmentUrl               string `json:"fulfillmentUrl" xml:"fulfillmentUrl"`
+	UsageInstructions            string `json:"usageInstructions" xml:"usageInstructions"`
+}
+
 type DataExchangeFulfillmentOption struct {
 	DataArtifacts                DataArtifactList `json:"dataArtifacts" xml:"dataArtifacts"`
 	FulfillmentOptionDisplayName string           `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
@@ -111,10 +266,37 @@ type DataExchangeFulfillmentOption struct {
 	FulfillmentOptionType        string           `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
 }
 
+type DimensionDiscount struct {
+	DimensionKey       string `json:"dimensionKey" xml:"dimensionKey"`
+	DiscountPercentage string `json:"discountPercentage" xml:"discountPercentage"`
+	DisplayName        string `json:"displayName" xml:"displayName"`
+}
+
 type DimensionLabel struct {
 	DisplayName string `json:"displayName" xml:"displayName"`
 	LabelType   string `json:"labelType" xml:"labelType"`
 	LabelValue  string `json:"labelValue" xml:"labelValue"`
+}
+
+type DiscountAppliesTo struct {
+	Products ProductList `json:"products" xml:"products"`
+}
+
+type DiscountPricingTerm struct {
+	Discounts DiscountRuleList `json:"discounts" xml:"discounts"`
+	Id        string           `json:"id" xml:"id"`
+	Type      string           `json:"type" xml:"type"`
+}
+
+type DiscountProduct struct {
+	Id          string `json:"id" xml:"id"`
+	ProductName string `json:"productName" xml:"productName"`
+}
+
+type DiscountRule struct {
+	AppliesTo          *DiscountAppliesTo    `json:"appliesTo" xml:"appliesTo"`
+	DimensionDiscounts DimensionDiscountList `json:"dimensionDiscounts" xml:"dimensionDiscounts"`
+	PriceProtection    string                `json:"priceProtection" xml:"priceProtection"`
 }
 
 type DocumentItem struct {
@@ -135,6 +317,14 @@ type Ec2ImageBuilderComponentFulfillmentOption struct {
 	UsageInstructions            string                       `json:"usageInstructions" xml:"usageInstructions"`
 }
 
+type EcrPublicFulfillmentOption struct {
+	FulfillmentOptionDisplayName string `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
+	FulfillmentOptionId          string `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
+	FulfillmentOptionType        string `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
+	FulfillmentUrl               string `json:"fulfillmentUrl" xml:"fulfillmentUrl"`
+	UsageInstructions            string `json:"usageInstructions" xml:"usageInstructions"`
+}
+
 type EksAddOnFulfillmentOption struct {
 	AwsSupportedServices         AwsSupportedServiceList     `json:"awsSupportedServices" xml:"awsSupportedServices"`
 	FulfillmentOptionDisplayName string                      `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
@@ -150,6 +340,11 @@ type EksAddOnFulfillmentOption struct {
 type EksAddOnOperatingSystem struct {
 	OperatingSystemFamilyName string `json:"operatingSystemFamilyName" xml:"operatingSystemFamilyName"`
 	OperatingSystemName       string `json:"operatingSystemName" xml:"operatingSystemName"`
+}
+
+type EngagementDates struct {
+	CompletionDate time.Time `json:"completionDate" xml:"completionDate"`
+	StartDate      time.Time `json:"startDate" xml:"startDate"`
 }
 
 type FixedPercentage struct {
@@ -179,6 +374,7 @@ type FulfillmentOptionSummary struct {
 
 type GetListingInput struct {
 	ListingId string `json:"listingId" xml:"listingId"`
+	Locale    string `json:"locale" xml:"locale"`
 }
 
 type GetListingOutput struct {
@@ -191,12 +387,14 @@ type GetListingOutput struct {
 	IntegrationGuide           string                       `json:"integrationGuide" xml:"integrationGuide"`
 	ListingId                  string                       `json:"listingId" xml:"listingId"`
 	ListingName                string                       `json:"listingName" xml:"listingName"`
+	Locale                     string                       `json:"locale" xml:"locale"`
 	LogoThumbnailUrl           string                       `json:"logoThumbnailUrl" xml:"logoThumbnailUrl"`
 	LongDescription            string                       `json:"longDescription" xml:"longDescription"`
 	PricingModels              PricingModelList             `json:"pricingModels" xml:"pricingModels"`
 	PricingUnits               PricingUnitList              `json:"pricingUnits" xml:"pricingUnits"`
 	PromotionalMedia           PromotionalMediaList         `json:"promotionalMedia" xml:"promotionalMedia"`
 	Publisher                  *SellerInformation           `json:"publisher" xml:"publisher"`
+	PurchaseIndicators         PurchaseIndicatorList        `json:"purchaseIndicators" xml:"purchaseIndicators"`
 	Resources                  ResourceList                 `json:"resources" xml:"resources"`
 	ReviewSummary              *ReviewSummary               `json:"reviewSummary" xml:"reviewSummary"`
 	SellerEngagements          SellerEngagementList         `json:"sellerEngagements" xml:"sellerEngagements"`
@@ -205,24 +403,46 @@ type GetListingOutput struct {
 }
 
 type GetOfferInput struct {
+	Locale  string `json:"locale" xml:"locale"`
 	OfferId string `json:"offerId" xml:"offerId"`
 }
 
 type GetOfferOutput struct {
-	AgreementProposalId    string                    `json:"agreementProposalId" xml:"agreementProposalId"`
-	AssociatedEntities     OfferAssociatedEntityList `json:"associatedEntities" xml:"associatedEntities"`
-	AvailableFromTime      time.Time                 `json:"availableFromTime" xml:"availableFromTime"`
-	Badges                 PurchaseOptionBadgeList   `json:"badges" xml:"badges"`
-	Catalog                string                    `json:"catalog" xml:"catalog"`
-	ExpirationTime         time.Time                 `json:"expirationTime" xml:"expirationTime"`
-	OfferId                string                    `json:"offerId" xml:"offerId"`
-	OfferName              string                    `json:"offerName" xml:"offerName"`
-	PricingModel           *PricingModel             `json:"pricingModel" xml:"pricingModel"`
-	ReplacementAgreementId string                    `json:"replacementAgreementId" xml:"replacementAgreementId"`
-	SellerOfRecord         *SellerInformation        `json:"sellerOfRecord" xml:"sellerOfRecord"`
+	AgreementProposalId       string                      `json:"agreementProposalId" xml:"agreementProposalId"`
+	AmendmentAgreementId      string                      `json:"amendmentAgreementId" xml:"amendmentAgreementId"`
+	AssociatedEntities        OfferAssociatedEntityList   `json:"associatedEntities" xml:"associatedEntities"`
+	AvailableFromTime         time.Time                   `json:"availableFromTime" xml:"availableFromTime"`
+	Badges                    PurchaseOptionBadgeList     `json:"badges" xml:"badges"`
+	Catalog                   string                      `json:"catalog" xml:"catalog"`
+	ExpirationTime            time.Time                   `json:"expirationTime" xml:"expirationTime"`
+	Locale                    string                      `json:"locale" xml:"locale"`
+	OfferId                   string                      `json:"offerId" xml:"offerId"`
+	OfferName                 string                      `json:"offerName" xml:"offerName"`
+	PricingModel              *PricingModel               `json:"pricingModel" xml:"pricingModel"`
+	ReplacementAgreementId    string                      `json:"replacementAgreementId" xml:"replacementAgreementId"`
+	SellerComplianceDocuments SellerComplianceDocumentMap `json:"sellerComplianceDocuments" xml:"sellerComplianceDocuments"`
+	SellerOfRecord            *SellerInformation          `json:"sellerOfRecord" xml:"sellerOfRecord"`
+}
+
+type GetOfferResult struct {
+	AgreementProposalId       string                      `json:"agreementProposalId" xml:"agreementProposalId"`
+	AmendmentAgreementId      string                      `json:"amendmentAgreementId" xml:"amendmentAgreementId"`
+	AssociatedEntities        OfferAssociatedEntityList   `json:"associatedEntities" xml:"associatedEntities"`
+	AvailableFromTime         time.Time                   `json:"availableFromTime" xml:"availableFromTime"`
+	Badges                    PurchaseOptionBadgeList     `json:"badges" xml:"badges"`
+	Catalog                   string                      `json:"catalog" xml:"catalog"`
+	ExpirationTime            time.Time                   `json:"expirationTime" xml:"expirationTime"`
+	Locale                    string                      `json:"locale" xml:"locale"`
+	OfferId                   string                      `json:"offerId" xml:"offerId"`
+	OfferName                 string                      `json:"offerName" xml:"offerName"`
+	PricingModel              *PricingModel               `json:"pricingModel" xml:"pricingModel"`
+	ReplacementAgreementId    string                      `json:"replacementAgreementId" xml:"replacementAgreementId"`
+	SellerComplianceDocuments SellerComplianceDocumentMap `json:"sellerComplianceDocuments" xml:"sellerComplianceDocuments"`
+	SellerOfRecord            *SellerInformation          `json:"sellerOfRecord" xml:"sellerOfRecord"`
 }
 
 type GetOfferSetInput struct {
+	Locale     string `json:"locale" xml:"locale"`
 	OfferSetId string `json:"offerSetId" xml:"offerSetId"`
 }
 
@@ -233,23 +453,57 @@ type GetOfferSetOutput struct {
 	BuyerNotes         string                       `json:"buyerNotes" xml:"buyerNotes"`
 	Catalog            string                       `json:"catalog" xml:"catalog"`
 	ExpirationTime     time.Time                    `json:"expirationTime" xml:"expirationTime"`
+	Locale             string                       `json:"locale" xml:"locale"`
 	OfferSetId         string                       `json:"offerSetId" xml:"offerSetId"`
 	OfferSetName       string                       `json:"offerSetName" xml:"offerSetName"`
 	SellerOfRecord     *SellerInformation           `json:"sellerOfRecord" xml:"sellerOfRecord"`
 }
 
 type GetOfferTermsInput struct {
+	Locale     string `json:"locale" xml:"locale"`
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
 	NextToken  string `json:"nextToken" xml:"nextToken"`
 	OfferId    string `json:"offerId" xml:"offerId"`
 }
 
 type GetOfferTermsOutput struct {
+	Locale     string         `json:"locale" xml:"locale"`
 	NextToken  string         `json:"nextToken" xml:"nextToken"`
 	OfferTerms OfferTermsList `json:"offerTerms" xml:"offerTerms"`
 }
 
+type GetPrincipalOfferInput struct {
+	Locale           string `json:"locale" xml:"locale"`
+	PrincipalOfferId string `json:"principalOfferId" xml:"principalOfferId"`
+}
+
+type GetPrincipalOfferOutput struct {
+	AgreementProposalId string                  `json:"agreementProposalId" xml:"agreementProposalId"`
+	AvailableFromTime   time.Time               `json:"availableFromTime" xml:"availableFromTime"`
+	Badges              PurchaseOptionBadgeList `json:"badges" xml:"badges"`
+	Catalog             string                  `json:"catalog" xml:"catalog"`
+	ExpirationTime      time.Time               `json:"expirationTime" xml:"expirationTime"`
+	Locale              string                  `json:"locale" xml:"locale"`
+	PrincipalOfferId    string                  `json:"principalOfferId" xml:"principalOfferId"`
+	PrincipalOfferName  string                  `json:"principalOfferName" xml:"principalOfferName"`
+	SellerOfRecord      *SellerInformation      `json:"sellerOfRecord" xml:"sellerOfRecord"`
+}
+
+type GetPrincipalOfferTermsInput struct {
+	Locale           string `json:"locale" xml:"locale"`
+	MaxResults       int32  `json:"maxResults" xml:"maxResults"`
+	NextToken        string `json:"nextToken" xml:"nextToken"`
+	PrincipalOfferId string `json:"principalOfferId" xml:"principalOfferId"`
+}
+
+type GetPrincipalOfferTermsOutput struct {
+	Locale    string                  `json:"locale" xml:"locale"`
+	NextToken string                  `json:"nextToken" xml:"nextToken"`
+	Terms     PrincipalOfferTermsList `json:"terms" xml:"terms"`
+}
+
 type GetProductInput struct {
+	Locale    string `json:"locale" xml:"locale"`
 	ProductId string `json:"productId" xml:"productId"`
 }
 
@@ -259,12 +513,35 @@ type GetProductOutput struct {
 	DeployedOnAws              string                       `json:"deployedOnAws" xml:"deployedOnAws"`
 	FulfillmentOptionSummaries FulfillmentOptionSummaryList `json:"fulfillmentOptionSummaries" xml:"fulfillmentOptionSummaries"`
 	Highlights                 HighlightList                `json:"highlights" xml:"highlights"`
+	ListingId                  string                       `json:"listingId" xml:"listingId"`
+	Locale                     string                       `json:"locale" xml:"locale"`
 	LogoThumbnailUrl           string                       `json:"logoThumbnailUrl" xml:"logoThumbnailUrl"`
 	LongDescription            string                       `json:"longDescription" xml:"longDescription"`
 	Manufacturer               *SellerInformation           `json:"manufacturer" xml:"manufacturer"`
 	ProductId                  string                       `json:"productId" xml:"productId"`
 	ProductName                string                       `json:"productName" xml:"productName"`
 	PromotionalMedia           PromotionalMediaList         `json:"promotionalMedia" xml:"promotionalMedia"`
+	PurchaseIndicators         PurchaseIndicatorList        `json:"purchaseIndicators" xml:"purchaseIndicators"`
+	Resources                  ResourceList                 `json:"resources" xml:"resources"`
+	SellerEngagements          SellerEngagementList         `json:"sellerEngagements" xml:"sellerEngagements"`
+	ShortDescription           string                       `json:"shortDescription" xml:"shortDescription"`
+}
+
+type GetProductResult struct {
+	Catalog                    string                       `json:"catalog" xml:"catalog"`
+	Categories                 CategoryList                 `json:"categories" xml:"categories"`
+	DeployedOnAws              string                       `json:"deployedOnAws" xml:"deployedOnAws"`
+	FulfillmentOptionSummaries FulfillmentOptionSummaryList `json:"fulfillmentOptionSummaries" xml:"fulfillmentOptionSummaries"`
+	Highlights                 HighlightList                `json:"highlights" xml:"highlights"`
+	ListingId                  string                       `json:"listingId" xml:"listingId"`
+	Locale                     string                       `json:"locale" xml:"locale"`
+	LogoThumbnailUrl           string                       `json:"logoThumbnailUrl" xml:"logoThumbnailUrl"`
+	LongDescription            string                       `json:"longDescription" xml:"longDescription"`
+	Manufacturer               *SellerInformation           `json:"manufacturer" xml:"manufacturer"`
+	ProductId                  string                       `json:"productId" xml:"productId"`
+	ProductName                string                       `json:"productName" xml:"productName"`
+	PromotionalMedia           PromotionalMediaList         `json:"promotionalMedia" xml:"promotionalMedia"`
+	PurchaseIndicators         PurchaseIndicatorList        `json:"purchaseIndicators" xml:"purchaseIndicators"`
 	Resources                  ResourceList                 `json:"resources" xml:"resources"`
 	SellerEngagements          SellerEngagementList         `json:"sellerEngagements" xml:"sellerEngagements"`
 	ShortDescription           string                       `json:"shortDescription" xml:"shortDescription"`
@@ -303,6 +580,7 @@ type LegalTerm struct {
 }
 
 type ListFulfillmentOptionsInput struct {
+	Locale     string `json:"locale" xml:"locale"`
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
 	NextToken  string `json:"nextToken" xml:"nextToken"`
 	ProductId  string `json:"productId" xml:"productId"`
@@ -310,11 +588,27 @@ type ListFulfillmentOptionsInput struct {
 
 type ListFulfillmentOptionsOutput struct {
 	FulfillmentOptions FulfillmentOptionsList `json:"fulfillmentOptions" xml:"fulfillmentOptions"`
+	Locale             string                 `json:"locale" xml:"locale"`
 	NextToken          string                 `json:"nextToken" xml:"nextToken"`
+}
+
+type ListListingAttributesInput struct {
+	AttributeTypes ListingAttributeTypeList `json:"attributeTypes" xml:"attributeTypes"`
+	ListingId      string                   `json:"listingId" xml:"listingId"`
+	Locale         string                   `json:"locale" xml:"locale"`
+	MaxResults     int32                    `json:"maxResults" xml:"maxResults"`
+	NextToken      string                   `json:"nextToken" xml:"nextToken"`
+}
+
+type ListListingAttributesOutput struct {
+	ListingAttributes ListingAttributeResultsList `json:"listingAttributes" xml:"listingAttributes"`
+	Locale            string                      `json:"locale" xml:"locale"`
+	NextToken         string                      `json:"nextToken" xml:"nextToken"`
 }
 
 type ListPurchaseOptionsInput struct {
 	Filters    PurchaseOptionFilterList `json:"filters" xml:"filters"`
+	Locale     string                   `json:"locale" xml:"locale"`
 	MaxResults int32                    `json:"maxResults" xml:"maxResults"`
 	NextToken  string                   `json:"nextToken" xml:"nextToken"`
 }
@@ -344,17 +638,22 @@ type ListingFacet struct {
 type ListingSummary struct {
 	AssociatedEntities         ListingSummaryAssociatedEntityList `json:"associatedEntities" xml:"associatedEntities"`
 	Badges                     ListingBadgeList                   `json:"badges" xml:"badges"`
+	CaseStudiesSummary         *CaseStudiesSummary                `json:"caseStudiesSummary" xml:"caseStudiesSummary"`
 	Catalog                    string                             `json:"catalog" xml:"catalog"`
 	Categories                 CategoryList                       `json:"categories" xml:"categories"`
 	FulfillmentOptionSummaries FulfillmentOptionSummaryList       `json:"fulfillmentOptionSummaries" xml:"fulfillmentOptionSummaries"`
 	ListingId                  string                             `json:"listingId" xml:"listingId"`
 	ListingName                string                             `json:"listingName" xml:"listingName"`
 	LogoThumbnailUrl           string                             `json:"logoThumbnailUrl" xml:"logoThumbnailUrl"`
+	PaymentProtocols           PaymentProtocolList                `json:"paymentProtocols" xml:"paymentProtocols"`
 	PricingModels              PricingModelList                   `json:"pricingModels" xml:"pricingModels"`
 	PricingUnits               PricingUnitList                    `json:"pricingUnits" xml:"pricingUnits"`
 	Publisher                  *SellerInformation                 `json:"publisher" xml:"publisher"`
 	ReviewSummary              *ReviewSummary                     `json:"reviewSummary" xml:"reviewSummary"`
+	SellerEngagements          SellerEngagementList               `json:"sellerEngagements" xml:"sellerEngagements"`
 	ShortDescription           string                             `json:"shortDescription" xml:"shortDescription"`
+	TrustCenterSummary         *TrustCenterSummary                `json:"trustCenterSummary" xml:"trustCenterSummary"`
+	UseCaseSummary             *UseCaseSummary                    `json:"useCaseSummary" xml:"useCaseSummary"`
 }
 
 type ListingSummaryAssociatedEntity struct {
@@ -386,6 +685,11 @@ type OfferSetAssociatedEntity struct {
 type OfferSetInformation struct {
 	OfferSetId     string             `json:"offerSetId" xml:"offerSetId"`
 	SellerOfRecord *SellerInformation `json:"sellerOfRecord" xml:"sellerOfRecord"`
+}
+
+type PaymentProtocol struct {
+	DisplayName         string `json:"displayName" xml:"displayName"`
+	PaymentProtocolType string `json:"paymentProtocolType" xml:"paymentProtocolType"`
 }
 
 type PaymentScheduleEntry struct {
@@ -447,6 +751,10 @@ type PromotionalEmbeddedVideo struct {
 	Url         string `json:"url" xml:"url"`
 }
 
+type PurchaseIndicator struct {
+	IndicatorType string `json:"indicatorType" xml:"indicatorType"`
+}
+
 type PurchaseOptionAssociatedEntity struct {
 	Offer    *OfferInformation    `json:"offer" xml:"offer"`
 	OfferSet *OfferSetInformation `json:"offerSet" xml:"offerSet"`
@@ -481,6 +789,7 @@ type RateCardItem struct {
 	DimensionLabels DimensionLabelList `json:"dimensionLabels" xml:"dimensionLabels"`
 	DisplayName     string             `json:"displayName" xml:"displayName"`
 	Price           string             `json:"price" xml:"price"`
+	RegionalPrices  RegionalPriceList  `json:"regionalPrices" xml:"regionalPrices"`
 	Unit            string             `json:"unit" xml:"unit"`
 }
 
@@ -490,6 +799,12 @@ type RecurringPaymentTerm struct {
 	Id            string `json:"id" xml:"id"`
 	Price         string `json:"price" xml:"price"`
 	Type          string `json:"type" xml:"type"`
+}
+
+type RegionalPrice struct {
+	DisplayName string `json:"displayName" xml:"displayName"`
+	Price       string `json:"price" xml:"price"`
+	Region      string `json:"region" xml:"region"`
 }
 
 type RenewalTerm struct {
@@ -521,12 +836,32 @@ type ReviewSummary struct {
 	ReviewSourceSummaries ReviewSourceSummaryList `json:"reviewSourceSummaries" xml:"reviewSourceSummaries"`
 }
 
-type SaasFulfillmentOption struct {
+type RtbModuleFulfillmentOption struct {
 	FulfillmentOptionDisplayName string `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
 	FulfillmentOptionId          string `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
 	FulfillmentOptionType        string `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
 	FulfillmentUrl               string `json:"fulfillmentUrl" xml:"fulfillmentUrl"`
 	UsageInstructions            string `json:"usageInstructions" xml:"usageInstructions"`
+}
+
+type SaasCloudFormationDeploymentTemplate struct {
+	DefaultStackName string `json:"defaultStackName" xml:"defaultStackName"`
+	Description      string `json:"description" xml:"description"`
+	IamPolicy        string `json:"iamPolicy" xml:"iamPolicy"`
+	TemplateName     string `json:"templateName" xml:"templateName"`
+	TemplateUrl      string `json:"templateUrl" xml:"templateUrl"`
+}
+
+type SaasFulfillmentOption struct {
+	AvailableFromTime            time.Time                  `json:"availableFromTime" xml:"availableFromTime"`
+	DeploymentTemplates          SaasDeploymentTemplateList `json:"deploymentTemplates" xml:"deploymentTemplates"`
+	FulfillmentOptionDisplayName string                     `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
+	FulfillmentOptionId          string                     `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
+	FulfillmentOptionType        string                     `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
+	FulfillmentUrl               string                     `json:"fulfillmentUrl" xml:"fulfillmentUrl"`
+	LaunchUrl                    string                     `json:"launchUrl" xml:"launchUrl"`
+	QuickLaunch                  string                     `json:"quickLaunch" xml:"quickLaunch"`
+	UsageInstructions            string                     `json:"usageInstructions" xml:"usageInstructions"`
 }
 
 type SageMakerAlgorithmFulfillmentOption struct {
@@ -546,13 +881,15 @@ type SageMakerAlgorithmRecommendation struct {
 }
 
 type SageMakerModelFulfillmentOption struct {
-	FulfillmentOptionDisplayName string                        `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
-	FulfillmentOptionId          string                        `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
-	FulfillmentOptionType        string                        `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
-	FulfillmentOptionVersion     string                        `json:"fulfillmentOptionVersion" xml:"fulfillmentOptionVersion"`
-	Recommendation               *SageMakerModelRecommendation `json:"recommendation" xml:"recommendation"`
-	ReleaseNotes                 string                        `json:"releaseNotes" xml:"releaseNotes"`
-	UsageInstructions            string                        `json:"usageInstructions" xml:"usageInstructions"`
+	FulfillmentOptionDisplayName string                             `json:"fulfillmentOptionDisplayName" xml:"fulfillmentOptionDisplayName"`
+	FulfillmentOptionId          string                             `json:"fulfillmentOptionId" xml:"fulfillmentOptionId"`
+	FulfillmentOptionType        string                             `json:"fulfillmentOptionType" xml:"fulfillmentOptionType"`
+	FulfillmentOptionVersion     string                             `json:"fulfillmentOptionVersion" xml:"fulfillmentOptionVersion"`
+	Recommendation               *SageMakerModelRecommendation      `json:"recommendation" xml:"recommendation"`
+	ReleaseNotes                 string                             `json:"releaseNotes" xml:"releaseNotes"`
+	SupportedContentTypes        SageMakerModelContentTypeList      `json:"supportedContentTypes" xml:"supportedContentTypes"`
+	SupportedResponseMimeTypes   SageMakerModelResponseMimeTypeList `json:"supportedResponseMimeTypes" xml:"supportedResponseMimeTypes"`
+	UsageInstructions            string                             `json:"usageInstructions" xml:"usageInstructions"`
 }
 
 type SageMakerModelRecommendation struct {
@@ -568,6 +905,7 @@ type ScheduleItem struct {
 type SearchFacetsInput struct {
 	FacetTypes FacetTypeList    `json:"facetTypes" xml:"facetTypes"`
 	Filters    SearchFilterList `json:"filters" xml:"filters"`
+	Locale     string           `json:"locale" xml:"locale"`
 	NextToken  string           `json:"nextToken" xml:"nextToken"`
 	SearchText string           `json:"searchText" xml:"searchText"`
 }
@@ -585,6 +923,7 @@ type SearchFilter struct {
 
 type SearchListingsInput struct {
 	Filters    SearchFilterList `json:"filters" xml:"filters"`
+	Locale     string           `json:"locale" xml:"locale"`
 	MaxResults int32            `json:"maxResults" xml:"maxResults"`
 	NextToken  string           `json:"nextToken" xml:"nextToken"`
 	SearchText string           `json:"searchText" xml:"searchText"`
@@ -603,6 +942,13 @@ type Selector struct {
 	Value string `json:"value" xml:"value"`
 }
 
+type SellerComplianceDocument struct {
+	ContentType  string `json:"contentType" xml:"contentType"`
+	DisplayName  string `json:"displayName" xml:"displayName"`
+	DocumentType string `json:"documentType" xml:"documentType"`
+	Value        string `json:"value" xml:"value"`
+}
+
 type SellerEngagement struct {
 	ContentType    string `json:"contentType" xml:"contentType"`
 	EngagementType string `json:"engagementType" xml:"engagementType"`
@@ -614,10 +960,87 @@ type SellerInformation struct {
 	SellerProfileId string `json:"sellerProfileId" xml:"sellerProfileId"`
 }
 
+type Specialization struct {
+	CaseStudyIds        CaseStudyIdList        `json:"caseStudyIds" xml:"caseStudyIds"`
+	Description         string                 `json:"description" xml:"description"`
+	SpecializationId    string                 `json:"specializationId" xml:"specializationId"`
+	SpecializationName  string                 `json:"specializationName" xml:"specializationName"`
+	SpecializationTypes SpecializationTypeList `json:"specializationTypes" xml:"specializationTypes"`
+}
+
+type SpecializationCategory struct {
+	ParentSpecializationId     string `json:"parentSpecializationId" xml:"parentSpecializationId"`
+	SpecializationCategoryId   string `json:"specializationCategoryId" xml:"specializationCategoryId"`
+	SpecializationCategoryName string `json:"specializationCategoryName" xml:"specializationCategoryName"`
+}
+
+type SpecializationTypeDetail struct {
+	DisplayName        string `json:"displayName" xml:"displayName"`
+	SpecializationType string `json:"specializationType" xml:"specializationType"`
+}
+
 type SupportTerm struct {
 	Id           string `json:"id" xml:"id"`
 	RefundPolicy string `json:"refundPolicy" xml:"refundPolicy"`
 	Type         string `json:"type" xml:"type"`
+}
+
+type TrustCenterCertificationAttribute struct {
+	CertificationType string `json:"certificationType" xml:"certificationType"`
+	DisplayName       string `json:"displayName" xml:"displayName"`
+	LogoUrl           string `json:"logoUrl" xml:"logoUrl"`
+}
+
+type TrustCenterCertificationSummary struct {
+	CertificationType string `json:"certificationType" xml:"certificationType"`
+	DisplayName       string `json:"displayName" xml:"displayName"`
+	LogoUrl           string `json:"logoUrl" xml:"logoUrl"`
+}
+
+type TrustCenterControl struct {
+	Description string                       `json:"description" xml:"description"`
+	Domains     TrustCenterControlDomainList `json:"domains" xml:"domains"`
+	Name        string                       `json:"name" xml:"name"`
+}
+
+type TrustCenterDocumentAttribute struct {
+	AccessType  string `json:"accessType" xml:"accessType"`
+	ContentType string `json:"contentType" xml:"contentType"`
+	DisplayName string `json:"displayName" xml:"displayName"`
+	SubjectArea string `json:"subjectArea" xml:"subjectArea"`
+	Value       string `json:"value" xml:"value"`
+}
+
+type TrustCenterFaqAttribute struct {
+	Answer      string `json:"answer" xml:"answer"`
+	Question    string `json:"question" xml:"question"`
+	SubjectArea string `json:"subjectArea" xml:"subjectArea"`
+}
+
+type TrustCenterSource struct {
+	ContentType string `json:"contentType" xml:"contentType"`
+	DisplayName string `json:"displayName" xml:"displayName"`
+	Provider    string `json:"provider" xml:"provider"`
+	Value       string `json:"value" xml:"value"`
+}
+
+type TrustCenterSourceSummary struct {
+	ContentType string `json:"contentType" xml:"contentType"`
+	DisplayName string `json:"displayName" xml:"displayName"`
+	Provider    string `json:"provider" xml:"provider"`
+	Value       string `json:"value" xml:"value"`
+}
+
+type TrustCenterSummary struct {
+	CertificationSummaries  TrustCenterCertificationSummaryList `json:"certificationSummaries" xml:"certificationSummaries"`
+	SourceSummaries         TrustCenterSourceSummaryList        `json:"sourceSummaries" xml:"sourceSummaries"`
+	TotalCertificationCount int64                               `json:"totalCertificationCount" xml:"totalCertificationCount"`
+}
+
+type TrustCenterUpdateAttribute struct {
+	Description   string    `json:"description" xml:"description"`
+	PublishedTime time.Time `json:"publishedTime" xml:"publishedTime"`
+	Title         string    `json:"title" xml:"title"`
 }
 
 type UsageBasedPricingTerm struct {
@@ -641,6 +1064,19 @@ type UseCaseEntry struct {
 	UseCase *UseCase `json:"useCase" xml:"useCase"`
 }
 
+type UseCaseInformation struct {
+	DisplayName string `json:"displayName" xml:"displayName"`
+	Value       string `json:"value" xml:"value"`
+}
+
+type UseCaseSummary struct {
+	UseCases UseCaseSummaryList `json:"useCases" xml:"useCases"`
+}
+
+type UseCaseSummaryEntry struct {
+	UseCase *UseCaseInformation `json:"useCase" xml:"useCase"`
+}
+
 type ValidityTerm struct {
 	AgreementDuration  string    `json:"agreementDuration" xml:"agreementDuration"`
 	AgreementEndDate   time.Time `json:"agreementEndDate" xml:"agreementEndDate"`
@@ -650,15 +1086,50 @@ type ValidityTerm struct {
 }
 
 type VariablePaymentTerm struct {
-	CurrencyCode         string `json:"currencyCode" xml:"currencyCode"`
-	Id                   string `json:"id" xml:"id"`
-	MaxTotalChargeAmount string `json:"maxTotalChargeAmount" xml:"maxTotalChargeAmount"`
-	Type                 string `json:"type" xml:"type"`
+	CurrencyCode                     string                                     `json:"currencyCode" xml:"currencyCode"`
+	Id                               string                                     `json:"id" xml:"id"`
+	MaxTotalChargeAmount             string                                     `json:"maxTotalChargeAmount" xml:"maxTotalChargeAmount"`
+	PaymentRequestApprovalStrategies VariablePaymentRequestApprovalStrategyList `json:"paymentRequestApprovalStrategies" xml:"paymentRequestApprovalStrategies"`
+	Type                             string                                     `json:"type" xml:"type"`
 }
+
+type AmazonMachineImageCidrIpAddressList []string
+
+type AmazonMachineImageEbsVolumeTypeList []string
 
 type AmazonMachineImageOperatingSystemList []*AmazonMachineImageOperatingSystem
 
+type AmazonMachineImageSecurityGroupList []*AmazonMachineImageSecurityGroup
+
+type ApiAccessConfigurationList []interface{}
+
+type ApiAuthorizationTypeList []string
+
+type ApiEndpointList []*ApiEndpoint
+
+type ApiEndpointSchemaList []*ApiEndpointSchema
+
+type ApiEndpointUrlParameterList []*ApiEndpointUrlParameter
+
+type ApiIntegrationProtocolList []*ApiIntegrationProtocol
+
+type ApiPaymentProtocolList []string
+
 type AwsSupportedServiceList []*AwsSupportedService
+
+type BatchGetErrorList []*BatchGetError
+
+type BatchGetOfferRequestEntryList []*BatchGetOfferRequestEntry
+
+type BatchGetOfferResultList []*GetOfferResult
+
+type BatchGetProductRequestEntryList []*BatchGetProductRequestEntry
+
+type BatchGetProductResultList []*GetProductResult
+
+type CaseStudyIdList []string
+
+type CaseStudyResourceList []*CaseStudyResource
 
 type CategoryList []*Category
 
@@ -668,7 +1139,11 @@ type ContainerOperatingSystemList []*ContainerOperatingSystem
 
 type DataArtifactList []*DataArtifact
 
+type DimensionDiscountList []*DimensionDiscount
+
 type DimensionLabelList []*DimensionLabel
+
+type DiscountRuleList []*DiscountRule
 
 type DocumentList []*DocumentItem
 
@@ -688,6 +1163,10 @@ type HighlightList []string
 
 type ListingAssociatedEntityList []*ListingAssociatedEntity
 
+type ListingAttributeResultsList []interface{}
+
+type ListingAttributeTypeList []string
+
 type ListingBadgeList []*ListingBadge
 
 type ListingFacetList []*ListingFacet
@@ -702,13 +1181,21 @@ type OfferSetAssociatedEntityList []*OfferSetAssociatedEntity
 
 type OfferTermsList []interface{}
 
+type PaymentProtocolList []*PaymentProtocol
+
 type PaymentScheduleEntryList []*PaymentScheduleEntry
 
 type PricingModelList []*PricingModel
 
 type PricingUnitList []*PricingUnit
 
+type PrincipalOfferTermsList []interface{}
+
+type ProductList []*DiscountProduct
+
 type PromotionalMediaList []interface{}
+
+type PurchaseIndicatorList []*PurchaseIndicator
 
 type PurchaseOptionAssociatedEntityList []*PurchaseOptionAssociatedEntity
 
@@ -722,9 +1209,17 @@ type PurchaseOptionSummaryList []*PurchaseOptionSummary
 
 type RateCardList []*RateCardItem
 
+type RegionalPriceList []*RegionalPrice
+
 type ResourceList []*Resource
 
 type ReviewSourceSummaryList []*ReviewSourceSummary
+
+type SaasDeploymentTemplateList []interface{}
+
+type SageMakerModelContentTypeList []string
+
+type SageMakerModelResponseMimeTypeList []string
 
 type ScheduleList []*ScheduleItem
 
@@ -732,22 +1227,50 @@ type SearchFilterList []*SearchFilter
 
 type SearchFilterValueList []string
 
+type SellerComplianceDocumentList []*SellerComplianceDocument
+
 type SellerEngagementList []*SellerEngagement
 
+type SpecializationTypeList []*SpecializationTypeDetail
+
 type TermTemplateList []interface{}
+
+type TrustCenterCertificationSummaryList []*TrustCenterCertificationSummary
+
+type TrustCenterControlDomainList []string
+
+type TrustCenterSourceSummaryList []*TrustCenterSourceSummary
 
 type UsageBasedRateCardList []*UsageBasedRateCardItem
 
 type UseCaseList []*UseCaseEntry
 
+type UseCaseSummaryList []*UseCaseSummaryEntry
+
+type VariablePaymentRequestApprovalStrategyList []string
+
+type SellerComplianceDocumentMap map[string]SellerComplianceDocumentList
+
 type TypeToFacetMap map[string]ListingFacetList
 
+type ApiAccessConfiguration interface{}
+
+type ApiPublicKeySource interface{}
+
 type FulfillmentOption interface{}
+
+type ListingAttributeResults interface{}
 
 type OfferTerm interface{}
 
 type PriceIncrease interface{}
 
+type PrincipalOfferTerm interface{}
+
 type PromotionalMedia interface{}
+
+type SaasDeploymentTemplate interface{}
+
+type SpecializationDetail interface{}
 
 type TermTemplate interface{}

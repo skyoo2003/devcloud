@@ -47,6 +47,10 @@ func (b *BaseProvider) CreateApplicationSnapshot(ctx context.Context, input *Cre
 	return nil, fmt.Errorf("CreateApplicationSnapshot: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateSnapshot(ctx context.Context, input *CreateSnapshotRequest) (*CreateSnapshotResponse, error) {
+	return nil, fmt.Errorf("CreateSnapshot: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteApplication(ctx context.Context, input *DeleteApplicationRequest) (*DeleteApplicationResponse, error) {
 	return nil, fmt.Errorf("DeleteApplication: %w", ErrNotImplemented)
 }
@@ -75,6 +79,10 @@ func (b *BaseProvider) DeleteApplicationVpcConfiguration(ctx context.Context, in
 	return nil, fmt.Errorf("DeleteApplicationVpcConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteSnapshot(ctx context.Context, input *DeleteSnapshotRequest) (*DeleteSnapshotResponse, error) {
+	return nil, fmt.Errorf("DeleteSnapshot: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeApplication(ctx context.Context, input *DescribeApplicationRequest) (*DescribeApplicationResponse, error) {
 	return nil, fmt.Errorf("DescribeApplication: %w", ErrNotImplemented)
 }
@@ -91,8 +99,24 @@ func (b *BaseProvider) DescribeApplicationVersion(ctx context.Context, input *De
 	return nil, fmt.Errorf("DescribeApplicationVersion: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeSnapshot(ctx context.Context, input *DescribeSnapshotRequest) (*DescribeSnapshotResponse, error) {
+	return nil, fmt.Errorf("DescribeSnapshot: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeSnapshotOperation(ctx context.Context, input *DescribeSnapshotOperationRequest) (*DescribeSnapshotOperationResponse, error) {
+	return nil, fmt.Errorf("DescribeSnapshotOperation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DiscoverInputSchema(ctx context.Context, input *DiscoverInputSchemaRequest) (*DiscoverInputSchemaResponse, error) {
 	return nil, fmt.Errorf("DiscoverInputSchema: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ExportSnapshot(ctx context.Context, input *ExportSnapshotRequest) (*ExportSnapshotResponse, error) {
+	return nil, fmt.Errorf("ExportSnapshot: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ImportSnapshot(ctx context.Context, input *ImportSnapshotRequest) (*ImportSnapshotResponse, error) {
+	return nil, fmt.Errorf("ImportSnapshot: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListApplicationOperations(ctx context.Context, input *ListApplicationOperationsRequest) (*ListApplicationOperationsResponse, error) {
@@ -109,6 +133,14 @@ func (b *BaseProvider) ListApplicationVersions(ctx context.Context, input *ListA
 
 func (b *BaseProvider) ListApplications(ctx context.Context, input *ListApplicationsRequest) (*ListApplicationsResponse, error) {
 	return nil, fmt.Errorf("ListApplications: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSnapshotOperations(ctx context.Context, input *ListSnapshotOperationsRequest) (*ListSnapshotOperationsResponse, error) {
+	return nil, fmt.Errorf("ListSnapshotOperations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSnapshots(ctx context.Context, input *ListSnapshotsRequest) (*ListSnapshotsResponse, error) {
+	return nil, fmt.Errorf("ListSnapshots: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {

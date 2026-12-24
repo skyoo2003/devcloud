@@ -12,15 +12,18 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "", Pattern: "", Operation: "AssociateCrossAccountReplica"},
 	{Method: "", Pattern: "", Operation: "BatchGetSecretValue"},
 	{Method: "", Pattern: "", Operation: "CancelRotateSecret"},
 	{Method: "", Pattern: "", Operation: "CreateSecret"},
 	{Method: "", Pattern: "", Operation: "DeleteResourcePolicy"},
 	{Method: "", Pattern: "", Operation: "DeleteSecret"},
 	{Method: "", Pattern: "", Operation: "DescribeSecret"},
+	{Method: "", Pattern: "", Operation: "DisassociateCrossAccountReplica"},
 	{Method: "", Pattern: "", Operation: "GetRandomPassword"},
 	{Method: "", Pattern: "", Operation: "GetResourcePolicy"},
 	{Method: "", Pattern: "", Operation: "GetSecretValue"},
+	{Method: "", Pattern: "", Operation: "ListResourcePolicies"},
 	{Method: "", Pattern: "", Operation: "ListSecretVersionIds"},
 	{Method: "", Pattern: "", Operation: "ListSecrets"},
 	{Method: "", Pattern: "", Operation: "PutResourcePolicy"},

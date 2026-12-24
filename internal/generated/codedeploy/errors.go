@@ -769,6 +769,23 @@ func (e *InvalidAutoScalingGroupException) HTTPStatus() int {
 	return 0
 }
 
+// InvalidAutoScalingGroupProcessToSuspendException is returned with HTTP status 0.
+type InvalidAutoScalingGroupProcessToSuspendException struct {
+	Message string
+}
+
+func (e *InvalidAutoScalingGroupProcessToSuspendException) Error() string {
+	return fmt.Sprintf("InvalidAutoScalingGroupProcessToSuspendException: %s", e.Message)
+}
+
+func (e *InvalidAutoScalingGroupProcessToSuspendException) ErrorCode() string {
+	return "InvalidAutoScalingGroupProcessToSuspendException"
+}
+
+func (e *InvalidAutoScalingGroupProcessToSuspendException) HTTPStatus() int {
+	return 0
+}
+
 // InvalidBlueGreenDeploymentConfigurationException is returned with HTTP status 0.
 type InvalidBlueGreenDeploymentConfigurationException struct {
 	Message string

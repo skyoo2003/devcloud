@@ -32,6 +32,10 @@ type BatchUpdateRuleResponse struct {
 	Unsuccessful RuleUpdateFailureList `json:"unsuccessful" xml:"unsuccessful"`
 }
 
+type CidrResource struct {
+	CidrRanges CidrRangeList `json:"cidrRanges" xml:"cidrRanges"`
+}
+
 type CreateAccessLogSubscriptionRequest struct {
 	ClientToken           string `json:"clientToken" xml:"clientToken"`
 	DestinationArn        string `json:"destinationArn" xml:"destinationArn"`
@@ -220,25 +224,27 @@ type CreateServiceNetworkVpcAssociationResponse struct {
 }
 
 type CreateServiceRequest struct {
-	AuthType           string `json:"authType" xml:"authType"`
-	CertificateArn     string `json:"certificateArn" xml:"certificateArn"`
-	ClientToken        string `json:"clientToken" xml:"clientToken"`
-	CustomDomainName   string `json:"customDomainName" xml:"customDomainName"`
-	IdleTimeoutSeconds int32  `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
-	Name               string `json:"name" xml:"name"`
-	Tags               TagMap `json:"tags" xml:"tags"`
+	AuthType                  string `json:"authType" xml:"authType"`
+	CertificateArn            string `json:"certificateArn" xml:"certificateArn"`
+	ClientToken               string `json:"clientToken" xml:"clientToken"`
+	CustomDomainName          string `json:"customDomainName" xml:"customDomainName"`
+	IdleTimeoutSeconds        int32  `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
+	MaxRequestDurationSeconds int32  `json:"maxRequestDurationSeconds" xml:"maxRequestDurationSeconds"`
+	Name                      string `json:"name" xml:"name"`
+	Tags                      TagMap `json:"tags" xml:"tags"`
 }
 
 type CreateServiceResponse struct {
-	Arn                string    `json:"arn" xml:"arn"`
-	AuthType           string    `json:"authType" xml:"authType"`
-	CertificateArn     string    `json:"certificateArn" xml:"certificateArn"`
-	CustomDomainName   string    `json:"customDomainName" xml:"customDomainName"`
-	DnsEntry           *DnsEntry `json:"dnsEntry" xml:"dnsEntry"`
-	Id                 string    `json:"id" xml:"id"`
-	IdleTimeoutSeconds int32     `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
-	Name               string    `json:"name" xml:"name"`
-	Status             string    `json:"status" xml:"status"`
+	Arn                       string    `json:"arn" xml:"arn"`
+	AuthType                  string    `json:"authType" xml:"authType"`
+	CertificateArn            string    `json:"certificateArn" xml:"certificateArn"`
+	CustomDomainName          string    `json:"customDomainName" xml:"customDomainName"`
+	DnsEntry                  *DnsEntry `json:"dnsEntry" xml:"dnsEntry"`
+	Id                        string    `json:"id" xml:"id"`
+	IdleTimeoutSeconds        int32     `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
+	MaxRequestDurationSeconds int32     `json:"maxRequestDurationSeconds" xml:"maxRequestDurationSeconds"`
+	Name                      string    `json:"name" xml:"name"`
+	Status                    string    `json:"status" xml:"status"`
 }
 
 type CreateTargetGroupRequest struct {
@@ -659,19 +665,20 @@ type GetServiceRequest struct {
 }
 
 type GetServiceResponse struct {
-	Arn                string    `json:"arn" xml:"arn"`
-	AuthType           string    `json:"authType" xml:"authType"`
-	CertificateArn     string    `json:"certificateArn" xml:"certificateArn"`
-	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
-	CustomDomainName   string    `json:"customDomainName" xml:"customDomainName"`
-	DnsEntry           *DnsEntry `json:"dnsEntry" xml:"dnsEntry"`
-	FailureCode        string    `json:"failureCode" xml:"failureCode"`
-	FailureMessage     string    `json:"failureMessage" xml:"failureMessage"`
-	Id                 string    `json:"id" xml:"id"`
-	IdleTimeoutSeconds int32     `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
-	LastUpdatedAt      time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
-	Name               string    `json:"name" xml:"name"`
-	Status             string    `json:"status" xml:"status"`
+	Arn                       string    `json:"arn" xml:"arn"`
+	AuthType                  string    `json:"authType" xml:"authType"`
+	CertificateArn            string    `json:"certificateArn" xml:"certificateArn"`
+	CreatedAt                 time.Time `json:"createdAt" xml:"createdAt"`
+	CustomDomainName          string    `json:"customDomainName" xml:"customDomainName"`
+	DnsEntry                  *DnsEntry `json:"dnsEntry" xml:"dnsEntry"`
+	FailureCode               string    `json:"failureCode" xml:"failureCode"`
+	FailureMessage            string    `json:"failureMessage" xml:"failureMessage"`
+	Id                        string    `json:"id" xml:"id"`
+	IdleTimeoutSeconds        int32     `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
+	LastUpdatedAt             time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
+	MaxRequestDurationSeconds int32     `json:"maxRequestDurationSeconds" xml:"maxRequestDurationSeconds"`
+	Name                      string    `json:"name" xml:"name"`
+	Status                    string    `json:"status" xml:"status"`
 }
 
 type GetTargetGroupRequest struct {
@@ -917,6 +924,11 @@ type PathMatch struct {
 	Match         interface{} `json:"match" xml:"match"`
 }
 
+type PayerResponsibilityEntry struct {
+	PayerResponsibilityType string `json:"payerResponsibilityType" xml:"payerResponsibilityType"`
+	Scope                   string `json:"scope" xml:"scope"`
+}
+
 type PutAuthPolicyRequest struct {
 	Policy             string `json:"policy" xml:"policy"`
 	ResourceIdentifier string `json:"resourceIdentifier" xml:"resourceIdentifier"`
@@ -962,15 +974,16 @@ type ResourceConfigurationSummary struct {
 }
 
 type ResourceEndpointAssociationSummary struct {
-	Arn                       string    `json:"arn" xml:"arn"`
-	CreatedAt                 time.Time `json:"createdAt" xml:"createdAt"`
-	CreatedBy                 string    `json:"createdBy" xml:"createdBy"`
-	Id                        string    `json:"id" xml:"id"`
-	ResourceConfigurationArn  string    `json:"resourceConfigurationArn" xml:"resourceConfigurationArn"`
-	ResourceConfigurationId   string    `json:"resourceConfigurationId" xml:"resourceConfigurationId"`
-	ResourceConfigurationName string    `json:"resourceConfigurationName" xml:"resourceConfigurationName"`
-	VpcEndpointId             string    `json:"vpcEndpointId" xml:"vpcEndpointId"`
-	VpcEndpointOwner          string    `json:"vpcEndpointOwner" xml:"vpcEndpointOwner"`
+	Arn                       string                  `json:"arn" xml:"arn"`
+	CreatedAt                 time.Time               `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string                  `json:"createdBy" xml:"createdBy"`
+	Id                        string                  `json:"id" xml:"id"`
+	PayerResponsibility       PayerResponsibilityList `json:"payerResponsibility" xml:"payerResponsibility"`
+	ResourceConfigurationArn  string                  `json:"resourceConfigurationArn" xml:"resourceConfigurationArn"`
+	ResourceConfigurationId   string                  `json:"resourceConfigurationId" xml:"resourceConfigurationId"`
+	ResourceConfigurationName string                  `json:"resourceConfigurationName" xml:"resourceConfigurationName"`
+	VpcEndpointId             string                  `json:"vpcEndpointId" xml:"vpcEndpointId"`
+	VpcEndpointOwner          string                  `json:"vpcEndpointOwner" xml:"vpcEndpointOwner"`
 }
 
 type ResourceGatewaySummary struct {
@@ -1239,19 +1252,21 @@ type UpdateResourceConfigurationResponse struct {
 }
 
 type UpdateResourceGatewayRequest struct {
-	ResourceGatewayIdentifier string            `json:"resourceGatewayIdentifier" xml:"resourceGatewayIdentifier"`
-	SecurityGroupIds          SecurityGroupList `json:"securityGroupIds" xml:"securityGroupIds"`
+	ResourceConfigDnsResolution string            `json:"resourceConfigDnsResolution" xml:"resourceConfigDnsResolution"`
+	ResourceGatewayIdentifier   string            `json:"resourceGatewayIdentifier" xml:"resourceGatewayIdentifier"`
+	SecurityGroupIds            SecurityGroupList `json:"securityGroupIds" xml:"securityGroupIds"`
 }
 
 type UpdateResourceGatewayResponse struct {
-	Arn              string            `json:"arn" xml:"arn"`
-	Id               string            `json:"id" xml:"id"`
-	IpAddressType    string            `json:"ipAddressType" xml:"ipAddressType"`
-	Name             string            `json:"name" xml:"name"`
-	SecurityGroupIds SecurityGroupList `json:"securityGroupIds" xml:"securityGroupIds"`
-	Status           string            `json:"status" xml:"status"`
-	SubnetIds        SubnetList        `json:"subnetIds" xml:"subnetIds"`
-	VpcId            string            `json:"vpcId" xml:"vpcId"`
+	Arn                         string            `json:"arn" xml:"arn"`
+	Id                          string            `json:"id" xml:"id"`
+	IpAddressType               string            `json:"ipAddressType" xml:"ipAddressType"`
+	Name                        string            `json:"name" xml:"name"`
+	ResourceConfigDnsResolution string            `json:"resourceConfigDnsResolution" xml:"resourceConfigDnsResolution"`
+	SecurityGroupIds            SecurityGroupList `json:"securityGroupIds" xml:"securityGroupIds"`
+	Status                      string            `json:"status" xml:"status"`
+	SubnetIds                   SubnetList        `json:"subnetIds" xml:"subnetIds"`
+	VpcId                       string            `json:"vpcId" xml:"vpcId"`
 }
 
 type UpdateRuleRequest struct {
@@ -1303,20 +1318,22 @@ type UpdateServiceNetworkVpcAssociationResponse struct {
 }
 
 type UpdateServiceRequest struct {
-	AuthType           string `json:"authType" xml:"authType"`
-	CertificateArn     string `json:"certificateArn" xml:"certificateArn"`
-	IdleTimeoutSeconds int32  `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
-	ServiceIdentifier  string `json:"serviceIdentifier" xml:"serviceIdentifier"`
+	AuthType                  string `json:"authType" xml:"authType"`
+	CertificateArn            string `json:"certificateArn" xml:"certificateArn"`
+	IdleTimeoutSeconds        int32  `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
+	MaxRequestDurationSeconds int32  `json:"maxRequestDurationSeconds" xml:"maxRequestDurationSeconds"`
+	ServiceIdentifier         string `json:"serviceIdentifier" xml:"serviceIdentifier"`
 }
 
 type UpdateServiceResponse struct {
-	Arn                string `json:"arn" xml:"arn"`
-	AuthType           string `json:"authType" xml:"authType"`
-	CertificateArn     string `json:"certificateArn" xml:"certificateArn"`
-	CustomDomainName   string `json:"customDomainName" xml:"customDomainName"`
-	Id                 string `json:"id" xml:"id"`
-	IdleTimeoutSeconds int32  `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
-	Name               string `json:"name" xml:"name"`
+	Arn                       string `json:"arn" xml:"arn"`
+	AuthType                  string `json:"authType" xml:"authType"`
+	CertificateArn            string `json:"certificateArn" xml:"certificateArn"`
+	CustomDomainName          string `json:"customDomainName" xml:"customDomainName"`
+	Id                        string `json:"id" xml:"id"`
+	IdleTimeoutSeconds        int32  `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
+	MaxRequestDurationSeconds int32  `json:"maxRequestDurationSeconds" xml:"maxRequestDurationSeconds"`
+	Name                      string `json:"name" xml:"name"`
 }
 
 type UpdateTargetGroupRequest struct {
@@ -1345,11 +1362,15 @@ type WeightedTargetGroup struct {
 
 type AccessLogSubscriptionList []*AccessLogSubscriptionSummary
 
+type CidrRangeList []string
+
 type DomainVerificationList []*DomainVerificationSummary
 
 type HeaderMatchList []*HeaderMatch
 
 type ListenerSummaryList []*ListenerSummary
+
+type PayerResponsibilityList []*PayerResponsibilityEntry
 
 type PortRangeList []string
 

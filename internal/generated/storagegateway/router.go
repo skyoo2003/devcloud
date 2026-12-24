@@ -104,6 +104,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "UpdateNFSFileShare"},
 	{Method: "", Pattern: "", Operation: "UpdateSMBFileShare"},
 	{Method: "", Pattern: "", Operation: "UpdateSMBFileShareVisibility"},
+	{Method: "", Pattern: "", Operation: "UpdateSMBLdapsSettings"},
 	{Method: "", Pattern: "", Operation: "UpdateSMBLocalGroups"},
 	{Method: "", Pattern: "", Operation: "UpdateSMBSecurityStrategy"},
 	{Method: "", Pattern: "", Operation: "UpdateSnapshotSchedule"},

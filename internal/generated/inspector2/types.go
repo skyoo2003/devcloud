@@ -33,9 +33,10 @@ type AccountState struct {
 }
 
 type AmiAggregation struct {
-	Amis      StringFilterList `json:"amis" xml:"amis"`
-	SortBy    string           `json:"sortBy" xml:"sortBy"`
-	SortOrder string           `json:"sortOrder" xml:"sortOrder"`
+	Amis        StringFilterList `json:"amis" xml:"amis"`
+	ScanSources ScanSourceList   `json:"scanSources" xml:"scanSources"`
+	SortBy      string           `json:"sortBy" xml:"sortBy"`
+	SortOrder   string           `json:"sortOrder" xml:"sortOrder"`
 }
 
 type AmiAggregationResponse struct {
@@ -47,7 +48,34 @@ type AmiAggregationResponse struct {
 	CloudPartition    string          `json:"cloudPartition" xml:"cloudPartition"`
 	CloudProvider     string          `json:"cloudProvider" xml:"cloudProvider"`
 	CloudRegion       string          `json:"cloudRegion" xml:"cloudRegion"`
+	ScanSource        string          `json:"scanSource" xml:"scanSource"`
 	SeverityCounts    *SeverityCounts `json:"severityCounts" xml:"severityCounts"`
+}
+
+type AmiConfiguration struct {
+	CreatedWithin         string                    `json:"createdWithin" xml:"createdWithin"`
+	LastLaunchedWithin    string                    `json:"lastLaunchedWithin" xml:"lastLaunchedWithin"`
+	ScanModeConfiguration *AmiScanModeConfiguration `json:"scanModeConfiguration" xml:"scanModeConfiguration"`
+}
+
+type AmiConfigurationState struct {
+	CreatedWithin         string                    `json:"createdWithin" xml:"createdWithin"`
+	LastLaunchedWithin    string                    `json:"lastLaunchedWithin" xml:"lastLaunchedWithin"`
+	ScanModeConfiguration *AmiScanModeConfiguration `json:"scanModeConfiguration" xml:"scanModeConfiguration"`
+	Status                string                    `json:"status" xml:"status"`
+	UpdatedAt             time.Time                 `json:"updatedAt" xml:"updatedAt"`
+}
+
+type AmiScanModeConfiguration struct {
+	ExcludeBackupDlmAmis bool             `json:"excludeBackupDlmAmis" xml:"excludeBackupDlmAmis"`
+	ExcludeCopiedAmis    bool             `json:"excludeCopiedAmis" xml:"excludeCopiedAmis"`
+	ScanMode             string           `json:"scanMode" xml:"scanMode"`
+	Tags                 AmiTagFilterList `json:"tags" xml:"tags"`
+}
+
+type AmiTagFilter struct {
+	Key   string `json:"key" xml:"key"`
+	Value string `json:"value" xml:"value"`
 }
 
 type AssociateConfigurationRequest struct {
@@ -71,6 +99,7 @@ type AtigData struct {
 }
 
 type AutoEnable struct {
+	Ami            bool `json:"ami" xml:"ami"`
 	CodeRepository bool `json:"codeRepository" xml:"codeRepository"`
 	Ec2            bool `json:"ec2" xml:"ec2"`
 	Ecr            bool `json:"ecr" xml:"ecr"`
@@ -503,6 +532,15 @@ type CodeSecurityIntegrationSummary struct {
 	Type           string    `json:"type" xml:"type"`
 }
 
+type CodeSecurityIntegrationVpcConfiguration struct {
+	CodeConnectionsHostArn string              `json:"codeConnectionsHostArn" xml:"codeConnectionsHostArn"`
+	SecurityGroups         SecurityGroupIdList `json:"securityGroups" xml:"securityGroups"`
+	SubnetIds              SubnetIdList        `json:"subnetIds" xml:"subnetIds"`
+	TlsCertificate         string              `json:"tlsCertificate" xml:"tlsCertificate"`
+	VpcEndpointId          string              `json:"vpcEndpointId" xml:"vpcEndpointId"`
+	VpcId                  string              `json:"vpcId" xml:"vpcId"`
+}
+
 type CodeSecurityScanConfiguration struct {
 	ContinuousIntegrationScanConfiguration *ContinuousIntegrationScanConfiguration `json:"continuousIntegrationScanConfiguration" xml:"continuousIntegrationScanConfiguration"`
 	PeriodicScanConfiguration              *PeriodicScanConfiguration              `json:"periodicScanConfiguration" xml:"periodicScanConfiguration"`
@@ -564,6 +602,8 @@ type Connector struct {
 	Description            string                   `json:"description" xml:"description"`
 	EnablementStatus       string                   `json:"enablementStatus" xml:"enablementStatus"`
 	EnablementStatusReason string                   `json:"enablementStatusReason" xml:"enablementStatusReason"`
+	GcpRegions             GcpRegionList            `json:"gcpRegions" xml:"gcpRegions"`
+	GcpScopeConfiguration  *GcpScopeConfiguration   `json:"gcpScopeConfiguration" xml:"gcpScopeConfiguration"`
 	Health                 *ConnectorHealth         `json:"health" xml:"health"`
 	Name                   string                   `json:"name" xml:"name"`
 	Provider               string                   `json:"provider" xml:"provider"`
@@ -706,6 +746,7 @@ type CoverageFilterCriteria struct {
 	LambdaFunctionTags                   CoverageMapFilterList    `json:"lambdaFunctionTags" xml:"lambdaFunctionTags"`
 	LastScannedAt                        CoverageDateFilterList   `json:"lastScannedAt" xml:"lastScannedAt"`
 	LastScannedCommitId                  CoverageStringFilterList `json:"lastScannedCommitId" xml:"lastScannedCommitId"`
+	MachineImageTags                     CoverageMapFilterList    `json:"machineImageTags" xml:"machineImageTags"`
 	ResourceId                           CoverageStringFilterList `json:"resourceId" xml:"resourceId"`
 	ResourceType                         CoverageStringFilterList `json:"resourceType" xml:"resourceType"`
 	ScanMode                             CoverageStringFilterList `json:"scanMode" xml:"scanMode"`
@@ -824,9 +865,15 @@ type CreateFindingsReportResponse struct {
 	ReportId string `json:"reportId" xml:"reportId"`
 }
 
+type CreateGitHubEnterpriseIntegrationDetail struct {
+	InstanceUrl      string                                   `json:"instanceUrl" xml:"instanceUrl"`
+	VpcConfiguration *CodeSecurityIntegrationVpcConfiguration `json:"vpcConfiguration" xml:"vpcConfiguration"`
+}
+
 type CreateGitLabSelfManagedIntegrationDetail struct {
-	AccessToken string `json:"accessToken" xml:"accessToken"`
-	InstanceUrl string `json:"instanceUrl" xml:"instanceUrl"`
+	AccessToken      string                                   `json:"accessToken" xml:"accessToken"`
+	InstanceUrl      string                                   `json:"instanceUrl" xml:"instanceUrl"`
+	VpcConfiguration *CodeSecurityIntegrationVpcConfiguration `json:"vpcConfiguration" xml:"vpcConfiguration"`
 }
 
 type CreateSbomExportRequest struct {
@@ -942,9 +989,10 @@ type DescribeOrganizationConfigurationResponse struct {
 }
 
 type Destination struct {
-	BucketName string `json:"bucketName" xml:"bucketName"`
-	KeyPrefix  string `json:"keyPrefix" xml:"keyPrefix"`
-	KmsKeyArn  string `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	BucketName          string `json:"bucketName" xml:"bucketName"`
+	ExpectedBucketOwner string `json:"expectedBucketOwner" xml:"expectedBucketOwner"`
+	KeyPrefix           string `json:"keyPrefix" xml:"keyPrefix"`
+	KmsKeyArn           string `json:"kmsKeyArn" xml:"kmsKeyArn"`
 }
 
 type DisableDelegatedAdminAccountRequest struct {
@@ -1178,6 +1226,10 @@ type FilterCriteria struct {
 	LambdaFunctionName                    StringFilterList    `json:"lambdaFunctionName" xml:"lambdaFunctionName"`
 	LambdaFunctionRuntime                 StringFilterList    `json:"lambdaFunctionRuntime" xml:"lambdaFunctionRuntime"`
 	LastObservedAt                        DateFilterList      `json:"lastObservedAt" xml:"lastObservedAt"`
+	MachineImageId                        StringFilterList    `json:"machineImageId" xml:"machineImageId"`
+	MachineImageName                      StringFilterList    `json:"machineImageName" xml:"machineImageName"`
+	MachineImageOwnerAccountId            StringFilterList    `json:"machineImageOwnerAccountId" xml:"machineImageOwnerAccountId"`
+	MachineImagePlatform                  StringFilterList    `json:"machineImagePlatform" xml:"machineImagePlatform"`
 	NetworkProtocol                       StringFilterList    `json:"networkProtocol" xml:"networkProtocol"`
 	PortRange                             PortRangeFilterList `json:"portRange" xml:"portRange"`
 	RelatedVulnerabilities                StringFilterList    `json:"relatedVulnerabilities" xml:"relatedVulnerabilities"`
@@ -1274,6 +1326,43 @@ type FreeTrialInfoError struct {
 	Message   string `json:"message" xml:"message"`
 }
 
+type GcpCapabilityScope struct {
+	ScopeType   string            `json:"scopeType" xml:"scopeType"`
+	ScopeValues GcpScopeValueList `json:"scopeValues" xml:"scopeValues"`
+	State       string            `json:"state" xml:"state"`
+	StateReason string            `json:"stateReason" xml:"stateReason"`
+}
+
+type GcpCapabilityScopeInput struct {
+	ScopeType   string            `json:"scopeType" xml:"scopeType"`
+	ScopeValues GcpScopeValueList `json:"scopeValues" xml:"scopeValues"`
+}
+
+type GcpProviderDetailCreate struct {
+	AutoInstallVMScanner  bool                        `json:"autoInstallVMScanner" xml:"autoInstallVMScanner"`
+	AwsConfigConnectorArn string                      `json:"awsConfigConnectorArn" xml:"awsConfigConnectorArn"`
+	GcpRegions            GcpRegionList               `json:"gcpRegions" xml:"gcpRegions"`
+	ScopeConfiguration    *GcpScopeConfigurationInput `json:"scopeConfiguration" xml:"scopeConfiguration"`
+}
+
+type GcpProviderDetailUpdate struct {
+	AutoInstallVMScanner bool                        `json:"autoInstallVMScanner" xml:"autoInstallVMScanner"`
+	GcpRegions           GcpRegionList               `json:"gcpRegions" xml:"gcpRegions"`
+	ScopeConfiguration   *GcpScopeConfigurationInput `json:"scopeConfiguration" xml:"scopeConfiguration"`
+}
+
+type GcpScopeConfiguration struct {
+	ContainerImageScanning *GcpCapabilityScope `json:"containerImageScanning" xml:"containerImageScanning"`
+	ServerlessScanning     *GcpCapabilityScope `json:"serverlessScanning" xml:"serverlessScanning"`
+	VmScanning             *GcpCapabilityScope `json:"vmScanning" xml:"vmScanning"`
+}
+
+type GcpScopeConfigurationInput struct {
+	ContainerImageScanning *GcpCapabilityScopeInput `json:"containerImageScanning" xml:"containerImageScanning"`
+	ServerlessScanning     *GcpCapabilityScopeInput `json:"serverlessScanning" xml:"serverlessScanning"`
+	VmScanning             *GcpCapabilityScopeInput `json:"vmScanning" xml:"vmScanning"`
+}
+
 type GetCisScanReportRequest struct {
 	ReportFormat   string               `json:"reportFormat" xml:"reportFormat"`
 	ScanArn        string               `json:"scanArn" xml:"scanArn"`
@@ -1318,15 +1407,17 @@ type GetCodeSecurityIntegrationRequest struct {
 }
 
 type GetCodeSecurityIntegrationResponse struct {
-	AuthorizationUrl string    `json:"authorizationUrl" xml:"authorizationUrl"`
-	CreatedOn        time.Time `json:"createdOn" xml:"createdOn"`
-	IntegrationArn   string    `json:"integrationArn" xml:"integrationArn"`
-	LastUpdateOn     time.Time `json:"lastUpdateOn" xml:"lastUpdateOn"`
-	Name             string    `json:"name" xml:"name"`
-	Status           string    `json:"status" xml:"status"`
-	StatusReason     string    `json:"statusReason" xml:"statusReason"`
-	Tags             TagMap    `json:"tags" xml:"tags"`
-	Type             string    `json:"type" xml:"type"`
+	AuthorizationUrl string                                   `json:"authorizationUrl" xml:"authorizationUrl"`
+	CreatedOn        time.Time                                `json:"createdOn" xml:"createdOn"`
+	InstanceUrl      string                                   `json:"instanceUrl" xml:"instanceUrl"`
+	IntegrationArn   string                                   `json:"integrationArn" xml:"integrationArn"`
+	LastUpdateOn     time.Time                                `json:"lastUpdateOn" xml:"lastUpdateOn"`
+	Name             string                                   `json:"name" xml:"name"`
+	Status           string                                   `json:"status" xml:"status"`
+	StatusReason     string                                   `json:"statusReason" xml:"statusReason"`
+	Tags             TagMap                                   `json:"tags" xml:"tags"`
+	Type             string                                   `json:"type" xml:"type"`
+	VpcConfiguration *CodeSecurityIntegrationVpcConfiguration `json:"vpcConfiguration" xml:"vpcConfiguration"`
 }
 
 type GetCodeSecurityScanConfigurationRequest struct {
@@ -1365,6 +1456,7 @@ type GetConfigurationRequest struct {
 }
 
 type GetConfigurationResponse struct {
+	AmiConfiguration *AmiConfigurationState `json:"amiConfiguration" xml:"amiConfiguration"`
 	Ec2Configuration *Ec2ConfigurationState `json:"ec2Configuration" xml:"ec2Configuration"`
 	EcrConfiguration *EcrConfigurationState `json:"ecrConfiguration" xml:"ecrConfiguration"`
 }
@@ -1416,6 +1508,22 @@ type GetMemberResponse struct {
 	Member *Member `json:"member" xml:"member"`
 }
 
+type GetOnDemandScanStatusRequest struct {
+	ResourceId   string `json:"resourceId" xml:"resourceId"`
+	ResourceType string `json:"resourceType" xml:"resourceType"`
+	ScanId       string `json:"scanId" xml:"scanId"`
+}
+
+type GetOnDemandScanStatusResponse struct {
+	CompletedAt      time.Time `json:"completedAt" xml:"completedAt"`
+	ResourceId       string    `json:"resourceId" xml:"resourceId"`
+	ResourceType     string    `json:"resourceType" xml:"resourceType"`
+	ScanId           string    `json:"scanId" xml:"scanId"`
+	ScanStatus       string    `json:"scanStatus" xml:"scanStatus"`
+	ScanStatusReason string    `json:"scanStatusReason" xml:"scanStatusReason"`
+	StartedAt        time.Time `json:"startedAt" xml:"startedAt"`
+}
+
 type GetSbomExportRequest struct {
 	ReportId string `json:"reportId" xml:"reportId"`
 }
@@ -1428,6 +1536,10 @@ type GetSbomExportResponse struct {
 	ReportId       string                  `json:"reportId" xml:"reportId"`
 	S3Destination  *Destination            `json:"s3Destination" xml:"s3Destination"`
 	Status         string                  `json:"status" xml:"status"`
+}
+
+type GitHubEnterpriseServerAppRegistrationDetail struct {
+	ManifestCode string `json:"manifestCode" xml:"manifestCode"`
 }
 
 type Image struct {
@@ -1741,6 +1853,18 @@ type ListMembersResponse struct {
 	NextToken string     `json:"nextToken" xml:"nextToken"`
 }
 
+type ListOnDemandScansRequest struct {
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+	ResourceId   string `json:"resourceId" xml:"resourceId"`
+	ResourceType string `json:"resourceType" xml:"resourceType"`
+}
+
+type ListOnDemandScansResponse struct {
+	Items     OnDemandScanList `json:"items" xml:"items"`
+	NextToken string           `json:"nextToken" xml:"nextToken"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 }
@@ -1758,6 +1882,25 @@ type ListUsageTotalsRequest struct {
 type ListUsageTotalsResponse struct {
 	NextToken string         `json:"nextToken" xml:"nextToken"`
 	Totals    UsageTotalList `json:"totals" xml:"totals"`
+}
+
+type MachineImageDetails struct {
+	Architecture       string    `json:"architecture" xml:"architecture"`
+	CreationDate       time.Time `json:"creationDate" xml:"creationDate"`
+	IsPublic           bool      `json:"isPublic" xml:"isPublic"`
+	MachineImageId     string    `json:"machineImageId" xml:"machineImageId"`
+	Name               string    `json:"name" xml:"name"`
+	OwnerAccountId     string    `json:"ownerAccountId" xml:"ownerAccountId"`
+	Platform           string    `json:"platform" xml:"platform"`
+	RootDeviceType     string    `json:"rootDeviceType" xml:"rootDeviceType"`
+	SourceResourceId   string    `json:"sourceResourceId" xml:"sourceResourceId"`
+	State              string    `json:"state" xml:"state"`
+	VirtualizationType string    `json:"virtualizationType" xml:"virtualizationType"`
+}
+
+type MachineImageMetadata struct {
+	Platform string `json:"platform" xml:"platform"`
+	Tags     TagMap `json:"tags" xml:"tags"`
 }
 
 type MapFilter struct {
@@ -1804,6 +1947,16 @@ type NumberFilter struct {
 	UpperInclusive float64 `json:"upperInclusive" xml:"upperInclusive"`
 }
 
+type OnDemandScan struct {
+	CompletedAt      time.Time `json:"completedAt" xml:"completedAt"`
+	ResourceId       string    `json:"resourceId" xml:"resourceId"`
+	ResourceType     string    `json:"resourceType" xml:"resourceType"`
+	ScanId           string    `json:"scanId" xml:"scanId"`
+	ScanStatus       string    `json:"scanStatus" xml:"scanStatus"`
+	ScanStatusReason string    `json:"scanStatusReason" xml:"scanStatusReason"`
+	StartedAt        time.Time `json:"startedAt" xml:"startedAt"`
+}
+
 type OneTimeSchedule struct {
 }
 
@@ -1820,14 +1973,17 @@ type PackageAggregationResponse struct {
 }
 
 type PackageFilter struct {
-	Architecture         *StringFilter `json:"architecture" xml:"architecture"`
-	Epoch                *NumberFilter `json:"epoch" xml:"epoch"`
-	FilePath             *StringFilter `json:"filePath" xml:"filePath"`
-	Name                 *StringFilter `json:"name" xml:"name"`
-	Release              *StringFilter `json:"release" xml:"release"`
-	SourceLambdaLayerArn *StringFilter `json:"sourceLambdaLayerArn" xml:"sourceLambdaLayerArn"`
-	SourceLayerHash      *StringFilter `json:"sourceLayerHash" xml:"sourceLayerHash"`
-	Version              *StringFilter `json:"version" xml:"version"`
+	Architecture              *StringFilter                    `json:"architecture" xml:"architecture"`
+	Epoch                     *NumberFilter                    `json:"epoch" xml:"epoch"`
+	FilePath                  *StringFilter                    `json:"filePath" xml:"filePath"`
+	Name                      *StringFilter                    `json:"name" xml:"name"`
+	PurlQualifier             *PurlQualifierFilter             `json:"purlQualifier" xml:"purlQualifier"`
+	Release                   *StringFilter                    `json:"release" xml:"release"`
+	RuntimeReachability       *RuntimeReachabilityFilter       `json:"runtimeReachability" xml:"runtimeReachability"`
+	RuntimeReachabilityReason *RuntimeReachabilityReasonFilter `json:"runtimeReachabilityReason" xml:"runtimeReachabilityReason"`
+	SourceLambdaLayerArn      *StringFilter                    `json:"sourceLambdaLayerArn" xml:"sourceLambdaLayerArn"`
+	SourceLayerHash           *StringFilter                    `json:"sourceLayerHash" xml:"sourceLayerHash"`
+	Version                   *StringFilter                    `json:"version" xml:"version"`
 }
 
 type PackageVulnerabilityDetails struct {
@@ -1880,6 +2036,12 @@ type ProjectPeriodicScanConfiguration struct {
 
 type ProviderFilter struct {
 	Comparison string `json:"comparison" xml:"comparison"`
+	Value      string `json:"value" xml:"value"`
+}
+
+type PurlQualifierFilter struct {
+	Comparison string `json:"comparison" xml:"comparison"`
+	Key        string `json:"key" xml:"key"`
 	Value      string `json:"value" xml:"value"`
 }
 
@@ -1936,6 +2098,7 @@ type ResourceDetails struct {
 	AwsLambdaFunction    *AwsLambdaFunctionDetails    `json:"awsLambdaFunction" xml:"awsLambdaFunction"`
 	CodeRepository       *CodeRepositoryDetails       `json:"codeRepository" xml:"codeRepository"`
 	Image                *Image                       `json:"image" xml:"image"`
+	MachineImage         *MachineImageDetails         `json:"machineImage" xml:"machineImage"`
 	ServerlessFunction   *ServerlessFunction          `json:"serverlessFunction" xml:"serverlessFunction"`
 	Vm                   *Vm                          `json:"vm" xml:"vm"`
 }
@@ -1977,11 +2140,13 @@ type ResourceScanMetadata struct {
 	EcrImage            *EcrContainerImageMetadata   `json:"ecrImage" xml:"ecrImage"`
 	EcrRepository       *EcrRepositoryMetadata       `json:"ecrRepository" xml:"ecrRepository"`
 	LambdaFunction      *LambdaFunctionMetadata      `json:"lambdaFunction" xml:"lambdaFunction"`
+	MachineImage        *MachineImageMetadata        `json:"machineImage" xml:"machineImage"`
 	ServerlessFunction  *ServerlessFunctionMetadata  `json:"serverlessFunction" xml:"serverlessFunction"`
 	VmInstance          *VmInstanceMetadata          `json:"vmInstance" xml:"vmInstance"`
 }
 
 type ResourceState struct {
+	Ami            *State `json:"ami" xml:"ami"`
 	CodeRepository *State `json:"codeRepository" xml:"codeRepository"`
 	Ec2            *State `json:"ec2" xml:"ec2"`
 	Ecr            *State `json:"ecr" xml:"ecr"`
@@ -1990,6 +2155,7 @@ type ResourceState struct {
 }
 
 type ResourceStatus struct {
+	Ami            string `json:"ami" xml:"ami"`
 	CodeRepository string `json:"codeRepository" xml:"codeRepository"`
 	Ec2            string `json:"ec2" xml:"ec2"`
 	Ecr            string `json:"ecr" xml:"ecr"`
@@ -1998,6 +2164,16 @@ type ResourceStatus struct {
 }
 
 type ResourceStringFilter struct {
+	Comparison string `json:"comparison" xml:"comparison"`
+	Value      string `json:"value" xml:"value"`
+}
+
+type RuntimeReachabilityFilter struct {
+	Comparison string `json:"comparison" xml:"comparison"`
+	Value      string `json:"value" xml:"value"`
+}
+
+type RuntimeReachabilityReasonFilter struct {
 	Comparison string `json:"comparison" xml:"comparison"`
 	Value      string `json:"value" xml:"value"`
 }
@@ -2107,10 +2283,13 @@ type ServerlessFunctionMetadata struct {
 }
 
 type SeverityCounts struct {
-	All      int64 `json:"all" xml:"all"`
-	Critical int64 `json:"critical" xml:"critical"`
-	High     int64 `json:"high" xml:"high"`
-	Medium   int64 `json:"medium" xml:"medium"`
+	All           int64 `json:"all" xml:"all"`
+	Critical      int64 `json:"critical" xml:"critical"`
+	High          int64 `json:"high" xml:"high"`
+	Informational int64 `json:"informational" xml:"informational"`
+	Low           int64 `json:"low" xml:"low"`
+	Medium        int64 `json:"medium" xml:"medium"`
+	Untriaged     int64 `json:"untriaged" xml:"untriaged"`
 }
 
 type SortCriteria struct {
@@ -2138,6 +2317,16 @@ type StartCodeSecurityScanRequest struct {
 type StartCodeSecurityScanResponse struct {
 	ScanId string `json:"scanId" xml:"scanId"`
 	Status string `json:"status" xml:"status"`
+}
+
+type StartOnDemandScanRequest struct {
+	ClientToken  string `json:"clientToken" xml:"clientToken"`
+	ResourceId   string `json:"resourceId" xml:"resourceId"`
+	ResourceType string `json:"resourceType" xml:"resourceType"`
+}
+
+type StartOnDemandScanResponse struct {
+	ScanId string `json:"scanId" xml:"scanId"`
 }
 
 type State struct {
@@ -2282,12 +2471,14 @@ type UpdateCodeSecurityScanConfigurationResponse struct {
 }
 
 type UpdateConfigurationInheritance struct {
+	AmiConfiguration string `json:"amiConfiguration" xml:"amiConfiguration"`
 	Ec2Configuration string `json:"ec2Configuration" xml:"ec2Configuration"`
 	EcrConfiguration string `json:"ecrConfiguration" xml:"ecrConfiguration"`
 }
 
 type UpdateConfigurationRequest struct {
 	AccountId                      string                          `json:"accountId" xml:"accountId"`
+	AmiConfiguration               *AmiConfiguration               `json:"amiConfiguration" xml:"amiConfiguration"`
 	Ec2Configuration               *Ec2Configuration               `json:"ec2Configuration" xml:"ec2Configuration"`
 	EcrConfiguration               *EcrConfiguration               `json:"ecrConfiguration" xml:"ecrConfiguration"`
 	UpdateConfigurationInheritance *UpdateConfigurationInheritance `json:"updateConfigurationInheritance" xml:"updateConfigurationInheritance"`
@@ -2348,13 +2539,21 @@ type UpdateFilterResponse struct {
 	Arn string `json:"arn" xml:"arn"`
 }
 
+type UpdateGitHubEnterpriseServerAppInstallationDetail struct {
+	Code           string `json:"code" xml:"code"`
+	InstallationId string `json:"installationId" xml:"installationId"`
+	StateToken     string `json:"stateToken" xml:"stateToken"`
+}
+
 type UpdateGitHubIntegrationDetail struct {
 	Code           string `json:"code" xml:"code"`
 	InstallationId string `json:"installationId" xml:"installationId"`
+	StateToken     string `json:"stateToken" xml:"stateToken"`
 }
 
 type UpdateGitLabSelfManagedIntegrationDetail struct {
-	AuthCode string `json:"authCode" xml:"authCode"`
+	AuthCode   string `json:"authCode" xml:"authCode"`
+	StateToken string `json:"stateToken" xml:"stateToken"`
 }
 
 type UpdateOrgEc2DeepInspectionConfigurationRequest struct {
@@ -2471,17 +2670,20 @@ type Vulnerability struct {
 }
 
 type VulnerablePackage struct {
-	Arch                 string `json:"arch" xml:"arch"`
-	Epoch                int32  `json:"epoch" xml:"epoch"`
-	FilePath             string `json:"filePath" xml:"filePath"`
-	FixedInVersion       string `json:"fixedInVersion" xml:"fixedInVersion"`
-	Name                 string `json:"name" xml:"name"`
-	PackageManager       string `json:"packageManager" xml:"packageManager"`
-	Release              string `json:"release" xml:"release"`
-	Remediation          string `json:"remediation" xml:"remediation"`
-	SourceLambdaLayerArn string `json:"sourceLambdaLayerArn" xml:"sourceLambdaLayerArn"`
-	SourceLayerHash      string `json:"sourceLayerHash" xml:"sourceLayerHash"`
-	Version              string `json:"version" xml:"version"`
+	Arch                      string `json:"arch" xml:"arch"`
+	Epoch                     int32  `json:"epoch" xml:"epoch"`
+	FilePath                  string `json:"filePath" xml:"filePath"`
+	FixedInVersion            string `json:"fixedInVersion" xml:"fixedInVersion"`
+	Name                      string `json:"name" xml:"name"`
+	PackageManager            string `json:"packageManager" xml:"packageManager"`
+	Purl                      string `json:"purl" xml:"purl"`
+	Release                   string `json:"release" xml:"release"`
+	Remediation               string `json:"remediation" xml:"remediation"`
+	RuntimeReachability       string `json:"runtimeReachability" xml:"runtimeReachability"`
+	RuntimeReachabilityReason string `json:"runtimeReachabilityReason" xml:"runtimeReachabilityReason"`
+	SourceLambdaLayerArn      string `json:"sourceLambdaLayerArn" xml:"sourceLambdaLayerArn"`
+	SourceLayerHash           string `json:"sourceLayerHash" xml:"sourceLayerHash"`
+	Version                   string `json:"version" xml:"version"`
 }
 
 type WeeklySchedule struct {
@@ -2498,6 +2700,8 @@ type AccountList []*Account
 type AccountStateList []*AccountState
 
 type AggregationResponseList []interface{}
+
+type AmiTagFilterList []*AmiTagFilter
 
 type ArchitectureList []string
 
@@ -2643,6 +2847,10 @@ type FreeTrialInfoErrorList []*FreeTrialInfoError
 
 type FreeTrialInfoList []*FreeTrialInfo
 
+type GcpRegionList []string
+
+type GcpScopeValueList []string
+
 type ImageTagList []string
 
 type IntegrationSummaries []*CodeSecurityIntegrationSummary
@@ -2668,6 +2876,8 @@ type MeteringAccountIdList []string
 type NonEmptyStringList []string
 
 type NumberFilterList []*NumberFilter
+
+type OnDemandScanList []*OnDemandScan
 
 type OneAccountIdFilterList []*CisStringFilter
 
@@ -2704,6 +2914,8 @@ type ResourceStringFilterList []*ResourceStringFilter
 type ResourceTagFilterList []*TagFilter
 
 type RuleSetCategories []string
+
+type ScanSourceList []string
 
 type ScopeValueList []string
 
@@ -2784,5 +2996,7 @@ type ProviderDetailCreate interface{}
 type ProviderDetailUpdate interface{}
 
 type Schedule interface{}
+
+type UpdateGitHubEnterpriseServerIntegrationDetail interface{}
 
 type UpdateIntegrationDetails interface{}

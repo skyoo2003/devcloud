@@ -82,6 +82,7 @@ type DescribeStatementResponse struct {
 	QueryString       string            `json:"queryString" xml:"QueryString"`
 	RedshiftPid       int64             `json:"redshiftPid" xml:"RedshiftPid"`
 	RedshiftQueryId   int64             `json:"redshiftQueryId" xml:"RedshiftQueryId"`
+	RedshiftQueryUuid string            `json:"redshiftQueryUuid" xml:"RedshiftQueryUuid"`
 	ResultFormat      string            `json:"resultFormat" xml:"ResultFormat"`
 	ResultRows        int64             `json:"resultRows" xml:"ResultRows"`
 	ResultSize        int64             `json:"resultSize" xml:"ResultSize"`
@@ -288,17 +289,18 @@ type StatementData struct {
 }
 
 type SubStatementData struct {
-	CreatedAt       time.Time `json:"createdAt" xml:"CreatedAt"`
-	Duration        int64     `json:"duration" xml:"Duration"`
-	Error           string    `json:"error" xml:"Error"`
-	HasResultSet    bool      `json:"hasResultSet" xml:"HasResultSet"`
-	Id              string    `json:"id" xml:"Id"`
-	QueryString     string    `json:"queryString" xml:"QueryString"`
-	RedshiftQueryId int64     `json:"redshiftQueryId" xml:"RedshiftQueryId"`
-	ResultRows      int64     `json:"resultRows" xml:"ResultRows"`
-	ResultSize      int64     `json:"resultSize" xml:"ResultSize"`
-	Status          string    `json:"status" xml:"Status"`
-	UpdatedAt       time.Time `json:"updatedAt" xml:"UpdatedAt"`
+	CreatedAt         time.Time `json:"createdAt" xml:"CreatedAt"`
+	Duration          int64     `json:"duration" xml:"Duration"`
+	Error             string    `json:"error" xml:"Error"`
+	HasResultSet      bool      `json:"hasResultSet" xml:"HasResultSet"`
+	Id                string    `json:"id" xml:"Id"`
+	QueryString       string    `json:"queryString" xml:"QueryString"`
+	RedshiftQueryId   int64     `json:"redshiftQueryId" xml:"RedshiftQueryId"`
+	RedshiftQueryUuid string    `json:"redshiftQueryUuid" xml:"RedshiftQueryUuid"`
+	ResultRows        int64     `json:"resultRows" xml:"ResultRows"`
+	ResultSize        int64     `json:"resultSize" xml:"ResultSize"`
+	Status            string    `json:"status" xml:"Status"`
+	UpdatedAt         time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type TableMember struct {

@@ -89,6 +89,23 @@ func (e *ConflictException) HTTPStatus() int {
 	return 409
 }
 
+// DnsSetupNotSupportedException is returned with HTTP status 400.
+type DnsSetupNotSupportedException struct {
+	Message string
+}
+
+func (e *DnsSetupNotSupportedException) Error() string {
+	return fmt.Sprintf("DnsSetupNotSupportedException: %s", e.Message)
+}
+
+func (e *DnsSetupNotSupportedException) ErrorCode() string {
+	return "DnsSetupNotSupportedException"
+}
+
+func (e *DnsSetupNotSupportedException) HTTPStatus() int {
+	return 400
+}
+
 // InternalServiceErrorException is returned with HTTP status 500.
 type InternalServiceErrorException struct {
 	Message string

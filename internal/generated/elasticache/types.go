@@ -216,12 +216,14 @@ type CloudWatchLogsDestinationDetails struct {
 }
 
 type CompleteMigrationMessage struct {
-	Force              bool   `json:"force" xml:"Force"`
-	ReplicationGroupId string `json:"replicationGroupId" xml:"ReplicationGroupId"`
+	Force               bool   `json:"force" xml:"Force"`
+	ReplicationGroupId  string `json:"replicationGroupId" xml:"ReplicationGroupId"`
+	ServerlessCacheName string `json:"serverlessCacheName" xml:"ServerlessCacheName"`
 }
 
 type CompleteMigrationResponse struct {
 	ReplicationGroup *ReplicationGroup `json:"replicationGroup" xml:"ReplicationGroup"`
+	ServerlessCache  *ServerlessCache  `json:"serverlessCache" xml:"ServerlessCache"`
 }
 
 type ConfigureShard struct {
@@ -324,9 +326,10 @@ type CreateCacheSubnetGroupResult struct {
 }
 
 type CreateGlobalReplicationGroupMessage struct {
-	GlobalReplicationGroupDescription string `json:"globalReplicationGroupDescription" xml:"GlobalReplicationGroupDescription"`
-	GlobalReplicationGroupIdSuffix    string `json:"globalReplicationGroupIdSuffix" xml:"GlobalReplicationGroupIdSuffix"`
-	PrimaryReplicationGroupId         string `json:"primaryReplicationGroupId" xml:"PrimaryReplicationGroupId"`
+	GlobalReplicationGroupDescription string  `json:"globalReplicationGroupDescription" xml:"GlobalReplicationGroupDescription"`
+	GlobalReplicationGroupIdSuffix    string  `json:"globalReplicationGroupIdSuffix" xml:"GlobalReplicationGroupIdSuffix"`
+	PrimaryReplicationGroupId         string  `json:"primaryReplicationGroupId" xml:"PrimaryReplicationGroupId"`
+	Tags                              TagList `json:"tags" xml:"Tags"`
 }
 
 type CreateGlobalReplicationGroupResult struct {
@@ -344,6 +347,7 @@ type CreateReplicationGroupMessage struct {
 	CacheSubnetGroupName        string                              `json:"cacheSubnetGroupName" xml:"CacheSubnetGroupName"`
 	ClusterMode                 string                              `json:"clusterMode" xml:"ClusterMode"`
 	DataTieringEnabled          bool                                `json:"dataTieringEnabled" xml:"DataTieringEnabled"`
+	Durability                  string                              `json:"durability" xml:"Durability"`
 	Engine                      string                              `json:"engine" xml:"Engine"`
 	EngineVersion               string                              `json:"engineVersion" xml:"EngineVersion"`
 	GlobalReplicationGroupId    string                              `json:"globalReplicationGroupId" xml:"GlobalReplicationGroupId"`
@@ -380,20 +384,22 @@ type CreateReplicationGroupResult struct {
 }
 
 type CreateServerlessCacheRequest struct {
-	CacheUsageLimits       *CacheUsageLimits    `json:"cacheUsageLimits" xml:"CacheUsageLimits"`
-	DailySnapshotTime      string               `json:"dailySnapshotTime" xml:"DailySnapshotTime"`
-	Description            string               `json:"description" xml:"Description"`
-	Engine                 string               `json:"engine" xml:"Engine"`
-	KmsKeyId               string               `json:"kmsKeyId" xml:"KmsKeyId"`
-	MajorEngineVersion     string               `json:"majorEngineVersion" xml:"MajorEngineVersion"`
-	NetworkType            string               `json:"networkType" xml:"NetworkType"`
-	SecurityGroupIds       SecurityGroupIdsList `json:"securityGroupIds" xml:"SecurityGroupIds"`
-	ServerlessCacheName    string               `json:"serverlessCacheName" xml:"ServerlessCacheName"`
-	SnapshotArnsToRestore  SnapshotArnsList     `json:"snapshotArnsToRestore" xml:"SnapshotArnsToRestore"`
-	SnapshotRetentionLimit int32                `json:"snapshotRetentionLimit" xml:"SnapshotRetentionLimit"`
-	SubnetIds              SubnetIdsList        `json:"subnetIds" xml:"SubnetIds"`
-	Tags                   TagList              `json:"tags" xml:"Tags"`
-	UserGroupId            string               `json:"userGroupId" xml:"UserGroupId"`
+	CacheUsageLimits       *CacheUsageLimits      `json:"cacheUsageLimits" xml:"CacheUsageLimits"`
+	ConnectionType         string                 `json:"connectionType" xml:"ConnectionType"`
+	DailySnapshotTime      string                 `json:"dailySnapshotTime" xml:"DailySnapshotTime"`
+	Description            string                 `json:"description" xml:"Description"`
+	Engine                 string                 `json:"engine" xml:"Engine"`
+	Integrations           IntegrationRequestList `json:"integrations" xml:"Integrations"`
+	KmsKeyId               string                 `json:"kmsKeyId" xml:"KmsKeyId"`
+	MajorEngineVersion     string                 `json:"majorEngineVersion" xml:"MajorEngineVersion"`
+	NetworkType            string                 `json:"networkType" xml:"NetworkType"`
+	SecurityGroupIds       SecurityGroupIdsList   `json:"securityGroupIds" xml:"SecurityGroupIds"`
+	ServerlessCacheName    string                 `json:"serverlessCacheName" xml:"ServerlessCacheName"`
+	SnapshotArnsToRestore  SnapshotArnsList       `json:"snapshotArnsToRestore" xml:"SnapshotArnsToRestore"`
+	SnapshotRetentionLimit int32                  `json:"snapshotRetentionLimit" xml:"SnapshotRetentionLimit"`
+	SubnetIds              SubnetIdsList          `json:"subnetIds" xml:"SubnetIds"`
+	Tags                   TagList                `json:"tags" xml:"Tags"`
+	UserGroupId            string                 `json:"userGroupId" xml:"UserGroupId"`
 }
 
 type CreateServerlessCacheResponse struct {
@@ -863,6 +869,15 @@ type IncreaseReplicaCountResult struct {
 	ReplicationGroup *ReplicationGroup `json:"replicationGroup" xml:"ReplicationGroup"`
 }
 
+type Integration struct {
+	IntegrationType string `json:"integrationType" xml:"IntegrationType"`
+	Status          string `json:"status" xml:"Status"`
+}
+
+type IntegrationRequest struct {
+	IntegrationType string `json:"integrationType" xml:"IntegrationType"`
+}
+
 type KinesisFirehoseDestinationDetails struct {
 	DeliveryStream string `json:"deliveryStream" xml:"DeliveryStream"`
 }
@@ -891,6 +906,12 @@ type LogDeliveryConfigurationRequest struct {
 	Enabled            bool                `json:"enabled" xml:"Enabled"`
 	LogFormat          string              `json:"logFormat" xml:"LogFormat"`
 	LogType            string              `json:"logType" xml:"LogType"`
+}
+
+type MigrationSummary struct {
+	CutoverMode       string    `json:"cutoverMode" xml:"CutoverMode"`
+	MigrationEndpoint *Endpoint `json:"migrationEndpoint" xml:"MigrationEndpoint"`
+	Status            string    `json:"status" xml:"Status"`
 }
 
 type ModifyCacheClusterMessage struct {
@@ -963,6 +984,7 @@ type ModifyReplicationGroupMessage struct {
 	CacheParameterGroupName     string                              `json:"cacheParameterGroupName" xml:"CacheParameterGroupName"`
 	CacheSecurityGroupNames     CacheSecurityGroupNameList          `json:"cacheSecurityGroupNames" xml:"CacheSecurityGroupNames"`
 	ClusterMode                 string                              `json:"clusterMode" xml:"ClusterMode"`
+	Durability                  string                              `json:"durability" xml:"Durability"`
 	Engine                      string                              `json:"engine" xml:"Engine"`
 	EngineVersion               string                              `json:"engineVersion" xml:"EngineVersion"`
 	IpDiscovery                 string                              `json:"ipDiscovery" xml:"IpDiscovery"`
@@ -1133,6 +1155,17 @@ type PendingModifiedValues struct {
 	TransitEncryptionMode     string                              `json:"transitEncryptionMode" xml:"TransitEncryptionMode"`
 }
 
+type PrepareMigrationRequest struct {
+	CustomerNodeEndpointList          CustomerNodeEndpointList           `json:"customerNodeEndpointList" xml:"CustomerNodeEndpointList"`
+	ServerlessCacheName               string                             `json:"serverlessCacheName" xml:"ServerlessCacheName"`
+	SourceAuthenticationConfiguration *SourceAuthenticationConfiguration `json:"sourceAuthenticationConfiguration" xml:"SourceAuthenticationConfiguration"`
+	SourceTlsConfiguration            *SourceTlsConfiguration            `json:"sourceTlsConfiguration" xml:"SourceTlsConfiguration"`
+}
+
+type PrepareMigrationResponse struct {
+	ServerlessCache *ServerlessCache `json:"serverlessCache" xml:"ServerlessCache"`
+}
+
 type ProcessedUpdateAction struct {
 	CacheClusterId     string `json:"cacheClusterId" xml:"CacheClusterId"`
 	ReplicationGroupId string `json:"replicationGroupId" xml:"ReplicationGroupId"`
@@ -1198,6 +1231,8 @@ type ReplicationGroup struct {
 	ConfigurationEndpoint      *Endpoint                              `json:"configurationEndpoint" xml:"ConfigurationEndpoint"`
 	DataTiering                string                                 `json:"dataTiering" xml:"DataTiering"`
 	Description                string                                 `json:"description" xml:"Description"`
+	Durability                 string                                 `json:"durability" xml:"Durability"`
+	EffectiveDurability        string                                 `json:"effectiveDurability" xml:"EffectiveDurability"`
 	Engine                     string                                 `json:"engine" xml:"Engine"`
 	GlobalReplicationGroupInfo *GlobalReplicationGroupInfo            `json:"globalReplicationGroupInfo" xml:"GlobalReplicationGroupInfo"`
 	IpDiscovery                string                                 `json:"ipDiscovery" xml:"IpDiscovery"`
@@ -1215,6 +1250,7 @@ type ReplicationGroup struct {
 	SnapshotWindow             string                                 `json:"snapshotWindow" xml:"SnapshotWindow"`
 	SnapshottingClusterId      string                                 `json:"snapshottingClusterId" xml:"SnapshottingClusterId"`
 	Status                     string                                 `json:"status" xml:"Status"`
+	StorageEncryptionType      string                                 `json:"storageEncryptionType" xml:"StorageEncryptionType"`
 	TransitEncryptionEnabled   bool                                   `json:"transitEncryptionEnabled" xml:"TransitEncryptionEnabled"`
 	TransitEncryptionMode      string                                 `json:"transitEncryptionMode" xml:"TransitEncryptionMode"`
 	UserGroupIds               UserGroupIdList                        `json:"userGroupIds" xml:"UserGroupIds"`
@@ -1304,6 +1340,10 @@ type ScaleConfig struct {
 	ScalePercentage      int32 `json:"scalePercentage" xml:"ScalePercentage"`
 }
 
+type SecretManagerAuthConfig struct {
+	SecretArn string `json:"secretArn" xml:"SecretArn"`
+}
+
 type SecurityGroupMembership struct {
 	SecurityGroupId string `json:"securityGroupId" xml:"SecurityGroupId"`
 	Status          string `json:"status" xml:"Status"`
@@ -1312,20 +1352,24 @@ type SecurityGroupMembership struct {
 type ServerlessCache struct {
 	ARN                    string               `json:"aRN" xml:"ARN"`
 	CacheUsageLimits       *CacheUsageLimits    `json:"cacheUsageLimits" xml:"CacheUsageLimits"`
+	ConnectionType         string               `json:"connectionType" xml:"ConnectionType"`
 	CreateTime             time.Time            `json:"createTime" xml:"CreateTime"`
 	DailySnapshotTime      string               `json:"dailySnapshotTime" xml:"DailySnapshotTime"`
 	Description            string               `json:"description" xml:"Description"`
 	Endpoint               *Endpoint            `json:"endpoint" xml:"Endpoint"`
 	Engine                 string               `json:"engine" xml:"Engine"`
 	FullEngineVersion      string               `json:"fullEngineVersion" xml:"FullEngineVersion"`
+	Integrations           IntegrationList      `json:"integrations" xml:"Integrations"`
 	KmsKeyId               string               `json:"kmsKeyId" xml:"KmsKeyId"`
 	MajorEngineVersion     string               `json:"majorEngineVersion" xml:"MajorEngineVersion"`
+	Migration              *MigrationSummary    `json:"migration" xml:"Migration"`
 	NetworkType            string               `json:"networkType" xml:"NetworkType"`
 	ReaderEndpoint         *Endpoint            `json:"readerEndpoint" xml:"ReaderEndpoint"`
 	SecurityGroupIds       SecurityGroupIdsList `json:"securityGroupIds" xml:"SecurityGroupIds"`
 	ServerlessCacheName    string               `json:"serverlessCacheName" xml:"ServerlessCacheName"`
 	SnapshotRetentionLimit int32                `json:"snapshotRetentionLimit" xml:"SnapshotRetentionLimit"`
 	Status                 string               `json:"status" xml:"Status"`
+	StorageEncryptionType  string               `json:"storageEncryptionType" xml:"StorageEncryptionType"`
 	SubnetIds              SubnetIdsList        `json:"subnetIds" xml:"SubnetIds"`
 	UserGroupId            string               `json:"userGroupId" xml:"UserGroupId"`
 }
@@ -1385,6 +1429,7 @@ type Snapshot struct {
 	CacheParameterGroupName     string           `json:"cacheParameterGroupName" xml:"CacheParameterGroupName"`
 	CacheSubnetGroupName        string           `json:"cacheSubnetGroupName" xml:"CacheSubnetGroupName"`
 	DataTiering                 string           `json:"dataTiering" xml:"DataTiering"`
+	Durability                  string           `json:"durability" xml:"Durability"`
 	Engine                      string           `json:"engine" xml:"Engine"`
 	EngineVersion               string           `json:"engineVersion" xml:"EngineVersion"`
 	KmsKeyId                    string           `json:"kmsKeyId" xml:"KmsKeyId"`
@@ -1406,13 +1451,34 @@ type Snapshot struct {
 	VpcId                       string           `json:"vpcId" xml:"VpcId"`
 }
 
+type SourceAuthenticationConfiguration struct {
+	SecretManagerConfig *SecretManagerAuthConfig `json:"secretManagerConfig" xml:"SecretManagerConfig"`
+}
+
+type SourceTlsConfiguration struct {
+	SourceTlsCertificate string `json:"sourceTlsCertificate" xml:"SourceTlsCertificate"`
+	SourceTlsMode        string `json:"sourceTlsMode" xml:"SourceTlsMode"`
+}
+
 type StartMigrationMessage struct {
+	AutoCutover              bool                     `json:"autoCutover" xml:"AutoCutover"`
+	ClearTargetCacheData     bool                     `json:"clearTargetCacheData" xml:"ClearTargetCacheData"`
 	CustomerNodeEndpointList CustomerNodeEndpointList `json:"customerNodeEndpointList" xml:"CustomerNodeEndpointList"`
 	ReplicationGroupId       string                   `json:"replicationGroupId" xml:"ReplicationGroupId"`
+	ServerlessCacheName      string                   `json:"serverlessCacheName" xml:"ServerlessCacheName"`
 }
 
 type StartMigrationResponse struct {
 	ReplicationGroup *ReplicationGroup `json:"replicationGroup" xml:"ReplicationGroup"`
+	ServerlessCache  *ServerlessCache  `json:"serverlessCache" xml:"ServerlessCache"`
+}
+
+type StopMigrationRequest struct {
+	ServerlessCacheName string `json:"serverlessCacheName" xml:"ServerlessCacheName"`
+}
+
+type StopMigrationResponse struct {
+	ServerlessCache *ServerlessCache `json:"serverlessCache" xml:"ServerlessCache"`
 }
 
 type Subnet struct {
@@ -1577,6 +1643,10 @@ type GlobalNodeGroupList []*GlobalNodeGroup
 type GlobalReplicationGroupList []*GlobalReplicationGroup
 
 type GlobalReplicationGroupMemberList []*GlobalReplicationGroupMember
+
+type IntegrationList []*Integration
+
+type IntegrationRequestList []*IntegrationRequest
 
 type KeyList []string
 

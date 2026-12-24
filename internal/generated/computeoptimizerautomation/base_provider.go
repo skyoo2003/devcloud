@@ -23,6 +23,10 @@ func (b *BaseProvider) DeleteAutomationRule(ctx context.Context, input *DeleteAu
 	return nil, fmt.Errorf("DeleteAutomationRule: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteOrganizationEnrollmentConfiguration(ctx context.Context, input *DeleteOrganizationEnrollmentConfigurationRequest) (*DeleteOrganizationEnrollmentConfigurationResponse, error) {
+	return nil, fmt.Errorf("DeleteOrganizationEnrollmentConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateAccounts(ctx context.Context, input *DisassociateAccountsRequest) (*DisassociateAccountsResponse, error) {
 	return nil, fmt.Errorf("DisassociateAccounts: %w", ErrNotImplemented)
 }
@@ -67,6 +71,14 @@ func (b *BaseProvider) ListAutomationRules(ctx context.Context, input *ListAutom
 	return nil, fmt.Errorf("ListAutomationRules: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListOrganizationEnrollmentConfigurations(ctx context.Context, input *ListOrganizationEnrollmentConfigurationsRequest) (*ListOrganizationEnrollmentConfigurationsResponse, error) {
+	return nil, fmt.Errorf("ListOrganizationEnrollmentConfigurations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListOrganizationalUnits(ctx context.Context, input *ListOrganizationalUnitsRequest) (*ListOrganizationalUnitsResponse, error) {
+	return nil, fmt.Errorf("ListOrganizationalUnits: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListRecommendedActionSummaries(ctx context.Context, input *ListRecommendedActionSummariesRequest) (*ListRecommendedActionSummariesResponse, error) {
 	return nil, fmt.Errorf("ListRecommendedActionSummaries: %w", ErrNotImplemented)
 }
@@ -77,6 +89,10 @@ func (b *BaseProvider) ListRecommendedActions(ctx context.Context, input *ListRe
 
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutOrganizationEnrollmentConfiguration(ctx context.Context, input *PutOrganizationEnrollmentConfigurationRequest) (*PutOrganizationEnrollmentConfigurationResponse, error) {
+	return nil, fmt.Errorf("PutOrganizationEnrollmentConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RollbackAutomationEvent(ctx context.Context, input *RollbackAutomationEventRequest) (*RollbackAutomationEventResponse, error) {

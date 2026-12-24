@@ -23,12 +23,20 @@ func (b *BaseProvider) AcceptReservedInstancesExchangeQuote(ctx context.Context,
 	return nil, fmt.Errorf("AcceptReservedInstancesExchangeQuote: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AcceptTransitGatewayClientVpnAttachment(ctx context.Context, input *AcceptTransitGatewayClientVpnAttachmentRequest) (*AcceptTransitGatewayClientVpnAttachmentResult, error) {
+	return nil, fmt.Errorf("AcceptTransitGatewayClientVpnAttachment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AcceptTransitGatewayMulticastDomainAssociations(ctx context.Context, input *AcceptTransitGatewayMulticastDomainAssociationsRequest) (*AcceptTransitGatewayMulticastDomainAssociationsResult, error) {
 	return nil, fmt.Errorf("AcceptTransitGatewayMulticastDomainAssociations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AcceptTransitGatewayPeeringAttachment(ctx context.Context, input *AcceptTransitGatewayPeeringAttachmentRequest) (*AcceptTransitGatewayPeeringAttachmentResult, error) {
 	return nil, fmt.Errorf("AcceptTransitGatewayPeeringAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AcceptTransitGatewaySseConnectAttachment(ctx context.Context, input *AcceptTransitGatewaySseConnectAttachmentRequest) (*AcceptTransitGatewaySseConnectAttachmentResult, error) {
+	return nil, fmt.Errorf("AcceptTransitGatewaySseConnectAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AcceptTransitGatewayVpcAttachment(ctx context.Context, input *AcceptTransitGatewayVpcAttachmentRequest) (*AcceptTransitGatewayVpcAttachmentResult, error) {
@@ -79,6 +87,10 @@ func (b *BaseProvider) AssociateAddress(ctx context.Context, input *AssociateAdd
 	return nil, fmt.Errorf("AssociateAddress: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateApplicationStatusCheck(ctx context.Context, input *AssociateApplicationStatusCheckRequest) (*AssociateApplicationStatusCheckResult, error) {
+	return nil, fmt.Errorf("AssociateApplicationStatusCheck: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateCapacityReservationBillingOwner(ctx context.Context, input *AssociateCapacityReservationBillingOwnerRequest) (*AssociateCapacityReservationBillingOwnerResult, error) {
 	return nil, fmt.Errorf("AssociateCapacityReservationBillingOwner: %w", ErrNotImplemented)
 }
@@ -111,8 +123,16 @@ func (b *BaseProvider) AssociateIpamResourceDiscovery(ctx context.Context, input
 	return nil, fmt.Errorf("AssociateIpamResourceDiscovery: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateKmsKeyId(ctx context.Context, input *AssociateKmsKeyIdRequest) (*AssociateKmsKeyIdResult, error) {
+	return nil, fmt.Errorf("AssociateKmsKeyId: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateNatGatewayAddress(ctx context.Context, input *AssociateNatGatewayAddressRequest) (*AssociateNatGatewayAddressResult, error) {
 	return nil, fmt.Errorf("AssociateNatGatewayAddress: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AssociateNetworkingFlexCostAllocationPolicy(ctx context.Context, input *AssociateNetworkingFlexCostAllocationPolicyRequest) (*AssociateNetworkingFlexCostAllocationPolicyResult, error) {
+	return nil, fmt.Errorf("AssociateNetworkingFlexCostAllocationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AssociateRouteServer(ctx context.Context, input *AssociateRouteServerRequest) (*AssociateRouteServerResult, error) {
@@ -155,6 +175,10 @@ func (b *BaseProvider) AttachClassicLinkVpc(ctx context.Context, input *AttachCl
 	return nil, fmt.Errorf("AttachClassicLinkVpc: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AttachImageWatermark(ctx context.Context, input *AttachImageWatermarkRequest) (*AttachImageWatermarkResult, error) {
+	return nil, fmt.Errorf("AttachImageWatermark: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AttachInternetGateway(ctx context.Context, input *AttachInternetGatewayRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("AttachInternetGateway: %w", ErrNotImplemented)
 }
@@ -185,6 +209,10 @@ func (b *BaseProvider) AuthorizeSecurityGroupEgress(ctx context.Context, input *
 
 func (b *BaseProvider) AuthorizeSecurityGroupIngress(ctx context.Context, input *AuthorizeSecurityGroupIngressRequest) (*AuthorizeSecurityGroupIngressResult, error) {
 	return nil, fmt.Errorf("AuthorizeSecurityGroupIngress: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchModifyIpamRoutingPolicyRegistrations(ctx context.Context, input *BatchModifyIpamRoutingPolicyRegistrationsRequest) (*BatchModifyIpamRoutingPolicyRegistrationsResult, error) {
+	return nil, fmt.Errorf("BatchModifyIpamRoutingPolicyRegistrations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) BundleInstance(ctx context.Context, input *BundleInstanceRequest) (*BundleInstanceResult, error) {
@@ -255,6 +283,10 @@ func (b *BaseProvider) CopyVolumes(ctx context.Context, input *CopyVolumesReques
 	return nil, fmt.Errorf("CopyVolumes: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateApplicationStatusCheck(ctx context.Context, input *CreateApplicationStatusCheckRequest) (*CreateApplicationStatusCheckResult, error) {
+	return nil, fmt.Errorf("CreateApplicationStatusCheck: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateCapacityManagerDataExport(ctx context.Context, input *CreateCapacityManagerDataExportRequest) (*CreateCapacityManagerDataExportResult, error) {
 	return nil, fmt.Errorf("CreateCapacityManagerDataExport: %w", ErrNotImplemented)
 }
@@ -265,6 +297,14 @@ func (b *BaseProvider) CreateCapacityReservation(ctx context.Context, input *Cre
 
 func (b *BaseProvider) CreateCapacityReservationBySplitting(ctx context.Context, input *CreateCapacityReservationBySplittingRequest) (*CreateCapacityReservationBySplittingResult, error) {
 	return nil, fmt.Errorf("CreateCapacityReservationBySplitting: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateCapacityReservationCancellationQuote(ctx context.Context, input *CreateCapacityReservationCancellationQuoteRequest) (*CreateCapacityReservationCancellationQuoteResult, error) {
+	return nil, fmt.Errorf("CreateCapacityReservationCancellationQuote: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateCapacityReservationDateChangeQuote(ctx context.Context, input *CreateCapacityReservationDateChangeQuoteRequest) (*CreateCapacityReservationDateChangeQuoteResult, error) {
+	return nil, fmt.Errorf("CreateCapacityReservationDateChangeQuote: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateCapacityReservationFleet(ctx context.Context, input *CreateCapacityReservationFleetRequest) (*CreateCapacityReservationFleetResult, error) {
@@ -363,6 +403,10 @@ func (b *BaseProvider) CreateIpamExternalResourceVerificationToken(ctx context.C
 	return nil, fmt.Errorf("CreateIpamExternalResourceVerificationToken: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateIpamInternetRegistryAssociation(ctx context.Context, input *CreateIpamInternetRegistryAssociationRequest) (*CreateIpamInternetRegistryAssociationResult, error) {
+	return nil, fmt.Errorf("CreateIpamInternetRegistryAssociation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateIpamPolicy(ctx context.Context, input *CreateIpamPolicyRequest) (*CreateIpamPolicyResult, error) {
 	return nil, fmt.Errorf("CreateIpamPolicy: %w", ErrNotImplemented)
 }
@@ -381,6 +425,10 @@ func (b *BaseProvider) CreateIpamPrefixListResolverTarget(ctx context.Context, i
 
 func (b *BaseProvider) CreateIpamResourceDiscovery(ctx context.Context, input *CreateIpamResourceDiscoveryRequest) (*CreateIpamResourceDiscoveryResult, error) {
 	return nil, fmt.Errorf("CreateIpamResourceDiscovery: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateIpamRoutingPolicyRegistration(ctx context.Context, input *CreateIpamRoutingPolicyRegistrationRequest) (*CreateIpamRoutingPolicyRegistrationResult, error) {
+	return nil, fmt.Errorf("CreateIpamRoutingPolicyRegistration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateIpamScope(ctx context.Context, input *CreateIpamScopeRequest) (*CreateIpamScopeResult, error) {
@@ -431,6 +479,10 @@ func (b *BaseProvider) CreateManagedPrefixList(ctx context.Context, input *Creat
 	return nil, fmt.Errorf("CreateManagedPrefixList: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateMetricCategory(ctx context.Context, input *CreateMetricCategoryRequest) (*CreateMetricCategoryResult, error) {
+	return nil, fmt.Errorf("CreateMetricCategory: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateNatGateway(ctx context.Context, input *CreateNatGatewayRequest) (*CreateNatGatewayResult, error) {
 	return nil, fmt.Errorf("CreateNatGateway: %w", ErrNotImplemented)
 }
@@ -457,6 +509,10 @@ func (b *BaseProvider) CreateNetworkInterface(ctx context.Context, input *Create
 
 func (b *BaseProvider) CreateNetworkInterfacePermission(ctx context.Context, input *CreateNetworkInterfacePermissionRequest) (*CreateNetworkInterfacePermissionResult, error) {
 	return nil, fmt.Errorf("CreateNetworkInterfacePermission: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateNetworkingFlexCostAllocationPolicy(ctx context.Context, input *CreateNetworkingFlexCostAllocationPolicyRequest) (*CreateNetworkingFlexCostAllocationPolicyResult, error) {
+	return nil, fmt.Errorf("CreateNetworkingFlexCostAllocationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreatePlacementGroup(ctx context.Context, input *CreatePlacementGroupRequest) (*CreatePlacementGroupResult, error) {
@@ -501,6 +557,18 @@ func (b *BaseProvider) CreateRouteTable(ctx context.Context, input *CreateRouteT
 
 func (b *BaseProvider) CreateSecondaryNetwork(ctx context.Context, input *CreateSecondaryNetworkRequest) (*CreateSecondaryNetworkResult, error) {
 	return nil, fmt.Errorf("CreateSecondaryNetwork: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateSecondaryNetworkAcl(ctx context.Context, input *CreateSecondaryNetworkAclRequest) (*CreateSecondaryNetworkAclResult, error) {
+	return nil, fmt.Errorf("CreateSecondaryNetworkAcl: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateSecondaryNetworkAclAssociation(ctx context.Context, input *CreateSecondaryNetworkAclAssociationRequest) (*CreateSecondaryNetworkAclAssociationResult, error) {
+	return nil, fmt.Errorf("CreateSecondaryNetworkAclAssociation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateSecondaryNetworkAclEntries(ctx context.Context, input *CreateSecondaryNetworkAclEntriesRequest) (*CreateSecondaryNetworkAclEntriesResult, error) {
+	return nil, fmt.Errorf("CreateSecondaryNetworkAclEntries: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateSecondarySubnet(ctx context.Context, input *CreateSecondarySubnetRequest) (*CreateSecondarySubnetResult, error) {
@@ -579,12 +647,20 @@ func (b *BaseProvider) CreateTransitGatewayMulticastDomain(ctx context.Context, 
 	return nil, fmt.Errorf("CreateTransitGatewayMulticastDomain: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateTransitGatewayNetworkFunctionAttachment(ctx context.Context, input *CreateTransitGatewayNetworkFunctionAttachmentRequest) (*CreateTransitGatewayNetworkFunctionAttachmentResult, error) {
+	return nil, fmt.Errorf("CreateTransitGatewayNetworkFunctionAttachment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateTransitGatewayPeeringAttachment(ctx context.Context, input *CreateTransitGatewayPeeringAttachmentRequest) (*CreateTransitGatewayPeeringAttachmentResult, error) {
 	return nil, fmt.Errorf("CreateTransitGatewayPeeringAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateTransitGatewayPolicyTable(ctx context.Context, input *CreateTransitGatewayPolicyTableRequest) (*CreateTransitGatewayPolicyTableResult, error) {
 	return nil, fmt.Errorf("CreateTransitGatewayPolicyTable: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateTransitGatewayPolicyTableEntry(ctx context.Context, input *CreateTransitGatewayPolicyTableEntryRequest) (*CreateTransitGatewayPolicyTableEntryResult, error) {
+	return nil, fmt.Errorf("CreateTransitGatewayPolicyTableEntry: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateTransitGatewayPrefixListReference(ctx context.Context, input *CreateTransitGatewayPrefixListReferenceRequest) (*CreateTransitGatewayPrefixListReferenceResult, error) {
@@ -621,6 +697,30 @@ func (b *BaseProvider) CreateVerifiedAccessInstance(ctx context.Context, input *
 
 func (b *BaseProvider) CreateVerifiedAccessTrustProvider(ctx context.Context, input *CreateVerifiedAccessTrustProviderRequest) (*CreateVerifiedAccessTrustProviderResult, error) {
 	return nil, fmt.Errorf("CreateVerifiedAccessTrustProvider: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateVirtualEdgeNetworkGateway(ctx context.Context, input *CreateVirtualEdgeNetworkGatewayRequest) (*CreateVirtualEdgeNetworkGatewayResult, error) {
+	return nil, fmt.Errorf("CreateVirtualEdgeNetworkGateway: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateVirtualEdgeNetworkGatewayAllowedAdvertisement(ctx context.Context, input *CreateVirtualEdgeNetworkGatewayAllowedAdvertisementRequest) (*CreateVirtualEdgeNetworkGatewayAllowedAdvertisementResult, error) {
+	return nil, fmt.Errorf("CreateVirtualEdgeNetworkGatewayAllowedAdvertisement: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateVirtualEdgeNetworkGatewayRouteTable(ctx context.Context, input *CreateVirtualEdgeNetworkGatewayRouteTableRequest) (*CreateVirtualEdgeNetworkGatewayRouteTableResult, error) {
+	return nil, fmt.Errorf("CreateVirtualEdgeNetworkGatewayRouteTable: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateVirtualEdgeNetworkGatewayRouteTableAssociation(ctx context.Context, input *CreateVirtualEdgeNetworkGatewayRouteTableAssociationRequest) (*CreateVirtualEdgeNetworkGatewayRouteTableAssociationResult, error) {
+	return nil, fmt.Errorf("CreateVirtualEdgeNetworkGatewayRouteTableAssociation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateVirtualEdgeNetworkGatewayRoutes(ctx context.Context, input *CreateVirtualEdgeNetworkGatewayRoutesRequest) (*CreateVirtualEdgeNetworkGatewayRoutesResult, error) {
+	return nil, fmt.Errorf("CreateVirtualEdgeNetworkGatewayRoutes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateVirtualEdgeNetworkRouteServerPeer(ctx context.Context, input *CreateVirtualEdgeNetworkRouteServerPeerRequest) (*CreateVirtualEdgeNetworkRouteServerPeerResult, error) {
+	return nil, fmt.Errorf("CreateVirtualEdgeNetworkRouteServerPeer: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateVolume(ctx context.Context, input *CreateVolumeRequest) (*Volume, error) {
@@ -671,6 +771,10 @@ func (b *BaseProvider) CreateVpnGateway(ctx context.Context, input *CreateVpnGat
 	return nil, fmt.Errorf("CreateVpnGateway: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteApplicationStatusCheck(ctx context.Context, input *DeleteApplicationStatusCheckRequest) (*DeleteApplicationStatusCheckResult, error) {
+	return nil, fmt.Errorf("DeleteApplicationStatusCheck: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteCapacityManagerDataExport(ctx context.Context, input *DeleteCapacityManagerDataExportRequest) (*DeleteCapacityManagerDataExportResult, error) {
 	return nil, fmt.Errorf("DeleteCapacityManagerDataExport: %w", ErrNotImplemented)
 }
@@ -681,6 +785,10 @@ func (b *BaseProvider) DeleteCarrierGateway(ctx context.Context, input *DeleteCa
 
 func (b *BaseProvider) DeleteClientVpnEndpoint(ctx context.Context, input *DeleteClientVpnEndpointRequest) (*DeleteClientVpnEndpointResult, error) {
 	return nil, fmt.Errorf("DeleteClientVpnEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteClientVpnEndpointAuthorizationPolicy(ctx context.Context, input *DeleteClientVpnEndpointAuthorizationPolicyRequest) (*DeleteClientVpnEndpointAuthorizationPolicyResult, error) {
+	return nil, fmt.Errorf("DeleteClientVpnEndpointAuthorizationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteClientVpnRoute(ctx context.Context, input *DeleteClientVpnRouteRequest) (*DeleteClientVpnRouteResult, error) {
@@ -743,6 +851,10 @@ func (b *BaseProvider) DeleteIpamExternalResourceVerificationToken(ctx context.C
 	return nil, fmt.Errorf("DeleteIpamExternalResourceVerificationToken: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteIpamInternetRegistryAssociation(ctx context.Context, input *DeleteIpamInternetRegistryAssociationRequest) (*DeleteIpamInternetRegistryAssociationResult, error) {
+	return nil, fmt.Errorf("DeleteIpamInternetRegistryAssociation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteIpamPolicy(ctx context.Context, input *DeleteIpamPolicyRequest) (*DeleteIpamPolicyResult, error) {
 	return nil, fmt.Errorf("DeleteIpamPolicy: %w", ErrNotImplemented)
 }
@@ -761,6 +873,10 @@ func (b *BaseProvider) DeleteIpamPrefixListResolverTarget(ctx context.Context, i
 
 func (b *BaseProvider) DeleteIpamResourceDiscovery(ctx context.Context, input *DeleteIpamResourceDiscoveryRequest) (*DeleteIpamResourceDiscoveryResult, error) {
 	return nil, fmt.Errorf("DeleteIpamResourceDiscovery: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteIpamRoutingPolicyRegistration(ctx context.Context, input *DeleteIpamRoutingPolicyRegistrationRequest) (*DeleteIpamRoutingPolicyRegistrationResult, error) {
+	return nil, fmt.Errorf("DeleteIpamRoutingPolicyRegistration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteIpamScope(ctx context.Context, input *DeleteIpamScopeRequest) (*DeleteIpamScopeResult, error) {
@@ -807,6 +923,10 @@ func (b *BaseProvider) DeleteManagedPrefixList(ctx context.Context, input *Delet
 	return nil, fmt.Errorf("DeleteManagedPrefixList: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteMetricCategory(ctx context.Context, input *DeleteMetricCategoryRequest) (*DeleteMetricCategoryResult, error) {
+	return nil, fmt.Errorf("DeleteMetricCategory: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteNatGateway(ctx context.Context, input *DeleteNatGatewayRequest) (*DeleteNatGatewayResult, error) {
 	return nil, fmt.Errorf("DeleteNatGateway: %w", ErrNotImplemented)
 }
@@ -843,6 +963,10 @@ func (b *BaseProvider) DeleteNetworkInterfacePermission(ctx context.Context, inp
 	return nil, fmt.Errorf("DeleteNetworkInterfacePermission: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteNetworkingFlexCostAllocationPolicies(ctx context.Context, input *DeleteNetworkingFlexCostAllocationPoliciesRequest) (*DeleteNetworkingFlexCostAllocationPoliciesResult, error) {
+	return nil, fmt.Errorf("DeleteNetworkingFlexCostAllocationPolicies: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeletePlacementGroup(ctx context.Context, input *DeletePlacementGroupRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeletePlacementGroup: %w", ErrNotImplemented)
 }
@@ -877,6 +1001,18 @@ func (b *BaseProvider) DeleteRouteTable(ctx context.Context, input *DeleteRouteT
 
 func (b *BaseProvider) DeleteSecondaryNetwork(ctx context.Context, input *DeleteSecondaryNetworkRequest) (*DeleteSecondaryNetworkResult, error) {
 	return nil, fmt.Errorf("DeleteSecondaryNetwork: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSecondaryNetworkAcl(ctx context.Context, input *DeleteSecondaryNetworkAclRequest) (*DeleteSecondaryNetworkAclResult, error) {
+	return nil, fmt.Errorf("DeleteSecondaryNetworkAcl: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSecondaryNetworkAclAssociation(ctx context.Context, input *DeleteSecondaryNetworkAclAssociationRequest) (*DeleteSecondaryNetworkAclAssociationResult, error) {
+	return nil, fmt.Errorf("DeleteSecondaryNetworkAclAssociation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSecondaryNetworkAclEntries(ctx context.Context, input *DeleteSecondaryNetworkAclEntriesRequest) (*DeleteSecondaryNetworkAclEntriesResult, error) {
+	return nil, fmt.Errorf("DeleteSecondaryNetworkAclEntries: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteSecondarySubnet(ctx context.Context, input *DeleteSecondarySubnetRequest) (*DeleteSecondarySubnetResult, error) {
@@ -927,6 +1063,10 @@ func (b *BaseProvider) DeleteTransitGateway(ctx context.Context, input *DeleteTr
 	return nil, fmt.Errorf("DeleteTransitGateway: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteTransitGatewayClientVpnAttachment(ctx context.Context, input *DeleteTransitGatewayClientVpnAttachmentRequest) (*DeleteTransitGatewayClientVpnAttachmentResult, error) {
+	return nil, fmt.Errorf("DeleteTransitGatewayClientVpnAttachment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteTransitGatewayConnect(ctx context.Context, input *DeleteTransitGatewayConnectRequest) (*DeleteTransitGatewayConnectResult, error) {
 	return nil, fmt.Errorf("DeleteTransitGatewayConnect: %w", ErrNotImplemented)
 }
@@ -947,12 +1087,20 @@ func (b *BaseProvider) DeleteTransitGatewayMulticastDomain(ctx context.Context, 
 	return nil, fmt.Errorf("DeleteTransitGatewayMulticastDomain: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteTransitGatewayNetworkFunctionAttachment(ctx context.Context, input *DeleteTransitGatewayNetworkFunctionAttachmentRequest) (*DeleteTransitGatewayNetworkFunctionAttachmentResult, error) {
+	return nil, fmt.Errorf("DeleteTransitGatewayNetworkFunctionAttachment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteTransitGatewayPeeringAttachment(ctx context.Context, input *DeleteTransitGatewayPeeringAttachmentRequest) (*DeleteTransitGatewayPeeringAttachmentResult, error) {
 	return nil, fmt.Errorf("DeleteTransitGatewayPeeringAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteTransitGatewayPolicyTable(ctx context.Context, input *DeleteTransitGatewayPolicyTableRequest) (*DeleteTransitGatewayPolicyTableResult, error) {
 	return nil, fmt.Errorf("DeleteTransitGatewayPolicyTable: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteTransitGatewayPolicyTableEntry(ctx context.Context, input *DeleteTransitGatewayPolicyTableEntryRequest) (*DeleteTransitGatewayPolicyTableEntryResult, error) {
+	return nil, fmt.Errorf("DeleteTransitGatewayPolicyTableEntry: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteTransitGatewayPrefixListReference(ctx context.Context, input *DeleteTransitGatewayPrefixListReferenceRequest) (*DeleteTransitGatewayPrefixListReferenceResult, error) {
@@ -989,6 +1137,30 @@ func (b *BaseProvider) DeleteVerifiedAccessInstance(ctx context.Context, input *
 
 func (b *BaseProvider) DeleteVerifiedAccessTrustProvider(ctx context.Context, input *DeleteVerifiedAccessTrustProviderRequest) (*DeleteVerifiedAccessTrustProviderResult, error) {
 	return nil, fmt.Errorf("DeleteVerifiedAccessTrustProvider: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVirtualEdgeNetworkGateway(ctx context.Context, input *DeleteVirtualEdgeNetworkGatewayRequest) (*DeleteVirtualEdgeNetworkGatewayResult, error) {
+	return nil, fmt.Errorf("DeleteVirtualEdgeNetworkGateway: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement(ctx context.Context, input *DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementRequest) (*DeleteVirtualEdgeNetworkGatewayAllowedAdvertisementResult, error) {
+	return nil, fmt.Errorf("DeleteVirtualEdgeNetworkGatewayAllowedAdvertisement: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVirtualEdgeNetworkGatewayRouteTable(ctx context.Context, input *DeleteVirtualEdgeNetworkGatewayRouteTableRequest) (*DeleteVirtualEdgeNetworkGatewayRouteTableResult, error) {
+	return nil, fmt.Errorf("DeleteVirtualEdgeNetworkGatewayRouteTable: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVirtualEdgeNetworkGatewayRouteTableAssociation(ctx context.Context, input *DeleteVirtualEdgeNetworkGatewayRouteTableAssociationRequest) (*DeleteVirtualEdgeNetworkGatewayRouteTableAssociationResult, error) {
+	return nil, fmt.Errorf("DeleteVirtualEdgeNetworkGatewayRouteTableAssociation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVirtualEdgeNetworkGatewayRoutes(ctx context.Context, input *DeleteVirtualEdgeNetworkGatewayRoutesRequest) (*DeleteVirtualEdgeNetworkGatewayRoutesResult, error) {
+	return nil, fmt.Errorf("DeleteVirtualEdgeNetworkGatewayRoutes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVirtualEdgeNetworkRouteServerPeer(ctx context.Context, input *DeleteVirtualEdgeNetworkRouteServerPeerRequest) (*DeleteVirtualEdgeNetworkRouteServerPeerResult, error) {
+	return nil, fmt.Errorf("DeleteVirtualEdgeNetworkRouteServerPeer: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteVolume(ctx context.Context, input *DeleteVolumeRequest) (*SmithyUnit, error) {
@@ -1075,6 +1247,10 @@ func (b *BaseProvider) DescribeAccountAttributes(ctx context.Context, input *Des
 	return nil, fmt.Errorf("DescribeAccountAttributes: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeAccountVpcEncryptionControl(ctx context.Context, input *DescribeAccountVpcEncryptionControlRequest) (*DescribeAccountVpcEncryptionControlResult, error) {
+	return nil, fmt.Errorf("DescribeAccountVpcEncryptionControl: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeAddressTransfers(ctx context.Context, input *DescribeAddressTransfersRequest) (*DescribeAddressTransfersResult, error) {
 	return nil, fmt.Errorf("DescribeAddressTransfers: %w", ErrNotImplemented)
 }
@@ -1089,6 +1265,18 @@ func (b *BaseProvider) DescribeAddressesAttribute(ctx context.Context, input *De
 
 func (b *BaseProvider) DescribeAggregateIdFormat(ctx context.Context, input *DescribeAggregateIdFormatRequest) (*DescribeAggregateIdFormatResult, error) {
 	return nil, fmt.Errorf("DescribeAggregateIdFormat: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeApplicationStatus(ctx context.Context, input *DescribeApplicationStatusRequest) (*DescribeApplicationStatusResult, error) {
+	return nil, fmt.Errorf("DescribeApplicationStatus: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeApplicationStatusCheckAssociations(ctx context.Context, input *DescribeApplicationStatusCheckAssociationsRequest) (*DescribeApplicationStatusCheckAssociationsResult, error) {
+	return nil, fmt.Errorf("DescribeApplicationStatusCheckAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeApplicationStatusChecks(ctx context.Context, input *DescribeApplicationStatusChecksRequest) (*DescribeApplicationStatusChecksResult, error) {
+	return nil, fmt.Errorf("DescribeApplicationStatusChecks: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeAvailabilityZones(ctx context.Context, input *DescribeAvailabilityZonesRequest) (*DescribeAvailabilityZonesResult, error) {
@@ -1133,6 +1321,14 @@ func (b *BaseProvider) DescribeCapacityManagerDataExports(ctx context.Context, i
 
 func (b *BaseProvider) DescribeCapacityReservationBillingRequests(ctx context.Context, input *DescribeCapacityReservationBillingRequestsRequest) (*DescribeCapacityReservationBillingRequestsResult, error) {
 	return nil, fmt.Errorf("DescribeCapacityReservationBillingRequests: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeCapacityReservationCancellationQuotes(ctx context.Context, input *DescribeCapacityReservationCancellationQuotesRequest) (*DescribeCapacityReservationCancellationQuotesResult, error) {
+	return nil, fmt.Errorf("DescribeCapacityReservationCancellationQuotes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeCapacityReservationDateChangeQuotes(ctx context.Context, input *DescribeCapacityReservationDateChangeQuotesRequest) (*DescribeCapacityReservationDateChangeQuotesResult, error) {
+	return nil, fmt.Errorf("DescribeCapacityReservationDateChangeQuotes: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeCapacityReservationFleets(ctx context.Context, input *DescribeCapacityReservationFleetsRequest) (*DescribeCapacityReservationFleetsResult, error) {
@@ -1359,8 +1555,16 @@ func (b *BaseProvider) DescribeIpamExternalResourceVerificationTokens(ctx contex
 	return nil, fmt.Errorf("DescribeIpamExternalResourceVerificationTokens: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeIpamInternetRegistryAssociations(ctx context.Context, input *DescribeIpamInternetRegistryAssociationsRequest) (*DescribeIpamInternetRegistryAssociationsResult, error) {
+	return nil, fmt.Errorf("DescribeIpamInternetRegistryAssociations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeIpamPolicies(ctx context.Context, input *DescribeIpamPoliciesRequest) (*DescribeIpamPoliciesResult, error) {
 	return nil, fmt.Errorf("DescribeIpamPolicies: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeIpamPoolAllocations(ctx context.Context, input *DescribeIpamPoolAllocationsRequest) (*DescribeIpamPoolAllocationsResult, error) {
+	return nil, fmt.Errorf("DescribeIpamPoolAllocations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeIpamPools(ctx context.Context, input *DescribeIpamPoolsRequest) (*DescribeIpamPoolsResult, error) {
@@ -1447,6 +1651,10 @@ func (b *BaseProvider) DescribeManagedPrefixLists(ctx context.Context, input *De
 	return nil, fmt.Errorf("DescribeManagedPrefixLists: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeMetricCategories(ctx context.Context, input *DescribeMetricCategoriesRequest) (*DescribeMetricCategoriesResult, error) {
+	return nil, fmt.Errorf("DescribeMetricCategories: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeMovingAddresses(ctx context.Context, input *DescribeMovingAddressesRequest) (*DescribeMovingAddressesResult, error) {
 	return nil, fmt.Errorf("DescribeMovingAddresses: %w", ErrNotImplemented)
 }
@@ -1485,6 +1693,14 @@ func (b *BaseProvider) DescribeNetworkInterfacePermissions(ctx context.Context, 
 
 func (b *BaseProvider) DescribeNetworkInterfaces(ctx context.Context, input *DescribeNetworkInterfacesRequest) (*DescribeNetworkInterfacesResult, error) {
 	return nil, fmt.Errorf("DescribeNetworkInterfaces: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeNetworkingFlexCostAllocationPolicies(ctx context.Context, input *DescribeNetworkingFlexCostAllocationPoliciesRequest) (*DescribeNetworkingFlexCostAllocationPoliciesResult, error) {
+	return nil, fmt.Errorf("DescribeNetworkingFlexCostAllocationPolicies: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeNetworkingFlexCostAllocationPolicyAssociations(ctx context.Context, input *DescribeNetworkingFlexCostAllocationPolicyAssociationsRequest) (*DescribeNetworkingFlexCostAllocationPolicyAssociationsResult, error) {
+	return nil, fmt.Errorf("DescribeNetworkingFlexCostAllocationPolicyAssociations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeOutpostLags(ctx context.Context, input *DescribeOutpostLagsRequest) (*DescribeOutpostLagsResult, error) {
@@ -1557,6 +1773,18 @@ func (b *BaseProvider) DescribeScheduledInstances(ctx context.Context, input *De
 
 func (b *BaseProvider) DescribeSecondaryInterfaces(ctx context.Context, input *DescribeSecondaryInterfacesRequest) (*DescribeSecondaryInterfacesResult, error) {
 	return nil, fmt.Errorf("DescribeSecondaryInterfaces: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeSecondaryNetworkAclAssociations(ctx context.Context, input *DescribeSecondaryNetworkAclAssociationsRequest) (*DescribeSecondaryNetworkAclAssociationsResult, error) {
+	return nil, fmt.Errorf("DescribeSecondaryNetworkAclAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeSecondaryNetworkAclEntries(ctx context.Context, input *DescribeSecondaryNetworkAclEntriesRequest) (*DescribeSecondaryNetworkAclEntriesResult, error) {
+	return nil, fmt.Errorf("DescribeSecondaryNetworkAclEntries: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeSecondaryNetworkAcls(ctx context.Context, input *DescribeSecondaryNetworkAclsRequest) (*DescribeSecondaryNetworkAclsResult, error) {
+	return nil, fmt.Errorf("DescribeSecondaryNetworkAcls: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeSecondaryNetworks(ctx context.Context, input *DescribeSecondaryNetworksRequest) (*DescribeSecondaryNetworksResult, error) {
@@ -1675,6 +1903,10 @@ func (b *BaseProvider) DescribeTransitGatewayMulticastDomains(ctx context.Contex
 	return nil, fmt.Errorf("DescribeTransitGatewayMulticastDomains: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeTransitGatewayNetworkFunctionAttachments(ctx context.Context, input *DescribeTransitGatewayNetworkFunctionAttachmentsRequest) (*DescribeTransitGatewayNetworkFunctionAttachmentsResult, error) {
+	return nil, fmt.Errorf("DescribeTransitGatewayNetworkFunctionAttachments: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeTransitGatewayPeeringAttachments(ctx context.Context, input *DescribeTransitGatewayPeeringAttachmentsRequest) (*DescribeTransitGatewayPeeringAttachmentsResult, error) {
 	return nil, fmt.Errorf("DescribeTransitGatewayPeeringAttachments: %w", ErrNotImplemented)
 }
@@ -1721,6 +1953,38 @@ func (b *BaseProvider) DescribeVerifiedAccessInstances(ctx context.Context, inpu
 
 func (b *BaseProvider) DescribeVerifiedAccessTrustProviders(ctx context.Context, input *DescribeVerifiedAccessTrustProvidersRequest) (*DescribeVerifiedAccessTrustProvidersResult, error) {
 	return nil, fmt.Errorf("DescribeVerifiedAccessTrustProviders: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements(ctx context.Context, input *DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsRequest) (*DescribeVirtualEdgeNetworkGatewayAllowedAdvertisementsResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkGatewayAllowedAdvertisements: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkGatewayRouteTableAssociations(ctx context.Context, input *DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsRequest) (*DescribeVirtualEdgeNetworkGatewayRouteTableAssociationsResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkGatewayRouteTableAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkGatewayRouteTableFib(ctx context.Context, input *DescribeVirtualEdgeNetworkGatewayRouteTableFibRequest) (*DescribeVirtualEdgeNetworkGatewayRouteTableFibResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkGatewayRouteTableFib: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkGatewayRouteTableRib(ctx context.Context, input *DescribeVirtualEdgeNetworkGatewayRouteTableRibRequest) (*DescribeVirtualEdgeNetworkGatewayRouteTableRibResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkGatewayRouteTableRib: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkGatewayRouteTables(ctx context.Context, input *DescribeVirtualEdgeNetworkGatewayRouteTablesRequest) (*DescribeVirtualEdgeNetworkGatewayRouteTablesResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkGatewayRouteTables: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkGatewayRoutes(ctx context.Context, input *DescribeVirtualEdgeNetworkGatewayRoutesRequest) (*DescribeVirtualEdgeNetworkGatewayRoutesResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkGatewayRoutes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkGateways(ctx context.Context, input *DescribeVirtualEdgeNetworkGatewaysRequest) (*DescribeVirtualEdgeNetworkGatewaysResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkGateways: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeVirtualEdgeNetworkRouteServerPeers(ctx context.Context, input *DescribeVirtualEdgeNetworkRouteServerPeersRequest) (*DescribeVirtualEdgeNetworkRouteServerPeersResult, error) {
+	return nil, fmt.Errorf("DescribeVirtualEdgeNetworkRouteServerPeers: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeVolumeAttribute(ctx context.Context, input *DescribeVolumeAttributeRequest) (*DescribeVolumeAttributeResult, error) {
@@ -1815,6 +2079,10 @@ func (b *BaseProvider) DetachClassicLinkVpc(ctx context.Context, input *DetachCl
 	return nil, fmt.Errorf("DetachClassicLinkVpc: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DetachImageWatermark(ctx context.Context, input *DetachImageWatermarkRequest) (*DetachImageWatermarkResult, error) {
+	return nil, fmt.Errorf("DetachImageWatermark: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DetachInternetGateway(ctx context.Context, input *DetachInternetGatewayRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DetachInternetGateway: %w", ErrNotImplemented)
 }
@@ -1843,8 +2111,20 @@ func (b *BaseProvider) DisableAllowedImagesSettings(ctx context.Context, input *
 	return nil, fmt.Errorf("DisableAllowedImagesSettings: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisableApplicationStatusCheckSuppression(ctx context.Context, input *DisableApplicationStatusCheckSuppressionRequest) (*DisableApplicationStatusCheckSuppressionResult, error) {
+	return nil, fmt.Errorf("DisableApplicationStatusCheckSuppression: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisableAwsNetworkPerformanceMetricSubscription(ctx context.Context, input *DisableAwsNetworkPerformanceMetricSubscriptionRequest) (*DisableAwsNetworkPerformanceMetricSubscriptionResult, error) {
 	return nil, fmt.Errorf("DisableAwsNetworkPerformanceMetricSubscription: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisableAwsOrganizationsFeature(ctx context.Context, input *DisableAwsOrganizationsFeatureRequest) (*DisableAwsOrganizationsFeatureResult, error) {
+	return nil, fmt.Errorf("DisableAwsOrganizationsFeature: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisableAwsOrganizationsManagement(ctx context.Context, input *DisableAwsOrganizationsManagementRequest) (*DisableAwsOrganizationsManagementResult, error) {
+	return nil, fmt.Errorf("DisableAwsOrganizationsManagement: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisableCapacityManager(ctx context.Context, input *DisableCapacityManagerRequest) (*DisableCapacityManagerResult, error) {
@@ -1923,6 +2203,10 @@ func (b *BaseProvider) DisassociateAddress(ctx context.Context, input *Disassoci
 	return nil, fmt.Errorf("DisassociateAddress: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateApplicationStatusCheck(ctx context.Context, input *DisassociateApplicationStatusCheckRequest) (*DisassociateApplicationStatusCheckResult, error) {
+	return nil, fmt.Errorf("DisassociateApplicationStatusCheck: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateCapacityReservationBillingOwner(ctx context.Context, input *DisassociateCapacityReservationBillingOwnerRequest) (*DisassociateCapacityReservationBillingOwnerResult, error) {
 	return nil, fmt.Errorf("DisassociateCapacityReservationBillingOwner: %w", ErrNotImplemented)
 }
@@ -1951,8 +2235,16 @@ func (b *BaseProvider) DisassociateIpamResourceDiscovery(ctx context.Context, in
 	return nil, fmt.Errorf("DisassociateIpamResourceDiscovery: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateKmsKeyId(ctx context.Context, input *DisassociateKmsKeyIdRequest) (*DisassociateKmsKeyIdResult, error) {
+	return nil, fmt.Errorf("DisassociateKmsKeyId: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateNatGatewayAddress(ctx context.Context, input *DisassociateNatGatewayAddressRequest) (*DisassociateNatGatewayAddressResult, error) {
 	return nil, fmt.Errorf("DisassociateNatGatewayAddress: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisassociateNetworkingFlexCostAllocationPolicy(ctx context.Context, input *DisassociateNetworkingFlexCostAllocationPolicyRequest) (*DisassociateNetworkingFlexCostAllocationPolicyResult, error) {
+	return nil, fmt.Errorf("DisassociateNetworkingFlexCostAllocationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisassociateRouteServer(ctx context.Context, input *DisassociateRouteServerRequest) (*DisassociateRouteServerResult, error) {
@@ -1999,8 +2291,20 @@ func (b *BaseProvider) EnableAllowedImagesSettings(ctx context.Context, input *E
 	return nil, fmt.Errorf("EnableAllowedImagesSettings: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) EnableApplicationStatusCheckSuppression(ctx context.Context, input *EnableApplicationStatusCheckSuppressionRequest) (*EnableApplicationStatusCheckSuppressionResult, error) {
+	return nil, fmt.Errorf("EnableApplicationStatusCheckSuppression: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) EnableAwsNetworkPerformanceMetricSubscription(ctx context.Context, input *EnableAwsNetworkPerformanceMetricSubscriptionRequest) (*EnableAwsNetworkPerformanceMetricSubscriptionResult, error) {
 	return nil, fmt.Errorf("EnableAwsNetworkPerformanceMetricSubscription: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) EnableAwsOrganizationsFeature(ctx context.Context, input *EnableAwsOrganizationsFeatureRequest) (*EnableAwsOrganizationsFeatureResult, error) {
+	return nil, fmt.Errorf("EnableAwsOrganizationsFeature: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) EnableAwsOrganizationsManagement(ctx context.Context, input *EnableAwsOrganizationsManagementRequest) (*EnableAwsOrganizationsManagementResult, error) {
+	return nil, fmt.Errorf("EnableAwsOrganizationsManagement: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) EnableCapacityManager(ctx context.Context, input *EnableCapacityManagerRequest) (*EnableCapacityManagerResult, error) {
@@ -2037,6 +2341,10 @@ func (b *BaseProvider) EnableImageDeregistrationProtection(ctx context.Context, 
 
 func (b *BaseProvider) EnableInstanceSqlHaStandbyDetections(ctx context.Context, input *EnableInstanceSqlHaStandbyDetectionsRequest) (*EnableInstanceSqlHaStandbyDetectionsResult, error) {
 	return nil, fmt.Errorf("EnableInstanceSqlHaStandbyDetections: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) EnableIpamInternetRegistryAssociation(ctx context.Context, input *EnableIpamInternetRegistryAssociationRequest) (*EnableIpamInternetRegistryAssociationResult, error) {
+	return nil, fmt.Errorf("EnableIpamInternetRegistryAssociation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) EnableIpamOrganizationAdminAccount(ctx context.Context, input *EnableIpamOrganizationAdminAccountRequest) (*EnableIpamOrganizationAdminAccountResult, error) {
@@ -2103,6 +2411,10 @@ func (b *BaseProvider) ExportVerifiedAccessInstanceClientConfiguration(ctx conte
 	return nil, fmt.Errorf("ExportVerifiedAccessInstanceClientConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) FailoverVolumes(ctx context.Context, input *FailoverVolumesRequest) (*FailoverVolumesResult, error) {
+	return nil, fmt.Errorf("FailoverVolumes: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetActiveVpnTunnelStatus(ctx context.Context, input *GetActiveVpnTunnelStatusRequest) (*GetActiveVpnTunnelStatusResult, error) {
 	return nil, fmt.Errorf("GetActiveVpnTunnelStatus: %w", ErrNotImplemented)
 }
@@ -2123,6 +2435,10 @@ func (b *BaseProvider) GetAwsNetworkPerformanceData(ctx context.Context, input *
 	return nil, fmt.Errorf("GetAwsNetworkPerformanceData: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAwsOrganizationsFeatureState(ctx context.Context, input *GetAwsOrganizationsFeatureStateRequest) (*GetAwsOrganizationsFeatureStateResult, error) {
+	return nil, fmt.Errorf("GetAwsOrganizationsFeatureState: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetCapacityManagerAttributes(ctx context.Context, input *GetCapacityManagerAttributesRequest) (*GetCapacityManagerAttributesResult, error) {
 	return nil, fmt.Errorf("GetCapacityManagerAttributes: %w", ErrNotImplemented)
 }
@@ -2135,8 +2451,20 @@ func (b *BaseProvider) GetCapacityManagerMetricDimensions(ctx context.Context, i
 	return nil, fmt.Errorf("GetCapacityManagerMetricDimensions: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetCapacityManagerMonitoredTagKeys(ctx context.Context, input *GetCapacityManagerMonitoredTagKeysRequest) (*GetCapacityManagerMonitoredTagKeysResult, error) {
+	return nil, fmt.Errorf("GetCapacityManagerMonitoredTagKeys: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetCapacityManagerSupportabilityScores(ctx context.Context, input *GetCapacityManagerSupportabilityScoresRequest) (*GetCapacityManagerSupportabilityScoresResult, error) {
+	return nil, fmt.Errorf("GetCapacityManagerSupportabilityScores: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetCapacityReservationUsage(ctx context.Context, input *GetCapacityReservationUsageRequest) (*GetCapacityReservationUsageResult, error) {
 	return nil, fmt.Errorf("GetCapacityReservationUsage: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetClientVpnEndpointAuthorizationPolicy(ctx context.Context, input *GetClientVpnEndpointAuthorizationPolicyRequest) (*GetClientVpnEndpointAuthorizationPolicyResult, error) {
+	return nil, fmt.Errorf("GetClientVpnEndpointAuthorizationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetCoipPoolUsage(ctx context.Context, input *GetCoipPoolUsageRequest) (*GetCoipPoolUsageResult, error) {
@@ -2191,6 +2519,10 @@ func (b *BaseProvider) GetImageBlockPublicAccessState(ctx context.Context, input
 	return nil, fmt.Errorf("GetImageBlockPublicAccessState: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetImageFindings(ctx context.Context, input *GetImageFindingsRequest) (*GetImageFindingsResult, error) {
+	return nil, fmt.Errorf("GetImageFindings: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetInstanceMetadataDefaults(ctx context.Context, input *GetInstanceMetadataDefaultsRequest) (*GetInstanceMetadataDefaultsResult, error) {
 	return nil, fmt.Errorf("GetInstanceMetadataDefaults: %w", ErrNotImplemented)
 }
@@ -2221,6 +2553,18 @@ func (b *BaseProvider) GetIpamDiscoveredPublicAddresses(ctx context.Context, inp
 
 func (b *BaseProvider) GetIpamDiscoveredResourceCidrs(ctx context.Context, input *GetIpamDiscoveredResourceCidrsRequest) (*GetIpamDiscoveredResourceCidrsResult, error) {
 	return nil, fmt.Errorf("GetIpamDiscoveredResourceCidrs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIpamDiscoveredRoutes(ctx context.Context, input *GetIpamDiscoveredRoutesRequest) (*GetIpamDiscoveredRoutesResult, error) {
+	return nil, fmt.Errorf("GetIpamDiscoveredRoutes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIpamInternetRegistryAssociationAsns(ctx context.Context, input *GetIpamInternetRegistryAssociationAsnsRequest) (*GetIpamInternetRegistryAssociationAsnsResult, error) {
+	return nil, fmt.Errorf("GetIpamInternetRegistryAssociationAsns: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIpamInternetRegistryAssociationCidrs(ctx context.Context, input *GetIpamInternetRegistryAssociationCidrsRequest) (*GetIpamInternetRegistryAssociationCidrsResult, error) {
+	return nil, fmt.Errorf("GetIpamInternetRegistryAssociationCidrs: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetIpamPolicyAllocationRules(ctx context.Context, input *GetIpamPolicyAllocationRulesRequest) (*GetIpamPolicyAllocationRulesResult, error) {
@@ -2255,6 +2599,22 @@ func (b *BaseProvider) GetIpamResourceCidrs(ctx context.Context, input *GetIpamR
 	return nil, fmt.Errorf("GetIpamResourceCidrs: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetIpamRouteOriginAuthorizations(ctx context.Context, input *GetIpamRouteOriginAuthorizationsRequest) (*GetIpamRouteOriginAuthorizationsResult, error) {
+	return nil, fmt.Errorf("GetIpamRouteOriginAuthorizations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIpamRouteProtectionFindings(ctx context.Context, input *GetIpamRouteProtectionFindingsRequest) (*GetIpamRouteProtectionFindingsResult, error) {
+	return nil, fmt.Errorf("GetIpamRouteProtectionFindings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIpamRoutingPolicyRegistrationDeltas(ctx context.Context, input *GetIpamRoutingPolicyRegistrationDeltasRequest) (*GetIpamRoutingPolicyRegistrationDeltasResult, error) {
+	return nil, fmt.Errorf("GetIpamRoutingPolicyRegistrationDeltas: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIpamRoutingPolicyRegistrations(ctx context.Context, input *GetIpamRoutingPolicyRegistrationsRequest) (*GetIpamRoutingPolicyRegistrationsResult, error) {
+	return nil, fmt.Errorf("GetIpamRoutingPolicyRegistrations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetLaunchTemplateData(ctx context.Context, input *GetLaunchTemplateDataRequest) (*GetLaunchTemplateDataResult, error) {
 	return nil, fmt.Errorf("GetLaunchTemplateData: %w", ErrNotImplemented)
 }
@@ -2267,12 +2627,20 @@ func (b *BaseProvider) GetManagedPrefixListEntries(ctx context.Context, input *G
 	return nil, fmt.Errorf("GetManagedPrefixListEntries: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetManagedResourceVisibility(ctx context.Context, input *GetManagedResourceVisibilityRequest) (*GetManagedResourceVisibilityResult, error) {
+	return nil, fmt.Errorf("GetManagedResourceVisibility: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetNetworkInsightsAccessScopeAnalysisFindings(ctx context.Context, input *GetNetworkInsightsAccessScopeAnalysisFindingsRequest) (*GetNetworkInsightsAccessScopeAnalysisFindingsResult, error) {
 	return nil, fmt.Errorf("GetNetworkInsightsAccessScopeAnalysisFindings: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetNetworkInsightsAccessScopeContent(ctx context.Context, input *GetNetworkInsightsAccessScopeContentRequest) (*GetNetworkInsightsAccessScopeContentResult, error) {
 	return nil, fmt.Errorf("GetNetworkInsightsAccessScopeContent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetNetworkingFlexCostAllocationPolicyVersions(ctx context.Context, input *GetNetworkingFlexCostAllocationPolicyVersionsRequest) (*GetNetworkingFlexCostAllocationPolicyVersionsResult, error) {
+	return nil, fmt.Errorf("GetNetworkingFlexCostAllocationPolicyVersions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetPasswordData(ctx context.Context, input *GetPasswordDataRequest) (*GetPasswordDataResult, error) {
@@ -2313,6 +2681,10 @@ func (b *BaseProvider) GetSpotPlacementScores(ctx context.Context, input *GetSpo
 
 func (b *BaseProvider) GetSubnetCidrReservations(ctx context.Context, input *GetSubnetCidrReservationsRequest) (*GetSubnetCidrReservationsResult, error) {
 	return nil, fmt.Errorf("GetSubnetCidrReservations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetTransitGatewayAttachmentNatConfiguration(ctx context.Context, input *GetTransitGatewayAttachmentNatConfigurationRequest) (*GetTransitGatewayAttachmentNatConfigurationResult, error) {
+	return nil, fmt.Errorf("GetTransitGatewayAttachmentNatConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetTransitGatewayAttachmentPropagations(ctx context.Context, input *GetTransitGatewayAttachmentPropagationsRequest) (*GetTransitGatewayAttachmentPropagationsResult, error) {
@@ -2415,8 +2787,16 @@ func (b *BaseProvider) LockSnapshot(ctx context.Context, input *LockSnapshotRequ
 	return nil, fmt.Errorf("LockSnapshot: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ModifyAccountVpcEncryptionControl(ctx context.Context, input *ModifyAccountVpcEncryptionControlRequest) (*ModifyAccountVpcEncryptionControlResult, error) {
+	return nil, fmt.Errorf("ModifyAccountVpcEncryptionControl: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ModifyAddressAttribute(ctx context.Context, input *ModifyAddressAttributeRequest) (*ModifyAddressAttributeResult, error) {
 	return nil, fmt.Errorf("ModifyAddressAttribute: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyApplicationStatusCheck(ctx context.Context, input *ModifyApplicationStatusCheckRequest) (*ModifyApplicationStatusCheckResult, error) {
+	return nil, fmt.Errorf("ModifyApplicationStatusCheck: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyAvailabilityZoneGroup(ctx context.Context, input *ModifyAvailabilityZoneGroupRequest) (*ModifyAvailabilityZoneGroupResult, error) {
@@ -2433,6 +2813,10 @@ func (b *BaseProvider) ModifyCapacityReservationFleet(ctx context.Context, input
 
 func (b *BaseProvider) ModifyClientVpnEndpoint(ctx context.Context, input *ModifyClientVpnEndpointRequest) (*ModifyClientVpnEndpointResult, error) {
 	return nil, fmt.Errorf("ModifyClientVpnEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyClientVpnEndpointAuthorizationPolicy(ctx context.Context, input *ModifyClientVpnEndpointAuthorizationPolicyRequest) (*ModifyClientVpnEndpointAuthorizationPolicyResult, error) {
+	return nil, fmt.Errorf("ModifyClientVpnEndpointAuthorizationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyDefaultCreditSpecification(ctx context.Context, input *ModifyDefaultCreditSpecificationRequest) (*ModifyDefaultCreditSpecificationResult, error) {
@@ -2527,6 +2911,10 @@ func (b *BaseProvider) ModifyIpamPool(ctx context.Context, input *ModifyIpamPool
 	return nil, fmt.Errorf("ModifyIpamPool: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ModifyIpamPoolAllocation(ctx context.Context, input *ModifyIpamPoolAllocationRequest) (*ModifyIpamPoolAllocationResult, error) {
+	return nil, fmt.Errorf("ModifyIpamPoolAllocation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ModifyIpamPrefixListResolver(ctx context.Context, input *ModifyIpamPrefixListResolverRequest) (*ModifyIpamPrefixListResolverResult, error) {
 	return nil, fmt.Errorf("ModifyIpamPrefixListResolver: %w", ErrNotImplemented)
 }
@@ -2541,6 +2929,10 @@ func (b *BaseProvider) ModifyIpamResourceCidr(ctx context.Context, input *Modify
 
 func (b *BaseProvider) ModifyIpamResourceDiscovery(ctx context.Context, input *ModifyIpamResourceDiscoveryRequest) (*ModifyIpamResourceDiscoveryResult, error) {
 	return nil, fmt.Errorf("ModifyIpamResourceDiscovery: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyIpamRoutingPolicyRegistration(ctx context.Context, input *ModifyIpamRoutingPolicyRegistrationRequest) (*ModifyIpamRoutingPolicyRegistrationResult, error) {
+	return nil, fmt.Errorf("ModifyIpamRoutingPolicyRegistration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyIpamScope(ctx context.Context, input *ModifyIpamScopeRequest) (*ModifyIpamScopeResult, error) {
@@ -2559,8 +2951,20 @@ func (b *BaseProvider) ModifyManagedPrefixList(ctx context.Context, input *Modif
 	return nil, fmt.Errorf("ModifyManagedPrefixList: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ModifyManagedResourceVisibility(ctx context.Context, input *ModifyManagedResourceVisibilityRequest) (*ModifyManagedResourceVisibilityResult, error) {
+	return nil, fmt.Errorf("ModifyManagedResourceVisibility: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyMetricCategory(ctx context.Context, input *ModifyMetricCategoryRequest) (*ModifyMetricCategoryResult, error) {
+	return nil, fmt.Errorf("ModifyMetricCategory: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ModifyNetworkInterfaceAttribute(ctx context.Context, input *ModifyNetworkInterfaceAttributeRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("ModifyNetworkInterfaceAttribute: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyNetworkingFlexCostAllocationPolicy(ctx context.Context, input *ModifyNetworkingFlexCostAllocationPolicyRequest) (*ModifyNetworkingFlexCostAllocationPolicyResult, error) {
+	return nil, fmt.Errorf("ModifyNetworkingFlexCostAllocationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyPrivateDnsNameOptions(ctx context.Context, input *ModifyPrivateDnsNameOptionsRequest) (*ModifyPrivateDnsNameOptionsResult, error) {
@@ -2577,6 +2981,10 @@ func (b *BaseProvider) ModifyReservedInstances(ctx context.Context, input *Modif
 
 func (b *BaseProvider) ModifyRouteServer(ctx context.Context, input *ModifyRouteServerRequest) (*ModifyRouteServerResult, error) {
 	return nil, fmt.Errorf("ModifyRouteServer: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifySecurityGroupAttribute(ctx context.Context, input *ModifySecurityGroupAttributeRequest) (*ModifySecurityGroupAttributeResult, error) {
+	return nil, fmt.Errorf("ModifySecurityGroupAttribute: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifySecurityGroupRules(ctx context.Context, input *ModifySecurityGroupRulesRequest) (*ModifySecurityGroupRulesResult, error) {
@@ -2615,8 +3023,24 @@ func (b *BaseProvider) ModifyTransitGateway(ctx context.Context, input *ModifyTr
 	return nil, fmt.Errorf("ModifyTransitGateway: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ModifyTransitGatewayAttachmentNatConfiguration(ctx context.Context, input *ModifyTransitGatewayAttachmentNatConfigurationRequest) (*ModifyTransitGatewayAttachmentNatConfigurationResult, error) {
+	return nil, fmt.Errorf("ModifyTransitGatewayAttachmentNatConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ModifyTransitGatewayMeteringPolicy(ctx context.Context, input *ModifyTransitGatewayMeteringPolicyRequest) (*ModifyTransitGatewayMeteringPolicyResult, error) {
 	return nil, fmt.Errorf("ModifyTransitGatewayMeteringPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyTransitGatewayNetworkFunctionAttachment(ctx context.Context, input *ModifyTransitGatewayNetworkFunctionAttachmentRequest) (*ModifyTransitGatewayNetworkFunctionAttachmentResult, error) {
+	return nil, fmt.Errorf("ModifyTransitGatewayNetworkFunctionAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyTransitGatewayPeeringAttachment(ctx context.Context, input *ModifyTransitGatewayPeeringAttachmentRequest) (*ModifyTransitGatewayPeeringAttachmentResult, error) {
+	return nil, fmt.Errorf("ModifyTransitGatewayPeeringAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyTransitGatewayPolicyTableEntry(ctx context.Context, input *ModifyTransitGatewayPolicyTableEntryRequest) (*ModifyTransitGatewayPolicyTableEntryResult, error) {
+	return nil, fmt.Errorf("ModifyTransitGatewayPolicyTableEntry: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyTransitGatewayPrefixListReference(ctx context.Context, input *ModifyTransitGatewayPrefixListReferenceRequest) (*ModifyTransitGatewayPrefixListReferenceResult, error) {
@@ -2685,6 +3109,10 @@ func (b *BaseProvider) ModifyVpcEndpoint(ctx context.Context, input *ModifyVpcEn
 
 func (b *BaseProvider) ModifyVpcEndpointConnectionNotification(ctx context.Context, input *ModifyVpcEndpointConnectionNotificationRequest) (*ModifyVpcEndpointConnectionNotificationResult, error) {
 	return nil, fmt.Errorf("ModifyVpcEndpointConnectionNotification: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyVpcEndpointPayerResponsibility(ctx context.Context, input *ModifyVpcEndpointPayerResponsibilityRequest) (*ModifyVpcEndpointPayerResponsibilityResult, error) {
+	return nil, fmt.Errorf("ModifyVpcEndpointPayerResponsibility: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyVpcEndpointServiceConfiguration(ctx context.Context, input *ModifyVpcEndpointServiceConfigurationRequest) (*ModifyVpcEndpointServiceConfigurationResult, error) {
@@ -2799,12 +3227,20 @@ func (b *BaseProvider) RejectCapacityReservationBillingOwnership(ctx context.Con
 	return nil, fmt.Errorf("RejectCapacityReservationBillingOwnership: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RejectTransitGatewayClientVpnAttachment(ctx context.Context, input *RejectTransitGatewayClientVpnAttachmentRequest) (*RejectTransitGatewayClientVpnAttachmentResult, error) {
+	return nil, fmt.Errorf("RejectTransitGatewayClientVpnAttachment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RejectTransitGatewayMulticastDomainAssociations(ctx context.Context, input *RejectTransitGatewayMulticastDomainAssociationsRequest) (*RejectTransitGatewayMulticastDomainAssociationsResult, error) {
 	return nil, fmt.Errorf("RejectTransitGatewayMulticastDomainAssociations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RejectTransitGatewayPeeringAttachment(ctx context.Context, input *RejectTransitGatewayPeeringAttachmentRequest) (*RejectTransitGatewayPeeringAttachmentResult, error) {
 	return nil, fmt.Errorf("RejectTransitGatewayPeeringAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RejectTransitGatewaySseConnectAttachment(ctx context.Context, input *RejectTransitGatewaySseConnectAttachmentRequest) (*RejectTransitGatewaySseConnectAttachmentResult, error) {
+	return nil, fmt.Errorf("RejectTransitGatewaySseConnectAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RejectTransitGatewayVpcAttachment(ctx context.Context, input *RejectTransitGatewayVpcAttachmentRequest) (*RejectTransitGatewayVpcAttachmentResult, error) {
@@ -2837,6 +3273,10 @@ func (b *BaseProvider) ReplaceIamInstanceProfileAssociation(ctx context.Context,
 
 func (b *BaseProvider) ReplaceImageCriteriaInAllowedImagesSettings(ctx context.Context, input *ReplaceImageCriteriaInAllowedImagesSettingsRequest) (*ReplaceImageCriteriaInAllowedImagesSettingsResult, error) {
 	return nil, fmt.Errorf("ReplaceImageCriteriaInAllowedImagesSettings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ReplaceImageInstanceTypeSpecification(ctx context.Context, input *ReplaceImageInstanceTypeSpecificationRequest) (*ReplaceImageInstanceTypeSpecificationResult, error) {
+	return nil, fmt.Errorf("ReplaceImageInstanceTypeSpecification: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ReplaceNetworkAclAssociation(ctx context.Context, input *ReplaceNetworkAclAssociationRequest) (*ReplaceNetworkAclAssociationResult, error) {
@@ -2897,6 +3337,10 @@ func (b *BaseProvider) ResetInstanceAttribute(ctx context.Context, input *ResetI
 
 func (b *BaseProvider) ResetNetworkInterfaceAttribute(ctx context.Context, input *ResetNetworkInterfaceAttributeRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("ResetNetworkInterfaceAttribute: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ResetSecurityGroupAttribute(ctx context.Context, input *ResetSecurityGroupAttributeRequest) (*ResetSecurityGroupAttributeResult, error) {
+	return nil, fmt.Errorf("ResetSecurityGroupAttribute: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ResetSnapshotAttribute(ctx context.Context, input *ResetSnapshotAttributeRequest) (*SmithyUnit, error) {
@@ -3015,6 +3459,10 @@ func (b *BaseProvider) UnmonitorInstances(ctx context.Context, input *UnmonitorI
 	return nil, fmt.Errorf("UnmonitorInstances: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateCapacityManagerMonitoredTagKeys(ctx context.Context, input *UpdateCapacityManagerMonitoredTagKeysRequest) (*UpdateCapacityManagerMonitoredTagKeysResult, error) {
+	return nil, fmt.Errorf("UpdateCapacityManagerMonitoredTagKeys: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateCapacityManagerOrganizationsAccess(ctx context.Context, input *UpdateCapacityManagerOrganizationsAccessRequest) (*UpdateCapacityManagerOrganizationsAccessResult, error) {
 	return nil, fmt.Errorf("UpdateCapacityManagerOrganizationsAccess: %w", ErrNotImplemented)
 }
@@ -3029,6 +3477,10 @@ func (b *BaseProvider) UpdateSecurityGroupRuleDescriptionsEgress(ctx context.Con
 
 func (b *BaseProvider) UpdateSecurityGroupRuleDescriptionsIngress(ctx context.Context, input *UpdateSecurityGroupRuleDescriptionsIngressRequest) (*UpdateSecurityGroupRuleDescriptionsIngressResult, error) {
 	return nil, fmt.Errorf("UpdateSecurityGroupRuleDescriptionsIngress: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ValidateSecurityGroupQuotasForInterface(ctx context.Context, input *ValidateSecurityGroupQuotasForInterfaceRequest) (*ValidateSecurityGroupQuotasForInterfaceResult, error) {
+	return nil, fmt.Errorf("ValidateSecurityGroupQuotasForInterface: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) WithdrawByoipCidr(ctx context.Context, input *WithdrawByoipCidrRequest) (*WithdrawByoipCidrResult, error) {

@@ -106,6 +106,23 @@ func (e *CreateGateway420Exception) HTTPStatus() int {
 	return 420
 }
 
+// DestinationEndpointServiceQuotaExceededException is returned with HTTP status 420.
+type DestinationEndpointServiceQuotaExceededException struct {
+	Message string
+}
+
+func (e *DestinationEndpointServiceQuotaExceededException) Error() string {
+	return fmt.Sprintf("DestinationEndpointServiceQuotaExceededException: %s", e.Message)
+}
+
+func (e *DestinationEndpointServiceQuotaExceededException) ErrorCode() string {
+	return "DestinationEndpointServiceQuotaExceededException"
+}
+
+func (e *DestinationEndpointServiceQuotaExceededException) HTTPStatus() int {
+	return 420
+}
+
 // ForbiddenException is returned with HTTP status 403.
 type ForbiddenException struct {
 	Message string
@@ -240,6 +257,23 @@ func (e *ServiceUnavailableException) ErrorCode() string {
 
 func (e *ServiceUnavailableException) HTTPStatus() int {
 	return 503
+}
+
+// SourceEndpointServiceQuotaExceededException is returned with HTTP status 420.
+type SourceEndpointServiceQuotaExceededException struct {
+	Message string
+}
+
+func (e *SourceEndpointServiceQuotaExceededException) Error() string {
+	return fmt.Sprintf("SourceEndpointServiceQuotaExceededException: %s", e.Message)
+}
+
+func (e *SourceEndpointServiceQuotaExceededException) ErrorCode() string {
+	return "SourceEndpointServiceQuotaExceededException"
+}
+
+func (e *SourceEndpointServiceQuotaExceededException) HTTPStatus() int {
+	return 420
 }
 
 // TooManyRequestsException is returned with HTTP status 429.

@@ -67,6 +67,10 @@ func (b *BaseProvider) BatchUpdateStandardsControlAssociations(ctx context.Conte
 	return nil, fmt.Errorf("BatchUpdateStandardsControlAssociations: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelExportJobV2(ctx context.Context, input *CancelExportJobV2Request) (*CancelExportJobV2Response, error) {
+	return nil, fmt.Errorf("CancelExportJobV2: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateActionTarget(ctx context.Context, input *CreateActionTargetRequest) (*CreateActionTargetResponse, error) {
 	return nil, fmt.Errorf("CreateActionTarget: %w", ErrNotImplemented)
 }
@@ -105,6 +109,14 @@ func (b *BaseProvider) CreateInsight(ctx context.Context, input *CreateInsightRe
 
 func (b *BaseProvider) CreateMembers(ctx context.Context, input *CreateMembersRequest) (*CreateMembersResponse, error) {
 	return nil, fmt.Errorf("CreateMembers: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateProviderDeployment(ctx context.Context, input *CreateProviderDeploymentRequest) (*CreateProviderDeploymentResponse, error) {
+	return nil, fmt.Errorf("CreateProviderDeployment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateProviderTenant(ctx context.Context, input *CreateProviderTenantRequest) (*CreateProviderTenantResponse, error) {
+	return nil, fmt.Errorf("CreateProviderTenant: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateTicketV2(ctx context.Context, input *CreateTicketV2Request) (*CreateTicketV2Response, error) {
@@ -153,6 +165,14 @@ func (b *BaseProvider) DeleteInvitations(ctx context.Context, input *DeleteInvit
 
 func (b *BaseProvider) DeleteMembers(ctx context.Context, input *DeleteMembersRequest) (*DeleteMembersResponse, error) {
 	return nil, fmt.Errorf("DeleteMembers: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteProviderDeployment(ctx context.Context, input *DeleteProviderDeploymentRequest) (*DeleteProviderDeploymentResponse, error) {
+	return nil, fmt.Errorf("DeleteProviderDeployment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteProviderTenant(ctx context.Context, input *DeleteProviderTenantRequest) (*DeleteProviderTenantResponse, error) {
+	return nil, fmt.Errorf("DeleteProviderTenant: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeActionTargets(ctx context.Context, input *DescribeActionTargetsRequest) (*DescribeActionTargetsResponse, error) {
@@ -275,6 +295,10 @@ func (b *BaseProvider) GetEnabledStandards(ctx context.Context, input *GetEnable
 	return nil, fmt.Errorf("GetEnabledStandards: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetExportJobV2(ctx context.Context, input *GetExportJobV2Request) (*GetExportJobV2Response, error) {
+	return nil, fmt.Errorf("GetExportJobV2: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetFindingAggregator(ctx context.Context, input *GetFindingAggregatorRequest) (*GetFindingAggregatorResponse, error) {
 	return nil, fmt.Errorf("GetFindingAggregator: %w", ErrNotImplemented)
 }
@@ -319,8 +343,20 @@ func (b *BaseProvider) GetMembers(ctx context.Context, input *GetMembersRequest)
 	return nil, fmt.Errorf("GetMembers: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetProviderDeployment(ctx context.Context, input *GetProviderDeploymentRequest) (*GetProviderDeploymentResponse, error) {
+	return nil, fmt.Errorf("GetProviderDeployment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetProviderTenant(ctx context.Context, input *GetProviderTenantRequest) (*GetProviderTenantResponse, error) {
+	return nil, fmt.Errorf("GetProviderTenant: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetRecommendedPolicyV2(ctx context.Context, input *GetRecommendedPolicyV2Request) (*GetRecommendedPolicyV2Response, error) {
 	return nil, fmt.Errorf("GetRecommendedPolicyV2: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetRemediationsV2(ctx context.Context, input *GetRemediationsV2Request) (*GetRemediationsV2Response, error) {
+	return nil, fmt.Errorf("GetRemediationsV2: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetResourcesStatisticsV2(ctx context.Context, input *GetResourcesStatisticsV2Request) (*GetResourcesStatisticsV2Response, error) {
@@ -337,6 +373,18 @@ func (b *BaseProvider) GetResourcesV2(ctx context.Context, input *GetResourcesV2
 
 func (b *BaseProvider) GetSecurityControlDefinition(ctx context.Context, input *GetSecurityControlDefinitionRequest) (*GetSecurityControlDefinitionResponse, error) {
 	return nil, fmt.Errorf("GetSecurityControlDefinition: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSoftwareResourcesV2(ctx context.Context, input *GetSoftwareResourcesV2Request) (*GetSoftwareResourcesV2Response, error) {
+	return nil, fmt.Errorf("GetSoftwareResourcesV2: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSoftwareStatisticsV2(ctx context.Context, input *GetSoftwareStatisticsV2Request) (*GetSoftwareStatisticsV2Response, error) {
+	return nil, fmt.Errorf("GetSoftwareStatisticsV2: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSoftwareV2(ctx context.Context, input *GetSoftwareV2Request) (*GetSoftwareV2Response, error) {
+	return nil, fmt.Errorf("GetSoftwareV2: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) InviteMembers(ctx context.Context, input *InviteMembersRequest) (*InviteMembersResponse, error) {
@@ -375,6 +423,14 @@ func (b *BaseProvider) ListEnabledProductsForImport(ctx context.Context, input *
 	return nil, fmt.Errorf("ListEnabledProductsForImport: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListExportJobsV2(ctx context.Context, input *ListExportJobsV2Request) (*ListExportJobsV2Response, error) {
+	return nil, fmt.Errorf("ListExportJobsV2: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListExposuresByRemediationV2(ctx context.Context, input *ListExposuresByRemediationV2Request) (*ListExposuresByRemediationV2Response, error) {
+	return nil, fmt.Errorf("ListExposuresByRemediationV2: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListFindingAggregators(ctx context.Context, input *ListFindingAggregatorsRequest) (*ListFindingAggregatorsResponse, error) {
 	return nil, fmt.Errorf("ListFindingAggregators: %w", ErrNotImplemented)
 }
@@ -395,6 +451,14 @@ func (b *BaseProvider) ListOrganizationAdminAccounts(ctx context.Context, input 
 	return nil, fmt.Errorf("ListOrganizationAdminAccounts: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListProviderDeployments(ctx context.Context, input *ListProviderDeploymentsRequest) (*ListProviderDeploymentsResponse, error) {
+	return nil, fmt.Errorf("ListProviderDeployments: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListProviderTenants(ctx context.Context, input *ListProviderTenantsRequest) (*ListProviderTenantsResponse, error) {
+	return nil, fmt.Errorf("ListProviderTenants: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListSecurityControlDefinitions(ctx context.Context, input *ListSecurityControlDefinitionsRequest) (*ListSecurityControlDefinitionsResponse, error) {
 	return nil, fmt.Errorf("ListSecurityControlDefinitions: %w", ErrNotImplemented)
 }
@@ -407,6 +471,10 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutProviderParameters(ctx context.Context, input *PutProviderParametersRequest) (*PutProviderParametersResponse, error) {
+	return nil, fmt.Errorf("PutProviderParameters: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RegisterConnectorV2(ctx context.Context, input *RegisterConnectorV2Request) (*RegisterConnectorV2Response, error) {
 	return nil, fmt.Errorf("RegisterConnectorV2: %w", ErrNotImplemented)
 }
@@ -417,6 +485,14 @@ func (b *BaseProvider) StartConfigurationPolicyAssociation(ctx context.Context, 
 
 func (b *BaseProvider) StartConfigurationPolicyDisassociation(ctx context.Context, input *StartConfigurationPolicyDisassociationRequest) (*StartConfigurationPolicyDisassociationResponse, error) {
 	return nil, fmt.Errorf("StartConfigurationPolicyDisassociation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartExportJobV2(ctx context.Context, input *StartExportJobV2Request) (*StartExportJobV2Response, error) {
+	return nil, fmt.Errorf("StartExportJobV2: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartProviderDeployment(ctx context.Context, input *StartProviderDeploymentRequest) (*StartProviderDeploymentResponse, error) {
+	return nil, fmt.Errorf("StartProviderDeployment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {
@@ -467,12 +543,24 @@ func (b *BaseProvider) UpdateOrganizationConfiguration(ctx context.Context, inpu
 	return nil, fmt.Errorf("UpdateOrganizationConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateProviderDeployment(ctx context.Context, input *UpdateProviderDeploymentRequest) (*UpdateProviderDeploymentResponse, error) {
+	return nil, fmt.Errorf("UpdateProviderDeployment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateProviderTenant(ctx context.Context, input *UpdateProviderTenantRequest) (*UpdateProviderTenantResponse, error) {
+	return nil, fmt.Errorf("UpdateProviderTenant: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateSecurityControl(ctx context.Context, input *UpdateSecurityControlRequest) (*UpdateSecurityControlResponse, error) {
 	return nil, fmt.Errorf("UpdateSecurityControl: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateSecurityHubConfiguration(ctx context.Context, input *UpdateSecurityHubConfigurationRequest) (*UpdateSecurityHubConfigurationResponse, error) {
 	return nil, fmt.Errorf("UpdateSecurityHubConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateSecurityHubV2(ctx context.Context, input *UpdateSecurityHubV2Request) (*UpdateSecurityHubV2Response, error) {
+	return nil, fmt.Errorf("UpdateSecurityHubV2: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateStandardsControl(ctx context.Context, input *UpdateStandardsControlRequest) (*UpdateStandardsControlResponse, error) {

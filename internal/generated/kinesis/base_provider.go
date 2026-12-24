@@ -11,8 +11,24 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AcknowledgeDeadLetterQueueRecords(ctx context.Context, input *AcknowledgeDeadLetterQueueRecordsInput) (*AcknowledgeDeadLetterQueueRecordsOutput, error) {
+	return nil, fmt.Errorf("AcknowledgeDeadLetterQueueRecords: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AcknowledgeQueueRecords(ctx context.Context, input *AcknowledgeQueueRecordsInput) (*AcknowledgeQueueRecordsOutput, error) {
+	return nil, fmt.Errorf("AcknowledgeQueueRecords: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AddTagsToStream(ctx context.Context, input *AddTagsToStreamInput) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("AddTagsToStream: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateChannel(ctx context.Context, input *CreateChannelInput) (*CreateChannelOutput, error) {
+	return nil, fmt.Errorf("CreateChannel: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateQueue(ctx context.Context, input *CreateQueueInput) (*CreateQueueOutput, error) {
+	return nil, fmt.Errorf("CreateQueue: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateStream(ctx context.Context, input *CreateStreamInput) (*SmithyUnit, error) {
@@ -21,6 +37,14 @@ func (b *BaseProvider) CreateStream(ctx context.Context, input *CreateStreamInpu
 
 func (b *BaseProvider) DecreaseStreamRetentionPeriod(ctx context.Context, input *DecreaseStreamRetentionPeriodInput) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DecreaseStreamRetentionPeriod: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteChannel(ctx context.Context, input *DeleteChannelInput) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteChannel: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteQueue(ctx context.Context, input *DeleteQueueInput) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteQueue: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteResourcePolicy(ctx context.Context, input *DeleteResourcePolicyInput) (*SmithyUnit, error) {
@@ -39,8 +63,16 @@ func (b *BaseProvider) DescribeAccountSettings(ctx context.Context, input *Descr
 	return nil, fmt.Errorf("DescribeAccountSettings: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeChannel(ctx context.Context, input *DescribeChannelInput) (*DescribeChannelOutput, error) {
+	return nil, fmt.Errorf("DescribeChannel: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeLimits(ctx context.Context, input *DescribeLimitsInput) (*DescribeLimitsOutput, error) {
 	return nil, fmt.Errorf("DescribeLimits: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeQueue(ctx context.Context, input *DescribeQueueInput) (*DescribeQueueOutput, error) {
+	return nil, fmt.Errorf("DescribeQueue: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeStream(ctx context.Context, input *DescribeStreamInput) (*DescribeStreamOutput, error) {
@@ -79,6 +111,14 @@ func (b *BaseProvider) IncreaseStreamRetentionPeriod(ctx context.Context, input 
 	return nil, fmt.Errorf("IncreaseStreamRetentionPeriod: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListChannels(ctx context.Context, input *ListChannelsInput) (*ListChannelsOutput, error) {
+	return nil, fmt.Errorf("ListChannels: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListQueues(ctx context.Context, input *ListQueuesInput) (*ListQueuesOutput, error) {
+	return nil, fmt.Errorf("ListQueues: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListShards(ctx context.Context, input *ListShardsInput) (*ListShardsOutput, error) {
 	return nil, fmt.Errorf("ListShards: %w", ErrNotImplemented)
 }
@@ -115,12 +155,24 @@ func (b *BaseProvider) PutResourcePolicy(ctx context.Context, input *PutResource
 	return nil, fmt.Errorf("PutResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ReceiveDeadLetterQueueRecords(ctx context.Context, input *ReceiveDeadLetterQueueRecordsInput) (*ReceiveDeadLetterQueueRecordsOutput, error) {
+	return nil, fmt.Errorf("ReceiveDeadLetterQueueRecords: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ReceiveQueueRecords(ctx context.Context, input *ReceiveQueueRecordsInput) (*ReceiveQueueRecordsOutput, error) {
+	return nil, fmt.Errorf("ReceiveQueueRecords: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RegisterStreamConsumer(ctx context.Context, input *RegisterStreamConsumerInput) (*RegisterStreamConsumerOutput, error) {
 	return nil, fmt.Errorf("RegisterStreamConsumer: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RemoveTagsFromStream(ctx context.Context, input *RemoveTagsFromStreamInput) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("RemoveTagsFromStream: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RestoreDeadLetterQueueRecords(ctx context.Context, input *RestoreDeadLetterQueueRecordsInput) (*RestoreDeadLetterQueueRecordsOutput, error) {
+	return nil, fmt.Errorf("RestoreDeadLetterQueueRecords: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SplitShard(ctx context.Context, input *SplitShardInput) (*SmithyUnit, error) {
@@ -151,8 +203,24 @@ func (b *BaseProvider) UpdateAccountSettings(ctx context.Context, input *UpdateA
 	return nil, fmt.Errorf("UpdateAccountSettings: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateChannel(ctx context.Context, input *UpdateChannelInput) (*UpdateChannelOutput, error) {
+	return nil, fmt.Errorf("UpdateChannel: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateDeadLetterQueueRecordsVisibility(ctx context.Context, input *UpdateDeadLetterQueueRecordsVisibilityInput) (*UpdateDeadLetterQueueRecordsVisibilityOutput, error) {
+	return nil, fmt.Errorf("UpdateDeadLetterQueueRecordsVisibility: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateMaxRecordSize(ctx context.Context, input *UpdateMaxRecordSizeInput) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("UpdateMaxRecordSize: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateQueue(ctx context.Context, input *UpdateQueueInput) (*UpdateQueueOutput, error) {
+	return nil, fmt.Errorf("UpdateQueue: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateQueueRecordsVisibility(ctx context.Context, input *UpdateQueueRecordsVisibilityInput) (*UpdateQueueRecordsVisibilityOutput, error) {
+	return nil, fmt.Errorf("UpdateQueueRecordsVisibility: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateShardCount(ctx context.Context, input *UpdateShardCountInput) (*UpdateShardCountOutput, error) {
@@ -161,6 +229,10 @@ func (b *BaseProvider) UpdateShardCount(ctx context.Context, input *UpdateShardC
 
 func (b *BaseProvider) UpdateStreamMode(ctx context.Context, input *UpdateStreamModeInput) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("UpdateStreamMode: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateStreamRecordDistributionStrategy(ctx context.Context, input *UpdateStreamRecordDistributionStrategyInput) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UpdateStreamRecordDistributionStrategy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateStreamWarmThroughput(ctx context.Context, input *UpdateStreamWarmThroughputInput) (*UpdateStreamWarmThroughputOutput, error) {

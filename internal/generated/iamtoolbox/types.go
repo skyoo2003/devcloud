@@ -6,8 +6,17 @@ type AttachedTo struct {
 	Arn string `json:"arn" xml:"arn"`
 }
 
+type Check struct {
+	CheckType           string            `json:"checkType" xml:"checkType"`
+	EvaluatedEffect     string            `json:"evaluatedEffect" xml:"evaluatedEffect"`
+	MatchedPolicies     MatchedPolicyList `json:"matchedPolicies" xml:"matchedPolicies"`
+	RelevantPolicyTypes PolicyTypeList    `json:"relevantPolicyTypes" xml:"relevantPolicyTypes"`
+	TargetArn           string            `json:"targetArn" xml:"targetArn"`
+}
+
 type Evaluation struct {
 	Action          string               `json:"action" xml:"action"`
+	Checks          CheckList            `json:"checks" xml:"checks"`
 	Context         AuthorizationContext `json:"context" xml:"context"`
 	EvaluatedEffect string               `json:"evaluatedEffect" xml:"evaluatedEffect"`
 	MatchedPolicies MatchedPolicyList    `json:"matchedPolicies" xml:"matchedPolicies"`
@@ -26,6 +35,15 @@ type GetRequestAuthorizationDetailsOutput struct {
 	RequestContext AuthorizationContext `json:"requestContext" xml:"requestContext"`
 }
 
+type GetRequestAuthorizationPolicyInput struct {
+	AuthorizationId string `json:"authorizationId" xml:"authorizationId"`
+	PolicyUri       string `json:"policyUri" xml:"policyUri"`
+}
+
+type GetRequestAuthorizationPolicyOutput struct {
+	PolicyDocument interface{} `json:"policyDocument" xml:"policyDocument"`
+}
+
 type MatchedPolicy struct {
 	MatchedStatements MatchedStatementList `json:"matchedStatements" xml:"matchedStatements"`
 	Uri               string               `json:"uri" xml:"uri"`
@@ -37,13 +55,31 @@ type MatchedStatement struct {
 }
 
 type PolicyInfo struct {
-	AttachedTo AttachedToList `json:"attachedTo" xml:"attachedTo"`
-	Inline     bool           `json:"inline" xml:"inline"`
-	Type       string         `json:"type" xml:"type"`
-	Uri        string         `json:"uri" xml:"uri"`
+	AttachedTo   AttachedToList `json:"attachedTo" xml:"attachedTo"`
+	Inline       bool           `json:"inline" xml:"inline"`
+	PolicySource PolicySource   `json:"policySource" xml:"policySource"`
+	Type         string         `json:"type" xml:"type"`
+	Uri          string         `json:"uri" xml:"uri"`
+}
+
+type PolicyOverride struct {
+	PolicyDocument interface{} `json:"policyDocument" xml:"policyDocument"`
+	PolicyUri      string      `json:"policyUri" xml:"policyUri"`
+}
+
+type TestRequestAuthorizationPoliciesInput struct {
+	AuthorizationId string             `json:"authorizationId" xml:"authorizationId"`
+	PolicyOverrides PolicyOverrideList `json:"policyOverrides" xml:"policyOverrides"`
+}
+
+type TestRequestAuthorizationPoliciesOutput struct {
+	Evaluations    Evaluations          `json:"evaluations" xml:"evaluations"`
+	RequestContext AuthorizationContext `json:"requestContext" xml:"requestContext"`
 }
 
 type AttachedToList []*AttachedTo
+
+type CheckList []*Check
 
 type Evaluations []*Evaluation
 
@@ -53,4 +89,10 @@ type MatchedStatementList []*MatchedStatement
 
 type PolicyInfoList []*PolicyInfo
 
+type PolicyOverrideList []*PolicyOverride
+
+type PolicyTypeList []string
+
 type AuthorizationContext map[string]interface{}
+
+type PolicySource map[string]string

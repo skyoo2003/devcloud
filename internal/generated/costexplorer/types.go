@@ -373,12 +373,13 @@ type ElastiCacheInstanceDetails struct {
 }
 
 type Expression struct {
-	And            Expressions         `json:"and" xml:"And"`
-	CostCategories *CostCategoryValues `json:"costCategories" xml:"CostCategories"`
-	Dimensions     *DimensionValues    `json:"dimensions" xml:"Dimensions"`
-	Not            *Expression         `json:"not" xml:"Not"`
-	Or             Expressions         `json:"or" xml:"Or"`
-	Tags           *TagValues          `json:"tags" xml:"Tags"`
+	And               Expressions             `json:"and" xml:"And"`
+	CostCategories    *CostCategoryValues     `json:"costCategories" xml:"CostCategories"`
+	Dimensions        *DimensionValues        `json:"dimensions" xml:"Dimensions"`
+	Not               *Expression             `json:"not" xml:"Not"`
+	Or                Expressions             `json:"or" xml:"Or"`
+	ProductAttributes *ProductAttributeValues `json:"productAttributes" xml:"ProductAttributes"`
+	Tags              *TagValues              `json:"tags" xml:"Tags"`
 }
 
 type ForecastResult struct {
@@ -564,6 +565,7 @@ type GetDimensionValuesRequest struct {
 	BillingViewArn string          `json:"billingViewArn" xml:"BillingViewArn"`
 	Context        string          `json:"context" xml:"Context"`
 	Dimension      string          `json:"dimension" xml:"Dimension"`
+	DimensionKey   string          `json:"dimensionKey" xml:"DimensionKey"`
 	Filter         *Expression     `json:"filter" xml:"Filter"`
 	MaxResults     int32           `json:"maxResults" xml:"MaxResults"`
 	NextPageToken  string          `json:"nextPageToken" xml:"NextPageToken"`
@@ -878,6 +880,12 @@ type NetworkResourceUtilization struct {
 	NetworkPacketsOutPerSecond string `json:"networkPacketsOutPerSecond" xml:"NetworkPacketsOutPerSecond"`
 }
 
+type ProductAttributeValues struct {
+	Key          string                    `json:"key" xml:"Key"`
+	MatchOptions MatchOptions              `json:"matchOptions" xml:"MatchOptions"`
+	Values       ProductAttributeValueList `json:"values" xml:"Values"`
+}
+
 type ProvideAnomalyFeedbackRequest struct {
 	AnomalyId string `json:"anomalyId" xml:"AnomalyId"`
 	Feedback  string `json:"feedback" xml:"Feedback"`
@@ -1130,12 +1138,13 @@ type SavingsPlansDetails struct {
 }
 
 type SavingsPlansPurchaseAnalysisConfiguration struct {
-	AccountId             string                `json:"accountId" xml:"AccountId"`
-	AccountScope          string                `json:"accountScope" xml:"AccountScope"`
-	AnalysisType          string                `json:"analysisType" xml:"AnalysisType"`
-	LookBackTimePeriod    *DateInterval         `json:"lookBackTimePeriod" xml:"LookBackTimePeriod"`
-	SavingsPlansToAdd     SavingsPlansToAdd     `json:"savingsPlansToAdd" xml:"SavingsPlansToAdd"`
-	SavingsPlansToExclude SavingsPlansToExclude `json:"savingsPlansToExclude" xml:"SavingsPlansToExclude"`
+	AccountId                  string                `json:"accountId" xml:"AccountId"`
+	AccountScope               string                `json:"accountScope" xml:"AccountScope"`
+	AnalysisType               string                `json:"analysisType" xml:"AnalysisType"`
+	LookBackTimePeriod         *DateInterval         `json:"lookBackTimePeriod" xml:"LookBackTimePeriod"`
+	SavingsPlansTargetCoverage int32                 `json:"savingsPlansTargetCoverage" xml:"SavingsPlansTargetCoverage"`
+	SavingsPlansToAdd          SavingsPlansToAdd     `json:"savingsPlansToAdd" xml:"SavingsPlansToAdd"`
+	SavingsPlansToExclude      SavingsPlansToExclude `json:"savingsPlansToExclude" xml:"SavingsPlansToExclude"`
 }
 
 type SavingsPlansPurchaseAnalysisDetails struct {
@@ -1459,6 +1468,8 @@ type MetricsOverLookbackPeriod []*RecommendationDetailHourlyMetrics
 type MonitorArnList []string
 
 type PlatformDifferences []string
+
+type ProductAttributeValueList []string
 
 type RecommendationIdList []string
 

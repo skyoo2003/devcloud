@@ -38,6 +38,23 @@ func (e *ConcurrentModificationException) HTTPStatus() int {
 	return 0
 }
 
+// ConflictException is returned with HTTP status 0.
+type ConflictException struct {
+	Message string
+}
+
+func (e *ConflictException) Error() string {
+	return fmt.Sprintf("ConflictException: %s", e.Message)
+}
+
+func (e *ConflictException) ErrorCode() string {
+	return "ConflictException"
+}
+
+func (e *ConflictException) HTTPStatus() int {
+	return 0
+}
+
 // InvalidArgsException is returned with HTTP status 0.
 type InvalidArgsException struct {
 	Message string
@@ -290,6 +307,23 @@ func (e *RequestInProgressException) ErrorCode() string {
 }
 
 func (e *RequestInProgressException) HTTPStatus() int {
+	return 0
+}
+
+// ResourceInUseException is returned with HTTP status 0.
+type ResourceInUseException struct {
+	Message string
+}
+
+func (e *ResourceInUseException) Error() string {
+	return fmt.Sprintf("ResourceInUseException: %s", e.Message)
+}
+
+func (e *ResourceInUseException) ErrorCode() string {
+	return "ResourceInUseException"
+}
+
+func (e *ResourceInUseException) HTTPStatus() int {
 	return 0
 }
 

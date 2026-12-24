@@ -19,12 +19,24 @@ func (b *BaseProvider) AssociateProfiles(ctx context.Context, input *AssociatePr
 	return nil, fmt.Errorf("AssociateProfiles: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateAgentBasicProfile(ctx context.Context, input *CreateAgentBasicProfileRequest) (*CreateAgentBasicProfileResponse, error) {
+	return nil, fmt.Errorf("CreateAgentBasicProfile: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateAgentContext(ctx context.Context, input *CreateAgentContextRequest) (*CreateAgentContextResponse, error) {
 	return nil, fmt.Errorf("CreateAgentContext: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateAgentGoal(ctx context.Context, input *CreateAgentGoalRequest) (*CreateAgentGoalResponse, error) {
 	return nil, fmt.Errorf("CreateAgentGoal: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAgentOrganizationalProfile(ctx context.Context, input *CreateAgentOrganizationalProfileRequest) (*CreateAgentOrganizationalProfileResponse, error) {
+	return nil, fmt.Errorf("CreateAgentOrganizationalProfile: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAgentOrganizationalReport(ctx context.Context, input *CreateAgentOrganizationalReportRequest) (*CreateAgentOrganizationalReportResponse, error) {
+	return nil, fmt.Errorf("CreateAgentOrganizationalReport: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateAgentProfile(ctx context.Context, input *CreateAgentProfileRequest) (*CreateAgentProfileResponse, error) {
@@ -75,8 +87,20 @@ func (b *BaseProvider) DeleteAgentGoal(ctx context.Context, input *DeleteAgentGo
 	return nil, fmt.Errorf("DeleteAgentGoal: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteAgentOrganizationalReport(ctx context.Context, input *DeleteAgentOrganizationalReportRequest) (*DeleteAgentOrganizationalReportResponse, error) {
+	return nil, fmt.Errorf("DeleteAgentOrganizationalReport: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteAgentProfile(ctx context.Context, input *DeleteAgentProfileRequest) (*DeleteAgentProfileResponse, error) {
 	return nil, fmt.Errorf("DeleteAgentProfile: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAgentProfilePolicy(ctx context.Context, input *DeleteAgentProfilePolicyRequest) (*DeleteAgentProfilePolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteAgentProfilePolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAgentRecommendationPolicy(ctx context.Context, input *DeleteAgentRecommendationPolicyRequest) (*DeleteAgentRecommendationPolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteAgentRecommendationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteLens(ctx context.Context, input *DeleteLensInput) (*SmithyUnit, error) {
@@ -131,8 +155,24 @@ func (b *BaseProvider) GetAgentGoal(ctx context.Context, input *GetAgentGoalRequ
 	return nil, fmt.Errorf("GetAgentGoal: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAgentOrganizationalReport(ctx context.Context, input *GetAgentOrganizationalReportRequest) (*GetAgentOrganizationalReportResponse, error) {
+	return nil, fmt.Errorf("GetAgentOrganizationalReport: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgentOrganizationalReportData(ctx context.Context, input *GetAgentOrganizationalReportDataRequest) (*GetAgentOrganizationalReportDataResponse, error) {
+	return nil, fmt.Errorf("GetAgentOrganizationalReportData: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgentPreferences(ctx context.Context, input *GetAgentPreferencesRequest) (*GetAgentPreferencesResponse, error) {
+	return nil, fmt.Errorf("GetAgentPreferences: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAgentProfile(ctx context.Context, input *GetAgentProfileRequest) (*GetAgentProfileResponse, error) {
 	return nil, fmt.Errorf("GetAgentProfile: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgentProfilePolicy(ctx context.Context, input *GetAgentProfilePolicyRequest) (*GetAgentProfilePolicyResponse, error) {
+	return nil, fmt.Errorf("GetAgentProfilePolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetAgentRecommendation(ctx context.Context, input *GetAgentRecommendationRequest) (*GetAgentRecommendationResponse, error) {
@@ -141,6 +181,10 @@ func (b *BaseProvider) GetAgentRecommendation(ctx context.Context, input *GetAge
 
 func (b *BaseProvider) GetAgentRecommendationGeneration(ctx context.Context, input *GetAgentRecommendationGenerationRequest) (*GetAgentRecommendationGenerationResponse, error) {
 	return nil, fmt.Errorf("GetAgentRecommendationGeneration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgentRecommendationPolicy(ctx context.Context, input *GetAgentRecommendationPolicyRequest) (*GetAgentRecommendationPolicyResponse, error) {
+	return nil, fmt.Errorf("GetAgentRecommendationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetAnswer(ctx context.Context, input *GetAnswerInput) (*GetAnswerOutput, error) {
@@ -209,6 +253,10 @@ func (b *BaseProvider) ListAgentContexts(ctx context.Context, input *ListAgentCo
 
 func (b *BaseProvider) ListAgentGoals(ctx context.Context, input *ListAgentGoalsRequest) (*ListAgentGoalsResponse, error) {
 	return nil, fmt.Errorf("ListAgentGoals: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgentOrganizationalReports(ctx context.Context, input *ListAgentOrganizationalReportsRequest) (*ListAgentOrganizationalReportsResponse, error) {
+	return nil, fmt.Errorf("ListAgentOrganizationalReports: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListAgentProfiles(ctx context.Context, input *ListAgentProfilesRequest) (*ListAgentProfilesResponse, error) {
@@ -303,8 +351,24 @@ func (b *BaseProvider) ListWorkloads(ctx context.Context, input *ListWorkloadsIn
 	return nil, fmt.Errorf("ListWorkloads: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutAgentPreferences(ctx context.Context, input *PutAgentPreferencesRequest) (*PutAgentPreferencesResponse, error) {
+	return nil, fmt.Errorf("PutAgentPreferences: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAgentProfilePolicy(ctx context.Context, input *PutAgentProfilePolicyRequest) (*PutAgentProfilePolicyResponse, error) {
+	return nil, fmt.Errorf("PutAgentProfilePolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutAgentRecommendationFeedback(ctx context.Context, input *PutAgentRecommendationFeedbackRequest) (*PutAgentRecommendationFeedbackResponse, error) {
 	return nil, fmt.Errorf("PutAgentRecommendationFeedback: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAgentRecommendationPolicy(ctx context.Context, input *PutAgentRecommendationPolicyRequest) (*PutAgentRecommendationPolicyResponse, error) {
+	return nil, fmt.Errorf("PutAgentRecommendationPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SendAgentOrganizationalReportDataToS3(ctx context.Context, input *SendAgentOrganizationalReportDataToS3Request) (*SendAgentOrganizationalReportDataToS3Response, error) {
+	return nil, fmt.Errorf("SendAgentOrganizationalReportDataToS3: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartAgentRecommendationGeneration(ctx context.Context, input *StartAgentRecommendationGenerationRequest) (*StartAgentRecommendationGenerationResponse, error) {
@@ -325,6 +389,10 @@ func (b *BaseProvider) UpdateAgentContext(ctx context.Context, input *UpdateAgen
 
 func (b *BaseProvider) UpdateAgentGoal(ctx context.Context, input *UpdateAgentGoalRequest) (*UpdateAgentGoalResponse, error) {
 	return nil, fmt.Errorf("UpdateAgentGoal: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAgentOrganizationalProfile(ctx context.Context, input *UpdateAgentOrganizationalProfileRequest) (*UpdateAgentOrganizationalProfileResponse, error) {
+	return nil, fmt.Errorf("UpdateAgentOrganizationalProfile: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateAgentProfile(ctx context.Context, input *UpdateAgentProfileRequest) (*UpdateAgentProfileResponse, error) {

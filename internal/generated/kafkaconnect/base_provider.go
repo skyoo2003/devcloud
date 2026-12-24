@@ -71,8 +71,16 @@ func (b *BaseProvider) ListWorkerConfigurations(ctx context.Context, input *List
 	return nil, fmt.Errorf("ListWorkerConfigurations: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PauseConnector(ctx context.Context, input *PauseConnectorRequest) (*PauseConnectorResponse, error) {
+	return nil, fmt.Errorf("PauseConnector: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RestartConnector(ctx context.Context, input *RestartConnectorRequest) (*RestartConnectorResponse, error) {
 	return nil, fmt.Errorf("RestartConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ResumeConnector(ctx context.Context, input *ResumeConnectorRequest) (*ResumeConnectorResponse, error) {
+	return nil, fmt.Errorf("ResumeConnector: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {

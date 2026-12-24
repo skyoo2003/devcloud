@@ -95,6 +95,14 @@ func (b *BaseProvider) GetDecryptedAPIKey(ctx context.Context, input *GetDecrypt
 	return nil, fmt.Errorf("GetDecryptedAPIKey: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetEvent(ctx context.Context, input *GetEventRequest) (*GetEventResponse, error) {
+	return nil, fmt.Errorf("GetEvent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetEventActor(ctx context.Context, input *GetEventActorRequest) (*GetEventActorResponse, error) {
+	return nil, fmt.Errorf("GetEventActor: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetIPSet(ctx context.Context, input *GetIPSetRequest) (*GetIPSetResponse, error) {
 	return nil, fmt.Errorf("GetIPSet: %w", ErrNotImplemented)
 }
@@ -121,6 +129,18 @@ func (b *BaseProvider) GetRateBasedStatementManagedKeys(ctx context.Context, inp
 
 func (b *BaseProvider) GetRegexPatternSet(ctx context.Context, input *GetRegexPatternSetRequest) (*GetRegexPatternSetResponse, error) {
 	return nil, fmt.Errorf("GetRegexPatternSet: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetRevenueStatistics(ctx context.Context, input *GetRevenueStatisticsRequest) (*GetRevenueStatisticsResponse, error) {
+	return nil, fmt.Errorf("GetRevenueStatistics: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetRevenueStatisticsSummary(ctx context.Context, input *GetRevenueStatisticsSummaryRequest) (*GetRevenueStatisticsSummaryResponse, error) {
+	return nil, fmt.Errorf("GetRevenueStatisticsSummary: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetRevenueStatisticsTimeSeries(ctx context.Context, input *GetRevenueStatisticsTimeSeriesRequest) (*GetRevenueStatisticsTimeSeriesResponse, error) {
+	return nil, fmt.Errorf("GetRevenueStatisticsTimeSeries: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetRuleGroup(ctx context.Context, input *GetRuleGroupRequest) (*GetRuleGroupResponse, error) {
@@ -155,6 +175,18 @@ func (b *BaseProvider) ListAvailableManagedRuleGroups(ctx context.Context, input
 	return nil, fmt.Errorf("ListAvailableManagedRuleGroups: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListEventActors(ctx context.Context, input *ListEventActorsRequest) (*ListEventActorsResponse, error) {
+	return nil, fmt.Errorf("ListEventActors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListEvents(ctx context.Context, input *ListEventsRequest) (*ListEventsResponse, error) {
+	return nil, fmt.Errorf("ListEvents: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListEventsByWebACL(ctx context.Context, input *ListEventsByWebACLRequest) (*ListEventsByWebACLResponse, error) {
+	return nil, fmt.Errorf("ListEventsByWebACL: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListIPSets(ctx context.Context, input *ListIPSetsRequest) (*ListIPSetsResponse, error) {
 	return nil, fmt.Errorf("ListIPSets: %w", ErrNotImplemented)
 }
@@ -181,6 +213,10 @@ func (b *BaseProvider) ListResourcesForWebACL(ctx context.Context, input *ListRe
 
 func (b *BaseProvider) ListRuleGroups(ctx context.Context, input *ListRuleGroupsRequest) (*ListRuleGroupsResponse, error) {
 	return nil, fmt.Errorf("ListRuleGroups: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSettlementRecords(ctx context.Context, input *ListSettlementRecordsRequest) (*ListSettlementRecordsResponse, error) {
+	return nil, fmt.Errorf("ListSettlementRecords: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {

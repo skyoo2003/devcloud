@@ -59,6 +59,10 @@ type DeleteInactiveApprovalTeamVersionRequest struct {
 type DeleteInactiveApprovalTeamVersionResponse struct {
 }
 
+type DeletionFailureDetail struct {
+	ServiceName string `json:"serviceName" xml:"ServiceName"`
+}
+
 type Filter struct {
 	FieldName string `json:"fieldName" xml:"FieldName"`
 	Operator  string `json:"operator" xml:"Operator"`
@@ -70,21 +74,22 @@ type GetApprovalTeamRequest struct {
 }
 
 type GetApprovalTeamResponse struct {
-	ApprovalStrategy  interface{}                      `json:"approvalStrategy" xml:"ApprovalStrategy"`
-	Approvers         GetApprovalTeamResponseApprovers `json:"approvers" xml:"Approvers"`
-	Arn               string                           `json:"arn" xml:"Arn"`
-	CreationTime      time.Time                        `json:"creationTime" xml:"CreationTime"`
-	Description       string                           `json:"description" xml:"Description"`
-	LastUpdateTime    time.Time                        `json:"lastUpdateTime" xml:"LastUpdateTime"`
-	Name              string                           `json:"name" xml:"Name"`
-	NumberOfApprovers int32                            `json:"numberOfApprovers" xml:"NumberOfApprovers"`
-	PendingUpdate     *PendingUpdate                   `json:"pendingUpdate" xml:"PendingUpdate"`
-	Policies          PoliciesReferences               `json:"policies" xml:"Policies"`
-	Status            string                           `json:"status" xml:"Status"`
-	StatusCode        string                           `json:"statusCode" xml:"StatusCode"`
-	StatusMessage     string                           `json:"statusMessage" xml:"StatusMessage"`
-	UpdateSessionArn  string                           `json:"updateSessionArn" xml:"UpdateSessionArn"`
-	VersionId         string                           `json:"versionId" xml:"VersionId"`
+	ApprovalStrategy       interface{}                      `json:"approvalStrategy" xml:"ApprovalStrategy"`
+	Approvers              GetApprovalTeamResponseApprovers `json:"approvers" xml:"Approvers"`
+	Arn                    string                           `json:"arn" xml:"Arn"`
+	CreationTime           time.Time                        `json:"creationTime" xml:"CreationTime"`
+	DeletionFailureDetails DeletionFailureDetailsList       `json:"deletionFailureDetails" xml:"DeletionFailureDetails"`
+	Description            string                           `json:"description" xml:"Description"`
+	LastUpdateTime         time.Time                        `json:"lastUpdateTime" xml:"LastUpdateTime"`
+	Name                   string                           `json:"name" xml:"Name"`
+	NumberOfApprovers      int32                            `json:"numberOfApprovers" xml:"NumberOfApprovers"`
+	PendingUpdate          *PendingUpdate                   `json:"pendingUpdate" xml:"PendingUpdate"`
+	Policies               PoliciesReferences               `json:"policies" xml:"Policies"`
+	Status                 string                           `json:"status" xml:"Status"`
+	StatusCode             string                           `json:"statusCode" xml:"StatusCode"`
+	StatusMessage          string                           `json:"statusMessage" xml:"StatusMessage"`
+	UpdateSessionArn       string                           `json:"updateSessionArn" xml:"UpdateSessionArn"`
+	VersionId              string                           `json:"versionId" xml:"VersionId"`
 }
 
 type GetApprovalTeamResponseApprover struct {
@@ -426,6 +431,8 @@ type UpdateApprovalTeamResponse struct {
 type AdditionalSecurityRequirements []string
 
 type ApprovalTeamRequestApprovers []*ApprovalTeamRequestApprover
+
+type DeletionFailureDetailsList []*DeletionFailureDetail
 
 type Filters []*Filter
 

@@ -11,8 +11,16 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) CreateVoice(ctx context.Context, input *CreateVoiceInput) (*CreateVoiceOutput, error) {
+	return nil, fmt.Errorf("CreateVoice: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteLexicon(ctx context.Context, input *DeleteLexiconInput) (*DeleteLexiconOutput, error) {
 	return nil, fmt.Errorf("DeleteLexicon: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVoice(ctx context.Context, input *DeleteVoiceInput) (*DeleteVoiceOutput, error) {
+	return nil, fmt.Errorf("DeleteVoice: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeVoices(ctx context.Context, input *DescribeVoicesInput) (*DescribeVoicesOutput, error) {
@@ -27,12 +35,20 @@ func (b *BaseProvider) GetSpeechSynthesisTask(ctx context.Context, input *GetSpe
 	return nil, fmt.Errorf("GetSpeechSynthesisTask: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetVoice(ctx context.Context, input *GetVoiceInput) (*GetVoiceOutput, error) {
+	return nil, fmt.Errorf("GetVoice: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListLexicons(ctx context.Context, input *ListLexiconsInput) (*ListLexiconsOutput, error) {
 	return nil, fmt.Errorf("ListLexicons: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListSpeechSynthesisTasks(ctx context.Context, input *ListSpeechSynthesisTasksInput) (*ListSpeechSynthesisTasksOutput, error) {
 	return nil, fmt.Errorf("ListSpeechSynthesisTasks: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceInput) (*ListTagsForResourceOutput, error) {
+	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutLexicon(ctx context.Context, input *PutLexiconInput) (*PutLexiconOutput, error) {
@@ -49,4 +65,12 @@ func (b *BaseProvider) StartSpeechSynthesisTask(ctx context.Context, input *Star
 
 func (b *BaseProvider) SynthesizeSpeech(ctx context.Context, input *SynthesizeSpeechInput) (*SynthesizeSpeechOutput, error) {
 	return nil, fmt.Errorf("SynthesizeSpeech: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceInput) (*TagResourceOutput, error) {
+	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceInput) (*UntagResourceOutput, error) {
+	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }

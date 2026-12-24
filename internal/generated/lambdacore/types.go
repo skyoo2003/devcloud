@@ -6,6 +6,12 @@ import (
 	"time"
 )
 
+type Compatibility struct {
+	Architectures     RuntimeArchitectureList `json:"architectures" xml:"Architectures"`
+	IntegrationModels IntegrationModelList    `json:"integrationModels" xml:"IntegrationModels"`
+	ManagedInstances  string                  `json:"managedInstances" xml:"ManagedInstances"`
+}
+
 type CreateNetworkConnectorRequest struct {
 	ClientToken   string               `json:"clientToken" xml:"ClientToken"`
 	Configuration interface{}          `json:"configuration" xml:"Configuration"`
@@ -21,6 +27,66 @@ type CreateNetworkConnectorResponse struct {
 	Name          string      `json:"name" xml:"Name"`
 	OperatorRole  string      `json:"operatorRole" xml:"OperatorRole"`
 	State         string      `json:"state" xml:"State"`
+	Version       int64       `json:"version" xml:"Version"`
+	VersionArn    string      `json:"versionArn" xml:"VersionArn"`
+}
+
+type CreateRuntimeAliasRequest struct {
+	Description      string                   `json:"description" xml:"Description"`
+	Name             string                   `json:"name" xml:"Name"`
+	ReleaseLifecycle *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	RuntimeName      string                   `json:"runtimeName" xml:"RuntimeName"`
+	RuntimeVersion   string                   `json:"runtimeVersion" xml:"RuntimeVersion"`
+}
+
+type CreateRuntimeAliasResponse struct {
+	Arn               string                   `json:"arn" xml:"Arn"`
+	Created           string                   `json:"created" xml:"Created"`
+	Description       string                   `json:"description" xml:"Description"`
+	LastModified      string                   `json:"lastModified" xml:"LastModified"`
+	Name              string                   `json:"name" xml:"Name"`
+	ReleaseLifecycle  *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	RuntimeVersion    string                   `json:"runtimeVersion" xml:"RuntimeVersion"`
+	RuntimeVersionArn string                   `json:"runtimeVersionArn" xml:"RuntimeVersionArn"`
+	State             string                   `json:"state" xml:"State"`
+}
+
+type CreateRuntimeRequest struct {
+	Description      string                   `json:"description" xml:"Description"`
+	LicenseInfo      string                   `json:"licenseInfo" xml:"LicenseInfo"`
+	Name             string                   `json:"name" xml:"Name"`
+	ReleaseLifecycle *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	Tags             TagMap                   `json:"tags" xml:"Tags"`
+}
+
+type CreateRuntimeResponse struct {
+	Arn              string                   `json:"arn" xml:"Arn"`
+	Created          string                   `json:"created" xml:"Created"`
+	Description      string                   `json:"description" xml:"Description"`
+	LastModified     string                   `json:"lastModified" xml:"LastModified"`
+	LicenseInfo      string                   `json:"licenseInfo" xml:"LicenseInfo"`
+	Name             string                   `json:"name" xml:"Name"`
+	ReleaseLifecycle *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+}
+
+type CreateRuntimeVersionRequest struct {
+	DryRun       bool   `json:"dryRun" xml:"DryRun"`
+	ImageUri     string `json:"imageUri" xml:"ImageUri"`
+	Name         string `json:"name" xml:"Name"`
+	ReleaseNotes string `json:"releaseNotes" xml:"ReleaseNotes"`
+	RuntimeName  string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type CreateRuntimeVersionResponse struct {
+	Arn           string         `json:"arn" xml:"Arn"`
+	Compatibility *Compatibility `json:"compatibility" xml:"Compatibility"`
+	Created       string         `json:"created" xml:"Created"`
+	LastModified  string         `json:"lastModified" xml:"LastModified"`
+	Name          string         `json:"name" xml:"Name"`
+	Platforms     PlatformList   `json:"platforms" xml:"Platforms"`
+	ReleaseNotes  string         `json:"releaseNotes" xml:"ReleaseNotes"`
+	ResolvedUri   string         `json:"resolvedUri" xml:"ResolvedUri"`
+	State         string         `json:"state" xml:"State"`
 }
 
 type DeleteNetworkConnectorRequest struct {
@@ -34,6 +100,38 @@ type DeleteNetworkConnectorResponse struct {
 	Name          string      `json:"name" xml:"Name"`
 	OperatorRole  string      `json:"operatorRole" xml:"OperatorRole"`
 	State         string      `json:"state" xml:"State"`
+	Version       int64       `json:"version" xml:"Version"`
+	VersionArn    string      `json:"versionArn" xml:"VersionArn"`
+}
+
+type DeleteRuntimeAliasRequest struct {
+	Name                 string `json:"name" xml:"Name"`
+	RecoveryWindowInDays int32  `json:"recoveryWindowInDays" xml:"RecoveryWindowInDays"`
+	RuntimeName          string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type DeleteRuntimeAliasResponse struct {
+}
+
+type DeleteRuntimeRequest struct {
+	RecoveryWindowInDays int32  `json:"recoveryWindowInDays" xml:"RecoveryWindowInDays"`
+	RuntimeName          string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type DeleteRuntimeResponse struct {
+}
+
+type DeleteRuntimeVersionRequest struct {
+	Name                 string `json:"name" xml:"Name"`
+	RecoveryWindowInDays int32  `json:"recoveryWindowInDays" xml:"RecoveryWindowInDays"`
+	RuntimeName          string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type DeleteRuntimeVersionResponse struct {
+}
+
+type ElasticIpConfiguration struct {
+	Type string `json:"type" xml:"Type"`
 }
 
 type GetNetworkConnectorRequest struct {
@@ -48,12 +146,81 @@ type GetNetworkConnectorResponse struct {
 	LastUpdateStatus           string      `json:"lastUpdateStatus" xml:"LastUpdateStatus"`
 	LastUpdateStatusReason     string      `json:"lastUpdateStatusReason" xml:"LastUpdateStatusReason"`
 	LastUpdateStatusReasonCode string      `json:"lastUpdateStatusReasonCode" xml:"LastUpdateStatusReasonCode"`
+	LatestVersion              int64       `json:"latestVersion" xml:"LatestVersion"`
+	LatestVersionArn           string      `json:"latestVersionArn" xml:"LatestVersionArn"`
 	Name                       string      `json:"name" xml:"Name"`
 	OperatorRole               string      `json:"operatorRole" xml:"OperatorRole"`
 	State                      string      `json:"state" xml:"State"`
 	StateReason                string      `json:"stateReason" xml:"StateReason"`
 	StateReasonCode            string      `json:"stateReasonCode" xml:"StateReasonCode"`
 	Version                    int64       `json:"version" xml:"Version"`
+	VersionArn                 string      `json:"versionArn" xml:"VersionArn"`
+}
+
+type GetRuntimeAliasRequest struct {
+	Name        string `json:"name" xml:"Name"`
+	RuntimeName string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type GetRuntimeAliasResponse struct {
+	Arn               string                   `json:"arn" xml:"Arn"`
+	Compatibility     *Compatibility           `json:"compatibility" xml:"Compatibility"`
+	Created           string                   `json:"created" xml:"Created"`
+	Description       string                   `json:"description" xml:"Description"`
+	LastModified      string                   `json:"lastModified" xml:"LastModified"`
+	Name              string                   `json:"name" xml:"Name"`
+	PendingDeletionAt string                   `json:"pendingDeletionAt" xml:"PendingDeletionAt"`
+	ReleaseLifecycle  *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	RuntimeVersion    string                   `json:"runtimeVersion" xml:"RuntimeVersion"`
+	RuntimeVersionArn string                   `json:"runtimeVersionArn" xml:"RuntimeVersionArn"`
+	State             string                   `json:"state" xml:"State"`
+}
+
+type GetRuntimeRequest struct {
+	RuntimeName string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type GetRuntimeResponse struct {
+	Arn               string                   `json:"arn" xml:"Arn"`
+	Created           string                   `json:"created" xml:"Created"`
+	Description       string                   `json:"description" xml:"Description"`
+	Id                string                   `json:"id" xml:"Id"`
+	LastModified      string                   `json:"lastModified" xml:"LastModified"`
+	LicenseInfo       string                   `json:"licenseInfo" xml:"LicenseInfo"`
+	Name              string                   `json:"name" xml:"Name"`
+	PendingDeletionAt string                   `json:"pendingDeletionAt" xml:"PendingDeletionAt"`
+	ReleaseLifecycle  *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	State             string                   `json:"state" xml:"State"`
+}
+
+type GetRuntimeVersionRequest struct {
+	Name        string `json:"name" xml:"Name"`
+	RuntimeName string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type GetRuntimeVersionResponse struct {
+	Arn               string         `json:"arn" xml:"Arn"`
+	Compatibility     *Compatibility `json:"compatibility" xml:"Compatibility"`
+	Created           string         `json:"created" xml:"Created"`
+	LastModified      string         `json:"lastModified" xml:"LastModified"`
+	Name              string         `json:"name" xml:"Name"`
+	PendingDeletionAt string         `json:"pendingDeletionAt" xml:"PendingDeletionAt"`
+	Platforms         PlatformList   `json:"platforms" xml:"Platforms"`
+	ReleaseNotes      string         `json:"releaseNotes" xml:"ReleaseNotes"`
+	ResolvedUri       string         `json:"resolvedUri" xml:"ResolvedUri"`
+	State             string         `json:"state" xml:"State"`
+}
+
+type ListNetworkConnectorVersionsRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+	Marker     string `json:"marker" xml:"Marker"`
+	MaxItems   int32  `json:"maxItems" xml:"MaxItems"`
+	State      string `json:"state" xml:"State"`
+}
+
+type ListNetworkConnectorVersionsResponse struct {
+	NetworkConnectorVersions NetworkConnectorVersionsList `json:"networkConnectorVersions" xml:"NetworkConnectorVersions"`
+	NextMarker               string                       `json:"nextMarker" xml:"NextMarker"`
 }
 
 type ListNetworkConnectorsRequest struct {
@@ -67,20 +234,133 @@ type ListNetworkConnectorsResponse struct {
 	NextMarker        string                `json:"nextMarker" xml:"NextMarker"`
 }
 
+type ListRuntimeAliasesRequest struct {
+	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken   string `json:"nextToken" xml:"NextToken"`
+	RuntimeName string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type ListRuntimeAliasesResponse struct {
+	Items     RuntimeAliasList `json:"items" xml:"Items"`
+	NextToken string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListRuntimeVersionsRequest struct {
+	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken   string `json:"nextToken" xml:"NextToken"`
+	RuntimeName string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type ListRuntimeVersionsResponse struct {
+	Items     RuntimeVersionList `json:"items" xml:"Items"`
+	NextToken string             `json:"nextToken" xml:"NextToken"`
+}
+
+type ListRuntimesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListRuntimesResponse struct {
+	Items     RuntimeList `json:"items" xml:"Items"`
+	NextToken string      `json:"nextToken" xml:"NextToken"`
+}
+
 type NetworkConnectorSummary struct {
-	Arn          string    `json:"arn" xml:"Arn"`
-	Id           string    `json:"id" xml:"Id"`
-	LastModified time.Time `json:"lastModified" xml:"LastModified"`
-	Name         string    `json:"name" xml:"Name"`
-	State        string    `json:"state" xml:"State"`
-	Type         string    `json:"type" xml:"Type"`
+	Arn              string    `json:"arn" xml:"Arn"`
+	Id               string    `json:"id" xml:"Id"`
+	LastModified     time.Time `json:"lastModified" xml:"LastModified"`
+	LatestVersion    int64     `json:"latestVersion" xml:"LatestVersion"`
+	LatestVersionArn string    `json:"latestVersionArn" xml:"LatestVersionArn"`
+	Name             string    `json:"name" xml:"Name"`
+	State            string    `json:"state" xml:"State"`
+	Type             string    `json:"type" xml:"Type"`
+}
+
+type NetworkConnectorVersionSummary struct {
+	Arn             string    `json:"arn" xml:"Arn"`
+	Id              string    `json:"id" xml:"Id"`
+	LastModified    time.Time `json:"lastModified" xml:"LastModified"`
+	Name            string    `json:"name" xml:"Name"`
+	State           string    `json:"state" xml:"State"`
+	StateReason     string    `json:"stateReason" xml:"StateReason"`
+	StateReasonCode string    `json:"stateReasonCode" xml:"StateReasonCode"`
+	Version         int64     `json:"version" xml:"Version"`
+	VersionArn      string    `json:"versionArn" xml:"VersionArn"`
 }
 
 type NetworkConnectorVpcEgressConfiguration struct {
 	AssociatedComputeResourceTypes AssociatedComputeResourceTypesList `json:"associatedComputeResourceTypes" xml:"AssociatedComputeResourceTypes"`
+	ElasticIpConfiguration         *ElasticIpConfiguration            `json:"elasticIpConfiguration" xml:"ElasticIpConfiguration"`
 	NetworkProtocol                string                             `json:"networkProtocol" xml:"NetworkProtocol"`
 	SecurityGroupIds               NetworkConnectorSecurityGroupIds   `json:"securityGroupIds" xml:"SecurityGroupIds"`
 	SubnetIds                      NetworkConnectorSubnetIds          `json:"subnetIds" xml:"SubnetIds"`
+}
+
+type Platform struct {
+	Architecture string `json:"architecture" xml:"Architecture"`
+	Digest       string `json:"digest" xml:"Digest"`
+	Os           string `json:"os" xml:"Os"`
+}
+
+type RestoreRuntimeRequest struct {
+	RuntimeAlias   string `json:"runtimeAlias" xml:"RuntimeAlias"`
+	RuntimeName    string `json:"runtimeName" xml:"RuntimeName"`
+	RuntimeVersion string `json:"runtimeVersion" xml:"RuntimeVersion"`
+}
+
+type RestoreRuntimeResponse struct {
+	Arn            string `json:"arn" xml:"Arn"`
+	LastModified   string `json:"lastModified" xml:"LastModified"`
+	RuntimeAlias   string `json:"runtimeAlias" xml:"RuntimeAlias"`
+	RuntimeName    string `json:"runtimeName" xml:"RuntimeName"`
+	RuntimeVersion string `json:"runtimeVersion" xml:"RuntimeVersion"`
+	State          string `json:"state" xml:"State"`
+}
+
+type RuntimeAliasInfo struct {
+	Arn               string                   `json:"arn" xml:"Arn"`
+	Compatibility     *Compatibility           `json:"compatibility" xml:"Compatibility"`
+	Created           string                   `json:"created" xml:"Created"`
+	Description       string                   `json:"description" xml:"Description"`
+	LastModified      string                   `json:"lastModified" xml:"LastModified"`
+	Name              string                   `json:"name" xml:"Name"`
+	PendingDeletionAt string                   `json:"pendingDeletionAt" xml:"PendingDeletionAt"`
+	ReleaseLifecycle  *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	RuntimeVersion    string                   `json:"runtimeVersion" xml:"RuntimeVersion"`
+	RuntimeVersionArn string                   `json:"runtimeVersionArn" xml:"RuntimeVersionArn"`
+	State             string                   `json:"state" xml:"State"`
+}
+
+type RuntimeInfo struct {
+	Arn               string                   `json:"arn" xml:"Arn"`
+	Created           string                   `json:"created" xml:"Created"`
+	Description       string                   `json:"description" xml:"Description"`
+	LastModified      string                   `json:"lastModified" xml:"LastModified"`
+	LicenseInfo       string                   `json:"licenseInfo" xml:"LicenseInfo"`
+	Name              string                   `json:"name" xml:"Name"`
+	PendingDeletionAt string                   `json:"pendingDeletionAt" xml:"PendingDeletionAt"`
+	ReleaseLifecycle  *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	State             string                   `json:"state" xml:"State"`
+}
+
+type RuntimeReleaseLifecycle struct {
+	DeprecationDate         string `json:"deprecationDate" xml:"DeprecationDate"`
+	FunctionCreateBlockDate string `json:"functionCreateBlockDate" xml:"FunctionCreateBlockDate"`
+	FunctionUpdateBlockDate string `json:"functionUpdateBlockDate" xml:"FunctionUpdateBlockDate"`
+	ReleaseState            string `json:"releaseState" xml:"ReleaseState"`
+}
+
+type RuntimeVersionInfo struct {
+	Arn               string         `json:"arn" xml:"Arn"`
+	Compatibility     *Compatibility `json:"compatibility" xml:"Compatibility"`
+	Created           string         `json:"created" xml:"Created"`
+	LastModified      string         `json:"lastModified" xml:"LastModified"`
+	Name              string         `json:"name" xml:"Name"`
+	PendingDeletionAt string         `json:"pendingDeletionAt" xml:"PendingDeletionAt"`
+	ReleaseNotes      string         `json:"releaseNotes" xml:"ReleaseNotes"`
+	ResolvedUri       string         `json:"resolvedUri" xml:"ResolvedUri"`
+	State             string         `json:"state" xml:"State"`
 }
 
 type UpdateNetworkConnectorRequest struct {
@@ -100,16 +380,91 @@ type UpdateNetworkConnectorResponse struct {
 	Name                   string      `json:"name" xml:"Name"`
 	OperatorRole           string      `json:"operatorRole" xml:"OperatorRole"`
 	State                  string      `json:"state" xml:"State"`
+	Version                int64       `json:"version" xml:"Version"`
+	VersionArn             string      `json:"versionArn" xml:"VersionArn"`
+}
+
+type UpdateRuntimeAliasRequest struct {
+	Description      string                   `json:"description" xml:"Description"`
+	Name             string                   `json:"name" xml:"Name"`
+	ReleaseLifecycle *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	RuntimeName      string                   `json:"runtimeName" xml:"RuntimeName"`
+	RuntimeVersion   string                   `json:"runtimeVersion" xml:"RuntimeVersion"`
+}
+
+type UpdateRuntimeAliasResponse struct {
+	Arn               string                   `json:"arn" xml:"Arn"`
+	Compatibility     *Compatibility           `json:"compatibility" xml:"Compatibility"`
+	Created           string                   `json:"created" xml:"Created"`
+	Description       string                   `json:"description" xml:"Description"`
+	LastModified      string                   `json:"lastModified" xml:"LastModified"`
+	Name              string                   `json:"name" xml:"Name"`
+	ReleaseLifecycle  *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	RuntimeName       string                   `json:"runtimeName" xml:"RuntimeName"`
+	RuntimeVersion    string                   `json:"runtimeVersion" xml:"RuntimeVersion"`
+	RuntimeVersionArn string                   `json:"runtimeVersionArn" xml:"RuntimeVersionArn"`
+	State             string                   `json:"state" xml:"State"`
+}
+
+type UpdateRuntimeRequest struct {
+	Description      string                   `json:"description" xml:"Description"`
+	LicenseInfo      string                   `json:"licenseInfo" xml:"LicenseInfo"`
+	ReleaseLifecycle *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+	RuntimeName      string                   `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type UpdateRuntimeResponse struct {
+	Arn              string                   `json:"arn" xml:"Arn"`
+	Created          string                   `json:"created" xml:"Created"`
+	Description      string                   `json:"description" xml:"Description"`
+	LastModified     string                   `json:"lastModified" xml:"LastModified"`
+	LicenseInfo      string                   `json:"licenseInfo" xml:"LicenseInfo"`
+	Name             string                   `json:"name" xml:"Name"`
+	ReleaseLifecycle *RuntimeReleaseLifecycle `json:"releaseLifecycle" xml:"ReleaseLifecycle"`
+}
+
+type UpdateRuntimeVersionRequest struct {
+	Name         string `json:"name" xml:"Name"`
+	ReleaseNotes string `json:"releaseNotes" xml:"ReleaseNotes"`
+	RuntimeName  string `json:"runtimeName" xml:"RuntimeName"`
+}
+
+type UpdateRuntimeVersionResponse struct {
+	Arn           string         `json:"arn" xml:"Arn"`
+	Compatibility *Compatibility `json:"compatibility" xml:"Compatibility"`
+	Created       string         `json:"created" xml:"Created"`
+	LastModified  string         `json:"lastModified" xml:"LastModified"`
+	Name          string         `json:"name" xml:"Name"`
+	Platforms     PlatformList   `json:"platforms" xml:"Platforms"`
+	ReleaseNotes  string         `json:"releaseNotes" xml:"ReleaseNotes"`
+	ResolvedUri   string         `json:"resolvedUri" xml:"ResolvedUri"`
+	State         string         `json:"state" xml:"State"`
 }
 
 type AssociatedComputeResourceTypesList []string
+
+type IntegrationModelList []string
 
 type NetworkConnectorSecurityGroupIds []string
 
 type NetworkConnectorSubnetIds []string
 
+type NetworkConnectorVersionsList []*NetworkConnectorVersionSummary
+
 type NetworkConnectorsList []*NetworkConnectorSummary
 
+type PlatformList []*Platform
+
+type RuntimeAliasList []*RuntimeAliasInfo
+
+type RuntimeArchitectureList []string
+
+type RuntimeList []*RuntimeInfo
+
+type RuntimeVersionList []*RuntimeVersionInfo
+
 type NetworkConnectorTags map[string]string
+
+type TagMap map[string]string
 
 type NetworkConnectorConfiguration interface{}

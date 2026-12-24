@@ -123,6 +123,24 @@ type AutoTuneStatus struct {
 	UpdateVersion   int32     `json:"updateVersion" xml:"UpdateVersion"`
 }
 
+type AutomatedSnapshotPauseOptions struct {
+	Enabled   bool      `json:"enabled" xml:"Enabled"`
+	EndTime   time.Time `json:"endTime" xml:"EndTime"`
+	StartTime time.Time `json:"startTime" xml:"StartTime"`
+	State     string    `json:"state" xml:"State"`
+}
+
+type AutomatedSnapshotPauseOptionsStatus struct {
+	Options *AutomatedSnapshotPauseOptions `json:"options" xml:"Options"`
+	Status  *OptionStatus                  `json:"status" xml:"Status"`
+}
+
+type AutomatedSnapshotPauseRequestOptions struct {
+	Enabled   bool      `json:"enabled" xml:"Enabled"`
+	EndTime   time.Time `json:"endTime" xml:"EndTime"`
+	StartTime time.Time `json:"startTime" xml:"StartTime"`
+}
+
 type CancelDomainConfigChangeRequest struct {
 	DomainName string `json:"domainName" xml:"DomainName"`
 	DryRun     bool   `json:"dryRun" xml:"DryRun"`
@@ -148,6 +166,16 @@ type CancelledChangeProperty struct {
 	PropertyName   string `json:"propertyName" xml:"PropertyName"`
 }
 
+type CatalogOptions struct {
+	Catalog interface{} `json:"catalog" xml:"Catalog"`
+	Enabled bool        `json:"enabled" xml:"Enabled"`
+}
+
+type CatalogOptionsStatus struct {
+	Options *CatalogOptions `json:"options" xml:"Options"`
+	Status  *OptionStatus   `json:"status" xml:"Status"`
+}
+
 type ChangeProgressDetails struct {
 	ChangeId           string    `json:"changeId" xml:"ChangeId"`
 	ConfigChangeStatus string    `json:"configChangeStatus" xml:"ConfigChangeStatus"`
@@ -165,16 +193,32 @@ type ChangeProgressStage struct {
 }
 
 type ChangeProgressStatusDetails struct {
-	ChangeId             string                  `json:"changeId" xml:"ChangeId"`
-	ChangeProgressStages ChangeProgressStageList `json:"changeProgressStages" xml:"ChangeProgressStages"`
-	CompletedProperties  StringList              `json:"completedProperties" xml:"CompletedProperties"`
-	ConfigChangeStatus   string                  `json:"configChangeStatus" xml:"ConfigChangeStatus"`
-	InitiatedBy          string                  `json:"initiatedBy" xml:"InitiatedBy"`
-	LastUpdatedTime      time.Time               `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
-	PendingProperties    StringList              `json:"pendingProperties" xml:"PendingProperties"`
-	StartTime            time.Time               `json:"startTime" xml:"StartTime"`
-	Status               string                  `json:"status" xml:"Status"`
-	TotalNumberOfStages  int32                   `json:"totalNumberOfStages" xml:"TotalNumberOfStages"`
+	ChangeId                      string                         `json:"changeId" xml:"ChangeId"`
+	ChangeProgressStages          ChangeProgressStageList        `json:"changeProgressStages" xml:"ChangeProgressStages"`
+	ClonedBlueGreenUpgradeDetails *ClonedBlueGreenUpgradeDetails `json:"clonedBlueGreenUpgradeDetails" xml:"ClonedBlueGreenUpgradeDetails"`
+	CompletedProperties           StringList                     `json:"completedProperties" xml:"CompletedProperties"`
+	ConfigChangeStatus            string                         `json:"configChangeStatus" xml:"ConfigChangeStatus"`
+	InitiatedBy                   string                         `json:"initiatedBy" xml:"InitiatedBy"`
+	LastUpdatedTime               time.Time                      `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	PendingProperties             StringList                     `json:"pendingProperties" xml:"PendingProperties"`
+	StartTime                     time.Time                      `json:"startTime" xml:"StartTime"`
+	Status                        string                         `json:"status" xml:"Status"`
+	TotalNumberOfStages           int32                          `json:"totalNumberOfStages" xml:"TotalNumberOfStages"`
+}
+
+type ClonedBlueGreenOptions struct {
+	RetentionOptions interface{} `json:"retentionOptions" xml:"RetentionOptions"`
+}
+
+type ClonedBlueGreenScheduledAction struct {
+	Action        string    `json:"action" xml:"Action"`
+	ScheduledTime time.Time `json:"scheduledTime" xml:"ScheduledTime"`
+}
+
+type ClonedBlueGreenUpgradeDetails struct {
+	RetentionInHours int32                           `json:"retentionInHours" xml:"RetentionInHours"`
+	ScheduledAction  *ClonedBlueGreenScheduledAction `json:"scheduledAction" xml:"ScheduledAction"`
+	TrafficSplit     *TrafficPercents                `json:"trafficSplit" xml:"TrafficSplit"`
 }
 
 type CognitoOptions struct {
@@ -199,23 +243,27 @@ type CompatibleVersionsMap struct {
 }
 
 type CreateElasticsearchDomainRequest struct {
-	AccessPolicies              string                        `json:"accessPolicies" xml:"AccessPolicies"`
-	AdvancedOptions             AdvancedOptions               `json:"advancedOptions" xml:"AdvancedOptions"`
-	AdvancedSecurityOptions     *AdvancedSecurityOptionsInput `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
-	AutoTuneOptions             *AutoTuneOptionsInput         `json:"autoTuneOptions" xml:"AutoTuneOptions"`
-	CognitoOptions              *CognitoOptions               `json:"cognitoOptions" xml:"CognitoOptions"`
-	DeploymentStrategyOptions   *DeploymentStrategyOptions    `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
-	DomainEndpointOptions       *DomainEndpointOptions        `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
-	DomainName                  string                        `json:"domainName" xml:"DomainName"`
-	EBSOptions                  *EBSOptions                   `json:"eBSOptions" xml:"EBSOptions"`
-	ElasticsearchClusterConfig  *ElasticsearchClusterConfig   `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
-	ElasticsearchVersion        string                        `json:"elasticsearchVersion" xml:"ElasticsearchVersion"`
-	EncryptionAtRestOptions     *EncryptionAtRestOptions      `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
-	LogPublishingOptions        LogPublishingOptions          `json:"logPublishingOptions" xml:"LogPublishingOptions"`
-	NodeToNodeEncryptionOptions *NodeToNodeEncryptionOptions  `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
-	SnapshotOptions             *SnapshotOptions              `json:"snapshotOptions" xml:"SnapshotOptions"`
-	TagList                     TagList                       `json:"tagList" xml:"TagList"`
-	VPCOptions                  *VPCOptions                   `json:"vPCOptions" xml:"VPCOptions"`
+	AccessPolicies                string                                `json:"accessPolicies" xml:"AccessPolicies"`
+	AdvancedOptions               AdvancedOptions                       `json:"advancedOptions" xml:"AdvancedOptions"`
+	AdvancedSecurityOptions       *AdvancedSecurityOptionsInput         `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
+	AutoTuneOptions               *AutoTuneOptionsInput                 `json:"autoTuneOptions" xml:"AutoTuneOptions"`
+	AutomatedSnapshotPauseOptions *AutomatedSnapshotPauseRequestOptions `json:"automatedSnapshotPauseOptions" xml:"AutomatedSnapshotPauseOptions"`
+	CatalogOptions                *CatalogOptions                       `json:"catalogOptions" xml:"CatalogOptions"`
+	CognitoOptions                *CognitoOptions                       `json:"cognitoOptions" xml:"CognitoOptions"`
+	DeploymentStrategyOptions     *DeploymentStrategyOptions            `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
+	DomainEndpointOptions         *DomainEndpointOptions                `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
+	DomainName                    string                                `json:"domainName" xml:"DomainName"`
+	EBSOptions                    *EBSOptions                           `json:"eBSOptions" xml:"EBSOptions"`
+	ElasticsearchClusterConfig    *ElasticsearchClusterConfig           `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
+	ElasticsearchVersion          string                                `json:"elasticsearchVersion" xml:"ElasticsearchVersion"`
+	EncryptionAtRestOptions       *EncryptionAtRestOptions              `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
+	EngineMode                    string                                `json:"engineMode" xml:"EngineMode"`
+	LogPublishingOptions          LogPublishingOptions                  `json:"logPublishingOptions" xml:"LogPublishingOptions"`
+	NodeToNodeEncryptionOptions   *NodeToNodeEncryptionOptions          `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
+	SnapshotOptions               *SnapshotOptions                      `json:"snapshotOptions" xml:"SnapshotOptions"`
+	TagList                       TagList                               `json:"tagList" xml:"TagList"`
+	UseCase                       string                                `json:"useCase" xml:"UseCase"`
+	VPCOptions                    *VPCOptions                           `json:"vPCOptions" xml:"VPCOptions"`
 }
 
 type CreateElasticsearchDomainResponse struct {
@@ -255,6 +303,15 @@ type CreateVpcEndpointRequest struct {
 
 type CreateVpcEndpointResponse struct {
 	VpcEndpoint *VpcEndpoint `json:"vpcEndpoint" xml:"VpcEndpoint"`
+}
+
+type CutoverOptions struct {
+	Status string `json:"status" xml:"Status"`
+	Target string `json:"target" xml:"Target"`
+}
+
+type CutoverRequestOptions struct {
+	Target string `json:"target" xml:"Target"`
 }
 
 type DeleteElasticsearchDomainRequest struct {
@@ -304,6 +361,11 @@ type DeploymentStrategyOptions struct {
 type DeploymentStrategyOptionsStatus struct {
 	Options *DeploymentStrategyOptions `json:"options" xml:"Options"`
 	Status  *OptionStatus              `json:"status" xml:"Status"`
+}
+
+type DeploymentStrategyOverrideOptions struct {
+	ClonedBlueGreenOptions *ClonedBlueGreenOptions `json:"clonedBlueGreenOptions" xml:"ClonedBlueGreenOptions"`
+	DeploymentStrategy     string                  `json:"deploymentStrategy" xml:"DeploymentStrategy"`
 }
 
 type DescribeDomainAutoTunesRequest struct {
@@ -517,54 +579,62 @@ type ElasticsearchClusterConfigStatus struct {
 }
 
 type ElasticsearchDomainConfig struct {
-	AccessPolicies              *AccessPoliciesStatus              `json:"accessPolicies" xml:"AccessPolicies"`
-	AdvancedOptions             *AdvancedOptionsStatus             `json:"advancedOptions" xml:"AdvancedOptions"`
-	AdvancedSecurityOptions     *AdvancedSecurityOptionsStatus     `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
-	AutoTuneOptions             *AutoTuneOptionsStatus             `json:"autoTuneOptions" xml:"AutoTuneOptions"`
-	ChangeProgressDetails       *ChangeProgressDetails             `json:"changeProgressDetails" xml:"ChangeProgressDetails"`
-	CognitoOptions              *CognitoOptionsStatus              `json:"cognitoOptions" xml:"CognitoOptions"`
-	DeploymentStrategyOptions   *DeploymentStrategyOptionsStatus   `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
-	DomainEndpointOptions       *DomainEndpointOptionsStatus       `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
-	EBSOptions                  *EBSOptionsStatus                  `json:"eBSOptions" xml:"EBSOptions"`
-	ElasticsearchClusterConfig  *ElasticsearchClusterConfigStatus  `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
-	ElasticsearchVersion        *ElasticsearchVersionStatus        `json:"elasticsearchVersion" xml:"ElasticsearchVersion"`
-	EncryptionAtRestOptions     *EncryptionAtRestOptionsStatus     `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
-	LogPublishingOptions        *LogPublishingOptionsStatus        `json:"logPublishingOptions" xml:"LogPublishingOptions"`
-	ModifyingProperties         ModifyingPropertiesList            `json:"modifyingProperties" xml:"ModifyingProperties"`
-	NodeToNodeEncryptionOptions *NodeToNodeEncryptionOptionsStatus `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
-	SnapshotOptions             *SnapshotOptionsStatus             `json:"snapshotOptions" xml:"SnapshotOptions"`
-	VPCOptions                  *VPCDerivedInfoStatus              `json:"vPCOptions" xml:"VPCOptions"`
+	AccessPolicies                *AccessPoliciesStatus                `json:"accessPolicies" xml:"AccessPolicies"`
+	AdvancedOptions               *AdvancedOptionsStatus               `json:"advancedOptions" xml:"AdvancedOptions"`
+	AdvancedSecurityOptions       *AdvancedSecurityOptionsStatus       `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
+	AutoTuneOptions               *AutoTuneOptionsStatus               `json:"autoTuneOptions" xml:"AutoTuneOptions"`
+	AutomatedSnapshotPauseOptions *AutomatedSnapshotPauseOptionsStatus `json:"automatedSnapshotPauseOptions" xml:"AutomatedSnapshotPauseOptions"`
+	CatalogOptions                *CatalogOptionsStatus                `json:"catalogOptions" xml:"CatalogOptions"`
+	ChangeProgressDetails         *ChangeProgressDetails               `json:"changeProgressDetails" xml:"ChangeProgressDetails"`
+	CognitoOptions                *CognitoOptionsStatus                `json:"cognitoOptions" xml:"CognitoOptions"`
+	DeploymentStrategyOptions     *DeploymentStrategyOptionsStatus     `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
+	DomainEndpointOptions         *DomainEndpointOptionsStatus         `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
+	EBSOptions                    *EBSOptionsStatus                    `json:"eBSOptions" xml:"EBSOptions"`
+	ElasticsearchClusterConfig    *ElasticsearchClusterConfigStatus    `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
+	ElasticsearchVersion          *ElasticsearchVersionStatus          `json:"elasticsearchVersion" xml:"ElasticsearchVersion"`
+	EncryptionAtRestOptions       *EncryptionAtRestOptionsStatus       `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
+	EngineMode                    *EngineModeStatus                    `json:"engineMode" xml:"EngineMode"`
+	LogPublishingOptions          *LogPublishingOptionsStatus          `json:"logPublishingOptions" xml:"LogPublishingOptions"`
+	ModifyingProperties           ModifyingPropertiesList              `json:"modifyingProperties" xml:"ModifyingProperties"`
+	NodeToNodeEncryptionOptions   *NodeToNodeEncryptionOptionsStatus   `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
+	SnapshotOptions               *SnapshotOptionsStatus               `json:"snapshotOptions" xml:"SnapshotOptions"`
+	UseCase                       *UseCaseStatus                       `json:"useCase" xml:"UseCase"`
+	VPCOptions                    *VPCDerivedInfoStatus                `json:"vPCOptions" xml:"VPCOptions"`
 }
 
 type ElasticsearchDomainStatus struct {
-	ARN                         string                       `json:"aRN" xml:"ARN"`
-	AccessPolicies              string                       `json:"accessPolicies" xml:"AccessPolicies"`
-	AdvancedOptions             AdvancedOptions              `json:"advancedOptions" xml:"AdvancedOptions"`
-	AdvancedSecurityOptions     *AdvancedSecurityOptions     `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
-	AutoTuneOptions             *AutoTuneOptionsOutput       `json:"autoTuneOptions" xml:"AutoTuneOptions"`
-	ChangeProgressDetails       *ChangeProgressDetails       `json:"changeProgressDetails" xml:"ChangeProgressDetails"`
-	CognitoOptions              *CognitoOptions              `json:"cognitoOptions" xml:"CognitoOptions"`
-	Created                     bool                         `json:"created" xml:"Created"`
-	Deleted                     bool                         `json:"deleted" xml:"Deleted"`
-	DeploymentStrategyOptions   *DeploymentStrategyOptions   `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
-	DomainEndpointOptions       *DomainEndpointOptions       `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
-	DomainId                    string                       `json:"domainId" xml:"DomainId"`
-	DomainName                  string                       `json:"domainName" xml:"DomainName"`
-	DomainProcessingStatus      string                       `json:"domainProcessingStatus" xml:"DomainProcessingStatus"`
-	EBSOptions                  *EBSOptions                  `json:"eBSOptions" xml:"EBSOptions"`
-	ElasticsearchClusterConfig  *ElasticsearchClusterConfig  `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
-	ElasticsearchVersion        string                       `json:"elasticsearchVersion" xml:"ElasticsearchVersion"`
-	EncryptionAtRestOptions     *EncryptionAtRestOptions     `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
-	Endpoint                    string                       `json:"endpoint" xml:"Endpoint"`
-	Endpoints                   EndpointsMap                 `json:"endpoints" xml:"Endpoints"`
-	LogPublishingOptions        LogPublishingOptions         `json:"logPublishingOptions" xml:"LogPublishingOptions"`
-	ModifyingProperties         ModifyingPropertiesList      `json:"modifyingProperties" xml:"ModifyingProperties"`
-	NodeToNodeEncryptionOptions *NodeToNodeEncryptionOptions `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
-	Processing                  bool                         `json:"processing" xml:"Processing"`
-	ServiceSoftwareOptions      *ServiceSoftwareOptions      `json:"serviceSoftwareOptions" xml:"ServiceSoftwareOptions"`
-	SnapshotOptions             *SnapshotOptions             `json:"snapshotOptions" xml:"SnapshotOptions"`
-	UpgradeProcessing           bool                         `json:"upgradeProcessing" xml:"UpgradeProcessing"`
-	VPCOptions                  *VPCDerivedInfo              `json:"vPCOptions" xml:"VPCOptions"`
+	ARN                           string                         `json:"aRN" xml:"ARN"`
+	AccessPolicies                string                         `json:"accessPolicies" xml:"AccessPolicies"`
+	AdvancedOptions               AdvancedOptions                `json:"advancedOptions" xml:"AdvancedOptions"`
+	AdvancedSecurityOptions       *AdvancedSecurityOptions       `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
+	AutoTuneOptions               *AutoTuneOptionsOutput         `json:"autoTuneOptions" xml:"AutoTuneOptions"`
+	AutomatedSnapshotPauseOptions *AutomatedSnapshotPauseOptions `json:"automatedSnapshotPauseOptions" xml:"AutomatedSnapshotPauseOptions"`
+	CatalogOptions                *CatalogOptions                `json:"catalogOptions" xml:"CatalogOptions"`
+	ChangeProgressDetails         *ChangeProgressDetails         `json:"changeProgressDetails" xml:"ChangeProgressDetails"`
+	CognitoOptions                *CognitoOptions                `json:"cognitoOptions" xml:"CognitoOptions"`
+	Created                       bool                           `json:"created" xml:"Created"`
+	Deleted                       bool                           `json:"deleted" xml:"Deleted"`
+	DeploymentStrategyOptions     *DeploymentStrategyOptions     `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
+	DomainEndpointOptions         *DomainEndpointOptions         `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
+	DomainId                      string                         `json:"domainId" xml:"DomainId"`
+	DomainName                    string                         `json:"domainName" xml:"DomainName"`
+	DomainProcessingStatus        string                         `json:"domainProcessingStatus" xml:"DomainProcessingStatus"`
+	EBSOptions                    *EBSOptions                    `json:"eBSOptions" xml:"EBSOptions"`
+	ElasticsearchClusterConfig    *ElasticsearchClusterConfig    `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
+	ElasticsearchVersion          string                         `json:"elasticsearchVersion" xml:"ElasticsearchVersion"`
+	EncryptionAtRestOptions       *EncryptionAtRestOptions       `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
+	Endpoint                      string                         `json:"endpoint" xml:"Endpoint"`
+	Endpoints                     EndpointsMap                   `json:"endpoints" xml:"Endpoints"`
+	EngineMode                    string                         `json:"engineMode" xml:"EngineMode"`
+	LogPublishingOptions          LogPublishingOptions           `json:"logPublishingOptions" xml:"LogPublishingOptions"`
+	ModifyingProperties           ModifyingPropertiesList        `json:"modifyingProperties" xml:"ModifyingProperties"`
+	NodeToNodeEncryptionOptions   *NodeToNodeEncryptionOptions   `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
+	Processing                    bool                           `json:"processing" xml:"Processing"`
+	ServiceSoftwareOptions        *ServiceSoftwareOptions        `json:"serviceSoftwareOptions" xml:"ServiceSoftwareOptions"`
+	SnapshotOptions               *SnapshotOptions               `json:"snapshotOptions" xml:"SnapshotOptions"`
+	UpgradeProcessing             bool                           `json:"upgradeProcessing" xml:"UpgradeProcessing"`
+	UseCase                       string                         `json:"useCase" xml:"UseCase"`
+	VPCOptions                    *VPCDerivedInfo                `json:"vPCOptions" xml:"VPCOptions"`
 }
 
 type ElasticsearchVersionStatus struct {
@@ -580,6 +650,11 @@ type EncryptionAtRestOptions struct {
 type EncryptionAtRestOptionsStatus struct {
 	Options *EncryptionAtRestOptions `json:"options" xml:"Options"`
 	Status  *OptionStatus            `json:"status" xml:"Status"`
+}
+
+type EngineModeStatus struct {
+	Options string        `json:"options" xml:"Options"`
+	Status  *OptionStatus `json:"status" xml:"Status"`
 }
 
 type ErrorDetails struct {
@@ -889,6 +964,11 @@ type RevokeVpcEndpointAccessRequest struct {
 type RevokeVpcEndpointAccessResponse struct {
 }
 
+type S3TablesEncryptionConfiguration struct {
+	Enabled   bool   `json:"enabled" xml:"Enabled"`
+	KmsKeyArn string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+}
+
 type SAMLIdp struct {
 	EntityId        string `json:"entityId" xml:"EntityId"`
 	MetadataContent string `json:"metadataContent" xml:"MetadataContent"`
@@ -917,6 +997,10 @@ type ScheduledAutoTuneDetails struct {
 	ActionType string    `json:"actionType" xml:"ActionType"`
 	Date       time.Time `json:"date" xml:"Date"`
 	Severity   string    `json:"severity" xml:"Severity"`
+}
+
+type ServiceManagedS3TablesCatalog struct {
+	EncryptionConfiguration *S3TablesEncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
 }
 
 type ServiceSoftwareOptions struct {
@@ -966,23 +1050,58 @@ type Tag struct {
 	Value string `json:"value" xml:"Value"`
 }
 
+type TrafficPercents struct {
+	CloneReadTrafficPercent   int32 `json:"cloneReadTrafficPercent" xml:"CloneReadTrafficPercent"`
+	PrimaryReadTrafficPercent int32 `json:"primaryReadTrafficPercent" xml:"PrimaryReadTrafficPercent"`
+}
+
+type TrafficSplitOptions struct {
+	Current *TrafficPercents `json:"current" xml:"Current"`
+	Status  string           `json:"status" xml:"Status"`
+	Target  *TrafficPercents `json:"target" xml:"Target"`
+}
+
+type TrafficSplitRequestOptions struct {
+	CloneReadTrafficPercent int32  `json:"cloneReadTrafficPercent" xml:"CloneReadTrafficPercent"`
+	Strategy                string `json:"strategy" xml:"Strategy"`
+}
+
+type UpdateCloneRequest struct {
+	CutoverOptions      *CutoverRequestOptions      `json:"cutoverOptions" xml:"CutoverOptions"`
+	DomainName          string                      `json:"domainName" xml:"DomainName"`
+	RetentionOptions    interface{}                 `json:"retentionOptions" xml:"RetentionOptions"`
+	TrafficSplitOptions *TrafficSplitRequestOptions `json:"trafficSplitOptions" xml:"TrafficSplitOptions"`
+}
+
+type UpdateCloneResponse struct {
+	ChangeId            string               `json:"changeId" xml:"ChangeId"`
+	CutoverOptions      *CutoverOptions      `json:"cutoverOptions" xml:"CutoverOptions"`
+	DomainName          string               `json:"domainName" xml:"DomainName"`
+	RetentionOptions    interface{}          `json:"retentionOptions" xml:"RetentionOptions"`
+	TrafficSplitOptions *TrafficSplitOptions `json:"trafficSplitOptions" xml:"TrafficSplitOptions"`
+}
+
 type UpdateElasticsearchDomainConfigRequest struct {
-	AccessPolicies              string                        `json:"accessPolicies" xml:"AccessPolicies"`
-	AdvancedOptions             AdvancedOptions               `json:"advancedOptions" xml:"AdvancedOptions"`
-	AdvancedSecurityOptions     *AdvancedSecurityOptionsInput `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
-	AutoTuneOptions             *AutoTuneOptions              `json:"autoTuneOptions" xml:"AutoTuneOptions"`
-	CognitoOptions              *CognitoOptions               `json:"cognitoOptions" xml:"CognitoOptions"`
-	DeploymentStrategyOptions   *DeploymentStrategyOptions    `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
-	DomainEndpointOptions       *DomainEndpointOptions        `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
-	DomainName                  string                        `json:"domainName" xml:"DomainName"`
-	DryRun                      bool                          `json:"dryRun" xml:"DryRun"`
-	EBSOptions                  *EBSOptions                   `json:"eBSOptions" xml:"EBSOptions"`
-	ElasticsearchClusterConfig  *ElasticsearchClusterConfig   `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
-	EncryptionAtRestOptions     *EncryptionAtRestOptions      `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
-	LogPublishingOptions        LogPublishingOptions          `json:"logPublishingOptions" xml:"LogPublishingOptions"`
-	NodeToNodeEncryptionOptions *NodeToNodeEncryptionOptions  `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
-	SnapshotOptions             *SnapshotOptions              `json:"snapshotOptions" xml:"SnapshotOptions"`
-	VPCOptions                  *VPCOptions                   `json:"vPCOptions" xml:"VPCOptions"`
+	AccessPolicies                string                                `json:"accessPolicies" xml:"AccessPolicies"`
+	AdvancedOptions               AdvancedOptions                       `json:"advancedOptions" xml:"AdvancedOptions"`
+	AdvancedSecurityOptions       *AdvancedSecurityOptionsInput         `json:"advancedSecurityOptions" xml:"AdvancedSecurityOptions"`
+	AutoTuneOptions               *AutoTuneOptions                      `json:"autoTuneOptions" xml:"AutoTuneOptions"`
+	AutomatedSnapshotPauseOptions *AutomatedSnapshotPauseRequestOptions `json:"automatedSnapshotPauseOptions" xml:"AutomatedSnapshotPauseOptions"`
+	CatalogOptions                *CatalogOptions                       `json:"catalogOptions" xml:"CatalogOptions"`
+	CognitoOptions                *CognitoOptions                       `json:"cognitoOptions" xml:"CognitoOptions"`
+	DeploymentStrategyOptions     *DeploymentStrategyOptions            `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
+	DomainEndpointOptions         *DomainEndpointOptions                `json:"domainEndpointOptions" xml:"DomainEndpointOptions"`
+	DomainName                    string                                `json:"domainName" xml:"DomainName"`
+	DryRun                        bool                                  `json:"dryRun" xml:"DryRun"`
+	EBSOptions                    *EBSOptions                           `json:"eBSOptions" xml:"EBSOptions"`
+	ElasticsearchClusterConfig    *ElasticsearchClusterConfig           `json:"elasticsearchClusterConfig" xml:"ElasticsearchClusterConfig"`
+	EncryptionAtRestOptions       *EncryptionAtRestOptions              `json:"encryptionAtRestOptions" xml:"EncryptionAtRestOptions"`
+	EngineMode                    string                                `json:"engineMode" xml:"EngineMode"`
+	LogPublishingOptions          LogPublishingOptions                  `json:"logPublishingOptions" xml:"LogPublishingOptions"`
+	NodeToNodeEncryptionOptions   *NodeToNodeEncryptionOptions          `json:"nodeToNodeEncryptionOptions" xml:"NodeToNodeEncryptionOptions"`
+	SnapshotOptions               *SnapshotOptions                      `json:"snapshotOptions" xml:"SnapshotOptions"`
+	UseCase                       string                                `json:"useCase" xml:"UseCase"`
+	VPCOptions                    *VPCOptions                           `json:"vPCOptions" xml:"VPCOptions"`
 }
 
 type UpdateElasticsearchDomainConfigResponse struct {
@@ -1011,16 +1130,18 @@ type UpdateVpcEndpointResponse struct {
 }
 
 type UpgradeElasticsearchDomainRequest struct {
-	DomainName       string `json:"domainName" xml:"DomainName"`
-	PerformCheckOnly bool   `json:"performCheckOnly" xml:"PerformCheckOnly"`
-	TargetVersion    string `json:"targetVersion" xml:"TargetVersion"`
+	DeploymentStrategyOptions *DeploymentStrategyOverrideOptions `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
+	DomainName                string                             `json:"domainName" xml:"DomainName"`
+	PerformCheckOnly          bool                               `json:"performCheckOnly" xml:"PerformCheckOnly"`
+	TargetVersion             string                             `json:"targetVersion" xml:"TargetVersion"`
 }
 
 type UpgradeElasticsearchDomainResponse struct {
-	ChangeProgressDetails *ChangeProgressDetails `json:"changeProgressDetails" xml:"ChangeProgressDetails"`
-	DomainName            string                 `json:"domainName" xml:"DomainName"`
-	PerformCheckOnly      bool                   `json:"performCheckOnly" xml:"PerformCheckOnly"`
-	TargetVersion         string                 `json:"targetVersion" xml:"TargetVersion"`
+	ChangeProgressDetails     *ChangeProgressDetails             `json:"changeProgressDetails" xml:"ChangeProgressDetails"`
+	DeploymentStrategyOptions *DeploymentStrategyOverrideOptions `json:"deploymentStrategyOptions" xml:"DeploymentStrategyOptions"`
+	DomainName                string                             `json:"domainName" xml:"DomainName"`
+	PerformCheckOnly          bool                               `json:"performCheckOnly" xml:"PerformCheckOnly"`
+	TargetVersion             string                             `json:"targetVersion" xml:"TargetVersion"`
 }
 
 type UpgradeHistory struct {
@@ -1035,6 +1156,11 @@ type UpgradeStepItem struct {
 	ProgressPercent   float64 `json:"progressPercent" xml:"ProgressPercent"`
 	UpgradeStep       string  `json:"upgradeStep" xml:"UpgradeStep"`
 	UpgradeStepStatus string  `json:"upgradeStepStatus" xml:"UpgradeStepStatus"`
+}
+
+type UseCaseStatus struct {
+	Options string        `json:"options" xml:"Options"`
+	Status  *OptionStatus `json:"status" xml:"Status"`
 }
 
 type VPCDerivedInfo struct {
@@ -1163,3 +1289,7 @@ type EndpointsMap map[string]string
 type LimitsByRole map[string]*Limits
 
 type LogPublishingOptions map[string]*LogPublishingOption
+
+type CatalogConfiguration interface{}
+
+type RetentionOptions interface{}

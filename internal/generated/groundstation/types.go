@@ -204,6 +204,7 @@ type CreateMissionProfileRequest struct {
 }
 
 type DataflowDetail struct {
+	DataflowId   string       `json:"dataflowId" xml:"dataflowId"`
 	Destination  *Destination `json:"destination" xml:"destination"`
 	ErrorMessage string       `json:"errorMessage" xml:"errorMessage"`
 	Source       *Source      `json:"source" xml:"source"`
@@ -903,8 +904,9 @@ type UplinkEchoConfig struct {
 }
 
 type UplinkSpectrumConfig struct {
-	CenterFrequency *Frequency `json:"centerFrequency" xml:"centerFrequency"`
-	Polarization    string     `json:"polarization" xml:"polarization"`
+	Bandwidth       *FrequencyBandwidth `json:"bandwidth" xml:"bandwidth"`
+	CenterFrequency *Frequency          `json:"centerFrequency" xml:"centerFrequency"`
+	Polarization    string              `json:"polarization" xml:"polarization"`
 }
 
 type AgentCpuCoresList []int32

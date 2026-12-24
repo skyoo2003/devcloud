@@ -2,6 +2,35 @@
 // SPDX-License-Identifier: Apache-2.0
 package marketplacereporting
 
+import (
+	"time"
+)
+
+type CreateDataSubscriptionInput struct {
+	ClientToken       string `json:"clientToken" xml:"clientToken"`
+	DatasetIdentifier string `json:"datasetIdentifier" xml:"datasetIdentifier"`
+	DeliveryMethod    string `json:"deliveryMethod" xml:"deliveryMethod"`
+	KmsKeyArn         string `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	S3Arn             string `json:"s3Arn" xml:"s3Arn"`
+	Tags              TagMap `json:"tags" xml:"tags"`
+}
+
+type CreateDataSubscriptionOutput struct {
+	DataSubscriptionIdentifier string `json:"dataSubscriptionIdentifier" xml:"dataSubscriptionIdentifier"`
+}
+
+type DataSubscriptionSummary struct {
+	DataSubscriptionIdentifier string `json:"dataSubscriptionIdentifier" xml:"dataSubscriptionIdentifier"`
+	DatasetIdentifier          string `json:"datasetIdentifier" xml:"datasetIdentifier"`
+}
+
+type DeleteDataSubscriptionInput struct {
+	DataSubscriptionIdentifier string `json:"dataSubscriptionIdentifier" xml:"dataSubscriptionIdentifier"`
+}
+
+type DeleteDataSubscriptionOutput struct {
+}
+
 type GetBuyerDashboardInput struct {
 	DashboardIdentifier string           `json:"dashboardIdentifier" xml:"dashboardIdentifier"`
 	EmbeddingDomains    EmbeddingDomains `json:"embeddingDomains" xml:"embeddingDomains"`
@@ -13,4 +42,61 @@ type GetBuyerDashboardOutput struct {
 	EmbeddingDomains    EmbeddingDomains `json:"embeddingDomains" xml:"embeddingDomains"`
 }
 
+type GetDataSubscriptionInput struct {
+	DataSubscriptionIdentifier string `json:"dataSubscriptionIdentifier" xml:"dataSubscriptionIdentifier"`
+}
+
+type GetDataSubscriptionOutput struct {
+	CreateTimestamp            time.Time `json:"createTimestamp" xml:"createTimestamp"`
+	DataSubscriptionIdentifier string    `json:"dataSubscriptionIdentifier" xml:"dataSubscriptionIdentifier"`
+	DatasetIdentifier          string    `json:"datasetIdentifier" xml:"datasetIdentifier"`
+	DeleteTimestamp            time.Time `json:"deleteTimestamp" xml:"deleteTimestamp"`
+	DeliveryCompleteness       time.Time `json:"deliveryCompleteness" xml:"deliveryCompleteness"`
+	DeliveryMethod             string    `json:"deliveryMethod" xml:"deliveryMethod"`
+	DeliveryStatus             string    `json:"deliveryStatus" xml:"deliveryStatus"`
+	DeliveryStatusMessage      string    `json:"deliveryStatusMessage" xml:"deliveryStatusMessage"`
+	KmsKeyArn                  string    `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	S3Arn                      string    `json:"s3Arn" xml:"s3Arn"`
+}
+
+type ListDataSubscriptionsInput struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListDataSubscriptionsOutput struct {
+	DataSubscriptions DataSubscriptionSummaryList `json:"dataSubscriptions" xml:"dataSubscriptions"`
+	NextToken         string                      `json:"nextToken" xml:"nextToken"`
+}
+
+type ListTagsForResourceInput struct {
+	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
+}
+
+type ListTagsForResourceOutput struct {
+	Tags TagMap `json:"tags" xml:"tags"`
+}
+
+type TagResourceInput struct {
+	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
+	Tags        TagMap `json:"tags" xml:"tags"`
+}
+
+type TagResourceOutput struct {
+}
+
+type UntagResourceInput struct {
+	ResourceArn string     `json:"resourceArn" xml:"resourceArn"`
+	TagKeys     TagKeyList `json:"tagKeys" xml:"tagKeys"`
+}
+
+type UntagResourceOutput struct {
+}
+
+type DataSubscriptionSummaryList []*DataSubscriptionSummary
+
 type EmbeddingDomains []string
+
+type TagKeyList []string
+
+type TagMap map[string]string

@@ -99,36 +99,38 @@ type BackupPlansListMember struct {
 }
 
 type BackupRule struct {
-	CompletionWindowMinutes                int64        `json:"completionWindowMinutes" xml:"CompletionWindowMinutes"`
-	CopyActions                            CopyActions  `json:"copyActions" xml:"CopyActions"`
-	EnableContinuousBackup                 bool         `json:"enableContinuousBackup" xml:"EnableContinuousBackup"`
-	IndexActions                           IndexActions `json:"indexActions" xml:"IndexActions"`
-	Lifecycle                              *Lifecycle   `json:"lifecycle" xml:"Lifecycle"`
-	RecoveryPointTags                      Tags         `json:"recoveryPointTags" xml:"RecoveryPointTags"`
-	RuleId                                 string       `json:"ruleId" xml:"RuleId"`
-	RuleName                               string       `json:"ruleName" xml:"RuleName"`
-	ScanActions                            ScanActions  `json:"scanActions" xml:"ScanActions"`
-	ScheduleExpression                     string       `json:"scheduleExpression" xml:"ScheduleExpression"`
-	ScheduleExpressionTimezone             string       `json:"scheduleExpressionTimezone" xml:"ScheduleExpressionTimezone"`
-	StartWindowMinutes                     int64        `json:"startWindowMinutes" xml:"StartWindowMinutes"`
-	TargetBackupVaultName                  string       `json:"targetBackupVaultName" xml:"TargetBackupVaultName"`
-	TargetLogicallyAirGappedBackupVaultArn string       `json:"targetLogicallyAirGappedBackupVaultArn" xml:"TargetLogicallyAirGappedBackupVaultArn"`
+	CompletionWindowMinutes                int64                     `json:"completionWindowMinutes" xml:"CompletionWindowMinutes"`
+	CopyActions                            CopyActions               `json:"copyActions" xml:"CopyActions"`
+	EnableContinuousBackup                 bool                      `json:"enableContinuousBackup" xml:"EnableContinuousBackup"`
+	IndexActions                           IndexActions              `json:"indexActions" xml:"IndexActions"`
+	Lifecycle                              *Lifecycle                `json:"lifecycle" xml:"Lifecycle"`
+	LocalBackupConfiguration               *LocalBackupConfiguration `json:"localBackupConfiguration" xml:"LocalBackupConfiguration"`
+	RecoveryPointTags                      Tags                      `json:"recoveryPointTags" xml:"RecoveryPointTags"`
+	RuleId                                 string                    `json:"ruleId" xml:"RuleId"`
+	RuleName                               string                    `json:"ruleName" xml:"RuleName"`
+	ScanActions                            ScanActions               `json:"scanActions" xml:"ScanActions"`
+	ScheduleExpression                     string                    `json:"scheduleExpression" xml:"ScheduleExpression"`
+	ScheduleExpressionTimezone             string                    `json:"scheduleExpressionTimezone" xml:"ScheduleExpressionTimezone"`
+	StartWindowMinutes                     int64                     `json:"startWindowMinutes" xml:"StartWindowMinutes"`
+	TargetBackupVaultName                  string                    `json:"targetBackupVaultName" xml:"TargetBackupVaultName"`
+	TargetLogicallyAirGappedBackupVaultArn string                    `json:"targetLogicallyAirGappedBackupVaultArn" xml:"TargetLogicallyAirGappedBackupVaultArn"`
 }
 
 type BackupRuleInput struct {
-	CompletionWindowMinutes                int64        `json:"completionWindowMinutes" xml:"CompletionWindowMinutes"`
-	CopyActions                            CopyActions  `json:"copyActions" xml:"CopyActions"`
-	EnableContinuousBackup                 bool         `json:"enableContinuousBackup" xml:"EnableContinuousBackup"`
-	IndexActions                           IndexActions `json:"indexActions" xml:"IndexActions"`
-	Lifecycle                              *Lifecycle   `json:"lifecycle" xml:"Lifecycle"`
-	RecoveryPointTags                      Tags         `json:"recoveryPointTags" xml:"RecoveryPointTags"`
-	RuleName                               string       `json:"ruleName" xml:"RuleName"`
-	ScanActions                            ScanActions  `json:"scanActions" xml:"ScanActions"`
-	ScheduleExpression                     string       `json:"scheduleExpression" xml:"ScheduleExpression"`
-	ScheduleExpressionTimezone             string       `json:"scheduleExpressionTimezone" xml:"ScheduleExpressionTimezone"`
-	StartWindowMinutes                     int64        `json:"startWindowMinutes" xml:"StartWindowMinutes"`
-	TargetBackupVaultName                  string       `json:"targetBackupVaultName" xml:"TargetBackupVaultName"`
-	TargetLogicallyAirGappedBackupVaultArn string       `json:"targetLogicallyAirGappedBackupVaultArn" xml:"TargetLogicallyAirGappedBackupVaultArn"`
+	CompletionWindowMinutes                int64                     `json:"completionWindowMinutes" xml:"CompletionWindowMinutes"`
+	CopyActions                            CopyActions               `json:"copyActions" xml:"CopyActions"`
+	EnableContinuousBackup                 bool                      `json:"enableContinuousBackup" xml:"EnableContinuousBackup"`
+	IndexActions                           IndexActions              `json:"indexActions" xml:"IndexActions"`
+	Lifecycle                              *Lifecycle                `json:"lifecycle" xml:"Lifecycle"`
+	LocalBackupConfiguration               *LocalBackupConfiguration `json:"localBackupConfiguration" xml:"LocalBackupConfiguration"`
+	RecoveryPointTags                      Tags                      `json:"recoveryPointTags" xml:"RecoveryPointTags"`
+	RuleName                               string                    `json:"ruleName" xml:"RuleName"`
+	ScanActions                            ScanActions               `json:"scanActions" xml:"ScanActions"`
+	ScheduleExpression                     string                    `json:"scheduleExpression" xml:"ScheduleExpression"`
+	ScheduleExpressionTimezone             string                    `json:"scheduleExpressionTimezone" xml:"ScheduleExpressionTimezone"`
+	StartWindowMinutes                     int64                     `json:"startWindowMinutes" xml:"StartWindowMinutes"`
+	TargetBackupVaultName                  string                    `json:"targetBackupVaultName" xml:"TargetBackupVaultName"`
+	TargetLogicallyAirGappedBackupVaultArn string                    `json:"targetLogicallyAirGappedBackupVaultArn" xml:"TargetLogicallyAirGappedBackupVaultArn"`
 }
 
 type BackupSelection struct {
@@ -150,6 +152,7 @@ type BackupSelectionsListMember struct {
 }
 
 type BackupVaultListMember struct {
+	ApplianceArn           string    `json:"applianceArn" xml:"ApplianceArn"`
 	BackupVaultArn         string    `json:"backupVaultArn" xml:"BackupVaultArn"`
 	BackupVaultName        string    `json:"backupVaultName" xml:"BackupVaultName"`
 	CreationDate           time.Time `json:"creationDate" xml:"CreationDate"`
@@ -254,6 +257,19 @@ type CopyJobSummary struct {
 	State           string    `json:"state" xml:"State"`
 }
 
+type CreateBackupAccessPointRequest struct {
+	AccessPointMetadata AccessPointMetadataMap `json:"accessPointMetadata" xml:"AccessPointMetadata"`
+	AccessPointPolicy   string                 `json:"accessPointPolicy" xml:"AccessPointPolicy"`
+	Name                string                 `json:"name" xml:"Name"`
+	RecoveryPointArn    string                 `json:"recoveryPointArn" xml:"RecoveryPointArn"`
+	Tags                TagMap                 `json:"tags" xml:"Tags"`
+}
+
+type CreateBackupAccessPointResponse struct {
+	AccessPointArn string `json:"accessPointArn" xml:"AccessPointArn"`
+	Status         string `json:"status" xml:"Status"`
+}
+
 type CreateBackupPlanInput struct {
 	BackupPlan       *BackupPlanInput `json:"backupPlan" xml:"BackupPlan"`
 	BackupPlanTags   Tags             `json:"backupPlanTags" xml:"BackupPlanTags"`
@@ -322,6 +338,20 @@ type CreateLegalHoldOutput struct {
 	RecoveryPointSelection *RecoveryPointSelection `json:"recoveryPointSelection" xml:"RecoveryPointSelection"`
 	Status                 string                  `json:"status" xml:"Status"`
 	Title                  string                  `json:"title" xml:"Title"`
+}
+
+type CreateLocalBackupVaultInput struct {
+	ApplianceArn     string `json:"applianceArn" xml:"ApplianceArn"`
+	BackupVaultName  string `json:"backupVaultName" xml:"BackupVaultName"`
+	BackupVaultTags  Tags   `json:"backupVaultTags" xml:"BackupVaultTags"`
+	CreatorRequestId string `json:"creatorRequestId" xml:"CreatorRequestId"`
+	EncryptionKeyArn string `json:"encryptionKeyArn" xml:"EncryptionKeyArn"`
+}
+
+type CreateLocalBackupVaultOutput struct {
+	BackupVaultArn  string    `json:"backupVaultArn" xml:"BackupVaultArn"`
+	BackupVaultName string    `json:"backupVaultName" xml:"BackupVaultName"`
+	CreationDate    time.Time `json:"creationDate" xml:"CreationDate"`
 }
 
 type CreateLogicallyAirGappedBackupVaultInput struct {
@@ -412,6 +442,10 @@ type DateRange struct {
 	ToDate   time.Time `json:"toDate" xml:"ToDate"`
 }
 
+type DeleteBackupAccessPointInput struct {
+	AccessPointArn string `json:"accessPointArn" xml:"AccessPointArn"`
+}
+
 type DeleteBackupPlanInput struct {
 	BackupPlanId string `json:"backupPlanId" xml:"BackupPlanId"`
 }
@@ -473,6 +507,24 @@ type DeleteTieringConfigurationInput struct {
 type DeleteTieringConfigurationOutput struct {
 }
 
+type DescribeBackupAccessPointInput struct {
+	AccessPointArn string `json:"accessPointArn" xml:"AccessPointArn"`
+}
+
+type DescribeBackupAccessPointResponse struct {
+	AccessPointArn      string                 `json:"accessPointArn" xml:"AccessPointArn"`
+	AccessPointMetadata AccessPointMetadataMap `json:"accessPointMetadata" xml:"AccessPointMetadata"`
+	BackupVaultArn      string                 `json:"backupVaultArn" xml:"BackupVaultArn"`
+	BackupVaultName     string                 `json:"backupVaultName" xml:"BackupVaultName"`
+	CreationTime        time.Time              `json:"creationTime" xml:"CreationTime"`
+	Name                string                 `json:"name" xml:"Name"`
+	RecoveryPointArn    string                 `json:"recoveryPointArn" xml:"RecoveryPointArn"`
+	ResourceArn         string                 `json:"resourceArn" xml:"ResourceArn"`
+	ResourceType        string                 `json:"resourceType" xml:"ResourceType"`
+	Status              string                 `json:"status" xml:"Status"`
+	StatusMessage       string                 `json:"statusMessage" xml:"StatusMessage"`
+}
+
 type DescribeBackupJobInput struct {
 	BackupJobId string `json:"backupJobId" xml:"BackupJobId"`
 }
@@ -496,6 +548,7 @@ type DescribeBackupJobOutput struct {
 	InitiationDate         time.Time                 `json:"initiationDate" xml:"InitiationDate"`
 	IsEncrypted            bool                      `json:"isEncrypted" xml:"IsEncrypted"`
 	IsParent               bool                      `json:"isParent" xml:"IsParent"`
+	JobStatusCode          string                    `json:"jobStatusCode" xml:"JobStatusCode"`
 	MessageCategory        string                    `json:"messageCategory" xml:"MessageCategory"`
 	NumberOfChildJobs      int64                     `json:"numberOfChildJobs" xml:"NumberOfChildJobs"`
 	ParentJobId            string                    `json:"parentJobId" xml:"ParentJobId"`
@@ -518,6 +571,7 @@ type DescribeBackupVaultInput struct {
 }
 
 type DescribeBackupVaultOutput struct {
+	ApplianceArn                string                       `json:"applianceArn" xml:"ApplianceArn"`
 	BackupVaultArn              string                       `json:"backupVaultArn" xml:"BackupVaultArn"`
 	BackupVaultName             string                       `json:"backupVaultName" xml:"BackupVaultName"`
 	CreationDate                time.Time                    `json:"creationDate" xml:"CreationDate"`
@@ -627,6 +681,7 @@ type DescribeRegionSettingsInput struct {
 
 type DescribeRegionSettingsOutput struct {
 	ResourceTypeManagementPreference ResourceTypeManagementPreference `json:"resourceTypeManagementPreference" xml:"ResourceTypeManagementPreference"`
+	ResourceTypeOptInIncremental     ResourceTypeOptInIncremental     `json:"resourceTypeOptInIncremental" xml:"ResourceTypeOptInIncremental"`
 	ResourceTypeOptInPreference      ResourceTypeOptInPreference      `json:"resourceTypeOptInPreference" xml:"ResourceTypeOptInPreference"`
 }
 
@@ -685,6 +740,8 @@ type DescribeScanJobOutput struct {
 	BackupVaultArn           string          `json:"backupVaultArn" xml:"BackupVaultArn"`
 	BackupVaultName          string          `json:"backupVaultName" xml:"BackupVaultName"`
 	CompletionDate           time.Time       `json:"completionDate" xml:"CompletionDate"`
+	ContinuousScanEndTime    time.Time       `json:"continuousScanEndTime" xml:"ContinuousScanEndTime"`
+	ContinuousScanStartTime  time.Time       `json:"continuousScanStartTime" xml:"ContinuousScanStartTime"`
 	CreatedBy                *ScanJobCreator `json:"createdBy" xml:"CreatedBy"`
 	CreationDate             time.Time       `json:"creationDate" xml:"CreationDate"`
 	IamRoleArn               string          `json:"iamRoleArn" xml:"IamRoleArn"`
@@ -804,10 +861,11 @@ type GetBackupVaultNotificationsInput struct {
 }
 
 type GetBackupVaultNotificationsOutput struct {
-	BackupVaultArn    string            `json:"backupVaultArn" xml:"BackupVaultArn"`
-	BackupVaultEvents BackupVaultEvents `json:"backupVaultEvents" xml:"BackupVaultEvents"`
-	BackupVaultName   string            `json:"backupVaultName" xml:"BackupVaultName"`
-	SNSTopicArn       string            `json:"sNSTopicArn" xml:"SNSTopicArn"`
+	BackupVaultArn    string                    `json:"backupVaultArn" xml:"BackupVaultArn"`
+	BackupVaultEvents BackupVaultEvents         `json:"backupVaultEvents" xml:"BackupVaultEvents"`
+	BackupVaultName   string                    `json:"backupVaultName" xml:"BackupVaultName"`
+	ReportsInS3       *ReportsInS3Configuration `json:"reportsInS3" xml:"ReportsInS3"`
+	SNSTopicArn       string                    `json:"sNSTopicArn" xml:"SNSTopicArn"`
 }
 
 type GetLegalHoldInput struct {
@@ -825,6 +883,21 @@ type GetLegalHoldOutput struct {
 	RetainRecordUntil      time.Time               `json:"retainRecordUntil" xml:"RetainRecordUntil"`
 	Status                 string                  `json:"status" xml:"Status"`
 	Title                  string                  `json:"title" xml:"Title"`
+}
+
+type GetPITRMalwareScanResultsInput struct {
+	BackupVaultName  string    `json:"backupVaultName" xml:"BackupVaultName"`
+	MalwareScanner   string    `json:"malwareScanner" xml:"MalwareScanner"`
+	RecoveryPointArn string    `json:"recoveryPointArn" xml:"RecoveryPointArn"`
+	ScanEndTime      time.Time `json:"scanEndTime" xml:"ScanEndTime"`
+}
+
+type GetPITRMalwareScanResultsOutput struct {
+	LastScanJobTime time.Time       `json:"lastScanJobTime" xml:"LastScanJobTime"`
+	ScanEndTime     time.Time       `json:"scanEndTime" xml:"ScanEndTime"`
+	ScanId          string          `json:"scanId" xml:"ScanId"`
+	ScanMode        string          `json:"scanMode" xml:"ScanMode"`
+	ScanResult      *ScanResultInfo `json:"scanResult" xml:"ScanResult"`
 }
 
 type GetRecoveryPointIndexDetailsInput struct {
@@ -957,6 +1030,52 @@ type Lifecycle struct {
 	DeleteAfterEvent                    string `json:"deleteAfterEvent" xml:"DeleteAfterEvent"`
 	MoveToColdStorageAfterDays          int64  `json:"moveToColdStorageAfterDays" xml:"MoveToColdStorageAfterDays"`
 	OptInToArchiveForSupportedResources bool   `json:"optInToArchiveForSupportedResources" xml:"OptInToArchiveForSupportedResources"`
+}
+
+type ListAccessPointsMember struct {
+	AccessPointArn      string                 `json:"accessPointArn" xml:"AccessPointArn"`
+	AccessPointMetadata AccessPointMetadataMap `json:"accessPointMetadata" xml:"AccessPointMetadata"`
+	BackupVaultArn      string                 `json:"backupVaultArn" xml:"BackupVaultArn"`
+	BackupVaultName     string                 `json:"backupVaultName" xml:"BackupVaultName"`
+	CreationTime        time.Time              `json:"creationTime" xml:"CreationTime"`
+	Name                string                 `json:"name" xml:"Name"`
+	RecoveryPointArn    string                 `json:"recoveryPointArn" xml:"RecoveryPointArn"`
+	ResourceArn         string                 `json:"resourceArn" xml:"ResourceArn"`
+	ResourceType        string                 `json:"resourceType" xml:"ResourceType"`
+	Status              string                 `json:"status" xml:"Status"`
+	StatusMessage       string                 `json:"statusMessage" xml:"StatusMessage"`
+}
+
+type ListBackupAccessPointsByRecoveryPointRequest struct {
+	MaxResults       int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken        string `json:"nextToken" xml:"NextToken"`
+	RecoveryPointArn string `json:"recoveryPointArn" xml:"RecoveryPointArn"`
+}
+
+type ListBackupAccessPointsByRecoveryPointResponse struct {
+	BackupAccessPoints BackupAccessPoints `json:"backupAccessPoints" xml:"BackupAccessPoints"`
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
+}
+
+type ListBackupAccessPointsByResourceRequest struct {
+	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken   string `json:"nextToken" xml:"NextToken"`
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type ListBackupAccessPointsByResourceResponse struct {
+	BackupAccessPoints BackupAccessPoints `json:"backupAccessPoints" xml:"BackupAccessPoints"`
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
+}
+
+type ListBackupAccessPointsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListBackupAccessPointsResponse struct {
+	BackupAccessPoints BackupAccessPoints `json:"backupAccessPoints" xml:"BackupAccessPoints"`
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
 }
 
 type ListBackupJobSummariesInput struct {
@@ -1349,6 +1468,12 @@ type ListTieringConfigurationsOutput struct {
 	TieringConfigurations TieringConfigurationsList `json:"tieringConfigurations" xml:"TieringConfigurations"`
 }
 
+type LocalBackupConfiguration struct {
+	BackupToLocalVaultOnly bool  `json:"backupToLocalVaultOnly" xml:"BackupToLocalVaultOnly"`
+	DeleteAfterDays        int64 `json:"deleteAfterDays" xml:"DeleteAfterDays"`
+	DeleteAfterNextBackup  bool  `json:"deleteAfterNextBackup" xml:"DeleteAfterNextBackup"`
+}
+
 type ProtectedResource struct {
 	LastBackupTime       time.Time `json:"lastBackupTime" xml:"LastBackupTime"`
 	LastBackupVaultArn   string    `json:"lastBackupVaultArn" xml:"LastBackupVaultArn"`
@@ -1376,9 +1501,10 @@ type PutBackupVaultLockConfigurationInput struct {
 }
 
 type PutBackupVaultNotificationsInput struct {
-	BackupVaultEvents BackupVaultEvents `json:"backupVaultEvents" xml:"BackupVaultEvents"`
-	BackupVaultName   string            `json:"backupVaultName" xml:"BackupVaultName"`
-	SNSTopicArn       string            `json:"sNSTopicArn" xml:"SNSTopicArn"`
+	BackupVaultEvents BackupVaultEvents         `json:"backupVaultEvents" xml:"BackupVaultEvents"`
+	BackupVaultName   string                    `json:"backupVaultName" xml:"BackupVaultName"`
+	ReportsInS3       *ReportsInS3Configuration `json:"reportsInS3" xml:"ReportsInS3"`
+	SNSTopicArn       string                    `json:"sNSTopicArn" xml:"SNSTopicArn"`
 }
 
 type PutRestoreValidationResultInput struct {
@@ -1501,6 +1627,13 @@ type ReportSetting struct {
 	OrganizationUnits  stringList `json:"organizationUnits" xml:"OrganizationUnits"`
 	Regions            stringList `json:"regions" xml:"Regions"`
 	ReportTemplate     string     `json:"reportTemplate" xml:"ReportTemplate"`
+}
+
+type ReportsInS3Configuration struct {
+	BucketName          string        `json:"bucketName" xml:"BucketName"`
+	ExpectedBucketOwner string        `json:"expectedBucketOwner" xml:"ExpectedBucketOwner"`
+	KeyPrefix           string        `json:"keyPrefix" xml:"KeyPrefix"`
+	ResourceTypes       ResourceTypes `json:"resourceTypes" xml:"ResourceTypes"`
 }
 
 type ResourceSelection struct {
@@ -1660,6 +1793,8 @@ type ScanJob struct {
 	BackupVaultArn           string          `json:"backupVaultArn" xml:"BackupVaultArn"`
 	BackupVaultName          string          `json:"backupVaultName" xml:"BackupVaultName"`
 	CompletionDate           time.Time       `json:"completionDate" xml:"CompletionDate"`
+	ContinuousScanEndTime    time.Time       `json:"continuousScanEndTime" xml:"ContinuousScanEndTime"`
+	ContinuousScanStartTime  time.Time       `json:"continuousScanStartTime" xml:"ContinuousScanStartTime"`
 	CreatedBy                *ScanJobCreator `json:"createdBy" xml:"CreatedBy"`
 	CreationDate             time.Time       `json:"creationDate" xml:"CreationDate"`
 	IamRoleArn               string          `json:"iamRoleArn" xml:"IamRoleArn"`
@@ -1782,14 +1917,15 @@ type StartRestoreJobOutput struct {
 }
 
 type StartScanJobInput struct {
-	BackupVaultName          string `json:"backupVaultName" xml:"BackupVaultName"`
-	IamRoleArn               string `json:"iamRoleArn" xml:"IamRoleArn"`
-	IdempotencyToken         string `json:"idempotencyToken" xml:"IdempotencyToken"`
-	MalwareScanner           string `json:"malwareScanner" xml:"MalwareScanner"`
-	RecoveryPointArn         string `json:"recoveryPointArn" xml:"RecoveryPointArn"`
-	ScanBaseRecoveryPointArn string `json:"scanBaseRecoveryPointArn" xml:"ScanBaseRecoveryPointArn"`
-	ScanMode                 string `json:"scanMode" xml:"ScanMode"`
-	ScannerRoleArn           string `json:"scannerRoleArn" xml:"ScannerRoleArn"`
+	BackupVaultName          string    `json:"backupVaultName" xml:"BackupVaultName"`
+	ContinuousScanEndTime    time.Time `json:"continuousScanEndTime" xml:"ContinuousScanEndTime"`
+	IamRoleArn               string    `json:"iamRoleArn" xml:"IamRoleArn"`
+	IdempotencyToken         string    `json:"idempotencyToken" xml:"IdempotencyToken"`
+	MalwareScanner           string    `json:"malwareScanner" xml:"MalwareScanner"`
+	RecoveryPointArn         string    `json:"recoveryPointArn" xml:"RecoveryPointArn"`
+	ScanBaseRecoveryPointArn string    `json:"scanBaseRecoveryPointArn" xml:"ScanBaseRecoveryPointArn"`
+	ScanMode                 string    `json:"scanMode" xml:"ScanMode"`
+	ScannerRoleArn           string    `json:"scannerRoleArn" xml:"ScannerRoleArn"`
 }
 
 type StartScanJobOutput struct {
@@ -1900,6 +2036,7 @@ type UpdateRecoveryPointLifecycleOutput struct {
 
 type UpdateRegionSettingsInput struct {
 	ResourceTypeManagementPreference ResourceTypeManagementPreference `json:"resourceTypeManagementPreference" xml:"ResourceTypeManagementPreference"`
+	ResourceTypeOptInIncremental     ResourceTypeOptInIncremental     `json:"resourceTypeOptInIncremental" xml:"ResourceTypeOptInIncremental"`
 	ResourceTypeOptInPreference      ResourceTypeOptInPreference      `json:"resourceTypeOptInPreference" xml:"ResourceTypeOptInPreference"`
 }
 
@@ -1956,6 +2093,8 @@ type UpdateTieringConfigurationOutput struct {
 }
 
 type AdvancedBackupSettings []*AdvancedBackupSetting
+
+type BackupAccessPoints []*ListAccessPointsMember
 
 type BackupJobSummaryList []*BackupJobSummary
 
@@ -2061,6 +2200,8 @@ type VaultNames []string
 
 type stringList []string
 
+type AccessPointMetadataMap map[string]string
+
 type BackupJobChildJobsInState map[string]int64
 
 type BackupOptions map[string]string
@@ -2073,9 +2214,13 @@ type Metadata map[string]string
 
 type ResourceTypeManagementPreference map[string]bool
 
+type ResourceTypeOptInIncremental map[string]bool
+
 type ResourceTypeOptInPreference map[string]bool
 
 type SensitiveStringMap map[string]string
+
+type TagMap map[string]string
 
 type Tags map[string]string
 

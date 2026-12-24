@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AcceptAgreementApproval(ctx context.Context, input *AcceptAgreementApprovalInput) (*AcceptAgreementApprovalOutput, error) {
+	return nil, fmt.Errorf("AcceptAgreementApproval: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AcceptAgreementCancellationRequest(ctx context.Context, input *AcceptAgreementCancellationRequestInput) (*AcceptAgreementCancellationRequestOutput, error) {
 	return nil, fmt.Errorf("AcceptAgreementCancellationRequest: %w", ErrNotImplemented)
 }
@@ -39,6 +43,10 @@ func (b *BaseProvider) CancelAgreementPaymentRequest(ctx context.Context, input 
 	return nil, fmt.Errorf("CancelAgreementPaymentRequest: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelAgreementRequest(ctx context.Context, input *CancelAgreementRequestInput) (*CancelAgreementRequestOutput, error) {
+	return nil, fmt.Errorf("CancelAgreementRequest: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateAgreementRequest(ctx context.Context, input *CreateAgreementRequestInput) (*CreateAgreementRequestOutput, error) {
 	return nil, fmt.Errorf("CreateAgreementRequest: %w", ErrNotImplemented)
 }
@@ -47,8 +55,16 @@ func (b *BaseProvider) DescribeAgreement(ctx context.Context, input *DescribeAgr
 	return nil, fmt.Errorf("DescribeAgreement: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAgreementApproval(ctx context.Context, input *GetAgreementApprovalInput) (*GetAgreementApprovalOutput, error) {
+	return nil, fmt.Errorf("GetAgreementApproval: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAgreementCancellationRequest(ctx context.Context, input *GetAgreementCancellationRequestInput) (*GetAgreementCancellationRequestOutput, error) {
 	return nil, fmt.Errorf("GetAgreementCancellationRequest: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgreementContacts(ctx context.Context, input *GetAgreementContactsInput) (*GetAgreementContactsOutput, error) {
+	return nil, fmt.Errorf("GetAgreementContacts: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetAgreementEntitlements(ctx context.Context, input *GetAgreementEntitlementsInput) (*GetAgreementEntitlementsOutput, error) {
@@ -59,12 +75,28 @@ func (b *BaseProvider) GetAgreementPaymentRequest(ctx context.Context, input *Ge
 	return nil, fmt.Errorf("GetAgreementPaymentRequest: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAgreementRequest(ctx context.Context, input *GetAgreementRequestInput) (*GetAgreementRequestOutput, error) {
+	return nil, fmt.Errorf("GetAgreementRequest: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgreementRequestApprovalPlans(ctx context.Context, input *GetAgreementRequestApprovalPlansInput) (*GetAgreementRequestApprovalPlansOutput, error) {
+	return nil, fmt.Errorf("GetAgreementRequestApprovalPlans: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAgreementRequestTerms(ctx context.Context, input *GetAgreementRequestTermsInput) (*GetAgreementRequestTermsOutput, error) {
+	return nil, fmt.Errorf("GetAgreementRequestTerms: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAgreementTerms(ctx context.Context, input *GetAgreementTermsInput) (*GetAgreementTermsOutput, error) {
 	return nil, fmt.Errorf("GetAgreementTerms: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetBillingAdjustmentRequest(ctx context.Context, input *GetBillingAdjustmentRequestInput) (*GetBillingAdjustmentRequestOutput, error) {
 	return nil, fmt.Errorf("GetBillingAdjustmentRequest: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgreementApprovals(ctx context.Context, input *ListAgreementApprovalsInput) (*ListAgreementApprovalsOutput, error) {
+	return nil, fmt.Errorf("ListAgreementApprovals: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListAgreementCancellationRequests(ctx context.Context, input *ListAgreementCancellationRequestsInput) (*ListAgreementCancellationRequestsOutput, error) {
@@ -83,8 +115,16 @@ func (b *BaseProvider) ListAgreementPaymentRequests(ctx context.Context, input *
 	return nil, fmt.Errorf("ListAgreementPaymentRequests: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListAgreementRequests(ctx context.Context, input *ListAgreementRequestsInput) (*ListAgreementRequestsOutput, error) {
+	return nil, fmt.Errorf("ListAgreementRequests: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListBillingAdjustmentRequests(ctx context.Context, input *ListBillingAdjustmentRequestsInput) (*ListBillingAdjustmentRequestsOutput, error) {
 	return nil, fmt.Errorf("ListBillingAdjustmentRequests: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RejectAgreementApproval(ctx context.Context, input *RejectAgreementApprovalInput) (*RejectAgreementApprovalOutput, error) {
+	return nil, fmt.Errorf("RejectAgreementApproval: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RejectAgreementCancellationRequest(ctx context.Context, input *RejectAgreementCancellationRequestInput) (*RejectAgreementCancellationRequestOutput, error) {
@@ -105,6 +145,10 @@ func (b *BaseProvider) SendAgreementCancellationRequest(ctx context.Context, inp
 
 func (b *BaseProvider) SendAgreementPaymentRequest(ctx context.Context, input *SendAgreementPaymentRequestInput) (*SendAgreementPaymentRequestOutput, error) {
 	return nil, fmt.Errorf("SendAgreementPaymentRequest: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartAgreementApprovals(ctx context.Context, input *StartAgreementApprovalsInput) (*StartAgreementApprovalsOutput, error) {
+	return nil, fmt.Errorf("StartAgreementApprovals: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdatePurchaseOrders(ctx context.Context, input *UpdatePurchaseOrdersInput) (*UpdatePurchaseOrdersOutput, error) {

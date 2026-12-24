@@ -27,6 +27,11 @@ type Address struct {
 	AddressDefinition string `json:"addressDefinition" xml:"AddressDefinition"`
 }
 
+type AddressTranslations struct {
+	PublicIPv4Addresses PublicIPv4Addresses `json:"publicIPv4Addresses" xml:"PublicIPv4Addresses"`
+	PublicIPv6Addresses PublicIPv6Addresses `json:"publicIPv6Addresses" xml:"PublicIPv6Addresses"`
+}
+
 type AnalysisReport struct {
 	AnalysisReportId string    `json:"analysisReportId" xml:"AnalysisReportId"`
 	AnalysisType     string    `json:"analysisType" xml:"AnalysisType"`
@@ -53,6 +58,7 @@ type AssociateAvailabilityZonesRequest struct {
 	AvailabilityZoneMappings AvailabilityZoneMappings `json:"availabilityZoneMappings" xml:"AvailabilityZoneMappings"`
 	FirewallArn              string                   `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName             string                   `json:"firewallName" xml:"FirewallName"`
+	FirewallType             string                   `json:"firewallType" xml:"FirewallType"`
 	UpdateToken              string                   `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -67,6 +73,7 @@ type AssociateFirewallPolicyRequest struct {
 	FirewallArn       string `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName      string `json:"firewallName" xml:"FirewallName"`
 	FirewallPolicyArn string `json:"firewallPolicyArn" xml:"FirewallPolicyArn"`
+	FirewallType      string `json:"firewallType" xml:"FirewallType"`
 	UpdateToken       string `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -78,10 +85,11 @@ type AssociateFirewallPolicyResponse struct {
 }
 
 type AssociateSubnetsRequest struct {
-	FirewallArn    string         `json:"firewallArn" xml:"FirewallArn"`
-	FirewallName   string         `json:"firewallName" xml:"FirewallName"`
-	SubnetMappings SubnetMappings `json:"subnetMappings" xml:"SubnetMappings"`
-	UpdateToken    string         `json:"updateToken" xml:"UpdateToken"`
+	FirewallArn              string                       `json:"firewallArn" xml:"FirewallArn"`
+	FirewallName             string                       `json:"firewallName" xml:"FirewallName"`
+	NatGatewayCreateMappings NatGatewayCreateMappingsList `json:"natGatewayCreateMappings" xml:"NatGatewayCreateMappings"`
+	SubnetMappings           SubnetMappings               `json:"subnetMappings" xml:"SubnetMappings"`
+	UpdateToken              string                       `json:"updateToken" xml:"UpdateToken"`
 }
 
 type AssociateSubnetsResponse struct {
@@ -89,18 +97,6 @@ type AssociateSubnetsResponse struct {
 	FirewallName   string         `json:"firewallName" xml:"FirewallName"`
 	SubnetMappings SubnetMappings `json:"subnetMappings" xml:"SubnetMappings"`
 	UpdateToken    string         `json:"updateToken" xml:"UpdateToken"`
-}
-
-type AttachRuleGroupsToProxyConfigurationRequest struct {
-	ProxyConfigurationArn  string                       `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string                       `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	RuleGroups             ProxyRuleGroupAttachmentList `json:"ruleGroups" xml:"RuleGroups"`
-	UpdateToken            string                       `json:"updateToken" xml:"UpdateToken"`
-}
-
-type AttachRuleGroupsToProxyConfigurationResponse struct {
-	ProxyConfiguration *ProxyConfiguration `json:"proxyConfiguration" xml:"ProxyConfiguration"`
-	UpdateToken        string              `json:"updateToken" xml:"UpdateToken"`
 }
 
 type Attachment struct {
@@ -144,9 +140,39 @@ type ContainerAttribute struct {
 	Value string `json:"value" xml:"Value"`
 }
 
+type ContainerAttributeFilterGroup struct {
+	AttributeFilters ContainerAttributePredicates `json:"attributeFilters" xml:"AttributeFilters"`
+}
+
+type ContainerAttributePredicate struct {
+	Key     string `json:"key" xml:"Key"`
+	Negated bool   `json:"negated" xml:"Negated"`
+	Value   string `json:"value" xml:"Value"`
+}
+
 type ContainerMonitoringConfiguration struct {
-	AttributeFilters ContainerAttributes `json:"attributeFilters" xml:"AttributeFilters"`
-	ClusterArn       string              `json:"clusterArn" xml:"ClusterArn"`
+	AttributeFilterGroups ContainerAttributeFilterGroups `json:"attributeFilterGroups" xml:"AttributeFilterGroups"`
+	AttributeFilters      ContainerAttributes            `json:"attributeFilters" xml:"AttributeFilters"`
+	ClusterArn            string                         `json:"clusterArn" xml:"ClusterArn"`
+}
+
+type ContextFilters struct {
+	Region       string `json:"region" xml:"Region"`
+	ResourceType string `json:"resourceType" xml:"ResourceType"`
+}
+
+type ContextSet struct {
+	Definition ContextDefinitionList `json:"definition" xml:"Definition"`
+}
+
+type ContextStore struct {
+	ContextStoreId             string `json:"contextStoreId" xml:"ContextStoreId"`
+	ContextStoreOwnerAccountId string `json:"contextStoreOwnerAccountId" xml:"ContextStoreOwnerAccountId"`
+}
+
+type ContextStoreSyncState struct {
+	StatusMessage string `json:"statusMessage" xml:"StatusMessage"`
+	SyncStatus    string `json:"syncStatus" xml:"SyncStatus"`
 }
 
 type CreateContainerAssociationRequest struct {
@@ -182,96 +208,45 @@ type CreateFirewallPolicyResponse struct {
 	UpdateToken            string                  `json:"updateToken" xml:"UpdateToken"`
 }
 
+type CreateFirewallPolicyV2Request struct {
+	Description             string                   `json:"description" xml:"Description"`
+	DryRun                  bool                     `json:"dryRun" xml:"DryRun"`
+	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	FirewallPolicyV2        *FirewallPolicyV2        `json:"firewallPolicyV2" xml:"FirewallPolicyV2"`
+	FirewallPolicyV2Name    string                   `json:"firewallPolicyV2Name" xml:"FirewallPolicyV2Name"`
+	Tags                    TagList                  `json:"tags" xml:"Tags"`
+}
+
+type CreateFirewallPolicyV2Response struct {
+	FirewallPolicyV2Response *FirewallPolicyV2Response `json:"firewallPolicyV2Response" xml:"FirewallPolicyV2Response"`
+	UpdateToken              string                    `json:"updateToken" xml:"UpdateToken"`
+}
+
 type CreateFirewallRequest struct {
-	AvailabilityZoneChangeProtection bool                     `json:"availabilityZoneChangeProtection" xml:"AvailabilityZoneChangeProtection"`
-	AvailabilityZoneMappings         AvailabilityZoneMappings `json:"availabilityZoneMappings" xml:"AvailabilityZoneMappings"`
-	DeleteProtection                 bool                     `json:"deleteProtection" xml:"DeleteProtection"`
-	Description                      string                   `json:"description" xml:"Description"`
-	EnabledAnalysisTypes             EnabledAnalysisTypes     `json:"enabledAnalysisTypes" xml:"EnabledAnalysisTypes"`
-	EncryptionConfiguration          *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
-	FirewallName                     string                   `json:"firewallName" xml:"FirewallName"`
-	FirewallPolicyArn                string                   `json:"firewallPolicyArn" xml:"FirewallPolicyArn"`
-	FirewallPolicyChangeProtection   bool                     `json:"firewallPolicyChangeProtection" xml:"FirewallPolicyChangeProtection"`
-	NatGatewayMappings               NatGatewayMappingsList   `json:"natGatewayMappings" xml:"NatGatewayMappings"`
-	NoSourcePreservation             bool                     `json:"noSourcePreservation" xml:"NoSourcePreservation"`
-	ProxySettings                    *ProxySettings           `json:"proxySettings" xml:"ProxySettings"`
-	SubnetChangeProtection           bool                     `json:"subnetChangeProtection" xml:"SubnetChangeProtection"`
-	SubnetMappings                   SubnetMappings           `json:"subnetMappings" xml:"SubnetMappings"`
-	Tags                             TagList                  `json:"tags" xml:"Tags"`
-	TransitGatewayId                 string                   `json:"transitGatewayId" xml:"TransitGatewayId"`
-	VpcEndpoint                      *VpcEndpoint             `json:"vpcEndpoint" xml:"VpcEndpoint"`
-	VpcId                            string                   `json:"vpcId" xml:"VpcId"`
+	AvailabilityZoneChangeProtection bool                         `json:"availabilityZoneChangeProtection" xml:"AvailabilityZoneChangeProtection"`
+	AvailabilityZoneMappings         AvailabilityZoneMappings     `json:"availabilityZoneMappings" xml:"AvailabilityZoneMappings"`
+	DeleteProtection                 bool                         `json:"deleteProtection" xml:"DeleteProtection"`
+	Description                      string                       `json:"description" xml:"Description"`
+	EnabledAnalysisTypes             EnabledAnalysisTypes         `json:"enabledAnalysisTypes" xml:"EnabledAnalysisTypes"`
+	EncryptionConfiguration          *EncryptionConfiguration     `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	FirewallName                     string                       `json:"firewallName" xml:"FirewallName"`
+	FirewallPolicyArn                string                       `json:"firewallPolicyArn" xml:"FirewallPolicyArn"`
+	FirewallPolicyChangeProtection   bool                         `json:"firewallPolicyChangeProtection" xml:"FirewallPolicyChangeProtection"`
+	IgwFirewallConfiguration         *IgwFirewallConfiguration    `json:"igwFirewallConfiguration" xml:"IgwFirewallConfiguration"`
+	NatGatewayCreateMappings         NatGatewayCreateMappingsList `json:"natGatewayCreateMappings" xml:"NatGatewayCreateMappings"`
+	ProxySettings                    *ProxySettings               `json:"proxySettings" xml:"ProxySettings"`
+	SubnetChangeProtection           bool                         `json:"subnetChangeProtection" xml:"SubnetChangeProtection"`
+	SubnetMappings                   SubnetMappings               `json:"subnetMappings" xml:"SubnetMappings"`
+	Tags                             TagList                      `json:"tags" xml:"Tags"`
+	TransitGatewayId                 string                       `json:"transitGatewayId" xml:"TransitGatewayId"`
+	TransparentFilteringNatScope     string                       `json:"transparentFilteringNatScope" xml:"TransparentFilteringNatScope"`
+	VpcEndpoint                      *VpcEndpoint                 `json:"vpcEndpoint" xml:"VpcEndpoint"`
+	VpcId                            string                       `json:"vpcId" xml:"VpcId"`
 }
 
 type CreateFirewallResponse struct {
 	Firewall       *Firewall       `json:"firewall" xml:"Firewall"`
 	FirewallStatus *FirewallStatus `json:"firewallStatus" xml:"FirewallStatus"`
-}
-
-type CreateProxyConfigurationRequest struct {
-	DefaultRulePhaseActions *ProxyConfigDefaultRulePhaseActionsRequest `json:"defaultRulePhaseActions" xml:"DefaultRulePhaseActions"`
-	Description             string                                     `json:"description" xml:"Description"`
-	ProxyConfigurationName  string                                     `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	RuleGroupArns           ResourceArnList                            `json:"ruleGroupArns" xml:"RuleGroupArns"`
-	RuleGroupNames          ResourceNameList                           `json:"ruleGroupNames" xml:"RuleGroupNames"`
-	Tags                    TagList                                    `json:"tags" xml:"Tags"`
-}
-
-type CreateProxyConfigurationResponse struct {
-	ProxyConfiguration *ProxyConfiguration `json:"proxyConfiguration" xml:"ProxyConfiguration"`
-	UpdateToken        string              `json:"updateToken" xml:"UpdateToken"`
-}
-
-type CreateProxyRequest struct {
-	ListenerProperties     ListenerPropertiesRequest      `json:"listenerProperties" xml:"ListenerProperties"`
-	NatGatewayId           string                         `json:"natGatewayId" xml:"NatGatewayId"`
-	ProxyConfigurationArn  string                         `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string                         `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	ProxyName              string                         `json:"proxyName" xml:"ProxyName"`
-	Tags                   TagList                        `json:"tags" xml:"Tags"`
-	TlsInterceptProperties *TlsInterceptPropertiesRequest `json:"tlsInterceptProperties" xml:"TlsInterceptProperties"`
-}
-
-type CreateProxyResponse struct {
-	Proxy       *Proxy `json:"proxy" xml:"Proxy"`
-	UpdateToken string `json:"updateToken" xml:"UpdateToken"`
-}
-
-type CreateProxyRule struct {
-	Action         string                 `json:"action" xml:"Action"`
-	Conditions     ProxyRuleConditionList `json:"conditions" xml:"Conditions"`
-	Description    string                 `json:"description" xml:"Description"`
-	InsertPosition int32                  `json:"insertPosition" xml:"InsertPosition"`
-	ProxyRuleName  string                 `json:"proxyRuleName" xml:"ProxyRuleName"`
-}
-
-type CreateProxyRuleGroupRequest struct {
-	Description        string                    `json:"description" xml:"Description"`
-	ProxyRuleGroupName string                    `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	Rules              *ProxyRulesByRequestPhase `json:"rules" xml:"Rules"`
-	Tags               TagList                   `json:"tags" xml:"Tags"`
-}
-
-type CreateProxyRuleGroupResponse struct {
-	ProxyRuleGroup *ProxyRuleGroup `json:"proxyRuleGroup" xml:"ProxyRuleGroup"`
-	UpdateToken    string          `json:"updateToken" xml:"UpdateToken"`
-}
-
-type CreateProxyRulesByRequestPhase struct {
-	PostRESPONSE CreateProxyRuleList `json:"postRESPONSE" xml:"PostRESPONSE"`
-	PreDNS       CreateProxyRuleList `json:"preDNS" xml:"PreDNS"`
-	PreREQUEST   CreateProxyRuleList `json:"preREQUEST" xml:"PreREQUEST"`
-}
-
-type CreateProxyRulesRequest struct {
-	ProxyRuleGroupArn  string                          `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string                          `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	Rules              *CreateProxyRulesByRequestPhase `json:"rules" xml:"Rules"`
-}
-
-type CreateProxyRulesResponse struct {
-	ProxyRuleGroup *ProxyRuleGroup `json:"proxyRuleGroup" xml:"ProxyRuleGroup"`
-	UpdateToken    string          `json:"updateToken" xml:"UpdateToken"`
 }
 
 type CreateRuleGroupRequest struct {
@@ -280,6 +255,8 @@ type CreateRuleGroupRequest struct {
 	Description             string                   `json:"description" xml:"Description"`
 	DryRun                  bool                     `json:"dryRun" xml:"DryRun"`
 	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	FirewallRuleGroup       *FirewallRuleGroup       `json:"firewallRuleGroup" xml:"FirewallRuleGroup"`
+	IpsRuleGroup            *IpsRuleGroup            `json:"ipsRuleGroup" xml:"IpsRuleGroup"`
 	RuleGroup               *RuleGroup               `json:"ruleGroup" xml:"RuleGroup"`
 	RuleGroupName           string                   `json:"ruleGroupName" xml:"RuleGroupName"`
 	Rules                   string                   `json:"rules" xml:"Rules"`
@@ -345,9 +322,20 @@ type DeleteFirewallPolicyResponse struct {
 	FirewallPolicyResponse *FirewallPolicyResponse `json:"firewallPolicyResponse" xml:"FirewallPolicyResponse"`
 }
 
+type DeleteFirewallPolicyV2Request struct {
+	FirewallPolicyV2Arn  string `json:"firewallPolicyV2Arn" xml:"FirewallPolicyV2Arn"`
+	FirewallPolicyV2Name string `json:"firewallPolicyV2Name" xml:"FirewallPolicyV2Name"`
+}
+
+type DeleteFirewallPolicyV2Response struct {
+	FirewallPolicyV2Response *FirewallPolicyV2Response `json:"firewallPolicyV2Response" xml:"FirewallPolicyV2Response"`
+}
+
 type DeleteFirewallRequest struct {
-	FirewallArn  string `json:"firewallArn" xml:"FirewallArn"`
-	FirewallName string `json:"firewallName" xml:"FirewallName"`
+	DeleteAssociatedNatGateways bool   `json:"deleteAssociatedNatGateways" xml:"DeleteAssociatedNatGateways"`
+	FirewallArn                 string `json:"firewallArn" xml:"FirewallArn"`
+	FirewallName                string `json:"firewallName" xml:"FirewallName"`
+	FirewallType                string `json:"firewallType" xml:"FirewallType"`
 }
 
 type DeleteFirewallResponse struct {
@@ -364,16 +352,6 @@ type DeleteNetworkFirewallTransitGatewayAttachmentResponse struct {
 	TransitGatewayAttachmentStatus string `json:"transitGatewayAttachmentStatus" xml:"TransitGatewayAttachmentStatus"`
 }
 
-type DeleteProxyConfigurationRequest struct {
-	ProxyConfigurationArn  string `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-}
-
-type DeleteProxyConfigurationResponse struct {
-	ProxyConfigurationArn  string `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-}
-
 type DeleteProxyRequest struct {
 	NatGatewayId string `json:"natGatewayId" xml:"NatGatewayId"`
 	ProxyArn     string `json:"proxyArn" xml:"ProxyArn"`
@@ -384,26 +362,6 @@ type DeleteProxyResponse struct {
 	NatGatewayId string `json:"natGatewayId" xml:"NatGatewayId"`
 	ProxyArn     string `json:"proxyArn" xml:"ProxyArn"`
 	ProxyName    string `json:"proxyName" xml:"ProxyName"`
-}
-
-type DeleteProxyRuleGroupRequest struct {
-	ProxyRuleGroupArn  string `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-}
-
-type DeleteProxyRuleGroupResponse struct {
-	ProxyRuleGroupArn  string `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-}
-
-type DeleteProxyRulesRequest struct {
-	ProxyRuleGroupArn  string           `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string           `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	Rules              ResourceNameList `json:"rules" xml:"Rules"`
-}
-
-type DeleteProxyRulesResponse struct {
-	ProxyRuleGroup *ProxyRuleGroup `json:"proxyRuleGroup" xml:"ProxyRuleGroup"`
 }
 
 type DeleteResourcePolicyRequest struct {
@@ -483,9 +441,22 @@ type DescribeFirewallPolicyResponse struct {
 	UpdateToken            string                  `json:"updateToken" xml:"UpdateToken"`
 }
 
+type DescribeFirewallPolicyV2Request struct {
+	FirewallPolicyV2Arn  string `json:"firewallPolicyV2Arn" xml:"FirewallPolicyV2Arn"`
+	FirewallPolicyV2Name string `json:"firewallPolicyV2Name" xml:"FirewallPolicyV2Name"`
+	RuleOutputFormat     string `json:"ruleOutputFormat" xml:"RuleOutputFormat"`
+}
+
+type DescribeFirewallPolicyV2Response struct {
+	FirewallPolicyV2         *FirewallPolicyV2         `json:"firewallPolicyV2" xml:"FirewallPolicyV2"`
+	FirewallPolicyV2Response *FirewallPolicyV2Response `json:"firewallPolicyV2Response" xml:"FirewallPolicyV2Response"`
+	UpdateToken              string                    `json:"updateToken" xml:"UpdateToken"`
+}
+
 type DescribeFirewallRequest struct {
 	FirewallArn  string `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName string `json:"firewallName" xml:"FirewallName"`
+	FirewallType string `json:"firewallType" xml:"FirewallType"`
 }
 
 type DescribeFirewallResponse struct {
@@ -496,6 +467,7 @@ type DescribeFirewallResponse struct {
 
 type DescribeFlowOperationRequest struct {
 	AvailabilityZone          string `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	FirewallArn               string `json:"firewallArn" xml:"FirewallArn"`
 	FlowOperationId           string `json:"flowOperationId" xml:"FlowOperationId"`
 	VpcEndpointAssociationArn string `json:"vpcEndpointAssociationArn" xml:"VpcEndpointAssociationArn"`
@@ -504,6 +476,7 @@ type DescribeFlowOperationRequest struct {
 
 type DescribeFlowOperationResponse struct {
 	AvailabilityZone          string         `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string         `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	FirewallArn               string         `json:"firewallArn" xml:"FirewallArn"`
 	FlowOperation             *FlowOperation `json:"flowOperation" xml:"FlowOperation"`
 	FlowOperationId           string         `json:"flowOperationId" xml:"FlowOperationId"`
@@ -518,22 +491,13 @@ type DescribeFlowOperationResponse struct {
 type DescribeLoggingConfigurationRequest struct {
 	FirewallArn  string `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName string `json:"firewallName" xml:"FirewallName"`
+	FirewallType string `json:"firewallType" xml:"FirewallType"`
 }
 
 type DescribeLoggingConfigurationResponse struct {
 	EnableMonitoringDashboard bool                  `json:"enableMonitoringDashboard" xml:"EnableMonitoringDashboard"`
 	FirewallArn               string                `json:"firewallArn" xml:"FirewallArn"`
 	LoggingConfiguration      *LoggingConfiguration `json:"loggingConfiguration" xml:"LoggingConfiguration"`
-}
-
-type DescribeProxyConfigurationRequest struct {
-	ProxyConfigurationArn  string `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-}
-
-type DescribeProxyConfigurationResponse struct {
-	ProxyConfiguration *ProxyConfiguration `json:"proxyConfiguration" xml:"ProxyConfiguration"`
-	UpdateToken        string              `json:"updateToken" xml:"UpdateToken"`
 }
 
 type DescribeProxyRequest struct {
@@ -564,27 +528,6 @@ type DescribeProxyResource struct {
 type DescribeProxyResponse struct {
 	Proxy       *DescribeProxyResource `json:"proxy" xml:"Proxy"`
 	UpdateToken string                 `json:"updateToken" xml:"UpdateToken"`
-}
-
-type DescribeProxyRuleGroupRequest struct {
-	ProxyRuleGroupArn  string `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-}
-
-type DescribeProxyRuleGroupResponse struct {
-	ProxyRuleGroup *ProxyRuleGroup `json:"proxyRuleGroup" xml:"ProxyRuleGroup"`
-	UpdateToken    string          `json:"updateToken" xml:"UpdateToken"`
-}
-
-type DescribeProxyRuleRequest struct {
-	ProxyRuleGroupArn  string `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	ProxyRuleName      string `json:"proxyRuleName" xml:"ProxyRuleName"`
-}
-
-type DescribeProxyRuleResponse struct {
-	ProxyRule   *ProxyRule `json:"proxyRule" xml:"ProxyRule"`
-	UpdateToken string     `json:"updateToken" xml:"UpdateToken"`
 }
 
 type DescribeResourcePolicyRequest struct {
@@ -618,10 +561,13 @@ type DescribeRuleGroupRequest struct {
 	AnalyzeRuleGroup bool   `json:"analyzeRuleGroup" xml:"AnalyzeRuleGroup"`
 	RuleGroupArn     string `json:"ruleGroupArn" xml:"RuleGroupArn"`
 	RuleGroupName    string `json:"ruleGroupName" xml:"RuleGroupName"`
+	RuleOutputFormat string `json:"ruleOutputFormat" xml:"RuleOutputFormat"`
 	Type             string `json:"type" xml:"Type"`
 }
 
 type DescribeRuleGroupResponse struct {
+	FirewallRuleGroup *FirewallRuleGroup `json:"firewallRuleGroup" xml:"FirewallRuleGroup"`
+	IpsRuleGroup      *IpsRuleGroup      `json:"ipsRuleGroup" xml:"IpsRuleGroup"`
 	RuleGroup         *RuleGroup         `json:"ruleGroup" xml:"RuleGroup"`
 	RuleGroupResponse *RuleGroupResponse `json:"ruleGroupResponse" xml:"RuleGroupResponse"`
 	UpdateToken       string             `json:"updateToken" xml:"UpdateToken"`
@@ -659,19 +605,6 @@ type DescribeVpcEndpointAssociationResponse struct {
 	VpcEndpointAssociationStatus *VpcEndpointAssociationStatus `json:"vpcEndpointAssociationStatus" xml:"VpcEndpointAssociationStatus"`
 }
 
-type DetachRuleGroupsFromProxyConfigurationRequest struct {
-	ProxyConfigurationArn  string           `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string           `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	RuleGroupArns          ResourceArnList  `json:"ruleGroupArns" xml:"RuleGroupArns"`
-	RuleGroupNames         ResourceNameList `json:"ruleGroupNames" xml:"RuleGroupNames"`
-	UpdateToken            string           `json:"updateToken" xml:"UpdateToken"`
-}
-
-type DetachRuleGroupsFromProxyConfigurationResponse struct {
-	ProxyConfiguration *ProxyConfiguration `json:"proxyConfiguration" xml:"ProxyConfiguration"`
-	UpdateToken        string              `json:"updateToken" xml:"UpdateToken"`
-}
-
 type Dimension struct {
 	Value string `json:"value" xml:"Value"`
 }
@@ -680,6 +613,7 @@ type DisassociateAvailabilityZonesRequest struct {
 	AvailabilityZoneMappings AvailabilityZoneMappings `json:"availabilityZoneMappings" xml:"AvailabilityZoneMappings"`
 	FirewallArn              string                   `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName             string                   `json:"firewallName" xml:"FirewallName"`
+	FirewallType             string                   `json:"firewallType" xml:"FirewallType"`
 	UpdateToken              string                   `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -704,34 +638,41 @@ type DisassociateSubnetsResponse struct {
 	UpdateToken    string         `json:"updateToken" xml:"UpdateToken"`
 }
 
+type DomainMatch struct {
+	Domains TLSInspectionDomains `json:"domains" xml:"Domains"`
+}
+
 type EncryptionConfiguration struct {
 	KeyId string `json:"keyId" xml:"KeyId"`
 	Type  string `json:"type" xml:"Type"`
 }
 
 type Firewall struct {
-	AvailabilityZoneChangeProtection bool                     `json:"availabilityZoneChangeProtection" xml:"AvailabilityZoneChangeProtection"`
-	AvailabilityZoneMappings         AvailabilityZoneMappings `json:"availabilityZoneMappings" xml:"AvailabilityZoneMappings"`
-	DeleteProtection                 bool                     `json:"deleteProtection" xml:"DeleteProtection"`
-	Description                      string                   `json:"description" xml:"Description"`
-	EnabledAnalysisTypes             EnabledAnalysisTypes     `json:"enabledAnalysisTypes" xml:"EnabledAnalysisTypes"`
-	EncryptionConfiguration          *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
-	FirewallArn                      string                   `json:"firewallArn" xml:"FirewallArn"`
-	FirewallId                       string                   `json:"firewallId" xml:"FirewallId"`
-	FirewallName                     string                   `json:"firewallName" xml:"FirewallName"`
-	FirewallPolicyArn                string                   `json:"firewallPolicyArn" xml:"FirewallPolicyArn"`
-	FirewallPolicyChangeProtection   bool                     `json:"firewallPolicyChangeProtection" xml:"FirewallPolicyChangeProtection"`
-	NatGatewayMappings               NatGatewayMappingsList   `json:"natGatewayMappings" xml:"NatGatewayMappings"`
-	NoSourcePreservation             bool                     `json:"noSourcePreservation" xml:"NoSourcePreservation"`
-	NumberOfAssociations             int32                    `json:"numberOfAssociations" xml:"NumberOfAssociations"`
-	ProxySettings                    *ProxySettings           `json:"proxySettings" xml:"ProxySettings"`
-	SubnetChangeProtection           bool                     `json:"subnetChangeProtection" xml:"SubnetChangeProtection"`
-	SubnetMappings                   SubnetMappings           `json:"subnetMappings" xml:"SubnetMappings"`
-	Tags                             TagList                  `json:"tags" xml:"Tags"`
-	TransitGatewayId                 string                   `json:"transitGatewayId" xml:"TransitGatewayId"`
-	TransitGatewayOwnerAccountId     string                   `json:"transitGatewayOwnerAccountId" xml:"TransitGatewayOwnerAccountId"`
-	VpcEndpoint                      *VpcEndpoint             `json:"vpcEndpoint" xml:"VpcEndpoint"`
-	VpcId                            string                   `json:"vpcId" xml:"VpcId"`
+	AvailabilityZoneChangeProtection bool                         `json:"availabilityZoneChangeProtection" xml:"AvailabilityZoneChangeProtection"`
+	AvailabilityZoneMappings         AvailabilityZoneMappings     `json:"availabilityZoneMappings" xml:"AvailabilityZoneMappings"`
+	ContextStoreId                   string                       `json:"contextStoreId" xml:"ContextStoreId"`
+	ContextStoreOwnerAccountId       string                       `json:"contextStoreOwnerAccountId" xml:"ContextStoreOwnerAccountId"`
+	DeleteProtection                 bool                         `json:"deleteProtection" xml:"DeleteProtection"`
+	Description                      string                       `json:"description" xml:"Description"`
+	EnabledAnalysisTypes             EnabledAnalysisTypes         `json:"enabledAnalysisTypes" xml:"EnabledAnalysisTypes"`
+	EncryptionConfiguration          *EncryptionConfiguration     `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	FirewallArn                      string                       `json:"firewallArn" xml:"FirewallArn"`
+	FirewallId                       string                       `json:"firewallId" xml:"FirewallId"`
+	FirewallName                     string                       `json:"firewallName" xml:"FirewallName"`
+	FirewallPolicyArn                string                       `json:"firewallPolicyArn" xml:"FirewallPolicyArn"`
+	FirewallPolicyChangeProtection   bool                         `json:"firewallPolicyChangeProtection" xml:"FirewallPolicyChangeProtection"`
+	IgwFirewallConfiguration         *IgwFirewallConfiguration    `json:"igwFirewallConfiguration" xml:"IgwFirewallConfiguration"`
+	NatGatewayCreateMappings         NatGatewayCreateMappingsList `json:"natGatewayCreateMappings" xml:"NatGatewayCreateMappings"`
+	NumberOfAssociations             int32                        `json:"numberOfAssociations" xml:"NumberOfAssociations"`
+	ProxySettings                    *ProxySettings               `json:"proxySettings" xml:"ProxySettings"`
+	SubnetChangeProtection           bool                         `json:"subnetChangeProtection" xml:"SubnetChangeProtection"`
+	SubnetMappings                   SubnetMappings               `json:"subnetMappings" xml:"SubnetMappings"`
+	Tags                             TagList                      `json:"tags" xml:"Tags"`
+	TransitGatewayId                 string                       `json:"transitGatewayId" xml:"TransitGatewayId"`
+	TransitGatewayOwnerAccountId     string                       `json:"transitGatewayOwnerAccountId" xml:"TransitGatewayOwnerAccountId"`
+	TransparentFilteringNatScope     string                       `json:"transparentFilteringNatScope" xml:"TransparentFilteringNatScope"`
+	VpcEndpoint                      *VpcEndpoint                 `json:"vpcEndpoint" xml:"VpcEndpoint"`
+	VpcId                            string                       `json:"vpcId" xml:"VpcId"`
 }
 
 type FirewallMetadata struct {
@@ -743,6 +684,7 @@ type FirewallMetadata struct {
 type FirewallPolicy struct {
 	EnableTLSSessionHolding         bool                         `json:"enableTLSSessionHolding" xml:"EnableTLSSessionHolding"`
 	PolicyVariables                 *PolicyVariables             `json:"policyVariables" xml:"PolicyVariables"`
+	Route53ResolvedIPValidation     *Route53ResolvedIPValidation `json:"route53ResolvedIPValidation" xml:"Route53ResolvedIPValidation"`
 	StatefulDefaultActions          StatefulActions              `json:"statefulDefaultActions" xml:"StatefulDefaultActions"`
 	StatefulEngineOptions           *StatefulEngineOptions       `json:"statefulEngineOptions" xml:"StatefulEngineOptions"`
 	StatefulRuleGroupReferences     StatefulRuleGroupReferences  `json:"statefulRuleGroupReferences" xml:"StatefulRuleGroupReferences"`
@@ -751,6 +693,12 @@ type FirewallPolicy struct {
 	StatelessFragmentDefaultActions StatelessActions             `json:"statelessFragmentDefaultActions" xml:"StatelessFragmentDefaultActions"`
 	StatelessRuleGroupReferences    StatelessRuleGroupReferences `json:"statelessRuleGroupReferences" xml:"StatelessRuleGroupReferences"`
 	TLSInspectionConfigurationArn   string                       `json:"tLSInspectionConfigurationArn" xml:"TLSInspectionConfigurationArn"`
+}
+
+type FirewallPolicyError struct {
+	Code       string `json:"code" xml:"Code"`
+	Message    string `json:"message" xml:"Message"`
+	ResourceId string `json:"resourceId" xml:"ResourceId"`
 }
 
 type FirewallPolicyMetadata struct {
@@ -764,18 +712,88 @@ type FirewallPolicyResponse struct {
 	ConsumedStatelessRuleCapacity  int32                    `json:"consumedStatelessRuleCapacity" xml:"ConsumedStatelessRuleCapacity"`
 	Description                    string                   `json:"description" xml:"Description"`
 	EncryptionConfiguration        *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	Errors                         FirewallPolicyErrors     `json:"errors" xml:"Errors"`
 	FirewallPolicyArn              string                   `json:"firewallPolicyArn" xml:"FirewallPolicyArn"`
 	FirewallPolicyId               string                   `json:"firewallPolicyId" xml:"FirewallPolicyId"`
 	FirewallPolicyName             string                   `json:"firewallPolicyName" xml:"FirewallPolicyName"`
 	FirewallPolicyStatus           string                   `json:"firewallPolicyStatus" xml:"FirewallPolicyStatus"`
 	LastModifiedTime               time.Time                `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	NumberOfAssociations           int32                    `json:"numberOfAssociations" xml:"NumberOfAssociations"`
+	StatusMessage                  string                   `json:"statusMessage" xml:"StatusMessage"`
 	Tags                           TagList                  `json:"tags" xml:"Tags"`
+}
+
+type FirewallPolicyV2 struct {
+	FirewallDefaultAction         string                       `json:"firewallDefaultAction" xml:"FirewallDefaultAction"`
+	FirewallRuleGroupEntries      FirewallRuleGroupEntries     `json:"firewallRuleGroupEntries" xml:"FirewallRuleGroupEntries"`
+	IpsRuleGroupEntries           IpsRuleGroupEntries          `json:"ipsRuleGroupEntries" xml:"IpsRuleGroupEntries"`
+	PolicyMode                    string                       `json:"policyMode" xml:"PolicyMode"`
+	PolicyVariables               *PolicyVariables             `json:"policyVariables" xml:"PolicyVariables"`
+	Route53ResolvedIPValidation   *Route53ResolvedIPValidation `json:"route53ResolvedIPValidation" xml:"Route53ResolvedIPValidation"`
+	StatefulEngineOptions         *StatefulEngineOptionsV2     `json:"statefulEngineOptions" xml:"StatefulEngineOptions"`
+	TLSInspectionConfigurationArn string                       `json:"tLSInspectionConfigurationArn" xml:"TLSInspectionConfigurationArn"`
+}
+
+type FirewallPolicyV2Metadata struct {
+	Arn  string `json:"arn" xml:"Arn"`
+	Name string `json:"name" xml:"Name"`
+}
+
+type FirewallPolicyV2Response struct {
+	ConsumedFirewallRuleCapacity int32                    `json:"consumedFirewallRuleCapacity" xml:"ConsumedFirewallRuleCapacity"`
+	ConsumedIpsDomainCapacity    int32                    `json:"consumedIpsDomainCapacity" xml:"ConsumedIpsDomainCapacity"`
+	ConsumedIpsRuleCapacity      int32                    `json:"consumedIpsRuleCapacity" xml:"ConsumedIpsRuleCapacity"`
+	Description                  string                   `json:"description" xml:"Description"`
+	EncryptionConfiguration      *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	Errors                       FirewallPolicyErrors     `json:"errors" xml:"Errors"`
+	FirewallPolicyV2Arn          string                   `json:"firewallPolicyV2Arn" xml:"FirewallPolicyV2Arn"`
+	FirewallPolicyV2Id           string                   `json:"firewallPolicyV2Id" xml:"FirewallPolicyV2Id"`
+	FirewallPolicyV2Name         string                   `json:"firewallPolicyV2Name" xml:"FirewallPolicyV2Name"`
+	FirewallPolicyV2Status       string                   `json:"firewallPolicyV2Status" xml:"FirewallPolicyV2Status"`
+	LastModifiedTime             time.Time                `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	NumberOfAssociations         int32                    `json:"numberOfAssociations" xml:"NumberOfAssociations"`
+	StatusMessage                string                   `json:"statusMessage" xml:"StatusMessage"`
+	Tags                         TagList                  `json:"tags" xml:"Tags"`
+}
+
+type FirewallRule struct {
+	AcceptPriorHooks bool          `json:"acceptPriorHooks" xml:"AcceptPriorHooks"`
+	Action           string        `json:"action" xml:"Action"`
+	ActionScope      string        `json:"actionScope" xml:"ActionScope"`
+	AlertEnabled     bool          `json:"alertEnabled" xml:"AlertEnabled"`
+	BypassIPSEnabled bool          `json:"bypassIPSEnabled" xml:"BypassIPSEnabled"`
+	DestIPs          string        `json:"destIPs" xml:"DestIPs"`
+	DestPorts        string        `json:"destPorts" xml:"DestPorts"`
+	Hook             string        `json:"hook" xml:"Hook"`
+	Protocol         string        `json:"protocol" xml:"Protocol"`
+	RuleMetadata     *RuleMetadata `json:"ruleMetadata" xml:"RuleMetadata"`
+	RuleOptions      RuleOptions   `json:"ruleOptions" xml:"RuleOptions"`
+	SourceIPs        string        `json:"sourceIPs" xml:"SourceIPs"`
+	SourcePorts      string        `json:"sourcePorts" xml:"SourcePorts"`
+}
+
+type FirewallRuleGroup struct {
+	ReferenceSets *ReferenceSets       `json:"referenceSets" xml:"ReferenceSets"`
+	RuleVariables *RuleVariables       `json:"ruleVariables" xml:"RuleVariables"`
+	RulesSource   *FirewallRulesSource `json:"rulesSource" xml:"RulesSource"`
+}
+
+type FirewallRuleGroupEntry struct {
+	InlineRuleGroup *FirewallRuleGroup `json:"inlineRuleGroup" xml:"InlineRuleGroup"`
+	Priority        int32              `json:"priority" xml:"Priority"`
+	ResourceArn     string             `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type FirewallRulesSource struct {
+	FirewallRules   FirewallRules    `json:"firewallRules" xml:"FirewallRules"`
+	RulesSourceList *RulesSourceList `json:"rulesSourceList" xml:"RulesSourceList"`
+	RulesString     string           `json:"rulesString" xml:"RulesString"`
 }
 
 type FirewallStatus struct {
 	CapacityUsageSummary              *CapacityUsageSummary              `json:"capacityUsageSummary" xml:"CapacityUsageSummary"`
 	ConfigurationSyncStateSummary     string                             `json:"configurationSyncStateSummary" xml:"ConfigurationSyncStateSummary"`
+	ContextStoreSyncState             *ContextStoreSyncState             `json:"contextStoreSyncState" xml:"ContextStoreSyncState"`
 	Status                            string                             `json:"status" xml:"Status"`
 	SyncStates                        SyncStates                         `json:"syncStates" xml:"SyncStates"`
 	TransitGatewayAttachmentSyncState *TransitGatewayAttachmentSyncState `json:"transitGatewayAttachmentSyncState" xml:"TransitGatewayAttachmentSyncState"`
@@ -859,6 +877,30 @@ type IPSetReference struct {
 	ReferenceArn string `json:"referenceArn" xml:"ReferenceArn"`
 }
 
+type IgwFirewallConfiguration struct {
+	EnforcementMode string `json:"enforcementMode" xml:"EnforcementMode"`
+}
+
+type IpsRuleGroup struct {
+	ReferenceSets *ReferenceSets  `json:"referenceSets" xml:"ReferenceSets"`
+	RuleVariables *RuleVariables  `json:"ruleVariables" xml:"RuleVariables"`
+	RulesSource   *IpsRulesSource `json:"rulesSource" xml:"RulesSource"`
+}
+
+type IpsRuleGroupEntry struct {
+	InlineRuleGroup *IpsRuleGroup         `json:"inlineRuleGroup" xml:"InlineRuleGroup"`
+	Override        *IpsRuleGroupOverride `json:"override" xml:"Override"`
+	ResourceArn     string                `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type IpsRuleGroupOverride struct {
+	Action string `json:"action" xml:"Action"`
+}
+
+type IpsRulesSource struct {
+	RulesString string `json:"rulesString" xml:"RulesString"`
+}
+
 type ListAnalysisReportsRequest struct {
 	FirewallArn  string `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName string `json:"firewallName" xml:"FirewallName"`
@@ -881,6 +923,16 @@ type ListContainerAssociationsResponse struct {
 	NextToken             string                `json:"nextToken" xml:"NextToken"`
 }
 
+type ListContextStoresRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContextStoresResponse struct {
+	ContextStores ContextStores `json:"contextStores" xml:"ContextStores"`
+	NextToken     string        `json:"nextToken" xml:"NextToken"`
+}
+
 type ListFirewallPoliciesRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
@@ -891,10 +943,21 @@ type ListFirewallPoliciesResponse struct {
 	NextToken        string           `json:"nextToken" xml:"NextToken"`
 }
 
-type ListFirewallsRequest struct {
+type ListFirewallPoliciesV2Request struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
-	VpcIds     VpcIds `json:"vpcIds" xml:"VpcIds"`
+}
+
+type ListFirewallPoliciesV2Response struct {
+	FirewallPoliciesV2 FirewallPoliciesV2 `json:"firewallPoliciesV2" xml:"FirewallPoliciesV2"`
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
+}
+
+type ListFirewallsRequest struct {
+	FirewallType string `json:"firewallType" xml:"FirewallType"`
+	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+	VpcIds       VpcIds `json:"vpcIds" xml:"VpcIds"`
 }
 
 type ListFirewallsResponse struct {
@@ -904,6 +967,7 @@ type ListFirewallsResponse struct {
 
 type ListFlowOperationResultsRequest struct {
 	AvailabilityZone          string `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	FirewallArn               string `json:"firewallArn" xml:"FirewallArn"`
 	FlowOperationId           string `json:"flowOperationId" xml:"FlowOperationId"`
 	MaxResults                int32  `json:"maxResults" xml:"MaxResults"`
@@ -914,6 +978,7 @@ type ListFlowOperationResultsRequest struct {
 
 type ListFlowOperationResultsResponse struct {
 	AvailabilityZone          string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	FirewallArn               string    `json:"firewallArn" xml:"FirewallArn"`
 	FlowOperationId           string    `json:"flowOperationId" xml:"FlowOperationId"`
 	FlowOperationStatus       string    `json:"flowOperationStatus" xml:"FlowOperationStatus"`
@@ -927,6 +992,7 @@ type ListFlowOperationResultsResponse struct {
 
 type ListFlowOperationsRequest struct {
 	AvailabilityZone          string `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	FirewallArn               string `json:"firewallArn" xml:"FirewallArn"`
 	FlowOperationType         string `json:"flowOperationType" xml:"FlowOperationType"`
 	MaxResults                int32  `json:"maxResults" xml:"MaxResults"`
@@ -940,34 +1006,16 @@ type ListFlowOperationsResponse struct {
 	NextToken      string         `json:"nextToken" xml:"NextToken"`
 }
 
-type ListProxiesRequest struct {
-	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken  string `json:"nextToken" xml:"NextToken"`
+type ListResourcesInContextStoreRequest struct {
+	ContextStoreId string          `json:"contextStoreId" xml:"ContextStoreId"`
+	Filters        *ContextFilters `json:"filters" xml:"Filters"`
+	MaxResults     int32           `json:"maxResults" xml:"MaxResults"`
+	NextToken      string          `json:"nextToken" xml:"NextToken"`
 }
 
-type ListProxiesResponse struct {
-	NextToken string  `json:"nextToken" xml:"NextToken"`
-	Proxies   Proxies `json:"proxies" xml:"Proxies"`
-}
-
-type ListProxyConfigurationsRequest struct {
-	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken  string `json:"nextToken" xml:"NextToken"`
-}
-
-type ListProxyConfigurationsResponse struct {
-	NextToken           string              `json:"nextToken" xml:"NextToken"`
-	ProxyConfigurations ProxyConfigurations `json:"proxyConfigurations" xml:"ProxyConfigurations"`
-}
-
-type ListProxyRuleGroupsRequest struct {
-	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken  string `json:"nextToken" xml:"NextToken"`
-}
-
-type ListProxyRuleGroupsResponse struct {
-	NextToken       string          `json:"nextToken" xml:"NextToken"`
-	ProxyRuleGroups ProxyRuleGroups `json:"proxyRuleGroups" xml:"ProxyRuleGroups"`
+type ListResourcesInContextStoreResponse struct {
+	NextToken        string           `json:"nextToken" xml:"NextToken"`
+	ResourceContexts ResourceContexts `json:"resourceContexts" xml:"ResourceContexts"`
 }
 
 type ListRuleGroupsRequest struct {
@@ -1021,11 +1069,6 @@ type ListenerProperty struct {
 	Type string `json:"type" xml:"Type"`
 }
 
-type ListenerPropertyRequest struct {
-	Port int32  `json:"port" xml:"Port"`
-	Type string `json:"type" xml:"Type"`
-}
-
 type LogDestinationConfig struct {
 	LogDestination     LogDestinationMap `json:"logDestination" xml:"LogDestination"`
 	LogDestinationType string            `json:"logDestinationType" xml:"LogDestinationType"`
@@ -1052,8 +1095,10 @@ type NatGatewayAttachment struct {
 	StatusMessage string `json:"statusMessage" xml:"StatusMessage"`
 }
 
-type NatGatewayMapping struct {
-	NatGatewayId string `json:"natGatewayId" xml:"NatGatewayId"`
+type NatGatewayCreateMapping struct {
+	AllocationIds NatGatewayAllocationIdList `json:"allocationIds" xml:"AllocationIds"`
+	PrivateIps    NatGatewayPrivateIpList    `json:"privateIps" xml:"PrivateIps"`
+	SubnetId      string                     `json:"subnetId" xml:"SubnetId"`
 }
 
 type PerObjectStatus struct {
@@ -1074,113 +1119,9 @@ type PortSet struct {
 	Definition VariableDefinitionList `json:"definition" xml:"Definition"`
 }
 
-type Proxy struct {
-	CreateTime             time.Time               `json:"createTime" xml:"CreateTime"`
-	DeleteTime             time.Time               `json:"deleteTime" xml:"DeleteTime"`
-	FailureCode            string                  `json:"failureCode" xml:"FailureCode"`
-	FailureMessage         string                  `json:"failureMessage" xml:"FailureMessage"`
-	ListenerProperties     ListenerProperties      `json:"listenerProperties" xml:"ListenerProperties"`
-	NatGatewayId           string                  `json:"natGatewayId" xml:"NatGatewayId"`
-	ProxyArn               string                  `json:"proxyArn" xml:"ProxyArn"`
-	ProxyConfigurationArn  string                  `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string                  `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	ProxyModifyState       string                  `json:"proxyModifyState" xml:"ProxyModifyState"`
-	ProxyName              string                  `json:"proxyName" xml:"ProxyName"`
-	ProxyState             string                  `json:"proxyState" xml:"ProxyState"`
-	Tags                   TagList                 `json:"tags" xml:"Tags"`
-	TlsInterceptProperties *TlsInterceptProperties `json:"tlsInterceptProperties" xml:"TlsInterceptProperties"`
-	UpdateTime             time.Time               `json:"updateTime" xml:"UpdateTime"`
-}
-
-type ProxyConfigDefaultRulePhaseActionsRequest struct {
-	PostRESPONSE string `json:"postRESPONSE" xml:"PostRESPONSE"`
-	PreDNS       string `json:"preDNS" xml:"PreDNS"`
-	PreREQUEST   string `json:"preREQUEST" xml:"PreREQUEST"`
-}
-
-type ProxyConfigRuleGroup struct {
-	Priority           int32  `json:"priority" xml:"Priority"`
-	ProxyRuleGroupArn  string `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	Type               string `json:"type" xml:"Type"`
-}
-
-type ProxyConfiguration struct {
-	CreateTime              time.Time                                  `json:"createTime" xml:"CreateTime"`
-	DefaultRulePhaseActions *ProxyConfigDefaultRulePhaseActionsRequest `json:"defaultRulePhaseActions" xml:"DefaultRulePhaseActions"`
-	DeleteTime              time.Time                                  `json:"deleteTime" xml:"DeleteTime"`
-	Description             string                                     `json:"description" xml:"Description"`
-	ProxyConfigurationArn   string                                     `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName  string                                     `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	RuleGroups              ProxyConfigRuleGroupSet                    `json:"ruleGroups" xml:"RuleGroups"`
-	Tags                    TagList                                    `json:"tags" xml:"Tags"`
-}
-
-type ProxyConfigurationMetadata struct {
-	Arn  string `json:"arn" xml:"Arn"`
-	Name string `json:"name" xml:"Name"`
-}
-
-type ProxyMetadata struct {
-	Arn  string `json:"arn" xml:"Arn"`
-	Name string `json:"name" xml:"Name"`
-}
-
-type ProxyRule struct {
-	Action        string                 `json:"action" xml:"Action"`
-	Conditions    ProxyRuleConditionList `json:"conditions" xml:"Conditions"`
-	Description   string                 `json:"description" xml:"Description"`
-	ProxyRuleName string                 `json:"proxyRuleName" xml:"ProxyRuleName"`
-}
-
-type ProxyRuleCondition struct {
-	ConditionKey      string                  `json:"conditionKey" xml:"ConditionKey"`
-	ConditionOperator string                  `json:"conditionOperator" xml:"ConditionOperator"`
-	ConditionValues   ProxyConditionValueList `json:"conditionValues" xml:"ConditionValues"`
-}
-
-type ProxyRuleGroup struct {
-	CreateTime         time.Time                 `json:"createTime" xml:"CreateTime"`
-	DeleteTime         time.Time                 `json:"deleteTime" xml:"DeleteTime"`
-	Description        string                    `json:"description" xml:"Description"`
-	ProxyRuleGroupArn  string                    `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string                    `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	Rules              *ProxyRulesByRequestPhase `json:"rules" xml:"Rules"`
-	Tags               TagList                   `json:"tags" xml:"Tags"`
-}
-
-type ProxyRuleGroupAttachment struct {
-	InsertPosition     int32  `json:"insertPosition" xml:"InsertPosition"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-}
-
-type ProxyRuleGroupMetadata struct {
-	Arn  string `json:"arn" xml:"Arn"`
-	Name string `json:"name" xml:"Name"`
-}
-
-type ProxyRuleGroupPriority struct {
-	NewPosition        int32  `json:"newPosition" xml:"NewPosition"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-}
-
-type ProxyRuleGroupPriorityResult struct {
-	Priority           int32  `json:"priority" xml:"Priority"`
-	ProxyRuleGroupName string `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-}
-
-type ProxyRulePriority struct {
-	NewPosition   int32  `json:"newPosition" xml:"NewPosition"`
-	ProxyRuleName string `json:"proxyRuleName" xml:"ProxyRuleName"`
-}
-
-type ProxyRulesByRequestPhase struct {
-	PostRESPONSE ProxyRuleList `json:"postRESPONSE" xml:"PostRESPONSE"`
-	PreDNS       ProxyRuleList `json:"preDNS" xml:"PreDNS"`
-	PreREQUEST   ProxyRuleList `json:"preREQUEST" xml:"PreREQUEST"`
-}
-
 type ProxySettings struct {
+	CertificateArn     string             `json:"certificateArn" xml:"CertificateArn"`
+	DomainName         string             `json:"domainName" xml:"DomainName"`
 	ListenerProperties ListenerProperties `json:"listenerProperties" xml:"ListenerProperties"`
 }
 
@@ -1207,6 +1148,22 @@ type RejectNetworkFirewallTransitGatewayAttachmentRequest struct {
 type RejectNetworkFirewallTransitGatewayAttachmentResponse struct {
 	TransitGatewayAttachmentId     string `json:"transitGatewayAttachmentId" xml:"TransitGatewayAttachmentId"`
 	TransitGatewayAttachmentStatus string `json:"transitGatewayAttachmentStatus" xml:"TransitGatewayAttachmentStatus"`
+}
+
+type ResourceContext struct {
+	AttachmentType   string `json:"attachmentType" xml:"AttachmentType"`
+	AvailabilityZone string `json:"availabilityZone" xml:"AvailabilityZone"`
+	ContextType      string `json:"contextType" xml:"ContextType"`
+	PublicId         string `json:"publicId" xml:"PublicId"`
+	Region           string `json:"region" xml:"Region"`
+}
+
+type Route53ResolvedIPValidation struct {
+	Action                              string                               `json:"action" xml:"Action"`
+	BypassDestinationValidationIPRanges Route53ResolvedIPValidationAddresses `json:"bypassDestinationValidationIPRanges" xml:"BypassDestinationValidationIPRanges"`
+	DNSExpiryExceptionPolicy            string                               `json:"dNSExpiryExceptionPolicy" xml:"DNSExpiryExceptionPolicy"`
+	DNSFirewallRuleGroupId              string                               `json:"dNSFirewallRuleGroupId" xml:"DNSFirewallRuleGroupId"`
+	SourceIPRanges                      Route53ResolvedIPValidationAddresses `json:"sourceIPRanges" xml:"SourceIPRanges"`
 }
 
 type RuleDefinition struct {
@@ -1246,6 +1203,11 @@ type RuleGroupResponse struct {
 	Type                    string                   `json:"type" xml:"Type"`
 }
 
+type RuleMetadata struct {
+	RuleDescription string `json:"ruleDescription" xml:"RuleDescription"`
+	RuleEnabled     bool   `json:"ruleEnabled" xml:"RuleEnabled"`
+}
+
 type RuleOption struct {
 	Keyword  string   `json:"keyword" xml:"Keyword"`
 	Settings Settings `json:"settings" xml:"Settings"`
@@ -1258,8 +1220,9 @@ type RuleSummary struct {
 }
 
 type RuleVariables struct {
-	IPSets   IPSets   `json:"iPSets" xml:"IPSets"`
-	PortSets PortSets `json:"portSets" xml:"PortSets"`
+	ContextSets ContextSets `json:"contextSets" xml:"ContextSets"`
+	IPSets      IPSets      `json:"iPSets" xml:"IPSets"`
+	PortSets    PortSets    `json:"portSets" xml:"PortSets"`
 }
 
 type RulesSource struct {
@@ -1282,13 +1245,17 @@ type ServerCertificate struct {
 type ServerCertificateConfiguration struct {
 	CertificateAuthorityArn          string                                   `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
 	CheckCertificateRevocationStatus *CheckCertificateRevocationStatusActions `json:"checkCertificateRevocationStatus" xml:"CheckCertificateRevocationStatus"`
+	DefaultDecryptionBehavior        string                                   `json:"defaultDecryptionBehavior" xml:"DefaultDecryptionBehavior"`
 	Scopes                           ServerCertificateScopes                  `json:"scopes" xml:"Scopes"`
 	ServerCertificates               ServerCertificates                       `json:"serverCertificates" xml:"ServerCertificates"`
 }
 
 type ServerCertificateScope struct {
+	DecryptionAction string          `json:"decryptionAction" xml:"DecryptionAction"`
+	DeploymentMode   string          `json:"deploymentMode" xml:"DeploymentMode"`
 	DestinationPorts PortRanges      `json:"destinationPorts" xml:"DestinationPorts"`
 	Destinations     Addresses       `json:"destinations" xml:"Destinations"`
+	DomainMatch      *DomainMatch    `json:"domainMatch" xml:"DomainMatch"`
 	Protocols        ProtocolNumbers `json:"protocols" xml:"Protocols"`
 	SourcePorts      PortRanges      `json:"sourcePorts" xml:"SourcePorts"`
 	Sources          Addresses       `json:"sources" xml:"Sources"`
@@ -1311,6 +1278,7 @@ type StartAnalysisReportResponse struct {
 
 type StartFlowCaptureRequest struct {
 	AvailabilityZone          string      `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string      `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	FirewallArn               string      `json:"firewallArn" xml:"FirewallArn"`
 	FlowFilters               FlowFilters `json:"flowFilters" xml:"FlowFilters"`
 	MinimumFlowAgeInSeconds   int32       `json:"minimumFlowAgeInSeconds" xml:"MinimumFlowAgeInSeconds"`
@@ -1326,6 +1294,7 @@ type StartFlowCaptureResponse struct {
 
 type StartFlowFlushRequest struct {
 	AvailabilityZone          string      `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId        string      `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	FirewallArn               string      `json:"firewallArn" xml:"FirewallArn"`
 	FlowFilters               FlowFilters `json:"flowFilters" xml:"FlowFilters"`
 	MinimumFlowAgeInSeconds   int32       `json:"minimumFlowAgeInSeconds" xml:"MinimumFlowAgeInSeconds"`
@@ -1342,6 +1311,11 @@ type StartFlowFlushResponse struct {
 type StatefulEngineOptions struct {
 	FlowTimeouts          *FlowTimeouts `json:"flowTimeouts" xml:"FlowTimeouts"`
 	RuleOrder             string        `json:"ruleOrder" xml:"RuleOrder"`
+	StreamExceptionPolicy string        `json:"streamExceptionPolicy" xml:"StreamExceptionPolicy"`
+}
+
+type StatefulEngineOptionsV2 struct {
+	FlowTimeouts          *FlowTimeouts `json:"flowTimeouts" xml:"FlowTimeouts"`
 	StreamExceptionPolicy string        `json:"streamExceptionPolicy" xml:"StreamExceptionPolicy"`
 }
 
@@ -1395,6 +1369,7 @@ type SummaryConfiguration struct {
 }
 
 type SyncState struct {
+	AddressTranslations   *AddressTranslations      `json:"addressTranslations" xml:"AddressTranslations"`
 	Attachment            *Attachment               `json:"attachment" xml:"Attachment"`
 	Config                SyncStateConfig           `json:"config" xml:"Config"`
 	NatGatewayAttachments NatGatewayAttachmentsList `json:"natGatewayAttachments" xml:"NatGatewayAttachments"`
@@ -1449,11 +1424,6 @@ type TlsCertificateData struct {
 }
 
 type TlsInterceptProperties struct {
-	PcaArn           string `json:"pcaArn" xml:"PcaArn"`
-	TlsInterceptMode string `json:"tlsInterceptMode" xml:"TlsInterceptMode"`
-}
-
-type TlsInterceptPropertiesRequest struct {
 	PcaArn           string `json:"pcaArn" xml:"PcaArn"`
 	TlsInterceptMode string `json:"tlsInterceptMode" xml:"TlsInterceptMode"`
 }
@@ -1515,6 +1485,7 @@ type UpdateFirewallAnalysisSettingsRequest struct {
 	EnabledAnalysisTypes EnabledAnalysisTypes `json:"enabledAnalysisTypes" xml:"EnabledAnalysisTypes"`
 	FirewallArn          string               `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName         string               `json:"firewallName" xml:"FirewallName"`
+	FirewallType         string               `json:"firewallType" xml:"FirewallType"`
 	UpdateToken          string               `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -1529,6 +1500,7 @@ type UpdateFirewallDeleteProtectionRequest struct {
 	DeleteProtection bool   `json:"deleteProtection" xml:"DeleteProtection"`
 	FirewallArn      string `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName     string `json:"firewallName" xml:"FirewallName"`
+	FirewallType     string `json:"firewallType" xml:"FirewallType"`
 	UpdateToken      string `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -1543,6 +1515,7 @@ type UpdateFirewallDescriptionRequest struct {
 	Description  string `json:"description" xml:"Description"`
 	FirewallArn  string `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName string `json:"firewallName" xml:"FirewallName"`
+	FirewallType string `json:"firewallType" xml:"FirewallType"`
 	UpdateToken  string `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -1557,6 +1530,7 @@ type UpdateFirewallEncryptionConfigurationRequest struct {
 	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
 	FirewallArn             string                   `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName            string                   `json:"firewallName" xml:"FirewallName"`
+	FirewallType            string                   `json:"firewallType" xml:"FirewallType"`
 	UpdateToken             string                   `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -1571,6 +1545,7 @@ type UpdateFirewallPolicyChangeProtectionRequest struct {
 	FirewallArn                    string `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName                   string `json:"firewallName" xml:"FirewallName"`
 	FirewallPolicyChangeProtection bool   `json:"firewallPolicyChangeProtection" xml:"FirewallPolicyChangeProtection"`
+	FirewallType                   string `json:"firewallType" xml:"FirewallType"`
 	UpdateToken                    string `json:"updateToken" xml:"UpdateToken"`
 }
 
@@ -1596,10 +1571,26 @@ type UpdateFirewallPolicyResponse struct {
 	UpdateToken            string                  `json:"updateToken" xml:"UpdateToken"`
 }
 
+type UpdateFirewallPolicyV2Request struct {
+	Description             string                   `json:"description" xml:"Description"`
+	DryRun                  bool                     `json:"dryRun" xml:"DryRun"`
+	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	FirewallPolicyV2        *FirewallPolicyV2        `json:"firewallPolicyV2" xml:"FirewallPolicyV2"`
+	FirewallPolicyV2Arn     string                   `json:"firewallPolicyV2Arn" xml:"FirewallPolicyV2Arn"`
+	FirewallPolicyV2Name    string                   `json:"firewallPolicyV2Name" xml:"FirewallPolicyV2Name"`
+	UpdateToken             string                   `json:"updateToken" xml:"UpdateToken"`
+}
+
+type UpdateFirewallPolicyV2Response struct {
+	FirewallPolicyV2Response *FirewallPolicyV2Response `json:"firewallPolicyV2Response" xml:"FirewallPolicyV2Response"`
+	UpdateToken              string                    `json:"updateToken" xml:"UpdateToken"`
+}
+
 type UpdateLoggingConfigurationRequest struct {
 	EnableMonitoringDashboard bool                  `json:"enableMonitoringDashboard" xml:"EnableMonitoringDashboard"`
 	FirewallArn               string                `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName              string                `json:"firewallName" xml:"FirewallName"`
+	FirewallType              string                `json:"firewallType" xml:"FirewallType"`
 	LoggingConfiguration      *LoggingConfiguration `json:"loggingConfiguration" xml:"LoggingConfiguration"`
 }
 
@@ -1608,78 +1599,6 @@ type UpdateLoggingConfigurationResponse struct {
 	FirewallArn               string                `json:"firewallArn" xml:"FirewallArn"`
 	FirewallName              string                `json:"firewallName" xml:"FirewallName"`
 	LoggingConfiguration      *LoggingConfiguration `json:"loggingConfiguration" xml:"LoggingConfiguration"`
-}
-
-type UpdateProxyConfigurationRequest struct {
-	DefaultRulePhaseActions *ProxyConfigDefaultRulePhaseActionsRequest `json:"defaultRulePhaseActions" xml:"DefaultRulePhaseActions"`
-	ProxyConfigurationArn   string                                     `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName  string                                     `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	UpdateToken             string                                     `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyConfigurationResponse struct {
-	ProxyConfiguration *ProxyConfiguration `json:"proxyConfiguration" xml:"ProxyConfiguration"`
-	UpdateToken        string              `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyRequest struct {
-	ListenerPropertiesToAdd    ListenerPropertiesRequest      `json:"listenerPropertiesToAdd" xml:"ListenerPropertiesToAdd"`
-	ListenerPropertiesToRemove ListenerPropertiesRequest      `json:"listenerPropertiesToRemove" xml:"ListenerPropertiesToRemove"`
-	NatGatewayId               string                         `json:"natGatewayId" xml:"NatGatewayId"`
-	ProxyArn                   string                         `json:"proxyArn" xml:"ProxyArn"`
-	ProxyName                  string                         `json:"proxyName" xml:"ProxyName"`
-	TlsInterceptProperties     *TlsInterceptPropertiesRequest `json:"tlsInterceptProperties" xml:"TlsInterceptProperties"`
-	UpdateToken                string                         `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyResponse struct {
-	Proxy       *Proxy `json:"proxy" xml:"Proxy"`
-	UpdateToken string `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyRuleGroupPrioritiesRequest struct {
-	ProxyConfigurationArn  string                     `json:"proxyConfigurationArn" xml:"ProxyConfigurationArn"`
-	ProxyConfigurationName string                     `json:"proxyConfigurationName" xml:"ProxyConfigurationName"`
-	RuleGroups             ProxyRuleGroupPriorityList `json:"ruleGroups" xml:"RuleGroups"`
-	UpdateToken            string                     `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyRuleGroupPrioritiesResponse struct {
-	ProxyRuleGroups ProxyRuleGroupPriorityResultList `json:"proxyRuleGroups" xml:"ProxyRuleGroups"`
-	UpdateToken     string                           `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyRulePrioritiesRequest struct {
-	ProxyRuleGroupArn     string                `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName    string                `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	RuleGroupRequestPhase string                `json:"ruleGroupRequestPhase" xml:"RuleGroupRequestPhase"`
-	Rules                 ProxyRulePriorityList `json:"rules" xml:"Rules"`
-	UpdateToken           string                `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyRulePrioritiesResponse struct {
-	ProxyRuleGroupArn     string                `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName    string                `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	RuleGroupRequestPhase string                `json:"ruleGroupRequestPhase" xml:"RuleGroupRequestPhase"`
-	Rules                 ProxyRulePriorityList `json:"rules" xml:"Rules"`
-	UpdateToken           string                `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyRuleRequest struct {
-	Action             string                 `json:"action" xml:"Action"`
-	AddConditions      ProxyRuleConditionList `json:"addConditions" xml:"AddConditions"`
-	Description        string                 `json:"description" xml:"Description"`
-	ProxyRuleGroupArn  string                 `json:"proxyRuleGroupArn" xml:"ProxyRuleGroupArn"`
-	ProxyRuleGroupName string                 `json:"proxyRuleGroupName" xml:"ProxyRuleGroupName"`
-	ProxyRuleName      string                 `json:"proxyRuleName" xml:"ProxyRuleName"`
-	RemoveConditions   ProxyRuleConditionList `json:"removeConditions" xml:"RemoveConditions"`
-	UpdateToken        string                 `json:"updateToken" xml:"UpdateToken"`
-}
-
-type UpdateProxyRuleResponse struct {
-	ProxyRule         *ProxyRule             `json:"proxyRule" xml:"ProxyRule"`
-	RemovedConditions ProxyRuleConditionList `json:"removedConditions" xml:"RemovedConditions"`
-	UpdateToken       string                 `json:"updateToken" xml:"UpdateToken"`
 }
 
 type UpdateProxySettingsRequest struct {
@@ -1701,6 +1620,8 @@ type UpdateRuleGroupRequest struct {
 	Description             string                   `json:"description" xml:"Description"`
 	DryRun                  bool                     `json:"dryRun" xml:"DryRun"`
 	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	FirewallRuleGroup       *FirewallRuleGroup       `json:"firewallRuleGroup" xml:"FirewallRuleGroup"`
+	IpsRuleGroup            *IpsRuleGroup            `json:"ipsRuleGroup" xml:"IpsRuleGroup"`
 	RuleGroup               *RuleGroup               `json:"ruleGroup" xml:"RuleGroup"`
 	RuleGroupArn            string                   `json:"ruleGroupArn" xml:"RuleGroupArn"`
 	RuleGroupName           string                   `json:"ruleGroupName" xml:"RuleGroupName"`
@@ -1784,11 +1705,17 @@ type Certificates []*TlsCertificateData
 
 type ContainerAssociations []*ContainerAssociationSummary
 
+type ContainerAttributeFilterGroups []*ContainerAttributeFilterGroup
+
+type ContainerAttributePredicates []*ContainerAttributePredicate
+
 type ContainerAttributes []*ContainerAttribute
 
 type ContainerMonitoringConfigurations []*ContainerMonitoringConfiguration
 
-type CreateProxyRuleList []*CreateProxyRule
+type ContextDefinitionList []string
+
+type ContextStores []*ContextStore
 
 type CustomActions []*CustomAction
 
@@ -1797,6 +1724,14 @@ type Dimensions []*Dimension
 type EnabledAnalysisTypes []string
 
 type FirewallPolicies []*FirewallPolicyMetadata
+
+type FirewallPoliciesV2 []*FirewallPolicyV2Metadata
+
+type FirewallPolicyErrors []*FirewallPolicyError
+
+type FirewallRuleGroupEntries []*FirewallRuleGroupEntry
+
+type FirewallRules []*FirewallRule
 
 type Firewalls []*FirewallMetadata
 
@@ -1808,15 +1743,19 @@ type FlowOperations []*FlowOperationMetadata
 
 type Flows []*Flow
 
-type ListenerProperties []*ListenerProperty
+type IpsRuleGroupEntries []*IpsRuleGroupEntry
 
-type ListenerPropertiesRequest []*ListenerPropertyRequest
+type ListenerProperties []*ListenerProperty
 
 type LogDestinationConfigs []*LogDestinationConfig
 
+type NatGatewayAllocationIdList []string
+
 type NatGatewayAttachmentsList []*NatGatewayAttachment
 
-type NatGatewayMappingsList []*NatGatewayMapping
+type NatGatewayCreateMappingsList []*NatGatewayCreateMapping
+
+type NatGatewayPrivateIpList []string
 
 type PortRanges []*PortRange
 
@@ -1824,31 +1763,13 @@ type ProtocolNumbers []int32
 
 type ProtocolStrings []string
 
-type Proxies []*ProxyMetadata
+type PublicIPv4Addresses []string
 
-type ProxyConditionValueList []string
+type PublicIPv6Addresses []string
 
-type ProxyConfigRuleGroupSet []*ProxyConfigRuleGroup
+type ResourceContexts []*ResourceContext
 
-type ProxyConfigurations []*ProxyConfigurationMetadata
-
-type ProxyRuleConditionList []*ProxyRuleCondition
-
-type ProxyRuleGroupAttachmentList []*ProxyRuleGroupAttachment
-
-type ProxyRuleGroupPriorityList []*ProxyRuleGroupPriority
-
-type ProxyRuleGroupPriorityResultList []*ProxyRuleGroupPriorityResult
-
-type ProxyRuleGroups []*ProxyRuleGroupMetadata
-
-type ProxyRuleList []*ProxyRule
-
-type ProxyRulePriorityList []*ProxyRulePriority
-
-type ResourceArnList []string
-
-type ResourceNameList []string
+type Route53ResolvedIPValidationAddresses []*Address
 
 type RuleGroups []*RuleGroupMetadata
 
@@ -1888,6 +1809,8 @@ type TCPFlags []*TCPFlagField
 
 type TLSInspectionConfigurations []*TLSInspectionConfigurationMetadata
 
+type TLSInspectionDomains []string
+
 type TagKeyList []string
 
 type TagList []*Tag
@@ -1901,6 +1824,8 @@ type VpcEndpointAssociations []*VpcEndpointAssociationMetadata
 type VpcIds []string
 
 type AssociationSyncState map[string]*AZSyncState
+
+type ContextSets map[string]*ContextSet
 
 type IPSetMetadataMap map[string]*IPSetMetadata
 

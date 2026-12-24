@@ -6,13 +6,30 @@ import (
 	"time"
 )
 
+type AccountEntity struct {
+	AccountId   string        `json:"accountId" xml:"accountId"`
+	AccountTags AccountTagSet `json:"accountTags" xml:"accountTags"`
+}
+
 type AccountEntityAggregate struct {
 	AccountId string         `json:"accountId" xml:"accountId"`
 	Count     int32          `json:"count" xml:"count"`
 	Statuses  entityStatuses `json:"statuses" xml:"statuses"`
 }
 
+type AccountTag struct {
+	Key   string `json:"key" xml:"key"`
+	Type  string `json:"type" xml:"type"`
+	Value string `json:"value" xml:"value"`
+}
+
+type AffectedAccountFilter struct {
+	EventArn string                                   `json:"eventArn" xml:"eventArn"`
+	Tags     AffectedAccountsForOrganizationTagFilter `json:"tags" xml:"tags"`
+}
+
 type AffectedEntity struct {
+	AccountTags     AccountTagSet  `json:"accountTags" xml:"accountTags"`
 	AwsAccountId    string         `json:"awsAccountId" xml:"awsAccountId"`
 	EntityArn       string         `json:"entityArn" xml:"entityArn"`
 	EntityMetadata  entityMetadata `json:"entityMetadata" xml:"entityMetadata"`
@@ -20,8 +37,29 @@ type AffectedEntity struct {
 	EntityValue     string         `json:"entityValue" xml:"entityValue"`
 	EventArn        string         `json:"eventArn" xml:"eventArn"`
 	LastUpdatedTime time.Time      `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	ResourceTags    ResourceTagSet `json:"resourceTags" xml:"resourceTags"`
 	StatusCode      string         `json:"statusCode" xml:"statusCode"`
-	Tags            tagSet         `json:"tags" xml:"tags"`
+}
+
+type ConfigureTagsForOrganizationRequest struct {
+	TagKeys ConfigureTagsForOrganizationTagKeyList `json:"tagKeys" xml:"tagKeys"`
+}
+
+type ConfigureTagsForOrganizationResponse struct {
+	ConfiguredTagKeys ConfigureTagsForOrganizationResponseTagKeyList `json:"configuredTagKeys" xml:"configuredTagKeys"`
+}
+
+type ConfigureTagsRequest struct {
+	TagKeys ConfigureTagsRequestTagKeyList `json:"tagKeys" xml:"tagKeys"`
+}
+
+type ConfigureTagsResponse struct {
+	ConfiguredTagKeys ConfigureTagsResourceTagKeyList `json:"configuredTagKeys" xml:"configuredTagKeys"`
+}
+
+type ConfigureTagsTagKey struct {
+	EnabledForEventBridge bool   `json:"enabledForEventBridge" xml:"enabledForEventBridge"`
+	Key                   string `json:"key" xml:"key"`
 }
 
 type DateTimeRange struct {
@@ -30,15 +68,17 @@ type DateTimeRange struct {
 }
 
 type DescribeAffectedAccountsForOrganizationRequest struct {
-	EventArn   string `json:"eventArn" xml:"eventArn"`
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
+	EventArn   string                 `json:"eventArn" xml:"eventArn"`
+	Filter     *AffectedAccountFilter `json:"filter" xml:"filter"`
+	MaxResults int32                  `json:"maxResults" xml:"maxResults"`
+	NextToken  string                 `json:"nextToken" xml:"nextToken"`
 }
 
 type DescribeAffectedAccountsForOrganizationResponse struct {
-	AffectedAccounts affectedAccountsList `json:"affectedAccounts" xml:"affectedAccounts"`
-	EventScopeCode   string               `json:"eventScopeCode" xml:"eventScopeCode"`
-	NextToken        string               `json:"nextToken" xml:"nextToken"`
+	AffectedAccountEntities AffectedAccountEntityList `json:"affectedAccountEntities" xml:"affectedAccountEntities"`
+	AffectedAccounts        affectedAccountsList      `json:"affectedAccounts" xml:"affectedAccounts"`
+	EventScopeCode          string                    `json:"eventScopeCode" xml:"eventScopeCode"`
+	NextToken               string                    `json:"nextToken" xml:"nextToken"`
 }
 
 type DescribeAffectedEntitiesForOrganizationRequest struct {
@@ -68,8 +108,9 @@ type DescribeAffectedEntitiesResponse struct {
 }
 
 type DescribeEntityAggregatesForOrganizationRequest struct {
-	AwsAccountIds OrganizationAccountIdsList `json:"awsAccountIds" xml:"awsAccountIds"`
-	EventArns     OrganizationEventArnsList  `json:"eventArns" xml:"eventArns"`
+	AwsAccountIds OrganizationAccountIdsList         `json:"awsAccountIds" xml:"awsAccountIds"`
+	EventArns     OrganizationEventArnsList          `json:"eventArns" xml:"eventArns"`
+	Filter        *OrganizationEntityAggregateFilter `json:"filter" xml:"filter"`
 }
 
 type DescribeEntityAggregatesForOrganizationResponse struct {
@@ -77,7 +118,8 @@ type DescribeEntityAggregatesForOrganizationResponse struct {
 }
 
 type DescribeEntityAggregatesRequest struct {
-	EventArns EventArnsList `json:"eventArns" xml:"eventArns"`
+	EventArns EventArnsList          `json:"eventArns" xml:"eventArns"`
+	Filter    *EntityAggregateFilter `json:"filter" xml:"filter"`
 }
 
 type DescribeEntityAggregatesResponse struct {
@@ -156,10 +198,63 @@ type DescribeHealthServiceStatusForOrganizationResponse struct {
 	HealthServiceAccessStatusForOrganization string `json:"healthServiceAccessStatusForOrganization" xml:"healthServiceAccessStatusForOrganization"`
 }
 
+type DescribeServiceLifecycleRequest struct {
+	Filter     *ServiceLifecycleFilter `json:"filter" xml:"filter"`
+	MaxResults int32                   `json:"maxResults" xml:"maxResults"`
+	NextToken  string                  `json:"nextToken" xml:"nextToken"`
+}
+
+type DescribeServiceLifecycleResponse struct {
+	NextToken         string               `json:"nextToken" xml:"nextToken"`
+	ServiceLifecycles ServiceLifecycleList `json:"serviceLifecycles" xml:"serviceLifecycles"`
+}
+
+type DescribeTagKeysForOrganizationResponse struct {
+	Keys OrganizationTagKeyList `json:"keys" xml:"keys"`
+}
+
+type DescribeTagKeysResponse struct {
+	Keys ResourceTagKeyList `json:"keys" xml:"keys"`
+}
+
+type DescribeTagsForOrganizationFilter struct {
+	TagTypes OrganizationTagTypeFilter `json:"tagTypes" xml:"tagTypes"`
+}
+
+type DescribeTagsForOrganizationRequest struct {
+	Filter     *DescribeTagsForOrganizationFilter `json:"filter" xml:"filter"`
+	MaxResults int32                              `json:"maxResults" xml:"maxResults"`
+	NextToken  string                             `json:"nextToken" xml:"nextToken"`
+}
+
+type DescribeTagsForOrganizationResponse struct {
+	NextToken string              `json:"nextToken" xml:"nextToken"`
+	Tags      OrganizationTagList `json:"tags" xml:"tags"`
+}
+
+type DescribeTagsOnboardingStatusForOrganizationResponse struct {
+	Status string `json:"status" xml:"status"`
+}
+
+type DescribeTagsOnboardingStatusResponse struct {
+	Status string `json:"status" xml:"status"`
+}
+
+type DescribeTagsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type DescribeTagsResponse struct {
+	NextToken string         `json:"nextToken" xml:"nextToken"`
+	Tags      AccountTagList `json:"tags" xml:"tags"`
+}
+
 type EntityAccountFilter struct {
-	AwsAccountId string               `json:"awsAccountId" xml:"awsAccountId"`
-	EventArn     string               `json:"eventArn" xml:"eventArn"`
-	StatusCodes  entityStatusCodeList `json:"statusCodes" xml:"statusCodes"`
+	AwsAccountId string                                   `json:"awsAccountId" xml:"awsAccountId"`
+	EventArn     string                                   `json:"eventArn" xml:"eventArn"`
+	StatusCodes  entityStatusCodeList                     `json:"statusCodes" xml:"statusCodes"`
+	Tags         AffectedEntitiesForOrganizationTagFilter `json:"tags" xml:"tags"`
 }
 
 type EntityAggregate struct {
@@ -168,13 +263,17 @@ type EntityAggregate struct {
 	Statuses entityStatuses `json:"statuses" xml:"statuses"`
 }
 
+type EntityAggregateFilter struct {
+	Tags DescribeEntityAggregatesTagFilter `json:"tags" xml:"tags"`
+}
+
 type EntityFilter struct {
-	EntityArns       entityArnList        `json:"entityArns" xml:"entityArns"`
-	EntityValues     entityValueList      `json:"entityValues" xml:"entityValues"`
-	EventArns        eventArnList         `json:"eventArns" xml:"eventArns"`
-	LastUpdatedTimes dateTimeRangeList    `json:"lastUpdatedTimes" xml:"lastUpdatedTimes"`
-	StatusCodes      entityStatusCodeList `json:"statusCodes" xml:"statusCodes"`
-	Tags             tagFilter            `json:"tags" xml:"tags"`
+	EntityArns       entityArnList                     `json:"entityArns" xml:"entityArns"`
+	EntityValues     entityValueList                   `json:"entityValues" xml:"entityValues"`
+	EventArns        eventArnList                      `json:"eventArns" xml:"eventArns"`
+	LastUpdatedTimes dateTimeRangeList                 `json:"lastUpdatedTimes" xml:"lastUpdatedTimes"`
+	StatusCodes      entityStatusCodeList              `json:"statusCodes" xml:"statusCodes"`
+	Tags             DescribeAffectedEntitiesTagFilter `json:"tags" xml:"tags"`
 }
 
 type Event struct {
@@ -220,21 +319,21 @@ type EventDetailsErrorItem struct {
 }
 
 type EventFilter struct {
-	Actionabilities     EventActionabilityList `json:"actionabilities" xml:"actionabilities"`
-	AvailabilityZones   availabilityZones      `json:"availabilityZones" xml:"availabilityZones"`
-	EndTimes            dateTimeRangeList      `json:"endTimes" xml:"endTimes"`
-	EntityArns          entityArnList          `json:"entityArns" xml:"entityArns"`
-	EntityValues        entityValueList        `json:"entityValues" xml:"entityValues"`
-	EventArns           eventArnList           `json:"eventArns" xml:"eventArns"`
-	EventStatusCodes    eventStatusCodeList    `json:"eventStatusCodes" xml:"eventStatusCodes"`
-	EventTypeCategories eventTypeCategoryList2 `json:"eventTypeCategories" xml:"eventTypeCategories"`
-	EventTypeCodes      eventTypeList2         `json:"eventTypeCodes" xml:"eventTypeCodes"`
-	LastUpdatedTimes    dateTimeRangeList      `json:"lastUpdatedTimes" xml:"lastUpdatedTimes"`
-	Personas            EventPersonaList       `json:"personas" xml:"personas"`
-	Regions             regionList             `json:"regions" xml:"regions"`
-	Services            serviceList            `json:"services" xml:"services"`
-	StartTimes          dateTimeRangeList      `json:"startTimes" xml:"startTimes"`
-	Tags                tagFilter              `json:"tags" xml:"tags"`
+	Actionabilities     EventActionabilityList  `json:"actionabilities" xml:"actionabilities"`
+	AvailabilityZones   availabilityZones       `json:"availabilityZones" xml:"availabilityZones"`
+	EndTimes            dateTimeRangeList       `json:"endTimes" xml:"endTimes"`
+	EntityArns          entityArnList           `json:"entityArns" xml:"entityArns"`
+	EntityValues        entityValueList         `json:"entityValues" xml:"entityValues"`
+	EventArns           eventArnList            `json:"eventArns" xml:"eventArns"`
+	EventStatusCodes    eventStatusCodeList     `json:"eventStatusCodes" xml:"eventStatusCodes"`
+	EventTypeCategories eventTypeCategoryList2  `json:"eventTypeCategories" xml:"eventTypeCategories"`
+	EventTypeCodes      eventTypeList2          `json:"eventTypeCodes" xml:"eventTypeCodes"`
+	LastUpdatedTimes    dateTimeRangeList       `json:"lastUpdatedTimes" xml:"lastUpdatedTimes"`
+	Personas            EventPersonaList        `json:"personas" xml:"personas"`
+	Regions             regionList              `json:"regions" xml:"regions"`
+	Services            serviceList             `json:"services" xml:"services"`
+	StartTimes          dateTimeRangeList       `json:"startTimes" xml:"startTimes"`
+	Tags                DescribeEventsTagFilter `json:"tags" xml:"tags"`
 }
 
 type EventType struct {
@@ -253,6 +352,14 @@ type EventTypeFilter struct {
 	Services            serviceList                `json:"services" xml:"services"`
 }
 
+type LifecycleEvent struct {
+	Date               time.Time      `json:"date" xml:"date"`
+	Description        string         `json:"description" xml:"description"`
+	ImpactRisks        ImpactRiskList `json:"impactRisks" xml:"impactRisks"`
+	LifecycleEventType string         `json:"lifecycleEventType" xml:"lifecycleEventType"`
+	Regions            regionList     `json:"regions" xml:"regions"`
+}
+
 type OrganizationAffectedEntitiesErrorItem struct {
 	AwsAccountId string `json:"awsAccountId" xml:"awsAccountId"`
 	ErrorMessage string `json:"errorMessage" xml:"errorMessage"`
@@ -265,6 +372,10 @@ type OrganizationEntityAggregate struct {
 	Count    int32                       `json:"count" xml:"count"`
 	EventArn string                      `json:"eventArn" xml:"eventArn"`
 	Statuses entityStatuses              `json:"statuses" xml:"statuses"`
+}
+
+type OrganizationEntityAggregateFilter struct {
+	Tags OrganizationEntityAggregateTagFilter `json:"tags" xml:"tags"`
 }
 
 type OrganizationEvent struct {
@@ -297,27 +408,83 @@ type OrganizationEventDetailsErrorItem struct {
 }
 
 type OrganizationEventFilter struct {
-	Actionabilities     EventActionabilityList `json:"actionabilities" xml:"actionabilities"`
-	AwsAccountIds       awsAccountIdsList      `json:"awsAccountIds" xml:"awsAccountIds"`
-	EndTime             *DateTimeRange         `json:"endTime" xml:"endTime"`
-	EntityArns          entityArnList          `json:"entityArns" xml:"entityArns"`
-	EntityValues        entityValueList        `json:"entityValues" xml:"entityValues"`
-	EventStatusCodes    eventStatusCodeList    `json:"eventStatusCodes" xml:"eventStatusCodes"`
-	EventTypeCategories eventTypeCategoryList2 `json:"eventTypeCategories" xml:"eventTypeCategories"`
-	EventTypeCodes      eventTypeList2         `json:"eventTypeCodes" xml:"eventTypeCodes"`
-	LastUpdatedTime     *DateTimeRange         `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
-	Personas            EventPersonaList       `json:"personas" xml:"personas"`
-	Regions             regionList             `json:"regions" xml:"regions"`
-	Services            serviceList            `json:"services" xml:"services"`
-	StartTime           *DateTimeRange         `json:"startTime" xml:"startTime"`
+	Actionabilities     EventActionabilityList     `json:"actionabilities" xml:"actionabilities"`
+	AwsAccountIds       awsAccountIdsList          `json:"awsAccountIds" xml:"awsAccountIds"`
+	EndTime             *DateTimeRange             `json:"endTime" xml:"endTime"`
+	EntityArns          entityArnList              `json:"entityArns" xml:"entityArns"`
+	EntityValues        entityValueList            `json:"entityValues" xml:"entityValues"`
+	EventStatusCodes    eventStatusCodeList        `json:"eventStatusCodes" xml:"eventStatusCodes"`
+	EventTypeCategories eventTypeCategoryList2     `json:"eventTypeCategories" xml:"eventTypeCategories"`
+	EventTypeCodes      eventTypeList2             `json:"eventTypeCodes" xml:"eventTypeCodes"`
+	LastUpdatedTime     *DateTimeRange             `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	Personas            EventPersonaList           `json:"personas" xml:"personas"`
+	Regions             regionList                 `json:"regions" xml:"regions"`
+	Services            serviceList                `json:"services" xml:"services"`
+	StartTime           *DateTimeRange             `json:"startTime" xml:"startTime"`
+	Tags                OrganizationEventTagFilter `json:"tags" xml:"tags"`
+}
+
+type OrganizationTag struct {
+	Key   string `json:"key" xml:"key"`
+	Type  string `json:"type" xml:"type"`
+	Value string `json:"value" xml:"value"`
+}
+
+type OrganizationTagKey struct {
+	EnabledForEventBridge bool   `json:"enabledForEventBridge" xml:"enabledForEventBridge"`
+	Key                   string `json:"key" xml:"key"`
+	Status                string `json:"status" xml:"status"`
+}
+
+type ResourceTagKey struct {
+	EnabledForEventBridge bool   `json:"enabledForEventBridge" xml:"enabledForEventBridge"`
+	Key                   string `json:"key" xml:"key"`
+	Status                string `json:"status" xml:"status"`
+}
+
+type ServiceLifecycle struct {
+	LifecycleEvents    LifecycleEventList `json:"lifecycleEvents" xml:"lifecycleEvents"`
+	RecommendedVersion string             `json:"recommendedVersion" xml:"recommendedVersion"`
+	Service            string             `json:"service" xml:"service"`
+	Title              string             `json:"title" xml:"title"`
+	Version            string             `json:"version" xml:"version"`
+}
+
+type ServiceLifecycleFilter struct {
+	Service string `json:"service" xml:"service"`
 }
 
 type SmithyUnit struct {
 }
 
+type TagKeyForOrganization struct {
+	EnabledForEventBridge bool   `json:"enabledForEventBridge" xml:"enabledForEventBridge"`
+	Key                   string `json:"key" xml:"key"`
+}
+
 type AccountEntityAggregatesList []*AccountEntityAggregate
 
+type AccountTagList []*AccountTag
+
+type AffectedAccountEntityList []*AccountEntity
+
+type AffectedAccountsForOrganizationTagValueList []string
+
+type AffectedEntitiesForOrganizationTagValueList []string
+
+type ConfigureTagsForOrganizationResponseTagKeyList []*OrganizationTagKey
+
+type ConfigureTagsForOrganizationTagKeyList []*TagKeyForOrganization
+
+type ConfigureTagsRequestTagKeyList []*ConfigureTagsTagKey
+
+type ConfigureTagsResourceTagKeyList []*ResourceTagKey
+
 type DescribeAffectedEntitiesForOrganizationFailedSet []*OrganizationAffectedEntitiesErrorItem
+
+type DescribeAffectedEntitiesTagValueList []string
+
+type DescribeEntityAggregatesTagValueList []string
 
 type DescribeEventDetailsFailedSet []*EventDetailsErrorItem
 
@@ -326,6 +493,8 @@ type DescribeEventDetailsForOrganizationFailedSet []*OrganizationEventDetailsErr
 type DescribeEventDetailsForOrganizationSuccessfulSet []*OrganizationEventDetails
 
 type DescribeEventDetailsSuccessfulSet []*EventDetails
+
+type DescribeEventsTagValueList []string
 
 type EntityAggregateList []*EntityAggregate
 
@@ -351,9 +520,15 @@ type EventTypeList []*EventType
 
 type EventTypePersonaList []string
 
+type ImpactRiskList []string
+
+type LifecycleEventList []*LifecycleEvent
+
 type OrganizationAccountIdsList []string
 
 type OrganizationEntityAccountFiltersList []*EntityAccountFilter
+
+type OrganizationEntityAggregateTagValueList []string
 
 type OrganizationEntityAggregatesList []*OrganizationEntityAggregate
 
@@ -364,6 +539,18 @@ type OrganizationEventArnsList []string
 type OrganizationEventDetailFiltersList []*EventAccountFilter
 
 type OrganizationEventList []*OrganizationEvent
+
+type OrganizationEventTagValueList []string
+
+type OrganizationTagKeyList []*OrganizationTagKey
+
+type OrganizationTagList []*OrganizationTag
+
+type OrganizationTagTypeFilter []string
+
+type ResourceTagKeyList []*ResourceTagKey
+
+type ServiceLifecycleList []*ServiceLifecycle
 
 type affectedAccountsList []string
 
@@ -391,12 +578,26 @@ type regionList []string
 
 type serviceList []string
 
-type tagFilter []tagSet
+type AccountTagSet map[string]string
+
+type AffectedAccountsForOrganizationTagFilter map[string]AffectedAccountsForOrganizationTagValueList
+
+type AffectedEntitiesForOrganizationTagFilter map[string]AffectedEntitiesForOrganizationTagValueList
+
+type DescribeAffectedEntitiesTagFilter map[string]DescribeAffectedEntitiesTagValueList
+
+type DescribeEntityAggregatesTagFilter map[string]DescribeEntityAggregatesTagValueList
+
+type DescribeEventsTagFilter map[string]DescribeEventsTagValueList
+
+type OrganizationEntityAggregateTagFilter map[string]OrganizationEntityAggregateTagValueList
+
+type OrganizationEventTagFilter map[string]OrganizationEventTagValueList
+
+type ResourceTagSet map[string]string
 
 type entityMetadata map[string]string
 
 type entityStatuses map[string]int32
 
 type eventMetadata map[string]string
-
-type tagSet map[string]string

@@ -21,6 +21,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "GET", Pattern: "/v1/cases/{caseId}/get-case", Operation: "GetCase"},
 	{Method: "GET", Pattern: "/v1/cases/{caseId}/get-presigned-url/{attachmentId}", Operation: "GetCaseAttachmentDownloadUrl"},
 	{Method: "POST", Pattern: "/v1/cases/{caseId}/get-presigned-url", Operation: "GetCaseAttachmentUploadUrl"},
+	{Method: "GET", Pattern: "/v1/membership/{membershipId}/finding-metrics", Operation: "GetFindingMetrics"},
 	{Method: "GET", Pattern: "/v1/membership/{membershipId}", Operation: "GetMembership"},
 	{Method: "POST", Pattern: "/v1/cases/{caseId}/list-case-edits", Operation: "ListCaseEdits"},
 	{Method: "POST", Pattern: "/v1/list-cases", Operation: "ListCases"},

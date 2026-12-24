@@ -51,6 +51,10 @@ func (b *BaseProvider) CreatePresignedNotebookUrl(ctx context.Context, input *Cr
 	return nil, fmt.Errorf("CreatePresignedNotebookUrl: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateSystemTableConfiguration(ctx context.Context, input *CreateSystemTableConfigurationInput) (*CreateSystemTableConfigurationOutput, error) {
+	return nil, fmt.Errorf("CreateSystemTableConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateWorkGroup(ctx context.Context, input *CreateWorkGroupInput) (*CreateWorkGroupOutput, error) {
 	return nil, fmt.Errorf("CreateWorkGroup: %w", ErrNotImplemented)
 }
@@ -73,6 +77,10 @@ func (b *BaseProvider) DeleteNotebook(ctx context.Context, input *DeleteNotebook
 
 func (b *BaseProvider) DeletePreparedStatement(ctx context.Context, input *DeletePreparedStatementInput) (*DeletePreparedStatementOutput, error) {
 	return nil, fmt.Errorf("DeletePreparedStatement: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSystemTableConfiguration(ctx context.Context, input *DeleteSystemTableConfigurationInput) (*DeleteSystemTableConfigurationOutput, error) {
+	return nil, fmt.Errorf("DeleteSystemTableConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteWorkGroup(ctx context.Context, input *DeleteWorkGroupInput) (*DeleteWorkGroupOutput, error) {
@@ -127,6 +135,10 @@ func (b *BaseProvider) GetQueryExecution(ctx context.Context, input *GetQueryExe
 	return nil, fmt.Errorf("GetQueryExecution: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetQueryResultStream(ctx context.Context, input *GetQueryResultStreamInput) (*GetQueryResultStreamOutput, error) {
+	return nil, fmt.Errorf("GetQueryResultStream: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetQueryResults(ctx context.Context, input *GetQueryResultsInput) (*GetQueryResultsOutput, error) {
 	return nil, fmt.Errorf("GetQueryResults: %w", ErrNotImplemented)
 }
@@ -149,6 +161,10 @@ func (b *BaseProvider) GetSessionEndpoint(ctx context.Context, input *GetSession
 
 func (b *BaseProvider) GetSessionStatus(ctx context.Context, input *GetSessionStatusRequest) (*GetSessionStatusResponse, error) {
 	return nil, fmt.Errorf("GetSessionStatus: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSystemTableConfiguration(ctx context.Context, input *GetSystemTableConfigurationInput) (*GetSystemTableConfigurationOutput, error) {
+	return nil, fmt.Errorf("GetSystemTableConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetTableMetadata(ctx context.Context, input *GetTableMetadataInput) (*GetTableMetadataOutput, error) {
@@ -213,6 +229,10 @@ func (b *BaseProvider) ListQueryExecutions(ctx context.Context, input *ListQuery
 
 func (b *BaseProvider) ListSessions(ctx context.Context, input *ListSessionsRequest) (*ListSessionsResponse, error) {
 	return nil, fmt.Errorf("ListSessions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSystemTableStatuses(ctx context.Context, input *ListSystemTableStatusesInput) (*ListSystemTableStatusesOutput, error) {
+	return nil, fmt.Errorf("ListSystemTableStatuses: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListTableMetadata(ctx context.Context, input *ListTableMetadataInput) (*ListTableMetadataOutput, error) {
@@ -285,6 +305,10 @@ func (b *BaseProvider) UpdateNotebookMetadata(ctx context.Context, input *Update
 
 func (b *BaseProvider) UpdatePreparedStatement(ctx context.Context, input *UpdatePreparedStatementInput) (*UpdatePreparedStatementOutput, error) {
 	return nil, fmt.Errorf("UpdatePreparedStatement: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateSystemTableConfiguration(ctx context.Context, input *UpdateSystemTableConfigurationInput) (*UpdateSystemTableConfigurationOutput, error) {
+	return nil, fmt.Errorf("UpdateSystemTableConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateWorkGroup(ctx context.Context, input *UpdateWorkGroupInput) (*UpdateWorkGroupOutput, error) {

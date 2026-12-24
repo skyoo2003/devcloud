@@ -10,6 +10,17 @@ type AMISecuritySummary struct {
 	DeliveryOptionId string `json:"deliveryOptionId" xml:"DeliveryOptionId"`
 }
 
+type AdditionalResource struct {
+	Text string `json:"text" xml:"Text"`
+	Type string `json:"type" xml:"Type"`
+	Url  string `json:"url" xml:"Url"`
+}
+
+type AdditionalResourcesAlternative struct {
+	Rationale string                 `json:"rationale" xml:"Rationale"`
+	Value     AdditionalResourceList `json:"value" xml:"Value"`
+}
+
 type AmiProductEntityIdFilter struct {
 	ValueList AmiProductEntityIdFilterValueList `json:"valueList" xml:"ValueList"`
 }
@@ -61,8 +72,9 @@ type AssessmentSummary struct {
 }
 
 type AssessmentTargetFilter struct {
-	ChangeSetId string `json:"changeSetId" xml:"ChangeSetId"`
-	EntityId    string `json:"entityId" xml:"EntityId"`
+	ChangeSetId string       `json:"changeSetId" xml:"ChangeSetId"`
+	EntityId    string       `json:"entityId" xml:"EntityId"`
+	EntityIds   EntityIdList `json:"entityIds" xml:"EntityIds"`
 }
 
 type AssessmentTargetSummary struct {
@@ -92,6 +104,11 @@ type CancelChangeSetRequest struct {
 type CancelChangeSetResponse struct {
 	ChangeSetArn string `json:"changeSetArn" xml:"ChangeSetArn"`
 	ChangeSetId  string `json:"changeSetId" xml:"ChangeSetId"`
+}
+
+type CaseStudiesAlternative struct {
+	Rationale string        `json:"rationale" xml:"Rationale"`
+	Value     CaseStudyList `json:"value" xml:"Value"`
 }
 
 type Change struct {
@@ -170,16 +187,30 @@ type ContainerSecuritySummary struct {
 	DeliveryOptionId string `json:"deliveryOptionId" xml:"DeliveryOptionId"`
 }
 
+type ContentRecommendation struct {
+	Alternatives      interface{}          `json:"alternatives" xml:"Alternatives"`
+	Findings          FindingList          `json:"findings" xml:"Findings"`
+	FollowUpQuestions FollowUpQuestionList `json:"followUpQuestions" xml:"FollowUpQuestions"`
+	Status            string               `json:"status" xml:"Status"`
+}
+
 type ControlAssessment struct {
 	ControlAssessmentResult string           `json:"controlAssessmentResult" xml:"ControlAssessmentResult"`
 	ControlId               string           `json:"controlId" xml:"ControlId"`
+	ControlSummary          interface{}      `json:"controlSummary" xml:"ControlSummary"`
 	Errors                  ControlErrorList `json:"errors" xml:"Errors"`
+	VerificationSource      string           `json:"verificationSource" xml:"VerificationSource"`
 }
 
 type ControlError struct {
 	Code    string         `json:"code" xml:"Code"`
 	Message string         `json:"message" xml:"Message"`
 	Scope   ErrorScopeList `json:"scope" xml:"Scope"`
+}
+
+type ControlInput struct {
+	ControlId string      `json:"controlId" xml:"ControlId"`
+	Input     interface{} `json:"input" xml:"Input"`
 }
 
 type DataProductEntityIdFilter struct {
@@ -299,20 +330,23 @@ type EntityRequest struct {
 }
 
 type EntitySummary struct {
-	AmiProductSummary             *AmiProductSummary             `json:"amiProductSummary" xml:"AmiProductSummary"`
-	ContainerProductSummary       *ContainerProductSummary       `json:"containerProductSummary" xml:"ContainerProductSummary"`
-	DataProductSummary            *DataProductSummary            `json:"dataProductSummary" xml:"DataProductSummary"`
-	EntityArn                     string                         `json:"entityArn" xml:"EntityArn"`
-	EntityId                      string                         `json:"entityId" xml:"EntityId"`
-	EntityType                    string                         `json:"entityType" xml:"EntityType"`
-	LastModifiedDate              string                         `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	MachineLearningProductSummary *MachineLearningProductSummary `json:"machineLearningProductSummary" xml:"MachineLearningProductSummary"`
-	Name                          string                         `json:"name" xml:"Name"`
-	OfferSetSummary               *OfferSetSummary               `json:"offerSetSummary" xml:"OfferSetSummary"`
-	OfferSummary                  *OfferSummary                  `json:"offerSummary" xml:"OfferSummary"`
-	ResaleAuthorizationSummary    *ResaleAuthorizationSummary    `json:"resaleAuthorizationSummary" xml:"ResaleAuthorizationSummary"`
-	SaaSProductSummary            *SaaSProductSummary            `json:"saaSProductSummary" xml:"SaaSProductSummary"`
-	Visibility                    string                         `json:"visibility" xml:"Visibility"`
+	AmiProductSummary                       *AmiProductSummary                       `json:"amiProductSummary" xml:"AmiProductSummary"`
+	ContainerProductSummary                 *ContainerProductSummary                 `json:"containerProductSummary" xml:"ContainerProductSummary"`
+	DataProductSummary                      *DataProductSummary                      `json:"dataProductSummary" xml:"DataProductSummary"`
+	EntityArn                               string                                   `json:"entityArn" xml:"EntityArn"`
+	EntityId                                string                                   `json:"entityId" xml:"EntityId"`
+	EntityType                              string                                   `json:"entityType" xml:"EntityType"`
+	ExpressPrivateOfferConfigurationSummary *ExpressPrivateOfferConfigurationSummary `json:"expressPrivateOfferConfigurationSummary" xml:"ExpressPrivateOfferConfigurationSummary"`
+	LastModifiedDate                        string                                   `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	MachineLearningProductSummary           *MachineLearningProductSummary           `json:"machineLearningProductSummary" xml:"MachineLearningProductSummary"`
+	Name                                    string                                   `json:"name" xml:"Name"`
+	OfferSetSummary                         *OfferSetSummary                         `json:"offerSetSummary" xml:"OfferSetSummary"`
+	OfferSummary                            *OfferSummary                            `json:"offerSummary" xml:"OfferSummary"`
+	PrincipalOfferSummary                   *PrincipalOfferSummary                   `json:"principalOfferSummary" xml:"PrincipalOfferSummary"`
+	ResaleAuthorizationSummary              *ResaleAuthorizationSummary              `json:"resaleAuthorizationSummary" xml:"ResaleAuthorizationSummary"`
+	SaaSProductSummary                      *SaaSProductSummary                      `json:"saaSProductSummary" xml:"SaaSProductSummary"`
+	SubsidiaryAuthorizationSummary          *SubsidiaryAuthorizationSummary          `json:"subsidiaryAuthorizationSummary" xml:"SubsidiaryAuthorizationSummary"`
+	Visibility                              string                                   `json:"visibility" xml:"Visibility"`
 }
 
 type ErrorDetail struct {
@@ -325,9 +359,54 @@ type ErrorScope struct {
 	Value string `json:"value" xml:"Value"`
 }
 
+type ExpressPrivateOfferConfigurationEntityIdFilter struct {
+	ValueList ExpressPrivateOfferConfigurationEntityIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type ExpressPrivateOfferConfigurationFilters struct {
+	EntityId  *ExpressPrivateOfferConfigurationEntityIdFilter  `json:"entityId" xml:"EntityId"`
+	ProductId *ExpressPrivateOfferConfigurationProductIdFilter `json:"productId" xml:"ProductId"`
+	State     *ExpressPrivateOfferConfigurationStateFilter     `json:"state" xml:"State"`
+}
+
+type ExpressPrivateOfferConfigurationProductIdFilter struct {
+	ValueList ExpressPrivateOfferConfigurationProductIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type ExpressPrivateOfferConfigurationSort struct {
+	SortBy    string `json:"sortBy" xml:"SortBy"`
+	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type ExpressPrivateOfferConfigurationStateFilter struct {
+	ValueList ExpressPrivateOfferConfigurationStateFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type ExpressPrivateOfferConfigurationSummary struct {
+	ProductId string `json:"productId" xml:"ProductId"`
+	State     string `json:"state" xml:"State"`
+}
+
+type FeatureRecommendation struct {
+	Action    string `json:"action" xml:"Action"`
+	FeatureId string `json:"featureId" xml:"FeatureId"`
+	Rationale string `json:"rationale" xml:"Rationale"`
+	Severity  string `json:"severity" xml:"Severity"`
+	Status    string `json:"status" xml:"Status"`
+}
+
+type FeatureRecommendations struct {
+	Recommendations FeatureRecommendationList `json:"recommendations" xml:"Recommendations"`
+}
+
 type Filter struct {
 	Name      string    `json:"name" xml:"Name"`
 	ValueList ValueList `json:"valueList" xml:"ValueList"`
+}
+
+type FollowUpQuestion struct {
+	Justification string `json:"justification" xml:"Justification"`
+	Question      string `json:"question" xml:"Question"`
 }
 
 type GetResourcePolicyRequest struct {
@@ -391,6 +470,39 @@ type ListTagsForResourceResponse struct {
 	Tags        TagList `json:"tags" xml:"Tags"`
 }
 
+type ListingCaseStudy struct {
+	Id        string `json:"id" xml:"Id"`
+	Rationale string `json:"rationale" xml:"Rationale"`
+	Title     string `json:"title" xml:"Title"`
+}
+
+type ListingFinding struct {
+	Action      string `json:"action" xml:"Action"`
+	Description string `json:"description" xml:"Description"`
+	Severity    string `json:"severity" xml:"Severity"`
+	Status      string `json:"status" xml:"Status"`
+}
+
+type ListingQualitySummary struct {
+	EntityRevision string `json:"entityRevision" xml:"EntityRevision"`
+	Tier           string `json:"tier" xml:"Tier"`
+}
+
+type ListingRecommendationsSummary struct {
+	EntityRevision string `json:"entityRevision" xml:"EntityRevision"`
+	Tier           string `json:"tier" xml:"Tier"`
+}
+
+type ListingUseCase struct {
+	Group          string `json:"group" xml:"Group"`
+	Id             string `json:"id" xml:"Id"`
+	Name           string `json:"name" xml:"Name"`
+	Rank           int32  `json:"rank" xml:"Rank"`
+	Rationale      string `json:"rationale" xml:"Rationale"`
+	Subgroup       string `json:"subgroup" xml:"Subgroup"`
+	UseCaseDetails string `json:"useCaseDetails" xml:"UseCaseDetails"`
+}
+
 type MachineLearningProductEntityIdFilter struct {
 	ValueList MachineLearningProductEntityIdFilterValueList `json:"valueList" xml:"ValueList"`
 }
@@ -452,20 +564,21 @@ type OfferEntityIdFilter struct {
 }
 
 type OfferFilters struct {
-	AvailabilityEndDate   *OfferAvailabilityEndDateFilter   `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
-	BuyerAccounts         *OfferBuyerAccountsFilter         `json:"buyerAccounts" xml:"BuyerAccounts"`
-	CreatedBySource       *OfferCreatedBySourceFilter       `json:"createdBySource" xml:"CreatedBySource"`
-	EntityId              *OfferEntityIdFilter              `json:"entityId" xml:"EntityId"`
-	LastModifiedDate      *OfferLastModifiedDateFilter      `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	Name                  *OfferNameFilter                  `json:"name" xml:"Name"`
-	OfferSetId            *OfferSetIdFilter                 `json:"offerSetId" xml:"OfferSetId"`
-	ProductId             *OfferProductIdFilter             `json:"productId" xml:"ProductId"`
-	ReleaseDate           *OfferReleaseDateFilter           `json:"releaseDate" xml:"ReleaseDate"`
-	ResaleAuthorizationId *OfferResaleAuthorizationIdFilter `json:"resaleAuthorizationId" xml:"ResaleAuthorizationId"`
-	State                 *OfferStateFilter                 `json:"state" xml:"State"`
-	TargetAgreementId     *OfferTargetAgreementIdFilter     `json:"targetAgreementId" xml:"TargetAgreementId"`
-	TargetAgreementIntent *OfferTargetAgreementIntentFilter `json:"targetAgreementIntent" xml:"TargetAgreementIntent"`
-	Targeting             *OfferTargetingFilter             `json:"targeting" xml:"Targeting"`
+	AvailabilityEndDate       *OfferAvailabilityEndDateFilter       `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
+	BuyerAccounts             *OfferBuyerAccountsFilter             `json:"buyerAccounts" xml:"BuyerAccounts"`
+	CreatedBySource           *OfferCreatedBySourceFilter           `json:"createdBySource" xml:"CreatedBySource"`
+	EntityId                  *OfferEntityIdFilter                  `json:"entityId" xml:"EntityId"`
+	LastModifiedDate          *OfferLastModifiedDateFilter          `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	Name                      *OfferNameFilter                      `json:"name" xml:"Name"`
+	OfferSetId                *OfferSetIdFilter                     `json:"offerSetId" xml:"OfferSetId"`
+	ProductId                 *OfferProductIdFilter                 `json:"productId" xml:"ProductId"`
+	ReleaseDate               *OfferReleaseDateFilter               `json:"releaseDate" xml:"ReleaseDate"`
+	ResaleAuthorizationId     *OfferResaleAuthorizationIdFilter     `json:"resaleAuthorizationId" xml:"ResaleAuthorizationId"`
+	State                     *OfferStateFilter                     `json:"state" xml:"State"`
+	SubsidiaryAuthorizationId *OfferSubsidiaryAuthorizationIdFilter `json:"subsidiaryAuthorizationId" xml:"SubsidiaryAuthorizationId"`
+	TargetAgreementId         *OfferTargetAgreementIdFilter         `json:"targetAgreementId" xml:"TargetAgreementId"`
+	TargetAgreementIntent     *OfferTargetAgreementIntentFilter     `json:"targetAgreementIntent" xml:"TargetAgreementIntent"`
+	Targeting                 *OfferTargetingFilter                 `json:"targeting" xml:"Targeting"`
 }
 
 type OfferLastModifiedDateFilter struct {
@@ -573,19 +686,24 @@ type OfferStateFilter struct {
 	ValueList OfferStateFilterValueList `json:"valueList" xml:"ValueList"`
 }
 
+type OfferSubsidiaryAuthorizationIdFilter struct {
+	ValueList OfferSubsidiaryAuthorizationIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
 type OfferSummary struct {
-	AvailabilityEndDate   string                 `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
-	BuyerAccounts         OfferBuyerAccountsList `json:"buyerAccounts" xml:"BuyerAccounts"`
-	CreatedBySource       string                 `json:"createdBySource" xml:"CreatedBySource"`
-	Name                  string                 `json:"name" xml:"Name"`
-	OfferSetId            string                 `json:"offerSetId" xml:"OfferSetId"`
-	ProductId             string                 `json:"productId" xml:"ProductId"`
-	ReleaseDate           string                 `json:"releaseDate" xml:"ReleaseDate"`
-	ResaleAuthorizationId string                 `json:"resaleAuthorizationId" xml:"ResaleAuthorizationId"`
-	State                 string                 `json:"state" xml:"State"`
-	TargetAgreementId     string                 `json:"targetAgreementId" xml:"TargetAgreementId"`
-	TargetAgreementIntent string                 `json:"targetAgreementIntent" xml:"TargetAgreementIntent"`
-	Targeting             OfferTargetingList     `json:"targeting" xml:"Targeting"`
+	AvailabilityEndDate       string                 `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
+	BuyerAccounts             OfferBuyerAccountsList `json:"buyerAccounts" xml:"BuyerAccounts"`
+	CreatedBySource           string                 `json:"createdBySource" xml:"CreatedBySource"`
+	Name                      string                 `json:"name" xml:"Name"`
+	OfferSetId                string                 `json:"offerSetId" xml:"OfferSetId"`
+	ProductId                 string                 `json:"productId" xml:"ProductId"`
+	ReleaseDate               string                 `json:"releaseDate" xml:"ReleaseDate"`
+	ResaleAuthorizationId     string                 `json:"resaleAuthorizationId" xml:"ResaleAuthorizationId"`
+	State                     string                 `json:"state" xml:"State"`
+	SubsidiaryAuthorizationId string                 `json:"subsidiaryAuthorizationId" xml:"SubsidiaryAuthorizationId"`
+	TargetAgreementId         string                 `json:"targetAgreementId" xml:"TargetAgreementId"`
+	TargetAgreementIntent     string                 `json:"targetAgreementIntent" xml:"TargetAgreementIntent"`
+	Targeting                 OfferTargetingList     `json:"targeting" xml:"Targeting"`
 }
 
 type OfferTargetAgreementIdFilter struct {
@@ -600,12 +718,113 @@ type OfferTargetingFilter struct {
 	ValueList OfferTargetingFilterValueList `json:"valueList" xml:"ValueList"`
 }
 
+type PrincipalOfferAcceptanceStrategyFilter struct {
+	ValueList PrincipalOfferAcceptanceStrategyFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type PrincipalOfferAvailabilityEndDateFilter struct {
+	DateRange *PrincipalOfferAvailabilityEndDateFilterDateRange `json:"dateRange" xml:"DateRange"`
+}
+
+type PrincipalOfferAvailabilityEndDateFilterDateRange struct {
+	AfterValue  string `json:"afterValue" xml:"AfterValue"`
+	BeforeValue string `json:"beforeValue" xml:"BeforeValue"`
+}
+
+type PrincipalOfferBuyerAccountsFilter struct {
+	WildCardValue string `json:"wildCardValue" xml:"WildCardValue"`
+}
+
+type PrincipalOfferEntityIdFilter struct {
+	ValueList PrincipalOfferEntityIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type PrincipalOfferFilters struct {
+	AcceptanceStrategy    *PrincipalOfferAcceptanceStrategyFilter    `json:"acceptanceStrategy" xml:"AcceptanceStrategy"`
+	AvailabilityEndDate   *PrincipalOfferAvailabilityEndDateFilter   `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
+	BuyerAccounts         *PrincipalOfferBuyerAccountsFilter         `json:"buyerAccounts" xml:"BuyerAccounts"`
+	EntityId              *PrincipalOfferEntityIdFilter              `json:"entityId" xml:"EntityId"`
+	LastModifiedDate      *PrincipalOfferLastModifiedDateFilter      `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	Name                  *PrincipalOfferNameFilter                  `json:"name" xml:"Name"`
+	ReleaseDate           *PrincipalOfferReleaseDateFilter           `json:"releaseDate" xml:"ReleaseDate"`
+	State                 *PrincipalOfferStateFilter                 `json:"state" xml:"State"`
+	TargetAgreementId     *PrincipalOfferTargetAgreementIdFilter     `json:"targetAgreementId" xml:"TargetAgreementId"`
+	TargetAgreementIntent *PrincipalOfferTargetAgreementIntentFilter `json:"targetAgreementIntent" xml:"TargetAgreementIntent"`
+}
+
+type PrincipalOfferLastModifiedDateFilter struct {
+	DateRange *PrincipalOfferLastModifiedDateFilterDateRange `json:"dateRange" xml:"DateRange"`
+}
+
+type PrincipalOfferLastModifiedDateFilterDateRange struct {
+	AfterValue  string `json:"afterValue" xml:"AfterValue"`
+	BeforeValue string `json:"beforeValue" xml:"BeforeValue"`
+}
+
+type PrincipalOfferNameFilter struct {
+	ValueList     PrincipalOfferNameFilterValueList `json:"valueList" xml:"ValueList"`
+	WildCardValue string                            `json:"wildCardValue" xml:"WildCardValue"`
+}
+
+type PrincipalOfferReleaseDateFilter struct {
+	DateRange *PrincipalOfferReleaseDateFilterDateRange `json:"dateRange" xml:"DateRange"`
+}
+
+type PrincipalOfferReleaseDateFilterDateRange struct {
+	AfterValue  string `json:"afterValue" xml:"AfterValue"`
+	BeforeValue string `json:"beforeValue" xml:"BeforeValue"`
+}
+
+type PrincipalOfferSort struct {
+	SortBy    string `json:"sortBy" xml:"SortBy"`
+	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type PrincipalOfferStateFilter struct {
+	ValueList PrincipalOfferStateFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type PrincipalOfferSummary struct {
+	AcceptanceStrategy    string                          `json:"acceptanceStrategy" xml:"AcceptanceStrategy"`
+	AvailabilityEndDate   string                          `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
+	BuyerAccounts         PrincipalOfferBuyerAccountsList `json:"buyerAccounts" xml:"BuyerAccounts"`
+	Name                  string                          `json:"name" xml:"Name"`
+	ReleaseDate           string                          `json:"releaseDate" xml:"ReleaseDate"`
+	State                 string                          `json:"state" xml:"State"`
+	TargetAgreementId     string                          `json:"targetAgreementId" xml:"TargetAgreementId"`
+	TargetAgreementIntent string                          `json:"targetAgreementIntent" xml:"TargetAgreementIntent"`
+}
+
+type PrincipalOfferTargetAgreementIdFilter struct {
+	ValueList PrincipalOfferTargetAgreementIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type PrincipalOfferTargetAgreementIntentFilter struct {
+	ValueList PrincipalOfferTargetAgreementIntentFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type ProductContentRecommendations struct {
+	AdditionalResources *ContentRecommendation `json:"additionalResources" xml:"AdditionalResources"`
+	Categories          *ContentRecommendation `json:"categories" xml:"Categories"`
+	Citations           CitationList           `json:"citations" xml:"Citations"`
+	Highlights          *ContentRecommendation `json:"highlights" xml:"Highlights"`
+	LongDescription     *ContentRecommendation `json:"longDescription" xml:"LongDescription"`
+	ProductTitle        *ContentRecommendation `json:"productTitle" xml:"ProductTitle"`
+	SearchKeywords      *ContentRecommendation `json:"searchKeywords" xml:"SearchKeywords"`
+	ShortDescription    *ContentRecommendation `json:"shortDescription" xml:"ShortDescription"`
+	SupportDescription  *ContentRecommendation `json:"supportDescription" xml:"SupportDescription"`
+}
+
 type PutResourcePolicyRequest struct {
 	Policy      string `json:"policy" xml:"Policy"`
 	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
 }
 
 type PutResourcePolicyResponse struct {
+}
+
+type RecommendationCitation struct {
+	Url string `json:"url" xml:"Url"`
 }
 
 type ResaleAuthorizationAvailabilityEndDateFilter struct {
@@ -636,6 +855,7 @@ type ResaleAuthorizationFilters struct {
 	AvailabilityEndDate   *ResaleAuthorizationAvailabilityEndDateFilter   `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
 	CreatedDate           *ResaleAuthorizationCreatedDateFilter           `json:"createdDate" xml:"CreatedDate"`
 	EntityId              *ResaleAuthorizationEntityIdFilter              `json:"entityId" xml:"EntityId"`
+	IssuerAccountId       *ResaleAuthorizationIssuerAccountIdFilter       `json:"issuerAccountId" xml:"IssuerAccountId"`
 	LastModifiedDate      *ResaleAuthorizationLastModifiedDateFilter      `json:"lastModifiedDate" xml:"LastModifiedDate"`
 	ManufacturerAccountId *ResaleAuthorizationManufacturerAccountIdFilter `json:"manufacturerAccountId" xml:"ManufacturerAccountId"`
 	ManufacturerLegalName *ResaleAuthorizationManufacturerLegalNameFilter `json:"manufacturerLegalName" xml:"ManufacturerLegalName"`
@@ -646,7 +866,12 @@ type ResaleAuthorizationFilters struct {
 	ResellerAccountID     *ResaleAuthorizationResellerAccountIDFilter     `json:"resellerAccountID" xml:"ResellerAccountID"`
 	ResellerLegalName     *ResaleAuthorizationResellerLegalNameFilter     `json:"resellerLegalName" xml:"ResellerLegalName"`
 	ResellerRole          *ResaleAuthorizationResellerRoleFilter          `json:"resellerRole" xml:"ResellerRole"`
+	SourceAuthorization   *ResaleAuthorizationSourceAuthorizationFilter   `json:"sourceAuthorization" xml:"SourceAuthorization"`
 	Status                *ResaleAuthorizationStatusFilter                `json:"status" xml:"Status"`
+}
+
+type ResaleAuthorizationIssuerAccountIdFilter struct {
+	ValueList ResaleAuthorizationIssuerAccountIdFilterValueList `json:"valueList" xml:"ValueList"`
 }
 
 type ResaleAuthorizationLastModifiedDateFilter struct {
@@ -706,6 +931,10 @@ type ResaleAuthorizationSort struct {
 	SortOrder string `json:"sortOrder" xml:"SortOrder"`
 }
 
+type ResaleAuthorizationSourceAuthorizationFilter struct {
+	ValueList ResaleAuthorizationSourceAuthorizationFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
 type ResaleAuthorizationStatusFilter struct {
 	ValueList ResaleAuthorizationStatusFilterValueList `json:"valueList" xml:"ValueList"`
 }
@@ -713,6 +942,7 @@ type ResaleAuthorizationStatusFilter struct {
 type ResaleAuthorizationSummary struct {
 	AvailabilityEndDate   string `json:"availabilityEndDate" xml:"AvailabilityEndDate"`
 	CreatedDate           string `json:"createdDate" xml:"CreatedDate"`
+	IssuerAccountId       string `json:"issuerAccountId" xml:"IssuerAccountId"`
 	ManufacturerAccountId string `json:"manufacturerAccountId" xml:"ManufacturerAccountId"`
 	ManufacturerLegalName string `json:"manufacturerLegalName" xml:"ManufacturerLegalName"`
 	Name                  string `json:"name" xml:"Name"`
@@ -722,6 +952,7 @@ type ResaleAuthorizationSummary struct {
 	ResellerAccountID     string `json:"resellerAccountID" xml:"ResellerAccountID"`
 	ResellerLegalName     string `json:"resellerLegalName" xml:"ResellerLegalName"`
 	ResellerRole          string `json:"resellerRole" xml:"ResellerRole"`
+	SourceAuthorization   string `json:"sourceAuthorization" xml:"SourceAuthorization"`
 	Status                string `json:"status" xml:"Status"`
 }
 
@@ -764,9 +995,33 @@ type SaaSProductVisibilityFilter struct {
 	ValueList SaaSProductVisibilityFilterValueList `json:"valueList" xml:"ValueList"`
 }
 
+type SolutionContentRecommendations struct {
+	AdditionalResources *ContentRecommendation `json:"additionalResources" xml:"AdditionalResources"`
+	CaseStudies         *ContentRecommendation `json:"caseStudies" xml:"CaseStudies"`
+	Citations           CitationList           `json:"citations" xml:"Citations"`
+	IntegrationDetails  *ContentRecommendation `json:"integrationDetails" xml:"IntegrationDetails"`
+	LongDescription     *ContentRecommendation `json:"longDescription" xml:"LongDescription"`
+	ShortDescription    *ContentRecommendation `json:"shortDescription" xml:"ShortDescription"`
+	Title               *ContentRecommendation `json:"title" xml:"Title"`
+	UseCases            *ContentRecommendation `json:"useCases" xml:"UseCases"`
+}
+
 type Sort struct {
 	SortBy    string `json:"sortBy" xml:"SortBy"`
 	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type StartAssessmentRequest struct {
+	Catalog     string           `json:"catalog" xml:"Catalog"`
+	ClientToken string           `json:"clientToken" xml:"ClientToken"`
+	Controls    ControlInputList `json:"controls" xml:"Controls"`
+	EntityId    string           `json:"entityId" xml:"EntityId"`
+	FrameworkId string           `json:"frameworkId" xml:"FrameworkId"`
+	Tags        TagMap           `json:"tags" xml:"Tags"`
+}
+
+type StartAssessmentResponse struct {
+	AssessmentId string `json:"assessmentId" xml:"AssessmentId"`
 }
 
 type StartChangeSetRequest struct {
@@ -783,6 +1038,75 @@ type StartChangeSetResponse struct {
 	ChangeSetId  string `json:"changeSetId" xml:"ChangeSetId"`
 }
 
+type SubsidiaryAuthorizationCreatedDateFilter struct {
+	DateRange *SubsidiaryAuthorizationCreatedDateFilterDateRange `json:"dateRange" xml:"DateRange"`
+}
+
+type SubsidiaryAuthorizationCreatedDateFilterDateRange struct {
+	AfterValue  string `json:"afterValue" xml:"AfterValue"`
+	BeforeValue string `json:"beforeValue" xml:"BeforeValue"`
+}
+
+type SubsidiaryAuthorizationEntityIdFilter struct {
+	ValueList SubsidiaryAuthorizationEntityIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type SubsidiaryAuthorizationFilters struct {
+	CreatedDate         *SubsidiaryAuthorizationCreatedDateFilter         `json:"createdDate" xml:"CreatedDate"`
+	EntityId            *SubsidiaryAuthorizationEntityIdFilter            `json:"entityId" xml:"EntityId"`
+	LastModifiedDate    *SubsidiaryAuthorizationLastModifiedDateFilter    `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	Name                *SubsidiaryAuthorizationNameFilter                `json:"name" xml:"Name"`
+	ResourceId          *SubsidiaryAuthorizationResourceIdFilter          `json:"resourceId" xml:"ResourceId"`
+	ResourceName        *SubsidiaryAuthorizationResourceNameFilter        `json:"resourceName" xml:"ResourceName"`
+	Status              *SubsidiaryAuthorizationStatusFilter              `json:"status" xml:"Status"`
+	SubsidiaryAccountId *SubsidiaryAuthorizationSubsidiaryAccountIdFilter `json:"subsidiaryAccountId" xml:"SubsidiaryAccountId"`
+}
+
+type SubsidiaryAuthorizationLastModifiedDateFilter struct {
+	DateRange *SubsidiaryAuthorizationLastModifiedDateFilterDateRange `json:"dateRange" xml:"DateRange"`
+}
+
+type SubsidiaryAuthorizationLastModifiedDateFilterDateRange struct {
+	AfterValue  string `json:"afterValue" xml:"AfterValue"`
+	BeforeValue string `json:"beforeValue" xml:"BeforeValue"`
+}
+
+type SubsidiaryAuthorizationNameFilter struct {
+	ValueList     SubsidiaryAuthorizationNameFilterValueList `json:"valueList" xml:"ValueList"`
+	WildCardValue string                                     `json:"wildCardValue" xml:"WildCardValue"`
+}
+
+type SubsidiaryAuthorizationResourceIdFilter struct {
+	ValueList SubsidiaryAuthorizationResourceIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type SubsidiaryAuthorizationResourceNameFilter struct {
+	ValueList     SubsidiaryAuthorizationResourceNameFilterValueList `json:"valueList" xml:"ValueList"`
+	WildCardValue string                                             `json:"wildCardValue" xml:"WildCardValue"`
+}
+
+type SubsidiaryAuthorizationSort struct {
+	SortBy    string `json:"sortBy" xml:"SortBy"`
+	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type SubsidiaryAuthorizationStatusFilter struct {
+	ValueList SubsidiaryAuthorizationStatusFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type SubsidiaryAuthorizationSubsidiaryAccountIdFilter struct {
+	ValueList SubsidiaryAuthorizationSubsidiaryAccountIdFilterValueList `json:"valueList" xml:"ValueList"`
+}
+
+type SubsidiaryAuthorizationSummary struct {
+	CreatedDate         string `json:"createdDate" xml:"CreatedDate"`
+	Name                string `json:"name" xml:"Name"`
+	ResourceId          string `json:"resourceId" xml:"ResourceId"`
+	ResourceName        string `json:"resourceName" xml:"ResourceName"`
+	Status              string `json:"status" xml:"Status"`
+	SubsidiaryAccountId string `json:"subsidiaryAccountId" xml:"SubsidiaryAccountId"`
+}
+
 type Tag struct {
 	Key   string `json:"key" xml:"Key"`
 	Value string `json:"value" xml:"Value"`
@@ -796,12 +1120,27 @@ type TagResourceRequest struct {
 type TagResourceResponse struct {
 }
 
+type TextAlternative struct {
+	Rationale string `json:"rationale" xml:"Rationale"`
+	Value     string `json:"value" xml:"Value"`
+}
+
+type TextListAlternative struct {
+	Rationale string        `json:"rationale" xml:"Rationale"`
+	Value     FieldTextList `json:"value" xml:"Value"`
+}
+
 type UntagResourceRequest struct {
 	ResourceArn string     `json:"resourceArn" xml:"ResourceArn"`
 	TagKeys     TagKeyList `json:"tagKeys" xml:"TagKeys"`
 }
 
 type UntagResourceResponse struct {
+}
+
+type UseCasesAlternative struct {
+	Rationale string      `json:"rationale" xml:"Rationale"`
+	Value     UseCaseList `json:"value" xml:"Value"`
 }
 
 type ValidationExceptionField struct {
@@ -813,6 +1152,10 @@ type ValidationExceptionField struct {
 	Reason     string `json:"reason" xml:"Reason"`
 }
 
+type AdditionalResourceList []*AdditionalResource
+
+type AdditionalResourcesAlternativeList []*AdditionalResourcesAlternative
+
 type AmiProductEntityIdFilterValueList []string
 
 type AmiProductTitleFilterValueList []string
@@ -821,9 +1164,15 @@ type AmiProductVisibilityFilterValueList []string
 
 type AssessmentSummaryList []*AssessmentSummary
 
+type CaseStudiesAlternativeList []*CaseStudiesAlternative
+
+type CaseStudyList []*ListingCaseStudy
+
 type ChangeSetDescription []*ChangeSummary
 
 type ChangeSetSummaryList []*ChangeSetSummaryListItem
+
+type CitationList []*RecommendationCitation
 
 type ContainerProductEntityIdFilterValueList []string
 
@@ -835,11 +1184,15 @@ type ControlAssessmentList []*ControlAssessment
 
 type ControlErrorList []*ControlError
 
+type ControlInputList []*ControlInput
+
 type DataProductEntityIdFilterValueList []string
 
 type DataProductTitleFilterValueList []string
 
 type DataProductVisibilityFilterValueList []string
+
+type EntityIdList []string
 
 type EntityRequestList []*EntityRequest
 
@@ -849,7 +1202,21 @@ type ErrorDetailList []*ErrorDetail
 
 type ErrorScopeList []*ErrorScope
 
+type ExpressPrivateOfferConfigurationEntityIdFilterValueList []string
+
+type ExpressPrivateOfferConfigurationProductIdFilterValueList []string
+
+type ExpressPrivateOfferConfigurationStateFilterValueList []string
+
+type FeatureRecommendationList []*FeatureRecommendation
+
+type FieldTextList []string
+
 type FilterList []*Filter
+
+type FindingList []*ListingFinding
+
+type FollowUpQuestionList []*FollowUpQuestion
 
 type MachineLearningProductEntityIdFilterValueList []string
 
@@ -885,6 +1252,8 @@ type OfferSetStateFilterValueList []string
 
 type OfferStateFilterValueList []string
 
+type OfferSubsidiaryAuthorizationIdFilterValueList []string
+
 type OfferTargetAgreementIdFilterValueList []string
 
 type OfferTargetAgreementIntentFilterValueList []string
@@ -893,6 +1262,20 @@ type OfferTargetingFilterValueList []string
 
 type OfferTargetingList []string
 
+type PrincipalOfferAcceptanceStrategyFilterValueList []string
+
+type PrincipalOfferBuyerAccountsList []string
+
+type PrincipalOfferEntityIdFilterValueList []string
+
+type PrincipalOfferNameFilterValueList []string
+
+type PrincipalOfferStateFilterValueList []string
+
+type PrincipalOfferTargetAgreementIdFilterValueList []string
+
+type PrincipalOfferTargetAgreementIntentFilterValueList []string
+
 type RequestedChangeList []*Change
 
 type ResaleAuthorizationAvailabilityEndDateFilterValueList []string
@@ -900,6 +1283,8 @@ type ResaleAuthorizationAvailabilityEndDateFilterValueList []string
 type ResaleAuthorizationCreatedDateFilterValueList []string
 
 type ResaleAuthorizationEntityIdFilterValueList []string
+
+type ResaleAuthorizationIssuerAccountIdFilterValueList []string
 
 type ResaleAuthorizationManufacturerAccountIdFilterValueList []string
 
@@ -919,6 +1304,8 @@ type ResaleAuthorizationResellerLegalNameFilterValueList []string
 
 type ResaleAuthorizationResellerRoleFilterValueList []string
 
+type ResaleAuthorizationSourceAuthorizationFilterValueList []string
+
 type ResaleAuthorizationStatusFilterValueList []string
 
 type ResourceIdList []string
@@ -929,9 +1316,29 @@ type SaaSProductTitleFilterValueList []string
 
 type SaaSProductVisibilityFilterValueList []string
 
+type SubsidiaryAuthorizationEntityIdFilterValueList []string
+
+type SubsidiaryAuthorizationNameFilterValueList []string
+
+type SubsidiaryAuthorizationResourceIdFilterValueList []string
+
+type SubsidiaryAuthorizationResourceNameFilterValueList []string
+
+type SubsidiaryAuthorizationStatusFilterValueList []string
+
+type SubsidiaryAuthorizationSubsidiaryAccountIdFilterValueList []string
+
 type TagKeyList []string
 
 type TagList []*Tag
+
+type TextAlternativeList []*TextAlternative
+
+type TextListAlternativeList []*TextListAlternative
+
+type UseCaseList []*ListingUseCase
+
+type UseCasesAlternativeList []*UseCasesAlternative
 
 type ValidationExceptionFieldList []*ValidationExceptionField
 
@@ -940,6 +1347,12 @@ type ValueList []string
 type EntityDetails map[string]*EntityDetail
 
 type Errors map[string]*BatchDescribeErrorDetail
+
+type TagMap map[string]string
+
+type ContentAlternatives interface{}
+
+type ControlSummary interface{}
 
 type EntityTypeFilters interface{}
 
@@ -950,3 +1363,5 @@ type FrameworkFilters interface{}
 type FrameworkSummary interface{}
 
 type JsonDocumentType interface{}
+
+type ListingRecommendations interface{}

@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AssociateRepositories(ctx context.Context, input *AssociateRepositoriesRequest) (*AssociateRepositoriesResponse, error) {
+	return nil, fmt.Errorf("AssociateRepositories: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchCheckLayerAvailability(ctx context.Context, input *BatchCheckLayerAvailabilityRequest) (*BatchCheckLayerAvailabilityResponse, error) {
 	return nil, fmt.Errorf("BatchCheckLayerAvailability: %w", ErrNotImplemented)
 }
@@ -23,8 +27,20 @@ func (b *BaseProvider) CompleteLayerUpload(ctx context.Context, input *CompleteL
 	return nil, fmt.Errorf("CompleteLayerUpload: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreatePremiumRepository(ctx context.Context, input *CreatePremiumRepositoryRequest) (*CreatePremiumRepositoryResponse, error) {
+	return nil, fmt.Errorf("CreatePremiumRepository: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateRepository(ctx context.Context, input *CreateRepositoryRequest) (*CreateRepositoryResponse, error) {
 	return nil, fmt.Errorf("CreateRepository: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeletePremiumRepository(ctx context.Context, input *DeletePremiumRepositoryRequest) (*DeletePremiumRepositoryResponse, error) {
+	return nil, fmt.Errorf("DeletePremiumRepository: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeletePremiumRepositoryPolicy(ctx context.Context, input *DeletePremiumRepositoryPolicyRequest) (*DeletePremiumRepositoryPolicyResponse, error) {
+	return nil, fmt.Errorf("DeletePremiumRepositoryPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteRepository(ctx context.Context, input *DeleteRepositoryRequest) (*DeleteRepositoryResponse, error) {
@@ -35,12 +51,32 @@ func (b *BaseProvider) DeleteRepositoryPolicy(ctx context.Context, input *Delete
 	return nil, fmt.Errorf("DeleteRepositoryPolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeEntitledImageTags(ctx context.Context, input *DescribeEntitledImageTagsRequest) (*DescribeEntitledImageTagsResponse, error) {
+	return nil, fmt.Errorf("DescribeEntitledImageTags: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeEntitledImages(ctx context.Context, input *DescribeEntitledImagesRequest) (*DescribeEntitledImagesResponse, error) {
+	return nil, fmt.Errorf("DescribeEntitledImages: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeEntitledRepositories(ctx context.Context, input *DescribeEntitledRepositoriesRequest) (*DescribeEntitledRepositoriesResponse, error) {
+	return nil, fmt.Errorf("DescribeEntitledRepositories: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeImageScanFindings(ctx context.Context, input *DescribeImageScanFindingsRequest) (*DescribeImageScanFindingsResponse, error) {
+	return nil, fmt.Errorf("DescribeImageScanFindings: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeImageTags(ctx context.Context, input *DescribeImageTagsRequest) (*DescribeImageTagsResponse, error) {
 	return nil, fmt.Errorf("DescribeImageTags: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeImages(ctx context.Context, input *DescribeImagesRequest) (*DescribeImagesResponse, error) {
 	return nil, fmt.Errorf("DescribeImages: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribePremiumRepositories(ctx context.Context, input *DescribePremiumRepositoriesRequest) (*DescribePremiumRepositoriesResponse, error) {
+	return nil, fmt.Errorf("DescribePremiumRepositories: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeRegistries(ctx context.Context, input *DescribeRegistriesRequest) (*DescribeRegistriesResponse, error) {
@@ -51,8 +87,24 @@ func (b *BaseProvider) DescribeRepositories(ctx context.Context, input *Describe
 	return nil, fmt.Errorf("DescribeRepositories: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateRepositories(ctx context.Context, input *DisassociateRepositoriesRequest) (*DisassociateRepositoriesResponse, error) {
+	return nil, fmt.Errorf("DisassociateRepositories: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAuthorizationToken(ctx context.Context, input *GetAuthorizationTokenRequest) (*GetAuthorizationTokenResponse, error) {
 	return nil, fmt.Errorf("GetAuthorizationToken: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDownloadUrlForPublisherReport(ctx context.Context, input *GetDownloadUrlForPublisherReportRequest) (*GetDownloadUrlForPublisherReportResponse, error) {
+	return nil, fmt.Errorf("GetDownloadUrlForPublisherReport: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetPremiumRepositoryCatalogData(ctx context.Context, input *GetPremiumRepositoryCatalogDataRequest) (*GetPremiumRepositoryCatalogDataResponse, error) {
+	return nil, fmt.Errorf("GetPremiumRepositoryCatalogData: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetPremiumRepositoryPolicy(ctx context.Context, input *GetPremiumRepositoryPolicyRequest) (*GetPremiumRepositoryPolicyResponse, error) {
+	return nil, fmt.Errorf("GetPremiumRepositoryPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetRegistryCatalogData(ctx context.Context, input *GetRegistryCatalogDataRequest) (*GetRegistryCatalogDataResponse, error) {
@@ -71,12 +123,24 @@ func (b *BaseProvider) InitiateLayerUpload(ctx context.Context, input *InitiateL
 	return nil, fmt.Errorf("InitiateLayerUpload: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListPublisherReports(ctx context.Context, input *ListPublisherReportsRequest) (*ListPublisherReportsResponse, error) {
+	return nil, fmt.Errorf("ListPublisherReports: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutImage(ctx context.Context, input *PutImageRequest) (*PutImageResponse, error) {
 	return nil, fmt.Errorf("PutImage: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutPremiumRepositoryCatalogData(ctx context.Context, input *PutPremiumRepositoryCatalogDataRequest) (*PutPremiumRepositoryCatalogDataResponse, error) {
+	return nil, fmt.Errorf("PutPremiumRepositoryCatalogData: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutPremiumRepositoryProducts(ctx context.Context, input *PutPremiumRepositoryProductsRequest) (*PutPremiumRepositoryProductsResponse, error) {
+	return nil, fmt.Errorf("PutPremiumRepositoryProducts: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutRegistryCatalogData(ctx context.Context, input *PutRegistryCatalogDataRequest) (*PutRegistryCatalogDataResponse, error) {
@@ -87,8 +151,20 @@ func (b *BaseProvider) PutRepositoryCatalogData(ctx context.Context, input *PutR
 	return nil, fmt.Errorf("PutRepositoryCatalogData: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) SetImageStatus(ctx context.Context, input *SetImageStatusRequest) (*SetImageStatusResponse, error) {
+	return nil, fmt.Errorf("SetImageStatus: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SetPremiumRepositoryPolicy(ctx context.Context, input *SetPremiumRepositoryPolicyRequest) (*SetPremiumRepositoryPolicyResponse, error) {
+	return nil, fmt.Errorf("SetPremiumRepositoryPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) SetRepositoryPolicy(ctx context.Context, input *SetRepositoryPolicyRequest) (*SetRepositoryPolicyResponse, error) {
 	return nil, fmt.Errorf("SetRepositoryPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SetRepositoryState(ctx context.Context, input *SetRepositoryStateRequest) (*SetRepositoryStateResponse, error) {
+	return nil, fmt.Errorf("SetRepositoryState: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {

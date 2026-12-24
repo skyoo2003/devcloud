@@ -23,6 +23,22 @@ func (b *BaseProvider) CreateFeed(ctx context.Context, input *CreateFeedRequest)
 	return nil, fmt.Errorf("CreateFeed: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateFunction(ctx context.Context, input *CreateFunctionRequest) (*CreateFunctionResponse, error) {
+	return nil, fmt.Errorf("CreateFunction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateQuestionSet(ctx context.Context, input *CreateQuestionSetRequest) (*CreateQuestionSetResponse, error) {
+	return nil, fmt.Errorf("CreateQuestionSet: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateQuestionSetVersion(ctx context.Context, input *CreateQuestionSetVersionRequest) (*CreateQuestionSetVersionResponse, error) {
+	return nil, fmt.Errorf("CreateQuestionSetVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateScheduleAction(ctx context.Context, input *CreateScheduleActionRequest) (*CreateScheduleActionResponse, error) {
+	return nil, fmt.Errorf("CreateScheduleAction: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteDictionary(ctx context.Context, input *DeleteDictionaryRequest) (*DeleteDictionaryResponse, error) {
 	return nil, fmt.Errorf("DeleteDictionary: %w", ErrNotImplemented)
 }
@@ -33,6 +49,22 @@ func (b *BaseProvider) DeleteFeed(ctx context.Context, input *DeleteFeedRequest)
 
 func (b *BaseProvider) DeleteFeedPolicy(ctx context.Context, input *DeleteFeedPolicyRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteFeedPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteFunction(ctx context.Context, input *DeleteFunctionRequest) (*DeleteFunctionResponse, error) {
+	return nil, fmt.Errorf("DeleteFunction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteQuestionSet(ctx context.Context, input *DeleteQuestionSetRequest) (*DeleteQuestionSetResponse, error) {
+	return nil, fmt.Errorf("DeleteQuestionSet: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteQuestionSetVersion(ctx context.Context, input *DeleteQuestionSetVersionRequest) (*DeleteQuestionSetVersionResponse, error) {
+	return nil, fmt.Errorf("DeleteQuestionSetVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteScheduleAction(ctx context.Context, input *DeleteScheduleActionRequest) (*DeleteScheduleActionResponse, error) {
+	return nil, fmt.Errorf("DeleteScheduleAction: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisassociateFeed(ctx context.Context, input *DisassociateFeedRequest) (*DisassociateFeedResponse, error) {
@@ -59,12 +91,36 @@ func (b *BaseProvider) GetFixture(ctx context.Context, input *GetFixtureRequest)
 	return nil, fmt.Errorf("GetFixture: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetFunction(ctx context.Context, input *GetFunctionRequest) (*GetFunctionResponse, error) {
+	return nil, fmt.Errorf("GetFunction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetQuestionSet(ctx context.Context, input *GetQuestionSetRequest) (*GetQuestionSetResponse, error) {
+	return nil, fmt.Errorf("GetQuestionSet: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListDictionaries(ctx context.Context, input *ListDictionariesRequest) (*ListDictionariesResponse, error) {
 	return nil, fmt.Errorf("ListDictionaries: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListFeeds(ctx context.Context, input *ListFeedsRequest) (*ListFeedsResponse, error) {
 	return nil, fmt.Errorf("ListFeeds: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListFunctions(ctx context.Context, input *ListFunctionsRequest) (*ListFunctionsResponse, error) {
+	return nil, fmt.Errorf("ListFunctions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListQuestionSetVersions(ctx context.Context, input *ListQuestionSetVersionsRequest) (*ListQuestionSetVersionsResponse, error) {
+	return nil, fmt.Errorf("ListQuestionSetVersions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListQuestionSets(ctx context.Context, input *ListQuestionSetsRequest) (*ListQuestionSetsResponse, error) {
+	return nil, fmt.Errorf("ListQuestionSets: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListScheduleActions(ctx context.Context, input *ListScheduleActionsRequest) (*ListScheduleActionsResponse, error) {
+	return nil, fmt.Errorf("ListScheduleActions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
@@ -93,4 +149,12 @@ func (b *BaseProvider) UpdateDictionary(ctx context.Context, input *UpdateDictio
 
 func (b *BaseProvider) UpdateFeed(ctx context.Context, input *UpdateFeedRequest) (*UpdateFeedResponse, error) {
 	return nil, fmt.Errorf("UpdateFeed: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateFunction(ctx context.Context, input *UpdateFunctionRequest) (*UpdateFunctionResponse, error) {
+	return nil, fmt.Errorf("UpdateFunction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateQuestionSet(ctx context.Context, input *UpdateQuestionSetRequest) (*UpdateQuestionSetResponse, error) {
+	return nil, fmt.Errorf("UpdateQuestionSet: %w", ErrNotImplemented)
 }

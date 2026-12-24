@@ -4,6 +4,40 @@ package polly
 
 import "fmt"
 
+// AccessDeniedException is returned with HTTP status 403.
+type AccessDeniedException struct {
+	Message string
+}
+
+func (e *AccessDeniedException) Error() string {
+	return fmt.Sprintf("AccessDeniedException: %s", e.Message)
+}
+
+func (e *AccessDeniedException) ErrorCode() string {
+	return "AccessDeniedException"
+}
+
+func (e *AccessDeniedException) HTTPStatus() int {
+	return 403
+}
+
+// ConflictException is returned with HTTP status 409.
+type ConflictException struct {
+	Message string
+}
+
+func (e *ConflictException) Error() string {
+	return fmt.Sprintf("ConflictException: %s", e.Message)
+}
+
+func (e *ConflictException) ErrorCode() string {
+	return "ConflictException"
+}
+
+func (e *ConflictException) HTTPStatus() int {
+	return 409
+}
+
 // EngineNotSupportedException is returned with HTTP status 400.
 type EngineNotSupportedException struct {
 	Message string
@@ -140,6 +174,23 @@ func (e *InvalidSsmlException) HTTPStatus() int {
 	return 400
 }
 
+// InvalidTagParameterException is returned with HTTP status 400.
+type InvalidTagParameterException struct {
+	Message string
+}
+
+func (e *InvalidTagParameterException) Error() string {
+	return fmt.Sprintf("InvalidTagParameterException: %s", e.Message)
+}
+
+func (e *InvalidTagParameterException) ErrorCode() string {
+	return "InvalidTagParameterException"
+}
+
+func (e *InvalidTagParameterException) HTTPStatus() int {
+	return 400
+}
+
 // InvalidTaskIdException is returned with HTTP status 400.
 type InvalidTaskIdException struct {
 	Message string
@@ -259,6 +310,23 @@ func (e *MaxLexiconsNumberExceededException) HTTPStatus() int {
 	return 400
 }
 
+// ResourceNotFoundException is returned with HTTP status 404.
+type ResourceNotFoundException struct {
+	Message string
+}
+
+func (e *ResourceNotFoundException) Error() string {
+	return fmt.Sprintf("ResourceNotFoundException: %s", e.Message)
+}
+
+func (e *ResourceNotFoundException) ErrorCode() string {
+	return "ResourceNotFoundException"
+}
+
+func (e *ResourceNotFoundException) HTTPStatus() int {
+	return 404
+}
+
 // ServiceFailureException is returned with HTTP status 500.
 type ServiceFailureException struct {
 	Message string
@@ -358,6 +426,23 @@ func (e *ThrottlingException) ErrorCode() string {
 }
 
 func (e *ThrottlingException) HTTPStatus() int {
+	return 400
+}
+
+// TooManyTagsException is returned with HTTP status 400.
+type TooManyTagsException struct {
+	Message string
+}
+
+func (e *TooManyTagsException) Error() string {
+	return fmt.Sprintf("TooManyTagsException: %s", e.Message)
+}
+
+func (e *TooManyTagsException) ErrorCode() string {
+	return "TooManyTagsException"
+}
+
+func (e *TooManyTagsException) HTTPStatus() int {
 	return 400
 }
 

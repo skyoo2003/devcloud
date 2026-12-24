@@ -53,6 +53,18 @@ type CreateFileSystemResponse struct {
 	Tags          TagList   `json:"tags" xml:"tags"`
 }
 
+type CreateMountSessionRequest struct {
+	FileSystemId                string `json:"fileSystemId" xml:"fileSystemId"`
+	NetworkOrigin               string `json:"networkOrigin" xml:"networkOrigin"`
+	PreferredAvailabilityZoneId string `json:"preferredAvailabilityZoneId" xml:"preferredAvailabilityZoneId"`
+}
+
+type CreateMountSessionResponse struct {
+	Endpoints                   MountSessionEndpoints `json:"endpoints" xml:"endpoints"`
+	FileSystemId                string                `json:"fileSystemId" xml:"fileSystemId"`
+	PreferredAvailabilityZoneId string                `json:"preferredAvailabilityZoneId" xml:"preferredAvailabilityZoneId"`
+}
+
 type CreateMountTargetRequest struct {
 	FileSystemId   string         `json:"fileSystemId" xml:"fileSystemId"`
 	IpAddressType  string         `json:"ipAddressType" xml:"ipAddressType"`
@@ -267,6 +279,15 @@ type ListTagsForResourceResponse struct {
 	Tags      TagList `json:"tags" xml:"tags"`
 }
 
+type MountSessionEndpoint struct {
+	AvailabilityZoneId string    `json:"availabilityZoneId" xml:"availabilityZoneId"`
+	Ipv4Address        string    `json:"ipv4Address" xml:"ipv4Address"`
+	Ipv6Address        string    `json:"ipv6Address" xml:"ipv6Address"`
+	IssuedAt           time.Time `json:"issuedAt" xml:"issuedAt"`
+	MountToken         string    `json:"mountToken" xml:"mountToken"`
+	Port               int32     `json:"port" xml:"port"`
+}
+
 type PosixUser struct {
 	Gid           int64         `json:"gid" xml:"gid"`
 	SecondaryGids SecondaryGids `json:"secondaryGids" xml:"secondaryGids"`
@@ -341,6 +362,8 @@ type ExpirationDataRuleList []*ExpirationDataRule
 type FileSystems []*ListFileSystemsDescription
 
 type ImportDataRuleList []*ImportDataRule
+
+type MountSessionEndpoints []*MountSessionEndpoint
 
 type MountTargets []*ListMountTargetsDescription
 

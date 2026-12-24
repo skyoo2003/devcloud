@@ -12,8 +12,12 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "GET", Pattern: "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration", Operation: "GetDeploymentConfiguration"},
+	{Method: "GET", Pattern: "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs/{jobId}", Operation: "GetDeploymentConfigurationJob"},
+	{Method: "GET", Pattern: "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs", Operation: "ListDeploymentConfigurationJobs"},
 	{Method: "GET", Pattern: "/tags/{resourceArn}", Operation: "ListTagsForResource"},
 	{Method: "POST", Pattern: "/catalogs/{catalog}/products/{productId}/deployment-parameters", Operation: "PutDeploymentParameter"},
+	{Method: "POST", Pattern: "/catalogs/{catalog}/products/{productId}/delivery-options/{deliveryOptionType}/deployment-configuration/jobs", Operation: "StartDeploymentConfigurationJob"},
 	{Method: "POST", Pattern: "/tags/{resourceArn}", Operation: "TagResource"},
 	{Method: "DELETE", Pattern: "/tags/{resourceArn}", Operation: "UntagResource"},
 }

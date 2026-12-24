@@ -23,6 +23,17 @@ type AdvancedConfiguration struct {
 	TestListenerRule        string `json:"testListenerRule" xml:"testListenerRule"`
 }
 
+type AssociateGatewayWithClusterRequest struct {
+	Cluster string `json:"cluster" xml:"cluster"`
+	Gateway string `json:"gateway" xml:"gateway"`
+}
+
+type AssociateGatewayWithClusterResponse struct {
+	ClusterArn string `json:"clusterArn" xml:"clusterArn"`
+	GatewayArn string `json:"gatewayArn" xml:"gatewayArn"`
+	Status     string `json:"status" xml:"status"`
+}
+
 type Attachment struct {
 	Details AttachmentDetails `json:"details" xml:"details"`
 	Id      string            `json:"id" xml:"id"`
@@ -40,6 +51,10 @@ type Attribute struct {
 	TargetId   string `json:"targetId" xml:"targetId"`
 	TargetType string `json:"targetType" xml:"targetType"`
 	Value      string `json:"value" xml:"value"`
+}
+
+type AutoRepairConfiguration struct {
+	ActionsStatus string `json:"actionsStatus" xml:"actionsStatus"`
 }
 
 type AutoScalingGroupProvider struct {
@@ -133,23 +148,25 @@ type ClusterSetting struct {
 }
 
 type Container struct {
-	ContainerArn      string            `json:"containerArn" xml:"containerArn"`
-	Cpu               string            `json:"cpu" xml:"cpu"`
-	ExitCode          int32             `json:"exitCode" xml:"exitCode"`
-	GpuIds            GpuIds            `json:"gpuIds" xml:"gpuIds"`
-	HealthStatus      string            `json:"healthStatus" xml:"healthStatus"`
-	Image             string            `json:"image" xml:"image"`
-	ImageDigest       string            `json:"imageDigest" xml:"imageDigest"`
-	LastStatus        string            `json:"lastStatus" xml:"lastStatus"`
-	ManagedAgents     ManagedAgents     `json:"managedAgents" xml:"managedAgents"`
-	Memory            string            `json:"memory" xml:"memory"`
-	MemoryReservation string            `json:"memoryReservation" xml:"memoryReservation"`
-	Name              string            `json:"name" xml:"name"`
-	NetworkBindings   NetworkBindings   `json:"networkBindings" xml:"networkBindings"`
-	NetworkInterfaces NetworkInterfaces `json:"networkInterfaces" xml:"networkInterfaces"`
-	Reason            string            `json:"reason" xml:"reason"`
-	RuntimeId         string            `json:"runtimeId" xml:"runtimeId"`
-	TaskArn           string            `json:"taskArn" xml:"taskArn"`
+	ContainerArn       string            `json:"containerArn" xml:"containerArn"`
+	Cpu                string            `json:"cpu" xml:"cpu"`
+	ExitCode           int32             `json:"exitCode" xml:"exitCode"`
+	GpuIds             GpuIds            `json:"gpuIds" xml:"gpuIds"`
+	GpuSharingStrategy interface{}       `json:"gpuSharingStrategy" xml:"gpuSharingStrategy"`
+	HealthStatus       string            `json:"healthStatus" xml:"healthStatus"`
+	Image              string            `json:"image" xml:"image"`
+	ImageDigest        string            `json:"imageDigest" xml:"imageDigest"`
+	LastStatus         string            `json:"lastStatus" xml:"lastStatus"`
+	ManagedAgents      ManagedAgents     `json:"managedAgents" xml:"managedAgents"`
+	Memory             string            `json:"memory" xml:"memory"`
+	MemoryReservation  string            `json:"memoryReservation" xml:"memoryReservation"`
+	Name               string            `json:"name" xml:"name"`
+	NetworkBindings    NetworkBindings   `json:"networkBindings" xml:"networkBindings"`
+	NetworkInterfaces  NetworkInterfaces `json:"networkInterfaces" xml:"networkInterfaces"`
+	NeuronDeviceIds    NeuronDeviceIds   `json:"neuronDeviceIds" xml:"neuronDeviceIds"`
+	Reason             string            `json:"reason" xml:"reason"`
+	RuntimeId          string            `json:"runtimeId" xml:"runtimeId"`
+	TaskArn            string            `json:"taskArn" xml:"taskArn"`
 }
 
 type ContainerDefinition struct {
@@ -216,6 +233,7 @@ type ContainerInstance struct {
 	CapacityProviderName string                         `json:"capacityProviderName" xml:"capacityProviderName"`
 	ContainerInstanceArn string                         `json:"containerInstanceArn" xml:"containerInstanceArn"`
 	Ec2InstanceId        string                         `json:"ec2InstanceId" xml:"ec2InstanceId"`
+	GpuDevices           GpuDevices                     `json:"gpuDevices" xml:"gpuDevices"`
 	HealthStatus         *ContainerInstanceHealthStatus `json:"healthStatus" xml:"healthStatus"`
 	PendingTasksCount    int32                          `json:"pendingTasksCount" xml:"pendingTasksCount"`
 	RegisteredAt         time.Time                      `json:"registeredAt" xml:"registeredAt"`
@@ -261,6 +279,16 @@ type ContainerStateChange struct {
 	Status          string          `json:"status" xml:"status"`
 }
 
+type ContinueServiceDeploymentRequest struct {
+	Action               string `json:"action" xml:"action"`
+	HookId               string `json:"hookId" xml:"hookId"`
+	ServiceDeploymentArn string `json:"serviceDeploymentArn" xml:"serviceDeploymentArn"`
+}
+
+type ContinueServiceDeploymentResponse struct {
+	ServiceDeploymentArn string `json:"serviceDeploymentArn" xml:"serviceDeploymentArn"`
+}
+
 type CreateCapacityProviderRequest struct {
 	AutoScalingGroupProvider *AutoScalingGroupProvider                    `json:"autoScalingGroupProvider" xml:"autoScalingGroupProvider"`
 	Cluster                  string                                       `json:"cluster" xml:"cluster"`
@@ -291,6 +319,7 @@ type CreateDaemonRequest struct {
 	CapacityProviderArns    StringList                     `json:"capacityProviderArns" xml:"capacityProviderArns"`
 	ClientToken             string                         `json:"clientToken" xml:"clientToken"`
 	ClusterArn              string                         `json:"clusterArn" xml:"clusterArn"`
+	Critical                bool                           `json:"critical" xml:"critical"`
 	DaemonName              string                         `json:"daemonName" xml:"daemonName"`
 	DaemonTaskDefinitionArn string                         `json:"daemonTaskDefinitionArn" xml:"daemonTaskDefinitionArn"`
 	DeploymentConfiguration *DaemonDeploymentConfiguration `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
@@ -310,6 +339,7 @@ type CreateDaemonResponse struct {
 type CreateExpressGatewayServiceRequest struct {
 	Cluster               string                                     `json:"cluster" xml:"cluster"`
 	Cpu                   string                                     `json:"cpu" xml:"cpu"`
+	CpuArchitecture       string                                     `json:"cpuArchitecture" xml:"cpuArchitecture"`
 	ExecutionRoleArn      string                                     `json:"executionRoleArn" xml:"executionRoleArn"`
 	HealthCheckPath       string                                     `json:"healthCheckPath" xml:"healthCheckPath"`
 	InfrastructureRoleArn string                                     `json:"infrastructureRoleArn" xml:"infrastructureRoleArn"`
@@ -319,6 +349,7 @@ type CreateExpressGatewayServiceRequest struct {
 	ScalingTarget         *ExpressGatewayScalingTarget               `json:"scalingTarget" xml:"scalingTarget"`
 	ServiceName           string                                     `json:"serviceName" xml:"serviceName"`
 	Tags                  Tags                                       `json:"tags" xml:"tags"`
+	TaskDefinitionArn     string                                     `json:"taskDefinitionArn" xml:"taskDefinitionArn"`
 	TaskRoleArn           string                                     `json:"taskRoleArn" xml:"taskRoleArn"`
 }
 
@@ -326,7 +357,24 @@ type CreateExpressGatewayServiceResponse struct {
 	Service *ECSExpressGatewayService `json:"service" xml:"service"`
 }
 
+type CreateGatewayRequest struct {
+	ClientToken           string      `json:"clientToken" xml:"clientToken"`
+	Configuration         interface{} `json:"configuration" xml:"configuration"`
+	DeletionProtection    bool        `json:"deletionProtection" xml:"deletionProtection"`
+	InfrastructureRoleArn string      `json:"infrastructureRoleArn" xml:"infrastructureRoleArn"`
+	Name                  string      `json:"name" xml:"name"`
+	PropagateTags         string      `json:"propagateTags" xml:"propagateTags"`
+	Tags                  Tags        `json:"tags" xml:"tags"`
+}
+
+type CreateGatewayResponse struct {
+	GatewayArn string `json:"gatewayArn" xml:"gatewayArn"`
+	Name       string `json:"name" xml:"name"`
+	Status     string `json:"status" xml:"status"`
+}
+
 type CreateManagedInstancesProviderConfiguration struct {
+	AutoRepairConfiguration    *AutoRepairConfiguration    `json:"autoRepairConfiguration" xml:"autoRepairConfiguration"`
 	InfrastructureOptimization *InfrastructureOptimization `json:"infrastructureOptimization" xml:"infrastructureOptimization"`
 	InfrastructureRoleArn      string                      `json:"infrastructureRoleArn" xml:"infrastructureRoleArn"`
 	InstanceLaunchTemplate     *InstanceLaunchTemplate     `json:"instanceLaunchTemplate" xml:"instanceLaunchTemplate"`
@@ -343,9 +391,11 @@ type CreateServiceRequest struct {
 	DesiredCount                  int32                        `json:"desiredCount" xml:"desiredCount"`
 	EnableECSManagedTags          bool                         `json:"enableECSManagedTags" xml:"enableECSManagedTags"`
 	EnableExecuteCommand          bool                         `json:"enableExecuteCommand" xml:"enableExecuteCommand"`
+	GatewayConnectors             GatewayConnectorList         `json:"gatewayConnectors" xml:"gatewayConnectors"`
 	HealthCheckGracePeriodSeconds int32                        `json:"healthCheckGracePeriodSeconds" xml:"healthCheckGracePeriodSeconds"`
 	LaunchType                    string                       `json:"launchType" xml:"launchType"`
 	LoadBalancers                 LoadBalancers                `json:"loadBalancers" xml:"loadBalancers"`
+	Monitoring                    *MonitoringConfiguration     `json:"monitoring" xml:"monitoring"`
 	NetworkConfiguration          *NetworkConfiguration        `json:"networkConfiguration" xml:"networkConfiguration"`
 	PlacementConstraints          PlacementConstraints         `json:"placementConstraints" xml:"placementConstraints"`
 	PlacementStrategy             PlacementStrategies          `json:"placementStrategy" xml:"placementStrategy"`
@@ -397,8 +447,9 @@ type DaemonAlarmConfiguration struct {
 }
 
 type DaemonCapacityProvider struct {
-	Arn          string `json:"arn" xml:"arn"`
-	RunningCount int32  `json:"runningCount" xml:"runningCount"`
+	Arn                string `json:"arn" xml:"arn"`
+	RunningCount       int32  `json:"runningCount" xml:"runningCount"`
+	WithoutDaemonCount int32  `json:"withoutDaemonCount" xml:"withoutDaemonCount"`
 }
 
 type DaemonCircuitBreaker struct {
@@ -469,9 +520,10 @@ type DaemonDeploymentAlarms struct {
 }
 
 type DaemonDeploymentCapacityProvider struct {
-	Arn                   string `json:"arn" xml:"arn"`
-	DrainingInstanceCount int32  `json:"drainingInstanceCount" xml:"drainingInstanceCount"`
-	RunningInstanceCount  int32  `json:"runningInstanceCount" xml:"runningInstanceCount"`
+	Arn                        string `json:"arn" xml:"arn"`
+	DrainingInstanceCount      int32  `json:"drainingInstanceCount" xml:"drainingInstanceCount"`
+	RunningInstanceCount       int32  `json:"runningInstanceCount" xml:"runningInstanceCount"`
+	WithoutDaemonInstanceCount int32  `json:"withoutDaemonInstanceCount" xml:"withoutDaemonInstanceCount"`
 }
 
 type DaemonDeploymentConfiguration struct {
@@ -481,10 +533,11 @@ type DaemonDeploymentConfiguration struct {
 }
 
 type DaemonDeploymentRevisionDetail struct {
-	Arn                        string                               `json:"arn" xml:"arn"`
-	CapacityProviders          DaemonDeploymentCapacityProviderList `json:"capacityProviders" xml:"capacityProviders"`
-	TotalDrainingInstanceCount int32                                `json:"totalDrainingInstanceCount" xml:"totalDrainingInstanceCount"`
-	TotalRunningInstanceCount  int32                                `json:"totalRunningInstanceCount" xml:"totalRunningInstanceCount"`
+	Arn                             string                               `json:"arn" xml:"arn"`
+	CapacityProviders               DaemonDeploymentCapacityProviderList `json:"capacityProviders" xml:"capacityProviders"`
+	TotalDrainingInstanceCount      int32                                `json:"totalDrainingInstanceCount" xml:"totalDrainingInstanceCount"`
+	TotalRunningInstanceCount       int32                                `json:"totalRunningInstanceCount" xml:"totalRunningInstanceCount"`
+	TotalWithoutDaemonInstanceCount int32                                `json:"totalWithoutDaemonInstanceCount" xml:"totalWithoutDaemonInstanceCount"`
 }
 
 type DaemonDeploymentSummary struct {
@@ -521,6 +574,7 @@ type DaemonRevision struct {
 	ClusterArn              string                `json:"clusterArn" xml:"clusterArn"`
 	ContainerImages         DaemonContainerImages `json:"containerImages" xml:"containerImages"`
 	CreatedAt               time.Time             `json:"createdAt" xml:"createdAt"`
+	Critical                bool                  `json:"critical" xml:"critical"`
 	DaemonArn               string                `json:"daemonArn" xml:"daemonArn"`
 	DaemonRevisionArn       string                `json:"daemonRevisionArn" xml:"daemonRevisionArn"`
 	DaemonTaskDefinitionArn string                `json:"daemonTaskDefinitionArn" xml:"daemonTaskDefinitionArn"`
@@ -530,9 +584,10 @@ type DaemonRevision struct {
 }
 
 type DaemonRevisionDetail struct {
-	Arn               string                     `json:"arn" xml:"arn"`
-	CapacityProviders DaemonCapacityProviderList `json:"capacityProviders" xml:"capacityProviders"`
-	TotalRunningCount int32                      `json:"totalRunningCount" xml:"totalRunningCount"`
+	Arn                     string                     `json:"arn" xml:"arn"`
+	CapacityProviders       DaemonCapacityProviderList `json:"capacityProviders" xml:"capacityProviders"`
+	TotalRunningCount       int32                      `json:"totalRunningCount" xml:"totalRunningCount"`
+	TotalWithoutDaemonCount int32                      `json:"totalWithoutDaemonCount" xml:"totalWithoutDaemonCount"`
 }
 
 type DaemonRollback struct {
@@ -556,7 +611,9 @@ type DaemonTaskDefinition struct {
 	DeleteRequestedAt       time.Time                     `json:"deleteRequestedAt" xml:"deleteRequestedAt"`
 	ExecutionRoleArn        string                        `json:"executionRoleArn" xml:"executionRoleArn"`
 	Family                  string                        `json:"family" xml:"family"`
+	IpcMode                 string                        `json:"ipcMode" xml:"ipcMode"`
 	Memory                  string                        `json:"memory" xml:"memory"`
+	PidMode                 string                        `json:"pidMode" xml:"pidMode"`
 	RegisteredAt            time.Time                     `json:"registeredAt" xml:"registeredAt"`
 	RegisteredBy            string                        `json:"registeredBy" xml:"registeredBy"`
 	Revision                int32                         `json:"revision" xml:"revision"`
@@ -574,8 +631,9 @@ type DaemonTaskDefinitionSummary struct {
 }
 
 type DaemonVolume struct {
-	Host *HostVolumeProperties `json:"host" xml:"host"`
-	Name string                `json:"name" xml:"name"`
+	Host                         *HostVolumeProperties         `json:"host" xml:"host"`
+	LogDriverVolumeConfiguration *LogDriverVolumeConfiguration `json:"logDriverVolumeConfiguration" xml:"logDriverVolumeConfiguration"`
+	Name                         string                        `json:"name" xml:"name"`
 }
 
 type DeleteAccountSettingRequest struct {
@@ -641,6 +699,16 @@ type DeleteExpressGatewayServiceResponse struct {
 	Service *ECSExpressGatewayService `json:"service" xml:"service"`
 }
 
+type DeleteGatewayRequest struct {
+	Gateway string `json:"gateway" xml:"gateway"`
+}
+
+type DeleteGatewayResponse struct {
+	GatewayArn string `json:"gatewayArn" xml:"gatewayArn"`
+	Name       string `json:"name" xml:"name"`
+	Status     string `json:"status" xml:"status"`
+}
+
 type DeleteServiceRequest struct {
 	Cluster string `json:"cluster" xml:"cluster"`
 	Force   bool   `json:"force" xml:"force"`
@@ -702,24 +770,33 @@ type DeploymentAlarms struct {
 }
 
 type DeploymentCircuitBreaker struct {
-	Enable   bool `json:"enable" xml:"enable"`
-	Rollback bool `json:"rollback" xml:"rollback"`
+	Enable                 bool                    `json:"enable" xml:"enable"`
+	ResetOnHealthyTask     bool                    `json:"resetOnHealthyTask" xml:"resetOnHealthyTask"`
+	Rollback               bool                    `json:"rollback" xml:"rollback"`
+	ThresholdConfiguration *ThresholdConfiguration `json:"thresholdConfiguration" xml:"thresholdConfiguration"`
 }
 
 type DeploymentConfiguration struct {
-	Alarms                   *DeploymentAlarms           `json:"alarms" xml:"alarms"`
-	BakeTimeInMinutes        int32                       `json:"bakeTimeInMinutes" xml:"bakeTimeInMinutes"`
-	CanaryConfiguration      *CanaryConfiguration        `json:"canaryConfiguration" xml:"canaryConfiguration"`
-	DeploymentCircuitBreaker *DeploymentCircuitBreaker   `json:"deploymentCircuitBreaker" xml:"deploymentCircuitBreaker"`
-	LifecycleHooks           DeploymentLifecycleHookList `json:"lifecycleHooks" xml:"lifecycleHooks"`
-	LinearConfiguration      *LinearConfiguration        `json:"linearConfiguration" xml:"linearConfiguration"`
-	MaximumPercent           int32                       `json:"maximumPercent" xml:"maximumPercent"`
-	MinimumHealthyPercent    int32                       `json:"minimumHealthyPercent" xml:"minimumHealthyPercent"`
-	Strategy                 string                      `json:"strategy" xml:"strategy"`
+	Alarms                   *DeploymentAlarms               `json:"alarms" xml:"alarms"`
+	BakeTimeInMinutes        int32                           `json:"bakeTimeInMinutes" xml:"bakeTimeInMinutes"`
+	CanaryConfiguration      *CanaryConfiguration            `json:"canaryConfiguration" xml:"canaryConfiguration"`
+	DeploymentCircuitBreaker *DeploymentCircuitBreaker       `json:"deploymentCircuitBreaker" xml:"deploymentCircuitBreaker"`
+	EarlySuccessCriteria     *DeploymentEarlySuccessCriteria `json:"earlySuccessCriteria" xml:"earlySuccessCriteria"`
+	LifecycleHooks           DeploymentLifecycleHookList     `json:"lifecycleHooks" xml:"lifecycleHooks"`
+	LinearConfiguration      *LinearConfiguration            `json:"linearConfiguration" xml:"linearConfiguration"`
+	MaximumPercent           int32                           `json:"maximumPercent" xml:"maximumPercent"`
+	MinimumHealthyPercent    int32                           `json:"minimumHealthyPercent" xml:"minimumHealthyPercent"`
+	Strategy                 string                          `json:"strategy" xml:"strategy"`
 }
 
 type DeploymentController struct {
 	Type string `json:"type" xml:"type"`
+}
+
+type DeploymentEarlySuccessCriteria struct {
+	Enable                       bool   `json:"enable" xml:"enable"`
+	HealthyPercent               int32  `json:"healthyPercent" xml:"healthyPercent"`
+	SourceServiceRevisionCleanup string `json:"sourceServiceRevisionCleanup" xml:"sourceServiceRevisionCleanup"`
 }
 
 type DeploymentEphemeralStorage struct {
@@ -727,10 +804,26 @@ type DeploymentEphemeralStorage struct {
 }
 
 type DeploymentLifecycleHook struct {
-	HookDetails     interface{}                      `json:"hookDetails" xml:"hookDetails"`
-	HookTargetArn   string                           `json:"hookTargetArn" xml:"hookTargetArn"`
-	LifecycleStages DeploymentLifecycleHookStageList `json:"lifecycleStages" xml:"lifecycleStages"`
-	RoleArn         string                           `json:"roleArn" xml:"roleArn"`
+	HookDetails          interface{}                                  `json:"hookDetails" xml:"hookDetails"`
+	HookTargetArn        string                                       `json:"hookTargetArn" xml:"hookTargetArn"`
+	LifecycleStages      DeploymentLifecycleHookStageList             `json:"lifecycleStages" xml:"lifecycleStages"`
+	RoleArn              string                                       `json:"roleArn" xml:"roleArn"`
+	TargetType           string                                       `json:"targetType" xml:"targetType"`
+	TimeoutConfiguration *DeploymentLifecycleHookTimeoutConfiguration `json:"timeoutConfiguration" xml:"timeoutConfiguration"`
+}
+
+type DeploymentLifecycleHookDetail struct {
+	ExpiresAt     time.Time `json:"expiresAt" xml:"expiresAt"`
+	HookId        string    `json:"hookId" xml:"hookId"`
+	Status        string    `json:"status" xml:"status"`
+	TargetArn     string    `json:"targetArn" xml:"targetArn"`
+	TargetType    string    `json:"targetType" xml:"targetType"`
+	TimeoutAction string    `json:"timeoutAction" xml:"timeoutAction"`
+}
+
+type DeploymentLifecycleHookTimeoutConfiguration struct {
+	Action           string `json:"action" xml:"action"`
+	TimeoutInMinutes int32  `json:"timeoutInMinutes" xml:"timeoutInMinutes"`
 }
 
 type DeregisterContainerInstanceRequest struct {
@@ -829,6 +922,46 @@ type DescribeExpressGatewayServiceResponse struct {
 	Service *ECSExpressGatewayService `json:"service" xml:"service"`
 }
 
+type DescribeGatewayAlbConfiguration struct {
+	AccessLogs           *GatewayElbAccessLogConfiguration `json:"accessLogs" xml:"accessLogs"`
+	CurrentAlbCount      int32                             `json:"currentAlbCount" xml:"currentAlbCount"`
+	HttpDesync           string                            `json:"httpDesync" xml:"httpDesync"`
+	MaxAlbCount          int32                             `json:"maxAlbCount" xml:"maxAlbCount"`
+	NetworkConfiguration *GatewayElbNetworkConfiguration   `json:"networkConfiguration" xml:"networkConfiguration"`
+	Port                 int32                             `json:"port" xml:"port"`
+	Protocol             string                            `json:"protocol" xml:"protocol"`
+	Scheme               string                            `json:"scheme" xml:"scheme"`
+	TestTrafficRules     *GatewayAlbTestTrafficRules       `json:"testTrafficRules" xml:"testTrafficRules"`
+	WebACLArn            string                            `json:"webACLArn" xml:"webACLArn"`
+}
+
+type DescribeGatewayRequest struct {
+	Gateway string `json:"gateway" xml:"gateway"`
+}
+
+type DescribeGatewayResourcesRequest struct {
+	Gateway    string `json:"gateway" xml:"gateway"`
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type DescribeGatewayResourcesResponse struct {
+	GatewayResources *GatewayResources `json:"gatewayResources" xml:"gatewayResources"`
+	NextToken        string            `json:"nextToken" xml:"nextToken"`
+}
+
+type DescribeGatewayResponse struct {
+	Gateway *Gateway `json:"gateway" xml:"gateway"`
+}
+
+type DescribeGatewayRouteRequest struct {
+	GatewayRouteArn string `json:"gatewayRouteArn" xml:"gatewayRouteArn"`
+}
+
+type DescribeGatewayRouteResponse struct {
+	GatewayRoute *GatewayRoute `json:"gatewayRoute" xml:"gatewayRoute"`
+}
+
 type DescribeServiceDeploymentsRequest struct {
 	ServiceDeploymentArns StringList `json:"serviceDeploymentArns" xml:"serviceDeploymentArns"`
 }
@@ -897,6 +1030,17 @@ type Device struct {
 	Permissions   DeviceCgroupPermissions `json:"permissions" xml:"permissions"`
 }
 
+type DisassociateGatewayFromClusterRequest struct {
+	Cluster string `json:"cluster" xml:"cluster"`
+	Gateway string `json:"gateway" xml:"gateway"`
+}
+
+type DisassociateGatewayFromClusterResponse struct {
+	ClusterArn string `json:"clusterArn" xml:"clusterArn"`
+	GatewayArn string `json:"gatewayArn" xml:"gatewayArn"`
+	Status     string `json:"status" xml:"status"`
+}
+
 type DiscoverPollEndpointRequest struct {
 	Cluster           string `json:"cluster" xml:"cluster"`
 	ContainerInstance string `json:"containerInstance" xml:"containerInstance"`
@@ -937,6 +1081,7 @@ type ECSExpressGatewayService struct {
 
 type ECSManagedResources struct {
 	AutoScaling           *ManagedAutoScaling   `json:"autoScaling" xml:"autoScaling"`
+	GatewayConnections    GatewayConnectionList `json:"gatewayConnections" xml:"gatewayConnections"`
 	IngressPaths          ManagedIngressPaths   `json:"ingressPaths" xml:"ingressPaths"`
 	LogGroups             ManagedLogGroups      `json:"logGroups" xml:"logGroups"`
 	MetricAlarms          ManagedMetricAlarms   `json:"metricAlarms" xml:"metricAlarms"`
@@ -954,6 +1099,13 @@ type EFSVolumeConfiguration struct {
 	RootDirectory         string                  `json:"rootDirectory" xml:"rootDirectory"`
 	TransitEncryption     string                  `json:"transitEncryption" xml:"transitEncryption"`
 	TransitEncryptionPort int32                   `json:"transitEncryptionPort" xml:"transitEncryptionPort"`
+}
+
+type ElbGatewayResources struct {
+	GatewayRouteArns StringList `json:"gatewayRouteArns" xml:"gatewayRouteArns"`
+	ListenerArn      string     `json:"listenerArn" xml:"listenerArn"`
+	LoadBalancerArn  string     `json:"loadBalancerArn" xml:"loadBalancerArn"`
+	SecurityGroup    string     `json:"securityGroup" xml:"securityGroup"`
 }
 
 type EnvironmentFile struct {
@@ -1024,6 +1176,7 @@ type ExpressGatewayServiceAwsLogsConfiguration struct {
 
 type ExpressGatewayServiceConfiguration struct {
 	Cpu                  string                                     `json:"cpu" xml:"cpu"`
+	CpuArchitecture      string                                     `json:"cpuArchitecture" xml:"cpuArchitecture"`
 	CreatedAt            time.Time                                  `json:"createdAt" xml:"createdAt"`
 	ExecutionRoleArn     string                                     `json:"executionRoleArn" xml:"executionRoleArn"`
 	HealthCheckPath      string                                     `json:"healthCheckPath" xml:"healthCheckPath"`
@@ -1033,6 +1186,7 @@ type ExpressGatewayServiceConfiguration struct {
 	PrimaryContainer     *ExpressGatewayContainer                   `json:"primaryContainer" xml:"primaryContainer"`
 	ScalingTarget        *ExpressGatewayScalingTarget               `json:"scalingTarget" xml:"scalingTarget"`
 	ServiceRevisionArn   string                                     `json:"serviceRevisionArn" xml:"serviceRevisionArn"`
+	TaskDefinitionArn    string                                     `json:"taskDefinitionArn" xml:"taskDefinitionArn"`
 	TaskRoleArn          string                                     `json:"taskRoleArn" xml:"taskRoleArn"`
 }
 
@@ -1068,6 +1222,160 @@ type FirelensConfiguration struct {
 	Type    string                          `json:"type" xml:"type"`
 }
 
+type Gateway struct {
+	AccessType            string                     `json:"accessType" xml:"accessType"`
+	Configuration         interface{}                `json:"configuration" xml:"configuration"`
+	CreatedAt             time.Time                  `json:"createdAt" xml:"createdAt"`
+	DeletionProtection    bool                       `json:"deletionProtection" xml:"deletionProtection"`
+	Failures              GatewayResourceFailureList `json:"failures" xml:"failures"`
+	GatewayArn            string                     `json:"gatewayArn" xml:"gatewayArn"`
+	InfrastructureRoleArn string                     `json:"infrastructureRoleArn" xml:"infrastructureRoleArn"`
+	Name                  string                     `json:"name" xml:"name"`
+	PropagateTags         string                     `json:"propagateTags" xml:"propagateTags"`
+	Status                string                     `json:"status" xml:"status"`
+	StatusReason          string                     `json:"statusReason" xml:"statusReason"`
+	Tags                  Tags                       `json:"tags" xml:"tags"`
+	UpdatedAt             time.Time                  `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GatewayAlbTestTrafficRules struct {
+	Header *GatewayTestTrafficHeader `json:"header" xml:"header"`
+}
+
+type GatewayClusterAssociationSummary struct {
+	ClusterArn string `json:"clusterArn" xml:"clusterArn"`
+	GatewayArn string `json:"gatewayArn" xml:"gatewayArn"`
+	Status     string `json:"status" xml:"status"`
+}
+
+type GatewayConnection struct {
+	AccessType      string      `json:"accessType" xml:"accessType"`
+	GatewayArn      string      `json:"gatewayArn" xml:"gatewayArn"`
+	GatewayRouteArn string      `json:"gatewayRouteArn" xml:"gatewayRouteArn"`
+	PortName        string      `json:"portName" xml:"portName"`
+	Resources       interface{} `json:"resources" xml:"resources"`
+	ServiceUrl      string      `json:"serviceUrl" xml:"serviceUrl"`
+	Status          string      `json:"status" xml:"status"`
+}
+
+type GatewayConnectionAlbResources struct {
+	AcmCertificateArn             string     `json:"acmCertificateArn" xml:"acmCertificateArn"`
+	AlternateTargetGroupArn       string     `json:"alternateTargetGroupArn" xml:"alternateTargetGroupArn"`
+	ListenerArn                   string     `json:"listenerArn" xml:"listenerArn"`
+	ListenerRuleArn               string     `json:"listenerRuleArn" xml:"listenerRuleArn"`
+	LoadBalancerArn               string     `json:"loadBalancerArn" xml:"loadBalancerArn"`
+	LoadBalancerSecurityGroupArns StringList `json:"loadBalancerSecurityGroupArns" xml:"loadBalancerSecurityGroupArns"`
+	TargetGroupArn                string     `json:"targetGroupArn" xml:"targetGroupArn"`
+	TestListenerRuleArn           string     `json:"testListenerRuleArn" xml:"testListenerRuleArn"`
+}
+
+type GatewayConnector struct {
+	DeregistrationDelay *GatewayConnectorDeregistrationDelay `json:"deregistrationDelay" xml:"deregistrationDelay"`
+	Filters             *GatewayConnectorFilters             `json:"filters" xml:"filters"`
+	HealthCheck         *GatewayConnectorHealthCheck         `json:"healthCheck" xml:"healthCheck"`
+	PortName            string                               `json:"portName" xml:"portName"`
+}
+
+type GatewayConnectorDeregistrationDelay struct {
+	TimeoutSeconds int32 `json:"timeoutSeconds" xml:"timeoutSeconds"`
+}
+
+type GatewayConnectorFilters struct {
+	AccessTypes AccessTypeList `json:"accessTypes" xml:"accessTypes"`
+}
+
+type GatewayConnectorHealthCheck struct {
+	HealthCheckIntervalSeconds int32                               `json:"healthCheckIntervalSeconds" xml:"healthCheckIntervalSeconds"`
+	HealthCheckPath            string                              `json:"healthCheckPath" xml:"healthCheckPath"`
+	HealthCheckPort            int32                               `json:"healthCheckPort" xml:"healthCheckPort"`
+	HealthCheckProtocol        string                              `json:"healthCheckProtocol" xml:"healthCheckProtocol"`
+	HealthCheckTimeoutSeconds  int32                               `json:"healthCheckTimeoutSeconds" xml:"healthCheckTimeoutSeconds"`
+	HealthyThresholdCount      int32                               `json:"healthyThresholdCount" xml:"healthyThresholdCount"`
+	Matcher                    *GatewayConnectorHealthCheckMatcher `json:"matcher" xml:"matcher"`
+	UnhealthyThresholdCount    int32                               `json:"unhealthyThresholdCount" xml:"unhealthyThresholdCount"`
+}
+
+type GatewayConnectorHealthCheckMatcher struct {
+	GrpcCode string `json:"grpcCode" xml:"grpcCode"`
+	HttpCode string `json:"httpCode" xml:"httpCode"`
+}
+
+type GatewayElbAccessLogConfiguration struct {
+	Destination interface{} `json:"destination" xml:"destination"`
+}
+
+type GatewayElbAccessLogS3Destination struct {
+	Bucket string `json:"bucket" xml:"bucket"`
+	Prefix string `json:"prefix" xml:"prefix"`
+}
+
+type GatewayElbNetworkConfiguration struct {
+	InboundSecurityGroup string     `json:"inboundSecurityGroup" xml:"inboundSecurityGroup"`
+	IpAddressType        string     `json:"ipAddressType" xml:"ipAddressType"`
+	Subnets              StringList `json:"subnets" xml:"subnets"`
+}
+
+type GatewayOperationError struct {
+	Code      string `json:"code" xml:"code"`
+	Message   string `json:"message" xml:"message"`
+	Operation string `json:"operation" xml:"operation"`
+}
+
+type GatewayResourceFailure struct {
+	Arn    string                    `json:"arn" xml:"arn"`
+	Errors GatewayOperationErrorList `json:"errors" xml:"errors"`
+}
+
+type GatewayResources struct {
+	GatewayArn string      `json:"gatewayArn" xml:"gatewayArn"`
+	Resources  interface{} `json:"resources" xml:"resources"`
+}
+
+type GatewayRoute struct {
+	GatewayRouteArn          string      `json:"gatewayRouteArn" xml:"gatewayRouteArn"`
+	Resources                interface{} `json:"resources" xml:"resources"`
+	ServiceArn               string      `json:"serviceArn" xml:"serviceArn"`
+	ServiceContainerPortName string      `json:"serviceContainerPortName" xml:"serviceContainerPortName"`
+	ServiceUrl               string      `json:"serviceUrl" xml:"serviceUrl"`
+	Status                   string      `json:"status" xml:"status"`
+}
+
+type GatewayRouteAlbResources struct {
+	AcmCertificateArn          string                                    `json:"acmCertificateArn" xml:"acmCertificateArn"`
+	ListenerArn                string                                    `json:"listenerArn" xml:"listenerArn"`
+	ListenerRuleArn            string                                    `json:"listenerRuleArn" xml:"listenerRuleArn"`
+	LoadBalancerArn            string                                    `json:"loadBalancerArn" xml:"loadBalancerArn"`
+	LoadBalancerSecurityGroups GatewayRouteLoadBalancerSecurityGroupList `json:"loadBalancerSecurityGroups" xml:"loadBalancerSecurityGroups"`
+	ServiceSecurityGroupArn    string                                    `json:"serviceSecurityGroupArn" xml:"serviceSecurityGroupArn"`
+	TestListenerRuleArns       StringList                                `json:"testListenerRuleArns" xml:"testListenerRuleArns"`
+}
+
+type GatewayRouteLoadBalancerSecurityGroup struct {
+	Arn      string     `json:"arn" xml:"arn"`
+	RuleArns StringList `json:"ruleArns" xml:"ruleArns"`
+}
+
+type GatewayRouteSummary struct {
+	ClusterArn               string `json:"clusterArn" xml:"clusterArn"`
+	GatewayArn               string `json:"gatewayArn" xml:"gatewayArn"`
+	GatewayRouteArn          string `json:"gatewayRouteArn" xml:"gatewayRouteArn"`
+	ServiceArn               string `json:"serviceArn" xml:"serviceArn"`
+	ServiceContainerPortName string `json:"serviceContainerPortName" xml:"serviceContainerPortName"`
+	Status                   string `json:"status" xml:"status"`
+}
+
+type GatewaySummary struct {
+	CreatedAt  time.Time `json:"createdAt" xml:"createdAt"`
+	GatewayArn string    `json:"gatewayArn" xml:"gatewayArn"`
+	Name       string    `json:"name" xml:"name"`
+	Status     string    `json:"status" xml:"status"`
+}
+
+type GatewayTestTrafficHeader struct {
+	Name   string     `json:"name" xml:"name"`
+	Values StringList `json:"values" xml:"values"`
+}
+
 type GetTaskProtectionRequest struct {
 	Cluster string     `json:"cluster" xml:"cluster"`
 	Tasks   StringList `json:"tasks" xml:"tasks"`
@@ -1076,6 +1384,14 @@ type GetTaskProtectionRequest struct {
 type GetTaskProtectionResponse struct {
 	Failures       Failures       `json:"failures" xml:"failures"`
 	ProtectedTasks ProtectedTasks `json:"protectedTasks" xml:"protectedTasks"`
+}
+
+type GpuDevice struct {
+	ContainerCount       int32  `json:"containerCount" xml:"containerCount"`
+	GpuId                string `json:"gpuId" xml:"gpuId"`
+	RemainingMemoryInMiB int32  `json:"remainingMemoryInMiB" xml:"remainingMemoryInMiB"`
+	SharingMode          string `json:"sharingMode" xml:"sharingMode"`
+	TotalMemoryInMiB     int32  `json:"totalMemoryInMiB" xml:"totalMemoryInMiB"`
 }
 
 type HealthCheck struct {
@@ -1089,6 +1405,18 @@ type HealthCheck struct {
 type HostEntry struct {
 	Hostname  string `json:"hostname" xml:"hostname"`
 	IpAddress string `json:"ipAddress" xml:"ipAddress"`
+}
+
+type HostSharedAlbConfiguration struct {
+	AccessLogs           *GatewayElbAccessLogConfiguration `json:"accessLogs" xml:"accessLogs"`
+	HttpDesync           string                            `json:"httpDesync" xml:"httpDesync"`
+	MaxAlbCount          int32                             `json:"maxAlbCount" xml:"maxAlbCount"`
+	NetworkConfiguration *GatewayElbNetworkConfiguration   `json:"networkConfiguration" xml:"networkConfiguration"`
+	Port                 int32                             `json:"port" xml:"port"`
+	Protocol             string                            `json:"protocol" xml:"protocol"`
+	Scheme               string                            `json:"scheme" xml:"scheme"`
+	TestTrafficRules     *GatewayAlbTestTrafficRules       `json:"testTrafficRules" xml:"testTrafficRules"`
+	WebACLArn            string                            `json:"webACLArn" xml:"webACLArn"`
 }
 
 type HostVolumeProperties struct {
@@ -1118,6 +1446,7 @@ type InstanceHealthCheckResult struct {
 	LastStatusChange time.Time `json:"lastStatusChange" xml:"lastStatusChange"`
 	LastUpdated      time.Time `json:"lastUpdated" xml:"lastUpdated"`
 	Status           string    `json:"status" xml:"status"`
+	StatusReason     string    `json:"statusReason" xml:"statusReason"`
 	Type             string    `json:"type" xml:"type"`
 }
 
@@ -1131,6 +1460,7 @@ type InstanceLaunchTemplate struct {
 	LocalStorageConfiguration       *ManagedInstancesLocalStorageConfiguration `json:"localStorageConfiguration" xml:"localStorageConfiguration"`
 	Monitoring                      string                                     `json:"monitoring" xml:"monitoring"`
 	NetworkConfiguration            *ManagedInstancesNetworkConfiguration      `json:"networkConfiguration" xml:"networkConfiguration"`
+	NitroEnclavesEnabled            bool                                       `json:"nitroEnclavesEnabled" xml:"nitroEnclavesEnabled"`
 	StorageConfiguration            *ManagedInstancesStorageConfiguration      `json:"storageConfiguration" xml:"storageConfiguration"`
 }
 
@@ -1288,6 +1618,46 @@ type ListDaemonsResponse struct {
 	NextToken           string              `json:"nextToken" xml:"nextToken"`
 }
 
+type ListGatewayClusterAssociationsRequest struct {
+	Cluster    string                              `json:"cluster" xml:"cluster"`
+	Gateway    string                              `json:"gateway" xml:"gateway"`
+	MaxResults int32                               `json:"maxResults" xml:"maxResults"`
+	NextToken  string                              `json:"nextToken" xml:"nextToken"`
+	Status     GatewayClusterAssociationStatusList `json:"status" xml:"status"`
+}
+
+type ListGatewayClusterAssociationsResponse struct {
+	GatewayClusterAssociations GatewayClusterAssociationSummaryList `json:"gatewayClusterAssociations" xml:"gatewayClusterAssociations"`
+	NextToken                  string                               `json:"nextToken" xml:"nextToken"`
+}
+
+type ListGatewayRoutesRequest struct {
+	Cluster                  string                 `json:"cluster" xml:"cluster"`
+	Gateway                  string                 `json:"gateway" xml:"gateway"`
+	MaxResults               int32                  `json:"maxResults" xml:"maxResults"`
+	NextToken                string                 `json:"nextToken" xml:"nextToken"`
+	Service                  string                 `json:"service" xml:"service"`
+	ServiceContainerPortName string                 `json:"serviceContainerPortName" xml:"serviceContainerPortName"`
+	Status                   GatewayRouteStatusList `json:"status" xml:"status"`
+}
+
+type ListGatewayRoutesResponse struct {
+	GatewayRoutes GatewayRouteSummaryList `json:"gatewayRoutes" xml:"gatewayRoutes"`
+	NextToken     string                  `json:"nextToken" xml:"nextToken"`
+}
+
+type ListGatewaysRequest struct {
+	MaxResults int32             `json:"maxResults" xml:"maxResults"`
+	Names      StringList        `json:"names" xml:"names"`
+	NextToken  string            `json:"nextToken" xml:"nextToken"`
+	Status     GatewayStatusList `json:"status" xml:"status"`
+}
+
+type ListGatewaysResponse struct {
+	Gateways  GatewaySummaryList `json:"gateways" xml:"gateways"`
+	NextToken string             `json:"nextToken" xml:"nextToken"`
+}
+
 type ListServiceDeploymentsRequest struct {
 	Cluster    string                      `json:"cluster" xml:"cluster"`
 	CreatedAt  *CreatedAt                  `json:"createdAt" xml:"createdAt"`
@@ -1392,6 +1762,10 @@ type LogConfiguration struct {
 	SecretOptions SecretList                 `json:"secretOptions" xml:"secretOptions"`
 }
 
+type LogDriverVolumeConfiguration struct {
+	Driver string `json:"driver" xml:"driver"`
+}
+
 type ManagedAgent struct {
 	LastStartedAt time.Time `json:"lastStartedAt" xml:"lastStartedAt"`
 	LastStatus    string    `json:"lastStatus" xml:"lastStatus"`
@@ -1450,6 +1824,7 @@ type ManagedInstancesNetworkConfiguration struct {
 }
 
 type ManagedInstancesProvider struct {
+	AutoRepairConfiguration    *AutoRepairConfiguration    `json:"autoRepairConfiguration" xml:"autoRepairConfiguration"`
 	InfrastructureOptimization *InfrastructureOptimization `json:"infrastructureOptimization" xml:"infrastructureOptimization"`
 	InfrastructureRoleArn      string                      `json:"infrastructureRoleArn" xml:"infrastructureRoleArn"`
 	InstanceLaunchTemplate     *InstanceLaunchTemplate     `json:"instanceLaunchTemplate" xml:"instanceLaunchTemplate"`
@@ -1457,7 +1832,10 @@ type ManagedInstancesProvider struct {
 }
 
 type ManagedInstancesStorageConfiguration struct {
-	StorageSizeGiB int32 `json:"storageSizeGiB" xml:"storageSizeGiB"`
+	Iops            int32  `json:"iops" xml:"iops"`
+	StorageSizeGiB  int32  `json:"storageSizeGiB" xml:"storageSizeGiB"`
+	ThroughputMiBps int32  `json:"throughputMiBps" xml:"throughputMiBps"`
+	VolumeType      string `json:"volumeType" xml:"volumeType"`
 }
 
 type ManagedListener struct {
@@ -1548,6 +1926,15 @@ type MemoryMiBRequest struct {
 	Min int32 `json:"min" xml:"min"`
 }
 
+type MetricConfiguration struct {
+	MetricNames       MetricNamesList `json:"metricNames" xml:"metricNames"`
+	ResolutionSeconds int32           `json:"resolutionSeconds" xml:"resolutionSeconds"`
+}
+
+type MonitoringConfiguration struct {
+	MetricConfigurations MetricConfigurationList `json:"metricConfigurations" xml:"metricConfigurations"`
+}
+
 type MountPoint struct {
 	ContainerPath string `json:"containerPath" xml:"containerPath"`
 	ReadOnly      bool   `json:"readOnly" xml:"readOnly"`
@@ -1581,6 +1968,11 @@ type NetworkInterface struct {
 type NetworkInterfaceCountRequest struct {
 	Max int32 `json:"max" xml:"max"`
 	Min int32 `json:"min" xml:"min"`
+}
+
+type NvidiaMpsAllocation struct {
+	MaxComputePercent int32 `json:"maxComputePercent" xml:"maxComputePercent"`
+	Memory            int32 `json:"memory" xml:"memory"`
 }
 
 type PlacementConstraint struct {
@@ -1678,7 +2070,9 @@ type RegisterDaemonTaskDefinitionRequest struct {
 	Cpu                  string                        `json:"cpu" xml:"cpu"`
 	ExecutionRoleArn     string                        `json:"executionRoleArn" xml:"executionRoleArn"`
 	Family               string                        `json:"family" xml:"family"`
+	IpcMode              string                        `json:"ipcMode" xml:"ipcMode"`
 	Memory               string                        `json:"memory" xml:"memory"`
+	PidMode              string                        `json:"pidMode" xml:"pidMode"`
 	Tags                 Tags                          `json:"tags" xml:"tags"`
 	TaskRoleArn          string                        `json:"taskRoleArn" xml:"taskRoleArn"`
 	Volumes              DaemonVolumeList              `json:"volumes" xml:"volumes"`
@@ -1689,24 +2083,25 @@ type RegisterDaemonTaskDefinitionResponse struct {
 }
 
 type RegisterTaskDefinitionRequest struct {
-	ContainerDefinitions    ContainerDefinitions               `json:"containerDefinitions" xml:"containerDefinitions"`
-	Cpu                     string                             `json:"cpu" xml:"cpu"`
-	EnableFaultInjection    bool                               `json:"enableFaultInjection" xml:"enableFaultInjection"`
-	EphemeralStorage        *EphemeralStorage                  `json:"ephemeralStorage" xml:"ephemeralStorage"`
-	ExecutionRoleArn        string                             `json:"executionRoleArn" xml:"executionRoleArn"`
-	Family                  string                             `json:"family" xml:"family"`
-	InferenceAccelerators   InferenceAccelerators              `json:"inferenceAccelerators" xml:"inferenceAccelerators"`
-	IpcMode                 string                             `json:"ipcMode" xml:"ipcMode"`
-	Memory                  string                             `json:"memory" xml:"memory"`
-	NetworkMode             string                             `json:"networkMode" xml:"networkMode"`
-	PidMode                 string                             `json:"pidMode" xml:"pidMode"`
-	PlacementConstraints    TaskDefinitionPlacementConstraints `json:"placementConstraints" xml:"placementConstraints"`
-	ProxyConfiguration      *ProxyConfiguration                `json:"proxyConfiguration" xml:"proxyConfiguration"`
-	RequiresCompatibilities CompatibilityList                  `json:"requiresCompatibilities" xml:"requiresCompatibilities"`
-	RuntimePlatform         *RuntimePlatform                   `json:"runtimePlatform" xml:"runtimePlatform"`
-	Tags                    Tags                               `json:"tags" xml:"tags"`
-	TaskRoleArn             string                             `json:"taskRoleArn" xml:"taskRoleArn"`
-	Volumes                 VolumeList                         `json:"volumes" xml:"volumes"`
+	ContainerDefinitions          ContainerDefinitions               `json:"containerDefinitions" xml:"containerDefinitions"`
+	Cpu                           string                             `json:"cpu" xml:"cpu"`
+	EnableFaultInjection          bool                               `json:"enableFaultInjection" xml:"enableFaultInjection"`
+	EphemeralStorage              *EphemeralStorage                  `json:"ephemeralStorage" xml:"ephemeralStorage"`
+	ExecutionRoleArn              string                             `json:"executionRoleArn" xml:"executionRoleArn"`
+	Family                        string                             `json:"family" xml:"family"`
+	InferenceAccelerators         InferenceAccelerators              `json:"inferenceAccelerators" xml:"inferenceAccelerators"`
+	IpcMode                       string                             `json:"ipcMode" xml:"ipcMode"`
+	Memory                        string                             `json:"memory" xml:"memory"`
+	NetworkMode                   string                             `json:"networkMode" xml:"networkMode"`
+	PidMode                       string                             `json:"pidMode" xml:"pidMode"`
+	PlacementConstraints          TaskDefinitionPlacementConstraints `json:"placementConstraints" xml:"placementConstraints"`
+	ProxyConfiguration            *ProxyConfiguration                `json:"proxyConfiguration" xml:"proxyConfiguration"`
+	RequiresCompatibilities       CompatibilityList                  `json:"requiresCompatibilities" xml:"requiresCompatibilities"`
+	RuntimePlatform               *RuntimePlatform                   `json:"runtimePlatform" xml:"runtimePlatform"`
+	Tags                          Tags                               `json:"tags" xml:"tags"`
+	TaskRoleArn                   string                             `json:"taskRoleArn" xml:"taskRoleArn"`
+	TrustedExecutionConfiguration *TrustedExecutionConfiguration     `json:"trustedExecutionConfiguration" xml:"trustedExecutionConfiguration"`
+	Volumes                       VolumeList                         `json:"volumes" xml:"volumes"`
 }
 
 type RegisterTaskDefinitionResponse struct {
@@ -1719,7 +2114,8 @@ type RepositoryCredentials struct {
 }
 
 type ResolvedConfiguration struct {
-	LoadBalancers ServiceRevisionLoadBalancers `json:"loadBalancers" xml:"loadBalancers"`
+	LoadBalancers            ServiceRevisionLoadBalancers            `json:"loadBalancers" xml:"loadBalancers"`
+	VpcLatticeConfigurations ServiceRevisionVpcLatticeConfigurations `json:"vpcLatticeConfigurations" xml:"vpcLatticeConfigurations"`
 }
 
 type Resource struct {
@@ -1732,8 +2128,9 @@ type Resource struct {
 }
 
 type ResourceRequirement struct {
-	Type  string `json:"type" xml:"type"`
-	Value string `json:"value" xml:"value"`
+	SharingStrategy interface{} `json:"sharingStrategy" xml:"sharingStrategy"`
+	Type            string      `json:"type" xml:"type"`
+	Value           string      `json:"value" xml:"value"`
 }
 
 type Rollback struct {
@@ -1772,6 +2169,17 @@ type RunTaskResponse struct {
 type RuntimePlatform struct {
 	CpuArchitecture       string `json:"cpuArchitecture" xml:"cpuArchitecture"`
 	OperatingSystemFamily string `json:"operatingSystemFamily" xml:"operatingSystemFamily"`
+}
+
+type RuntimePlatformOverride struct {
+	CpuArchitecture string `json:"cpuArchitecture" xml:"cpuArchitecture"`
+}
+
+type S3FilesVolumeConfiguration struct {
+	AccessPointArn        string `json:"accessPointArn" xml:"accessPointArn"`
+	FileSystemArn         string `json:"fileSystemArn" xml:"fileSystemArn"`
+	RootDirectory         string `json:"rootDirectory" xml:"rootDirectory"`
+	TransitEncryptionPort int32  `json:"transitEncryptionPort" xml:"transitEncryptionPort"`
 }
 
 type Scale struct {
@@ -1834,11 +2242,12 @@ type ServiceConnectClientAlias struct {
 }
 
 type ServiceConnectConfiguration struct {
-	AccessLogConfiguration *ServiceConnectAccessLogConfiguration `json:"accessLogConfiguration" xml:"accessLogConfiguration"`
-	Enabled                bool                                  `json:"enabled" xml:"enabled"`
-	LogConfiguration       *LogConfiguration                     `json:"logConfiguration" xml:"logConfiguration"`
-	Namespace              string                                `json:"namespace" xml:"namespace"`
-	Services               ServiceConnectServiceList             `json:"services" xml:"services"`
+	AccessLogConfiguration  *ServiceConnectAccessLogConfiguration `json:"accessLogConfiguration" xml:"accessLogConfiguration"`
+	ContainerConfigurations ServiceConnectContainerConfigurations `json:"containerConfigurations" xml:"containerConfigurations"`
+	Enabled                 bool                                  `json:"enabled" xml:"enabled"`
+	LogConfiguration        *LogConfiguration                     `json:"logConfiguration" xml:"logConfiguration"`
+	Namespace               string                                `json:"namespace" xml:"namespace"`
+	Services                ServiceConnectServiceList             `json:"services" xml:"services"`
 }
 
 type ServiceConnectService struct {
@@ -1886,23 +2295,24 @@ type ServiceCurrentRevisionSummary struct {
 }
 
 type ServiceDeployment struct {
-	Alarms                   *ServiceDeploymentAlarms         `json:"alarms" xml:"alarms"`
-	ClusterArn               string                           `json:"clusterArn" xml:"clusterArn"`
-	CreatedAt                time.Time                        `json:"createdAt" xml:"createdAt"`
-	DeploymentCircuitBreaker *ServiceDeploymentCircuitBreaker `json:"deploymentCircuitBreaker" xml:"deploymentCircuitBreaker"`
-	DeploymentConfiguration  *DeploymentConfiguration         `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
-	FinishedAt               time.Time                        `json:"finishedAt" xml:"finishedAt"`
-	LifecycleStage           string                           `json:"lifecycleStage" xml:"lifecycleStage"`
-	Rollback                 *Rollback                        `json:"rollback" xml:"rollback"`
-	ServiceArn               string                           `json:"serviceArn" xml:"serviceArn"`
-	ServiceDeploymentArn     string                           `json:"serviceDeploymentArn" xml:"serviceDeploymentArn"`
-	SourceServiceRevisions   ServiceRevisionsSummaryList      `json:"sourceServiceRevisions" xml:"sourceServiceRevisions"`
-	StartedAt                time.Time                        `json:"startedAt" xml:"startedAt"`
-	Status                   string                           `json:"status" xml:"status"`
-	StatusReason             string                           `json:"statusReason" xml:"statusReason"`
-	StoppedAt                time.Time                        `json:"stoppedAt" xml:"stoppedAt"`
-	TargetServiceRevision    *ServiceRevisionSummary          `json:"targetServiceRevision" xml:"targetServiceRevision"`
-	UpdatedAt                time.Time                        `json:"updatedAt" xml:"updatedAt"`
+	Alarms                   *ServiceDeploymentAlarms          `json:"alarms" xml:"alarms"`
+	ClusterArn               string                            `json:"clusterArn" xml:"clusterArn"`
+	CreatedAt                time.Time                         `json:"createdAt" xml:"createdAt"`
+	DeploymentCircuitBreaker *ServiceDeploymentCircuitBreaker  `json:"deploymentCircuitBreaker" xml:"deploymentCircuitBreaker"`
+	DeploymentConfiguration  *DeploymentConfiguration          `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
+	FinishedAt               time.Time                         `json:"finishedAt" xml:"finishedAt"`
+	LifecycleHookDetails     DeploymentLifecycleHookDetailList `json:"lifecycleHookDetails" xml:"lifecycleHookDetails"`
+	LifecycleStage           string                            `json:"lifecycleStage" xml:"lifecycleStage"`
+	Rollback                 *Rollback                         `json:"rollback" xml:"rollback"`
+	ServiceArn               string                            `json:"serviceArn" xml:"serviceArn"`
+	ServiceDeploymentArn     string                            `json:"serviceDeploymentArn" xml:"serviceDeploymentArn"`
+	SourceServiceRevisions   ServiceRevisionsSummaryList       `json:"sourceServiceRevisions" xml:"sourceServiceRevisions"`
+	StartedAt                time.Time                         `json:"startedAt" xml:"startedAt"`
+	Status                   string                            `json:"status" xml:"status"`
+	StatusReason             string                            `json:"statusReason" xml:"statusReason"`
+	StoppedAt                time.Time                         `json:"stoppedAt" xml:"stoppedAt"`
+	TargetServiceRevision    *ServiceRevisionSummary           `json:"targetServiceRevision" xml:"targetServiceRevision"`
+	UpdatedAt                time.Time                         `json:"updatedAt" xml:"updatedAt"`
 }
 
 type ServiceDeploymentAlarms struct {
@@ -1963,10 +2373,13 @@ type ServiceRevision struct {
 	CreatedAt                   time.Time                    `json:"createdAt" xml:"createdAt"`
 	EcsManagedResources         *ECSManagedResources         `json:"ecsManagedResources" xml:"ecsManagedResources"`
 	FargateEphemeralStorage     *DeploymentEphemeralStorage  `json:"fargateEphemeralStorage" xml:"fargateEphemeralStorage"`
+	GatewayConnectors           GatewayConnectorList         `json:"gatewayConnectors" xml:"gatewayConnectors"`
 	GuardDutyEnabled            bool                         `json:"guardDutyEnabled" xml:"guardDutyEnabled"`
 	LaunchType                  string                       `json:"launchType" xml:"launchType"`
 	LoadBalancers               LoadBalancers                `json:"loadBalancers" xml:"loadBalancers"`
+	Monitoring                  *MonitoringConfiguration     `json:"monitoring" xml:"monitoring"`
 	NetworkConfiguration        *NetworkConfiguration        `json:"networkConfiguration" xml:"networkConfiguration"`
+	Overrides                   *ServiceRevisionOverrides    `json:"overrides" xml:"overrides"`
 	PlatformFamily              string                       `json:"platformFamily" xml:"platformFamily"`
 	PlatformVersion             string                       `json:"platformVersion" xml:"platformVersion"`
 	ResolvedConfiguration       *ResolvedConfiguration       `json:"resolvedConfiguration" xml:"resolvedConfiguration"`
@@ -1984,6 +2397,10 @@ type ServiceRevisionLoadBalancer struct {
 	TargetGroupArn         string `json:"targetGroupArn" xml:"targetGroupArn"`
 }
 
+type ServiceRevisionOverrides struct {
+	RuntimePlatform *RuntimePlatformOverride `json:"runtimePlatform" xml:"runtimePlatform"`
+}
+
 type ServiceRevisionSummary struct {
 	Arn                              string  `json:"arn" xml:"arn"`
 	PendingTaskCount                 int32   `json:"pendingTaskCount" xml:"pendingTaskCount"`
@@ -1991,6 +2408,11 @@ type ServiceRevisionSummary struct {
 	RequestedTaskCount               int32   `json:"requestedTaskCount" xml:"requestedTaskCount"`
 	RequestedTestTrafficWeight       float64 `json:"requestedTestTrafficWeight" xml:"requestedTestTrafficWeight"`
 	RunningTaskCount                 int32   `json:"runningTaskCount" xml:"runningTaskCount"`
+}
+
+type ServiceRevisionVpcLatticeConfiguration struct {
+	ProductionListenerRule string `json:"productionListenerRule" xml:"productionListenerRule"`
+	TargetGroupArn         string `json:"targetGroupArn" xml:"targetGroupArn"`
 }
 
 type ServiceVolumeConfiguration struct {
@@ -2111,72 +2533,74 @@ type TagResourceResponse struct {
 }
 
 type Task struct {
-	Attachments             Attachments           `json:"attachments" xml:"attachments"`
-	Attributes              Attributes            `json:"attributes" xml:"attributes"`
-	AvailabilityZone        string                `json:"availabilityZone" xml:"availabilityZone"`
-	CapacityProviderName    string                `json:"capacityProviderName" xml:"capacityProviderName"`
-	ClusterArn              string                `json:"clusterArn" xml:"clusterArn"`
-	Connectivity            string                `json:"connectivity" xml:"connectivity"`
-	ConnectivityAt          time.Time             `json:"connectivityAt" xml:"connectivityAt"`
-	ContainerInstanceArn    string                `json:"containerInstanceArn" xml:"containerInstanceArn"`
-	Containers              Containers            `json:"containers" xml:"containers"`
-	Cpu                     string                `json:"cpu" xml:"cpu"`
-	CreatedAt               time.Time             `json:"createdAt" xml:"createdAt"`
-	DesiredStatus           string                `json:"desiredStatus" xml:"desiredStatus"`
-	EnableExecuteCommand    bool                  `json:"enableExecuteCommand" xml:"enableExecuteCommand"`
-	EphemeralStorage        *EphemeralStorage     `json:"ephemeralStorage" xml:"ephemeralStorage"`
-	ExecutionStoppedAt      time.Time             `json:"executionStoppedAt" xml:"executionStoppedAt"`
-	FargateEphemeralStorage *TaskEphemeralStorage `json:"fargateEphemeralStorage" xml:"fargateEphemeralStorage"`
-	Group                   string                `json:"group" xml:"group"`
-	HealthStatus            string                `json:"healthStatus" xml:"healthStatus"`
-	InferenceAccelerators   InferenceAccelerators `json:"inferenceAccelerators" xml:"inferenceAccelerators"`
-	LastStatus              string                `json:"lastStatus" xml:"lastStatus"`
-	LaunchType              string                `json:"launchType" xml:"launchType"`
-	Memory                  string                `json:"memory" xml:"memory"`
-	Overrides               *TaskOverride         `json:"overrides" xml:"overrides"`
-	PlatformFamily          string                `json:"platformFamily" xml:"platformFamily"`
-	PlatformVersion         string                `json:"platformVersion" xml:"platformVersion"`
-	PullStartedAt           time.Time             `json:"pullStartedAt" xml:"pullStartedAt"`
-	PullStoppedAt           time.Time             `json:"pullStoppedAt" xml:"pullStoppedAt"`
-	StartedAt               time.Time             `json:"startedAt" xml:"startedAt"`
-	StartedBy               string                `json:"startedBy" xml:"startedBy"`
-	StopCode                string                `json:"stopCode" xml:"stopCode"`
-	StoppedAt               time.Time             `json:"stoppedAt" xml:"stoppedAt"`
-	StoppedReason           string                `json:"stoppedReason" xml:"stoppedReason"`
-	StoppingAt              time.Time             `json:"stoppingAt" xml:"stoppingAt"`
-	Tags                    Tags                  `json:"tags" xml:"tags"`
-	TaskArn                 string                `json:"taskArn" xml:"taskArn"`
-	TaskDefinitionArn       string                `json:"taskDefinitionArn" xml:"taskDefinitionArn"`
-	Version                 int64                 `json:"version" xml:"version"`
+	Attachments             Attachments              `json:"attachments" xml:"attachments"`
+	Attributes              Attributes               `json:"attributes" xml:"attributes"`
+	AvailabilityZone        string                   `json:"availabilityZone" xml:"availabilityZone"`
+	CapacityProviderName    string                   `json:"capacityProviderName" xml:"capacityProviderName"`
+	ClusterArn              string                   `json:"clusterArn" xml:"clusterArn"`
+	Connectivity            string                   `json:"connectivity" xml:"connectivity"`
+	ConnectivityAt          time.Time                `json:"connectivityAt" xml:"connectivityAt"`
+	ContainerInstanceArn    string                   `json:"containerInstanceArn" xml:"containerInstanceArn"`
+	Containers              Containers               `json:"containers" xml:"containers"`
+	Cpu                     string                   `json:"cpu" xml:"cpu"`
+	CreatedAt               time.Time                `json:"createdAt" xml:"createdAt"`
+	DesiredStatus           string                   `json:"desiredStatus" xml:"desiredStatus"`
+	EnableExecuteCommand    bool                     `json:"enableExecuteCommand" xml:"enableExecuteCommand"`
+	EphemeralStorage        *EphemeralStorage        `json:"ephemeralStorage" xml:"ephemeralStorage"`
+	ExecutionStoppedAt      time.Time                `json:"executionStoppedAt" xml:"executionStoppedAt"`
+	FargateEphemeralStorage *TaskEphemeralStorage    `json:"fargateEphemeralStorage" xml:"fargateEphemeralStorage"`
+	Group                   string                   `json:"group" xml:"group"`
+	HealthStatus            string                   `json:"healthStatus" xml:"healthStatus"`
+	InferenceAccelerators   InferenceAccelerators    `json:"inferenceAccelerators" xml:"inferenceAccelerators"`
+	LastStatus              string                   `json:"lastStatus" xml:"lastStatus"`
+	LaunchType              string                   `json:"launchType" xml:"launchType"`
+	Memory                  string                   `json:"memory" xml:"memory"`
+	Overrides               *TaskOverride            `json:"overrides" xml:"overrides"`
+	PlatformFamily          string                   `json:"platformFamily" xml:"platformFamily"`
+	PlatformVersion         string                   `json:"platformVersion" xml:"platformVersion"`
+	PullStartedAt           time.Time                `json:"pullStartedAt" xml:"pullStartedAt"`
+	PullStoppedAt           time.Time                `json:"pullStoppedAt" xml:"pullStoppedAt"`
+	StartedAt               time.Time                `json:"startedAt" xml:"startedAt"`
+	StartedBy               string                   `json:"startedBy" xml:"startedBy"`
+	StopCode                string                   `json:"stopCode" xml:"stopCode"`
+	StoppedAt               time.Time                `json:"stoppedAt" xml:"stoppedAt"`
+	StoppedReason           string                   `json:"stoppedReason" xml:"stoppedReason"`
+	StoppingAt              time.Time                `json:"stoppingAt" xml:"stoppingAt"`
+	Tags                    Tags                     `json:"tags" xml:"tags"`
+	TaskArn                 string                   `json:"taskArn" xml:"taskArn"`
+	TaskDefinitionArn       string                   `json:"taskDefinitionArn" xml:"taskDefinitionArn"`
+	TrustedExecutionSummary *TrustedExecutionSummary `json:"trustedExecutionSummary" xml:"trustedExecutionSummary"`
+	Version                 int64                    `json:"version" xml:"version"`
 }
 
 type TaskDefinition struct {
-	Compatibilities         CompatibilityList                  `json:"compatibilities" xml:"compatibilities"`
-	ContainerDefinitions    ContainerDefinitions               `json:"containerDefinitions" xml:"containerDefinitions"`
-	Cpu                     string                             `json:"cpu" xml:"cpu"`
-	DeleteRequestedAt       time.Time                          `json:"deleteRequestedAt" xml:"deleteRequestedAt"`
-	DeregisteredAt          time.Time                          `json:"deregisteredAt" xml:"deregisteredAt"`
-	EnableFaultInjection    bool                               `json:"enableFaultInjection" xml:"enableFaultInjection"`
-	EphemeralStorage        *EphemeralStorage                  `json:"ephemeralStorage" xml:"ephemeralStorage"`
-	ExecutionRoleArn        string                             `json:"executionRoleArn" xml:"executionRoleArn"`
-	Family                  string                             `json:"family" xml:"family"`
-	InferenceAccelerators   InferenceAccelerators              `json:"inferenceAccelerators" xml:"inferenceAccelerators"`
-	IpcMode                 string                             `json:"ipcMode" xml:"ipcMode"`
-	Memory                  string                             `json:"memory" xml:"memory"`
-	NetworkMode             string                             `json:"networkMode" xml:"networkMode"`
-	PidMode                 string                             `json:"pidMode" xml:"pidMode"`
-	PlacementConstraints    TaskDefinitionPlacementConstraints `json:"placementConstraints" xml:"placementConstraints"`
-	ProxyConfiguration      *ProxyConfiguration                `json:"proxyConfiguration" xml:"proxyConfiguration"`
-	RegisteredAt            time.Time                          `json:"registeredAt" xml:"registeredAt"`
-	RegisteredBy            string                             `json:"registeredBy" xml:"registeredBy"`
-	RequiresAttributes      RequiresAttributes                 `json:"requiresAttributes" xml:"requiresAttributes"`
-	RequiresCompatibilities CompatibilityList                  `json:"requiresCompatibilities" xml:"requiresCompatibilities"`
-	Revision                int32                              `json:"revision" xml:"revision"`
-	RuntimePlatform         *RuntimePlatform                   `json:"runtimePlatform" xml:"runtimePlatform"`
-	Status                  string                             `json:"status" xml:"status"`
-	TaskDefinitionArn       string                             `json:"taskDefinitionArn" xml:"taskDefinitionArn"`
-	TaskRoleArn             string                             `json:"taskRoleArn" xml:"taskRoleArn"`
-	Volumes                 VolumeList                         `json:"volumes" xml:"volumes"`
+	Compatibilities               CompatibilityList                  `json:"compatibilities" xml:"compatibilities"`
+	ContainerDefinitions          ContainerDefinitions               `json:"containerDefinitions" xml:"containerDefinitions"`
+	Cpu                           string                             `json:"cpu" xml:"cpu"`
+	DeleteRequestedAt             time.Time                          `json:"deleteRequestedAt" xml:"deleteRequestedAt"`
+	DeregisteredAt                time.Time                          `json:"deregisteredAt" xml:"deregisteredAt"`
+	EnableFaultInjection          bool                               `json:"enableFaultInjection" xml:"enableFaultInjection"`
+	EphemeralStorage              *EphemeralStorage                  `json:"ephemeralStorage" xml:"ephemeralStorage"`
+	ExecutionRoleArn              string                             `json:"executionRoleArn" xml:"executionRoleArn"`
+	Family                        string                             `json:"family" xml:"family"`
+	InferenceAccelerators         InferenceAccelerators              `json:"inferenceAccelerators" xml:"inferenceAccelerators"`
+	IpcMode                       string                             `json:"ipcMode" xml:"ipcMode"`
+	Memory                        string                             `json:"memory" xml:"memory"`
+	NetworkMode                   string                             `json:"networkMode" xml:"networkMode"`
+	PidMode                       string                             `json:"pidMode" xml:"pidMode"`
+	PlacementConstraints          TaskDefinitionPlacementConstraints `json:"placementConstraints" xml:"placementConstraints"`
+	ProxyConfiguration            *ProxyConfiguration                `json:"proxyConfiguration" xml:"proxyConfiguration"`
+	RegisteredAt                  time.Time                          `json:"registeredAt" xml:"registeredAt"`
+	RegisteredBy                  string                             `json:"registeredBy" xml:"registeredBy"`
+	RequiresAttributes            RequiresAttributes                 `json:"requiresAttributes" xml:"requiresAttributes"`
+	RequiresCompatibilities       CompatibilityList                  `json:"requiresCompatibilities" xml:"requiresCompatibilities"`
+	Revision                      int32                              `json:"revision" xml:"revision"`
+	RuntimePlatform               *RuntimePlatform                   `json:"runtimePlatform" xml:"runtimePlatform"`
+	Status                        string                             `json:"status" xml:"status"`
+	TaskDefinitionArn             string                             `json:"taskDefinitionArn" xml:"taskDefinitionArn"`
+	TaskRoleArn                   string                             `json:"taskRoleArn" xml:"taskRoleArn"`
+	TrustedExecutionConfiguration *TrustedExecutionConfiguration     `json:"trustedExecutionConfiguration" xml:"trustedExecutionConfiguration"`
+	Volumes                       VolumeList                         `json:"volumes" xml:"volumes"`
 }
 
 type TaskDefinitionPlacementConstraint struct {
@@ -2251,6 +2675,11 @@ type TaskVolumeConfiguration struct {
 	Name             string                             `json:"name" xml:"name"`
 }
 
+type ThresholdConfiguration struct {
+	Type  string `json:"type" xml:"type"`
+	Value int32  `json:"value" xml:"value"`
+}
+
 type TimeoutConfiguration struct {
 	IdleTimeoutSeconds       int32 `json:"idleTimeoutSeconds" xml:"idleTimeoutSeconds"`
 	PerRequestTimeoutSeconds int32 `json:"perRequestTimeoutSeconds" xml:"perRequestTimeoutSeconds"`
@@ -2265,6 +2694,16 @@ type Tmpfs struct {
 type TotalLocalStorageGBRequest struct {
 	Max float64 `json:"max" xml:"max"`
 	Min float64 `json:"min" xml:"min"`
+}
+
+type TrustedExecutionConfiguration struct {
+	AttestationPolicy string `json:"attestationPolicy" xml:"attestationPolicy"`
+	IsolationMode     string `json:"isolationMode" xml:"isolationMode"`
+}
+
+type TrustedExecutionSummary struct {
+	AttestationPolicyStatus string `json:"attestationPolicyStatus" xml:"attestationPolicyStatus"`
+	IsolationMode           string `json:"isolationMode" xml:"isolationMode"`
 }
 
 type Ulimit struct {
@@ -2334,6 +2773,7 @@ type UpdateContainerInstancesStateResponse struct {
 
 type UpdateDaemonRequest struct {
 	CapacityProviderArns    StringList                     `json:"capacityProviderArns" xml:"capacityProviderArns"`
+	Critical                bool                           `json:"critical" xml:"critical"`
 	DaemonArn               string                         `json:"daemonArn" xml:"daemonArn"`
 	DaemonTaskDefinitionArn string                         `json:"daemonTaskDefinitionArn" xml:"daemonTaskDefinitionArn"`
 	DeploymentConfiguration *DaemonDeploymentConfiguration `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
@@ -2352,6 +2792,7 @@ type UpdateDaemonResponse struct {
 
 type UpdateExpressGatewayServiceRequest struct {
 	Cpu                  string                                     `json:"cpu" xml:"cpu"`
+	CpuArchitecture      string                                     `json:"cpuArchitecture" xml:"cpuArchitecture"`
 	ExecutionRoleArn     string                                     `json:"executionRoleArn" xml:"executionRoleArn"`
 	HealthCheckPath      string                                     `json:"healthCheckPath" xml:"healthCheckPath"`
 	Memory               string                                     `json:"memory" xml:"memory"`
@@ -2359,6 +2800,7 @@ type UpdateExpressGatewayServiceRequest struct {
 	PrimaryContainer     *ExpressGatewayContainer                   `json:"primaryContainer" xml:"primaryContainer"`
 	ScalingTarget        *ExpressGatewayScalingTarget               `json:"scalingTarget" xml:"scalingTarget"`
 	ServiceArn           string                                     `json:"serviceArn" xml:"serviceArn"`
+	TaskDefinitionArn    string                                     `json:"taskDefinitionArn" xml:"taskDefinitionArn"`
 	TaskRoleArn          string                                     `json:"taskRoleArn" xml:"taskRoleArn"`
 }
 
@@ -2366,7 +2808,35 @@ type UpdateExpressGatewayServiceResponse struct {
 	Service *UpdatedExpressGatewayService `json:"service" xml:"service"`
 }
 
+type UpdateGatewayAlbConfiguration struct {
+	AccessLogs           *GatewayElbAccessLogConfiguration  `json:"accessLogs" xml:"accessLogs"`
+	HttpDesync           string                             `json:"httpDesync" xml:"httpDesync"`
+	MaxAlbCount          int32                              `json:"maxAlbCount" xml:"maxAlbCount"`
+	NetworkConfiguration *UpdateGatewayNetworkConfiguration `json:"networkConfiguration" xml:"networkConfiguration"`
+	TestTrafficRules     *GatewayAlbTestTrafficRules        `json:"testTrafficRules" xml:"testTrafficRules"`
+	WebACLArn            string                             `json:"webACLArn" xml:"webACLArn"`
+}
+
+type UpdateGatewayNetworkConfiguration struct {
+	InboundSecurityGroup string `json:"inboundSecurityGroup" xml:"inboundSecurityGroup"`
+}
+
+type UpdateGatewayRequest struct {
+	Configuration         interface{} `json:"configuration" xml:"configuration"`
+	DeletionProtection    bool        `json:"deletionProtection" xml:"deletionProtection"`
+	Gateway               string      `json:"gateway" xml:"gateway"`
+	InfrastructureRoleArn string      `json:"infrastructureRoleArn" xml:"infrastructureRoleArn"`
+	PropagateTags         string      `json:"propagateTags" xml:"propagateTags"`
+}
+
+type UpdateGatewayResponse struct {
+	GatewayArn string `json:"gatewayArn" xml:"gatewayArn"`
+	Name       string `json:"name" xml:"name"`
+	Status     string `json:"status" xml:"status"`
+}
+
 type UpdateManagedInstancesProviderConfiguration struct {
+	AutoRepairConfiguration    *AutoRepairConfiguration      `json:"autoRepairConfiguration" xml:"autoRepairConfiguration"`
 	InfrastructureOptimization *InfrastructureOptimization   `json:"infrastructureOptimization" xml:"infrastructureOptimization"`
 	InfrastructureRoleArn      string                        `json:"infrastructureRoleArn" xml:"infrastructureRoleArn"`
 	InstanceLaunchTemplate     *InstanceLaunchTemplateUpdate `json:"instanceLaunchTemplate" xml:"instanceLaunchTemplate"`
@@ -2393,8 +2863,10 @@ type UpdateServiceRequest struct {
 	EnableECSManagedTags          bool                         `json:"enableECSManagedTags" xml:"enableECSManagedTags"`
 	EnableExecuteCommand          bool                         `json:"enableExecuteCommand" xml:"enableExecuteCommand"`
 	ForceNewDeployment            bool                         `json:"forceNewDeployment" xml:"forceNewDeployment"`
+	GatewayConnectors             GatewayConnectorList         `json:"gatewayConnectors" xml:"gatewayConnectors"`
 	HealthCheckGracePeriodSeconds int32                        `json:"healthCheckGracePeriodSeconds" xml:"healthCheckGracePeriodSeconds"`
 	LoadBalancers                 LoadBalancers                `json:"loadBalancers" xml:"loadBalancers"`
+	Monitoring                    *MonitoringConfiguration     `json:"monitoring" xml:"monitoring"`
 	NetworkConfiguration          *NetworkConfiguration        `json:"networkConfiguration" xml:"networkConfiguration"`
 	PlacementConstraints          PlacementConstraints         `json:"placementConstraints" xml:"placementConstraints"`
 	PlacementStrategy             PlacementStrategies          `json:"placementStrategy" xml:"placementStrategy"`
@@ -2463,6 +2935,7 @@ type Volume struct {
 	FsxWindowsFileServerVolumeConfiguration *FSxWindowsFileServerVolumeConfiguration `json:"fsxWindowsFileServerVolumeConfiguration" xml:"fsxWindowsFileServerVolumeConfiguration"`
 	Host                                    *HostVolumeProperties                    `json:"host" xml:"host"`
 	Name                                    string                                   `json:"name" xml:"name"`
+	S3filesVolumeConfiguration              *S3FilesVolumeConfiguration              `json:"s3filesVolumeConfiguration" xml:"s3filesVolumeConfiguration"`
 }
 
 type VolumeFrom struct {
@@ -2470,10 +2943,17 @@ type VolumeFrom struct {
 	SourceContainer string `json:"sourceContainer" xml:"sourceContainer"`
 }
 
+type VpcLatticeAdvancedConfiguration struct {
+	AlternateTargetGroupArn string `json:"alternateTargetGroupArn" xml:"alternateTargetGroupArn"`
+	ProductionListenerRule  string `json:"productionListenerRule" xml:"productionListenerRule"`
+	TestListenerRule        string `json:"testListenerRule" xml:"testListenerRule"`
+}
+
 type VpcLatticeConfiguration struct {
-	PortName       string `json:"portName" xml:"portName"`
-	RoleArn        string `json:"roleArn" xml:"roleArn"`
-	TargetGroupArn string `json:"targetGroupArn" xml:"targetGroupArn"`
+	AdvancedConfiguration *VpcLatticeAdvancedConfiguration `json:"advancedConfiguration" xml:"advancedConfiguration"`
+	PortName              string                           `json:"portName" xml:"portName"`
+	RoleArn               string                           `json:"roleArn" xml:"roleArn"`
+	TargetGroupArn        string                           `json:"targetGroupArn" xml:"targetGroupArn"`
 }
 
 type AcceleratorManufacturerSet []string
@@ -2481,6 +2961,8 @@ type AcceleratorManufacturerSet []string
 type AcceleratorNameSet []string
 
 type AcceleratorTypeSet []string
+
+type AccessTypeList []string
 
 type AllowedInstanceTypeSet []string
 
@@ -2550,6 +3032,8 @@ type DaemonTaskDefinitionSummaries []*DaemonTaskDefinitionSummary
 
 type DaemonVolumeList []*DaemonVolume
 
+type DeploymentLifecycleHookDetailList []*DeploymentLifecycleHookDetail
+
 type DeploymentLifecycleHookList []*DeploymentLifecycleHook
 
 type DeploymentLifecycleHookStageList []string
@@ -2562,6 +3046,8 @@ type DevicesList []*Device
 
 type EBSTagSpecifications []*EBSTagSpecification
 
+type ElbGatewayResourcesList []*ElbGatewayResources
+
 type EnvironmentFiles []*EnvironmentFile
 
 type EnvironmentVariables []*KeyValuePair
@@ -2573,6 +3059,34 @@ type ExpressGatewayServiceConfigurations []*ExpressGatewayServiceConfiguration
 type ExpressGatewayServiceIncludeList []string
 
 type Failures []*Failure
+
+type GatewayClusterAssociationStatusList []string
+
+type GatewayClusterAssociationSummaryList []*GatewayClusterAssociationSummary
+
+type GatewayConnectionAlbResourcesList []*GatewayConnectionAlbResources
+
+type GatewayConnectionList []*GatewayConnection
+
+type GatewayConnectorList []*GatewayConnector
+
+type GatewayOperationErrorList []*GatewayOperationError
+
+type GatewayResourceFailureList []*GatewayResourceFailure
+
+type GatewayRouteAlbResourcesList []*GatewayRouteAlbResources
+
+type GatewayRouteLoadBalancerSecurityGroupList []*GatewayRouteLoadBalancerSecurityGroup
+
+type GatewayRouteStatusList []string
+
+type GatewayRouteSummaryList []*GatewayRouteSummary
+
+type GatewayStatusList []string
+
+type GatewaySummaryList []*GatewaySummary
+
+type GpuDevices []*GpuDevice
 
 type GpuIds []string
 
@@ -2610,11 +3124,17 @@ type ManagedSecurityGroups []*ManagedSecurityGroup
 
 type ManagedTargetGroups []*ManagedTargetGroup
 
+type MetricConfigurationList []*MetricConfiguration
+
+type MetricNamesList []string
+
 type MountPointList []*MountPoint
 
 type NetworkBindings []*NetworkBinding
 
 type NetworkInterfaces []*NetworkInterface
+
+type NeuronDeviceIds []string
 
 type PlacementConstraints []*PlacementConstraint
 
@@ -2640,6 +3160,8 @@ type SecretList []*Secret
 
 type ServiceConnectClientAliasList []*ServiceConnectClientAlias
 
+type ServiceConnectContainerConfigurations []interface{}
+
 type ServiceConnectServiceList []*ServiceConnectService
 
 type ServiceConnectServiceResourceList []*ServiceConnectServiceResource
@@ -2659,6 +3181,8 @@ type ServiceFieldList []string
 type ServiceRegistries []*ServiceRegistry
 
 type ServiceRevisionLoadBalancers []*ServiceRevisionLoadBalancer
+
+type ServiceRevisionVpcLatticeConfigurations []*ServiceRevisionVpcLatticeConfiguration
 
 type ServiceRevisions []*ServiceRevision
 
@@ -2714,4 +3238,22 @@ type LogConfigurationOptionsMap map[string]string
 
 type StringMap map[string]string
 
+type DescribeGatewayConfiguration interface{}
+
+type GatewayConfiguration interface{}
+
+type GatewayConnectionResources interface{}
+
+type GatewayElbAccessLogDestination interface{}
+
+type GatewayInfrastructureResources interface{}
+
+type GatewayRouteResources interface{}
+
 type HookDetails interface{}
+
+type ServiceConnectContainerConfiguration interface{}
+
+type SharingStrategy interface{}
+
+type UpdateGatewayConfiguration interface{}

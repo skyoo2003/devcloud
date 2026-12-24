@@ -427,28 +427,30 @@ type CreateWorkflowVersionResponse struct {
 }
 
 type DefaultRunSetting struct {
-	CacheBehavior       string      `json:"cacheBehavior" xml:"cacheBehavior"`
-	CacheId             string      `json:"cacheId" xml:"cacheId"`
-	ConfigurationName   string      `json:"configurationName" xml:"configurationName"`
-	EngineSettings      interface{} `json:"engineSettings" xml:"engineSettings"`
-	LogLevel            string      `json:"logLevel" xml:"logLevel"`
-	Name                string      `json:"name" xml:"name"`
-	NetworkingMode      string      `json:"networkingMode" xml:"networkingMode"`
-	OutputBucketOwnerId string      `json:"outputBucketOwnerId" xml:"outputBucketOwnerId"`
-	OutputUri           string      `json:"outputUri" xml:"outputUri"`
-	Parameters          interface{} `json:"parameters" xml:"parameters"`
-	Priority            int32       `json:"priority" xml:"priority"`
-	RetentionMode       string      `json:"retentionMode" xml:"retentionMode"`
-	RoleArn             string      `json:"roleArn" xml:"roleArn"`
-	RunGroupId          string      `json:"runGroupId" xml:"runGroupId"`
-	RunTags             TagMap      `json:"runTags" xml:"runTags"`
-	ScratchStorageMode  string      `json:"scratchStorageMode" xml:"scratchStorageMode"`
-	StorageCapacity     int32       `json:"storageCapacity" xml:"storageCapacity"`
-	StorageType         string      `json:"storageType" xml:"storageType"`
-	WorkflowId          string      `json:"workflowId" xml:"workflowId"`
-	WorkflowOwnerId     string      `json:"workflowOwnerId" xml:"workflowOwnerId"`
-	WorkflowType        string      `json:"workflowType" xml:"workflowType"`
-	WorkflowVersionName string      `json:"workflowVersionName" xml:"workflowVersionName"`
+	CacheBehavior        string      `json:"cacheBehavior" xml:"cacheBehavior"`
+	CacheId              string      `json:"cacheId" xml:"cacheId"`
+	ConfigurationName    string      `json:"configurationName" xml:"configurationName"`
+	EngineSettings       interface{} `json:"engineSettings" xml:"engineSettings"`
+	LogLevel             string      `json:"logLevel" xml:"logLevel"`
+	Name                 string      `json:"name" xml:"name"`
+	NetworkingMode       string      `json:"networkingMode" xml:"networkingMode"`
+	OutputBucketOwnerId  string      `json:"outputBucketOwnerId" xml:"outputBucketOwnerId"`
+	OutputUri            string      `json:"outputUri" xml:"outputUri"`
+	Parameters           interface{} `json:"parameters" xml:"parameters"`
+	Priority             int32       `json:"priority" xml:"priority"`
+	RequesterPaysEnabled bool        `json:"requesterPaysEnabled" xml:"requesterPaysEnabled"`
+	RetentionMode        string      `json:"retentionMode" xml:"retentionMode"`
+	RoleArn              string      `json:"roleArn" xml:"roleArn"`
+	RunGroupId           string      `json:"runGroupId" xml:"runGroupId"`
+	RunTags              TagMap      `json:"runTags" xml:"runTags"`
+	ScratchStorageMode   string      `json:"scratchStorageMode" xml:"scratchStorageMode"`
+	SessionPolicy        string      `json:"sessionPolicy" xml:"sessionPolicy"`
+	StorageCapacity      int32       `json:"storageCapacity" xml:"storageCapacity"`
+	StorageType          string      `json:"storageType" xml:"storageType"`
+	WorkflowId           string      `json:"workflowId" xml:"workflowId"`
+	WorkflowOwnerId      string      `json:"workflowOwnerId" xml:"workflowOwnerId"`
+	WorkflowType         string      `json:"workflowType" xml:"workflowType"`
+	WorkflowVersionName  string      `json:"workflowVersionName" xml:"workflowVersionName"`
 }
 
 type DefinitionRepository struct {
@@ -894,48 +896,53 @@ type GetRunRequest struct {
 }
 
 type GetRunResponse struct {
-	Accelerators        string                `json:"accelerators" xml:"accelerators"`
-	Arn                 string                `json:"arn" xml:"arn"`
-	BatchId             string                `json:"batchId" xml:"batchId"`
-	CacheBehavior       string                `json:"cacheBehavior" xml:"cacheBehavior"`
-	CacheId             string                `json:"cacheId" xml:"cacheId"`
-	Configuration       *ConfigurationDetails `json:"configuration" xml:"configuration"`
-	CreationTime        time.Time             `json:"creationTime" xml:"creationTime"`
-	Definition          string                `json:"definition" xml:"definition"`
-	Digest              string                `json:"digest" xml:"digest"`
-	EngineSettings      interface{}           `json:"engineSettings" xml:"engineSettings"`
-	EngineVersion       string                `json:"engineVersion" xml:"engineVersion"`
-	FailureReason       string                `json:"failureReason" xml:"failureReason"`
-	Id                  string                `json:"id" xml:"id"`
-	LogLevel            string                `json:"logLevel" xml:"logLevel"`
-	LogLocation         *RunLogLocation       `json:"logLocation" xml:"logLocation"`
-	Name                string                `json:"name" xml:"name"`
-	NetworkingMode      string                `json:"networkingMode" xml:"networkingMode"`
-	OutputUri           string                `json:"outputUri" xml:"outputUri"`
-	Parameters          interface{}           `json:"parameters" xml:"parameters"`
-	Priority            int32                 `json:"priority" xml:"priority"`
-	ResourceDigests     RunResourceDigests    `json:"resourceDigests" xml:"resourceDigests"`
-	RetentionMode       string                `json:"retentionMode" xml:"retentionMode"`
-	RoleArn             string                `json:"roleArn" xml:"roleArn"`
-	RunGroupId          string                `json:"runGroupId" xml:"runGroupId"`
-	RunId               string                `json:"runId" xml:"runId"`
-	RunOutputUri        string                `json:"runOutputUri" xml:"runOutputUri"`
-	ScratchStorageMode  string                `json:"scratchStorageMode" xml:"scratchStorageMode"`
-	StartTime           time.Time             `json:"startTime" xml:"startTime"`
-	StartedBy           string                `json:"startedBy" xml:"startedBy"`
-	Status              string                `json:"status" xml:"status"`
-	StatusMessage       string                `json:"statusMessage" xml:"statusMessage"`
-	StopTime            time.Time             `json:"stopTime" xml:"stopTime"`
-	StorageCapacity     int32                 `json:"storageCapacity" xml:"storageCapacity"`
-	StorageType         string                `json:"storageType" xml:"storageType"`
-	Tags                TagMap                `json:"tags" xml:"tags"`
-	Uuid                string                `json:"uuid" xml:"uuid"`
-	VpcConfig           *VpcConfigResponse    `json:"vpcConfig" xml:"vpcConfig"`
-	WorkflowId          string                `json:"workflowId" xml:"workflowId"`
-	WorkflowOwnerId     string                `json:"workflowOwnerId" xml:"workflowOwnerId"`
-	WorkflowType        string                `json:"workflowType" xml:"workflowType"`
-	WorkflowUuid        string                `json:"workflowUuid" xml:"workflowUuid"`
-	WorkflowVersionName string                `json:"workflowVersionName" xml:"workflowVersionName"`
+	Accelerators         string                `json:"accelerators" xml:"accelerators"`
+	Arn                  string                `json:"arn" xml:"arn"`
+	BatchId              string                `json:"batchId" xml:"batchId"`
+	CacheBehavior        string                `json:"cacheBehavior" xml:"cacheBehavior"`
+	CacheId              string                `json:"cacheId" xml:"cacheId"`
+	Configuration        *ConfigurationDetails `json:"configuration" xml:"configuration"`
+	CreationTime         time.Time             `json:"creationTime" xml:"creationTime"`
+	Definition           string                `json:"definition" xml:"definition"`
+	Digest               string                `json:"digest" xml:"digest"`
+	EngineSettings       interface{}           `json:"engineSettings" xml:"engineSettings"`
+	EngineVersion        string                `json:"engineVersion" xml:"engineVersion"`
+	FailureReason        string                `json:"failureReason" xml:"failureReason"`
+	Id                   string                `json:"id" xml:"id"`
+	LogLevel             string                `json:"logLevel" xml:"logLevel"`
+	LogLocation          *RunLogLocation       `json:"logLocation" xml:"logLocation"`
+	Name                 string                `json:"name" xml:"name"`
+	NetworkingMode       string                `json:"networkingMode" xml:"networkingMode"`
+	OutputUri            string                `json:"outputUri" xml:"outputUri"`
+	OutputUriPrefixMode  string                `json:"outputUriPrefixMode" xml:"outputUriPrefixMode"`
+	Parameters           interface{}           `json:"parameters" xml:"parameters"`
+	ParametersUri        string                `json:"parametersUri" xml:"parametersUri"`
+	Priority             int32                 `json:"priority" xml:"priority"`
+	RequesterPaysEnabled bool                  `json:"requesterPaysEnabled" xml:"requesterPaysEnabled"`
+	ResourceDigests      RunResourceDigests    `json:"resourceDigests" xml:"resourceDigests"`
+	ResourceDigestsUri   string                `json:"resourceDigestsUri" xml:"resourceDigestsUri"`
+	RetentionMode        string                `json:"retentionMode" xml:"retentionMode"`
+	RoleArn              string                `json:"roleArn" xml:"roleArn"`
+	RunGroupId           string                `json:"runGroupId" xml:"runGroupId"`
+	RunId                string                `json:"runId" xml:"runId"`
+	RunOutputUri         string                `json:"runOutputUri" xml:"runOutputUri"`
+	ScratchStorageMode   string                `json:"scratchStorageMode" xml:"scratchStorageMode"`
+	SessionPolicy        string                `json:"sessionPolicy" xml:"sessionPolicy"`
+	StartTime            time.Time             `json:"startTime" xml:"startTime"`
+	StartedBy            string                `json:"startedBy" xml:"startedBy"`
+	Status               string                `json:"status" xml:"status"`
+	StatusMessage        string                `json:"statusMessage" xml:"statusMessage"`
+	StopTime             time.Time             `json:"stopTime" xml:"stopTime"`
+	StorageCapacity      int32                 `json:"storageCapacity" xml:"storageCapacity"`
+	StorageType          string                `json:"storageType" xml:"storageType"`
+	Tags                 TagMap                `json:"tags" xml:"tags"`
+	Uuid                 string                `json:"uuid" xml:"uuid"`
+	VpcConfig            *VpcConfigResponse    `json:"vpcConfig" xml:"vpcConfig"`
+	WorkflowId           string                `json:"workflowId" xml:"workflowId"`
+	WorkflowOwnerId      string                `json:"workflowOwnerId" xml:"workflowOwnerId"`
+	WorkflowType         string                `json:"workflowType" xml:"workflowType"`
+	WorkflowUuid         string                `json:"workflowUuid" xml:"workflowUuid"`
+	WorkflowVersionName  string                `json:"workflowVersionName" xml:"workflowVersionName"`
 }
 
 type GetRunTaskRequest struct {
@@ -944,23 +951,25 @@ type GetRunTaskRequest struct {
 }
 
 type GetRunTaskResponse struct {
-	CacheHit      bool          `json:"cacheHit" xml:"cacheHit"`
-	CacheS3Uri    string        `json:"cacheS3Uri" xml:"cacheS3Uri"`
-	Cpus          int32         `json:"cpus" xml:"cpus"`
-	CreationTime  time.Time     `json:"creationTime" xml:"creationTime"`
-	FailureReason string        `json:"failureReason" xml:"failureReason"`
-	Gpus          int32         `json:"gpus" xml:"gpus"`
-	ImageDetails  *ImageDetails `json:"imageDetails" xml:"imageDetails"`
-	InstanceType  string        `json:"instanceType" xml:"instanceType"`
-	LogStream     string        `json:"logStream" xml:"logStream"`
-	Memory        int32         `json:"memory" xml:"memory"`
-	Name          string        `json:"name" xml:"name"`
-	StartTime     time.Time     `json:"startTime" xml:"startTime"`
-	Status        string        `json:"status" xml:"status"`
-	StatusMessage string        `json:"statusMessage" xml:"statusMessage"`
-	StopTime      time.Time     `json:"stopTime" xml:"stopTime"`
-	TaskId        string        `json:"taskId" xml:"taskId"`
-	Uuid          string        `json:"uuid" xml:"uuid"`
+	CacheHit       bool                  `json:"cacheHit" xml:"cacheHit"`
+	CacheS3Uri     string                `json:"cacheS3Uri" xml:"cacheS3Uri"`
+	Configuration  *ConfigurationDetails `json:"configuration" xml:"configuration"`
+	Cpus           int32                 `json:"cpus" xml:"cpus"`
+	CreationTime   time.Time             `json:"creationTime" xml:"creationTime"`
+	FailureReason  string                `json:"failureReason" xml:"failureReason"`
+	Gpus           int32                 `json:"gpus" xml:"gpus"`
+	ImageDetails   *ImageDetails         `json:"imageDetails" xml:"imageDetails"`
+	InstanceType   string                `json:"instanceType" xml:"instanceType"`
+	LogStream      string                `json:"logStream" xml:"logStream"`
+	Memory         int32                 `json:"memory" xml:"memory"`
+	Name           string                `json:"name" xml:"name"`
+	NetworkingMode string                `json:"networkingMode" xml:"networkingMode"`
+	StartTime      time.Time             `json:"startTime" xml:"startTime"`
+	Status         string                `json:"status" xml:"status"`
+	StatusMessage  string                `json:"statusMessage" xml:"statusMessage"`
+	StopTime       time.Time             `json:"stopTime" xml:"stopTime"`
+	TaskId         string                `json:"taskId" xml:"taskId"`
+	Uuid           string                `json:"uuid" xml:"uuid"`
 }
 
 type GetS3AccessPolicyRequest struct {
@@ -1184,6 +1193,7 @@ type InlineSetting struct {
 	OutputBucketOwnerId string      `json:"outputBucketOwnerId" xml:"outputBucketOwnerId"`
 	OutputUri           string      `json:"outputUri" xml:"outputUri"`
 	Parameters          interface{} `json:"parameters" xml:"parameters"`
+	ParametersUri       string      `json:"parametersUri" xml:"parametersUri"`
 	Priority            int32       `json:"priority" xml:"priority"`
 	RunSettingId        string      `json:"runSettingId" xml:"runSettingId"`
 	RunTags             TagMap      `json:"runTags" xml:"runTags"`
@@ -1656,6 +1666,7 @@ type ReferenceStoreFilter struct {
 }
 
 type RegistryMapping struct {
+	CredentialArn            string `json:"credentialArn" xml:"credentialArn"`
 	EcrAccountId             string `json:"ecrAccountId" xml:"ecrAccountId"`
 	EcrRepositoryPrefix      string `json:"ecrRepositoryPrefix" xml:"ecrRepositoryPrefix"`
 	UpstreamRegistryUrl      string `json:"upstreamRegistryUrl" xml:"upstreamRegistryUrl"`
@@ -1719,8 +1730,9 @@ type RunListItem struct {
 }
 
 type RunLogLocation struct {
-	EngineLogStream string `json:"engineLogStream" xml:"engineLogStream"`
-	RunLogStream    string `json:"runLogStream" xml:"runLogStream"`
+	EngineLogStream   string `json:"engineLogStream" xml:"engineLogStream"`
+	ManifestLogStream string `json:"manifestLogStream" xml:"manifestLogStream"`
+	RunLogStream      string `json:"runLogStream" xml:"runLogStream"`
 }
 
 type RunSummary struct {
@@ -1918,29 +1930,33 @@ type StartRunBatchResponse struct {
 }
 
 type StartRunRequest struct {
-	CacheBehavior       string      `json:"cacheBehavior" xml:"cacheBehavior"`
-	CacheId             string      `json:"cacheId" xml:"cacheId"`
-	ConfigurationName   string      `json:"configurationName" xml:"configurationName"`
-	EngineSettings      interface{} `json:"engineSettings" xml:"engineSettings"`
-	LogLevel            string      `json:"logLevel" xml:"logLevel"`
-	Name                string      `json:"name" xml:"name"`
-	NetworkingMode      string      `json:"networkingMode" xml:"networkingMode"`
-	OutputUri           string      `json:"outputUri" xml:"outputUri"`
-	Parameters          interface{} `json:"parameters" xml:"parameters"`
-	Priority            int32       `json:"priority" xml:"priority"`
-	RequestId           string      `json:"requestId" xml:"requestId"`
-	RetentionMode       string      `json:"retentionMode" xml:"retentionMode"`
-	RoleArn             string      `json:"roleArn" xml:"roleArn"`
-	RunGroupId          string      `json:"runGroupId" xml:"runGroupId"`
-	RunId               string      `json:"runId" xml:"runId"`
-	ScratchStorageMode  string      `json:"scratchStorageMode" xml:"scratchStorageMode"`
-	StorageCapacity     int32       `json:"storageCapacity" xml:"storageCapacity"`
-	StorageType         string      `json:"storageType" xml:"storageType"`
-	Tags                TagMap      `json:"tags" xml:"tags"`
-	WorkflowId          string      `json:"workflowId" xml:"workflowId"`
-	WorkflowOwnerId     string      `json:"workflowOwnerId" xml:"workflowOwnerId"`
-	WorkflowType        string      `json:"workflowType" xml:"workflowType"`
-	WorkflowVersionName string      `json:"workflowVersionName" xml:"workflowVersionName"`
+	CacheBehavior        string      `json:"cacheBehavior" xml:"cacheBehavior"`
+	CacheId              string      `json:"cacheId" xml:"cacheId"`
+	ConfigurationName    string      `json:"configurationName" xml:"configurationName"`
+	EngineSettings       interface{} `json:"engineSettings" xml:"engineSettings"`
+	LogLevel             string      `json:"logLevel" xml:"logLevel"`
+	Name                 string      `json:"name" xml:"name"`
+	NetworkingMode       string      `json:"networkingMode" xml:"networkingMode"`
+	OutputUri            string      `json:"outputUri" xml:"outputUri"`
+	OutputUriPrefixMode  string      `json:"outputUriPrefixMode" xml:"outputUriPrefixMode"`
+	Parameters           interface{} `json:"parameters" xml:"parameters"`
+	ParametersUri        string      `json:"parametersUri" xml:"parametersUri"`
+	Priority             int32       `json:"priority" xml:"priority"`
+	RequestId            string      `json:"requestId" xml:"requestId"`
+	RequesterPaysEnabled bool        `json:"requesterPaysEnabled" xml:"requesterPaysEnabled"`
+	RetentionMode        string      `json:"retentionMode" xml:"retentionMode"`
+	RoleArn              string      `json:"roleArn" xml:"roleArn"`
+	RunGroupId           string      `json:"runGroupId" xml:"runGroupId"`
+	RunId                string      `json:"runId" xml:"runId"`
+	ScratchStorageMode   string      `json:"scratchStorageMode" xml:"scratchStorageMode"`
+	SessionPolicy        string      `json:"sessionPolicy" xml:"sessionPolicy"`
+	StorageCapacity      int32       `json:"storageCapacity" xml:"storageCapacity"`
+	StorageType          string      `json:"storageType" xml:"storageType"`
+	Tags                 TagMap      `json:"tags" xml:"tags"`
+	WorkflowId           string      `json:"workflowId" xml:"workflowId"`
+	WorkflowOwnerId      string      `json:"workflowOwnerId" xml:"workflowOwnerId"`
+	WorkflowType         string      `json:"workflowType" xml:"workflowType"`
+	WorkflowVersionName  string      `json:"workflowVersionName" xml:"workflowVersionName"`
 }
 
 type StartRunResponse struct {
@@ -2192,14 +2208,16 @@ type VersionDeleteError struct {
 }
 
 type VpcConfig struct {
-	SecurityGroupIds SecurityGroupIds `json:"securityGroupIds" xml:"securityGroupIds"`
-	SubnetIds        SubnetIds        `json:"subnetIds" xml:"subnetIds"`
+	SecurityGroupIds  SecurityGroupIds `json:"securityGroupIds" xml:"securityGroupIds"`
+	SubnetIds         SubnetIds        `json:"subnetIds" xml:"subnetIds"`
+	VpcOwnerAccountId string           `json:"vpcOwnerAccountId" xml:"vpcOwnerAccountId"`
 }
 
 type VpcConfigResponse struct {
-	SecurityGroupIds SecurityGroupIds `json:"securityGroupIds" xml:"securityGroupIds"`
-	SubnetIds        SubnetIds        `json:"subnetIds" xml:"subnetIds"`
-	VpcId            string           `json:"vpcId" xml:"vpcId"`
+	SecurityGroupIds  SecurityGroupIds `json:"securityGroupIds" xml:"securityGroupIds"`
+	SubnetIds         SubnetIds        `json:"subnetIds" xml:"subnetIds"`
+	VpcId             string           `json:"vpcId" xml:"vpcId"`
+	VpcOwnerAccountId string           `json:"vpcOwnerAccountId" xml:"vpcOwnerAccountId"`
 }
 
 type WorkflowListItem struct {

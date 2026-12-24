@@ -56,6 +56,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "DescribeGlobalClusters"},
 	{Method: "", Pattern: "", Operation: "DescribeOrderableDBInstanceOptions"},
 	{Method: "", Pattern: "", Operation: "DescribePendingMaintenanceActions"},
+	{Method: "", Pattern: "", Operation: "DescribeServerlessV2PlatformVersions"},
 	{Method: "", Pattern: "", Operation: "DescribeValidDBInstanceModifications"},
 	{Method: "", Pattern: "", Operation: "FailoverDBCluster"},
 	{Method: "", Pattern: "", Operation: "FailoverGlobalCluster"},

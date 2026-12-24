@@ -12,12 +12,17 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "POST", Pattern: "/2026-02-05/batchGetOffer", Operation: "BatchGetOffer"},
+	{Method: "POST", Pattern: "/2026-02-05/batchGetProduct", Operation: "BatchGetProduct"},
 	{Method: "POST", Pattern: "/2026-02-05/getListing", Operation: "GetListing"},
 	{Method: "POST", Pattern: "/2026-02-05/getOffer", Operation: "GetOffer"},
 	{Method: "POST", Pattern: "/2026-02-05/getOfferSet", Operation: "GetOfferSet"},
 	{Method: "POST", Pattern: "/2026-02-05/getOfferTerms", Operation: "GetOfferTerms"},
+	{Method: "POST", Pattern: "/2026-02-05/getPrincipalOffer", Operation: "GetPrincipalOffer"},
+	{Method: "POST", Pattern: "/2026-02-05/getPrincipalOfferTerms", Operation: "GetPrincipalOfferTerms"},
 	{Method: "POST", Pattern: "/2026-02-05/getProduct", Operation: "GetProduct"},
 	{Method: "POST", Pattern: "/2026-02-05/listFulfillmentOptions", Operation: "ListFulfillmentOptions"},
+	{Method: "POST", Pattern: "/2026-02-05/listListingAttributes", Operation: "ListListingAttributes"},
 	{Method: "POST", Pattern: "/2026-02-05/listPurchaseOptions", Operation: "ListPurchaseOptions"},
 	{Method: "POST", Pattern: "/2026-02-05/searchFacets", Operation: "SearchFacets"},
 	{Method: "POST", Pattern: "/2026-02-05/searchListings", Operation: "SearchListings"},

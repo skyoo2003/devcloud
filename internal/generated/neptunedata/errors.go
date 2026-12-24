@@ -55,6 +55,23 @@ func (e *BulkLoadIdNotFoundException) HTTPStatus() int {
 	return 404
 }
 
+// CancelledByMaintenanceException is returned with HTTP status 500.
+type CancelledByMaintenanceException struct {
+	Message string
+}
+
+func (e *CancelledByMaintenanceException) Error() string {
+	return fmt.Sprintf("CancelledByMaintenanceException: %s", e.Message)
+}
+
+func (e *CancelledByMaintenanceException) ErrorCode() string {
+	return "CancelledByMaintenanceException"
+}
+
+func (e *CancelledByMaintenanceException) HTTPStatus() int {
+	return 500
+}
+
 // CancelledByUserException is returned with HTTP status 500.
 type CancelledByUserException struct {
 	Message string
@@ -446,6 +463,23 @@ func (e *ReadOnlyViolationException) HTTPStatus() int {
 	return 400
 }
 
+// ResourceNotFoundException is returned with HTTP status 404.
+type ResourceNotFoundException struct {
+	Message string
+}
+
+func (e *ResourceNotFoundException) Error() string {
+	return fmt.Sprintf("ResourceNotFoundException: %s", e.Message)
+}
+
+func (e *ResourceNotFoundException) ErrorCode() string {
+	return "ResourceNotFoundException"
+}
+
+func (e *ResourceNotFoundException) HTTPStatus() int {
+	return 404
+}
+
 // S3Exception is returned with HTTP status 400.
 type S3Exception struct {
 	Message string
@@ -579,5 +613,22 @@ func (e *UnsupportedOperationException) ErrorCode() string {
 }
 
 func (e *UnsupportedOperationException) HTTPStatus() int {
+	return 400
+}
+
+// ValidationException is returned with HTTP status 400.
+type ValidationException struct {
+	Message string
+}
+
+func (e *ValidationException) Error() string {
+	return fmt.Sprintf("ValidationException: %s", e.Message)
+}
+
+func (e *ValidationException) ErrorCode() string {
+	return "ValidationException"
+}
+
+func (e *ValidationException) HTTPStatus() int {
 	return 400
 }

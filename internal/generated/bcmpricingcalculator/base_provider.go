@@ -83,6 +83,10 @@ func (b *BaseProvider) GetPreferences(ctx context.Context, input *GetPreferences
 	return nil, fmt.Errorf("GetPreferences: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetUsageLinesEstimatedCost(ctx context.Context, input *GetUsageLinesEstimatedCostRequest) (*GetUsageLinesEstimatedCostResponse, error) {
+	return nil, fmt.Errorf("GetUsageLinesEstimatedCost: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetWorkloadEstimate(ctx context.Context, input *GetWorkloadEstimateRequest) (*GetWorkloadEstimateResponse, error) {
 	return nil, fmt.Errorf("GetWorkloadEstimate: %w", ErrNotImplemented)
 }

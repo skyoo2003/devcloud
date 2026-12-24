@@ -6,6 +6,10 @@ import (
 	"time"
 )
 
+type AcceleratorConfig struct {
+	AcceleratorMemorySize int32 `json:"acceleratorMemorySize" xml:"AcceleratorMemorySize"`
+}
+
 type AccountLimit struct {
 	CodeSizeUnzipped               int64 `json:"codeSizeUnzipped" xml:"CodeSizeUnzipped"`
 	CodeSizeZipped                 int64 `json:"codeSizeZipped" xml:"CodeSizeZipped"`
@@ -104,6 +108,17 @@ type CallbackTimedOutDetails struct {
 	Error *EventError `json:"error" xml:"Error"`
 }
 
+type CancelDurableExecutionJobRequest struct {
+	FunctionName string `json:"functionName" xml:"FunctionName"`
+	JobId        string `json:"jobId" xml:"JobId"`
+}
+
+type CancelDurableExecutionJobResponse struct {
+	JobId     string `json:"jobId" xml:"JobId"`
+	JobStatus string `json:"jobStatus" xml:"JobStatus"`
+	JobType   string `json:"jobType" xml:"JobType"`
+}
+
 type CapacityProvider struct {
 	CapacityProviderArn           string                             `json:"capacityProviderArn" xml:"CapacityProviderArn"`
 	CapacityProviderScalingConfig *CapacityProviderScalingConfig     `json:"capacityProviderScalingConfig" xml:"CapacityProviderScalingConfig"`
@@ -111,12 +126,19 @@ type CapacityProvider struct {
 	KmsKeyArn                     string                             `json:"kmsKeyArn" xml:"KmsKeyArn"`
 	LastModified                  string                             `json:"lastModified" xml:"LastModified"`
 	PermissionsConfig             *CapacityProviderPermissionsConfig `json:"permissionsConfig" xml:"PermissionsConfig"`
+	PropagateTags                 *PropagateTags                     `json:"propagateTags" xml:"PropagateTags"`
 	State                         string                             `json:"state" xml:"State"`
+	TelemetryConfig               *CapacityProviderTelemetryConfig   `json:"telemetryConfig" xml:"TelemetryConfig"`
 	VpcConfig                     *CapacityProviderVpcConfig         `json:"vpcConfig" xml:"VpcConfig"`
 }
 
 type CapacityProviderConfig struct {
 	LambdaManagedInstancesCapacityProviderConfig *LambdaManagedInstancesCapacityProviderConfig `json:"lambdaManagedInstancesCapacityProviderConfig" xml:"LambdaManagedInstancesCapacityProviderConfig"`
+}
+
+type CapacityProviderLoggingConfig struct {
+	LogGroup       string `json:"logGroup" xml:"LogGroup"`
+	SystemLogLevel string `json:"systemLogLevel" xml:"SystemLogLevel"`
 }
 
 type CapacityProviderPermissionsConfig struct {
@@ -127,6 +149,10 @@ type CapacityProviderScalingConfig struct {
 	MaxVCpuCount    int32                               `json:"maxVCpuCount" xml:"MaxVCpuCount"`
 	ScalingMode     string                              `json:"scalingMode" xml:"ScalingMode"`
 	ScalingPolicies CapacityProviderScalingPoliciesList `json:"scalingPolicies" xml:"ScalingPolicies"`
+}
+
+type CapacityProviderTelemetryConfig struct {
+	LoggingConfig *CapacityProviderLoggingConfig `json:"loggingConfig" xml:"LoggingConfig"`
 }
 
 type CapacityProviderVpcConfig struct {
@@ -144,8 +170,10 @@ type ChainedInvokeFailedDetails struct {
 }
 
 type ChainedInvokeOptions struct {
-	FunctionName string `json:"functionName" xml:"FunctionName"`
-	TenantId     string `json:"tenantId" xml:"TenantId"`
+	ClientContext string `json:"clientContext" xml:"ClientContext"`
+	FunctionName  string `json:"functionName" xml:"FunctionName"`
+	TenantId      string `json:"tenantId" xml:"TenantId"`
+	XAmznTraceId  string `json:"xAmznTraceId" xml:"XAmznTraceId"`
 }
 
 type ChainedInvokeStartedDetails struct {
@@ -246,7 +274,9 @@ type CreateCapacityProviderRequest struct {
 	InstanceRequirements          *InstanceRequirements              `json:"instanceRequirements" xml:"InstanceRequirements"`
 	KmsKeyArn                     string                             `json:"kmsKeyArn" xml:"KmsKeyArn"`
 	PermissionsConfig             *CapacityProviderPermissionsConfig `json:"permissionsConfig" xml:"PermissionsConfig"`
+	PropagateTags                 *PropagateTags                     `json:"propagateTags" xml:"PropagateTags"`
 	Tags                          Tags                               `json:"tags" xml:"Tags"`
+	TelemetryConfig               *CapacityProviderTelemetryConfig   `json:"telemetryConfig" xml:"TelemetryConfig"`
 	VpcConfig                     *CapacityProviderVpcConfig         `json:"vpcConfig" xml:"VpcConfig"`
 }
 
@@ -297,6 +327,7 @@ type CreateEventSourceMappingRequest struct {
 }
 
 type CreateFunctionRequest struct {
+	AcceleratorConfig      *AcceleratorConfig      `json:"acceleratorConfig" xml:"AcceleratorConfig"`
 	Architectures          ArchitecturesList       `json:"architectures" xml:"Architectures"`
 	CapacityProviderConfig *CapacityProviderConfig `json:"capacityProviderConfig" xml:"CapacityProviderConfig"`
 	Code                   *FunctionCode           `json:"code" xml:"Code"`
@@ -319,6 +350,7 @@ type CreateFunctionRequest struct {
 	PublishTo              string                  `json:"publishTo" xml:"PublishTo"`
 	Role                   string                  `json:"role" xml:"Role"`
 	Runtime                string                  `json:"runtime" xml:"Runtime"`
+	RuntimeConfig          *FunctionRuntimeConfig  `json:"runtimeConfig" xml:"RuntimeConfig"`
 	SnapStart              *SnapStart              `json:"snapStart" xml:"SnapStart"`
 	Tags                   Tags                    `json:"tags" xml:"Tags"`
 	TenancyConfig          *TenancyConfig          `json:"tenancyConfig" xml:"TenancyConfig"`
@@ -344,6 +376,25 @@ type CreateFunctionUrlConfigResponse struct {
 	InvokeMode   string `json:"invokeMode" xml:"InvokeMode"`
 }
 
+type CreateLayerRequest struct {
+	Description string `json:"description" xml:"Description"`
+	LayerName   string `json:"layerName" xml:"LayerName"`
+	Tags        Tags   `json:"tags" xml:"Tags"`
+}
+
+type CreateLayerResponse struct {
+	Description                string `json:"description" xml:"Description"`
+	LastModified               string `json:"lastModified" xml:"LastModified"`
+	LastUpdateStatus           string `json:"lastUpdateStatus" xml:"LastUpdateStatus"`
+	LastUpdateStatusReason     string `json:"lastUpdateStatusReason" xml:"LastUpdateStatusReason"`
+	LastUpdateStatusReasonCode string `json:"lastUpdateStatusReasonCode" xml:"LastUpdateStatusReasonCode"`
+	LayerArn                   string `json:"layerArn" xml:"LayerArn"`
+	LayerName                  string `json:"layerName" xml:"LayerName"`
+	State                      string `json:"state" xml:"State"`
+	StateReason                string `json:"stateReason" xml:"StateReason"`
+	StateReasonCode            string `json:"stateReasonCode" xml:"StateReasonCode"`
+}
+
 type DeadLetterConfig struct {
 	TargetArn string `json:"targetArn" xml:"TargetArn"`
 }
@@ -366,6 +417,14 @@ type DeleteCodeSigningConfigRequest struct {
 }
 
 type DeleteCodeSigningConfigResponse struct {
+}
+
+type DeleteDurableExecutionRequest struct {
+	DurableExecutionArn string `json:"durableExecutionArn" xml:"DurableExecutionArn"`
+}
+
+type DeleteDurableExecutionResponse struct {
+	DeletionRequestTimestamp time.Time `json:"deletionRequestTimestamp" xml:"DeletionRequestTimestamp"`
 }
 
 type DeleteEventSourceMappingRequest struct {
@@ -399,6 +458,18 @@ type DeleteFunctionUrlConfigRequest struct {
 	Qualifier    string `json:"qualifier" xml:"Qualifier"`
 }
 
+type DeleteLayerRequest struct {
+	LayerName string `json:"layerName" xml:"LayerName"`
+}
+
+type DeleteLayerResponse struct {
+	Description  string `json:"description" xml:"Description"`
+	LastModified string `json:"lastModified" xml:"LastModified"`
+	LayerArn     string `json:"layerArn" xml:"LayerArn"`
+	LayerName    string `json:"layerName" xml:"LayerName"`
+	State        string `json:"state" xml:"State"`
+}
+
 type DeleteLayerVersionRequest struct {
 	LayerName     string `json:"layerName" xml:"LayerName"`
 	VersionNumber int64  `json:"versionNumber" xml:"VersionNumber"`
@@ -407,6 +478,11 @@ type DeleteLayerVersionRequest struct {
 type DeleteProvisionedConcurrencyConfigRequest struct {
 	FunctionName string `json:"functionName" xml:"FunctionName"`
 	Qualifier    string `json:"qualifier" xml:"Qualifier"`
+}
+
+type DeleteResourcePolicyRequest struct {
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+	RevisionId  string `json:"revisionId" xml:"RevisionId"`
 }
 
 type DestinationConfig struct {
@@ -421,8 +497,19 @@ type DocumentDBEventSourceConfig struct {
 }
 
 type DurableConfig struct {
-	ExecutionTimeout      int32 `json:"executionTimeout" xml:"ExecutionTimeout"`
-	RetentionPeriodInDays int32 `json:"retentionPeriodInDays" xml:"RetentionPeriodInDays"`
+	ExecutionTimeout      int32  `json:"executionTimeout" xml:"ExecutionTimeout"`
+	KMSKeyArn             string `json:"kMSKeyArn" xml:"KMSKeyArn"`
+	RetentionPeriodInDays int32  `json:"retentionPeriodInDays" xml:"RetentionPeriodInDays"`
+}
+
+type DurableExecutionJob struct {
+	DryRun         bool      `json:"dryRun" xml:"DryRun"`
+	EndTimestamp   time.Time `json:"endTimestamp" xml:"EndTimestamp"`
+	JobId          string    `json:"jobId" xml:"JobId"`
+	JobStatus      string    `json:"jobStatus" xml:"JobStatus"`
+	JobType        string    `json:"jobType" xml:"JobType"`
+	Qualifier      string    `json:"qualifier" xml:"Qualifier"`
+	StartTimestamp time.Time `json:"startTimestamp" xml:"StartTimestamp"`
 }
 
 type Environment struct {
@@ -467,6 +554,8 @@ type Event struct {
 	EventTimestamp                time.Time                      `json:"eventTimestamp" xml:"EventTimestamp"`
 	EventType                     string                         `json:"eventType" xml:"EventType"`
 	ExecutionFailedDetails        *ExecutionFailedDetails        `json:"executionFailedDetails" xml:"ExecutionFailedDetails"`
+	ExecutionPausedDetails        *ExecutionPausedDetails        `json:"executionPausedDetails" xml:"ExecutionPausedDetails"`
+	ExecutionResumedDetails       *ExecutionResumedDetails       `json:"executionResumedDetails" xml:"ExecutionResumedDetails"`
 	ExecutionStartedDetails       *ExecutionStartedDetails       `json:"executionStartedDetails" xml:"ExecutionStartedDetails"`
 	ExecutionStoppedDetails       *ExecutionStoppedDetails       `json:"executionStoppedDetails" xml:"ExecutionStoppedDetails"`
 	ExecutionSucceededDetails     *ExecutionSucceededDetails     `json:"executionSucceededDetails" xml:"ExecutionSucceededDetails"`
@@ -494,7 +583,17 @@ type EventInput struct {
 	Truncated bool   `json:"truncated" xml:"Truncated"`
 }
 
+type EventPauseReason struct {
+	Payload   string `json:"payload" xml:"Payload"`
+	Truncated bool   `json:"truncated" xml:"Truncated"`
+}
+
 type EventResult struct {
+	Payload   string `json:"payload" xml:"Payload"`
+	Truncated bool   `json:"truncated" xml:"Truncated"`
+}
+
+type EventResumeReason struct {
 	Payload   string `json:"payload" xml:"Payload"`
 	Truncated bool   `json:"truncated" xml:"Truncated"`
 }
@@ -548,6 +647,7 @@ type Execution struct {
 	DurableExecutionName string    `json:"durableExecutionName" xml:"DurableExecutionName"`
 	EndTimestamp         time.Time `json:"endTimestamp" xml:"EndTimestamp"`
 	FunctionArn          string    `json:"functionArn" xml:"FunctionArn"`
+	KMSKeyArn            string    `json:"kMSKeyArn" xml:"KMSKeyArn"`
 	StartTimestamp       time.Time `json:"startTimestamp" xml:"StartTimestamp"`
 	Status               string    `json:"status" xml:"Status"`
 }
@@ -558,6 +658,17 @@ type ExecutionDetails struct {
 
 type ExecutionFailedDetails struct {
 	Error *EventError `json:"error" xml:"Error"`
+}
+
+type ExecutionPausedDetails struct {
+	ExecutionTimeoutPaused bool              `json:"executionTimeoutPaused" xml:"ExecutionTimeoutPaused"`
+	PauseRequestTimestamp  time.Time         `json:"pauseRequestTimestamp" xml:"PauseRequestTimestamp"`
+	Reason                 *EventPauseReason `json:"reason" xml:"Reason"`
+}
+
+type ExecutionResumedDetails struct {
+	Reason                 *EventResumeReason `json:"reason" xml:"Reason"`
+	ResumeRequestTimestamp time.Time          `json:"resumeRequestTimestamp" xml:"ResumeRequestTimestamp"`
 }
 
 type ExecutionStartedDetails struct {
@@ -578,8 +689,9 @@ type ExecutionTimedOutDetails struct {
 }
 
 type FileSystemConfig struct {
-	Arn            string `json:"arn" xml:"Arn"`
-	LocalMountPath string `json:"localMountPath" xml:"LocalMountPath"`
+	Arn            string         `json:"arn" xml:"Arn"`
+	LocalMountPath string         `json:"localMountPath" xml:"LocalMountPath"`
+	S3FilesConfig  *S3FilesConfig `json:"s3FilesConfig" xml:"S3FilesConfig"`
 }
 
 type Filter struct {
@@ -596,23 +708,32 @@ type FilterCriteriaError struct {
 }
 
 type FunctionCode struct {
-	ImageUri        string `json:"imageUri" xml:"ImageUri"`
-	S3Bucket        string `json:"s3Bucket" xml:"S3Bucket"`
-	S3Key           string `json:"s3Key" xml:"S3Key"`
-	S3ObjectVersion string `json:"s3ObjectVersion" xml:"S3ObjectVersion"`
-	SourceKMSKeyArn string `json:"sourceKMSKeyArn" xml:"SourceKMSKeyArn"`
-	ZipFile         []byte `json:"zipFile" xml:"ZipFile"`
+	ImageUri            string `json:"imageUri" xml:"ImageUri"`
+	S3Bucket            string `json:"s3Bucket" xml:"S3Bucket"`
+	S3Key               string `json:"s3Key" xml:"S3Key"`
+	S3ObjectStorageMode string `json:"s3ObjectStorageMode" xml:"S3ObjectStorageMode"`
+	S3ObjectVersion     string `json:"s3ObjectVersion" xml:"S3ObjectVersion"`
+	SourceKMSKeyArn     string `json:"sourceKMSKeyArn" xml:"SourceKMSKeyArn"`
+	ZipFile             []byte `json:"zipFile" xml:"ZipFile"`
 }
 
 type FunctionCodeLocation struct {
-	ImageUri         string `json:"imageUri" xml:"ImageUri"`
-	Location         string `json:"location" xml:"Location"`
-	RepositoryType   string `json:"repositoryType" xml:"RepositoryType"`
-	ResolvedImageUri string `json:"resolvedImageUri" xml:"ResolvedImageUri"`
-	SourceKMSKeyArn  string `json:"sourceKMSKeyArn" xml:"SourceKMSKeyArn"`
+	Error            *FunctionCodeLocationError `json:"error" xml:"Error"`
+	ImageUri         string                     `json:"imageUri" xml:"ImageUri"`
+	Location         string                     `json:"location" xml:"Location"`
+	RepositoryType   string                     `json:"repositoryType" xml:"RepositoryType"`
+	ResolvedImageUri string                     `json:"resolvedImageUri" xml:"ResolvedImageUri"`
+	ResolvedS3Object *ResolvedS3Object          `json:"resolvedS3Object" xml:"ResolvedS3Object"`
+	SourceKMSKeyArn  string                     `json:"sourceKMSKeyArn" xml:"SourceKMSKeyArn"`
+}
+
+type FunctionCodeLocationError struct {
+	ErrorCode string `json:"errorCode" xml:"ErrorCode"`
+	Message   string `json:"message" xml:"Message"`
 }
 
 type FunctionConfiguration struct {
+	AcceleratorConfig          *AcceleratorConfig      `json:"acceleratorConfig" xml:"AcceleratorConfig"`
 	Architectures              ArchitecturesList       `json:"architectures" xml:"Architectures"`
 	CapacityProviderConfig     *CapacityProviderConfig `json:"capacityProviderConfig" xml:"CapacityProviderConfig"`
 	CodeSha256                 string                  `json:"codeSha256" xml:"CodeSha256"`
@@ -641,6 +762,7 @@ type FunctionConfiguration struct {
 	RevisionId                 string                  `json:"revisionId" xml:"RevisionId"`
 	Role                       string                  `json:"role" xml:"Role"`
 	Runtime                    string                  `json:"runtime" xml:"Runtime"`
+	RuntimeConfig              *FunctionRuntimeConfig  `json:"runtimeConfig" xml:"RuntimeConfig"`
 	RuntimeVersionConfig       *RuntimeVersionConfig   `json:"runtimeVersionConfig" xml:"RuntimeVersionConfig"`
 	SigningJobArn              string                  `json:"signingJobArn" xml:"SigningJobArn"`
 	SigningProfileVersionArn   string                  `json:"signingProfileVersionArn" xml:"SigningProfileVersionArn"`
@@ -661,6 +783,11 @@ type FunctionEventInvokeConfig struct {
 	LastModified             time.Time          `json:"lastModified" xml:"LastModified"`
 	MaximumEventAgeInSeconds int32              `json:"maximumEventAgeInSeconds" xml:"MaximumEventAgeInSeconds"`
 	MaximumRetryAttempts     int32              `json:"maximumRetryAttempts" xml:"MaximumRetryAttempts"`
+}
+
+type FunctionRuntimeConfig struct {
+	RuntimeAlias string `json:"runtimeAlias" xml:"RuntimeAlias"`
+	RuntimeArn   string `json:"runtimeArn" xml:"RuntimeArn"`
 }
 
 type FunctionScalingConfig struct {
@@ -725,22 +852,42 @@ type GetDurableExecutionHistoryResponse struct {
 	NextMarker string `json:"nextMarker" xml:"NextMarker"`
 }
 
+type GetDurableExecutionJobRequest struct {
+	FunctionName string `json:"functionName" xml:"FunctionName"`
+	JobId        string `json:"jobId" xml:"JobId"`
+}
+
+type GetDurableExecutionJobResponse struct {
+	EndTimestamp                           time.Time                               `json:"endTimestamp" xml:"EndTimestamp"`
+	FailureReason                          string                                  `json:"failureReason" xml:"FailureReason"`
+	JobId                                  string                                  `json:"jobId" xml:"JobId"`
+	JobStatus                              string                                  `json:"jobStatus" xml:"JobStatus"`
+	JobType                                string                                  `json:"jobType" xml:"JobType"`
+	StartTimestamp                         time.Time                               `json:"startTimestamp" xml:"StartTimestamp"`
+	StopDurableExecutionsByFunctionDetails *StopDurableExecutionsByFunctionDetails `json:"stopDurableExecutionsByFunctionDetails" xml:"StopDurableExecutionsByFunctionDetails"`
+}
+
 type GetDurableExecutionRequest struct {
-	DurableExecutionArn string `json:"durableExecutionArn" xml:"DurableExecutionArn"`
+	DurableExecutionArn  string `json:"durableExecutionArn" xml:"DurableExecutionArn"`
+	IncludeExecutionData bool   `json:"includeExecutionData" xml:"IncludeExecutionData"`
 }
 
 type GetDurableExecutionResponse struct {
-	DurableExecutionArn  string       `json:"durableExecutionArn" xml:"DurableExecutionArn"`
-	DurableExecutionName string       `json:"durableExecutionName" xml:"DurableExecutionName"`
-	EndTimestamp         time.Time    `json:"endTimestamp" xml:"EndTimestamp"`
-	Error                *ErrorObject `json:"error" xml:"Error"`
-	FunctionArn          string       `json:"functionArn" xml:"FunctionArn"`
-	InputPayload         string       `json:"inputPayload" xml:"InputPayload"`
-	Result               string       `json:"result" xml:"Result"`
-	StartTimestamp       time.Time    `json:"startTimestamp" xml:"StartTimestamp"`
-	Status               string       `json:"status" xml:"Status"`
-	TraceHeader          *TraceHeader `json:"traceHeader" xml:"TraceHeader"`
-	Version              string       `json:"version" xml:"Version"`
+	DurableConfig                     *DurableConfig `json:"durableConfig" xml:"DurableConfig"`
+	DurableExecutionArn               string         `json:"durableExecutionArn" xml:"DurableExecutionArn"`
+	DurableExecutionName              string         `json:"durableExecutionName" xml:"DurableExecutionName"`
+	EndTimestamp                      time.Time      `json:"endTimestamp" xml:"EndTimestamp"`
+	Error                             *ErrorObject   `json:"error" xml:"Error"`
+	ExecutionDataIncluded             bool           `json:"executionDataIncluded" xml:"ExecutionDataIncluded"`
+	ExpectedExecutionTimeoutTimestamp time.Time      `json:"expectedExecutionTimeoutTimestamp" xml:"ExpectedExecutionTimeoutTimestamp"`
+	FunctionArn                       string         `json:"functionArn" xml:"FunctionArn"`
+	InputPayload                      string         `json:"inputPayload" xml:"InputPayload"`
+	PauseDetails                      *PauseDetails  `json:"pauseDetails" xml:"PauseDetails"`
+	Result                            string         `json:"result" xml:"Result"`
+	StartTimestamp                    time.Time      `json:"startTimestamp" xml:"StartTimestamp"`
+	Status                            string         `json:"status" xml:"Status"`
+	TraceHeader                       *TraceHeader   `json:"traceHeader" xml:"TraceHeader"`
+	Version                           string         `json:"version" xml:"Version"`
 }
 
 type GetDurableExecutionStateRequest struct {
@@ -833,6 +980,23 @@ type GetFunctionUrlConfigResponse struct {
 	LastModifiedTime string `json:"lastModifiedTime" xml:"LastModifiedTime"`
 }
 
+type GetLayerRequest struct {
+	LayerName string `json:"layerName" xml:"LayerName"`
+}
+
+type GetLayerResponse struct {
+	Description                string `json:"description" xml:"Description"`
+	LastModified               string `json:"lastModified" xml:"LastModified"`
+	LastUpdateStatus           string `json:"lastUpdateStatus" xml:"LastUpdateStatus"`
+	LastUpdateStatusReason     string `json:"lastUpdateStatusReason" xml:"LastUpdateStatusReason"`
+	LastUpdateStatusReasonCode string `json:"lastUpdateStatusReasonCode" xml:"LastUpdateStatusReasonCode"`
+	LayerArn                   string `json:"layerArn" xml:"LayerArn"`
+	LayerName                  string `json:"layerName" xml:"LayerName"`
+	State                      string `json:"state" xml:"State"`
+	StateReason                string `json:"stateReason" xml:"StateReason"`
+	StateReasonCode            string `json:"stateReasonCode" xml:"StateReasonCode"`
+}
+
 type GetLayerVersionByArnRequest struct {
 	Arn string `json:"arn" xml:"Arn"`
 }
@@ -886,6 +1050,15 @@ type GetProvisionedConcurrencyConfigResponse struct {
 	RequestedProvisionedConcurrentExecutions int32  `json:"requestedProvisionedConcurrentExecutions" xml:"RequestedProvisionedConcurrentExecutions"`
 	Status                                   string `json:"status" xml:"Status"`
 	StatusReason                             string `json:"statusReason" xml:"StatusReason"`
+}
+
+type GetResourcePolicyRequest struct {
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type GetResourcePolicyResponse struct {
+	Policy     string `json:"policy" xml:"Policy"`
+	RevisionId string `json:"revisionId" xml:"RevisionId"`
 }
 
 type GetRuntimeManagementConfigRequest struct {
@@ -1014,18 +1187,20 @@ type Layer struct {
 }
 
 type LayerVersionContentInput struct {
-	S3Bucket        string `json:"s3Bucket" xml:"S3Bucket"`
-	S3Key           string `json:"s3Key" xml:"S3Key"`
-	S3ObjectVersion string `json:"s3ObjectVersion" xml:"S3ObjectVersion"`
-	ZipFile         []byte `json:"zipFile" xml:"ZipFile"`
+	S3Bucket            string `json:"s3Bucket" xml:"S3Bucket"`
+	S3Key               string `json:"s3Key" xml:"S3Key"`
+	S3ObjectStorageMode string `json:"s3ObjectStorageMode" xml:"S3ObjectStorageMode"`
+	S3ObjectVersion     string `json:"s3ObjectVersion" xml:"S3ObjectVersion"`
+	ZipFile             []byte `json:"zipFile" xml:"ZipFile"`
 }
 
 type LayerVersionContentOutput struct {
-	CodeSha256               string `json:"codeSha256" xml:"CodeSha256"`
-	CodeSize                 int64  `json:"codeSize" xml:"CodeSize"`
-	Location                 string `json:"location" xml:"Location"`
-	SigningJobArn            string `json:"signingJobArn" xml:"SigningJobArn"`
-	SigningProfileVersionArn string `json:"signingProfileVersionArn" xml:"SigningProfileVersionArn"`
+	CodeSha256               string            `json:"codeSha256" xml:"CodeSha256"`
+	CodeSize                 int64             `json:"codeSize" xml:"CodeSize"`
+	Location                 string            `json:"location" xml:"Location"`
+	ResolvedS3Object         *ResolvedS3Object `json:"resolvedS3Object" xml:"ResolvedS3Object"`
+	SigningJobArn            string            `json:"signingJobArn" xml:"SigningJobArn"`
+	SigningProfileVersionArn string            `json:"signingProfileVersionArn" xml:"SigningProfileVersionArn"`
 }
 
 type LayerVersionsListItem struct {
@@ -1039,9 +1214,11 @@ type LayerVersionsListItem struct {
 }
 
 type LayersListItem struct {
+	Description           string                 `json:"description" xml:"Description"`
 	LatestMatchingVersion *LayerVersionsListItem `json:"latestMatchingVersion" xml:"LatestMatchingVersion"`
 	LayerArn              string                 `json:"layerArn" xml:"LayerArn"`
 	LayerName             string                 `json:"layerName" xml:"LayerName"`
+	State                 string                 `json:"state" xml:"State"`
 }
 
 type ListAliasesRequest struct {
@@ -1075,6 +1252,21 @@ type ListCodeSigningConfigsRequest struct {
 type ListCodeSigningConfigsResponse struct {
 	CodeSigningConfigs CodeSigningConfigList `json:"codeSigningConfigs" xml:"CodeSigningConfigs"`
 	NextMarker         string                `json:"nextMarker" xml:"NextMarker"`
+}
+
+type ListDurableExecutionJobsRequest struct {
+	DryRun       bool                          `json:"dryRun" xml:"DryRun"`
+	FunctionName string                        `json:"functionName" xml:"FunctionName"`
+	JobStatuses  DurableExecutionJobStatusList `json:"jobStatuses" xml:"JobStatuses"`
+	JobType      string                        `json:"jobType" xml:"JobType"`
+	Marker       string                        `json:"marker" xml:"Marker"`
+	MaxItems     int32                         `json:"maxItems" xml:"MaxItems"`
+	Qualifier    string                        `json:"qualifier" xml:"Qualifier"`
+}
+
+type ListDurableExecutionJobsResponse struct {
+	Jobs       DurableExecutionJobList `json:"jobs" xml:"Jobs"`
+	NextMarker string                  `json:"nextMarker" xml:"NextMarker"`
 }
 
 type ListDurableExecutionsByFunctionRequest struct {
@@ -1177,10 +1369,11 @@ type ListLayerVersionsResponse struct {
 }
 
 type ListLayersRequest struct {
-	CompatibleArchitecture string `json:"compatibleArchitecture" xml:"CompatibleArchitecture"`
-	CompatibleRuntime      string `json:"compatibleRuntime" xml:"CompatibleRuntime"`
-	Marker                 string `json:"marker" xml:"Marker"`
-	MaxItems               int32  `json:"maxItems" xml:"MaxItems"`
+	CompatibleArchitecture string            `json:"compatibleArchitecture" xml:"CompatibleArchitecture"`
+	CompatibleRuntime      string            `json:"compatibleRuntime" xml:"CompatibleRuntime"`
+	Marker                 string            `json:"marker" xml:"Marker"`
+	MaxItems               int32             `json:"maxItems" xml:"MaxItems"`
+	States                 LayerStateFilters `json:"states" xml:"States"`
 }
 
 type ListLayersResponse struct {
@@ -1264,6 +1457,27 @@ type OperationUpdate struct {
 	SubType              string                `json:"subType" xml:"SubType"`
 	Type                 string                `json:"type" xml:"Type"`
 	WaitOptions          *WaitOptions          `json:"waitOptions" xml:"WaitOptions"`
+}
+
+type PauseDetails struct {
+	ExecutionTimeoutPaused bool      `json:"executionTimeoutPaused" xml:"ExecutionTimeoutPaused"`
+	PauseRequestTimestamp  time.Time `json:"pauseRequestTimestamp" xml:"PauseRequestTimestamp"`
+	Reason                 string    `json:"reason" xml:"Reason"`
+}
+
+type PauseDurableExecutionRequest struct {
+	ClientToken            string `json:"clientToken" xml:"ClientToken"`
+	DurableExecutionArn    string `json:"durableExecutionArn" xml:"DurableExecutionArn"`
+	ExecutionTimeoutPaused bool   `json:"executionTimeoutPaused" xml:"ExecutionTimeoutPaused"`
+	Reason                 string `json:"reason" xml:"Reason"`
+}
+
+type PauseDurableExecutionResponse struct {
+}
+
+type PropagateTags struct {
+	ExplicitTags Tags   `json:"explicitTags" xml:"ExplicitTags"`
+	Mode         string `json:"mode" xml:"Mode"`
 }
 
 type ProvisionedConcurrencyConfigListItem struct {
@@ -1368,6 +1582,17 @@ type PutProvisionedConcurrencyConfigResponse struct {
 	StatusReason                             string `json:"statusReason" xml:"StatusReason"`
 }
 
+type PutResourcePolicyRequest struct {
+	Policy      string `json:"policy" xml:"Policy"`
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+	RevisionId  string `json:"revisionId" xml:"RevisionId"`
+}
+
+type PutResourcePolicyResponse struct {
+	Policy     string `json:"policy" xml:"Policy"`
+	RevisionId string `json:"revisionId" xml:"RevisionId"`
+}
+
 type PutRuntimeManagementConfigRequest struct {
 	FunctionName      string `json:"functionName" xml:"FunctionName"`
 	Qualifier         string `json:"qualifier" xml:"Qualifier"`
@@ -1395,6 +1620,21 @@ type RemovePermissionRequest struct {
 	StatementId  string `json:"statementId" xml:"StatementId"`
 }
 
+type ResolvedS3Object struct {
+	S3Bucket        string `json:"s3Bucket" xml:"S3Bucket"`
+	S3Key           string `json:"s3Key" xml:"S3Key"`
+	S3ObjectVersion string `json:"s3ObjectVersion" xml:"S3ObjectVersion"`
+}
+
+type ResumeDurableExecutionRequest struct {
+	ClientToken         string `json:"clientToken" xml:"ClientToken"`
+	DurableExecutionArn string `json:"durableExecutionArn" xml:"DurableExecutionArn"`
+	Reason              string `json:"reason" xml:"Reason"`
+}
+
+type ResumeDurableExecutionResponse struct {
+}
+
 type RetryDetails struct {
 	CurrentAttempt          int32 `json:"currentAttempt" xml:"CurrentAttempt"`
 	NextAttemptDelaySeconds int32 `json:"nextAttemptDelaySeconds" xml:"NextAttemptDelaySeconds"`
@@ -1410,6 +1650,10 @@ type RuntimeVersionError struct {
 	Message   string `json:"message" xml:"Message"`
 }
 
+type S3FilesConfig struct {
+	DirectS3Read string `json:"directS3Read" xml:"DirectS3Read"`
+}
+
 type ScalingConfig struct {
 	MaximumConcurrency int32 `json:"maximumConcurrency" xml:"MaximumConcurrency"`
 }
@@ -1420,6 +1664,7 @@ type SelfManagedEventSource struct {
 
 type SelfManagedKafkaEventSourceConfig struct {
 	ConsumerGroupId      string                     `json:"consumerGroupId" xml:"ConsumerGroupId"`
+	ConsumptionMode      string                     `json:"consumptionMode" xml:"ConsumptionMode"`
 	SchemaRegistryConfig *KafkaSchemaRegistryConfig `json:"schemaRegistryConfig" xml:"SchemaRegistryConfig"`
 }
 
@@ -1496,6 +1741,32 @@ type StopDurableExecutionResponse struct {
 	StopTimestamp time.Time `json:"stopTimestamp" xml:"StopTimestamp"`
 }
 
+type StopDurableExecutionsByFunctionDetails struct {
+	ApproximateExecutionsToStopCount int64                                           `json:"approximateExecutionsToStopCount" xml:"ApproximateExecutionsToStopCount"`
+	DryRun                           bool                                            `json:"dryRun" xml:"DryRun"`
+	ExecutionStatuses                StopDurableExecutionsByFunctionStatusFilterList `json:"executionStatuses" xml:"ExecutionStatuses"`
+	Qualifier                        string                                          `json:"qualifier" xml:"Qualifier"`
+	StartedBefore                    time.Time                                       `json:"startedBefore" xml:"StartedBefore"`
+	StopReason                       string                                          `json:"stopReason" xml:"StopReason"`
+	StoppedExecutionCount            int64                                           `json:"stoppedExecutionCount" xml:"StoppedExecutionCount"`
+}
+
+type StopDurableExecutionsByFunctionRequest struct {
+	DryRun            bool                                            `json:"dryRun" xml:"DryRun"`
+	ExecutionStatuses StopDurableExecutionsByFunctionStatusFilterList `json:"executionStatuses" xml:"ExecutionStatuses"`
+	FunctionName      string                                          `json:"functionName" xml:"FunctionName"`
+	Qualifier         string                                          `json:"qualifier" xml:"Qualifier"`
+	StartedBefore     time.Time                                       `json:"startedBefore" xml:"StartedBefore"`
+	StopReason        string                                          `json:"stopReason" xml:"StopReason"`
+}
+
+type StopDurableExecutionsByFunctionResponse struct {
+	JobId          string    `json:"jobId" xml:"JobId"`
+	JobStatus      string    `json:"jobStatus" xml:"JobStatus"`
+	JobType        string    `json:"jobType" xml:"JobType"`
+	StartTimestamp time.Time `json:"startTimestamp" xml:"StartTimestamp"`
+}
+
 type TagResourceRequest struct {
 	Resource string `json:"resource" xml:"Resource"`
 	Tags     Tags   `json:"tags" xml:"Tags"`
@@ -1542,8 +1813,10 @@ type UpdateAliasRequest struct {
 }
 
 type UpdateCapacityProviderRequest struct {
-	CapacityProviderName          string                         `json:"capacityProviderName" xml:"CapacityProviderName"`
-	CapacityProviderScalingConfig *CapacityProviderScalingConfig `json:"capacityProviderScalingConfig" xml:"CapacityProviderScalingConfig"`
+	CapacityProviderName          string                           `json:"capacityProviderName" xml:"CapacityProviderName"`
+	CapacityProviderScalingConfig *CapacityProviderScalingConfig   `json:"capacityProviderScalingConfig" xml:"CapacityProviderScalingConfig"`
+	PropagateTags                 *PropagateTags                   `json:"propagateTags" xml:"PropagateTags"`
+	TelemetryConfig               *CapacityProviderTelemetryConfig `json:"telemetryConfig" xml:"TelemetryConfig"`
 }
 
 type UpdateCapacityProviderResponse struct {
@@ -1587,21 +1860,23 @@ type UpdateEventSourceMappingRequest struct {
 }
 
 type UpdateFunctionCodeRequest struct {
-	Architectures   ArchitecturesList `json:"architectures" xml:"Architectures"`
-	DryRun          bool              `json:"dryRun" xml:"DryRun"`
-	FunctionName    string            `json:"functionName" xml:"FunctionName"`
-	ImageUri        string            `json:"imageUri" xml:"ImageUri"`
-	Publish         bool              `json:"publish" xml:"Publish"`
-	PublishTo       string            `json:"publishTo" xml:"PublishTo"`
-	RevisionId      string            `json:"revisionId" xml:"RevisionId"`
-	S3Bucket        string            `json:"s3Bucket" xml:"S3Bucket"`
-	S3Key           string            `json:"s3Key" xml:"S3Key"`
-	S3ObjectVersion string            `json:"s3ObjectVersion" xml:"S3ObjectVersion"`
-	SourceKMSKeyArn string            `json:"sourceKMSKeyArn" xml:"SourceKMSKeyArn"`
-	ZipFile         []byte            `json:"zipFile" xml:"ZipFile"`
+	Architectures       ArchitecturesList `json:"architectures" xml:"Architectures"`
+	DryRun              bool              `json:"dryRun" xml:"DryRun"`
+	FunctionName        string            `json:"functionName" xml:"FunctionName"`
+	ImageUri            string            `json:"imageUri" xml:"ImageUri"`
+	Publish             bool              `json:"publish" xml:"Publish"`
+	PublishTo           string            `json:"publishTo" xml:"PublishTo"`
+	RevisionId          string            `json:"revisionId" xml:"RevisionId"`
+	S3Bucket            string            `json:"s3Bucket" xml:"S3Bucket"`
+	S3Key               string            `json:"s3Key" xml:"S3Key"`
+	S3ObjectStorageMode string            `json:"s3ObjectStorageMode" xml:"S3ObjectStorageMode"`
+	S3ObjectVersion     string            `json:"s3ObjectVersion" xml:"S3ObjectVersion"`
+	SourceKMSKeyArn     string            `json:"sourceKMSKeyArn" xml:"SourceKMSKeyArn"`
+	ZipFile             []byte            `json:"zipFile" xml:"ZipFile"`
 }
 
 type UpdateFunctionConfigurationRequest struct {
+	AcceleratorConfig      *AcceleratorConfig      `json:"acceleratorConfig" xml:"AcceleratorConfig"`
 	CapacityProviderConfig *CapacityProviderConfig `json:"capacityProviderConfig" xml:"CapacityProviderConfig"`
 	DeadLetterConfig       *DeadLetterConfig       `json:"deadLetterConfig" xml:"DeadLetterConfig"`
 	Description            string                  `json:"description" xml:"Description"`
@@ -1619,6 +1894,7 @@ type UpdateFunctionConfigurationRequest struct {
 	RevisionId             string                  `json:"revisionId" xml:"RevisionId"`
 	Role                   string                  `json:"role" xml:"Role"`
 	Runtime                string                  `json:"runtime" xml:"Runtime"`
+	RuntimeConfig          *FunctionRuntimeConfig  `json:"runtimeConfig" xml:"RuntimeConfig"`
 	SnapStart              *SnapStart              `json:"snapStart" xml:"SnapStart"`
 	Timeout                int32                   `json:"timeout" xml:"Timeout"`
 	TracingConfig          *TracingConfig          `json:"tracingConfig" xml:"TracingConfig"`
@@ -1649,6 +1925,24 @@ type UpdateFunctionUrlConfigResponse struct {
 	FunctionUrl      string `json:"functionUrl" xml:"FunctionUrl"`
 	InvokeMode       string `json:"invokeMode" xml:"InvokeMode"`
 	LastModifiedTime string `json:"lastModifiedTime" xml:"LastModifiedTime"`
+}
+
+type UpdateLayerRequest struct {
+	Description string `json:"description" xml:"Description"`
+	LayerName   string `json:"layerName" xml:"LayerName"`
+}
+
+type UpdateLayerResponse struct {
+	Description                string `json:"description" xml:"Description"`
+	LastModified               string `json:"lastModified" xml:"LastModified"`
+	LastUpdateStatus           string `json:"lastUpdateStatus" xml:"LastUpdateStatus"`
+	LastUpdateStatusReason     string `json:"lastUpdateStatusReason" xml:"LastUpdateStatusReason"`
+	LastUpdateStatusReasonCode string `json:"lastUpdateStatusReasonCode" xml:"LastUpdateStatusReasonCode"`
+	LayerArn                   string `json:"layerArn" xml:"LayerArn"`
+	LayerName                  string `json:"layerName" xml:"LayerName"`
+	State                      string `json:"state" xml:"State"`
+	StateReason                string `json:"stateReason" xml:"StateReason"`
+	StateReasonCode            string `json:"stateReasonCode" xml:"StateReasonCode"`
 }
 
 type VpcConfig struct {
@@ -1707,6 +2001,10 @@ type CompatibleArchitectures []string
 
 type CompatibleRuntimes []string
 
+type DurableExecutionJobList []*DurableExecutionJob
+
+type DurableExecutionJobStatusList []string
+
 type DurableExecutions []*Execution
 
 type EndpointLists []string
@@ -1745,6 +2043,8 @@ type KafkaSchemaValidationConfigList []*KafkaSchemaValidationConfig
 
 type LayerList []string
 
+type LayerStateFilters []string
+
 type LayerVersionsList []*LayerVersionsListItem
 
 type LayersList []*LayersListItem
@@ -1767,6 +2067,8 @@ type SourceAccessConfigurations []*SourceAccessConfiguration
 
 type StackTraceEntries []string
 
+type StopDurableExecutionsByFunctionStatusFilterList []string
+
 type StringList []string
 
 type SubnetIds []string
@@ -1782,5 +2084,7 @@ type Endpoints map[string]EndpointLists
 type EnvironmentVariables map[string]string
 
 type Tags map[string]string
+
+type AcceleratorMemoryGB int32
 
 type InvokeWithResponseStreamResponseEvent interface{}

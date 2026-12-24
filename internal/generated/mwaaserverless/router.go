@@ -12,6 +12,7 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "POST", Pattern: "/airflow-ui-url", Operation: "CreateAirflowUiUrl"},
 	{Method: "POST", Pattern: "/workflows", Operation: "CreateWorkflow"},
 	{Method: "DELETE", Pattern: "/workflows/{WorkflowArn}", Operation: "DeleteWorkflow"},
 	{Method: "GET", Pattern: "/workflows/{WorkflowArn}/runs/{RunId}/tasks/{TaskInstanceId}", Operation: "GetTaskInstance"},

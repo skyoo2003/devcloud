@@ -394,3 +394,20 @@ func (e *UnsupportedUserEditionException) ErrorCode() string {
 func (e *UnsupportedUserEditionException) HTTPStatus() int {
 	return 403
 }
+
+// ValidationException is returned with HTTP status 400.
+type ValidationException struct {
+	Message string
+}
+
+func (e *ValidationException) Error() string {
+	return fmt.Sprintf("ValidationException: %s", e.Message)
+}
+
+func (e *ValidationException) ErrorCode() string {
+	return "ValidationException"
+}
+
+func (e *ValidationException) HTTPStatus() int {
+	return 400
+}

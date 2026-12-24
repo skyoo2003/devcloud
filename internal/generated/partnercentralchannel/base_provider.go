@@ -15,8 +15,16 @@ func (b *BaseProvider) AcceptChannelHandshake(ctx context.Context, input *Accept
 	return nil, fmt.Errorf("AcceptChannelHandshake: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelChannelContract(ctx context.Context, input *CancelChannelContractRequest) (*CancelChannelContractResponse, error) {
+	return nil, fmt.Errorf("CancelChannelContract: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CancelChannelHandshake(ctx context.Context, input *CancelChannelHandshakeRequest) (*CancelChannelHandshakeResponse, error) {
 	return nil, fmt.Errorf("CancelChannelHandshake: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateChannelContract(ctx context.Context, input *CreateChannelContractRequest) (*CreateChannelContractResponse, error) {
+	return nil, fmt.Errorf("CreateChannelContract: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateChannelHandshake(ctx context.Context, input *CreateChannelHandshakeRequest) (*CreateChannelHandshakeResponse, error) {
@@ -39,8 +47,16 @@ func (b *BaseProvider) DeleteRelationship(ctx context.Context, input *DeleteRela
 	return nil, fmt.Errorf("DeleteRelationship: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetChannelContract(ctx context.Context, input *GetChannelContractRequest) (*GetChannelContractResponse, error) {
+	return nil, fmt.Errorf("GetChannelContract: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetRelationship(ctx context.Context, input *GetRelationshipRequest) (*GetRelationshipResponse, error) {
 	return nil, fmt.Errorf("GetRelationship: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListChannelContracts(ctx context.Context, input *ListChannelContractsRequest) (*ListChannelContractsResponse, error) {
+	return nil, fmt.Errorf("ListChannelContracts: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListChannelHandshakes(ctx context.Context, input *ListChannelHandshakesRequest) (*ListChannelHandshakesResponse, error) {

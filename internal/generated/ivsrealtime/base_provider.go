@@ -135,6 +135,10 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RevokeConnectionToken(ctx context.Context, input *RevokeConnectionTokenRequest) (*RevokeConnectionTokenResponse, error) {
+	return nil, fmt.Errorf("RevokeConnectionToken: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartComposition(ctx context.Context, input *StartCompositionRequest) (*StartCompositionResponse, error) {
 	return nil, fmt.Errorf("StartComposition: %w", ErrNotImplemented)
 }

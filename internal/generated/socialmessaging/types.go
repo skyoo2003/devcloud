@@ -98,6 +98,13 @@ type DeleteWhatsAppMessageTemplateInput struct {
 type DeleteWhatsAppMessageTemplateOutput struct {
 }
 
+type DeleteWhatsAppUsernameInput struct {
+	OriginationPhoneNumberId string `json:"originationPhoneNumberId" xml:"originationPhoneNumberId"`
+}
+
+type DeleteWhatsAppUsernameOutput struct {
+}
+
 type DeprecateWhatsAppFlowInput struct {
 	FlowId string `json:"flowId" xml:"flowId"`
 	Id     string `json:"id" xml:"id"`
@@ -126,6 +133,7 @@ type GetLinkedWhatsAppBusinessAccountPhoneNumberInput struct {
 }
 
 type GetLinkedWhatsAppBusinessAccountPhoneNumberOutput struct {
+	CallSettings                    *WhatsAppCallSettings      `json:"callSettings" xml:"callSettings"`
 	LinkedWhatsAppBusinessAccountId string                     `json:"linkedWhatsAppBusinessAccountId" xml:"linkedWhatsAppBusinessAccountId"`
 	PhoneNumber                     *WhatsAppPhoneNumberDetail `json:"phoneNumber" xml:"phoneNumber"`
 }
@@ -137,6 +145,17 @@ type GetWhatsAppBusinessPublicKeyInput struct {
 type GetWhatsAppBusinessPublicKeyOutput struct {
 	BusinessPublicKey                string `json:"businessPublicKey" xml:"businessPublicKey"`
 	BusinessPublicKeySignatureStatus string `json:"businessPublicKeySignatureStatus" xml:"businessPublicKeySignatureStatus"`
+}
+
+type GetWhatsAppCallPermissionInput struct {
+	DestinationPhoneNumber   string `json:"destinationPhoneNumber" xml:"destinationPhoneNumber"`
+	EndUserBsuid             string `json:"endUserBsuid" xml:"endUserBsuid"`
+	OriginationPhoneNumberId string `json:"originationPhoneNumberId" xml:"originationPhoneNumberId"`
+}
+
+type GetWhatsAppCallPermissionOutput struct {
+	Actions    WhatsAppCallPermissionActionList `json:"actions" xml:"actions"`
+	Permission *WhatsAppCallPermission          `json:"permission" xml:"permission"`
 }
 
 type GetWhatsAppFlowInput struct {
@@ -222,16 +241,18 @@ type LibraryTemplateButtonList struct {
 }
 
 type LinkedWhatsAppBusinessAccount struct {
-	Arn                               string                                   `json:"arn" xml:"arn"`
-	DatasetId                         string                                   `json:"datasetId" xml:"datasetId"`
-	EventDestinations                 WhatsAppBusinessAccountEventDestinations `json:"eventDestinations" xml:"eventDestinations"`
-	Id                                string                                   `json:"id" xml:"id"`
-	LinkDate                          time.Time                                `json:"linkDate" xml:"linkDate"`
-	MarketingMessagesOnboardingStatus string                                   `json:"marketingMessagesOnboardingStatus" xml:"marketingMessagesOnboardingStatus"`
-	PhoneNumbers                      WhatsAppPhoneNumberSummaryList           `json:"phoneNumbers" xml:"phoneNumbers"`
-	RegistrationStatus                string                                   `json:"registrationStatus" xml:"registrationStatus"`
-	WabaId                            string                                   `json:"wabaId" xml:"wabaId"`
-	WabaName                          string                                   `json:"wabaName" xml:"wabaName"`
+	Arn                                  string                                   `json:"arn" xml:"arn"`
+	DatasetId                            string                                   `json:"datasetId" xml:"datasetId"`
+	DirectSendEnforcementStatus          string                                   `json:"directSendEnforcementStatus" xml:"directSendEnforcementStatus"`
+	DirectSendEnforcementStatusExpiresAt time.Time                                `json:"directSendEnforcementStatusExpiresAt" xml:"directSendEnforcementStatusExpiresAt"`
+	EventDestinations                    WhatsAppBusinessAccountEventDestinations `json:"eventDestinations" xml:"eventDestinations"`
+	Id                                   string                                   `json:"id" xml:"id"`
+	LinkDate                             time.Time                                `json:"linkDate" xml:"linkDate"`
+	MarketingMessagesOnboardingStatus    string                                   `json:"marketingMessagesOnboardingStatus" xml:"marketingMessagesOnboardingStatus"`
+	PhoneNumbers                         WhatsAppPhoneNumberSummaryList           `json:"phoneNumbers" xml:"phoneNumbers"`
+	RegistrationStatus                   string                                   `json:"registrationStatus" xml:"registrationStatus"`
+	WabaId                               string                                   `json:"wabaId" xml:"wabaId"`
+	WabaName                             string                                   `json:"wabaName" xml:"wabaName"`
 }
 
 type LinkedWhatsAppBusinessAccountIdMetaData struct {
@@ -242,15 +263,17 @@ type LinkedWhatsAppBusinessAccountIdMetaData struct {
 }
 
 type LinkedWhatsAppBusinessAccountSummary struct {
-	Arn                               string                                   `json:"arn" xml:"arn"`
-	DatasetId                         string                                   `json:"datasetId" xml:"datasetId"`
-	EventDestinations                 WhatsAppBusinessAccountEventDestinations `json:"eventDestinations" xml:"eventDestinations"`
-	Id                                string                                   `json:"id" xml:"id"`
-	LinkDate                          time.Time                                `json:"linkDate" xml:"linkDate"`
-	MarketingMessagesOnboardingStatus string                                   `json:"marketingMessagesOnboardingStatus" xml:"marketingMessagesOnboardingStatus"`
-	RegistrationStatus                string                                   `json:"registrationStatus" xml:"registrationStatus"`
-	WabaId                            string                                   `json:"wabaId" xml:"wabaId"`
-	WabaName                          string                                   `json:"wabaName" xml:"wabaName"`
+	Arn                                  string                                   `json:"arn" xml:"arn"`
+	DatasetId                            string                                   `json:"datasetId" xml:"datasetId"`
+	DirectSendEnforcementStatus          string                                   `json:"directSendEnforcementStatus" xml:"directSendEnforcementStatus"`
+	DirectSendEnforcementStatusExpiresAt time.Time                                `json:"directSendEnforcementStatusExpiresAt" xml:"directSendEnforcementStatusExpiresAt"`
+	EventDestinations                    WhatsAppBusinessAccountEventDestinations `json:"eventDestinations" xml:"eventDestinations"`
+	Id                                   string                                   `json:"id" xml:"id"`
+	LinkDate                             time.Time                                `json:"linkDate" xml:"linkDate"`
+	MarketingMessagesOnboardingStatus    string                                   `json:"marketingMessagesOnboardingStatus" xml:"marketingMessagesOnboardingStatus"`
+	RegistrationStatus                   string                                   `json:"registrationStatus" xml:"registrationStatus"`
+	WabaId                               string                                   `json:"wabaId" xml:"wabaId"`
+	WabaName                             string                                   `json:"wabaName" xml:"wabaName"`
 }
 
 type ListLinkedWhatsAppBusinessAccountsInput struct {
@@ -316,6 +339,14 @@ type ListWhatsAppTemplateLibraryInput struct {
 type ListWhatsAppTemplateLibraryOutput struct {
 	MetaLibraryTemplates MetaLibraryTemplatesList `json:"metaLibraryTemplates" xml:"metaLibraryTemplates"`
 	NextToken            string                   `json:"nextToken" xml:"nextToken"`
+}
+
+type ListWhatsAppUsernameSuggestionsInput struct {
+	OriginationPhoneNumberId string `json:"originationPhoneNumberId" xml:"originationPhoneNumberId"`
+}
+
+type ListWhatsAppUsernameSuggestionsOutput struct {
+	MetaUsernameSuggestions MetaWhatsAppUsernameSuggestionList `json:"metaUsernameSuggestions" xml:"metaUsernameSuggestions"`
 }
 
 type MetaFlowApplicationInfo struct {
@@ -430,6 +461,16 @@ type S3PresignedUrl struct {
 	Url     string  `json:"url" xml:"url"`
 }
 
+type SendWhatsAppCallEventInput struct {
+	CallEvent                []byte `json:"callEvent" xml:"callEvent"`
+	MetaApiVersion           string `json:"metaApiVersion" xml:"metaApiVersion"`
+	OriginationPhoneNumberId string `json:"originationPhoneNumberId" xml:"originationPhoneNumberId"`
+}
+
+type SendWhatsAppCallEventOutput struct {
+	CallId string `json:"callId" xml:"callId"`
+}
+
 type SendWhatsAppConversionEventInput struct {
 	DatasetId string `json:"datasetId" xml:"datasetId"`
 	EventData []byte `json:"eventData" xml:"eventData"`
@@ -465,11 +506,13 @@ type TagResourceOutput struct {
 }
 
 type TemplateSummary struct {
+	CorrectCategory      string `json:"correctCategory" xml:"correctCategory"`
 	MetaTemplateId       string `json:"metaTemplateId" xml:"metaTemplateId"`
 	TemplateCategory     string `json:"templateCategory" xml:"templateCategory"`
 	TemplateLanguage     string `json:"templateLanguage" xml:"templateLanguage"`
 	TemplateName         string `json:"templateName" xml:"templateName"`
 	TemplateQualityScore string `json:"templateQualityScore" xml:"templateQualityScore"`
+	TemplateSource       string `json:"templateSource" xml:"templateSource"`
 	TemplateStatus       string `json:"templateStatus" xml:"templateStatus"`
 }
 
@@ -480,6 +523,15 @@ type UntagResourceInput struct {
 
 type UntagResourceOutput struct {
 	StatusCode int32 `json:"statusCode" xml:"statusCode"`
+}
+
+type UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput struct {
+	CallSettings *WhatsAppCallSettings `json:"callSettings" xml:"callSettings"`
+	Id           string                `json:"id" xml:"id"`
+}
+
+type UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput struct {
+	PhoneNumberId string `json:"phoneNumberId" xml:"phoneNumberId"`
 }
 
 type UpdateWhatsAppFlowAssetsInput struct {
@@ -518,6 +570,16 @@ type UpdateWhatsAppMessageTemplateInput struct {
 type UpdateWhatsAppMessageTemplateOutput struct {
 }
 
+type UpdateWhatsAppUsernameInput struct {
+	OriginationPhoneNumberId string `json:"originationPhoneNumberId" xml:"originationPhoneNumberId"`
+	TransferAction           string `json:"transferAction" xml:"transferAction"`
+	Username                 string `json:"username" xml:"username"`
+}
+
+type UpdateWhatsAppUsernameOutput struct {
+	Status string `json:"status" xml:"status"`
+}
+
 type WabaPhoneNumberSetupFinalization struct {
 	DataLocalizationRegion string  `json:"dataLocalizationRegion" xml:"dataLocalizationRegion"`
 	Id                     string  `json:"id" xml:"id"`
@@ -536,6 +598,44 @@ type WhatsAppBusinessAccountEventDestination struct {
 	RoleArn             string `json:"roleArn" xml:"roleArn"`
 }
 
+type WhatsAppCallHours struct {
+	Enabled              bool                             `json:"enabled" xml:"enabled"`
+	HolidaySchedule      WhatsAppHolidayScheduleList      `json:"holidaySchedule" xml:"holidaySchedule"`
+	Timezone             string                           `json:"timezone" xml:"timezone"`
+	WeeklyOperatingHours WhatsAppWeeklyOperatingHoursList `json:"weeklyOperatingHours" xml:"weeklyOperatingHours"`
+}
+
+type WhatsAppCallPermission struct {
+	ExpirationTime time.Time `json:"expirationTime" xml:"expirationTime"`
+	Status         string    `json:"status" xml:"status"`
+}
+
+type WhatsAppCallPermissionAction struct {
+	ActionName       string                          `json:"actionName" xml:"actionName"`
+	CanPerformAction bool                            `json:"canPerformAction" xml:"canPerformAction"`
+	Limits           WhatsAppCallPermissionLimitList `json:"limits" xml:"limits"`
+}
+
+type WhatsAppCallPermissionLimit struct {
+	CurrentUsage        int32     `json:"currentUsage" xml:"currentUsage"`
+	LimitExpirationTime time.Time `json:"limitExpirationTime" xml:"limitExpirationTime"`
+	MaxAllowed          int32     `json:"maxAllowed" xml:"maxAllowed"`
+	TimePeriod          string    `json:"timePeriod" xml:"timePeriod"`
+}
+
+type WhatsAppCallSettings struct {
+	CallEnabled              bool               `json:"callEnabled" xml:"callEnabled"`
+	CallHours                *WhatsAppCallHours `json:"callHours" xml:"callHours"`
+	CallIconVisibility       string             `json:"callIconVisibility" xml:"callIconVisibility"`
+	CallbackPermissionStatus string             `json:"callbackPermissionStatus" xml:"callbackPermissionStatus"`
+}
+
+type WhatsAppHolidayScheduleEntry struct {
+	Date      string             `json:"date" xml:"date"`
+	EndTime   *WhatsAppTimeOfDay `json:"endTime" xml:"endTime"`
+	StartTime *WhatsAppTimeOfDay `json:"startTime" xml:"startTime"`
+}
+
 type WhatsAppPhoneNumberDetail struct {
 	Arn                    string `json:"arn" xml:"arn"`
 	DataLocalizationRegion string `json:"dataLocalizationRegion" xml:"dataLocalizationRegion"`
@@ -545,6 +645,8 @@ type WhatsAppPhoneNumberDetail struct {
 	PhoneNumber            string `json:"phoneNumber" xml:"phoneNumber"`
 	PhoneNumberId          string `json:"phoneNumberId" xml:"phoneNumberId"`
 	QualityRating          string `json:"qualityRating" xml:"qualityRating"`
+	Username               string `json:"username" xml:"username"`
+	UsernameStatus         string `json:"usernameStatus" xml:"usernameStatus"`
 }
 
 type WhatsAppPhoneNumberSummary struct {
@@ -575,6 +677,17 @@ type WhatsAppSignupCallbackResult struct {
 	LinkedAccountsWithIncompleteSetup LinkedAccountWithIncompleteSetup `json:"linkedAccountsWithIncompleteSetup" xml:"linkedAccountsWithIncompleteSetup"`
 }
 
+type WhatsAppTimeOfDay struct {
+	Hours   int32 `json:"hours" xml:"hours"`
+	Minutes int32 `json:"minutes" xml:"minutes"`
+}
+
+type WhatsAppWeeklyOperatingHoursEntry struct {
+	CloseTime *WhatsAppTimeOfDay `json:"closeTime" xml:"closeTime"`
+	DayOfWeek string             `json:"dayOfWeek" xml:"dayOfWeek"`
+	OpenTime  *WhatsAppTimeOfDay `json:"openTime" xml:"openTime"`
+}
+
 type LinkedWhatsAppBusinessAccountSummaryList []*LinkedWhatsAppBusinessAccountSummary
 
 type MetaFlowAssetList []*MetaFlowAsset
@@ -595,6 +708,8 @@ type MetaLibraryTemplatesList []*MetaLibraryTemplateDefinition
 
 type MetaTemplateBodyExampleParams []string
 
+type MetaWhatsAppUsernameSuggestionList []string
+
 type StringList []string
 
 type SupportedApps []SupportedApp
@@ -609,9 +724,17 @@ type WabaPhoneNumberSetupFinalizationList []*WabaPhoneNumberSetupFinalization
 
 type WhatsAppBusinessAccountEventDestinations []*WhatsAppBusinessAccountEventDestination
 
+type WhatsAppCallPermissionActionList []*WhatsAppCallPermissionAction
+
+type WhatsAppCallPermissionLimitList []*WhatsAppCallPermissionLimit
+
+type WhatsAppHolidayScheduleList []*WhatsAppHolidayScheduleEntry
+
 type WhatsAppPhoneNumberDetailList []*WhatsAppPhoneNumberDetail
 
 type WhatsAppPhoneNumberSummaryList []*WhatsAppPhoneNumberSummary
+
+type WhatsAppWeeklyOperatingHoursList []*WhatsAppWeeklyOperatingHoursEntry
 
 type Filter map[string]string
 

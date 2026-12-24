@@ -21,14 +21,21 @@ type ApplicationSourceConfig struct {
 }
 
 type ApplicationSummary struct {
-	ApplicationType  string    `json:"applicationType" xml:"ApplicationType"`
-	Arn              string    `json:"arn" xml:"Arn"`
-	CreatedTime      time.Time `json:"createdTime" xml:"CreatedTime"`
-	Id               string    `json:"id" xml:"Id"`
-	IsService        bool      `json:"isService" xml:"IsService"`
-	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name             string    `json:"name" xml:"Name"`
-	Namespace        string    `json:"namespace" xml:"Namespace"`
+	ApplicationType    string    `json:"applicationType" xml:"ApplicationType"`
+	Arn                string    `json:"arn" xml:"Arn"`
+	CreatedTime        time.Time `json:"createdTime" xml:"CreatedTime"`
+	Id                 string    `json:"id" xml:"Id"`
+	IsService          bool      `json:"isService" xml:"IsService"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name               string    `json:"name" xml:"Name"`
+	Namespace          string    `json:"namespace" xml:"Namespace"`
+}
+
+type AuthConfig struct {
+	AudienceOverride             string `json:"audienceOverride" xml:"AudienceOverride"`
+	AuthType                     string `json:"authType" xml:"AuthType"`
+	CredentialProviderIdentifier string `json:"credentialProviderIdentifier" xml:"CredentialProviderIdentifier"`
 }
 
 type ContactHandling struct {
@@ -39,6 +46,7 @@ type CreateApplicationRequest struct {
 	ApplicationConfig       *ApplicationConfig       `json:"applicationConfig" xml:"ApplicationConfig"`
 	ApplicationSourceConfig *ApplicationSourceConfig `json:"applicationSourceConfig" xml:"ApplicationSourceConfig"`
 	ApplicationType         string                   `json:"applicationType" xml:"ApplicationType"`
+	AuthConfig              *AuthConfig              `json:"authConfig" xml:"AuthConfig"`
 	ClientToken             string                   `json:"clientToken" xml:"ClientToken"`
 	Description             string                   `json:"description" xml:"Description"`
 	IframeConfig            *IframeConfig            `json:"iframeConfig" xml:"IframeConfig"`
@@ -195,12 +203,14 @@ type GetApplicationResponse struct {
 	ApplicationSourceConfig *ApplicationSourceConfig `json:"applicationSourceConfig" xml:"ApplicationSourceConfig"`
 	ApplicationType         string                   `json:"applicationType" xml:"ApplicationType"`
 	Arn                     string                   `json:"arn" xml:"Arn"`
+	AuthConfig              *AuthConfig              `json:"authConfig" xml:"AuthConfig"`
 	CreatedTime             time.Time                `json:"createdTime" xml:"CreatedTime"`
 	Description             string                   `json:"description" xml:"Description"`
 	Id                      string                   `json:"id" xml:"Id"`
 	IframeConfig            *IframeConfig            `json:"iframeConfig" xml:"IframeConfig"`
 	InitializationTimeout   int32                    `json:"initializationTimeout" xml:"InitializationTimeout"`
 	IsService               bool                     `json:"isService" xml:"IsService"`
+	LastModifiedRegion      string                   `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
 	LastModifiedTime        time.Time                `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	Name                    string                   `json:"name" xml:"Name"`
 	Namespace               string                   `json:"namespace" xml:"Namespace"`
@@ -365,6 +375,7 @@ type UpdateApplicationRequest struct {
 	ApplicationSourceConfig *ApplicationSourceConfig `json:"applicationSourceConfig" xml:"ApplicationSourceConfig"`
 	ApplicationType         string                   `json:"applicationType" xml:"ApplicationType"`
 	Arn                     string                   `json:"arn" xml:"Arn"`
+	AuthConfig              *AuthConfig              `json:"authConfig" xml:"AuthConfig"`
 	Description             string                   `json:"description" xml:"Description"`
 	IframeConfig            *IframeConfig            `json:"iframeConfig" xml:"IframeConfig"`
 	InitializationTimeout   int32                    `json:"initializationTimeout" xml:"InitializationTimeout"`

@@ -72,7 +72,14 @@ type CreateIngestConfigurationRequest struct {
 }
 
 type CreateIngestConfigurationResponse struct {
-	IngestConfiguration *IngestConfiguration `json:"ingestConfiguration" xml:"ingestConfiguration"`
+	AccessControlAllowOrigin   string               `json:"accessControlAllowOrigin" xml:"accessControlAllowOrigin"`
+	AccessControlExposeHeaders string               `json:"accessControlExposeHeaders" xml:"accessControlExposeHeaders"`
+	CacheControl               string               `json:"cacheControl" xml:"cacheControl"`
+	ContentSecurityPolicy      string               `json:"contentSecurityPolicy" xml:"contentSecurityPolicy"`
+	IngestConfiguration        *IngestConfiguration `json:"ingestConfiguration" xml:"ingestConfiguration"`
+	StrictTransportSecurity    string               `json:"strictTransportSecurity" xml:"strictTransportSecurity"`
+	XContentTypeOptions        string               `json:"xContentTypeOptions" xml:"xContentTypeOptions"`
+	XFrameOptions              string               `json:"xFrameOptions" xml:"xFrameOptions"`
 }
 
 type CreateParticipantTokenRequest struct {
@@ -568,6 +575,13 @@ type RedundantIngestCredential struct {
 	StreamKey     string `json:"streamKey" xml:"streamKey"`
 }
 
+type RevokeConnectionTokenRequest struct {
+	TokenId string `json:"tokenId" xml:"tokenId"`
+}
+
+type RevokeConnectionTokenResponse struct {
+}
+
 type S3DestinationConfiguration struct {
 	EncoderConfigurationArns EncoderConfigurationArnList           `json:"encoderConfigurationArns" xml:"encoderConfigurationArns"`
 	RecordingConfiguration   *RecordingConfiguration               `json:"recordingConfiguration" xml:"recordingConfiguration"`
@@ -708,7 +722,14 @@ type UpdateIngestConfigurationRequest struct {
 }
 
 type UpdateIngestConfigurationResponse struct {
-	IngestConfiguration *IngestConfiguration `json:"ingestConfiguration" xml:"ingestConfiguration"`
+	AccessControlAllowOrigin   string               `json:"accessControlAllowOrigin" xml:"accessControlAllowOrigin"`
+	AccessControlExposeHeaders string               `json:"accessControlExposeHeaders" xml:"accessControlExposeHeaders"`
+	CacheControl               string               `json:"cacheControl" xml:"cacheControl"`
+	ContentSecurityPolicy      string               `json:"contentSecurityPolicy" xml:"contentSecurityPolicy"`
+	IngestConfiguration        *IngestConfiguration `json:"ingestConfiguration" xml:"ingestConfiguration"`
+	StrictTransportSecurity    string               `json:"strictTransportSecurity" xml:"strictTransportSecurity"`
+	XContentTypeOptions        string               `json:"xContentTypeOptions" xml:"xContentTypeOptions"`
+	XFrameOptions              string               `json:"xFrameOptions" xml:"xFrameOptions"`
 }
 
 type UpdateStageRequest struct {

@@ -6,6 +6,23 @@ import (
 	"time"
 )
 
+type AccountToAdd struct {
+	AccountId  string `json:"accountId" xml:"accountId"`
+	Membership string `json:"membership" xml:"membership"`
+	Region     string `json:"region" xml:"region"`
+}
+
+type AdditionalFlowInfo struct {
+	ClientLocation *ClientLocation `json:"clientLocation" xml:"clientLocation"`
+	Network        *Network        `json:"network" xml:"network"`
+}
+
+type ClientLocation struct {
+	City        string `json:"city" xml:"city"`
+	Country     string `json:"country" xml:"country"`
+	Subdivision string `json:"subdivision" xml:"subdivision"`
+}
+
 type CreateMonitorInput struct {
 	ClientToken     string                 `json:"clientToken" xml:"clientToken"`
 	LocalResources  MonitorLocalResources  `json:"localResources" xml:"localResources"`
@@ -24,6 +41,25 @@ type CreateMonitorOutput struct {
 	MonitorStatus   string                 `json:"monitorStatus" xml:"monitorStatus"`
 	RemoteResources MonitorRemoteResources `json:"remoteResources" xml:"remoteResources"`
 	Tags            TagMap                 `json:"tags" xml:"tags"`
+}
+
+type CreatePerformanceMonitorInput struct {
+	ClientToken string                    `json:"clientToken" xml:"clientToken"`
+	MonitorName string                    `json:"monitorName" xml:"monitorName"`
+	ScopeArn    string                    `json:"scopeArn" xml:"scopeArn"`
+	Tags        TagMap                    `json:"tags" xml:"tags"`
+	Targets     PerformanceMonitorTargets `json:"targets" xml:"targets"`
+}
+
+type CreatePerformanceMonitorOutput struct {
+	CreatedAt     time.Time                 `json:"createdAt" xml:"createdAt"`
+	ModifiedAt    time.Time                 `json:"modifiedAt" xml:"modifiedAt"`
+	MonitorArn    string                    `json:"monitorArn" xml:"monitorArn"`
+	MonitorName   string                    `json:"monitorName" xml:"monitorName"`
+	MonitorStatus string                    `json:"monitorStatus" xml:"monitorStatus"`
+	MonitorType   string                    `json:"monitorType" xml:"monitorType"`
+	Tags          TagMap                    `json:"tags" xml:"tags"`
+	Targets       PerformanceMonitorTargets `json:"targets" xml:"targets"`
 }
 
 type CreateScopeInput struct {
@@ -46,11 +82,24 @@ type DeleteMonitorInput struct {
 type DeleteMonitorOutput struct {
 }
 
+type DeletePerformanceMonitorInput struct {
+	MonitorName string `json:"monitorName" xml:"monitorName"`
+}
+
+type DeletePerformanceMonitorOutput struct {
+}
+
 type DeleteScopeInput struct {
 	ScopeId string `json:"scopeId" xml:"scopeId"`
 }
 
 type DeleteScopeOutput struct {
+}
+
+type FilterParameter struct {
+	Field    string       `json:"field" xml:"field"`
+	Operator string       `json:"operator" xml:"operator"`
+	Values   FilterValues `json:"values" xml:"values"`
 }
 
 type GetMonitorInput struct {
@@ -68,6 +117,34 @@ type GetMonitorOutput struct {
 	Tags            TagMap                 `json:"tags" xml:"tags"`
 }
 
+type GetMonitorScopeSuggestionsInput struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	MonitorArn string `json:"monitorArn" xml:"monitorArn"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type GetMonitorScopeSuggestionsOutput struct {
+	AccountsToAdd AccountToAddList `json:"accountsToAdd" xml:"accountsToAdd"`
+	NextToken     string           `json:"nextToken" xml:"nextToken"`
+	Status        string           `json:"status" xml:"status"`
+	UpdatedAt     time.Time        `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetPerformanceMonitorInput struct {
+	MonitorName string `json:"monitorName" xml:"monitorName"`
+}
+
+type GetPerformanceMonitorOutput struct {
+	CreatedAt     time.Time                 `json:"createdAt" xml:"createdAt"`
+	ModifiedAt    time.Time                 `json:"modifiedAt" xml:"modifiedAt"`
+	MonitorArn    string                    `json:"monitorArn" xml:"monitorArn"`
+	MonitorName   string                    `json:"monitorName" xml:"monitorName"`
+	MonitorStatus string                    `json:"monitorStatus" xml:"monitorStatus"`
+	MonitorType   string                    `json:"monitorType" xml:"monitorType"`
+	Tags          TagMap                    `json:"tags" xml:"tags"`
+	Targets       PerformanceMonitorTargets `json:"targets" xml:"targets"`
+}
+
 type GetQueryResultsMonitorTopContributorsInput struct {
 	MaxResults  int32  `json:"maxResults" xml:"maxResults"`
 	MonitorName string `json:"monitorName" xml:"monitorName"`
@@ -79,6 +156,19 @@ type GetQueryResultsMonitorTopContributorsOutput struct {
 	NextToken       string                        `json:"nextToken" xml:"nextToken"`
 	TopContributors MonitorTopContributorsRowList `json:"topContributors" xml:"topContributors"`
 	Unit            string                        `json:"unit" xml:"unit"`
+}
+
+type GetQueryResultsPerformanceMonitorInput struct {
+	MaxResults  int32  `json:"maxResults" xml:"maxResults"`
+	MonitorName string `json:"monitorName" xml:"monitorName"`
+	NextToken   string `json:"nextToken" xml:"nextToken"`
+	QueryId     string `json:"queryId" xml:"queryId"`
+}
+
+type GetQueryResultsPerformanceMonitorOutput struct {
+	Data      QueryData   `json:"data" xml:"data"`
+	Fields    QueryFields `json:"fields" xml:"fields"`
+	NextToken string      `json:"nextToken" xml:"nextToken"`
 }
 
 type GetQueryResultsWorkloadInsightsTopContributorsDataInput struct {
@@ -112,6 +202,15 @@ type GetQueryStatusMonitorTopContributorsInput struct {
 }
 
 type GetQueryStatusMonitorTopContributorsOutput struct {
+	Status string `json:"status" xml:"status"`
+}
+
+type GetQueryStatusPerformanceMonitorInput struct {
+	MonitorName string `json:"monitorName" xml:"monitorName"`
+	QueryId     string `json:"queryId" xml:"queryId"`
+}
+
+type GetQueryStatusPerformanceMonitorOutput struct {
 	Status string `json:"status" xml:"status"`
 }
 
@@ -165,6 +264,18 @@ type ListMonitorsOutput struct {
 	NextToken string      `json:"nextToken" xml:"nextToken"`
 }
 
+type ListPerformanceMonitorsInput struct {
+	MaxResults    int32  `json:"maxResults" xml:"maxResults"`
+	MonitorStatus string `json:"monitorStatus" xml:"monitorStatus"`
+	MonitorType   string `json:"monitorType" xml:"monitorType"`
+	NextToken     string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListPerformanceMonitorsOutput struct {
+	Monitors  PerformanceMonitorSummaryList `json:"monitors" xml:"monitors"`
+	NextToken string                        `json:"nextToken" xml:"nextToken"`
+}
+
 type ListScopesInput struct {
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
 	NextToken  string `json:"nextToken" xml:"nextToken"`
@@ -200,6 +311,7 @@ type MonitorSummary struct {
 }
 
 type MonitorTopContributorsRow struct {
+	AdditionalFlowInfo  *AdditionalFlowInfo     `json:"additionalFlowInfo" xml:"additionalFlowInfo"`
 	DestinationCategory string                  `json:"destinationCategory" xml:"destinationCategory"`
 	DnatIp              string                  `json:"dnatIp" xml:"dnatIp"`
 	KubernetesMetadata  *KubernetesMetadata     `json:"kubernetesMetadata" xml:"kubernetesMetadata"`
@@ -227,6 +339,29 @@ type MonitorTopContributorsRow struct {
 	Value               int64                   `json:"value" xml:"value"`
 }
 
+type Network struct {
+	AsName   string `json:"asName" xml:"asName"`
+	AsNumber int64  `json:"asNumber" xml:"asNumber"`
+}
+
+type PerformanceMonitorSummary struct {
+	MonitorArn    string                    `json:"monitorArn" xml:"monitorArn"`
+	MonitorName   string                    `json:"monitorName" xml:"monitorName"`
+	MonitorStatus string                    `json:"monitorStatus" xml:"monitorStatus"`
+	MonitorType   string                    `json:"monitorType" xml:"monitorType"`
+	Targets       PerformanceMonitorTargets `json:"targets" xml:"targets"`
+}
+
+type PerformanceMonitorTarget struct {
+	Identifier string `json:"identifier" xml:"identifier"`
+	Type       string `json:"type" xml:"type"`
+}
+
+type QueryField struct {
+	Name string `json:"name" xml:"name"`
+	Type string `json:"type" xml:"type"`
+}
+
 type ScopeSummary struct {
 	ScopeArn string `json:"scopeArn" xml:"scopeArn"`
 	ScopeId  string `json:"scopeId" xml:"scopeId"`
@@ -243,6 +378,19 @@ type StartQueryMonitorTopContributorsInput struct {
 }
 
 type StartQueryMonitorTopContributorsOutput struct {
+	QueryId string `json:"queryId" xml:"queryId"`
+}
+
+type StartQueryPerformanceMonitorInput struct {
+	EndTime          time.Time        `json:"endTime" xml:"endTime"`
+	FilterParameters FilterParameters `json:"filterParameters" xml:"filterParameters"`
+	Limit            int32            `json:"limit" xml:"limit"`
+	MonitorName      string           `json:"monitorName" xml:"monitorName"`
+	QueryType        string           `json:"queryType" xml:"queryType"`
+	StartTime        time.Time        `json:"startTime" xml:"startTime"`
+}
+
+type StartQueryPerformanceMonitorOutput struct {
 	QueryId string `json:"queryId" xml:"queryId"`
 }
 
@@ -277,6 +425,14 @@ type StopQueryMonitorTopContributorsInput struct {
 }
 
 type StopQueryMonitorTopContributorsOutput struct {
+}
+
+type StopQueryPerformanceMonitorInput struct {
+	MonitorName string `json:"monitorName" xml:"monitorName"`
+	QueryId     string `json:"queryId" xml:"queryId"`
+}
+
+type StopQueryPerformanceMonitorOutput struct {
 }
 
 type StopQueryWorkloadInsightsTopContributorsDataInput struct {
@@ -348,6 +504,24 @@ type UpdateMonitorOutput struct {
 	Tags            TagMap                 `json:"tags" xml:"tags"`
 }
 
+type UpdatePerformanceMonitorInput struct {
+	ClientToken     string                    `json:"clientToken" xml:"clientToken"`
+	MonitorName     string                    `json:"monitorName" xml:"monitorName"`
+	TargetsToAdd    PerformanceMonitorTargets `json:"targetsToAdd" xml:"targetsToAdd"`
+	TargetsToRemove PerformanceMonitorTargets `json:"targetsToRemove" xml:"targetsToRemove"`
+}
+
+type UpdatePerformanceMonitorOutput struct {
+	CreatedAt     time.Time                 `json:"createdAt" xml:"createdAt"`
+	ModifiedAt    time.Time                 `json:"modifiedAt" xml:"modifiedAt"`
+	MonitorArn    string                    `json:"monitorArn" xml:"monitorArn"`
+	MonitorName   string                    `json:"monitorName" xml:"monitorName"`
+	MonitorStatus string                    `json:"monitorStatus" xml:"monitorStatus"`
+	MonitorType   string                    `json:"monitorType" xml:"monitorType"`
+	Tags          TagMap                    `json:"tags" xml:"tags"`
+	Targets       PerformanceMonitorTargets `json:"targets" xml:"targets"`
+}
+
 type UpdateScopeInput struct {
 	ResourcesToAdd    TargetResourceList `json:"resourcesToAdd" xml:"resourcesToAdd"`
 	ResourcesToDelete TargetResourceList `json:"resourcesToDelete" xml:"resourcesToDelete"`
@@ -379,6 +553,12 @@ type WorkloadInsightsTopContributorsRow struct {
 	Value            int64  `json:"value" xml:"value"`
 }
 
+type AccountToAddList []*AccountToAdd
+
+type FilterParameters []*FilterParameter
+
+type FilterValues []string
+
 type MonitorList []*MonitorSummary
 
 type MonitorLocalResources []*MonitorLocalResource
@@ -386,6 +566,16 @@ type MonitorLocalResources []*MonitorLocalResource
 type MonitorRemoteResources []*MonitorRemoteResource
 
 type MonitorTopContributorsRowList []*MonitorTopContributorsRow
+
+type PerformanceMonitorSummaryList []*PerformanceMonitorSummary
+
+type PerformanceMonitorTargets []*PerformanceMonitorTarget
+
+type QueryData []QueryRow
+
+type QueryFields []*QueryField
+
+type QueryRow []string
 
 type ScopeSummaryList []*ScopeSummary
 

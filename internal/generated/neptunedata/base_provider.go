@@ -15,6 +15,10 @@ func (b *BaseProvider) CancelGremlinQuery(ctx context.Context, input *CancelGrem
 	return nil, fmt.Errorf("CancelGremlinQuery: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelIndexRebuild(ctx context.Context, input *CancelIndexRebuildInput) (*CancelIndexRebuildOutput, error) {
+	return nil, fmt.Errorf("CancelIndexRebuild: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CancelLoaderJob(ctx context.Context, input *CancelLoaderJobInput) (*CancelLoaderJobOutput, error) {
 	return nil, fmt.Errorf("CancelLoaderJob: %w", ErrNotImplemented)
 }
@@ -83,6 +87,10 @@ func (b *BaseProvider) GetGremlinQueryStatus(ctx context.Context, input *GetGrem
 	return nil, fmt.Errorf("GetGremlinQueryStatus: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetIndexRebuildStatus(ctx context.Context, input *GetIndexRebuildStatusInput) (*GetIndexRebuildStatusOutput, error) {
+	return nil, fmt.Errorf("GetIndexRebuildStatus: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetLoaderJobStatus(ctx context.Context, input *GetLoaderJobStatusInput) (*GetLoaderJobStatusOutput, error) {
 	return nil, fmt.Errorf("GetLoaderJobStatus: %w", ErrNotImplemented)
 }
@@ -131,8 +139,16 @@ func (b *BaseProvider) GetSparqlStream(ctx context.Context, input *GetSparqlStre
 	return nil, fmt.Errorf("GetSparqlStream: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetStorageInfo(ctx context.Context, input *SmithyUnit) (*GetStorageOutput, error) {
+	return nil, fmt.Errorf("GetStorageInfo: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListGremlinQueries(ctx context.Context, input *ListGremlinQueriesInput) (*ListGremlinQueriesOutput, error) {
 	return nil, fmt.Errorf("ListGremlinQueries: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListIndexRebuilds(ctx context.Context, input *SmithyUnit) (*ListIndexRebuildsOutput, error) {
+	return nil, fmt.Errorf("ListIndexRebuilds: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListLoaderJobs(ctx context.Context, input *ListLoaderJobsInput) (*ListLoaderJobsOutput, error) {
@@ -165,6 +181,10 @@ func (b *BaseProvider) ManagePropertygraphStatistics(ctx context.Context, input 
 
 func (b *BaseProvider) ManageSparqlStatistics(ctx context.Context, input *ManageSparqlStatisticsInput) (*ManageSparqlStatisticsOutput, error) {
 	return nil, fmt.Errorf("ManageSparqlStatistics: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartIndexRebuild(ctx context.Context, input *StartIndexRebuildInput) (*StartIndexRebuildOutput, error) {
+	return nil, fmt.Errorf("StartIndexRebuild: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartLoaderJob(ctx context.Context, input *StartLoaderJobInput) (*StartLoaderJobOutput, error) {

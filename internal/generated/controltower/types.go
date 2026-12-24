@@ -138,12 +138,14 @@ type EnabledBaselineDriftStatusSummary struct {
 
 type EnabledBaselineDriftTypes struct {
 	Inheritance *EnabledBaselineInheritanceDrift `json:"inheritance" xml:"inheritance"`
+	Source      *EnabledBaselineSourceDrift      `json:"source" xml:"source"`
 }
 
 type EnabledBaselineFilter struct {
 	BaselineIdentifiers      EnabledBaselineBaselineIdentifiers `json:"baselineIdentifiers" xml:"baselineIdentifiers"`
 	InheritanceDriftStatuses EnabledBaselineDriftStatuses       `json:"inheritanceDriftStatuses" xml:"inheritanceDriftStatuses"`
 	ParentIdentifiers        EnabledBaselineParentIdentifiers   `json:"parentIdentifiers" xml:"parentIdentifiers"`
+	SourceDriftStatuses      EnabledBaselineDriftStatuses       `json:"sourceDriftStatuses" xml:"sourceDriftStatuses"`
 	Statuses                 EnabledBaselineEnablementStatuses  `json:"statuses" xml:"statuses"`
 	TargetIdentifiers        EnabledBaselineTargetIdentifiers   `json:"targetIdentifiers" xml:"targetIdentifiers"`
 }
@@ -160,6 +162,10 @@ type EnabledBaselineParameter struct {
 type EnabledBaselineParameterSummary struct {
 	Key   string      `json:"key" xml:"key"`
 	Value interface{} `json:"value" xml:"value"`
+}
+
+type EnabledBaselineSourceDrift struct {
+	Status string `json:"status" xml:"status"`
 }
 
 type EnabledBaselineSummary struct {

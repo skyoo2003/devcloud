@@ -49,16 +49,17 @@ type ApiStage struct {
 }
 
 type Authorizer struct {
-	AuthType                     string     `json:"authType" xml:"authType"`
-	AuthorizerCredentials        string     `json:"authorizerCredentials" xml:"authorizerCredentials"`
-	AuthorizerResultTtlInSeconds int32      `json:"authorizerResultTtlInSeconds" xml:"authorizerResultTtlInSeconds"`
-	AuthorizerUri                string     `json:"authorizerUri" xml:"authorizerUri"`
-	Id                           string     `json:"id" xml:"id"`
-	IdentitySource               string     `json:"identitySource" xml:"identitySource"`
-	IdentityValidationExpression string     `json:"identityValidationExpression" xml:"identityValidationExpression"`
-	Name                         string     `json:"name" xml:"name"`
-	ProviderARNs                 ListOfARNs `json:"providerARNs" xml:"providerARNs"`
-	Type                         string     `json:"type" xml:"type"`
+	AuthType                     string            `json:"authType" xml:"authType"`
+	AuthorizerCredentials        string            `json:"authorizerCredentials" xml:"authorizerCredentials"`
+	AuthorizerResultTtlInSeconds int32             `json:"authorizerResultTtlInSeconds" xml:"authorizerResultTtlInSeconds"`
+	AuthorizerUri                string            `json:"authorizerUri" xml:"authorizerUri"`
+	Id                           string            `json:"id" xml:"id"`
+	IdentitySource               string            `json:"identitySource" xml:"identitySource"`
+	IdentityValidationExpression string            `json:"identityValidationExpression" xml:"identityValidationExpression"`
+	JwtConfiguration             *JwtConfiguration `json:"jwtConfiguration" xml:"jwtConfiguration"`
+	Name                         string            `json:"name" xml:"name"`
+	ProviderARNs                 ListOfARNs        `json:"providerARNs" xml:"providerARNs"`
+	Type                         string            `json:"type" xml:"type"`
 }
 
 type Authorizers struct {
@@ -110,16 +111,17 @@ type CreateApiKeyRequest struct {
 }
 
 type CreateAuthorizerRequest struct {
-	AuthType                     string     `json:"authType" xml:"authType"`
-	AuthorizerCredentials        string     `json:"authorizerCredentials" xml:"authorizerCredentials"`
-	AuthorizerResultTtlInSeconds int32      `json:"authorizerResultTtlInSeconds" xml:"authorizerResultTtlInSeconds"`
-	AuthorizerUri                string     `json:"authorizerUri" xml:"authorizerUri"`
-	IdentitySource               string     `json:"identitySource" xml:"identitySource"`
-	IdentityValidationExpression string     `json:"identityValidationExpression" xml:"identityValidationExpression"`
-	Name                         string     `json:"name" xml:"name"`
-	ProviderARNs                 ListOfARNs `json:"providerARNs" xml:"providerARNs"`
-	RestApiId                    string     `json:"restApiId" xml:"restApiId"`
-	Type                         string     `json:"type" xml:"type"`
+	AuthType                     string                 `json:"authType" xml:"authType"`
+	AuthorizerCredentials        string                 `json:"authorizerCredentials" xml:"authorizerCredentials"`
+	AuthorizerResultTtlInSeconds int32                  `json:"authorizerResultTtlInSeconds" xml:"authorizerResultTtlInSeconds"`
+	AuthorizerUri                string                 `json:"authorizerUri" xml:"authorizerUri"`
+	IdentitySource               string                 `json:"identitySource" xml:"identitySource"`
+	IdentityValidationExpression string                 `json:"identityValidationExpression" xml:"identityValidationExpression"`
+	JwtConfiguration             *JwtConfigurationInput `json:"jwtConfiguration" xml:"jwtConfiguration"`
+	Name                         string                 `json:"name" xml:"name"`
+	ProviderARNs                 ListOfARNs             `json:"providerARNs" xml:"providerARNs"`
+	RestApiId                    string                 `json:"restApiId" xml:"restApiId"`
+	Type                         string                 `json:"type" xml:"type"`
 }
 
 type CreateBasePathMappingRequest struct {
@@ -820,6 +822,36 @@ type IntegrationResponse struct {
 	StatusCode         string              `json:"statusCode" xml:"statusCode"`
 }
 
+type JwtAdditionalClaim struct {
+	ClaimName      string       `json:"claimName" xml:"claimName"`
+	ExpectedValues ListOfString `json:"expectedValues" xml:"expectedValues"`
+	Format         string       `json:"format" xml:"format"`
+	Required       bool         `json:"required" xml:"required"`
+}
+
+type JwtConfiguration struct {
+	DefaultAlgorithms ListOfJwtSigningAlgorithm `json:"defaultAlgorithms" xml:"defaultAlgorithms"`
+	Issuers           ListOfJwtIssuer           `json:"issuers" xml:"issuers"`
+}
+
+type JwtConfigurationInput struct {
+	DefaultAlgorithms ListOfJwtSigningAlgorithm `json:"defaultAlgorithms" xml:"defaultAlgorithms"`
+	Issuers           ListOfJwtIssuerInput      `json:"issuers" xml:"issuers"`
+}
+
+type JwtIssuer struct {
+	AdditionalClaims ListOfJwtAdditionalClaim `json:"additionalClaims" xml:"additionalClaims"`
+	Audiences        ListOfString             `json:"audiences" xml:"audiences"`
+	Issuer           string                   `json:"issuer" xml:"issuer"`
+	JwksUri          string                   `json:"jwksUri" xml:"jwksUri"`
+}
+
+type JwtIssuerInput struct {
+	AdditionalClaims ListOfJwtAdditionalClaim `json:"additionalClaims" xml:"additionalClaims"`
+	Audiences        ListOfString             `json:"audiences" xml:"audiences"`
+	Issuer           string                   `json:"issuer" xml:"issuer"`
+}
+
 type Method struct {
 	ApiKeyRequired      bool                 `json:"apiKeyRequired" xml:"apiKeyRequired"`
 	AuthorizationScopes ListOfString         `json:"authorizationScopes" xml:"authorizationScopes"`
@@ -1357,6 +1389,14 @@ type ListOfDomainNameAccessAssociation []*DomainNameAccessAssociation
 type ListOfEndpointType []string
 
 type ListOfGatewayResponse []*GatewayResponse
+
+type ListOfJwtAdditionalClaim []*JwtAdditionalClaim
+
+type ListOfJwtIssuer []*JwtIssuer
+
+type ListOfJwtIssuerInput []*JwtIssuerInput
+
+type ListOfJwtSigningAlgorithm []string
 
 type ListOfLong []int64
 

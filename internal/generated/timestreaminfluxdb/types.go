@@ -28,6 +28,7 @@ type CreateDbBackupOutput struct {
 	DbParameterGroupId            string                    `json:"dbParameterGroupId" xml:"dbParameterGroupId"`
 	DbResourceId                  string                    `json:"dbResourceId" xml:"dbResourceId"`
 	DbStorageType                 string                    `json:"dbStorageType" xml:"dbStorageType"`
+	DeploymentConfiguration       interface{}               `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
 	DeploymentType                string                    `json:"deploymentType" xml:"deploymentType"`
 	EngineType                    string                    `json:"engineType" xml:"engineType"`
 	ExpiresAfter                  string                    `json:"expiresAfter" xml:"expiresAfter"`
@@ -54,6 +55,7 @@ type CreateDbClusterInput struct {
 	DbInstanceType             string                         `json:"dbInstanceType" xml:"dbInstanceType"`
 	DbParameterGroupIdentifier string                         `json:"dbParameterGroupIdentifier" xml:"dbParameterGroupIdentifier"`
 	DbStorageType              string                         `json:"dbStorageType" xml:"dbStorageType"`
+	DeploymentConfiguration    interface{}                    `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
 	DeploymentType             string                         `json:"deploymentType" xml:"deploymentType"`
 	FailoverMode               string                         `json:"failoverMode" xml:"failoverMode"`
 	KmsKeyId                   string                         `json:"kmsKeyId" xml:"kmsKeyId"`
@@ -239,6 +241,7 @@ type DeleteDbBackupOutput struct {
 	DbParameterGroupId            string                    `json:"dbParameterGroupId" xml:"dbParameterGroupId"`
 	DbResourceId                  string                    `json:"dbResourceId" xml:"dbResourceId"`
 	DbStorageType                 string                    `json:"dbStorageType" xml:"dbStorageType"`
+	DeploymentConfiguration       interface{}               `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
 	DeploymentType                string                    `json:"deploymentType" xml:"deploymentType"`
 	EngineType                    string                    `json:"engineType" xml:"engineType"`
 	ExpiresAfter                  string                    `json:"expiresAfter" xml:"expiresAfter"`
@@ -320,6 +323,7 @@ type GetDbBackupOutput struct {
 	DbParameterGroupId            string                    `json:"dbParameterGroupId" xml:"dbParameterGroupId"`
 	DbResourceId                  string                    `json:"dbResourceId" xml:"dbResourceId"`
 	DbStorageType                 string                    `json:"dbStorageType" xml:"dbStorageType"`
+	DeploymentConfiguration       interface{}               `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
 	DeploymentType                string                    `json:"deploymentType" xml:"deploymentType"`
 	EngineType                    string                    `json:"engineType" xml:"engineType"`
 	ExpiresAfter                  string                    `json:"expiresAfter" xml:"expiresAfter"`
@@ -351,6 +355,7 @@ type GetDbClusterOutput struct {
 	DbInstanceType                      string                          `json:"dbInstanceType" xml:"dbInstanceType"`
 	DbParameterGroupIdentifier          string                          `json:"dbParameterGroupIdentifier" xml:"dbParameterGroupIdentifier"`
 	DbStorageType                       string                          `json:"dbStorageType" xml:"dbStorageType"`
+	DeploymentConfiguration             interface{}                     `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
 	DeploymentType                      string                          `json:"deploymentType" xml:"deploymentType"`
 	EffectiveDbParameterGroupIdentifier string                          `json:"effectiveDbParameterGroupIdentifier" xml:"effectiveDbParameterGroupIdentifier"`
 	Endpoint                            string                          `json:"endpoint" xml:"endpoint"`
@@ -500,6 +505,10 @@ type InfluxDBv3CoreParameters struct {
 	WalSnapshotSize                      int32       `json:"walSnapshotSize" xml:"walSnapshotSize"`
 }
 
+type InfluxDBv3EnterpriseDeploymentConfiguration struct {
+	NodeGroups NodeGroupList `json:"nodeGroups" xml:"nodeGroups"`
+}
+
 type InfluxDBv3EnterpriseParameters struct {
 	CatalogSyncInterval                  *Duration   `json:"catalogSyncInterval" xml:"catalogSyncInterval"`
 	CompactionCheckInterval              *Duration   `json:"compactionCheckInterval" xml:"compactionCheckInterval"`
@@ -548,9 +557,13 @@ type InfluxDBv3EnterpriseParameters struct {
 	QueryOnlyInstances                   int32       `json:"queryOnlyInstances" xml:"queryOnlyInstances"`
 	ReplicationInterval                  *Duration   `json:"replicationInterval" xml:"replicationInterval"`
 	RetentionCheckInterval               *Duration   `json:"retentionCheckInterval" xml:"retentionCheckInterval"`
+	SnapshotDuration                     *Duration   `json:"snapshotDuration" xml:"snapshotDuration"`
+	SnapshotSize                         interface{} `json:"snapshotSize" xml:"snapshotSize"`
 	SnapshottedWalFilesToKeep            int32       `json:"snapshottedWalFilesToKeep" xml:"snapshottedWalFilesToKeep"`
 	TableIndexCacheConcurrencyLimit      int32       `json:"tableIndexCacheConcurrencyLimit" xml:"tableIndexCacheConcurrencyLimit"`
 	TableIndexCacheMaxEntries            int32       `json:"tableIndexCacheMaxEntries" xml:"tableIndexCacheMaxEntries"`
+	UpgradePachaTree                     bool        `json:"upgradePachaTree" xml:"upgradePachaTree"`
+	WalBufferSize                        int64       `json:"walBufferSize" xml:"walBufferSize"`
 	WalMaxWriteBufferSize                int32       `json:"walMaxWriteBufferSize" xml:"walMaxWriteBufferSize"`
 	WalReplayConcurrencyLimit            int32       `json:"walReplayConcurrencyLimit" xml:"walReplayConcurrencyLimit"`
 	WalReplayFailOnError                 bool        `json:"walReplayFailOnError" xml:"walReplayFailOnError"`
@@ -624,6 +637,12 @@ type LogDeliveryConfiguration struct {
 type MaintenanceSchedule struct {
 	PreferredMaintenanceWindow string `json:"preferredMaintenanceWindow" xml:"preferredMaintenanceWindow"`
 	Timezone                   string `json:"timezone" xml:"timezone"`
+}
+
+type NodeGroup struct {
+	Count         int32            `json:"count" xml:"count"`
+	InstanceModes InstanceModeList `json:"instanceModes" xml:"instanceModes"`
+	InstanceType  string           `json:"instanceType" xml:"instanceType"`
 }
 
 type RebootDbClusterInput struct {
@@ -718,6 +737,7 @@ type UpdateDbClusterInput struct {
 	DbClusterId                string                         `json:"dbClusterId" xml:"dbClusterId"`
 	DbInstanceType             string                         `json:"dbInstanceType" xml:"dbInstanceType"`
 	DbParameterGroupIdentifier string                         `json:"dbParameterGroupIdentifier" xml:"dbParameterGroupIdentifier"`
+	DeploymentConfiguration    interface{}                    `json:"deploymentConfiguration" xml:"deploymentConfiguration"`
 	FailoverMode               string                         `json:"failoverMode" xml:"failoverMode"`
 	LogDeliveryConfiguration   *LogDeliveryConfiguration      `json:"logDeliveryConfiguration" xml:"logDeliveryConfiguration"`
 	MaintenanceSchedule        *MaintenanceSchedule           `json:"maintenanceSchedule" xml:"maintenanceSchedule"`
@@ -789,6 +809,8 @@ type DbParameterGroupSummaryList []*DbParameterGroupSummary
 
 type InstanceModeList []string
 
+type NodeGroupList []*NodeGroup
+
 type TagKeys []string
 
 type VpcSecurityGroupIdList []string
@@ -798,6 +820,8 @@ type VpcSubnetIdList []string
 type RequestTagMap map[string]string
 
 type ResponseTagMap map[string]string
+
+type DeploymentConfiguration interface{}
 
 type Parameters interface{}
 

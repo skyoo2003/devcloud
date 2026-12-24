@@ -59,6 +59,18 @@ func (b *BaseProvider) CreatePromptVersion(ctx context.Context, input *CreatePro
 	return nil, fmt.Errorf("CreatePromptVersion: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateRetrievalInstruction(ctx context.Context, input *CreateRetrievalInstructionRequest) (*CreateRetrievalInstructionResponse, error) {
+	return nil, fmt.Errorf("CreateRetrievalInstruction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateRetrievalInstructionVersion(ctx context.Context, input *CreateRetrievalInstructionVersionRequest) (*CreateRetrievalInstructionVersionResponse, error) {
+	return nil, fmt.Errorf("CreateRetrievalInstructionVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateVpcConfiguration(ctx context.Context, input *CreateVpcConfigurationRequest) (*CreateVpcConfigurationResponse, error) {
+	return nil, fmt.Errorf("CreateVpcConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteAgent(ctx context.Context, input *DeleteAgentRequest) (*DeleteAgentResponse, error) {
 	return nil, fmt.Errorf("DeleteAgent: %w", ErrNotImplemented)
 }
@@ -105,6 +117,14 @@ func (b *BaseProvider) DeletePrompt(ctx context.Context, input *DeletePromptRequ
 
 func (b *BaseProvider) DeleteResourcePolicy(ctx context.Context, input *DeleteResourcePolicyRequest) (*DeleteResourcePolicyResponse, error) {
 	return nil, fmt.Errorf("DeleteResourcePolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteRetrievalInstruction(ctx context.Context, input *DeleteRetrievalInstructionRequest) (*DeleteRetrievalInstructionResponse, error) {
+	return nil, fmt.Errorf("DeleteRetrievalInstruction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteVpcConfiguration(ctx context.Context, input *DeleteVpcConfigurationRequest) (*DeleteVpcConfigurationResponse, error) {
+	return nil, fmt.Errorf("DeleteVpcConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisassociateAgentCollaborator(ctx context.Context, input *DisassociateAgentCollaboratorRequest) (*DisassociateAgentCollaboratorResponse, error) {
@@ -175,6 +195,14 @@ func (b *BaseProvider) GetResourcePolicy(ctx context.Context, input *GetResource
 	return nil, fmt.Errorf("GetResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetRetrievalInstruction(ctx context.Context, input *GetRetrievalInstructionRequest) (*GetRetrievalInstructionResponse, error) {
+	return nil, fmt.Errorf("GetRetrievalInstruction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetVpcConfiguration(ctx context.Context, input *GetVpcConfigurationRequest) (*GetVpcConfigurationResponse, error) {
+	return nil, fmt.Errorf("GetVpcConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) IngestKnowledgeBaseDocuments(ctx context.Context, input *IngestKnowledgeBaseDocumentsRequest) (*IngestKnowledgeBaseDocumentsResponse, error) {
 	return nil, fmt.Errorf("IngestKnowledgeBaseDocuments: %w", ErrNotImplemented)
 }
@@ -235,8 +263,20 @@ func (b *BaseProvider) ListPrompts(ctx context.Context, input *ListPromptsReques
 	return nil, fmt.Errorf("ListPrompts: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListRetrievalInstructionVersions(ctx context.Context, input *ListRetrievalInstructionVersionsRequest) (*ListRetrievalInstructionVersionsResponse, error) {
+	return nil, fmt.Errorf("ListRetrievalInstructionVersions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRetrievalInstructions(ctx context.Context, input *ListRetrievalInstructionsRequest) (*ListRetrievalInstructionsResponse, error) {
+	return nil, fmt.Errorf("ListRetrievalInstructions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListVpcConfigurations(ctx context.Context, input *ListVpcConfigurationsRequest) (*ListVpcConfigurationsResponse, error) {
+	return nil, fmt.Errorf("ListVpcConfigurations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PrepareAgent(ctx context.Context, input *PrepareAgentRequest) (*PrepareAgentResponse, error) {
@@ -305,6 +345,10 @@ func (b *BaseProvider) UpdateKnowledgeBase(ctx context.Context, input *UpdateKno
 
 func (b *BaseProvider) UpdatePrompt(ctx context.Context, input *UpdatePromptRequest) (*UpdatePromptResponse, error) {
 	return nil, fmt.Errorf("UpdatePrompt: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateRetrievalInstruction(ctx context.Context, input *UpdateRetrievalInstructionRequest) (*UpdateRetrievalInstructionResponse, error) {
+	return nil, fmt.Errorf("UpdateRetrievalInstruction: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ValidateFlowDefinition(ctx context.Context, input *ValidateFlowDefinitionRequest) (*ValidateFlowDefinitionResponse, error) {

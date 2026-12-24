@@ -9,6 +9,7 @@ import (
 type AuditEvent struct {
 	EventId         string                 `json:"eventId" xml:"eventId"`
 	Fields          AuditEventFieldList    `json:"fields" xml:"fields"`
+	MergeMetadata   *AuditMergeMetadata    `json:"mergeMetadata" xml:"mergeMetadata"`
 	PerformedBy     *AuditEventPerformedBy `json:"performedBy" xml:"performedBy"`
 	PerformedTime   time.Time              `json:"performedTime" xml:"performedTime"`
 	RelatedItemType string                 `json:"relatedItemType" xml:"relatedItemType"`
@@ -26,9 +27,44 @@ type AuditEventPerformedBy struct {
 	User            interface{} `json:"user" xml:"user"`
 }
 
+type AuditMergeMetadata struct {
+	MergeEventId    string `json:"mergeEventId" xml:"mergeEventId"`
+	PrimaryCaseId   string `json:"primaryCaseId" xml:"primaryCaseId"`
+	SecondaryCaseId string `json:"secondaryCaseId" xml:"secondaryCaseId"`
+}
+
 type BasicLayout struct {
 	MoreInfo *LayoutSections `json:"moreInfo" xml:"moreInfo"`
 	TopPanel *LayoutSections `json:"topPanel" xml:"topPanel"`
+}
+
+type BatchCreateRelatedItemErrorEntry struct {
+	CaseIdentifier *CaseIdentifier `json:"caseIdentifier" xml:"caseIdentifier"`
+	ErrorCode      string          `json:"errorCode" xml:"errorCode"`
+	ErrorMessage   string          `json:"errorMessage" xml:"errorMessage"`
+}
+
+type BatchCreateRelatedItemIdentifier struct {
+	CaseIdentifier interface{} `json:"caseIdentifier" xml:"caseIdentifier"`
+}
+
+type BatchCreateRelatedItemRequest struct {
+	Cases       BatchCreateRelatedItemIdentifierList `json:"cases" xml:"cases"`
+	ClientToken string                               `json:"clientToken" xml:"clientToken"`
+	Content     interface{}                          `json:"content" xml:"content"`
+	DomainId    string                               `json:"domainId" xml:"domainId"`
+	PerformedBy interface{}                          `json:"performedBy" xml:"performedBy"`
+}
+
+type BatchCreateRelatedItemResponse struct {
+	FailedItems     BatchCreateRelatedItemErrorEntryList   `json:"failedItems" xml:"failedItems"`
+	SuccessfulItems BatchCreateRelatedItemSuccessEntryList `json:"successfulItems" xml:"successfulItems"`
+}
+
+type BatchCreateRelatedItemSuccessEntry struct {
+	CaseIdentifier *CaseIdentifier `json:"caseIdentifier" xml:"caseIdentifier"`
+	RelatedItemArn string          `json:"relatedItemArn" xml:"relatedItemArn"`
+	RelatedItemId  string          `json:"relatedItemId" xml:"relatedItemId"`
 }
 
 type BatchGetCaseRuleRequest struct {
@@ -62,6 +98,36 @@ type BatchPutFieldOptionsResponse struct {
 	Errors FieldOptionErrorList `json:"errors" xml:"errors"`
 }
 
+type BatchUpdateCaseErrorEntry struct {
+	CaseIdentifier *CaseIdentifier `json:"caseIdentifier" xml:"caseIdentifier"`
+	ErrorCode      string          `json:"errorCode" xml:"errorCode"`
+	ErrorMessage   string          `json:"errorMessage" xml:"errorMessage"`
+}
+
+type BatchUpdateCaseIdentifier struct {
+	CaseIdentifier interface{} `json:"caseIdentifier" xml:"caseIdentifier"`
+}
+
+type BatchUpdateCaseRequest struct {
+	Cases       BatchUpdateCaseIdentifierList `json:"cases" xml:"cases"`
+	ClientToken string                        `json:"clientToken" xml:"clientToken"`
+	CustomerId  string                        `json:"customerId" xml:"customerId"`
+	DomainId    string                        `json:"domainId" xml:"domainId"`
+	Fields      FieldValueInputList           `json:"fields" xml:"fields"`
+	PerformedBy interface{}                   `json:"performedBy" xml:"performedBy"`
+	Status      string                        `json:"status" xml:"status"`
+	Title       string                        `json:"title" xml:"title"`
+}
+
+type BatchUpdateCaseResponse struct {
+	FailedCases     BatchUpdateCaseErrorEntryList   `json:"failedCases" xml:"failedCases"`
+	SuccessfulCases BatchUpdateCaseSuccessEntryList `json:"successfulCases" xml:"successfulCases"`
+}
+
+type BatchUpdateCaseSuccessEntry struct {
+	CaseIdentifier *CaseIdentifier `json:"caseIdentifier" xml:"caseIdentifier"`
+}
+
 type BooleanOperands struct {
 	OperandOne interface{} `json:"operandOne" xml:"operandOne"`
 	OperandTwo interface{} `json:"operandTwo" xml:"operandTwo"`
@@ -69,7 +135,14 @@ type BooleanOperands struct {
 }
 
 type CaseEventIncludedData struct {
-	Fields FieldIdentifierList `json:"fields" xml:"fields"`
+	AutoIncludeFields string              `json:"autoIncludeFields" xml:"autoIncludeFields"`
+	Fields            FieldIdentifierList `json:"fields" xml:"fields"`
+}
+
+type CaseIdentifier struct {
+	CaseId          string `json:"caseId" xml:"caseId"`
+	ReferenceId     string `json:"referenceId" xml:"referenceId"`
+	ReferenceNumber string `json:"referenceNumber" xml:"referenceNumber"`
 }
 
 type CaseRuleError struct {
@@ -79,7 +152,8 @@ type CaseRuleError struct {
 }
 
 type CaseRuleIdentifier struct {
-	Id string `json:"id" xml:"id"`
+	Id   string `json:"id" xml:"id"`
+	Name string `json:"name" xml:"name"`
 }
 
 type CaseRuleSummary struct {
@@ -140,12 +214,16 @@ type ContactFilter struct {
 }
 
 type CreateCaseRequest struct {
-	ClientToken string         `json:"clientToken" xml:"clientToken"`
-	DomainId    string         `json:"domainId" xml:"domainId"`
-	Fields      FieldValueList `json:"fields" xml:"fields"`
-	PerformedBy interface{}    `json:"performedBy" xml:"performedBy"`
-	Tags        MutableTags    `json:"tags" xml:"tags"`
-	TemplateId  string         `json:"templateId" xml:"templateId"`
+	ClientToken  string         `json:"clientToken" xml:"clientToken"`
+	CustomerId   string         `json:"customerId" xml:"customerId"`
+	DomainId     string         `json:"domainId" xml:"domainId"`
+	Fields       FieldValueList `json:"fields" xml:"fields"`
+	PerformedBy  interface{}    `json:"performedBy" xml:"performedBy"`
+	Status       string         `json:"status" xml:"status"`
+	Tags         MutableTags    `json:"tags" xml:"tags"`
+	TemplateId   string         `json:"templateId" xml:"templateId"`
+	TemplateName string         `json:"templateName" xml:"templateName"`
+	Title        string         `json:"title" xml:"title"`
 }
 
 type CreateCaseResponse struct {
@@ -200,11 +278,12 @@ type CreateLayoutResponse struct {
 }
 
 type CreateRelatedItemRequest struct {
-	CaseId      string      `json:"caseId" xml:"caseId"`
-	Content     interface{} `json:"content" xml:"content"`
-	DomainId    string      `json:"domainId" xml:"domainId"`
-	PerformedBy interface{} `json:"performedBy" xml:"performedBy"`
-	Type        string      `json:"type" xml:"type"`
+	CaseId         string      `json:"caseId" xml:"caseId"`
+	Content        interface{} `json:"content" xml:"content"`
+	DomainId       string      `json:"domainId" xml:"domainId"`
+	IdentifierType string      `json:"identifierType" xml:"identifierType"`
+	PerformedBy    interface{} `json:"performedBy" xml:"performedBy"`
+	Type           string      `json:"type" xml:"type"`
 }
 
 type CreateRelatedItemResponse struct {
@@ -245,16 +324,18 @@ type CustomUpdateContent struct {
 }
 
 type DeleteCaseRequest struct {
-	CaseId   string `json:"caseId" xml:"caseId"`
-	DomainId string `json:"domainId" xml:"domainId"`
+	CaseId         string `json:"caseId" xml:"caseId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
 }
 
 type DeleteCaseResponse struct {
 }
 
 type DeleteCaseRuleRequest struct {
-	CaseRuleId string `json:"caseRuleId" xml:"caseRuleId"`
-	DomainId   string `json:"domainId" xml:"domainId"`
+	CaseRuleId     string `json:"caseRuleId" xml:"caseRuleId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
 }
 
 type DeleteCaseRuleResponse struct {
@@ -268,33 +349,37 @@ type DeleteDomainResponse struct {
 }
 
 type DeleteFieldRequest struct {
-	DomainId string `json:"domainId" xml:"domainId"`
-	FieldId  string `json:"fieldId" xml:"fieldId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	FieldId        string `json:"fieldId" xml:"fieldId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
 }
 
 type DeleteFieldResponse struct {
 }
 
 type DeleteLayoutRequest struct {
-	DomainId string `json:"domainId" xml:"domainId"`
-	LayoutId string `json:"layoutId" xml:"layoutId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
+	LayoutId       string `json:"layoutId" xml:"layoutId"`
 }
 
 type DeleteLayoutResponse struct {
 }
 
 type DeleteRelatedItemRequest struct {
-	CaseId        string `json:"caseId" xml:"caseId"`
-	DomainId      string `json:"domainId" xml:"domainId"`
-	RelatedItemId string `json:"relatedItemId" xml:"relatedItemId"`
+	CaseId         string `json:"caseId" xml:"caseId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
+	RelatedItemId  string `json:"relatedItemId" xml:"relatedItemId"`
 }
 
 type DeleteRelatedItemResponse struct {
 }
 
 type DeleteTemplateRequest struct {
-	DomainId   string `json:"domainId" xml:"domainId"`
-	TemplateId string `json:"templateId" xml:"templateId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
+	TemplateId     string `json:"templateId" xml:"templateId"`
 }
 
 type DeleteTemplateResponse struct {
@@ -334,11 +419,13 @@ type FieldGroup struct {
 }
 
 type FieldIdentifier struct {
-	Id string `json:"id" xml:"id"`
+	Id   string `json:"id" xml:"id"`
+	Name string `json:"name" xml:"name"`
 }
 
 type FieldItem struct {
-	Id string `json:"id" xml:"id"`
+	Id   string `json:"id" xml:"id"`
+	Name string `json:"name" xml:"name"`
 }
 
 type FieldOption struct {
@@ -370,7 +457,18 @@ type FieldSummary struct {
 
 type FieldValue struct {
 	Id    string      `json:"id" xml:"id"`
+	Name  string      `json:"name" xml:"name"`
 	Value interface{} `json:"value" xml:"value"`
+}
+
+type FieldValueInput struct {
+	FieldIdentifier interface{} `json:"fieldIdentifier" xml:"fieldIdentifier"`
+	Value           interface{} `json:"value" xml:"value"`
+}
+
+type FieldsConfiguration struct {
+	FieldIds     FieldIdentifierList `json:"fieldIds" xml:"fieldIds"`
+	SourceCaseId string              `json:"sourceCaseId" xml:"sourceCaseId"`
 }
 
 type FileContent struct {
@@ -402,10 +500,11 @@ type GetCaseEventConfigurationResponse struct {
 }
 
 type GetCaseRequest struct {
-	CaseId    string              `json:"caseId" xml:"caseId"`
-	DomainId  string              `json:"domainId" xml:"domainId"`
-	Fields    FieldIdentifierList `json:"fields" xml:"fields"`
-	NextToken string              `json:"nextToken" xml:"nextToken"`
+	CaseId         string              `json:"caseId" xml:"caseId"`
+	DomainId       string              `json:"domainId" xml:"domainId"`
+	Fields         FieldIdentifierList `json:"fields" xml:"fields"`
+	IdentifierType string              `json:"identifierType" xml:"identifierType"`
+	NextToken      string              `json:"nextToken" xml:"nextToken"`
 }
 
 type GetCaseResponse struct {
@@ -455,8 +554,9 @@ type GetFieldResponse struct {
 }
 
 type GetLayoutRequest struct {
-	DomainId string `json:"domainId" xml:"domainId"`
-	LayoutId string `json:"layoutId" xml:"layoutId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
+	LayoutId       string `json:"layoutId" xml:"layoutId"`
 }
 
 type GetLayoutResponse struct {
@@ -470,9 +570,21 @@ type GetLayoutResponse struct {
 	Tags             Tags        `json:"tags" xml:"tags"`
 }
 
+type GetMergeCasesStatusRequest struct {
+	CaseId   string `json:"caseId" xml:"caseId"`
+	DomainId string `json:"domainId" xml:"domainId"`
+}
+
+type GetMergeCasesStatusResponse struct {
+	PrimaryCaseId    string     `json:"primaryCaseId" xml:"primaryCaseId"`
+	SecondaryCaseIds CaseIdList `json:"secondaryCaseIds" xml:"secondaryCaseIds"`
+	Status           string     `json:"status" xml:"status"`
+}
+
 type GetTemplateRequest struct {
-	DomainId   string `json:"domainId" xml:"domainId"`
-	TemplateId string `json:"templateId" xml:"templateId"`
+	DomainId       string `json:"domainId" xml:"domainId"`
+	IdentifierType string `json:"identifierType" xml:"identifierType"`
+	TemplateId     string `json:"templateId" xml:"templateId"`
 }
 
 type GetTemplateResponse struct {
@@ -497,7 +609,8 @@ type HiddenCaseRule struct {
 }
 
 type LayoutConfiguration struct {
-	DefaultLayout string `json:"defaultLayout" xml:"defaultLayout"`
+	DefaultLayout     string `json:"defaultLayout" xml:"defaultLayout"`
+	DefaultLayoutName string `json:"defaultLayoutName" xml:"defaultLayoutName"`
 }
 
 type LayoutSections struct {
@@ -615,6 +728,13 @@ type RelatedItemEventIncludedData struct {
 	IncludeContent bool `json:"includeContent" xml:"includeContent"`
 }
 
+type RelatedItemsConfiguration struct {
+	Comment     bool `json:"comment" xml:"comment"`
+	ConnectCase bool `json:"connectCase" xml:"connectCase"`
+	Contact     bool `json:"contact" xml:"contact"`
+	Custom      bool `json:"custom" xml:"custom"`
+}
+
 type RequiredCaseRule struct {
 	Conditions   BooleanConditionList `json:"conditions" xml:"conditions"`
 	DefaultValue bool                 `json:"defaultValue" xml:"defaultValue"`
@@ -622,6 +742,7 @@ type RequiredCaseRule struct {
 
 type RequiredField struct {
 	FieldId string `json:"fieldId" xml:"fieldId"`
+	Name    string `json:"name" xml:"name"`
 }
 
 type SearchAllRelatedItemsRequest struct {
@@ -676,11 +797,12 @@ type SearchCasesResponseItem struct {
 }
 
 type SearchRelatedItemsRequest struct {
-	CaseId     string                `json:"caseId" xml:"caseId"`
-	DomainId   string                `json:"domainId" xml:"domainId"`
-	Filters    RelatedItemFilterList `json:"filters" xml:"filters"`
-	MaxResults int32                 `json:"maxResults" xml:"maxResults"`
-	NextToken  string                `json:"nextToken" xml:"nextToken"`
+	CaseId         string                `json:"caseId" xml:"caseId"`
+	DomainId       string                `json:"domainId" xml:"domainId"`
+	Filters        RelatedItemFilterList `json:"filters" xml:"filters"`
+	IdentifierType string                `json:"identifierType" xml:"identifierType"`
+	MaxResults     int32                 `json:"maxResults" xml:"maxResults"`
+	NextToken      string                `json:"nextToken" xml:"nextToken"`
 }
 
 type SearchRelatedItemsResponse struct {
@@ -718,10 +840,15 @@ type SlaFilter struct {
 
 type SlaInputConfiguration struct {
 	FieldId           string                 `json:"fieldId" xml:"fieldId"`
+	FieldName         string                 `json:"fieldName" xml:"fieldName"`
 	Name              string                 `json:"name" xml:"name"`
 	TargetFieldValues SlaFieldValueUnionList `json:"targetFieldValues" xml:"targetFieldValues"`
 	TargetSlaMinutes  int64                  `json:"targetSlaMinutes" xml:"targetSlaMinutes"`
 	Type              string                 `json:"type" xml:"type"`
+}
+
+type SlaUpdateConfiguration struct {
+	TargetSlaMinutes int64 `json:"targetSlaMinutes" xml:"targetSlaMinutes"`
 }
 
 type SmithyUnit struct {
@@ -730,6 +857,18 @@ type SmithyUnit struct {
 type Sort struct {
 	FieldId   string `json:"fieldId" xml:"fieldId"`
 	SortOrder string `json:"sortOrder" xml:"sortOrder"`
+}
+
+type StartMergeCasesRequest struct {
+	CaseId                    string                     `json:"caseId" xml:"caseId"`
+	DomainId                  string                     `json:"domainId" xml:"domainId"`
+	FieldsConfiguration       FieldsConfigurationList    `json:"fieldsConfiguration" xml:"fieldsConfiguration"`
+	PerformedBy               interface{}                `json:"performedBy" xml:"performedBy"`
+	RelatedItemsConfiguration *RelatedItemsConfiguration `json:"relatedItemsConfiguration" xml:"relatedItemsConfiguration"`
+	SecondaryCaseIds          CaseIdList                 `json:"secondaryCaseIds" xml:"secondaryCaseIds"`
+}
+
+type StartMergeCasesResponse struct {
 }
 
 type TagPropagationConfiguration struct {
@@ -770,53 +909,61 @@ type UntagResourceRequest struct {
 }
 
 type UpdateCaseRequest struct {
-	CaseId      string         `json:"caseId" xml:"caseId"`
-	DomainId    string         `json:"domainId" xml:"domainId"`
-	Fields      FieldValueList `json:"fields" xml:"fields"`
-	PerformedBy interface{}    `json:"performedBy" xml:"performedBy"`
+	CaseId         string         `json:"caseId" xml:"caseId"`
+	CustomerId     string         `json:"customerId" xml:"customerId"`
+	DomainId       string         `json:"domainId" xml:"domainId"`
+	Fields         FieldValueList `json:"fields" xml:"fields"`
+	IdentifierType string         `json:"identifierType" xml:"identifierType"`
+	PerformedBy    interface{}    `json:"performedBy" xml:"performedBy"`
+	Status         string         `json:"status" xml:"status"`
+	Title          string         `json:"title" xml:"title"`
 }
 
 type UpdateCaseResponse struct {
 }
 
 type UpdateCaseRuleRequest struct {
-	CaseRuleId  string      `json:"caseRuleId" xml:"caseRuleId"`
-	Description string      `json:"description" xml:"description"`
-	DomainId    string      `json:"domainId" xml:"domainId"`
-	Name        string      `json:"name" xml:"name"`
-	Rule        interface{} `json:"rule" xml:"rule"`
+	CaseRuleId     string      `json:"caseRuleId" xml:"caseRuleId"`
+	Description    string      `json:"description" xml:"description"`
+	DomainId       string      `json:"domainId" xml:"domainId"`
+	IdentifierType string      `json:"identifierType" xml:"identifierType"`
+	Name           string      `json:"name" xml:"name"`
+	Rule           interface{} `json:"rule" xml:"rule"`
 }
 
 type UpdateCaseRuleResponse struct {
 }
 
 type UpdateFieldRequest struct {
-	Attributes  interface{} `json:"attributes" xml:"attributes"`
-	Description string      `json:"description" xml:"description"`
-	DomainId    string      `json:"domainId" xml:"domainId"`
-	FieldId     string      `json:"fieldId" xml:"fieldId"`
-	Name        string      `json:"name" xml:"name"`
+	Attributes     interface{} `json:"attributes" xml:"attributes"`
+	Description    string      `json:"description" xml:"description"`
+	DomainId       string      `json:"domainId" xml:"domainId"`
+	FieldId        string      `json:"fieldId" xml:"fieldId"`
+	IdentifierType string      `json:"identifierType" xml:"identifierType"`
+	Name           string      `json:"name" xml:"name"`
 }
 
 type UpdateFieldResponse struct {
 }
 
 type UpdateLayoutRequest struct {
-	Content  interface{} `json:"content" xml:"content"`
-	DomainId string      `json:"domainId" xml:"domainId"`
-	LayoutId string      `json:"layoutId" xml:"layoutId"`
-	Name     string      `json:"name" xml:"name"`
+	Content        interface{} `json:"content" xml:"content"`
+	DomainId       string      `json:"domainId" xml:"domainId"`
+	IdentifierType string      `json:"identifierType" xml:"identifierType"`
+	LayoutId       string      `json:"layoutId" xml:"layoutId"`
+	Name           string      `json:"name" xml:"name"`
 }
 
 type UpdateLayoutResponse struct {
 }
 
 type UpdateRelatedItemRequest struct {
-	CaseId        string      `json:"caseId" xml:"caseId"`
-	Content       interface{} `json:"content" xml:"content"`
-	DomainId      string      `json:"domainId" xml:"domainId"`
-	PerformedBy   interface{} `json:"performedBy" xml:"performedBy"`
-	RelatedItemId string      `json:"relatedItemId" xml:"relatedItemId"`
+	CaseId         string      `json:"caseId" xml:"caseId"`
+	Content        interface{} `json:"content" xml:"content"`
+	DomainId       string      `json:"domainId" xml:"domainId"`
+	IdentifierType string      `json:"identifierType" xml:"identifierType"`
+	PerformedBy    interface{} `json:"performedBy" xml:"performedBy"`
+	RelatedItemId  string      `json:"relatedItemId" xml:"relatedItemId"`
 }
 
 type UpdateRelatedItemResponse struct {
@@ -833,6 +980,7 @@ type UpdateRelatedItemResponse struct {
 type UpdateTemplateRequest struct {
 	Description                  string                          `json:"description" xml:"description"`
 	DomainId                     string                          `json:"domainId" xml:"domainId"`
+	IdentifierType               string                          `json:"identifierType" xml:"identifierType"`
 	LayoutConfiguration          *LayoutConfiguration            `json:"layoutConfiguration" xml:"layoutConfiguration"`
 	Name                         string                          `json:"name" xml:"name"`
 	RequiredFields               RequiredFieldList               `json:"requiredFields" xml:"requiredFields"`
@@ -849,6 +997,12 @@ type AuditEventFieldList []*AuditEventField
 
 type AuditEventsList []*AuditEvent
 
+type BatchCreateRelatedItemErrorEntryList []*BatchCreateRelatedItemErrorEntry
+
+type BatchCreateRelatedItemIdentifierList []*BatchCreateRelatedItemIdentifier
+
+type BatchCreateRelatedItemSuccessEntryList []*BatchCreateRelatedItemSuccessEntry
+
 type BatchGetCaseRuleErrorList []*CaseRuleError
 
 type BatchGetCaseRuleList []*GetCaseRuleResponse
@@ -861,9 +1015,17 @@ type BatchGetFieldIdentifierList []*FieldIdentifier
 
 type BatchGetFieldList []*GetFieldResponse
 
+type BatchUpdateCaseErrorEntryList []*BatchUpdateCaseErrorEntry
+
+type BatchUpdateCaseIdentifierList []*BatchUpdateCaseIdentifier
+
+type BatchUpdateCaseSuccessEntryList []*BatchUpdateCaseSuccessEntry
+
 type BooleanConditionList []interface{}
 
 type CaseFilterList []interface{}
+
+type CaseIdList []string
 
 type CaseRuleIdentifierList []*CaseRuleIdentifier
 
@@ -887,7 +1049,11 @@ type FieldOptionsList []*FieldOption
 
 type FieldSummaryList []*FieldSummary
 
+type FieldValueInputList []*FieldValueInput
+
 type FieldValueList []*FieldValue
+
+type FieldsConfigurationList []*FieldsConfiguration
 
 type LayoutSummaryList []*LayoutSummary
 
@@ -935,6 +1101,8 @@ type BooleanCondition interface{}
 
 type CaseFilter interface{}
 
+type CaseIdentifierUnion interface{}
+
 type CaseRuleDetails interface{}
 
 type CustomFieldsFilter interface{}
@@ -942,6 +1110,8 @@ type CustomFieldsFilter interface{}
 type FieldAttributes interface{}
 
 type FieldFilter interface{}
+
+type FieldIdentifierUnion interface{}
 
 type FieldValueUnion interface{}
 
@@ -962,6 +1132,8 @@ type RelatedItemUpdateContent interface{}
 type Section interface{}
 
 type SlaInputContent interface{}
+
+type SlaUpdateContent interface{}
 
 type TagFilter interface{}
 

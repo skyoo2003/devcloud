@@ -91,6 +91,10 @@ func (b *BaseProvider) DescribeAccountLimits(ctx context.Context, input *SmithyU
 	return nil, fmt.Errorf("DescribeAccountLimits: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeAccountSettings(ctx context.Context, input *DescribeAccountSettingsType) (*DescribeAccountSettingsAnswer, error) {
+	return nil, fmt.Errorf("DescribeAccountSettings: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeAdjustmentTypes(ctx context.Context, input *SmithyUnit) (*DescribeAdjustmentTypesAnswer, error) {
 	return nil, fmt.Errorf("DescribeAdjustmentTypes: %w", ErrNotImplemented)
 }
@@ -213,6 +217,10 @@ func (b *BaseProvider) GetPredictiveScalingForecast(ctx context.Context, input *
 
 func (b *BaseProvider) LaunchInstances(ctx context.Context, input *LaunchInstancesRequest) (*LaunchInstancesResult, error) {
 	return nil, fmt.Errorf("LaunchInstances: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAccountSetting(ctx context.Context, input *PutAccountSettingType) (*PutAccountSettingAnswer, error) {
+	return nil, fmt.Errorf("PutAccountSetting: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutLifecycleHook(ctx context.Context, input *PutLifecycleHookType) (*PutLifecycleHookAnswer, error) {

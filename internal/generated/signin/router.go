@@ -12,14 +12,19 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "POST", Pattern: "/batch-revoke-sessions", Operation: "BatchRevokeSessions"},
+	{Method: "POST", Pattern: "/v1/token?x-amz-token-request-type=bearer", Operation: "CreateBearerToken"},
 	{Method: "POST", Pattern: "/v1/token", Operation: "CreateOAuth2Token"},
 	{Method: "POST", Pattern: "/v1/token?x-amz-client-auth-method=iam", Operation: "CreateOAuth2TokenWithIAM"},
+	{Method: "POST", Pattern: "/v1/token?x-amz-oauth-token-method=token-exchange", Operation: "CreateOAuth2TokenWithTokenExchange"},
 	{Method: "POST", Pattern: "/delete-console-authorization-configuration", Operation: "DeleteConsoleAuthorizationConfiguration"},
 	{Method: "POST", Pattern: "/delete-resource-permission-statement", Operation: "DeleteResourcePermissionStatement"},
 	{Method: "POST", Pattern: "/get-console-authorization-configuration", Operation: "GetConsoleAuthorizationConfiguration"},
 	{Method: "POST", Pattern: "/get-resource-policy", Operation: "GetResourcePolicy"},
+	{Method: "POST", Pattern: "/get-session", Operation: "GetSession"},
 	{Method: "POST", Pattern: "/v1/introspect?x-amz-client-auth-method=iam", Operation: "IntrospectOAuth2TokenWithIAM"},
 	{Method: "POST", Pattern: "/list-resource-permission-statements", Operation: "ListResourcePermissionStatements"},
+	{Method: "POST", Pattern: "/list-sessions", Operation: "ListSessions"},
 	{Method: "POST", Pattern: "/put-console-authorization-configuration", Operation: "PutConsoleAuthorizationConfiguration"},
 	{Method: "POST", Pattern: "/put-resource-permission-statement", Operation: "PutResourcePermissionStatement"},
 	{Method: "POST", Pattern: "/v1/revoke?x-amz-client-auth-method=iam", Operation: "RevokeOAuth2TokenWithIAM"},

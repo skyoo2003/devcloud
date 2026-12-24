@@ -38,6 +38,23 @@ func (e *ResourceNotFoundException) HTTPStatus() int {
 	return 404
 }
 
+// ServiceUnavailableException is returned with HTTP status 503.
+type ServiceUnavailableException struct {
+	Message string
+}
+
+func (e *ServiceUnavailableException) Error() string {
+	return fmt.Sprintf("ServiceUnavailableException: %s", e.Message)
+}
+
+func (e *ServiceUnavailableException) ErrorCode() string {
+	return "ServiceUnavailableException"
+}
+
+func (e *ServiceUnavailableException) HTTPStatus() int {
+	return 503
+}
+
 // TooManyTagsException is returned with HTTP status 400.
 type TooManyTagsException struct {
 	Message string

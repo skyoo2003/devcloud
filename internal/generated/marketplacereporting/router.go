@@ -12,7 +12,14 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "POST", Pattern: "/createDataSubscription", Operation: "CreateDataSubscription"},
+	{Method: "POST", Pattern: "/deleteDataSubscription", Operation: "DeleteDataSubscription"},
 	{Method: "POST", Pattern: "/getBuyerDashboard", Operation: "GetBuyerDashboard"},
+	{Method: "POST", Pattern: "/getDataSubscription", Operation: "GetDataSubscription"},
+	{Method: "POST", Pattern: "/listDataSubscriptions", Operation: "ListDataSubscriptions"},
+	{Method: "POST", Pattern: "/listTagsForResource", Operation: "ListTagsForResource"},
+	{Method: "POST", Pattern: "/tagResource", Operation: "TagResource"},
+	{Method: "POST", Pattern: "/untagResource", Operation: "UntagResource"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

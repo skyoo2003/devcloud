@@ -16,6 +16,15 @@ type AcceleratorTotalMemoryMiBRequest struct {
 	Min int32 `json:"min" xml:"Min"`
 }
 
+type AccountSetting struct {
+	DefaultValue    string    `json:"defaultValue" xml:"DefaultValue"`
+	EnforcedValue   string    `json:"enforcedValue" xml:"EnforcedValue"`
+	EnforcementDate time.Time `json:"enforcementDate" xml:"EnforcementDate"`
+	EnforcementType string    `json:"enforcementType" xml:"EnforcementType"`
+	Name            string    `json:"name" xml:"Name"`
+	Value           string    `json:"value" xml:"Value"`
+}
+
 type ActivitiesType struct {
 	Activities Activities `json:"activities" xml:"Activities"`
 	NextToken  string     `json:"nextToken" xml:"NextToken"`
@@ -37,7 +46,8 @@ type Activity struct {
 }
 
 type ActivityType struct {
-	Activity *Activity `json:"activity" xml:"Activity"`
+	Activities Activities `json:"activities" xml:"Activities"`
+	Activity   *Activity  `json:"activity" xml:"Activity"`
 }
 
 type AdjustmentType struct {
@@ -87,6 +97,7 @@ type AutoScalingGroup struct {
 	AutoScalingGroupARN              string                            `json:"autoScalingGroupARN" xml:"AutoScalingGroupARN"`
 	AutoScalingGroupName             string                            `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
 	AvailabilityZoneDistribution     *AvailabilityZoneDistribution     `json:"availabilityZoneDistribution" xml:"AvailabilityZoneDistribution"`
+	AvailabilityZoneIds              AvailabilityZoneIds               `json:"availabilityZoneIds" xml:"AvailabilityZoneIds"`
 	AvailabilityZoneImpairmentPolicy *AvailabilityZoneImpairmentPolicy `json:"availabilityZoneImpairmentPolicy" xml:"AvailabilityZoneImpairmentPolicy"`
 	AvailabilityZones                AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
 	CapacityRebalance                bool                              `json:"capacityRebalance" xml:"CapacityRebalance"`
@@ -112,6 +123,7 @@ type AutoScalingGroup struct {
 	MinSize                          int32                             `json:"minSize" xml:"MinSize"`
 	MixedInstancesPolicy             *MixedInstancesPolicy             `json:"mixedInstancesPolicy" xml:"MixedInstancesPolicy"`
 	NewInstancesProtectedFromScaleIn bool                              `json:"newInstancesProtectedFromScaleIn" xml:"NewInstancesProtectedFromScaleIn"`
+	Operator                         *Operator                         `json:"operator" xml:"Operator"`
 	PlacementGroup                   string                            `json:"placementGroup" xml:"PlacementGroup"`
 	PredictedCapacity                int32                             `json:"predictedCapacity" xml:"PredictedCapacity"`
 	ServiceLinkedRoleARN             string                            `json:"serviceLinkedRoleARN" xml:"ServiceLinkedRoleARN"`
@@ -127,11 +139,12 @@ type AutoScalingGroup struct {
 }
 
 type AutoScalingGroupNamesType struct {
-	AutoScalingGroupNames AutoScalingGroupNames `json:"autoScalingGroupNames" xml:"AutoScalingGroupNames"`
-	Filters               Filters               `json:"filters" xml:"Filters"`
-	IncludeInstances      bool                  `json:"includeInstances" xml:"IncludeInstances"`
-	MaxRecords            int32                 `json:"maxRecords" xml:"MaxRecords"`
-	NextToken             string                `json:"nextToken" xml:"NextToken"`
+	AutoScalingGroupNames   AutoScalingGroupNames `json:"autoScalingGroupNames" xml:"AutoScalingGroupNames"`
+	Filters                 Filters               `json:"filters" xml:"Filters"`
+	IncludeInstances        bool                  `json:"includeInstances" xml:"IncludeInstances"`
+	IncludeManagedResources bool                  `json:"includeManagedResources" xml:"IncludeManagedResources"`
+	MaxRecords              int32                 `json:"maxRecords" xml:"MaxRecords"`
+	NextToken               string                `json:"nextToken" xml:"NextToken"`
 }
 
 type AutoScalingGroupsType struct {
@@ -142,6 +155,7 @@ type AutoScalingGroupsType struct {
 type AutoScalingInstanceDetails struct {
 	AutoScalingGroupName    string                       `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
 	AvailabilityZone        string                       `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId      string                       `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	HealthStatus            string                       `json:"healthStatus" xml:"HealthStatus"`
 	ImageId                 string                       `json:"imageId" xml:"ImageId"`
 	InstanceId              string                       `json:"instanceId" xml:"InstanceId"`
@@ -243,6 +257,7 @@ type CpuPerformanceFactorRequest struct {
 type CreateAutoScalingGroupType struct {
 	AutoScalingGroupName             string                            `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
 	AvailabilityZoneDistribution     *AvailabilityZoneDistribution     `json:"availabilityZoneDistribution" xml:"AvailabilityZoneDistribution"`
+	AvailabilityZoneIds              AvailabilityZoneIds               `json:"availabilityZoneIds" xml:"AvailabilityZoneIds"`
 	AvailabilityZoneImpairmentPolicy *AvailabilityZoneImpairmentPolicy `json:"availabilityZoneImpairmentPolicy" xml:"AvailabilityZoneImpairmentPolicy"`
 	AvailabilityZones                AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
 	CapacityRebalance                bool                              `json:"capacityRebalance" xml:"CapacityRebalance"`
@@ -267,6 +282,7 @@ type CreateAutoScalingGroupType struct {
 	MinSize                          int32                             `json:"minSize" xml:"MinSize"`
 	MixedInstancesPolicy             *MixedInstancesPolicy             `json:"mixedInstancesPolicy" xml:"MixedInstancesPolicy"`
 	NewInstancesProtectedFromScaleIn bool                              `json:"newInstancesProtectedFromScaleIn" xml:"NewInstancesProtectedFromScaleIn"`
+	Operator                         *Operator                         `json:"operator" xml:"Operator"`
 	PlacementGroup                   string                            `json:"placementGroup" xml:"PlacementGroup"`
 	ServiceLinkedRoleARN             string                            `json:"serviceLinkedRoleARN" xml:"ServiceLinkedRoleARN"`
 	SkipZonalShiftValidation         bool                              `json:"skipZonalShiftValidation" xml:"SkipZonalShiftValidation"`
@@ -360,14 +376,26 @@ type DescribeAccountLimitsAnswer struct {
 	NumberOfLaunchConfigurations    int32 `json:"numberOfLaunchConfigurations" xml:"NumberOfLaunchConfigurations"`
 }
 
+type DescribeAccountSettingsAnswer struct {
+	NextToken string          `json:"nextToken" xml:"NextToken"`
+	Settings  AccountSettings `json:"settings" xml:"Settings"`
+}
+
+type DescribeAccountSettingsType struct {
+	MaxRecords int32  `json:"maxRecords" xml:"MaxRecords"`
+	Name       string `json:"name" xml:"Name"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
 type DescribeAdjustmentTypesAnswer struct {
 	AdjustmentTypes AdjustmentTypes `json:"adjustmentTypes" xml:"AdjustmentTypes"`
 }
 
 type DescribeAutoScalingInstancesType struct {
-	InstanceIds InstanceIds `json:"instanceIds" xml:"InstanceIds"`
-	MaxRecords  int32       `json:"maxRecords" xml:"MaxRecords"`
-	NextToken   string      `json:"nextToken" xml:"NextToken"`
+	IncludeManagedResources bool        `json:"includeManagedResources" xml:"IncludeManagedResources"`
+	InstanceIds             InstanceIds `json:"instanceIds" xml:"InstanceIds"`
+	MaxRecords              int32       `json:"maxRecords" xml:"MaxRecords"`
+	NextToken               string      `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeAutoScalingNotificationTypesAnswer struct {
@@ -432,41 +460,46 @@ type DescribeNotificationConfigurationsAnswer struct {
 }
 
 type DescribeNotificationConfigurationsType struct {
-	AutoScalingGroupNames AutoScalingGroupNames `json:"autoScalingGroupNames" xml:"AutoScalingGroupNames"`
-	MaxRecords            int32                 `json:"maxRecords" xml:"MaxRecords"`
-	NextToken             string                `json:"nextToken" xml:"NextToken"`
+	AutoScalingGroupNames   AutoScalingGroupNames `json:"autoScalingGroupNames" xml:"AutoScalingGroupNames"`
+	IncludeManagedResources bool                  `json:"includeManagedResources" xml:"IncludeManagedResources"`
+	MaxRecords              int32                 `json:"maxRecords" xml:"MaxRecords"`
+	NextToken               string                `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribePoliciesType struct {
-	AutoScalingGroupName string      `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
-	MaxRecords           int32       `json:"maxRecords" xml:"MaxRecords"`
-	NextToken            string      `json:"nextToken" xml:"NextToken"`
-	PolicyNames          PolicyNames `json:"policyNames" xml:"PolicyNames"`
-	PolicyTypes          PolicyTypes `json:"policyTypes" xml:"PolicyTypes"`
+	AutoScalingGroupName    string      `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
+	IncludeManagedResources bool        `json:"includeManagedResources" xml:"IncludeManagedResources"`
+	MaxRecords              int32       `json:"maxRecords" xml:"MaxRecords"`
+	NextToken               string      `json:"nextToken" xml:"NextToken"`
+	PolicyNames             PolicyNames `json:"policyNames" xml:"PolicyNames"`
+	PolicyTypes             PolicyTypes `json:"policyTypes" xml:"PolicyTypes"`
 }
 
 type DescribeScalingActivitiesType struct {
-	ActivityIds          ActivityIds `json:"activityIds" xml:"ActivityIds"`
-	AutoScalingGroupName string      `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
-	Filters              Filters     `json:"filters" xml:"Filters"`
-	IncludeDeletedGroups bool        `json:"includeDeletedGroups" xml:"IncludeDeletedGroups"`
-	MaxRecords           int32       `json:"maxRecords" xml:"MaxRecords"`
-	NextToken            string      `json:"nextToken" xml:"NextToken"`
+	ActivityIds             ActivityIds `json:"activityIds" xml:"ActivityIds"`
+	AutoScalingGroupName    string      `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
+	Filters                 Filters     `json:"filters" xml:"Filters"`
+	IncludeDeletedGroups    bool        `json:"includeDeletedGroups" xml:"IncludeDeletedGroups"`
+	IncludeManagedResources bool        `json:"includeManagedResources" xml:"IncludeManagedResources"`
+	MaxRecords              int32       `json:"maxRecords" xml:"MaxRecords"`
+	NextToken               string      `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeScheduledActionsType struct {
-	AutoScalingGroupName string               `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
-	EndTime              time.Time            `json:"endTime" xml:"EndTime"`
-	MaxRecords           int32                `json:"maxRecords" xml:"MaxRecords"`
-	NextToken            string               `json:"nextToken" xml:"NextToken"`
-	ScheduledActionNames ScheduledActionNames `json:"scheduledActionNames" xml:"ScheduledActionNames"`
-	StartTime            time.Time            `json:"startTime" xml:"StartTime"`
+	AutoScalingGroupName    string               `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
+	EndTime                 time.Time            `json:"endTime" xml:"EndTime"`
+	IncludeManagedResources bool                 `json:"includeManagedResources" xml:"IncludeManagedResources"`
+	MaxRecords              int32                `json:"maxRecords" xml:"MaxRecords"`
+	NextToken               string               `json:"nextToken" xml:"NextToken"`
+	ScheduledActionNames    ScheduledActionNames `json:"scheduledActionNames" xml:"ScheduledActionNames"`
+	StartTime               time.Time            `json:"startTime" xml:"StartTime"`
 }
 
 type DescribeTagsType struct {
-	Filters    Filters `json:"filters" xml:"Filters"`
-	MaxRecords int32   `json:"maxRecords" xml:"MaxRecords"`
-	NextToken  string  `json:"nextToken" xml:"NextToken"`
+	Filters                 Filters `json:"filters" xml:"Filters"`
+	IncludeManagedResources bool    `json:"includeManagedResources" xml:"IncludeManagedResources"`
+	MaxRecords              int32   `json:"maxRecords" xml:"MaxRecords"`
+	NextToken               string  `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeTerminationPolicyTypesAnswer struct {
@@ -539,6 +572,10 @@ type DetachTrafficSourcesType struct {
 type DisableMetricsCollectionQuery struct {
 	AutoScalingGroupName string  `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
 	Metrics              Metrics `json:"metrics" xml:"Metrics"`
+}
+
+type DistributionSegment struct {
+	TargetCapacityTypes TargetCapacityTypes `json:"targetCapacityTypes" xml:"TargetCapacityTypes"`
 }
 
 type Ebs struct {
@@ -615,6 +652,7 @@ type GetPredictiveScalingForecastType struct {
 
 type Instance struct {
 	AvailabilityZone        string                       `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId      string                       `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	HealthStatus            string                       `json:"healthStatus" xml:"HealthStatus"`
 	ImageId                 string                       `json:"imageId" xml:"ImageId"`
 	InstanceId              string                       `json:"instanceId" xml:"InstanceId"`
@@ -718,12 +756,13 @@ type InstanceReusePolicy struct {
 }
 
 type InstancesDistribution struct {
-	OnDemandAllocationStrategy          string `json:"onDemandAllocationStrategy" xml:"OnDemandAllocationStrategy"`
-	OnDemandBaseCapacity                int32  `json:"onDemandBaseCapacity" xml:"OnDemandBaseCapacity"`
-	OnDemandPercentageAboveBaseCapacity int32  `json:"onDemandPercentageAboveBaseCapacity" xml:"OnDemandPercentageAboveBaseCapacity"`
-	SpotAllocationStrategy              string `json:"spotAllocationStrategy" xml:"SpotAllocationStrategy"`
-	SpotInstancePools                   int32  `json:"spotInstancePools" xml:"SpotInstancePools"`
-	SpotMaxPrice                        string `json:"spotMaxPrice" xml:"SpotMaxPrice"`
+	DistributionSegments                DistributionSegments `json:"distributionSegments" xml:"DistributionSegments"`
+	OnDemandAllocationStrategy          string               `json:"onDemandAllocationStrategy" xml:"OnDemandAllocationStrategy"`
+	OnDemandBaseCapacity                int32                `json:"onDemandBaseCapacity" xml:"OnDemandBaseCapacity"`
+	OnDemandPercentageAboveBaseCapacity int32                `json:"onDemandPercentageAboveBaseCapacity" xml:"OnDemandPercentageAboveBaseCapacity"`
+	SpotAllocationStrategy              string               `json:"spotAllocationStrategy" xml:"SpotAllocationStrategy"`
+	SpotInstancePools                   int32                `json:"spotInstancePools" xml:"SpotInstancePools"`
+	SpotMaxPrice                        string               `json:"spotMaxPrice" xml:"SpotMaxPrice"`
 }
 
 type LaunchConfiguration struct {
@@ -912,6 +951,10 @@ type NotificationConfiguration struct {
 	TopicARN             string `json:"topicARN" xml:"TopicARN"`
 }
 
+type Operator struct {
+	Principal string `json:"principal" xml:"Principal"`
+}
+
 type PerformanceFactorReferenceRequest struct {
 	InstanceFamily string `json:"instanceFamily" xml:"InstanceFamily"`
 }
@@ -982,6 +1025,14 @@ type ProcessType struct {
 
 type ProcessesType struct {
 	Processes Processes `json:"processes" xml:"Processes"`
+}
+
+type PutAccountSettingAnswer struct {
+}
+
+type PutAccountSettingType struct {
+	Name  string `json:"name" xml:"Name"`
+	Value string `json:"value" xml:"Value"`
 }
 
 type PutLifecycleHookAnswer struct {
@@ -1234,8 +1285,10 @@ type TargetTrackingMetricStat struct {
 }
 
 type TerminateInstanceInAutoScalingGroupType struct {
-	InstanceId                     string `json:"instanceId" xml:"InstanceId"`
-	ShouldDecrementDesiredCapacity bool   `json:"shouldDecrementDesiredCapacity" xml:"ShouldDecrementDesiredCapacity"`
+	AutoScalingGroupName           string                 `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
+	InstanceId                     string                 `json:"instanceId" xml:"InstanceId"`
+	InstanceIds                    TerminationInstanceIds `json:"instanceIds" xml:"InstanceIds"`
+	ShouldDecrementDesiredCapacity bool                   `json:"shouldDecrementDesiredCapacity" xml:"ShouldDecrementDesiredCapacity"`
 }
 
 type TotalLocalStorageGBRequest struct {
@@ -1258,6 +1311,7 @@ type TrafficSourceState struct {
 type UpdateAutoScalingGroupType struct {
 	AutoScalingGroupName             string                            `json:"autoScalingGroupName" xml:"AutoScalingGroupName"`
 	AvailabilityZoneDistribution     *AvailabilityZoneDistribution     `json:"availabilityZoneDistribution" xml:"AvailabilityZoneDistribution"`
+	AvailabilityZoneIds              AvailabilityZoneIds               `json:"availabilityZoneIds" xml:"AvailabilityZoneIds"`
 	AvailabilityZoneImpairmentPolicy *AvailabilityZoneImpairmentPolicy `json:"availabilityZoneImpairmentPolicy" xml:"AvailabilityZoneImpairmentPolicy"`
 	AvailabilityZones                AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
 	CapacityRebalance                bool                              `json:"capacityRebalance" xml:"CapacityRebalance"`
@@ -1305,6 +1359,8 @@ type AcceleratorNames []string
 
 type AcceleratorTypes []string
 
+type AccountSettings []*AccountSetting
+
 type Activities []*Activity
 
 type ActivityIds []string
@@ -1325,6 +1381,8 @@ type AutoScalingInstances []*AutoScalingInstanceDetails
 
 type AutoScalingNotificationTypes []string
 
+type AvailabilityZoneIds []string
+
 type AvailabilityZoneIdsLimit1 []string
 
 type AvailabilityZones []string
@@ -1342,6 +1400,8 @@ type CheckpointPercentages []int32
 type ClassicLinkVPCSecurityGroups []string
 
 type CpuManufacturers []string
+
+type DistributionSegments []*DistributionSegment
 
 type EnabledMetrics []*EnabledMetric
 
@@ -1435,9 +1495,13 @@ type TagDescriptionList []*TagDescription
 
 type Tags []*Tag
 
+type TargetCapacityTypes []string
+
 type TargetGroupARNs []string
 
 type TargetTrackingMetricDataQueries []*TargetTrackingMetricDataQuery
+
+type TerminationInstanceIds []string
 
 type TerminationPolicies []string
 

@@ -30,6 +30,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "GetBillEstimate"},
 	{Method: "", Pattern: "", Operation: "GetBillScenario"},
 	{Method: "", Pattern: "", Operation: "GetPreferences"},
+	{Method: "", Pattern: "", Operation: "GetUsageLinesEstimatedCost"},
 	{Method: "", Pattern: "", Operation: "GetWorkloadEstimate"},
 	{Method: "", Pattern: "", Operation: "ListBillEstimateCommitments"},
 	{Method: "", Pattern: "", Operation: "ListBillEstimateInputCommitmentModifications"},

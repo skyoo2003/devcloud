@@ -291,6 +291,10 @@ func (b *BaseProvider) ListIPSets(ctx context.Context, input *ListIPSetsRequest)
 	return nil, fmt.Errorf("ListIPSets: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListInvestigationRecords(ctx context.Context, input *ListInvestigationRecordsRequest) (*ListInvestigationRecordsResponse, error) {
+	return nil, fmt.Errorf("ListInvestigationRecords: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListInvestigations(ctx context.Context, input *ListInvestigationsRequest) (*ListInvestigationsResponse, error) {
 	return nil, fmt.Errorf("ListInvestigations: %w", ErrNotImplemented)
 }

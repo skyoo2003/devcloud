@@ -11,6 +11,14 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) BatchGetOffer(ctx context.Context, input *BatchGetOfferInput) (*BatchGetOfferOutput, error) {
+	return nil, fmt.Errorf("BatchGetOffer: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchGetProduct(ctx context.Context, input *BatchGetProductInput) (*BatchGetProductOutput, error) {
+	return nil, fmt.Errorf("BatchGetProduct: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetListing(ctx context.Context, input *GetListingInput) (*GetListingOutput, error) {
 	return nil, fmt.Errorf("GetListing: %w", ErrNotImplemented)
 }
@@ -27,12 +35,24 @@ func (b *BaseProvider) GetOfferTerms(ctx context.Context, input *GetOfferTermsIn
 	return nil, fmt.Errorf("GetOfferTerms: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetPrincipalOffer(ctx context.Context, input *GetPrincipalOfferInput) (*GetPrincipalOfferOutput, error) {
+	return nil, fmt.Errorf("GetPrincipalOffer: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetPrincipalOfferTerms(ctx context.Context, input *GetPrincipalOfferTermsInput) (*GetPrincipalOfferTermsOutput, error) {
+	return nil, fmt.Errorf("GetPrincipalOfferTerms: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetProduct(ctx context.Context, input *GetProductInput) (*GetProductOutput, error) {
 	return nil, fmt.Errorf("GetProduct: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListFulfillmentOptions(ctx context.Context, input *ListFulfillmentOptionsInput) (*ListFulfillmentOptionsOutput, error) {
 	return nil, fmt.Errorf("ListFulfillmentOptions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListListingAttributes(ctx context.Context, input *ListListingAttributesInput) (*ListListingAttributesOutput, error) {
+	return nil, fmt.Errorf("ListListingAttributes: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListPurchaseOptions(ctx context.Context, input *ListPurchaseOptionsInput) (*ListPurchaseOptionsOutput, error) {

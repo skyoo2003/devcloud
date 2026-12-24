@@ -106,6 +106,40 @@ func (e *ExpiredException) HTTPStatus() int {
 	return 410
 }
 
+// FederationSourceException is returned with HTTP status 0.
+type FederationSourceException struct {
+	Message string
+}
+
+func (e *FederationSourceException) Error() string {
+	return fmt.Sprintf("FederationSourceException: %s", e.Message)
+}
+
+func (e *FederationSourceException) ErrorCode() string {
+	return "FederationSourceException"
+}
+
+func (e *FederationSourceException) HTTPStatus() int {
+	return 0
+}
+
+// FederationSourceRetryableException is returned with HTTP status 0.
+type FederationSourceRetryableException struct {
+	Message string
+}
+
+func (e *FederationSourceRetryableException) Error() string {
+	return fmt.Sprintf("FederationSourceRetryableException: %s", e.Message)
+}
+
+func (e *FederationSourceRetryableException) ErrorCode() string {
+	return "FederationSourceRetryableException"
+}
+
+func (e *FederationSourceRetryableException) HTTPStatus() int {
+	return 0
+}
+
 // GlueEncryptionException is returned with HTTP status 0.
 type GlueEncryptionException struct {
 	Message string

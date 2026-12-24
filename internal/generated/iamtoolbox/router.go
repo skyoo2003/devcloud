@@ -13,6 +13,8 @@ type OperationRoute = httproute.Route
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
 	{Method: "GET", Pattern: "/authorization-details/{authorizationId}", Operation: "GetRequestAuthorizationDetails"},
+	{Method: "GET", Pattern: "/authorization-details/{authorizationId}/policy", Operation: "GetRequestAuthorizationPolicy"},
+	{Method: "POST", Pattern: "/authorization-details/{authorizationId}/test", Operation: "TestRequestAuthorizationPolicies"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

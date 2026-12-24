@@ -19,6 +19,14 @@ func (b *BaseProvider) BatchDisassociateScramSecret(ctx context.Context, input *
 	return nil, fmt.Errorf("BatchDisassociateScramSecret: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateAssessment(ctx context.Context, input *CreateAssessmentRequest) (*CreateAssessmentResponse, error) {
+	return nil, fmt.Errorf("CreateAssessment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateChannel(ctx context.Context, input *CreateChannelRequest) (*CreateChannelResponse, error) {
+	return nil, fmt.Errorf("CreateChannel: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateCluster(ctx context.Context, input *CreateClusterRequest) (*CreateClusterResponse, error) {
 	return nil, fmt.Errorf("CreateCluster: %w", ErrNotImplemented)
 }
@@ -43,6 +51,14 @@ func (b *BaseProvider) CreateVpcConnection(ctx context.Context, input *CreateVpc
 	return nil, fmt.Errorf("CreateVpcConnection: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteAssessment(ctx context.Context, input *DeleteAssessmentRequest) (*DeleteAssessmentResponse, error) {
+	return nil, fmt.Errorf("DeleteAssessment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteChannel(ctx context.Context, input *DeleteChannelRequest) (*DeleteChannelResponse, error) {
+	return nil, fmt.Errorf("DeleteChannel: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteCluster(ctx context.Context, input *DeleteClusterRequest) (*DeleteClusterResponse, error) {
 	return nil, fmt.Errorf("DeleteCluster: %w", ErrNotImplemented)
 }
@@ -65,6 +81,14 @@ func (b *BaseProvider) DeleteTopic(ctx context.Context, input *DeleteTopicReques
 
 func (b *BaseProvider) DeleteVpcConnection(ctx context.Context, input *DeleteVpcConnectionRequest) (*DeleteVpcConnectionResponse, error) {
 	return nil, fmt.Errorf("DeleteVpcConnection: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAssessment(ctx context.Context, input *DescribeAssessmentRequest) (*DescribeAssessmentResponse, error) {
+	return nil, fmt.Errorf("DescribeAssessment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeChannel(ctx context.Context, input *DescribeChannelRequest) (*DescribeChannelResponse, error) {
+	return nil, fmt.Errorf("DescribeChannel: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeCluster(ctx context.Context, input *DescribeClusterRequest) (*DescribeClusterResponse, error) {
@@ -103,6 +127,10 @@ func (b *BaseProvider) DescribeTopicPartitions(ctx context.Context, input *Descr
 	return nil, fmt.Errorf("DescribeTopicPartitions: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeTopicReassignment(ctx context.Context, input *DescribeTopicReassignmentRequest) (*DescribeTopicReassignmentResponse, error) {
+	return nil, fmt.Errorf("DescribeTopicReassignment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeVpcConnection(ctx context.Context, input *DescribeVpcConnectionRequest) (*DescribeVpcConnectionResponse, error) {
 	return nil, fmt.Errorf("DescribeVpcConnection: %w", ErrNotImplemented)
 }
@@ -117,6 +145,18 @@ func (b *BaseProvider) GetClusterPolicy(ctx context.Context, input *GetClusterPo
 
 func (b *BaseProvider) GetCompatibleKafkaVersions(ctx context.Context, input *GetCompatibleKafkaVersionsRequest) (*GetCompatibleKafkaVersionsResponse, error) {
 	return nil, fmt.Errorf("GetCompatibleKafkaVersions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAssessmentFindings(ctx context.Context, input *ListAssessmentFindingsRequest) (*ListAssessmentFindingsResponse, error) {
+	return nil, fmt.Errorf("ListAssessmentFindings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAssessments(ctx context.Context, input *ListAssessmentsRequest) (*ListAssessmentsResponse, error) {
+	return nil, fmt.Errorf("ListAssessments: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListChannels(ctx context.Context, input *ListChannelsRequest) (*ListChannelsResponse, error) {
+	return nil, fmt.Errorf("ListChannels: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListClientVpcConnections(ctx context.Context, input *ListClientVpcConnectionsRequest) (*ListClientVpcConnectionsResponse, error) {
@@ -167,6 +207,10 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListTopicReassignments(ctx context.Context, input *ListTopicReassignmentsRequest) (*ListTopicReassignmentsResponse, error) {
+	return nil, fmt.Errorf("ListTopicReassignments: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTopics(ctx context.Context, input *ListTopicsRequest) (*ListTopicsResponse, error) {
 	return nil, fmt.Errorf("ListTopics: %w", ErrNotImplemented)
 }
@@ -187,6 +231,14 @@ func (b *BaseProvider) RejectClientVpcConnection(ctx context.Context, input *Rej
 	return nil, fmt.Errorf("RejectClientVpcConnection: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartTopicReassignment(ctx context.Context, input *StartTopicReassignmentRequest) (*StartTopicReassignmentResponse, error) {
+	return nil, fmt.Errorf("StartTopicReassignment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopTopicReassignment(ctx context.Context, input *StopTopicReassignmentRequest) (*StopTopicReassignmentResponse, error) {
+	return nil, fmt.Errorf("StopTopicReassignment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
 }
@@ -205,6 +257,10 @@ func (b *BaseProvider) UpdateBrokerStorage(ctx context.Context, input *UpdateBro
 
 func (b *BaseProvider) UpdateBrokerType(ctx context.Context, input *UpdateBrokerTypeRequest) (*UpdateBrokerTypeResponse, error) {
 	return nil, fmt.Errorf("UpdateBrokerType: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateChannel(ctx context.Context, input *UpdateChannelRequest) (*UpdateChannelResponse, error) {
+	return nil, fmt.Errorf("UpdateChannel: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateClusterConfiguration(ctx context.Context, input *UpdateClusterConfigurationRequest) (*UpdateClusterConfigurationResponse, error) {

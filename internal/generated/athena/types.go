@@ -143,6 +143,23 @@ type ColumnInfo struct {
 	Type          string `json:"type" xml:"Type"`
 }
 
+type CompatibilityContext struct {
+	Id                     string `json:"id" xml:"Id"`
+	SourceQueryExecutionId string `json:"sourceQueryExecutionId" xml:"SourceQueryExecutionId"`
+	SourceWorkGroup        string `json:"sourceWorkGroup" xml:"SourceWorkGroup"`
+}
+
+type CompatibilityResult struct {
+	Confidence                   string                  `json:"confidence" xml:"Confidence"`
+	Id                           string                  `json:"id" xml:"Id"`
+	ResultSummary                string                  `json:"resultSummary" xml:"ResultSummary"`
+	SourceQueryExecutionId       string                  `json:"sourceQueryExecutionId" xml:"SourceQueryExecutionId"`
+	Status                       string                  `json:"status" xml:"Status"`
+	TargetQuery                  string                  `json:"targetQuery" xml:"TargetQuery"`
+	TargetQueryExecutionAttempts TargetQueryAttemptsList `json:"targetQueryExecutionAttempts" xml:"TargetQueryExecutionAttempts"`
+	TargetQueryExecutionId       string                  `json:"targetQueryExecutionId" xml:"TargetQueryExecutionId"`
+}
+
 type CreateCapacityReservationInput struct {
 	Name       string  `json:"name" xml:"Name"`
 	Tags       TagList `json:"tags" xml:"Tags"`
@@ -205,6 +222,20 @@ type CreatePresignedNotebookUrlResponse struct {
 	AuthToken               string `json:"authToken" xml:"AuthToken"`
 	AuthTokenExpirationTime int64  `json:"authTokenExpirationTime" xml:"AuthTokenExpirationTime"`
 	NotebookUrl             string `json:"notebookUrl" xml:"NotebookUrl"`
+}
+
+type CreateSystemTableConfigurationInput struct {
+	ClientRequestToken string  `json:"clientRequestToken" xml:"ClientRequestToken"`
+	KmsKeyArn          string  `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	TableName          string  `json:"tableName" xml:"TableName"`
+	Tags               TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateSystemTableConfigurationOutput struct {
+	CreatedAt      time.Time `json:"createdAt" xml:"CreatedAt"`
+	KmsKeyArn      string    `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	LastModifiedAt time.Time `json:"lastModifiedAt" xml:"LastModifiedAt"`
+	TableName      string    `json:"tableName" xml:"TableName"`
 }
 
 type CreateWorkGroupInput struct {
@@ -285,6 +316,13 @@ type DeletePreparedStatementInput struct {
 }
 
 type DeletePreparedStatementOutput struct {
+}
+
+type DeleteSystemTableConfigurationInput struct {
+	TableName string `json:"tableName" xml:"TableName"`
+}
+
+type DeleteSystemTableConfigurationOutput struct {
 }
 
 type DeleteWorkGroupInput struct {
@@ -435,6 +473,18 @@ type GetQueryExecutionOutput struct {
 	QueryExecution *QueryExecution `json:"queryExecution" xml:"QueryExecution"`
 }
 
+type GetQueryResultStreamInput struct {
+	QueryExecutionId string `json:"queryExecutionId" xml:"QueryExecutionId"`
+	Range            string `json:"range" xml:"Range"`
+}
+
+type GetQueryResultStreamOutput struct {
+	AcceptRanges string `json:"acceptRanges" xml:"AcceptRanges"`
+	Body         []byte `json:"body" xml:"Body"`
+	ContentRange string `json:"contentRange" xml:"ContentRange"`
+	ContentType  string `json:"contentType" xml:"ContentType"`
+}
+
 type GetQueryResultsInput struct {
 	MaxResults       int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken        string `json:"nextToken" xml:"NextToken"`
@@ -498,6 +548,17 @@ type GetSessionStatusRequest struct {
 type GetSessionStatusResponse struct {
 	SessionId string         `json:"sessionId" xml:"SessionId"`
 	Status    *SessionStatus `json:"status" xml:"Status"`
+}
+
+type GetSystemTableConfigurationInput struct {
+	TableName string `json:"tableName" xml:"TableName"`
+}
+
+type GetSystemTableConfigurationOutput struct {
+	CreatedAt      time.Time `json:"createdAt" xml:"CreatedAt"`
+	KmsKeyArn      string    `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	LastModifiedAt time.Time `json:"lastModifiedAt" xml:"LastModifiedAt"`
+	TableName      string    `json:"tableName" xml:"TableName"`
 }
 
 type GetTableMetadataInput struct {
@@ -581,10 +642,11 @@ type ListDataCatalogsOutput struct {
 }
 
 type ListDatabasesInput struct {
-	CatalogName string `json:"catalogName" xml:"CatalogName"`
-	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken   string `json:"nextToken" xml:"NextToken"`
-	WorkGroup   string `json:"workGroup" xml:"WorkGroup"`
+	AttributesToGet DatabaseAttributesList `json:"attributesToGet" xml:"AttributesToGet"`
+	CatalogName     string                 `json:"catalogName" xml:"CatalogName"`
+	MaxResults      int32                  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string                 `json:"nextToken" xml:"NextToken"`
+	WorkGroup       string                 `json:"workGroup" xml:"WorkGroup"`
 }
 
 type ListDatabasesOutput struct {
@@ -683,13 +745,24 @@ type ListSessionsResponse struct {
 	Sessions  SessionsList `json:"sessions" xml:"Sessions"`
 }
 
+type ListSystemTableStatusesInput struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListSystemTableStatusesOutput struct {
+	Items     SystemTableStatusList `json:"items" xml:"Items"`
+	NextToken string                `json:"nextToken" xml:"NextToken"`
+}
+
 type ListTableMetadataInput struct {
-	CatalogName  string `json:"catalogName" xml:"CatalogName"`
-	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
-	Expression   string `json:"expression" xml:"Expression"`
-	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken    string `json:"nextToken" xml:"NextToken"`
-	WorkGroup    string `json:"workGroup" xml:"WorkGroup"`
+	AttributesToGet TableAttributesList `json:"attributesToGet" xml:"AttributesToGet"`
+	CatalogName     string              `json:"catalogName" xml:"CatalogName"`
+	DatabaseName    string              `json:"databaseName" xml:"DatabaseName"`
+	Expression      string              `json:"expression" xml:"Expression"`
+	MaxResults      int32               `json:"maxResults" xml:"MaxResults"`
+	NextToken       string              `json:"nextToken" xml:"NextToken"`
+	WorkGroup       string              `json:"workGroup" xml:"WorkGroup"`
 }
 
 type ListTableMetadataOutput struct {
@@ -745,12 +818,21 @@ type MonitoringConfiguration struct {
 }
 
 type NamedQuery struct {
-	Database     string `json:"database" xml:"Database"`
-	Description  string `json:"description" xml:"Description"`
-	Name         string `json:"name" xml:"Name"`
-	NamedQueryId string `json:"namedQueryId" xml:"NamedQueryId"`
-	QueryString  string `json:"queryString" xml:"QueryString"`
-	WorkGroup    string `json:"workGroup" xml:"WorkGroup"`
+	CompatibilityResult *NamedQueryCompatibilityResult `json:"compatibilityResult" xml:"CompatibilityResult"`
+	Database            string                         `json:"database" xml:"Database"`
+	Description         string                         `json:"description" xml:"Description"`
+	Name                string                         `json:"name" xml:"Name"`
+	NamedQueryId        string                         `json:"namedQueryId" xml:"NamedQueryId"`
+	QueryString         string                         `json:"queryString" xml:"QueryString"`
+	WorkGroup           string                         `json:"workGroup" xml:"WorkGroup"`
+}
+
+type NamedQueryCompatibilityResult struct {
+	Confidence    string `json:"confidence" xml:"Confidence"`
+	Id            string `json:"id" xml:"Id"`
+	ResultSummary string `json:"resultSummary" xml:"ResultSummary"`
+	Status        string `json:"status" xml:"Status"`
+	TargetQuery   string `json:"targetQuery" xml:"TargetQuery"`
 }
 
 type NotebookMetadata struct {
@@ -789,6 +871,9 @@ type PutCapacityAssignmentConfigurationOutput struct {
 }
 
 type QueryExecution struct {
+	CompatibilityContext                    *CompatibilityContext                    `json:"compatibilityContext" xml:"CompatibilityContext"`
+	CompatibilityResult                     *CompatibilityResult                     `json:"compatibilityResult" xml:"CompatibilityResult"`
+	EngineConfiguration                     *EngineConfiguration                     `json:"engineConfiguration" xml:"EngineConfiguration"`
 	EngineVersion                           *EngineVersion                           `json:"engineVersion" xml:"EngineVersion"`
 	ExecutionParameters                     ExecutionParameters                      `json:"executionParameters" xml:"ExecutionParameters"`
 	ManagedQueryResultsConfiguration        *ManagedQueryResultsConfiguration        `json:"managedQueryResultsConfiguration" xml:"ManagedQueryResultsConfiguration"`
@@ -813,6 +898,7 @@ type QueryExecutionContext struct {
 type QueryExecutionStatistics struct {
 	DataManifestLocation             string                  `json:"dataManifestLocation" xml:"DataManifestLocation"`
 	DataScannedInBytes               int64                   `json:"dataScannedInBytes" xml:"DataScannedInBytes"`
+	DpuConsumedInMillis              int64                   `json:"dpuConsumedInMillis" xml:"DpuConsumedInMillis"`
 	DpuCount                         float64                 `json:"dpuCount" xml:"DpuCount"`
 	EngineExecutionTimeInMillis      int64                   `json:"engineExecutionTimeInMillis" xml:"EngineExecutionTimeInMillis"`
 	QueryPlanningTimeInMillis        int64                   `json:"queryPlanningTimeInMillis" xml:"QueryPlanningTimeInMillis"`
@@ -973,6 +1059,7 @@ type StartCalculationExecutionResponse struct {
 type StartQueryExecutionInput struct {
 	ClientRequestToken       string                    `json:"clientRequestToken" xml:"ClientRequestToken"`
 	EngineConfiguration      *EngineConfiguration      `json:"engineConfiguration" xml:"EngineConfiguration"`
+	EngineVersion            string                    `json:"engineVersion" xml:"EngineVersion"`
 	ExecutionParameters      ExecutionParameters       `json:"executionParameters" xml:"ExecutionParameters"`
 	QueryExecutionContext    *QueryExecutionContext    `json:"queryExecutionContext" xml:"QueryExecutionContext"`
 	QueryString              string                    `json:"queryString" xml:"QueryString"`
@@ -1016,6 +1103,11 @@ type StopQueryExecutionInput struct {
 }
 
 type StopQueryExecutionOutput struct {
+}
+
+type SystemTableStatus struct {
+	Enabled   bool   `json:"enabled" xml:"Enabled"`
+	TableName string `json:"tableName" xml:"TableName"`
 }
 
 type TableMetadata struct {
@@ -1133,6 +1225,18 @@ type UpdatePreparedStatementInput struct {
 type UpdatePreparedStatementOutput struct {
 }
 
+type UpdateSystemTableConfigurationInput struct {
+	KmsKeyArn string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	TableName string `json:"tableName" xml:"TableName"`
+}
+
+type UpdateSystemTableConfigurationOutput struct {
+	CreatedAt      time.Time `json:"createdAt" xml:"CreatedAt"`
+	KmsKeyArn      string    `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	LastModifiedAt time.Time `json:"lastModifiedAt" xml:"LastModifiedAt"`
+	TableName      string    `json:"tableName" xml:"TableName"`
+}
+
 type UpdateWorkGroupInput struct {
 	ConfigurationUpdates *WorkGroupConfigurationUpdates `json:"configurationUpdates" xml:"ConfigurationUpdates"`
 	Description          string                         `json:"description" xml:"Description"`
@@ -1168,6 +1272,7 @@ type WorkGroupConfiguration struct {
 	QueryResultsS3AccessGrantsConfiguration *QueryResultsS3AccessGrantsConfiguration `json:"queryResultsS3AccessGrantsConfiguration" xml:"QueryResultsS3AccessGrantsConfiguration"`
 	RequesterPaysEnabled                    bool                                     `json:"requesterPaysEnabled" xml:"RequesterPaysEnabled"`
 	ResultConfiguration                     *ResultConfiguration                     `json:"resultConfiguration" xml:"ResultConfiguration"`
+	SystemTableStatuses                     SystemTableStatusList                    `json:"systemTableStatuses" xml:"SystemTableStatuses"`
 }
 
 type WorkGroupConfigurationUpdates struct {
@@ -1214,6 +1319,8 @@ type ColumnList []*Column
 
 type DataCatalogSummaryList []*DataCatalogSummary
 
+type DatabaseAttributesList []string
+
 type DatabaseList []*Database
 
 type EngineVersionsList []*EngineVersion
@@ -1254,11 +1361,17 @@ type StringList []string
 
 type SupportedDPUSizeList []int32
 
+type SystemTableStatusList []*SystemTableStatus
+
+type TableAttributesList []string
+
 type TableMetadataList []*TableMetadata
 
 type TagKeyList []string
 
 type TagList []*Tag
+
+type TargetQueryAttemptsList []string
 
 type UnprocessedNamedQueryIdList []*UnprocessedNamedQueryId
 

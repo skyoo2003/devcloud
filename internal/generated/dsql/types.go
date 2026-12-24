@@ -6,6 +6,10 @@ import (
 	"time"
 )
 
+type ClusterStatusReason struct {
+	Error string `json:"error" xml:"error"`
+}
+
 type ClusterSummary struct {
 	Arn        string `json:"arn" xml:"arn"`
 	Identifier string `json:"identifier" xml:"identifier"`
@@ -15,21 +19,37 @@ type CreateClusterInput struct {
 	BypassPolicyLockoutSafetyCheck bool                   `json:"bypassPolicyLockoutSafetyCheck" xml:"bypassPolicyLockoutSafetyCheck"`
 	ClientToken                    string                 `json:"clientToken" xml:"clientToken"`
 	DeletionProtectionEnabled      bool                   `json:"deletionProtectionEnabled" xml:"deletionProtectionEnabled"`
+	EarlyAccess                    EarlyAccessFeatureList `json:"earlyAccess" xml:"earlyAccess"`
+	Ephemeral                      string                 `json:"ephemeral" xml:"ephemeral"`
 	KmsEncryptionKey               string                 `json:"kmsEncryptionKey" xml:"kmsEncryptionKey"`
+	MetricGroups                   MetricGroupRequestList `json:"metricGroups" xml:"metricGroups"`
 	MultiRegionProperties          *MultiRegionProperties `json:"multiRegionProperties" xml:"multiRegionProperties"`
 	Policy                         string                 `json:"policy" xml:"policy"`
+	RecoveryPeriodInDays           int32                  `json:"recoveryPeriodInDays" xml:"recoveryPeriodInDays"`
+	Source                         interface{}            `json:"source" xml:"source"`
 	Tags                           TagMap                 `json:"tags" xml:"tags"`
+	Versions                       VersionList            `json:"versions" xml:"versions"`
 }
 
 type CreateClusterOutput struct {
-	Arn                       string                 `json:"arn" xml:"arn"`
-	CreationTime              time.Time              `json:"creationTime" xml:"creationTime"`
-	DeletionProtectionEnabled bool                   `json:"deletionProtectionEnabled" xml:"deletionProtectionEnabled"`
-	EncryptionDetails         *EncryptionDetails     `json:"encryptionDetails" xml:"encryptionDetails"`
-	Endpoint                  string                 `json:"endpoint" xml:"endpoint"`
-	Identifier                string                 `json:"identifier" xml:"identifier"`
-	MultiRegionProperties     *MultiRegionProperties `json:"multiRegionProperties" xml:"multiRegionProperties"`
-	Status                    string                 `json:"status" xml:"status"`
+	Arn                       string                   `json:"arn" xml:"arn"`
+	CreationTime              time.Time                `json:"creationTime" xml:"creationTime"`
+	DeletionProtectionEnabled bool                     `json:"deletionProtectionEnabled" xml:"deletionProtectionEnabled"`
+	EarlyAccess               EarlyAccessFeatureList   `json:"earlyAccess" xml:"earlyAccess"`
+	EncryptionDetails         *EncryptionDetails       `json:"encryptionDetails" xml:"encryptionDetails"`
+	Endpoint                  string                   `json:"endpoint" xml:"endpoint"`
+	Ephemeral                 *EphemeralDetails        `json:"ephemeral" xml:"ephemeral"`
+	Identifier                string                   `json:"identifier" xml:"identifier"`
+	MetricGroups              MetricGroupResponseList  `json:"metricGroups" xml:"metricGroups"`
+	MultiRegionProperties     *MultiRegionProperties   `json:"multiRegionProperties" xml:"multiRegionProperties"`
+	RecoveryDetails           *RecoveryDetails         `json:"recoveryDetails" xml:"recoveryDetails"`
+	Source                    interface{}              `json:"source" xml:"source"`
+	Status                    string                   `json:"status" xml:"status"`
+	Versions                  VersionEntryResponseList `json:"versions" xml:"versions"`
+}
+
+type CreateClusterVersionEntry struct {
+	Version string `json:"version" xml:"version"`
 }
 
 type CreateStreamInput struct {
@@ -93,20 +113,34 @@ type EncryptionDetails struct {
 	KmsKeyArn        string `json:"kmsKeyArn" xml:"kmsKeyArn"`
 }
 
+type EphemeralDetails struct {
+	ClusterWillBeDeletedAt time.Time `json:"clusterWillBeDeletedAt" xml:"clusterWillBeDeletedAt"`
+}
+
 type GetClusterInput struct {
-	Identifier string `json:"identifier" xml:"identifier"`
+	Identifier     string `json:"identifier" xml:"identifier"`
+	IncludeDeleted bool   `json:"includeDeleted" xml:"includeDeleted"`
 }
 
 type GetClusterOutput struct {
-	Arn                       string                 `json:"arn" xml:"arn"`
-	CreationTime              time.Time              `json:"creationTime" xml:"creationTime"`
-	DeletionProtectionEnabled bool                   `json:"deletionProtectionEnabled" xml:"deletionProtectionEnabled"`
-	EncryptionDetails         *EncryptionDetails     `json:"encryptionDetails" xml:"encryptionDetails"`
-	Endpoint                  string                 `json:"endpoint" xml:"endpoint"`
-	Identifier                string                 `json:"identifier" xml:"identifier"`
-	MultiRegionProperties     *MultiRegionProperties `json:"multiRegionProperties" xml:"multiRegionProperties"`
-	Status                    string                 `json:"status" xml:"status"`
-	Tags                      TagMap                 `json:"tags" xml:"tags"`
+	Arn                       string                   `json:"arn" xml:"arn"`
+	CreationProgressPercent   int32                    `json:"creationProgressPercent" xml:"creationProgressPercent"`
+	CreationTime              time.Time                `json:"creationTime" xml:"creationTime"`
+	DeletionProtectionEnabled bool                     `json:"deletionProtectionEnabled" xml:"deletionProtectionEnabled"`
+	DeletionTime              time.Time                `json:"deletionTime" xml:"deletionTime"`
+	EarlyAccess               EarlyAccessFeatureList   `json:"earlyAccess" xml:"earlyAccess"`
+	EncryptionDetails         *EncryptionDetails       `json:"encryptionDetails" xml:"encryptionDetails"`
+	Endpoint                  string                   `json:"endpoint" xml:"endpoint"`
+	Ephemeral                 *EphemeralDetails        `json:"ephemeral" xml:"ephemeral"`
+	Identifier                string                   `json:"identifier" xml:"identifier"`
+	MetricGroups              MetricGroupResponseList  `json:"metricGroups" xml:"metricGroups"`
+	MultiRegionProperties     *MultiRegionProperties   `json:"multiRegionProperties" xml:"multiRegionProperties"`
+	RecoveryDetails           *RecoveryDetails         `json:"recoveryDetails" xml:"recoveryDetails"`
+	Source                    interface{}              `json:"source" xml:"source"`
+	Status                    string                   `json:"status" xml:"status"`
+	StatusReason              *ClusterStatusReason     `json:"statusReason" xml:"statusReason"`
+	Tags                      TagMap                   `json:"tags" xml:"tags"`
+	Versions                  VersionEntryResponseList `json:"versions" xml:"versions"`
 }
 
 type GetClusterPolicyInput struct {
@@ -151,8 +185,9 @@ type KinesisTargetDefinition struct {
 }
 
 type ListClustersInput struct {
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
+	IncludeDeleted bool   `json:"includeDeleted" xml:"includeDeleted"`
+	MaxResults     int32  `json:"maxResults" xml:"maxResults"`
+	NextToken      string `json:"nextToken" xml:"nextToken"`
 }
 
 type ListClustersOutput struct {
@@ -179,9 +214,27 @@ type ListTagsForResourceOutput struct {
 	Tags TagMap `json:"tags" xml:"tags"`
 }
 
+type MetricGroupRequest struct {
+	MetricGroup string `json:"metricGroup" xml:"metricGroup"`
+}
+
+type MetricGroupResponse struct {
+	MetricGroup string `json:"metricGroup" xml:"metricGroup"`
+}
+
 type MultiRegionProperties struct {
-	Clusters      ClusterArnList `json:"clusters" xml:"clusters"`
-	WitnessRegion string         `json:"witnessRegion" xml:"witnessRegion"`
+	Clusters           ClusterArnList `json:"clusters" xml:"clusters"`
+	MultiRegionEnabled bool           `json:"multiRegionEnabled" xml:"multiRegionEnabled"`
+	WitnessRegion      string         `json:"witnessRegion" xml:"witnessRegion"`
+}
+
+type PointInTimeSource struct {
+	SourceClusterIdentifier string      `json:"sourceClusterIdentifier" xml:"sourceClusterIdentifier"`
+	Target                  interface{} `json:"target" xml:"target"`
+}
+
+type PointInTimeSourceDetails struct {
+	SourceClusterArn string `json:"sourceClusterArn" xml:"sourceClusterArn"`
 }
 
 type PutClusterPolicyInput struct {
@@ -194,6 +247,12 @@ type PutClusterPolicyInput struct {
 
 type PutClusterPolicyOutput struct {
 	PolicyVersion string `json:"policyVersion" xml:"policyVersion"`
+}
+
+type RecoveryDetails struct {
+	EarliestRecoverableTime time.Time `json:"earliestRecoverableTime" xml:"earliestRecoverableTime"`
+	RecoverableUntil        time.Time `json:"recoverableUntil" xml:"recoverableUntil"`
+	RecoveryPeriodInDays    int32     `json:"recoveryPeriodInDays" xml:"recoveryPeriodInDays"`
 }
 
 type SmithyUnit struct {
@@ -217,6 +276,11 @@ type TagResourceInput struct {
 	Tags        TagMap `json:"tags" xml:"tags"`
 }
 
+type Timespec struct {
+	Nanoseconds int32 `json:"nanoseconds" xml:"nanoseconds"`
+	Seconds     int64 `json:"seconds" xml:"seconds"`
+}
+
 type UntagResourceInput struct {
 	ResourceArn string     `json:"resourceArn" xml:"resourceArn"`
 	TagKeys     TagKeyList `json:"tagKeys" xml:"tagKeys"`
@@ -227,7 +291,9 @@ type UpdateClusterInput struct {
 	DeletionProtectionEnabled bool                   `json:"deletionProtectionEnabled" xml:"deletionProtectionEnabled"`
 	Identifier                string                 `json:"identifier" xml:"identifier"`
 	KmsEncryptionKey          string                 `json:"kmsEncryptionKey" xml:"kmsEncryptionKey"`
+	MetricGroups              MetricGroupRequestList `json:"metricGroups" xml:"metricGroups"`
 	MultiRegionProperties     *MultiRegionProperties `json:"multiRegionProperties" xml:"multiRegionProperties"`
+	RecoveryPeriodInDays      int32                  `json:"recoveryPeriodInDays" xml:"recoveryPeriodInDays"`
 }
 
 type UpdateClusterOutput struct {
@@ -242,9 +308,22 @@ type ValidationExceptionField struct {
 	Name    string `json:"name" xml:"name"`
 }
 
+type VersionEntryResponse struct {
+	Action       string `json:"action" xml:"action"`
+	Status       string `json:"status" xml:"status"`
+	StatusReason string `json:"statusReason" xml:"statusReason"`
+	Version      string `json:"version" xml:"version"`
+}
+
 type ClusterArnList []string
 
 type ClusterList []*ClusterSummary
+
+type EarlyAccessFeatureList []string
+
+type MetricGroupRequestList []*MetricGroupRequest
+
+type MetricGroupResponseList []*MetricGroupResponse
 
 type StreamList []*StreamSummary
 
@@ -252,6 +331,16 @@ type TagKeyList []string
 
 type ValidationExceptionFieldList []*ValidationExceptionField
 
+type VersionEntryResponseList []*VersionEntryResponse
+
+type VersionList []*CreateClusterVersionEntry
+
 type TagMap map[string]string
+
+type ClusterSource interface{}
+
+type ClusterSourceDetails interface{}
+
+type PointInTimeTarget interface{}
 
 type TargetDefinition interface{}

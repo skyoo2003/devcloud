@@ -275,6 +275,10 @@ func (b *BaseProvider) ModifyUserGroup(ctx context.Context, input *ModifyUserGro
 	return nil, fmt.Errorf("ModifyUserGroup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PrepareMigration(ctx context.Context, input *PrepareMigrationRequest) (*PrepareMigrationResponse, error) {
+	return nil, fmt.Errorf("PrepareMigration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PurchaseReservedCacheNodesOffering(ctx context.Context, input *PurchaseReservedCacheNodesOfferingMessage) (*PurchaseReservedCacheNodesOfferingResult, error) {
 	return nil, fmt.Errorf("PurchaseReservedCacheNodesOffering: %w", ErrNotImplemented)
 }
@@ -301,6 +305,10 @@ func (b *BaseProvider) RevokeCacheSecurityGroupIngress(ctx context.Context, inpu
 
 func (b *BaseProvider) StartMigration(ctx context.Context, input *StartMigrationMessage) (*StartMigrationResponse, error) {
 	return nil, fmt.Errorf("StartMigration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopMigration(ctx context.Context, input *StopMigrationRequest) (*StopMigrationResponse, error) {
+	return nil, fmt.Errorf("StopMigration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TestFailover(ctx context.Context, input *TestFailoverMessage) (*TestFailoverResult, error) {

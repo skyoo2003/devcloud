@@ -8,6 +8,7 @@ import (
 
 type AssociateProfileRequest struct {
 	Name       string  `json:"name" xml:"Name"`
+	Priority   int32   `json:"priority" xml:"Priority"`
 	ProfileId  string  `json:"profileId" xml:"ProfileId"`
 	ResourceId string  `json:"resourceId" xml:"ResourceId"`
 	Tags       TagList `json:"tags" xml:"Tags"`
@@ -104,6 +105,7 @@ type ListProfileResourceAssociationsRequest struct {
 	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken    string `json:"nextToken" xml:"NextToken"`
 	ProfileId    string `json:"profileId" xml:"ProfileId"`
+	ResourceArn  string `json:"resourceArn" xml:"ResourceArn"`
 	ResourceType string `json:"resourceType" xml:"ResourceType"`
 }
 
@@ -149,6 +151,7 @@ type ProfileAssociation struct {
 	ModificationTime time.Time `json:"modificationTime" xml:"ModificationTime"`
 	Name             string    `json:"name" xml:"Name"`
 	OwnerId          string    `json:"ownerId" xml:"OwnerId"`
+	Priority         int32     `json:"priority" xml:"Priority"`
 	ProfileId        string    `json:"profileId" xml:"ProfileId"`
 	ResourceId       string    `json:"resourceId" xml:"ResourceId"`
 	Status           string    `json:"status" xml:"Status"`
@@ -195,6 +198,16 @@ type UntagResourceRequest struct {
 }
 
 type UntagResourceResponse struct {
+}
+
+type UpdateProfileAssociationRequest struct {
+	Name                 string `json:"name" xml:"Name"`
+	Priority             int32  `json:"priority" xml:"Priority"`
+	ProfileAssociationId string `json:"profileAssociationId" xml:"ProfileAssociationId"`
+}
+
+type UpdateProfileAssociationResponse struct {
+	ProfileAssociation *ProfileAssociation `json:"profileAssociation" xml:"ProfileAssociation"`
 }
 
 type UpdateProfileResourceAssociationRequest struct {

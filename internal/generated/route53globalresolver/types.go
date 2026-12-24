@@ -7,16 +7,18 @@ import (
 )
 
 type AccessSourcesItem struct {
-	Arn           string    `json:"arn" xml:"arn"`
-	Cidr          string    `json:"cidr" xml:"cidr"`
-	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
-	DnsViewId     string    `json:"dnsViewId" xml:"dnsViewId"`
-	Id            string    `json:"id" xml:"id"`
-	IpAddressType string    `json:"ipAddressType" xml:"ipAddressType"`
-	Name          string    `json:"name" xml:"name"`
-	Protocol      string    `json:"protocol" xml:"protocol"`
-	Status        string    `json:"status" xml:"status"`
-	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
+	Arn                   string    `json:"arn" xml:"arn"`
+	Cidr                  string    `json:"cidr" xml:"cidr"`
+	CoreNetworkEndpointId string    `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+	CreatedAt             time.Time `json:"createdAt" xml:"createdAt"`
+	DnsViewId             string    `json:"dnsViewId" xml:"dnsViewId"`
+	Id                    string    `json:"id" xml:"id"`
+	IpAddressType         string    `json:"ipAddressType" xml:"ipAddressType"`
+	Name                  string    `json:"name" xml:"name"`
+	Protocol              string    `json:"protocol" xml:"protocol"`
+	Segment               string    `json:"segment" xml:"segment"`
+	Status                string    `json:"status" xml:"status"`
+	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type AccessTokenItem struct {
@@ -178,27 +180,61 @@ type BatchUpdateFirewallRuleResult struct {
 	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type CoreNetworkEndpointDnsIpInputItem struct {
+	DnsLabel    string  `json:"dnsLabel" xml:"dnsLabel"`
+	Ipv4Address string  `json:"ipv4Address" xml:"ipv4Address"`
+	Ipv6Address string  `json:"ipv6Address" xml:"ipv6Address"`
+	RegionScope string  `json:"regionScope" xml:"regionScope"`
+	Regions     Regions `json:"regions" xml:"regions"`
+}
+
+type CoreNetworkEndpointDnsIpItem struct {
+	DnsLabel    string  `json:"dnsLabel" xml:"dnsLabel"`
+	DnsName     string  `json:"dnsName" xml:"dnsName"`
+	Ipv4Address string  `json:"ipv4Address" xml:"ipv4Address"`
+	Ipv6Address string  `json:"ipv6Address" xml:"ipv6Address"`
+	RegionScope string  `json:"regionScope" xml:"regionScope"`
+	Regions     Regions `json:"regions" xml:"regions"`
+}
+
+type CoreNetworkEndpointsItem struct {
+	Arn              string                        `json:"arn" xml:"arn"`
+	AvailableRegions Regions                       `json:"availableRegions" xml:"availableRegions"`
+	CoreNetworkArn   string                        `json:"coreNetworkArn" xml:"coreNetworkArn"`
+	CreatedAt        time.Time                     `json:"createdAt" xml:"createdAt"`
+	GlobalResolverId string                        `json:"globalResolverId" xml:"globalResolverId"`
+	Id               string                        `json:"id" xml:"id"`
+	IpAddresses      CoreNetworkEndpointDnsIpItems `json:"ipAddresses" xml:"ipAddresses"`
+	Name             string                        `json:"name" xml:"name"`
+	Status           string                        `json:"status" xml:"status"`
+	UpdatedAt        time.Time                     `json:"updatedAt" xml:"updatedAt"`
+}
+
 type CreateAccessSourceInput struct {
-	Cidr          string `json:"cidr" xml:"cidr"`
-	ClientToken   string `json:"clientToken" xml:"clientToken"`
-	DnsViewId     string `json:"dnsViewId" xml:"dnsViewId"`
-	IpAddressType string `json:"ipAddressType" xml:"ipAddressType"`
-	Name          string `json:"name" xml:"name"`
-	Protocol      string `json:"protocol" xml:"protocol"`
-	Tags          Tags   `json:"tags" xml:"tags"`
+	Cidr                  string `json:"cidr" xml:"cidr"`
+	ClientToken           string `json:"clientToken" xml:"clientToken"`
+	CoreNetworkEndpointId string `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+	DnsViewId             string `json:"dnsViewId" xml:"dnsViewId"`
+	IpAddressType         string `json:"ipAddressType" xml:"ipAddressType"`
+	Name                  string `json:"name" xml:"name"`
+	Protocol              string `json:"protocol" xml:"protocol"`
+	Segment               string `json:"segment" xml:"segment"`
+	Tags                  Tags   `json:"tags" xml:"tags"`
 }
 
 type CreateAccessSourceOutput struct {
-	Arn           string    `json:"arn" xml:"arn"`
-	Cidr          string    `json:"cidr" xml:"cidr"`
-	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
-	DnsViewId     string    `json:"dnsViewId" xml:"dnsViewId"`
-	Id            string    `json:"id" xml:"id"`
-	IpAddressType string    `json:"ipAddressType" xml:"ipAddressType"`
-	Name          string    `json:"name" xml:"name"`
-	Protocol      string    `json:"protocol" xml:"protocol"`
-	Status        string    `json:"status" xml:"status"`
-	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
+	Arn                   string    `json:"arn" xml:"arn"`
+	Cidr                  string    `json:"cidr" xml:"cidr"`
+	CoreNetworkEndpointId string    `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+	CreatedAt             time.Time `json:"createdAt" xml:"createdAt"`
+	DnsViewId             string    `json:"dnsViewId" xml:"dnsViewId"`
+	Id                    string    `json:"id" xml:"id"`
+	IpAddressType         string    `json:"ipAddressType" xml:"ipAddressType"`
+	Name                  string    `json:"name" xml:"name"`
+	Protocol              string    `json:"protocol" xml:"protocol"`
+	Segment               string    `json:"segment" xml:"segment"`
+	Status                string    `json:"status" xml:"status"`
+	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type CreateAccessTokenInput struct {
@@ -219,6 +255,28 @@ type CreateAccessTokenOutput struct {
 	Name        string    `json:"name" xml:"name"`
 	Status      string    `json:"status" xml:"status"`
 	Value       string    `json:"value" xml:"value"`
+}
+
+type CreateCoreNetworkEndpointInput struct {
+	ClientToken      string                             `json:"clientToken" xml:"clientToken"`
+	CoreNetworkArn   string                             `json:"coreNetworkArn" xml:"coreNetworkArn"`
+	GlobalResolverId string                             `json:"globalResolverId" xml:"globalResolverId"`
+	IpAddresses      CoreNetworkEndpointDnsIpInputItems `json:"ipAddresses" xml:"ipAddresses"`
+	Name             string                             `json:"name" xml:"name"`
+	Tags             Tags                               `json:"tags" xml:"tags"`
+}
+
+type CreateCoreNetworkEndpointOutput struct {
+	Arn              string                        `json:"arn" xml:"arn"`
+	AvailableRegions Regions                       `json:"availableRegions" xml:"availableRegions"`
+	CoreNetworkArn   string                        `json:"coreNetworkArn" xml:"coreNetworkArn"`
+	CreatedAt        time.Time                     `json:"createdAt" xml:"createdAt"`
+	GlobalResolverId string                        `json:"globalResolverId" xml:"globalResolverId"`
+	Id               string                        `json:"id" xml:"id"`
+	IpAddresses      CoreNetworkEndpointDnsIpItems `json:"ipAddresses" xml:"ipAddresses"`
+	Name             string                        `json:"name" xml:"name"`
+	Status           string                        `json:"status" xml:"status"`
+	UpdatedAt        time.Time                     `json:"updatedAt" xml:"updatedAt"`
 }
 
 type CreateDNSViewInput struct {
@@ -310,6 +368,7 @@ type CreateGlobalResolverInput struct {
 	IpAddressType       string  `json:"ipAddressType" xml:"ipAddressType"`
 	Name                string  `json:"name" xml:"name"`
 	ObservabilityRegion string  `json:"observabilityRegion" xml:"observabilityRegion"`
+	PublicIpStatus      string  `json:"publicIpStatus" xml:"publicIpStatus"`
 	Regions             Regions `json:"regions" xml:"regions"`
 	Tags                Tags    `json:"tags" xml:"tags"`
 }
@@ -326,6 +385,7 @@ type CreateGlobalResolverOutput struct {
 	Ipv6Addresses       IPv6Addresses `json:"ipv6Addresses" xml:"ipv6Addresses"`
 	Name                string        `json:"name" xml:"name"`
 	ObservabilityRegion string        `json:"observabilityRegion" xml:"observabilityRegion"`
+	PublicIpStatus      string        `json:"publicIpStatus" xml:"publicIpStatus"`
 	Regions             Regions       `json:"regions" xml:"regions"`
 	Status              string        `json:"status" xml:"status"`
 	UpdatedAt           time.Time     `json:"updatedAt" xml:"updatedAt"`
@@ -351,16 +411,18 @@ type DeleteAccessSourceInput struct {
 }
 
 type DeleteAccessSourceOutput struct {
-	Arn           string    `json:"arn" xml:"arn"`
-	Cidr          string    `json:"cidr" xml:"cidr"`
-	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
-	DnsViewId     string    `json:"dnsViewId" xml:"dnsViewId"`
-	Id            string    `json:"id" xml:"id"`
-	IpAddressType string    `json:"ipAddressType" xml:"ipAddressType"`
-	Name          string    `json:"name" xml:"name"`
-	Protocol      string    `json:"protocol" xml:"protocol"`
-	Status        string    `json:"status" xml:"status"`
-	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
+	Arn                   string    `json:"arn" xml:"arn"`
+	Cidr                  string    `json:"cidr" xml:"cidr"`
+	CoreNetworkEndpointId string    `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+	CreatedAt             time.Time `json:"createdAt" xml:"createdAt"`
+	DnsViewId             string    `json:"dnsViewId" xml:"dnsViewId"`
+	Id                    string    `json:"id" xml:"id"`
+	IpAddressType         string    `json:"ipAddressType" xml:"ipAddressType"`
+	Name                  string    `json:"name" xml:"name"`
+	Protocol              string    `json:"protocol" xml:"protocol"`
+	Segment               string    `json:"segment" xml:"segment"`
+	Status                string    `json:"status" xml:"status"`
+	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type DeleteAccessTokenInput struct {
@@ -371,6 +433,23 @@ type DeleteAccessTokenOutput struct {
 	DeletedAt time.Time `json:"deletedAt" xml:"deletedAt"`
 	Id        string    `json:"id" xml:"id"`
 	Status    string    `json:"status" xml:"status"`
+}
+
+type DeleteCoreNetworkEndpointInput struct {
+	CoreNetworkEndpointId string `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+}
+
+type DeleteCoreNetworkEndpointOutput struct {
+	Arn              string                        `json:"arn" xml:"arn"`
+	AvailableRegions Regions                       `json:"availableRegions" xml:"availableRegions"`
+	CoreNetworkArn   string                        `json:"coreNetworkArn" xml:"coreNetworkArn"`
+	CreatedAt        time.Time                     `json:"createdAt" xml:"createdAt"`
+	GlobalResolverId string                        `json:"globalResolverId" xml:"globalResolverId"`
+	Id               string                        `json:"id" xml:"id"`
+	IpAddresses      CoreNetworkEndpointDnsIpItems `json:"ipAddresses" xml:"ipAddresses"`
+	Name             string                        `json:"name" xml:"name"`
+	Status           string                        `json:"status" xml:"status"`
+	UpdatedAt        time.Time                     `json:"updatedAt" xml:"updatedAt"`
 }
 
 type DeleteDNSViewInput struct {
@@ -538,16 +617,18 @@ type GetAccessSourceInput struct {
 }
 
 type GetAccessSourceOutput struct {
-	Arn           string    `json:"arn" xml:"arn"`
-	Cidr          string    `json:"cidr" xml:"cidr"`
-	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
-	DnsViewId     string    `json:"dnsViewId" xml:"dnsViewId"`
-	Id            string    `json:"id" xml:"id"`
-	IpAddressType string    `json:"ipAddressType" xml:"ipAddressType"`
-	Name          string    `json:"name" xml:"name"`
-	Protocol      string    `json:"protocol" xml:"protocol"`
-	Status        string    `json:"status" xml:"status"`
-	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
+	Arn                   string    `json:"arn" xml:"arn"`
+	Cidr                  string    `json:"cidr" xml:"cidr"`
+	CoreNetworkEndpointId string    `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+	CreatedAt             time.Time `json:"createdAt" xml:"createdAt"`
+	DnsViewId             string    `json:"dnsViewId" xml:"dnsViewId"`
+	Id                    string    `json:"id" xml:"id"`
+	IpAddressType         string    `json:"ipAddressType" xml:"ipAddressType"`
+	Name                  string    `json:"name" xml:"name"`
+	Protocol              string    `json:"protocol" xml:"protocol"`
+	Segment               string    `json:"segment" xml:"segment"`
+	Status                string    `json:"status" xml:"status"`
+	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetAccessTokenInput struct {
@@ -566,6 +647,23 @@ type GetAccessTokenOutput struct {
 	Status           string    `json:"status" xml:"status"`
 	UpdatedAt        time.Time `json:"updatedAt" xml:"updatedAt"`
 	Value            string    `json:"value" xml:"value"`
+}
+
+type GetCoreNetworkEndpointInput struct {
+	CoreNetworkEndpointId string `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+}
+
+type GetCoreNetworkEndpointOutput struct {
+	Arn              string                        `json:"arn" xml:"arn"`
+	AvailableRegions Regions                       `json:"availableRegions" xml:"availableRegions"`
+	CoreNetworkArn   string                        `json:"coreNetworkArn" xml:"coreNetworkArn"`
+	CreatedAt        time.Time                     `json:"createdAt" xml:"createdAt"`
+	GlobalResolverId string                        `json:"globalResolverId" xml:"globalResolverId"`
+	Id               string                        `json:"id" xml:"id"`
+	IpAddresses      CoreNetworkEndpointDnsIpItems `json:"ipAddresses" xml:"ipAddresses"`
+	Name             string                        `json:"name" xml:"name"`
+	Status           string                        `json:"status" xml:"status"`
+	UpdatedAt        time.Time                     `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetDNSViewInput struct {
@@ -645,6 +743,7 @@ type GetGlobalResolverOutput struct {
 	Ipv6Addresses       IPv6Addresses `json:"ipv6Addresses" xml:"ipv6Addresses"`
 	Name                string        `json:"name" xml:"name"`
 	ObservabilityRegion string        `json:"observabilityRegion" xml:"observabilityRegion"`
+	PublicIpStatus      string        `json:"publicIpStatus" xml:"publicIpStatus"`
 	Regions             Regions       `json:"regions" xml:"regions"`
 	Status              string        `json:"status" xml:"status"`
 	UpdatedAt           time.Time     `json:"updatedAt" xml:"updatedAt"`
@@ -688,6 +787,7 @@ type GlobalResolversItem struct {
 	Ipv6Addresses       IPv6Addresses `json:"ipv6Addresses" xml:"ipv6Addresses"`
 	Name                string        `json:"name" xml:"name"`
 	ObservabilityRegion string        `json:"observabilityRegion" xml:"observabilityRegion"`
+	PublicIpStatus      string        `json:"publicIpStatus" xml:"publicIpStatus"`
 	Regions             Regions       `json:"regions" xml:"regions"`
 	Status              string        `json:"status" xml:"status"`
 	UpdatedAt           time.Time     `json:"updatedAt" xml:"updatedAt"`
@@ -737,6 +837,17 @@ type ListAccessTokensInput struct {
 type ListAccessTokensOutput struct {
 	AccessTokens AccessTokens `json:"accessTokens" xml:"accessTokens"`
 	NextToken    string       `json:"nextToken" xml:"nextToken"`
+}
+
+type ListCoreNetworkEndpointsInput struct {
+	Filters    Filters `json:"filters" xml:"filters"`
+	MaxResults int32   `json:"maxResults" xml:"maxResults"`
+	NextToken  string  `json:"nextToken" xml:"nextToken"`
+}
+
+type ListCoreNetworkEndpointsOutput struct {
+	CoreNetworkEndpoints CoreNetworkEndpoints `json:"coreNetworkEndpoints" xml:"coreNetworkEndpoints"`
+	NextToken            string               `json:"nextToken" xml:"nextToken"`
 }
 
 type ListDNSViewsInput struct {
@@ -876,22 +987,25 @@ type UntagResourceResponse struct {
 type UpdateAccessSourceInput struct {
 	AccessSourceId string `json:"accessSourceId" xml:"accessSourceId"`
 	Cidr           string `json:"cidr" xml:"cidr"`
+	DnsViewId      string `json:"dnsViewId" xml:"dnsViewId"`
 	IpAddressType  string `json:"ipAddressType" xml:"ipAddressType"`
 	Name           string `json:"name" xml:"name"`
 	Protocol       string `json:"protocol" xml:"protocol"`
 }
 
 type UpdateAccessSourceOutput struct {
-	Arn           string    `json:"arn" xml:"arn"`
-	Cidr          string    `json:"cidr" xml:"cidr"`
-	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
-	DnsViewId     string    `json:"dnsViewId" xml:"dnsViewId"`
-	Id            string    `json:"id" xml:"id"`
-	IpAddressType string    `json:"ipAddressType" xml:"ipAddressType"`
-	Name          string    `json:"name" xml:"name"`
-	Protocol      string    `json:"protocol" xml:"protocol"`
-	Status        string    `json:"status" xml:"status"`
-	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
+	Arn                   string    `json:"arn" xml:"arn"`
+	Cidr                  string    `json:"cidr" xml:"cidr"`
+	CoreNetworkEndpointId string    `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+	CreatedAt             time.Time `json:"createdAt" xml:"createdAt"`
+	DnsViewId             string    `json:"dnsViewId" xml:"dnsViewId"`
+	Id                    string    `json:"id" xml:"id"`
+	IpAddressType         string    `json:"ipAddressType" xml:"ipAddressType"`
+	Name                  string    `json:"name" xml:"name"`
+	Protocol              string    `json:"protocol" xml:"protocol"`
+	Segment               string    `json:"segment" xml:"segment"`
+	Status                string    `json:"status" xml:"status"`
+	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdateAccessTokenInput struct {
@@ -902,6 +1016,25 @@ type UpdateAccessTokenInput struct {
 type UpdateAccessTokenOutput struct {
 	Id   string `json:"id" xml:"id"`
 	Name string `json:"name" xml:"name"`
+}
+
+type UpdateCoreNetworkEndpointInput struct {
+	CoreNetworkEndpointId string              `json:"coreNetworkEndpointId" xml:"coreNetworkEndpointId"`
+	Name                  string              `json:"name" xml:"name"`
+	UpdateIpAddresses     UpdateIpAddressList `json:"updateIpAddresses" xml:"updateIpAddresses"`
+}
+
+type UpdateCoreNetworkEndpointOutput struct {
+	Arn              string                        `json:"arn" xml:"arn"`
+	AvailableRegions Regions                       `json:"availableRegions" xml:"availableRegions"`
+	CoreNetworkArn   string                        `json:"coreNetworkArn" xml:"coreNetworkArn"`
+	CreatedAt        time.Time                     `json:"createdAt" xml:"createdAt"`
+	GlobalResolverId string                        `json:"globalResolverId" xml:"globalResolverId"`
+	Id               string                        `json:"id" xml:"id"`
+	IpAddresses      CoreNetworkEndpointDnsIpItems `json:"ipAddresses" xml:"ipAddresses"`
+	Name             string                        `json:"name" xml:"name"`
+	Status           string                        `json:"status" xml:"status"`
+	UpdatedAt        time.Time                     `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdateDNSViewInput struct {
@@ -981,6 +1114,7 @@ type UpdateGlobalResolverInput struct {
 	IpAddressType       string  `json:"ipAddressType" xml:"ipAddressType"`
 	Name                string  `json:"name" xml:"name"`
 	ObservabilityRegion string  `json:"observabilityRegion" xml:"observabilityRegion"`
+	PublicIpStatus      string  `json:"publicIpStatus" xml:"publicIpStatus"`
 	Regions             Regions `json:"regions" xml:"regions"`
 }
 
@@ -996,6 +1130,7 @@ type UpdateGlobalResolverOutput struct {
 	Ipv6Addresses       IPv6Addresses `json:"ipv6Addresses" xml:"ipv6Addresses"`
 	Name                string        `json:"name" xml:"name"`
 	ObservabilityRegion string        `json:"observabilityRegion" xml:"observabilityRegion"`
+	PublicIpStatus      string        `json:"publicIpStatus" xml:"publicIpStatus"`
 	Regions             Regions       `json:"regions" xml:"regions"`
 	Status              string        `json:"status" xml:"status"`
 	UpdatedAt           time.Time     `json:"updatedAt" xml:"updatedAt"`
@@ -1015,6 +1150,15 @@ type UpdateHostedZoneAssociationOutput struct {
 	ResourceArn    string    `json:"resourceArn" xml:"resourceArn"`
 	Status         string    `json:"status" xml:"status"`
 	UpdatedAt      time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type UpdateIpAddressEntry struct {
+	DnsLabel    string  `json:"dnsLabel" xml:"dnsLabel"`
+	Ipv4Address string  `json:"ipv4Address" xml:"ipv4Address"`
+	Ipv6Address string  `json:"ipv6Address" xml:"ipv6Address"`
+	Operation   string  `json:"operation" xml:"operation"`
+	RegionScope string  `json:"regionScope" xml:"regionScope"`
+	Regions     Regions `json:"regions" xml:"regions"`
 }
 
 type ValidationExceptionField struct {
@@ -1037,6 +1181,12 @@ type BatchDeleteFirewallRuleOutputItems []*BatchDeleteFirewallRuleOutputItem
 type BatchUpdateFirewallRuleInputItems []*BatchUpdateFirewallRuleInputItem
 
 type BatchUpdateFirewallRuleOutputItems []*BatchUpdateFirewallRuleOutputItem
+
+type CoreNetworkEndpointDnsIpInputItems []*CoreNetworkEndpointDnsIpInputItem
+
+type CoreNetworkEndpointDnsIpItems []*CoreNetworkEndpointDnsIpItem
+
+type CoreNetworkEndpoints []*CoreNetworkEndpointsItem
 
 type DNSViews []*DNSViewSummary
 
@@ -1063,6 +1213,8 @@ type SharedDNSViews []*SharedDNSViewSummary
 type Strings []string
 
 type TagKeys []string
+
+type UpdateIpAddressList []*UpdateIpAddressEntry
 
 type ValidationExceptionFieldList []*ValidationExceptionField
 

@@ -142,6 +142,29 @@ type GetCaseResponse struct {
 	Watchers                  Watchers              `json:"watchers" xml:"watchers"`
 }
 
+type GetFindingMetricsRequest struct {
+	EndDate      time.Time `json:"endDate" xml:"endDate"`
+	MembershipId string    `json:"membershipId" xml:"membershipId"`
+	StartDate    time.Time `json:"startDate" xml:"startDate"`
+}
+
+type GetFindingMetricsResponse struct {
+	FindingsEscalated                 int64 `json:"findingsEscalated" xml:"findingsEscalated"`
+	FindingsEscalatedFalsePositive    int64 `json:"findingsEscalatedFalsePositive" xml:"findingsEscalatedFalsePositive"`
+	FindingsEscalatedInProgress       int64 `json:"findingsEscalatedInProgress" xml:"findingsEscalatedInProgress"`
+	FindingsIngestedGuardDuty         int64 `json:"findingsIngestedGuardDuty" xml:"findingsIngestedGuardDuty"`
+	FindingsIngestedSecurityHub       int64 `json:"findingsIngestedSecurityHub" xml:"findingsIngestedSecurityHub"`
+	FindingsInvestigated              int64 `json:"findingsInvestigated" xml:"findingsInvestigated"`
+	FindingsInvestigatedFalsePositive int64 `json:"findingsInvestigatedFalsePositive" xml:"findingsInvestigatedFalsePositive"`
+	FindingsInvestigatedInProgress    int64 `json:"findingsInvestigatedInProgress" xml:"findingsInvestigatedInProgress"`
+	FindingsTriaged                   int64 `json:"findingsTriaged" xml:"findingsTriaged"`
+	FindingsTriagedFalsePositive      int64 `json:"findingsTriagedFalsePositive" xml:"findingsTriagedFalsePositive"`
+	FindingsTriagedInProgress         int64 `json:"findingsTriagedInProgress" xml:"findingsTriagedInProgress"`
+	FindingsTruePositive              int64 `json:"findingsTruePositive" xml:"findingsTruePositive"`
+	PostureFindings                   int64 `json:"postureFindings" xml:"postureFindings"`
+	TotalFindingsInvestigated         int64 `json:"totalFindingsInvestigated" xml:"totalFindingsInvestigated"`
+}
+
 type GetMembershipAccountDetailError struct {
 	AccountId string `json:"accountId" xml:"accountId"`
 	Error     string `json:"error" xml:"error"`

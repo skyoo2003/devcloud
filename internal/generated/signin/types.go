@@ -8,6 +8,35 @@ type AccessToken struct {
 	SessionToken    string `json:"sessionToken" xml:"sessionToken"`
 }
 
+type BatchRevokeSessionError struct {
+	Code       string `json:"code" xml:"code"`
+	Message    string `json:"message" xml:"message"`
+	SessionArn string `json:"sessionArn" xml:"sessionArn"`
+}
+
+type BatchRevokeSessionsInput struct {
+	PrincipalArn string         `json:"principalArn" xml:"principalArn"`
+	Reason       string         `json:"reason" xml:"reason"`
+	SessionArns  SessionArnList `json:"sessionArns" xml:"sessionArns"`
+}
+
+type BatchRevokeSessionsOutput struct {
+	Errors          BatchRevokeSessionErrorList `json:"errors" xml:"errors"`
+	RevokedSessions RevokedSessionList          `json:"revokedSessions" xml:"revokedSessions"`
+}
+
+type CreateBearerTokenRequest struct {
+	DurationSeconds int32  `json:"durationSeconds" xml:"durationSeconds"`
+	GrantType       string `json:"grantType" xml:"grantType"`
+	Resource        string `json:"resource" xml:"resource"`
+}
+
+type CreateBearerTokenResponse struct {
+	AccessToken string `json:"accessToken" xml:"accessToken"`
+	ExpiresIn   int32  `json:"expiresIn" xml:"expiresIn"`
+	TokenType   string `json:"tokenType" xml:"tokenType"`
+}
+
 type CreateOAuth2TokenRequest struct {
 	TokenInput *CreateOAuth2TokenRequestBody `json:"tokenInput" xml:"tokenInput"`
 }
@@ -42,6 +71,25 @@ type CreateOAuth2TokenWithIAMResponse struct {
 	AccessToken string `json:"accessToken" xml:"accessToken"`
 	ExpiresIn   int32  `json:"expiresIn" xml:"expiresIn"`
 	TokenType   string `json:"tokenType" xml:"tokenType"`
+}
+
+type CreateOAuth2TokenWithTokenExchangeRequest struct {
+	Assertion        string `json:"assertion" xml:"assertion"`
+	ClientId         string `json:"clientId" xml:"clientId"`
+	GrantType        string `json:"grantType" xml:"grantType"`
+	Resource         string `json:"resource" xml:"resource"`
+	Scope            string `json:"scope" xml:"scope"`
+	SubjectToken     string `json:"subjectToken" xml:"subjectToken"`
+	SubjectTokenType string `json:"subjectTokenType" xml:"subjectTokenType"`
+}
+
+type CreateOAuth2TokenWithTokenExchangeResponse struct {
+	AccessToken     string `json:"accessToken" xml:"accessToken"`
+	ExpiresIn       int32  `json:"expiresIn" xml:"expiresIn"`
+	IssuedTokenType string `json:"issuedTokenType" xml:"issuedTokenType"`
+	Resource        string `json:"resource" xml:"resource"`
+	Scope           string `json:"scope" xml:"scope"`
+	TokenType       string `json:"tokenType" xml:"tokenType"`
 }
 
 type DeleteConsoleAuthorizationConfigurationInput struct {
@@ -79,6 +127,27 @@ type GetResourcePolicyOutput struct {
 	SigninResourceBasedPolicy *SigninResourceBasedPolicy `json:"signinResourceBasedPolicy" xml:"signinResourceBasedPolicy"`
 }
 
+type GetSessionInput struct {
+	PrincipalArn string `json:"principalArn" xml:"principalArn"`
+	SessionArn   string `json:"sessionArn" xml:"sessionArn"`
+}
+
+type GetSessionOutput struct {
+	ClientId         string `json:"clientId" xml:"clientId"`
+	ClientType       string `json:"clientType" xml:"clientType"`
+	ExpiresAt        int64  `json:"expiresAt" xml:"expiresAt"`
+	IssuedAt         int64  `json:"issuedAt" xml:"issuedAt"`
+	IssuedInRegion   string `json:"issuedInRegion" xml:"issuedInRegion"`
+	LastUsedAt       int64  `json:"lastUsedAt" xml:"lastUsedAt"`
+	OriginSessionArn string `json:"originSessionArn" xml:"originSessionArn"`
+	PrincipalArn     string `json:"principalArn" xml:"principalArn"`
+	Resource         string `json:"resource" xml:"resource"`
+	Role             string `json:"role" xml:"role"`
+	SessionArn       string `json:"sessionArn" xml:"sessionArn"`
+	Status           string `json:"status" xml:"status"`
+	UserAgent        string `json:"userAgent" xml:"userAgent"`
+}
+
 type IntrospectOAuth2TokenWithIAMRequest struct {
 	Token         string `json:"token" xml:"token"`
 	TokenTypeHint string `json:"tokenTypeHint" xml:"tokenTypeHint"`
@@ -109,6 +178,21 @@ type ListResourcePermissionStatementsInput struct {
 type ListResourcePermissionStatementsOutput struct {
 	NextToken            string                       `json:"nextToken" xml:"nextToken"`
 	PermissionStatements PermissionStatementSummaries `json:"permissionStatements" xml:"permissionStatements"`
+}
+
+type ListSessionsInput struct {
+	ClientId     string `json:"clientId" xml:"clientId"`
+	IssuedAfter  int64  `json:"issuedAfter" xml:"issuedAfter"`
+	IssuedBefore int64  `json:"issuedBefore" xml:"issuedBefore"`
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+	PrincipalArn string `json:"principalArn" xml:"principalArn"`
+	Status       string `json:"status" xml:"status"`
+}
+
+type ListSessionsOutput struct {
+	Items     SessionSummaryList `json:"items" xml:"items"`
+	NextToken string             `json:"nextToken" xml:"nextToken"`
 }
 
 type PermissionStatementSummary struct {
@@ -156,10 +240,28 @@ type RevokeOAuth2TokenWithIAMRequest struct {
 type RevokeOAuth2TokenWithIAMResponse struct {
 }
 
+type RevokedSession struct {
+	SessionArn string `json:"sessionArn" xml:"sessionArn"`
+}
+
+type Session struct {
+	ClientId     string `json:"clientId" xml:"clientId"`
+	ClientType   string `json:"clientType" xml:"clientType"`
+	ExpiresAt    int64  `json:"expiresAt" xml:"expiresAt"`
+	IssuedAt     int64  `json:"issuedAt" xml:"issuedAt"`
+	PrincipalArn string `json:"principalArn" xml:"principalArn"`
+	Resource     string `json:"resource" xml:"resource"`
+	Role         string `json:"role" xml:"role"`
+	SessionArn   string `json:"sessionArn" xml:"sessionArn"`
+	Status       string `json:"status" xml:"status"`
+}
+
 type SigninResourceBasedPolicy struct {
 	Statement PolicyStatements `json:"statement" xml:"statement"`
 	Version   string           `json:"version" xml:"version"`
 }
+
+type BatchRevokeSessionErrorList []*BatchRevokeSessionError
 
 type ConditionValues []string
 
@@ -168,6 +270,12 @@ type PermissionStatementSummaries []*PermissionStatementSummary
 type PolicyActions []string
 
 type PolicyStatements []*PolicyStatement
+
+type RevokedSessionList []*RevokedSession
+
+type SessionArnList []string
+
+type SessionSummaryList []*Session
 
 type Condition map[string]ConditionValues
 

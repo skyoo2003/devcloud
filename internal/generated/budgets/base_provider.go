@@ -71,6 +71,14 @@ func (b *BaseProvider) DescribeBudgetPerformanceHistory(ctx context.Context, inp
 	return nil, fmt.Errorf("DescribeBudgetPerformanceHistory: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeBudgetSpend(ctx context.Context, input *DescribeBudgetSpendRequest) (*DescribeBudgetSpendResponse, error) {
+	return nil, fmt.Errorf("DescribeBudgetSpend: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeBudgetSpendForPrincipal(ctx context.Context, input *DescribeBudgetSpendForPrincipalRequest) (*DescribeBudgetSpendForPrincipalResponse, error) {
+	return nil, fmt.Errorf("DescribeBudgetSpendForPrincipal: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeBudgets(ctx context.Context, input *DescribeBudgetsRequest) (*DescribeBudgetsResponse, error) {
 	return nil, fmt.Errorf("DescribeBudgets: %w", ErrNotImplemented)
 }

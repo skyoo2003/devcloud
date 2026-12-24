@@ -6,6 +6,13 @@ import (
 	"time"
 )
 
+type AcceptAgreementApprovalInput struct {
+	BuyerAgreementApprovalApproverInput *BuyerAgreementApprovalApproverInput `json:"buyerAgreementApprovalApproverInput" xml:"buyerAgreementApprovalApproverInput"`
+}
+
+type AcceptAgreementApprovalOutput struct {
+}
+
 type AcceptAgreementCancellationRequestInput struct {
 	AgreementCancellationRequestId string `json:"agreementCancellationRequestId" xml:"agreementCancellationRequestId"`
 	AgreementId                    string `json:"agreementId" xml:"agreementId"`
@@ -52,6 +59,55 @@ type Acceptor struct {
 	AccountId string `json:"accountId" xml:"accountId"`
 }
 
+type AcceptorContact struct {
+	CompanyName  string `json:"companyName" xml:"companyName"`
+	CountryCode  string `json:"countryCode" xml:"countryCode"`
+	EmailAddress string `json:"emailAddress" xml:"emailAddress"`
+	FirstName    string `json:"firstName" xml:"firstName"`
+	LastName     string `json:"lastName" xml:"lastName"`
+}
+
+type AgreementApprovalProposalSummary struct {
+	OfferId         string                     `json:"offerId" xml:"offerId"`
+	OfferSetId      string                     `json:"offerSetId" xml:"offerSetId"`
+	Resources       AgreementApprovalResources `json:"resources" xml:"resources"`
+	VisibilityScope string                     `json:"visibilityScope" xml:"visibilityScope"`
+}
+
+type AgreementApprovalProposer struct {
+	AccountId string `json:"accountId" xml:"accountId"`
+	LegalName string `json:"legalName" xml:"legalName"`
+}
+
+type AgreementApprovalPurchaseOrder struct {
+	ChargeId               string `json:"chargeId" xml:"chargeId"`
+	PurchaseOrderReference string `json:"purchaseOrderReference" xml:"purchaseOrderReference"`
+}
+
+type AgreementApprovalRequester struct {
+	AccountId string `json:"accountId" xml:"accountId"`
+}
+
+type AgreementApprovalResource struct {
+	DeployedOnAws string `json:"deployedOnAws" xml:"deployedOnAws"`
+	Id            string `json:"id" xml:"id"`
+	Name          string `json:"name" xml:"name"`
+	Type          string `json:"type" xml:"type"`
+}
+
+type AgreementApprovalSummary struct {
+	AgreementApprovalId string    `json:"agreementApprovalId" xml:"agreementApprovalId"`
+	AgreementRequestId  string    `json:"agreementRequestId" xml:"agreementRequestId"`
+	ApprovalNeededBy    time.Time `json:"approvalNeededBy" xml:"approvalNeededBy"`
+	ApprovalType        string    `json:"approvalType" xml:"approvalType"`
+	CreatedAt           time.Time `json:"createdAt" xml:"createdAt"`
+	ExpiresAt           time.Time `json:"expiresAt" xml:"expiresAt"`
+	Name                string    `json:"name" xml:"name"`
+	StartedAt           time.Time `json:"startedAt" xml:"startedAt"`
+	Status              string    `json:"status" xml:"status"`
+	UpdatedAt           time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
 type AgreementCancellationRequestSummary struct {
 	AgreementCancellationRequestId string    `json:"agreementCancellationRequestId" xml:"agreementCancellationRequestId"`
 	AgreementId                    string    `json:"agreementId" xml:"agreementId"`
@@ -82,6 +138,14 @@ type AgreementInvoiceLineItemGroupSummary struct {
 	PricingCurrencyAmount *PricingCurrencyAmount `json:"pricingCurrencyAmount" xml:"pricingCurrencyAmount"`
 }
 
+type AgreementRequestSummary struct {
+	AgreementId        string           `json:"agreementId" xml:"agreementId"`
+	AgreementRequestId string           `json:"agreementRequestId" xml:"agreementRequestId"`
+	AgreementType      string           `json:"agreementType" xml:"agreementType"`
+	ProposalSummary    *ProposalSummary `json:"proposalSummary" xml:"proposalSummary"`
+	Status             string           `json:"status" xml:"status"`
+}
+
 type AgreementViewSummary struct {
 	AcceptanceTime            time.Time        `json:"acceptanceTime" xml:"acceptanceTime"`
 	Acceptor                  *Acceptor        `json:"acceptor" xml:"acceptor"`
@@ -91,12 +155,26 @@ type AgreementViewSummary struct {
 	EndTimeBehaviorReasonCode string           `json:"endTimeBehaviorReasonCode" xml:"endTimeBehaviorReasonCode"`
 	EndTimeBehaviorType       string           `json:"endTimeBehaviorType" xml:"endTimeBehaviorType"`
 	Entitlements              EntitlementList  `json:"entitlements" xml:"entitlements"`
+	FreeTrialEndTime          time.Time        `json:"freeTrialEndTime" xml:"freeTrialEndTime"`
+	IncludesContactOfType     ContactTypeList  `json:"includesContactOfType" xml:"includesContactOfType"`
 	InitialAgreementId        string           `json:"initialAgreementId" xml:"initialAgreementId"`
 	LastUpdateTime            time.Time        `json:"lastUpdateTime" xml:"lastUpdateTime"`
 	ProposalSummary           *ProposalSummary `json:"proposalSummary" xml:"proposalSummary"`
 	Proposer                  *Proposer        `json:"proposer" xml:"proposer"`
 	StartTime                 time.Time        `json:"startTime" xml:"startTime"`
 	Status                    string           `json:"status" xml:"status"`
+}
+
+type AwsOrganizationAdminApprover struct {
+	OrganizationId string `json:"organizationId" xml:"organizationId"`
+}
+
+type AwsOrganizationApproverOutcome struct {
+	ApproverOutcomeId string                          `json:"approverOutcomeId" xml:"approverOutcomeId"`
+	Note              string                          `json:"note" xml:"note"`
+	PurchaseOrders    AgreementApprovalPurchaseOrders `json:"purchaseOrders" xml:"purchaseOrders"`
+	Status            string                          `json:"status" xml:"status"`
+	UpdatedAt         time.Time                       `json:"updatedAt" xml:"updatedAt"`
 }
 
 type BatchCreateBillingAdjustmentError struct {
@@ -142,9 +220,90 @@ type BillingAdjustmentSummary struct {
 	UpdatedAt                  time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type BuyerAgreementApproval struct {
+	AgreementApprovalId string                            `json:"agreementApprovalId" xml:"agreementApprovalId"`
+	AgreementRequestId  string                            `json:"agreementRequestId" xml:"agreementRequestId"`
+	ApprovalNeededBy    time.Time                         `json:"approvalNeededBy" xml:"approvalNeededBy"`
+	ApprovalType        string                            `json:"approvalType" xml:"approvalType"`
+	CreatedAt           time.Time                         `json:"createdAt" xml:"createdAt"`
+	ExpiresAt           time.Time                         `json:"expiresAt" xml:"expiresAt"`
+	Levels              BuyerAgreementApprovalLevels      `json:"levels" xml:"levels"`
+	Name                string                            `json:"name" xml:"name"`
+	PlanInput           *BuyerAgreementApprovalPlanInput  `json:"planInput" xml:"planInput"`
+	ProposalSummary     *AgreementApprovalProposalSummary `json:"proposalSummary" xml:"proposalSummary"`
+	Proposer            *AgreementApprovalProposer        `json:"proposer" xml:"proposer"`
+	Requester           *AgreementApprovalRequester       `json:"requester" xml:"requester"`
+	StartedAt           time.Time                         `json:"startedAt" xml:"startedAt"`
+	Status              string                            `json:"status" xml:"status"`
+	UpdatedAt           time.Time                         `json:"updatedAt" xml:"updatedAt"`
+}
+
+type BuyerAgreementApprovalApproverInput struct {
+	AgreementApprovalId         string                          `json:"agreementApprovalId" xml:"agreementApprovalId"`
+	ApproverOutcomeIdToOverride string                          `json:"approverOutcomeIdToOverride" xml:"approverOutcomeIdToOverride"`
+	Note                        string                          `json:"note" xml:"note"`
+	PurchaseOrders              AgreementApprovalPurchaseOrders `json:"purchaseOrders" xml:"purchaseOrders"`
+}
+
+type BuyerAgreementApprovalCriteria struct {
+	RequiredApprovalCount int32 `json:"requiredApprovalCount" xml:"requiredApprovalCount"`
+}
+
+type BuyerAgreementApprovalGroup struct {
+	ApprovalCriteria *BuyerAgreementApprovalCriteria `json:"approvalCriteria" xml:"approvalCriteria"`
+	Approvers        BuyerApproverOutcomes           `json:"approvers" xml:"approvers"`
+}
+
+type BuyerAgreementApprovalLevel struct {
+	Groups BuyerAgreementApprovalGroups `json:"groups" xml:"groups"`
+	Name   string                       `json:"name" xml:"name"`
+}
+
+type BuyerAgreementApprovalPlan struct {
+	Levels        BuyerAgreementApprovalPlanLevels    `json:"levels" xml:"levels"`
+	Name          string                              `json:"name" xml:"name"`
+	PlanReference string                              `json:"planReference" xml:"planReference"`
+	PolicySource  *BuyerAgreementApprovalPolicySource `json:"policySource" xml:"policySource"`
+}
+
+type BuyerAgreementApprovalPlanGroup struct {
+	ApprovalCriteria *BuyerAgreementApprovalCriteria `json:"approvalCriteria" xml:"approvalCriteria"`
+	Approvers        BuyerApprovers                  `json:"approvers" xml:"approvers"`
+}
+
+type BuyerAgreementApprovalPlanInput struct {
+	PlanReference string `json:"planReference" xml:"planReference"`
+	RequesterNote string `json:"requesterNote" xml:"requesterNote"`
+}
+
+type BuyerAgreementApprovalPlanLevel struct {
+	Groups BuyerAgreementApprovalPlanGroups `json:"groups" xml:"groups"`
+	Name   string                           `json:"name" xml:"name"`
+}
+
+type BuyerAgreementApprovalPolicyRule struct {
+	Name string `json:"name" xml:"name"`
+}
+
+type BuyerAgreementApprovalPolicySource struct {
+	ApprovalPolicyId       string                            `json:"approvalPolicyId" xml:"approvalPolicyId"`
+	ApprovalPolicyRevision int64                             `json:"approvalPolicyRevision" xml:"approvalPolicyRevision"`
+	MatchedRules           BuyerAgreementApprovalPolicyRules `json:"matchedRules" xml:"matchedRules"`
+}
+
+type BuyerAgreementApprovalRejectionInput struct {
+	AgreementApprovalId         string `json:"agreementApprovalId" xml:"agreementApprovalId"`
+	ApproverOutcomeIdToOverride string `json:"approverOutcomeIdToOverride" xml:"approverOutcomeIdToOverride"`
+	Note                        string `json:"note" xml:"note"`
+}
+
 type ByolPricingTerm struct {
 	Id   string `json:"id" xml:"id"`
 	Type string `json:"type" xml:"type"`
+}
+
+type CallerIdentity struct {
+	PrincipalArn string `json:"principalArn" xml:"principalArn"`
 }
 
 type CancelAgreementCancellationRequestInput struct {
@@ -188,6 +347,13 @@ type CancelAgreementPaymentRequestOutput struct {
 	UpdatedAt        time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type CancelAgreementRequestInput struct {
+	AgreementRequestId string `json:"agreementRequestId" xml:"agreementRequestId"`
+}
+
+type CancelAgreementRequestOutput struct {
+}
+
 type Charge struct {
 	AgreementId            string    `json:"agreementId" xml:"agreementId"`
 	AgreementType          string    `json:"agreementType" xml:"agreementType"`
@@ -207,6 +373,13 @@ type ChargeSummary struct {
 	ItemizedCharges           ItemizedChargeList `json:"itemizedCharges" xml:"itemizedCharges"`
 	NewAgreementValue         string             `json:"newAgreementValue" xml:"newAgreementValue"`
 	NewAgreementValueAfterTax string             `json:"newAgreementValueAfterTax" xml:"newAgreementValueAfterTax"`
+}
+
+type CommitmentTerm struct {
+	CurrencyCode string `json:"currencyCode" xml:"currencyCode"`
+	Id           string `json:"id" xml:"id"`
+	TotalAmount  string `json:"totalAmount" xml:"totalAmount"`
+	Type         string `json:"type" xml:"type"`
 }
 
 type ConfigurableUpfrontPricingTerm struct {
@@ -234,6 +407,7 @@ type Constraints struct {
 }
 
 type CreateAgreementRequestInput struct {
+	AcceptorContact             *AcceptorContact  `json:"acceptorContact" xml:"acceptorContact"`
 	AgreementProposalIdentifier string            `json:"agreementProposalIdentifier" xml:"agreementProposalIdentifier"`
 	ClientToken                 string            `json:"clientToken" xml:"clientToken"`
 	Intent                      string            `json:"intent" xml:"intent"`
@@ -243,8 +417,12 @@ type CreateAgreementRequestInput struct {
 }
 
 type CreateAgreementRequestOutput struct {
-	AgreementRequestId string         `json:"agreementRequestId" xml:"agreementRequestId"`
-	ChargeSummary      *ChargeSummary `json:"chargeSummary" xml:"chargeSummary"`
+	AgreementRequestId  string         `json:"agreementRequestId" xml:"agreementRequestId"`
+	AgreementType       string         `json:"agreementType" xml:"agreementType"`
+	ApprovalRequirement string         `json:"approvalRequirement" xml:"approvalRequirement"`
+	ChargeSummary       *ChargeSummary `json:"chargeSummary" xml:"chargeSummary"`
+	CreatedAt           time.Time      `json:"createdAt" xml:"createdAt"`
+	Status              string         `json:"status" xml:"status"`
 }
 
 type DescribeAgreementInput struct {
@@ -259,6 +437,7 @@ type DescribeAgreementOutput struct {
 	EndTime            time.Time         `json:"endTime" xml:"endTime"`
 	EndTimeBehavior    *EndTimeBehavior  `json:"endTimeBehavior" xml:"endTimeBehavior"`
 	EstimatedCharges   *EstimatedCharges `json:"estimatedCharges" xml:"estimatedCharges"`
+	FreeTrialSummary   *FreeTrialSummary `json:"freeTrialSummary" xml:"freeTrialSummary"`
 	InitialAgreementId string            `json:"initialAgreementId" xml:"initialAgreementId"`
 	ProposalSummary    *ProposalSummary  `json:"proposalSummary" xml:"proposalSummary"`
 	Proposer           *Proposer         `json:"proposer" xml:"proposer"`
@@ -271,10 +450,51 @@ type Dimension struct {
 	DimensionValue int32  `json:"dimensionValue" xml:"dimensionValue"`
 }
 
+type DimensionDiscount struct {
+	DimensionKey       string `json:"dimensionKey" xml:"dimensionKey"`
+	DiscountPercentage string `json:"discountPercentage" xml:"discountPercentage"`
+}
+
+type DiscountAppliesTo struct {
+	Products ProductList `json:"products" xml:"products"`
+}
+
+type DiscountPricingTerm struct {
+	Discounts DiscountRuleList `json:"discounts" xml:"discounts"`
+	Id        string           `json:"id" xml:"id"`
+	Type      string           `json:"type" xml:"type"`
+}
+
+type DiscountProduct struct {
+	Id string `json:"id" xml:"id"`
+}
+
+type DiscountRule struct {
+	AppliesTo          *DiscountAppliesTo    `json:"appliesTo" xml:"appliesTo"`
+	DimensionDiscounts DimensionDiscountList `json:"dimensionDiscounts" xml:"dimensionDiscounts"`
+	PriceProtection    string                `json:"priceProtection" xml:"priceProtection"`
+}
+
 type DocumentItem struct {
 	Type    string `json:"type" xml:"type"`
 	Url     string `json:"url" xml:"url"`
 	Version string `json:"version" xml:"version"`
+}
+
+type EmailApprover struct {
+	EmailAddress string `json:"emailAddress" xml:"emailAddress"`
+	Name         string `json:"name" xml:"name"`
+}
+
+type EmailApproverOutcome struct {
+	ApproverOutcomeId string                          `json:"approverOutcomeId" xml:"approverOutcomeId"`
+	EmailAddress      string                          `json:"emailAddress" xml:"emailAddress"`
+	Name              string                          `json:"name" xml:"name"`
+	Note              string                          `json:"note" xml:"note"`
+	OverriddenBy      *CallerIdentity                 `json:"overriddenBy" xml:"overriddenBy"`
+	PurchaseOrders    AgreementApprovalPurchaseOrders `json:"purchaseOrders" xml:"purchaseOrders"`
+	Status            string                          `json:"status" xml:"status"`
+	UpdatedAt         time.Time                       `json:"updatedAt" xml:"updatedAt"`
 }
 
 type EndTimeBehavior struct {
@@ -298,12 +518,13 @@ type EstimatedTaxes struct {
 }
 
 type ExpectedCharge struct {
-	Amount         string          `json:"amount" xml:"amount"`
-	AmountAfterTax string          `json:"amountAfterTax" xml:"amountAfterTax"`
-	EstimatedTaxes *EstimatedTaxes `json:"estimatedTaxes" xml:"estimatedTaxes"`
-	Id             string          `json:"id" xml:"id"`
-	Time           time.Time       `json:"time" xml:"time"`
-	Timing         string          `json:"timing" xml:"timing"`
+	Amount                 string          `json:"amount" xml:"amount"`
+	AmountAfterTax         string          `json:"amountAfterTax" xml:"amountAfterTax"`
+	EstimatedTaxes         *EstimatedTaxes `json:"estimatedTaxes" xml:"estimatedTaxes"`
+	Id                     string          `json:"id" xml:"id"`
+	PurchaseOrderReference string          `json:"purchaseOrderReference" xml:"purchaseOrderReference"`
+	Time                   time.Time       `json:"time" xml:"time"`
+	Timing                 string          `json:"timing" xml:"timing"`
 }
 
 type Filter struct {
@@ -331,6 +552,18 @@ type FreeTrialPricingTerm struct {
 	Type     string    `json:"type" xml:"type"`
 }
 
+type FreeTrialSummary struct {
+	TrialEndTime time.Time `json:"trialEndTime" xml:"trialEndTime"`
+}
+
+type GetAgreementApprovalInput struct {
+	AgreementApprovalId string `json:"agreementApprovalId" xml:"agreementApprovalId"`
+}
+
+type GetAgreementApprovalOutput struct {
+	BuyerAgreementApproval *BuyerAgreementApproval `json:"buyerAgreementApproval" xml:"buyerAgreementApproval"`
+}
+
 type GetAgreementCancellationRequestInput struct {
 	AgreementCancellationRequestId string `json:"agreementCancellationRequestId" xml:"agreementCancellationRequestId"`
 	AgreementId                    string `json:"agreementId" xml:"agreementId"`
@@ -345,6 +578,14 @@ type GetAgreementCancellationRequestOutput struct {
 	Status                         string    `json:"status" xml:"status"`
 	StatusMessage                  string    `json:"statusMessage" xml:"statusMessage"`
 	UpdatedAt                      time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetAgreementContactsInput struct {
+	AgreementId string `json:"agreementId" xml:"agreementId"`
+}
+
+type GetAgreementContactsOutput struct {
+	AcceptorContact *AcceptorContact `json:"acceptorContact" xml:"acceptorContact"`
 }
 
 type GetAgreementEntitlementsInput struct {
@@ -364,17 +605,58 @@ type GetAgreementPaymentRequestInput struct {
 }
 
 type GetAgreementPaymentRequestOutput struct {
-	AgreementId      string    `json:"agreementId" xml:"agreementId"`
-	ChargeAmount     string    `json:"chargeAmount" xml:"chargeAmount"`
-	ChargeId         string    `json:"chargeId" xml:"chargeId"`
-	CreatedAt        time.Time `json:"createdAt" xml:"createdAt"`
-	CurrencyCode     string    `json:"currencyCode" xml:"currencyCode"`
-	Description      string    `json:"description" xml:"description"`
-	Name             string    `json:"name" xml:"name"`
-	PaymentRequestId string    `json:"paymentRequestId" xml:"paymentRequestId"`
-	Status           string    `json:"status" xml:"status"`
-	StatusMessage    string    `json:"statusMessage" xml:"statusMessage"`
-	UpdatedAt        time.Time `json:"updatedAt" xml:"updatedAt"`
+	AgreementId        string    `json:"agreementId" xml:"agreementId"`
+	ChargeAmount       string    `json:"chargeAmount" xml:"chargeAmount"`
+	ChargeId           string    `json:"chargeId" xml:"chargeId"`
+	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
+	CurrencyCode       string    `json:"currencyCode" xml:"currencyCode"`
+	Description        string    `json:"description" xml:"description"`
+	InvoiceDescription string    `json:"invoiceDescription" xml:"invoiceDescription"`
+	InvoiceId          string    `json:"invoiceId" xml:"invoiceId"`
+	Name               string    `json:"name" xml:"name"`
+	PaymentRequestId   string    `json:"paymentRequestId" xml:"paymentRequestId"`
+	Status             string    `json:"status" xml:"status"`
+	StatusMessage      string    `json:"statusMessage" xml:"statusMessage"`
+	UpdatedAt          time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type GetAgreementRequestApprovalPlansInput struct {
+	AgreementRequestId string `json:"agreementRequestId" xml:"agreementRequestId"`
+	MaxResults         int32  `json:"maxResults" xml:"maxResults"`
+	NextToken          string `json:"nextToken" xml:"nextToken"`
+}
+
+type GetAgreementRequestApprovalPlansOutput struct {
+	Items     AgreementApprovalPlans `json:"items" xml:"items"`
+	NextToken string                 `json:"nextToken" xml:"nextToken"`
+}
+
+type GetAgreementRequestInput struct {
+	AgreementRequestId string `json:"agreementRequestId" xml:"agreementRequestId"`
+}
+
+type GetAgreementRequestOutput struct {
+	AgreementId         string           `json:"agreementId" xml:"agreementId"`
+	AgreementRequestId  string           `json:"agreementRequestId" xml:"agreementRequestId"`
+	AgreementType       string           `json:"agreementType" xml:"agreementType"`
+	ApprovalRequirement string           `json:"approvalRequirement" xml:"approvalRequirement"`
+	ChargeSummary       *ChargeSummary   `json:"chargeSummary" xml:"chargeSummary"`
+	CreatedAt           time.Time        `json:"createdAt" xml:"createdAt"`
+	Intent              string           `json:"intent" xml:"intent"`
+	ProposalSummary     *ProposalSummary `json:"proposalSummary" xml:"proposalSummary"`
+	Proposer            *Proposer        `json:"proposer" xml:"proposer"`
+	Status              string           `json:"status" xml:"status"`
+}
+
+type GetAgreementRequestTermsInput struct {
+	AgreementRequestId string `json:"agreementRequestId" xml:"agreementRequestId"`
+	MaxResults         int32  `json:"maxResults" xml:"maxResults"`
+	NextToken          string `json:"nextToken" xml:"nextToken"`
+}
+
+type GetAgreementRequestTermsOutput struct {
+	NextToken string                   `json:"nextToken" xml:"nextToken"`
+	Terms     AgreementRequestTermList `json:"terms" xml:"terms"`
 }
 
 type GetAgreementTermsInput struct {
@@ -434,6 +716,21 @@ type LegalTerm struct {
 	Documents DocumentList `json:"documents" xml:"documents"`
 	Id        string       `json:"id" xml:"id"`
 	Type      string       `json:"type" xml:"type"`
+}
+
+type ListAgreementApprovalsInput struct {
+	AgreementRequestId string `json:"agreementRequestId" xml:"agreementRequestId"`
+	ApprovalType       string `json:"approvalType" xml:"approvalType"`
+	Catalog            string `json:"catalog" xml:"catalog"`
+	MaxResults         int32  `json:"maxResults" xml:"maxResults"`
+	NextToken          string `json:"nextToken" xml:"nextToken"`
+	PartyType          string `json:"partyType" xml:"partyType"`
+	Status             string `json:"status" xml:"status"`
+}
+
+type ListAgreementApprovalsOutput struct {
+	Items     AgreementApprovalSummaries `json:"items" xml:"items"`
+	NextToken string                     `json:"nextToken" xml:"nextToken"`
 }
 
 type ListAgreementCancellationRequestsInput struct {
@@ -496,6 +793,19 @@ type ListAgreementPaymentRequestsOutput struct {
 	NextToken string                    `json:"nextToken" xml:"nextToken"`
 }
 
+type ListAgreementRequestsInput struct {
+	Catalog    string `json:"catalog" xml:"catalog"`
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	ResourceId string `json:"resourceId" xml:"resourceId"`
+	Status     string `json:"status" xml:"status"`
+}
+
+type ListAgreementRequestsOutput struct {
+	Items     AgreementRequestSummaryList `json:"items" xml:"items"`
+	NextToken string                      `json:"nextToken" xml:"nextToken"`
+}
+
 type ListBillingAdjustmentRequestsInput struct {
 	AgreementId   string    `json:"agreementId" xml:"agreementId"`
 	AgreementType string    `json:"agreementType" xml:"agreementType"`
@@ -524,6 +834,7 @@ type PaymentRequestSummary struct {
 	ChargeId         string    `json:"chargeId" xml:"chargeId"`
 	CreatedAt        time.Time `json:"createdAt" xml:"createdAt"`
 	CurrencyCode     string    `json:"currencyCode" xml:"currencyCode"`
+	InvoiceId        string    `json:"invoiceId" xml:"invoiceId"`
 	Name             string    `json:"name" xml:"name"`
 	PaymentRequestId string    `json:"paymentRequestId" xml:"paymentRequestId"`
 	Status           string    `json:"status" xml:"status"`
@@ -559,10 +870,25 @@ type PricingCurrencyAmount struct {
 	MaxAdjustmentAmount string `json:"maxAdjustmentAmount" xml:"maxAdjustmentAmount"`
 }
 
+type ProcurementToolApprover struct {
+	Name string `json:"name" xml:"name"`
+}
+
+type ProcurementToolApproverOutcome struct {
+	ApproverOutcomeId string                          `json:"approverOutcomeId" xml:"approverOutcomeId"`
+	Name              string                          `json:"name" xml:"name"`
+	Note              string                          `json:"note" xml:"note"`
+	OverriddenBy      *CallerIdentity                 `json:"overriddenBy" xml:"overriddenBy"`
+	PurchaseOrders    AgreementApprovalPurchaseOrders `json:"purchaseOrders" xml:"purchaseOrders"`
+	Status            string                          `json:"status" xml:"status"`
+	UpdatedAt         time.Time                       `json:"updatedAt" xml:"updatedAt"`
+}
+
 type ProposalSummary struct {
-	OfferId    string    `json:"offerId" xml:"offerId"`
-	OfferSetId string    `json:"offerSetId" xml:"offerSetId"`
-	Resources  Resources `json:"resources" xml:"resources"`
+	OfferId          string    `json:"offerId" xml:"offerId"`
+	OfferSetId       string    `json:"offerSetId" xml:"offerSetId"`
+	PrincipalOfferId string    `json:"principalOfferId" xml:"principalOfferId"`
+	Resources        Resources `json:"resources" xml:"resources"`
 }
 
 type Proposer struct {
@@ -577,8 +903,9 @@ type PurchaseOrder struct {
 }
 
 type RateCardItem struct {
-	DimensionKey string `json:"dimensionKey" xml:"dimensionKey"`
-	Price        string `json:"price" xml:"price"`
+	DimensionKey   string            `json:"dimensionKey" xml:"dimensionKey"`
+	Price          string            `json:"price" xml:"price"`
+	RegionalPrices RegionalPriceList `json:"regionalPrices" xml:"regionalPrices"`
 }
 
 type RecurringPaymentTerm struct {
@@ -587,6 +914,18 @@ type RecurringPaymentTerm struct {
 	Id            string `json:"id" xml:"id"`
 	Price         string `json:"price" xml:"price"`
 	Type          string `json:"type" xml:"type"`
+}
+
+type RegionalPrice struct {
+	Price  string `json:"price" xml:"price"`
+	Region string `json:"region" xml:"region"`
+}
+
+type RejectAgreementApprovalInput struct {
+	BuyerAgreementApprovalRejectionInput *BuyerAgreementApprovalRejectionInput `json:"buyerAgreementApprovalRejectionInput" xml:"buyerAgreementApprovalRejectionInput"`
+}
+
+type RejectAgreementApprovalOutput struct {
 }
 
 type RejectAgreementCancellationRequestInput struct {
@@ -695,28 +1034,40 @@ type SendAgreementCancellationRequestOutput struct {
 }
 
 type SendAgreementPaymentRequestInput struct {
-	AgreementId  string `json:"agreementId" xml:"agreementId"`
-	ChargeAmount string `json:"chargeAmount" xml:"chargeAmount"`
-	ClientToken  string `json:"clientToken" xml:"clientToken"`
-	Description  string `json:"description" xml:"description"`
-	Name         string `json:"name" xml:"name"`
-	TermId       string `json:"termId" xml:"termId"`
+	AgreementId        string `json:"agreementId" xml:"agreementId"`
+	ChargeAmount       string `json:"chargeAmount" xml:"chargeAmount"`
+	ClientToken        string `json:"clientToken" xml:"clientToken"`
+	Description        string `json:"description" xml:"description"`
+	InvoiceDescription string `json:"invoiceDescription" xml:"invoiceDescription"`
+	Name               string `json:"name" xml:"name"`
+	TermId             string `json:"termId" xml:"termId"`
 }
 
 type SendAgreementPaymentRequestOutput struct {
-	AgreementId      string    `json:"agreementId" xml:"agreementId"`
-	ChargeAmount     string    `json:"chargeAmount" xml:"chargeAmount"`
-	CreatedAt        time.Time `json:"createdAt" xml:"createdAt"`
-	CurrencyCode     string    `json:"currencyCode" xml:"currencyCode"`
-	Description      string    `json:"description" xml:"description"`
-	Name             string    `json:"name" xml:"name"`
-	PaymentRequestId string    `json:"paymentRequestId" xml:"paymentRequestId"`
-	Status           string    `json:"status" xml:"status"`
+	AgreementId        string    `json:"agreementId" xml:"agreementId"`
+	ChargeAmount       string    `json:"chargeAmount" xml:"chargeAmount"`
+	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
+	CurrencyCode       string    `json:"currencyCode" xml:"currencyCode"`
+	Description        string    `json:"description" xml:"description"`
+	InvoiceDescription string    `json:"invoiceDescription" xml:"invoiceDescription"`
+	Name               string    `json:"name" xml:"name"`
+	PaymentRequestId   string    `json:"paymentRequestId" xml:"paymentRequestId"`
+	Status             string    `json:"status" xml:"status"`
 }
 
 type Sort struct {
 	SortBy    string `json:"sortBy" xml:"sortBy"`
 	SortOrder string `json:"sortOrder" xml:"sortOrder"`
+}
+
+type StartAgreementApprovalsInput struct {
+	AgreementRequestId string                          `json:"agreementRequestId" xml:"agreementRequestId"`
+	PlanInputs         AgreementApprovalPlanInputs     `json:"planInputs" xml:"planInputs"`
+	PurchaseOrders     AgreementApprovalPurchaseOrders `json:"purchaseOrders" xml:"purchaseOrders"`
+}
+
+type StartAgreementApprovalsOutput struct {
+	ApprovalSummaries AgreementApprovalSummaries `json:"approvalSummaries" xml:"approvalSummaries"`
 }
 
 type SupportTerm struct {
@@ -767,11 +1118,12 @@ type ValidityTerm struct {
 }
 
 type VariablePaymentTerm struct {
-	Configuration        *VariablePaymentTermConfiguration `json:"configuration" xml:"configuration"`
-	CurrencyCode         string                            `json:"currencyCode" xml:"currencyCode"`
-	Id                   string                            `json:"id" xml:"id"`
-	MaxTotalChargeAmount string                            `json:"maxTotalChargeAmount" xml:"maxTotalChargeAmount"`
-	Type                 string                            `json:"type" xml:"type"`
+	Configuration                    *VariablePaymentTermConfiguration  `json:"configuration" xml:"configuration"`
+	CurrencyCode                     string                             `json:"currencyCode" xml:"currencyCode"`
+	Id                               string                             `json:"id" xml:"id"`
+	MaxTotalChargeAmount             string                             `json:"maxTotalChargeAmount" xml:"maxTotalChargeAmount"`
+	PaymentRequestApprovalStrategies PaymentRequestApprovalStrategyList `json:"paymentRequestApprovalStrategies" xml:"paymentRequestApprovalStrategies"`
+	Type                             string                             `json:"type" xml:"type"`
 }
 
 type VariablePaymentTermConfiguration struct {
@@ -781,11 +1133,25 @@ type VariablePaymentTermConfiguration struct {
 
 type AcceptedTermList []interface{}
 
+type AgreementApprovalPlanInputs []interface{}
+
+type AgreementApprovalPlans []interface{}
+
+type AgreementApprovalPurchaseOrders []*AgreementApprovalPurchaseOrder
+
+type AgreementApprovalResources []*AgreementApprovalResource
+
+type AgreementApprovalSummaries []*AgreementApprovalSummary
+
 type AgreementCancellationRequestSummaryList []*AgreementCancellationRequestSummary
 
 type AgreementEntitlementList []*AgreementEntitlement
 
 type AgreementInvoiceLineItemGroupSummaries []*AgreementInvoiceLineItemGroupSummary
+
+type AgreementRequestSummaryList []*AgreementRequestSummary
+
+type AgreementRequestTermList []interface{}
 
 type AgreementViewSummaryList []*AgreementViewSummary
 
@@ -797,11 +1163,31 @@ type BatchCreateBillingAdjustmentRequestEntryList []*BatchCreateBillingAdjustmen
 
 type BillingAdjustmentSummaryList []*BillingAdjustmentSummary
 
+type BuyerAgreementApprovalGroups []*BuyerAgreementApprovalGroup
+
+type BuyerAgreementApprovalLevels []*BuyerAgreementApprovalLevel
+
+type BuyerAgreementApprovalPlanGroups []*BuyerAgreementApprovalPlanGroup
+
+type BuyerAgreementApprovalPlanLevels []*BuyerAgreementApprovalPlanLevel
+
+type BuyerAgreementApprovalPolicyRules []*BuyerAgreementApprovalPolicyRule
+
+type BuyerApproverOutcomes []interface{}
+
+type BuyerApprovers []interface{}
+
 type Charges []*Charge
 
 type ConfigurableUpfrontRateCardList []*ConfigurableUpfrontRateCardItem
 
+type ContactTypeList []string
+
+type DimensionDiscountList []*DimensionDiscount
+
 type DimensionList []*Dimension
+
+type DiscountRuleList []*DiscountRule
 
 type DocumentList []*DocumentItem
 
@@ -817,13 +1203,19 @@ type GrantList []*GrantItem
 
 type ItemizedChargeList []*ItemizedCharge
 
+type PaymentRequestApprovalStrategyList []string
+
 type PaymentRequestSummaryList []*PaymentRequestSummary
 
 type PaymentScheduleEntryList []*PaymentScheduleEntry
 
+type ProductList []*DiscountProduct
+
 type PurchaseOrders []*PurchaseOrder
 
 type RateCardList []*RateCardItem
+
+type RegionalPriceList []*RegionalPrice
 
 type RequestedTermList []*RequestedTerm
 
@@ -840,6 +1232,16 @@ type UsageBasedRateCardList []*UsageBasedRateCardItem
 type ValidationExceptionFieldList []*ValidationExceptionField
 
 type AcceptedTerm interface{}
+
+type AgreementApprovalPlan interface{}
+
+type AgreementApprovalPlanInput interface{}
+
+type AgreementRequestTerm interface{}
+
+type Approver interface{}
+
+type ApproverOutcome interface{}
 
 type PriceIncrease interface{}
 

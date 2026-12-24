@@ -35,6 +35,14 @@ func (b *BaseProvider) BatchDeleteThreatModels(ctx context.Context, input *Batch
 	return nil, fmt.Errorf("BatchDeleteThreatModels: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) BatchDisassociateFindingIssue(ctx context.Context, input *BatchDisassociateFindingIssueInput) (*BatchDisassociateFindingIssueOutput, error) {
+	return nil, fmt.Errorf("BatchDisassociateFindingIssue: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchExportFindings(ctx context.Context, input *BatchExportFindingsInput) (*BatchExportFindingsOutput, error) {
+	return nil, fmt.Errorf("BatchExportFindings: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchGetAgentSpaces(ctx context.Context, input *BatchGetAgentSpacesInput) (*BatchGetAgentSpacesOutput, error) {
 	return nil, fmt.Errorf("BatchGetAgentSpaces: %w", ErrNotImplemented)
 }
@@ -203,6 +211,10 @@ func (b *BaseProvider) InitiateProviderRegistration(ctx context.Context, input *
 	return nil, fmt.Errorf("InitiateProviderRegistration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListActorMessages(ctx context.Context, input *ListActorMessagesInput) (*ListActorMessagesOutput, error) {
+	return nil, fmt.Errorf("ListActorMessages: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListAgentSpaces(ctx context.Context, input *ListAgentSpacesInput) (*ListAgentSpacesOutput, error) {
 	return nil, fmt.Errorf("ListAgentSpaces: %w", ErrNotImplemented)
 }
@@ -295,6 +307,10 @@ func (b *BaseProvider) ListThreats(ctx context.Context, input *ListThreatsInput)
 	return nil, fmt.Errorf("ListThreats: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ResumePentestJob(ctx context.Context, input *ResumePentestJobInput) (*ResumePentestJobOutput, error) {
+	return nil, fmt.Errorf("ResumePentestJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartCodeRemediation(ctx context.Context, input *StartCodeRemediationInput) (*StartCodeRemediationOutput, error) {
 	return nil, fmt.Errorf("StartCodeRemediation: %w", ErrNotImplemented)
 }
@@ -349,6 +365,10 @@ func (b *BaseProvider) UpdateFinding(ctx context.Context, input *UpdateFindingIn
 
 func (b *BaseProvider) UpdateIntegratedResources(ctx context.Context, input *UpdateIntegratedResourcesInput) (*UpdateIntegratedResourcesOutput, error) {
 	return nil, fmt.Errorf("UpdateIntegratedResources: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateIntegration(ctx context.Context, input *UpdateIntegrationInput) (*UpdateIntegrationOutput, error) {
+	return nil, fmt.Errorf("UpdateIntegration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdatePentest(ctx context.Context, input *UpdatePentestInput) (*UpdatePentestOutput, error) {

@@ -24,6 +24,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/ListEntities", Operation: "ListEntities"},
 	{Method: "POST", Pattern: "/ListTagsForResource", Operation: "ListTagsForResource"},
 	{Method: "POST", Pattern: "/PutResourcePolicy", Operation: "PutResourcePolicy"},
+	{Method: "POST", Pattern: "/StartAssessment", Operation: "StartAssessment"},
 	{Method: "POST", Pattern: "/StartChangeSet", Operation: "StartChangeSet"},
 	{Method: "POST", Pattern: "/TagResource", Operation: "TagResource"},
 	{Method: "POST", Pattern: "/UntagResource", Operation: "UntagResource"},

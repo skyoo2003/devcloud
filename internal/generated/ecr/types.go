@@ -95,6 +95,7 @@ type CreatePullThroughCacheRuleRequest struct {
 	UpstreamRegistry         string `json:"upstreamRegistry" xml:"upstreamRegistry"`
 	UpstreamRegistryUrl      string `json:"upstreamRegistryUrl" xml:"upstreamRegistryUrl"`
 	UpstreamRepositoryPrefix string `json:"upstreamRepositoryPrefix" xml:"upstreamRepositoryPrefix"`
+	UpstreamRoleArn          string `json:"upstreamRoleArn" xml:"upstreamRoleArn"`
 }
 
 type CreatePullThroughCacheRuleResponse struct {
@@ -106,6 +107,7 @@ type CreatePullThroughCacheRuleResponse struct {
 	UpstreamRegistry         string    `json:"upstreamRegistry" xml:"upstreamRegistry"`
 	UpstreamRegistryUrl      string    `json:"upstreamRegistryUrl" xml:"upstreamRegistryUrl"`
 	UpstreamRepositoryPrefix string    `json:"upstreamRepositoryPrefix" xml:"upstreamRepositoryPrefix"`
+	UpstreamRoleArn          string    `json:"upstreamRoleArn" xml:"upstreamRoleArn"`
 }
 
 type CreateRepositoryCreationTemplateRequest struct {
@@ -185,6 +187,7 @@ type DeletePullThroughCacheRuleResponse struct {
 	RegistryId               string    `json:"registryId" xml:"registryId"`
 	UpstreamRegistryUrl      string    `json:"upstreamRegistryUrl" xml:"upstreamRegistryUrl"`
 	UpstreamRepositoryPrefix string    `json:"upstreamRepositoryPrefix" xml:"upstreamRepositoryPrefix"`
+	UpstreamRoleArn          string    `json:"upstreamRoleArn" xml:"upstreamRoleArn"`
 }
 
 type DeleteRegistryPolicyRequest struct {
@@ -193,6 +196,10 @@ type DeleteRegistryPolicyRequest struct {
 type DeleteRegistryPolicyResponse struct {
 	PolicyText string `json:"policyText" xml:"policyText"`
 	RegistryId string `json:"registryId" xml:"registryId"`
+}
+
+type DeleteReplication struct {
+	Enabled bool `json:"enabled" xml:"enabled"`
 }
 
 type DeleteRepositoryCreationTemplateRequest struct {
@@ -320,6 +327,27 @@ type DescribeRegistryRequest struct {
 type DescribeRegistryResponse struct {
 	RegistryId               string                    `json:"registryId" xml:"registryId"`
 	ReplicationConfiguration *ReplicationConfiguration `json:"replicationConfiguration" xml:"replicationConfiguration"`
+}
+
+type DescribeReplicationBackfillResultsRequest struct {
+	MaxResults            int32  `json:"maxResults" xml:"maxResults"`
+	NextToken             string `json:"nextToken" xml:"nextToken"`
+	RegistryId            string `json:"registryId" xml:"registryId"`
+	ReplicationBackfillId string `json:"replicationBackfillId" xml:"replicationBackfillId"`
+	ResultStatusFilter    string `json:"resultStatusFilter" xml:"resultStatusFilter"`
+}
+
+type DescribeReplicationBackfillResultsResponse struct {
+	Destination           *ReplicationDestination       `json:"destination" xml:"destination"`
+	EndedAt               time.Time                     `json:"endedAt" xml:"endedAt"`
+	FailureCode           string                        `json:"failureCode" xml:"failureCode"`
+	NextToken             string                        `json:"nextToken" xml:"nextToken"`
+	Progress              *ReplicationBackfillProgress  `json:"progress" xml:"progress"`
+	RegistryId            string                        `json:"registryId" xml:"registryId"`
+	ReplicationBackfillId string                        `json:"replicationBackfillId" xml:"replicationBackfillId"`
+	Results               ReplicationBackfillResultList `json:"results" xml:"results"`
+	StartedAt             time.Time                     `json:"startedAt" xml:"startedAt"`
+	Status                string                        `json:"status" xml:"status"`
 }
 
 type DescribeRepositoriesRequest struct {
@@ -659,6 +687,18 @@ type ListPullTimeUpdateExclusionsResponse struct {
 	PullTimeUpdateExclusions PullTimeUpdateExclusionList `json:"pullTimeUpdateExclusions" xml:"pullTimeUpdateExclusions"`
 }
 
+type ListReplicationBackfillsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	RegistryId string `json:"registryId" xml:"registryId"`
+}
+
+type ListReplicationBackfillsResponse struct {
+	Backfills  ReplicationBackfillSummaryList `json:"backfills" xml:"backfills"`
+	NextToken  string                         `json:"nextToken" xml:"nextToken"`
+	RegistryId string                         `json:"registryId" xml:"registryId"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 }
@@ -690,6 +730,7 @@ type PullThroughCacheRule struct {
 	UpstreamRegistry         string    `json:"upstreamRegistry" xml:"upstreamRegistry"`
 	UpstreamRegistryUrl      string    `json:"upstreamRegistryUrl" xml:"upstreamRegistryUrl"`
 	UpstreamRepositoryPrefix string    `json:"upstreamRepositoryPrefix" xml:"upstreamRepositoryPrefix"`
+	UpstreamRoleArn          string    `json:"upstreamRoleArn" xml:"upstreamRoleArn"`
 }
 
 type PutAccountSettingRequest struct {
@@ -815,6 +856,31 @@ type Remediation struct {
 	Recommendation *Recommendation `json:"recommendation" xml:"recommendation"`
 }
 
+type ReplicationBackfillProgress struct {
+	CompletedReplicationCount int32                `json:"completedReplicationCount" xml:"completedReplicationCount"`
+	FailedReplicationCount    int32                `json:"failedReplicationCount" xml:"failedReplicationCount"`
+	FailureCodes              ReplicationErrorList `json:"failureCodes" xml:"failureCodes"`
+	TotalReplicationCount     int32                `json:"totalReplicationCount" xml:"totalReplicationCount"`
+}
+
+type ReplicationBackfillResult struct {
+	FailureCode          string               `json:"failureCode" xml:"failureCode"`
+	ImageId              *ImageIdentifier     `json:"imageId" xml:"imageId"`
+	RepositoryName       string               `json:"repositoryName" xml:"repositoryName"`
+	Status               string               `json:"status" xml:"status"`
+	SubImageFailureCodes ReplicationErrorList `json:"subImageFailureCodes" xml:"subImageFailureCodes"`
+}
+
+type ReplicationBackfillSummary struct {
+	Destination           *ReplicationDestination      `json:"destination" xml:"destination"`
+	EndedAt               time.Time                    `json:"endedAt" xml:"endedAt"`
+	FailureCode           string                       `json:"failureCode" xml:"failureCode"`
+	Progress              *ReplicationBackfillProgress `json:"progress" xml:"progress"`
+	ReplicationBackfillId string                       `json:"replicationBackfillId" xml:"replicationBackfillId"`
+	StartedAt             time.Time                    `json:"startedAt" xml:"startedAt"`
+	Status                string                       `json:"status" xml:"status"`
+}
+
 type ReplicationConfiguration struct {
 	Rules ReplicationRuleList `json:"rules" xml:"rules"`
 }
@@ -825,6 +891,7 @@ type ReplicationDestination struct {
 }
 
 type ReplicationRule struct {
+	DeleteReplication *DeleteReplication         `json:"deleteReplication" xml:"deleteReplication"`
 	Destinations      ReplicationDestinationList `json:"destinations" xml:"destinations"`
 	RepositoryFilters RepositoryFilterList       `json:"repositoryFilters" xml:"repositoryFilters"`
 }
@@ -948,6 +1015,32 @@ type StartLifecyclePolicyPreviewResponse struct {
 	Status              string `json:"status" xml:"status"`
 }
 
+type StartReplicationBackfillRequest struct {
+	Destination *ReplicationDestination `json:"destination" xml:"destination"`
+	RegistryId  string                  `json:"registryId" xml:"registryId"`
+}
+
+type StartReplicationBackfillResponse struct {
+	Destination           *ReplicationDestination `json:"destination" xml:"destination"`
+	RegistryId            string                  `json:"registryId" xml:"registryId"`
+	ReplicationBackfillId string                  `json:"replicationBackfillId" xml:"replicationBackfillId"`
+	StartedAt             time.Time               `json:"startedAt" xml:"startedAt"`
+	Status                string                  `json:"status" xml:"status"`
+}
+
+type StopReplicationBackfillRequest struct {
+	RegistryId            string `json:"registryId" xml:"registryId"`
+	ReplicationBackfillId string `json:"replicationBackfillId" xml:"replicationBackfillId"`
+}
+
+type StopReplicationBackfillResponse struct {
+	Destination           *ReplicationDestination `json:"destination" xml:"destination"`
+	RegistryId            string                  `json:"registryId" xml:"registryId"`
+	ReplicationBackfillId string                  `json:"replicationBackfillId" xml:"replicationBackfillId"`
+	StartedAt             time.Time               `json:"startedAt" xml:"startedAt"`
+	Status                string                  `json:"status" xml:"status"`
+}
+
 type SubjectIdentifier struct {
 	ImageDigest string `json:"imageDigest" xml:"imageDigest"`
 }
@@ -997,6 +1090,7 @@ type UpdatePullThroughCacheRuleRequest struct {
 	CustomRoleArn       string `json:"customRoleArn" xml:"customRoleArn"`
 	EcrRepositoryPrefix string `json:"ecrRepositoryPrefix" xml:"ecrRepositoryPrefix"`
 	RegistryId          string `json:"registryId" xml:"registryId"`
+	UpstreamRoleArn     string `json:"upstreamRoleArn" xml:"upstreamRoleArn"`
 }
 
 type UpdatePullThroughCacheRuleResponse struct {
@@ -1006,6 +1100,7 @@ type UpdatePullThroughCacheRuleResponse struct {
 	RegistryId               string    `json:"registryId" xml:"registryId"`
 	UpdatedAt                time.Time `json:"updatedAt" xml:"updatedAt"`
 	UpstreamRepositoryPrefix string    `json:"upstreamRepositoryPrefix" xml:"upstreamRepositoryPrefix"`
+	UpstreamRoleArn          string    `json:"upstreamRoleArn" xml:"upstreamRoleArn"`
 }
 
 type UpdateRepositoryCreationTemplateRequest struct {
@@ -1056,6 +1151,7 @@ type ValidatePullThroughCacheRuleResponse struct {
 	RegistryId               string `json:"registryId" xml:"registryId"`
 	UpstreamRegistryUrl      string `json:"upstreamRegistryUrl" xml:"upstreamRegistryUrl"`
 	UpstreamRepositoryPrefix string `json:"upstreamRepositoryPrefix" xml:"upstreamRepositoryPrefix"`
+	UpstreamRoleArn          string `json:"upstreamRoleArn" xml:"upstreamRoleArn"`
 }
 
 type VulnerablePackage struct {
@@ -1134,7 +1230,13 @@ type RegistryScanningRuleList []*RegistryScanningRule
 
 type RelatedVulnerabilitiesList []string
 
+type ReplicationBackfillResultList []*ReplicationBackfillResult
+
+type ReplicationBackfillSummaryList []*ReplicationBackfillSummary
+
 type ReplicationDestinationList []*ReplicationDestination
+
+type ReplicationErrorList []string
 
 type ReplicationRuleList []*ReplicationRule
 

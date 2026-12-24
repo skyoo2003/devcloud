@@ -31,6 +31,10 @@ func (b *BaseProvider) BatchGetVpcEndpoint(ctx context.Context, input *BatchGetV
 	return nil, fmt.Errorf("BatchGetVpcEndpoint: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelIngestionJob(ctx context.Context, input *CancelIngestionJobRequest) (*CancelIngestionJobResponse, error) {
+	return nil, fmt.Errorf("CancelIngestionJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateAccessPolicy(ctx context.Context, input *CreateAccessPolicyRequest) (*CreateAccessPolicyResponse, error) {
 	return nil, fmt.Errorf("CreateAccessPolicy: %w", ErrNotImplemented)
 }
@@ -45,6 +49,14 @@ func (b *BaseProvider) CreateCollectionGroup(ctx context.Context, input *CreateC
 
 func (b *BaseProvider) CreateIndex(ctx context.Context, input *CreateIndexRequest) (*CreateIndexResponse, error) {
 	return nil, fmt.Errorf("CreateIndex: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateIngestionJob(ctx context.Context, input *CreateIngestionJobRequest) (*CreateIngestionJobResponse, error) {
+	return nil, fmt.Errorf("CreateIngestionJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateIngestionStream(ctx context.Context, input *CreateIngestionStreamRequest) (*CreateIngestionStreamResponse, error) {
+	return nil, fmt.Errorf("CreateIngestionStream: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateLifecyclePolicy(ctx context.Context, input *CreateLifecyclePolicyRequest) (*CreateLifecyclePolicyResponse, error) {
@@ -79,6 +91,10 @@ func (b *BaseProvider) DeleteIndex(ctx context.Context, input *DeleteIndexReques
 	return nil, fmt.Errorf("DeleteIndex: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteIngestionStream(ctx context.Context, input *DeleteIngestionStreamRequest) (*DeleteIngestionStreamResponse, error) {
+	return nil, fmt.Errorf("DeleteIngestionStream: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteLifecyclePolicy(ctx context.Context, input *DeleteLifecyclePolicyRequest) (*DeleteLifecyclePolicyResponse, error) {
 	return nil, fmt.Errorf("DeleteLifecyclePolicy: %w", ErrNotImplemented)
 }
@@ -107,6 +123,14 @@ func (b *BaseProvider) GetIndex(ctx context.Context, input *GetIndexRequest) (*G
 	return nil, fmt.Errorf("GetIndex: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetIngestionJob(ctx context.Context, input *GetIngestionJobRequest) (*GetIngestionJobResponse, error) {
+	return nil, fmt.Errorf("GetIngestionJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIngestionStream(ctx context.Context, input *GetIngestionStreamRequest) (*GetIngestionStreamResponse, error) {
+	return nil, fmt.Errorf("GetIngestionStream: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetPoliciesStats(ctx context.Context, input *GetPoliciesStatsRequest) (*GetPoliciesStatsResponse, error) {
 	return nil, fmt.Errorf("GetPoliciesStats: %w", ErrNotImplemented)
 }
@@ -129,6 +153,14 @@ func (b *BaseProvider) ListCollectionGroups(ctx context.Context, input *ListColl
 
 func (b *BaseProvider) ListCollections(ctx context.Context, input *ListCollectionsRequest) (*ListCollectionsResponse, error) {
 	return nil, fmt.Errorf("ListCollections: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListIngestionJobs(ctx context.Context, input *ListIngestionJobsRequest) (*ListIngestionJobsResponse, error) {
+	return nil, fmt.Errorf("ListIngestionJobs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListIngestionStreams(ctx context.Context, input *ListIngestionStreamsRequest) (*ListIngestionStreamsResponse, error) {
+	return nil, fmt.Errorf("ListIngestionStreams: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListLifecyclePolicies(ctx context.Context, input *ListLifecyclePoliciesRequest) (*ListLifecyclePoliciesResponse, error) {

@@ -87,6 +87,10 @@ func (b *BaseProvider) CreateDataSource(ctx context.Context, input *CreateDataSo
 	return nil, fmt.Errorf("CreateDataSource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateDesignation(ctx context.Context, input *CreateDesignationInput) (*CreateDesignationOutput, error) {
+	return nil, fmt.Errorf("CreateDesignation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateDomain(ctx context.Context, input *CreateDomainInput) (*CreateDomainOutput, error) {
 	return nil, fmt.Errorf("CreateDomain: %w", ErrNotImplemented)
 }
@@ -197,6 +201,10 @@ func (b *BaseProvider) DeleteDataProduct(ctx context.Context, input *DeleteDataP
 
 func (b *BaseProvider) DeleteDataSource(ctx context.Context, input *DeleteDataSourceInput) (*DeleteDataSourceOutput, error) {
 	return nil, fmt.Errorf("DeleteDataSource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDesignation(ctx context.Context, input *DeleteDesignationInput) (*DeleteDesignationOutput, error) {
+	return nil, fmt.Errorf("DeleteDesignation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteDomain(ctx context.Context, input *DeleteDomainInput) (*DeleteDomainOutput, error) {
@@ -325,6 +333,10 @@ func (b *BaseProvider) GetDataSource(ctx context.Context, input *GetDataSourceIn
 
 func (b *BaseProvider) GetDataSourceRun(ctx context.Context, input *GetDataSourceRunInput) (*GetDataSourceRunOutput, error) {
 	return nil, fmt.Errorf("GetDataSourceRun: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDesignation(ctx context.Context, input *GetDesignationInput) (*GetDesignationOutput, error) {
+	return nil, fmt.Errorf("GetDesignation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetDomain(ctx context.Context, input *GetDomainInput) (*GetDomainOutput, error) {
@@ -481,6 +493,10 @@ func (b *BaseProvider) ListDataSourceRuns(ctx context.Context, input *ListDataSo
 
 func (b *BaseProvider) ListDataSources(ctx context.Context, input *ListDataSourcesInput) (*ListDataSourcesOutput, error) {
 	return nil, fmt.Errorf("ListDataSources: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDesignations(ctx context.Context, input *ListDesignationsInput) (*ListDesignationsOutput, error) {
+	return nil, fmt.Errorf("ListDesignations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListDomainUnitsForParent(ctx context.Context, input *ListDomainUnitsForParentInput) (*ListDomainUnitsForParentOutput, error) {
@@ -691,12 +707,20 @@ func (b *BaseProvider) UpdateAssetFilter(ctx context.Context, input *UpdateAsset
 	return nil, fmt.Errorf("UpdateAssetFilter: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateAssetOwner(ctx context.Context, input *UpdateAssetOwnerInput) (*UpdateAssetOwnerOutput, error) {
+	return nil, fmt.Errorf("UpdateAssetOwner: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateConnection(ctx context.Context, input *UpdateConnectionInput) (*UpdateConnectionOutput, error) {
 	return nil, fmt.Errorf("UpdateConnection: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateDataSource(ctx context.Context, input *UpdateDataSourceInput) (*UpdateDataSourceOutput, error) {
 	return nil, fmt.Errorf("UpdateDataSource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateDesignation(ctx context.Context, input *UpdateDesignationInput) (*UpdateDesignationOutput, error) {
+	return nil, fmt.Errorf("UpdateDesignation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateDomain(ctx context.Context, input *UpdateDomainInput) (*UpdateDomainOutput, error) {

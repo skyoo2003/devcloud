@@ -46,6 +46,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/setdefaultpermissionversion", Operation: "SetDefaultPermissionVersion"},
 	{Method: "POST", Pattern: "/tagresource", Operation: "TagResource"},
 	{Method: "POST", Pattern: "/untagresource", Operation: "UntagResource"},
+	{Method: "POST", Pattern: "/updatepermission", Operation: "UpdatePermission"},
 	{Method: "POST", Pattern: "/updateresourceshare", Operation: "UpdateResourceShare"},
 }
 

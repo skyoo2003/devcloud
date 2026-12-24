@@ -16,6 +16,12 @@ type AccountQuota struct {
 	Used             int64  `json:"used" xml:"Used"`
 }
 
+type AddDBClusterToDBClusterGroupMessage struct {
+	DBClusterGroupIdentifier  string `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupUpgradeWave int32  `json:"dBClusterGroupUpgradeWave" xml:"DBClusterGroupUpgradeWave"`
+	DBClusterIdentifier       string `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+}
+
 type AddRoleToDBClusterMessage struct {
 	DBClusterIdentifier string `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	FeatureName         string `json:"featureName" xml:"FeatureName"`
@@ -52,13 +58,15 @@ type AdditionalStorageVolume struct {
 }
 
 type AdditionalStorageVolumeOutput struct {
-	AllocatedStorage    int32  `json:"allocatedStorage" xml:"AllocatedStorage"`
-	IOPS                int32  `json:"iOPS" xml:"IOPS"`
-	MaxAllocatedStorage int32  `json:"maxAllocatedStorage" xml:"MaxAllocatedStorage"`
-	StorageThroughput   int32  `json:"storageThroughput" xml:"StorageThroughput"`
-	StorageType         string `json:"storageType" xml:"StorageType"`
-	StorageVolumeStatus string `json:"storageVolumeStatus" xml:"StorageVolumeStatus"`
-	VolumeName          string `json:"volumeName" xml:"VolumeName"`
+	AllocatedStorage                int32  `json:"allocatedStorage" xml:"AllocatedStorage"`
+	IOPS                            int32  `json:"iOPS" xml:"IOPS"`
+	MaxAllocatedStorage             int32  `json:"maxAllocatedStorage" xml:"MaxAllocatedStorage"`
+	StorageOperationPercentProgress int32  `json:"storageOperationPercentProgress" xml:"StorageOperationPercentProgress"`
+	StorageOperationStatus          string `json:"storageOperationStatus" xml:"StorageOperationStatus"`
+	StorageThroughput               int32  `json:"storageThroughput" xml:"StorageThroughput"`
+	StorageType                     string `json:"storageType" xml:"StorageType"`
+	StorageVolumeStatus             string `json:"storageVolumeStatus" xml:"StorageVolumeStatus"`
+	VolumeName                      string `json:"volumeName" xml:"VolumeName"`
 }
 
 type ApplyPendingMaintenanceActionMessage struct {
@@ -102,6 +110,11 @@ type AvailableAdditionalStorageVolumesOption struct {
 	SupportsStorageThroughput  bool    `json:"supportsStorageThroughput" xml:"SupportsStorageThroughput"`
 }
 
+type AvailableCapacityPerAvailabilityZone struct {
+	AvailabilityZone  string `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailableCapacity int32  `json:"availableCapacity" xml:"AvailableCapacity"`
+}
+
 type AvailableProcessorFeature struct {
 	AllowedValues string `json:"allowedValues" xml:"AllowedValues"`
 	DefaultValue  string `json:"defaultValue" xml:"DefaultValue"`
@@ -132,6 +145,43 @@ type BlueGreenDeployment struct {
 type BlueGreenDeploymentTask struct {
 	Name   string `json:"name" xml:"Name"`
 	Status string `json:"status" xml:"Status"`
+}
+
+type Branch struct {
+	BranchArn                        string                         `json:"branchArn" xml:"BranchArn"`
+	BranchCreateTime                 time.Time                      `json:"branchCreateTime" xml:"BranchCreateTime"`
+	BranchExpiryTime                 time.Time                      `json:"branchExpiryTime" xml:"BranchExpiryTime"`
+	BranchName                       string                         `json:"branchName" xml:"BranchName"`
+	BranchResourceId                 string                         `json:"branchResourceId" xml:"BranchResourceId"`
+	DBClusterParameterGroup          string                         `json:"dBClusterParameterGroup" xml:"DBClusterParameterGroup"`
+	DBSubnetGroup                    string                         `json:"dBSubnetGroup" xml:"DBSubnetGroup"`
+	Endpoint                         string                         `json:"endpoint" xml:"Endpoint"`
+	Engine                           string                         `json:"engine" xml:"Engine"`
+	EngineVersion                    string                         `json:"engineVersion" xml:"EngineVersion"`
+	HttpEndpointEnabled              bool                           `json:"httpEndpointEnabled" xml:"HttpEndpointEnabled"`
+	IAMDatabaseAuthenticationEnabled bool                           `json:"iAMDatabaseAuthenticationEnabled" xml:"IAMDatabaseAuthenticationEnabled"`
+	InternetAccessGatewayEnabled     bool                           `json:"internetAccessGatewayEnabled" xml:"InternetAccessGatewayEnabled"`
+	Port                             int32                          `json:"port" xml:"Port"`
+	RootArn                          string                         `json:"rootArn" xml:"RootArn"`
+	ScalingConfiguration             *BranchScalingConfiguration    `json:"scalingConfiguration" xml:"ScalingConfiguration"`
+	SourceArn                        string                         `json:"sourceArn" xml:"SourceArn"`
+	Status                           string                         `json:"status" xml:"Status"`
+	TagList                          TagList                        `json:"tagList" xml:"TagList"`
+	TtlSeconds                       int64                          `json:"ttlSeconds" xml:"TtlSeconds"`
+	VpcSecurityGroups                VpcSecurityGroupMembershipList `json:"vpcSecurityGroups" xml:"VpcSecurityGroups"`
+}
+
+type BranchScalingConfiguration struct {
+	MaxCapacity           float64 `json:"maxCapacity" xml:"MaxCapacity"`
+	SecondsUntilAutoPause int32   `json:"secondsUntilAutoPause" xml:"SecondsUntilAutoPause"`
+}
+
+type CancelDBCapacityReservationRequest struct {
+	DBCapacityReservationIdentifier string `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
+}
+
+type CancelDBCapacityReservationResponse struct {
+	DBCapacityReservation *DBCapacityReservation `json:"dBCapacityReservation" xml:"DBCapacityReservation"`
 }
 
 type CancelExportTaskMessage struct {
@@ -177,11 +227,13 @@ type ClusterPendingModifiedValues struct {
 	DBClusterIdentifier              string                         `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	EngineVersion                    string                         `json:"engineVersion" xml:"EngineVersion"`
 	IAMDatabaseAuthenticationEnabled bool                           `json:"iAMDatabaseAuthenticationEnabled" xml:"IAMDatabaseAuthenticationEnabled"`
+	InternetAccessGatewayEnabled     bool                           `json:"internetAccessGatewayEnabled" xml:"InternetAccessGatewayEnabled"`
 	Iops                             int32                          `json:"iops" xml:"Iops"`
 	MasterUserPassword               string                         `json:"masterUserPassword" xml:"MasterUserPassword"`
 	PendingCloudwatchLogsExports     *PendingCloudwatchLogsExports  `json:"pendingCloudwatchLogsExports" xml:"PendingCloudwatchLogsExports"`
 	RdsCustomClusterConfiguration    *RdsCustomClusterConfiguration `json:"rdsCustomClusterConfiguration" xml:"RdsCustomClusterConfiguration"`
 	StorageType                      string                         `json:"storageType" xml:"StorageType"`
+	VPCNetworkingEnabled             bool                           `json:"vPCNetworkingEnabled" xml:"VPCNetworkingEnabled"`
 }
 
 type ConnectionPoolConfiguration struct {
@@ -241,17 +293,18 @@ type CopyDBParameterGroupResult struct {
 }
 
 type CopyDBSnapshotMessage struct {
-	CopyOptionGroup              bool    `json:"copyOptionGroup" xml:"CopyOptionGroup"`
-	CopyTags                     bool    `json:"copyTags" xml:"CopyTags"`
-	KmsKeyId                     string  `json:"kmsKeyId" xml:"KmsKeyId"`
-	OptionGroupName              string  `json:"optionGroupName" xml:"OptionGroupName"`
-	PreSignedUrl                 string  `json:"preSignedUrl" xml:"PreSignedUrl"`
-	SnapshotAvailabilityZone     string  `json:"snapshotAvailabilityZone" xml:"SnapshotAvailabilityZone"`
-	SnapshotTarget               string  `json:"snapshotTarget" xml:"SnapshotTarget"`
-	SourceDBSnapshotIdentifier   string  `json:"sourceDBSnapshotIdentifier" xml:"SourceDBSnapshotIdentifier"`
-	Tags                         TagList `json:"tags" xml:"Tags"`
-	TargetCustomAvailabilityZone string  `json:"targetCustomAvailabilityZone" xml:"TargetCustomAvailabilityZone"`
-	TargetDBSnapshotIdentifier   string  `json:"targetDBSnapshotIdentifier" xml:"TargetDBSnapshotIdentifier"`
+	CopyOptionGroup              bool                 `json:"copyOptionGroup" xml:"CopyOptionGroup"`
+	CopyTags                     bool                 `json:"copyTags" xml:"CopyTags"`
+	KmsKeyId                     string               `json:"kmsKeyId" xml:"KmsKeyId"`
+	OptionGroupName              string               `json:"optionGroupName" xml:"OptionGroupName"`
+	PreSignedUrl                 string               `json:"preSignedUrl" xml:"PreSignedUrl"`
+	SnapshotAvailabilityZone     string               `json:"snapshotAvailabilityZone" xml:"SnapshotAvailabilityZone"`
+	SnapshotTarget               string               `json:"snapshotTarget" xml:"SnapshotTarget"`
+	SourceDBSnapshotIdentifier   string               `json:"sourceDBSnapshotIdentifier" xml:"SourceDBSnapshotIdentifier"`
+	TagSpecifications            TagSpecificationList `json:"tagSpecifications" xml:"TagSpecifications"`
+	Tags                         TagList              `json:"tags" xml:"Tags"`
+	TargetCustomAvailabilityZone string               `json:"targetCustomAvailabilityZone" xml:"TargetCustomAvailabilityZone"`
+	TargetDBSnapshotIdentifier   string               `json:"targetDBSnapshotIdentifier" xml:"TargetDBSnapshotIdentifier"`
 }
 
 type CopyDBSnapshotResult struct {
@@ -270,22 +323,36 @@ type CopyOptionGroupResult struct {
 }
 
 type CreateBlueGreenDeploymentRequest struct {
-	BlueGreenDeploymentName           string  `json:"blueGreenDeploymentName" xml:"BlueGreenDeploymentName"`
-	Source                            string  `json:"source" xml:"Source"`
-	Tags                              TagList `json:"tags" xml:"Tags"`
-	TargetAllocatedStorage            int32   `json:"targetAllocatedStorage" xml:"TargetAllocatedStorage"`
-	TargetDBClusterParameterGroupName string  `json:"targetDBClusterParameterGroupName" xml:"TargetDBClusterParameterGroupName"`
-	TargetDBInstanceClass             string  `json:"targetDBInstanceClass" xml:"TargetDBInstanceClass"`
-	TargetDBParameterGroupName        string  `json:"targetDBParameterGroupName" xml:"TargetDBParameterGroupName"`
-	TargetEngineVersion               string  `json:"targetEngineVersion" xml:"TargetEngineVersion"`
-	TargetIops                        int32   `json:"targetIops" xml:"TargetIops"`
-	TargetStorageThroughput           int32   `json:"targetStorageThroughput" xml:"TargetStorageThroughput"`
-	TargetStorageType                 string  `json:"targetStorageType" xml:"TargetStorageType"`
-	UpgradeTargetStorageConfig        bool    `json:"upgradeTargetStorageConfig" xml:"UpgradeTargetStorageConfig"`
+	BlueGreenDeploymentName           string                          `json:"blueGreenDeploymentName" xml:"BlueGreenDeploymentName"`
+	Source                            string                          `json:"source" xml:"Source"`
+	Tags                              TagList                         `json:"tags" xml:"Tags"`
+	TargetAllocatedStorage            int32                           `json:"targetAllocatedStorage" xml:"TargetAllocatedStorage"`
+	TargetDBClusterParameterGroupName string                          `json:"targetDBClusterParameterGroupName" xml:"TargetDBClusterParameterGroupName"`
+	TargetDBInstanceClass             string                          `json:"targetDBInstanceClass" xml:"TargetDBInstanceClass"`
+	TargetDBParameterGroupName        string                          `json:"targetDBParameterGroupName" xml:"TargetDBParameterGroupName"`
+	TargetEngineVersion               string                          `json:"targetEngineVersion" xml:"TargetEngineVersion"`
+	TargetIops                        int32                           `json:"targetIops" xml:"TargetIops"`
+	TargetResourceConfigurations      TargetResourceConfigurationList `json:"targetResourceConfigurations" xml:"TargetResourceConfigurations"`
+	TargetStorageThroughput           int32                           `json:"targetStorageThroughput" xml:"TargetStorageThroughput"`
+	TargetStorageType                 string                          `json:"targetStorageType" xml:"TargetStorageType"`
+	UpgradeTargetStorageConfig        bool                            `json:"upgradeTargetStorageConfig" xml:"UpgradeTargetStorageConfig"`
 }
 
 type CreateBlueGreenDeploymentResponse struct {
 	BlueGreenDeployment *BlueGreenDeployment `json:"blueGreenDeployment" xml:"BlueGreenDeployment"`
+}
+
+type CreateBranchMessage struct {
+	BranchName                string                      `json:"branchName" xml:"BranchName"`
+	ScalingConfiguration      *BranchScalingConfiguration `json:"scalingConfiguration" xml:"ScalingConfiguration"`
+	SourceBranchName          string                      `json:"sourceBranchName" xml:"SourceBranchName"`
+	SourceDBClusterIdentifier string                      `json:"sourceDBClusterIdentifier" xml:"SourceDBClusterIdentifier"`
+	Tags                      TagList                     `json:"tags" xml:"Tags"`
+	TtlSeconds                int64                       `json:"ttlSeconds" xml:"TtlSeconds"`
+}
+
+type CreateBranchResult struct {
+	Branch *Branch `json:"branch" xml:"Branch"`
 }
 
 type CreateCustomDBEngineVersionMessage struct {
@@ -303,6 +370,23 @@ type CreateCustomDBEngineVersionMessage struct {
 	UseAwsProvidedLatestImage             bool       `json:"useAwsProvidedLatestImage" xml:"UseAwsProvidedLatestImage"`
 }
 
+type CreateDBCapacityReservationRequest struct {
+	AvailabilityZones           AvailabilityZones `json:"availabilityZones" xml:"AvailabilityZones"`
+	CapacityPerAvailabilityZone int32             `json:"capacityPerAvailabilityZone" xml:"CapacityPerAvailabilityZone"`
+	CommitmentDuration          int64             `json:"commitmentDuration" xml:"CommitmentDuration"`
+	DBCapacityReservationName   string            `json:"dBCapacityReservationName" xml:"DBCapacityReservationName"`
+	DBInstanceClass             string            `json:"dBInstanceClass" xml:"DBInstanceClass"`
+	EndDate                     time.Time         `json:"endDate" xml:"EndDate"`
+	Engine                      string            `json:"engine" xml:"Engine"`
+	LicenseModel                string            `json:"licenseModel" xml:"LicenseModel"`
+	StartDate                   time.Time         `json:"startDate" xml:"StartDate"`
+	Tags                        TagList           `json:"tags" xml:"Tags"`
+}
+
+type CreateDBCapacityReservationResponse struct {
+	DBCapacityReservation *DBCapacityReservation `json:"dBCapacityReservation" xml:"DBCapacityReservation"`
+}
+
 type CreateDBClusterEndpointMessage struct {
 	DBClusterEndpointIdentifier string     `json:"dBClusterEndpointIdentifier" xml:"DBClusterEndpointIdentifier"`
 	DBClusterIdentifier         string     `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
@@ -312,8 +396,39 @@ type CreateDBClusterEndpointMessage struct {
 	Tags                        TagList    `json:"tags" xml:"Tags"`
 }
 
+type CreateDBClusterGroupMessage struct {
+	AdminUserPassword            string                        `json:"adminUserPassword" xml:"AdminUserPassword"`
+	AdminUsername                string                        `json:"adminUsername" xml:"AdminUsername"`
+	BackupRetentionPeriod        int32                         `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	CopyTagsToSnapshot           bool                          `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBClusterGroupIdentifier     string                        `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DeletionProtection           bool                          `json:"deletionProtection" xml:"DeletionProtection"`
+	EnableRouting                bool                          `json:"enableRouting" xml:"EnableRouting"`
+	Engine                       string                        `json:"engine" xml:"Engine"`
+	PreferredBackupWindow        string                        `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
+	PreferredMaintenanceWindow   string                        `json:"preferredMaintenanceWindow" xml:"PreferredMaintenanceWindow"`
+	RoutingEndpointConfiguration *RoutingEndpointConfiguration `json:"routingEndpointConfiguration" xml:"RoutingEndpointConfiguration"`
+	TagSpecifications            TagSpecificationList          `json:"tagSpecifications" xml:"TagSpecifications"`
+	Tags                         TagList                       `json:"tags" xml:"Tags"`
+}
+
+type CreateDBClusterGroupResult struct {
+	DBClusterGroup *DBClusterGroup `json:"dBClusterGroup" xml:"DBClusterGroup"`
+}
+
+type CreateDBClusterGroupSnapshotMessage struct {
+	DBClusterGroupIdentifier         string  `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupSnapshotIdentifier string  `json:"dBClusterGroupSnapshotIdentifier" xml:"DBClusterGroupSnapshotIdentifier"`
+	Tags                             TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateDBClusterGroupSnapshotResult struct {
+	DBClusterGroupSnapshot *DBClusterGroupSnapshot `json:"dBClusterGroupSnapshot" xml:"DBClusterGroupSnapshot"`
+}
+
 type CreateDBClusterMessage struct {
 	AllocatedStorage                   int32                             `json:"allocatedStorage" xml:"AllocatedStorage"`
+	AssociatedRoles                    DBClusterAssociatedRoles          `json:"associatedRoles" xml:"AssociatedRoles"`
 	AutoMinorVersionUpgrade            bool                              `json:"autoMinorVersionUpgrade" xml:"AutoMinorVersionUpgrade"`
 	AvailabilityZones                  AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
 	BacktrackWindow                    int64                             `json:"backtrackWindow" xml:"BacktrackWindow"`
@@ -336,9 +451,11 @@ type CreateDBClusterMessage struct {
 	EnableGlobalWriteForwarding        bool                              `json:"enableGlobalWriteForwarding" xml:"EnableGlobalWriteForwarding"`
 	EnableHttpEndpoint                 bool                              `json:"enableHttpEndpoint" xml:"EnableHttpEndpoint"`
 	EnableIAMDatabaseAuthentication    bool                              `json:"enableIAMDatabaseAuthentication" xml:"EnableIAMDatabaseAuthentication"`
+	EnableInternetAccessGateway        bool                              `json:"enableInternetAccessGateway" xml:"EnableInternetAccessGateway"`
 	EnableLimitlessDatabase            bool                              `json:"enableLimitlessDatabase" xml:"EnableLimitlessDatabase"`
 	EnableLocalWriteForwarding         bool                              `json:"enableLocalWriteForwarding" xml:"EnableLocalWriteForwarding"`
 	EnablePerformanceInsights          bool                              `json:"enablePerformanceInsights" xml:"EnablePerformanceInsights"`
+	EnableVPCNetworking                bool                              `json:"enableVPCNetworking" xml:"EnableVPCNetworking"`
 	Engine                             string                            `json:"engine" xml:"Engine"`
 	EngineLifecycleSupport             string                            `json:"engineLifecycleSupport" xml:"EngineLifecycleSupport"`
 	EngineMode                         string                            `json:"engineMode" xml:"EngineMode"`
@@ -410,6 +527,7 @@ type CreateDBInstanceMessage struct {
 	CharacterSetName                   string                       `json:"characterSetName" xml:"CharacterSetName"`
 	CopyTagsToSnapshot                 bool                         `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	CustomIamInstanceProfile           string                       `json:"customIamInstanceProfile" xml:"CustomIamInstanceProfile"`
+	DBCapacityReservationIdentifier    string                       `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBClusterIdentifier                string                       `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBInstanceClass                    string                       `json:"dBInstanceClass" xml:"DBInstanceClass"`
 	DBInstanceIdentifier               string                       `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
@@ -478,6 +596,7 @@ type CreateDBInstanceReadReplicaMessage struct {
 	CACertificateIdentifier            string                       `json:"cACertificateIdentifier" xml:"CACertificateIdentifier"`
 	CopyTagsToSnapshot                 bool                         `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	CustomIamInstanceProfile           string                       `json:"customIamInstanceProfile" xml:"CustomIamInstanceProfile"`
+	DBCapacityReservationIdentifier    string                       `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBInstanceClass                    string                       `json:"dBInstanceClass" xml:"DBInstanceClass"`
 	DBInstanceIdentifier               string                       `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
 	DBParameterGroupName               string                       `json:"dBParameterGroupName" xml:"DBParameterGroupName"`
@@ -615,6 +734,20 @@ type CreateDBSubnetGroupResult struct {
 	DBSubnetGroup *DBSubnetGroup `json:"dBSubnetGroup" xml:"DBSubnetGroup"`
 }
 
+type CreateDataGroupMessage struct {
+	AdditionalEncryptionContext EncryptionContextMap `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
+	DBClusterIdentifier         string               `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	DataGroupEndpointName       string               `json:"dataGroupEndpointName" xml:"DataGroupEndpointName"`
+	DataGroupName               string               `json:"dataGroupName" xml:"DataGroupName"`
+	EnableEndpoint              bool                 `json:"enableEndpoint" xml:"EnableEndpoint"`
+	KmsKeyId                    string               `json:"kmsKeyId" xml:"KmsKeyId"`
+	Tags                        TagList              `json:"tags" xml:"Tags"`
+}
+
+type CreateDataGroupResult struct {
+	DataGroup *DataGroup `json:"dataGroup" xml:"DataGroup"`
+}
+
 type CreateEventSubscriptionMessage struct {
 	Enabled          bool                `json:"enabled" xml:"Enabled"`
 	EventCategories  EventCategoriesList `json:"eventCategories" xml:"EventCategories"`
@@ -648,6 +781,7 @@ type CreateGlobalClusterResult struct {
 type CreateIntegrationMessage struct {
 	AdditionalEncryptionContext EncryptionContextMap `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
 	DataFilter                  string               `json:"dataFilter" xml:"DataFilter"`
+	DataRules                   string               `json:"dataRules" xml:"DataRules"`
 	Description                 string               `json:"description" xml:"Description"`
 	IntegrationName             string               `json:"integrationName" xml:"IntegrationName"`
 	KMSKeyId                    string               `json:"kMSKeyId" xml:"KMSKeyId"`
@@ -689,6 +823,28 @@ type CustomDBEngineVersionAMI struct {
 	Status  string `json:"status" xml:"Status"`
 }
 
+type DBCapacityReservation struct {
+	AvailableCapacityPerAvailabilityZoneList AvailableCapacityPerAvailabilityZoneList `json:"availableCapacityPerAvailabilityZoneList" xml:"AvailableCapacityPerAvailabilityZoneList"`
+	CommitmentInfo                           *DBCapacityReservationCommitmentInfo     `json:"commitmentInfo" xml:"CommitmentInfo"`
+	CreateDate                               time.Time                                `json:"createDate" xml:"CreateDate"`
+	DBCapacityReservationArn                 string                                   `json:"dBCapacityReservationArn" xml:"DBCapacityReservationArn"`
+	DBCapacityReservationIdentifier          string                                   `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
+	DBCapacityReservationName                string                                   `json:"dBCapacityReservationName" xml:"DBCapacityReservationName"`
+	DBInstanceClass                          string                                   `json:"dBInstanceClass" xml:"DBInstanceClass"`
+	EndDate                                  time.Time                                `json:"endDate" xml:"EndDate"`
+	Engine                                   string                                   `json:"engine" xml:"Engine"`
+	LicenseModel                             string                                   `json:"licenseModel" xml:"LicenseModel"`
+	ReservedCapacityPerAvailabilityZone      int32                                    `json:"reservedCapacityPerAvailabilityZone" xml:"ReservedCapacityPerAvailabilityZone"`
+	StartDate                                time.Time                                `json:"startDate" xml:"StartDate"`
+	State                                    string                                   `json:"state" xml:"State"`
+	TagList                                  TagList                                  `json:"tagList" xml:"TagList"`
+}
+
+type DBCapacityReservationCommitmentInfo struct {
+	CommitmentEndDate                    time.Time `json:"commitmentEndDate" xml:"CommitmentEndDate"`
+	CommittedCapacityPerAvailabilityZone int32     `json:"committedCapacityPerAvailabilityZone" xml:"CommittedCapacityPerAvailabilityZone"`
+}
+
 type DBCluster struct {
 	ActivityStreamKinesisStreamName        string                                `json:"activityStreamKinesisStreamName" xml:"ActivityStreamKinesisStreamName"`
 	ActivityStreamKmsKeyId                 string                                `json:"activityStreamKmsKeyId" xml:"ActivityStreamKmsKeyId"`
@@ -711,8 +867,11 @@ type DBCluster struct {
 	ClusterScalabilityType                 string                                `json:"clusterScalabilityType" xml:"ClusterScalabilityType"`
 	CopyTagsToSnapshot                     bool                                  `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	CrossAccountClone                      bool                                  `json:"crossAccountClone" xml:"CrossAccountClone"`
+	CustomDataGroupPresent                 bool                                  `json:"customDataGroupPresent" xml:"CustomDataGroupPresent"`
 	CustomEndpoints                        StringList                            `json:"customEndpoints" xml:"CustomEndpoints"`
 	DBClusterArn                           string                                `json:"dBClusterArn" xml:"DBClusterArn"`
+	DBClusterGroupIdentifier               string                                `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupUpgradeWave              int32                                 `json:"dBClusterGroupUpgradeWave" xml:"DBClusterGroupUpgradeWave"`
 	DBClusterIdentifier                    string                                `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBClusterInstanceClass                 string                                `json:"dBClusterInstanceClass" xml:"DBClusterInstanceClass"`
 	DBClusterMembers                       DBClusterMemberList                   `json:"dBClusterMembers" xml:"DBClusterMembers"`
@@ -720,6 +879,7 @@ type DBCluster struct {
 	DBClusterParameterGroup                string                                `json:"dBClusterParameterGroup" xml:"DBClusterParameterGroup"`
 	DBSubnetGroup                          string                                `json:"dBSubnetGroup" xml:"DBSubnetGroup"`
 	DBSystemId                             string                                `json:"dBSystemId" xml:"DBSystemId"`
+	DataGroupDomainIdentifier              string                                `json:"dataGroupDomainIdentifier" xml:"DataGroupDomainIdentifier"`
 	DatabaseInsightsMode                   string                                `json:"databaseInsightsMode" xml:"DatabaseInsightsMode"`
 	DatabaseName                           string                                `json:"databaseName" xml:"DatabaseName"`
 	DbClusterResourceId                    string                                `json:"dbClusterResourceId" xml:"DbClusterResourceId"`
@@ -780,12 +940,18 @@ type DBCluster struct {
 	VpcSecurityGroups                      VpcSecurityGroupMembershipList        `json:"vpcSecurityGroups" xml:"VpcSecurityGroups"`
 }
 
+type DBClusterAssociatedRole struct {
+	FeatureName string `json:"featureName" xml:"FeatureName"`
+	RoleArn     string `json:"roleArn" xml:"RoleArn"`
+}
+
 type DBClusterAutomatedBackup struct {
 	AllocatedStorage                 int32             `json:"allocatedStorage" xml:"AllocatedStorage"`
 	AvailabilityZones                AvailabilityZones `json:"availabilityZones" xml:"AvailabilityZones"`
 	AwsBackupRecoveryPointArn        string            `json:"awsBackupRecoveryPointArn" xml:"AwsBackupRecoveryPointArn"`
 	BackupRetentionPeriod            int32             `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
 	ClusterCreateTime                time.Time         `json:"clusterCreateTime" xml:"ClusterCreateTime"`
+	CustomDataGroupPresent           bool              `json:"customDataGroupPresent" xml:"CustomDataGroupPresent"`
 	DBClusterArn                     string            `json:"dBClusterArn" xml:"DBClusterArn"`
 	DBClusterAutomatedBackupsArn     string            `json:"dBClusterAutomatedBackupsArn" xml:"DBClusterAutomatedBackupsArn"`
 	DBClusterIdentifier              string            `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
@@ -856,6 +1022,88 @@ type DBClusterEndpointMessage struct {
 	Marker             string                `json:"marker" xml:"Marker"`
 }
 
+type DBClusterGroup struct {
+	AdminUsername                    string                               `json:"adminUsername" xml:"AdminUsername"`
+	BackupRetentionPeriod            int32                                `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	CopyTagsToSnapshot               bool                                 `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBClusterGroupArn                string                               `json:"dBClusterGroupArn" xml:"DBClusterGroupArn"`
+	DBClusterGroupCreateTime         time.Time                            `json:"dBClusterGroupCreateTime" xml:"DBClusterGroupCreateTime"`
+	DBClusterGroupIdentifier         string                               `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupMembers            DBClusterGroupMemberList             `json:"dBClusterGroupMembers" xml:"DBClusterGroupMembers"`
+	DBClusterGroupResourceId         string                               `json:"dBClusterGroupResourceId" xml:"DBClusterGroupResourceId"`
+	DeletionProtection               bool                                 `json:"deletionProtection" xml:"DeletionProtection"`
+	EarliestRestorableTime           time.Time                            `json:"earliestRestorableTime" xml:"EarliestRestorableTime"`
+	Engine                           string                               `json:"engine" xml:"Engine"`
+	LatestRestorableTime             time.Time                            `json:"latestRestorableTime" xml:"LatestRestorableTime"`
+	MaxEngineVersion                 string                               `json:"maxEngineVersion" xml:"MaxEngineVersion"`
+	MinEngineVersion                 string                               `json:"minEngineVersion" xml:"MinEngineVersion"`
+	PendingModifiedValues            *DBClusterGroupPendingModifiedValues `json:"pendingModifiedValues" xml:"PendingModifiedValues"`
+	PreferredBackupWindow            string                               `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
+	PreferredMaintenanceWindow       string                               `json:"preferredMaintenanceWindow" xml:"PreferredMaintenanceWindow"`
+	RoutingEnabled                   bool                                 `json:"routingEnabled" xml:"RoutingEnabled"`
+	RoutingEndpointConfigurationInfo *RoutingEndpointConfigurationInfo    `json:"routingEndpointConfigurationInfo" xml:"RoutingEndpointConfigurationInfo"`
+	Status                           string                               `json:"status" xml:"Status"`
+	TagList                          TagList                              `json:"tagList" xml:"TagList"`
+}
+
+type DBClusterGroupAutomatedBackup struct {
+	BackupRetentionPeriod            int32          `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	DBClusterGroupArn                string         `json:"dBClusterGroupArn" xml:"DBClusterGroupArn"`
+	DBClusterGroupAutomatedBackupArn string         `json:"dBClusterGroupAutomatedBackupArn" xml:"DBClusterGroupAutomatedBackupArn"`
+	DBClusterGroupCreateTime         time.Time      `json:"dBClusterGroupCreateTime" xml:"DBClusterGroupCreateTime"`
+	DBClusterGroupIdentifier         string         `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupResourceId         string         `json:"dBClusterGroupResourceId" xml:"DBClusterGroupResourceId"`
+	Engine                           string         `json:"engine" xml:"Engine"`
+	PreferredBackupWindow            string         `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
+	Region                           string         `json:"region" xml:"Region"`
+	RestoreWindow                    *RestoreWindow `json:"restoreWindow" xml:"RestoreWindow"`
+	Status                           string         `json:"status" xml:"Status"`
+	TagList                          TagList        `json:"tagList" xml:"TagList"`
+}
+
+type DBClusterGroupAutomatedBackupMember struct {
+	DBClusterIdentifier             string              `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	DBClusterResourceId             string              `json:"dBClusterResourceId" xml:"DBClusterResourceId"`
+	EnableIAMDatabaseAuthentication bool                `json:"enableIAMDatabaseAuthentication" xml:"EnableIAMDatabaseAuthentication"`
+	EngineVersion                   string              `json:"engineVersion" xml:"EngineVersion"`
+	KmsKeyId                        string              `json:"kmsKeyId" xml:"KmsKeyId"`
+	MembershipInterval              *MembershipInterval `json:"membershipInterval" xml:"MembershipInterval"`
+	StorageEncryptionType           string              `json:"storageEncryptionType" xml:"StorageEncryptionType"`
+}
+
+type DBClusterGroupMember struct {
+	DBClusterArn string `json:"dBClusterArn" xml:"DBClusterArn"`
+}
+
+type DBClusterGroupMemberSnapshot struct {
+	DBClusterIdentifier   string `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	DBClusterResourceId   string `json:"dBClusterResourceId" xml:"DBClusterResourceId"`
+	EngineVersion         string `json:"engineVersion" xml:"EngineVersion"`
+	KmsKeyId              string `json:"kmsKeyId" xml:"KmsKeyId"`
+	StorageEncryptionType string `json:"storageEncryptionType" xml:"StorageEncryptionType"`
+}
+
+type DBClusterGroupPendingModifiedValues struct {
+	EngineVersion string `json:"engineVersion" xml:"EngineVersion"`
+}
+
+type DBClusterGroupSnapshot struct {
+	AdminUsername                    string                           `json:"adminUsername" xml:"AdminUsername"`
+	BackupRetentionPeriod            int32                            `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	DBClusterGroupIdentifier         string                           `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupMemberSnapshots    DBClusterGroupMemberSnapshotList `json:"dBClusterGroupMemberSnapshots" xml:"DBClusterGroupMemberSnapshots"`
+	DBClusterGroupResourceId         string                           `json:"dBClusterGroupResourceId" xml:"DBClusterGroupResourceId"`
+	DBClusterGroupSnapshotArn        string                           `json:"dBClusterGroupSnapshotArn" xml:"DBClusterGroupSnapshotArn"`
+	DBClusterGroupSnapshotIdentifier string                           `json:"dBClusterGroupSnapshotIdentifier" xml:"DBClusterGroupSnapshotIdentifier"`
+	Engine                           string                           `json:"engine" xml:"Engine"`
+	PreferredBackupWindow            string                           `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
+	SnapshotCreateTime               time.Time                        `json:"snapshotCreateTime" xml:"SnapshotCreateTime"`
+	SnapshotDatabaseTime             time.Time                        `json:"snapshotDatabaseTime" xml:"SnapshotDatabaseTime"`
+	SnapshotType                     string                           `json:"snapshotType" xml:"SnapshotType"`
+	Status                           string                           `json:"status" xml:"Status"`
+	TagList                          TagList                          `json:"tagList" xml:"TagList"`
+}
+
 type DBClusterMember struct {
 	DBClusterParameterGroupStatus string `json:"dBClusterParameterGroupStatus" xml:"DBClusterParameterGroupStatus"`
 	DBInstanceIdentifier          string `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
@@ -905,6 +1153,7 @@ type DBClusterSnapshot struct {
 	AvailabilityZones                AvailabilityZones `json:"availabilityZones" xml:"AvailabilityZones"`
 	BackupRetentionPeriod            int32             `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
 	ClusterCreateTime                time.Time         `json:"clusterCreateTime" xml:"ClusterCreateTime"`
+	CustomDataGroupPresent           bool              `json:"customDataGroupPresent" xml:"CustomDataGroupPresent"`
 	DBClusterIdentifier              string            `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBClusterSnapshotArn             string            `json:"dBClusterSnapshotArn" xml:"DBClusterSnapshotArn"`
 	DBClusterSnapshotIdentifier      string            `json:"dBClusterSnapshotIdentifier" xml:"DBClusterSnapshotIdentifier"`
@@ -940,6 +1189,17 @@ type DBClusterSnapshotAttribute struct {
 type DBClusterSnapshotAttributesResult struct {
 	DBClusterSnapshotAttributes DBClusterSnapshotAttributeList `json:"dBClusterSnapshotAttributes" xml:"DBClusterSnapshotAttributes"`
 	DBClusterSnapshotIdentifier string                         `json:"dBClusterSnapshotIdentifier" xml:"DBClusterSnapshotIdentifier"`
+}
+
+type DBClusterSnapshotDataGroup struct {
+	AdditionalEncryptionContext EncryptionContextMap `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
+	DBClusterIdentifier         string               `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	DBClusterSnapshotCreateTime time.Time            `json:"dBClusterSnapshotCreateTime" xml:"DBClusterSnapshotCreateTime"`
+	DBClusterSnapshotIdentifier string               `json:"dBClusterSnapshotIdentifier" xml:"DBClusterSnapshotIdentifier"`
+	DataGroupIdentifier         string               `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	DataGroupName               string               `json:"dataGroupName" xml:"DataGroupName"`
+	KmsKeyId                    string               `json:"kmsKeyId" xml:"KmsKeyId"`
+	StorageEncryptionType       string               `json:"storageEncryptionType" xml:"StorageEncryptionType"`
 }
 
 type DBClusterSnapshotMessage struct {
@@ -983,6 +1243,8 @@ type DBEngineVersion struct {
 	SupportedTimezones                        SupportedTimezonesList       `json:"supportedTimezones" xml:"SupportedTimezones"`
 	SupportsBabelfish                         bool                         `json:"supportsBabelfish" xml:"SupportsBabelfish"`
 	SupportsCertificateRotationWithoutRestart bool                         `json:"supportsCertificateRotationWithoutRestart" xml:"SupportsCertificateRotationWithoutRestart"`
+	SupportsDBClusterGroup                    bool                         `json:"supportsDBClusterGroup" xml:"SupportsDBClusterGroup"`
+	SupportsDataGroups                        bool                         `json:"supportsDataGroups" xml:"SupportsDataGroups"`
 	SupportsGlobalDatabases                   bool                         `json:"supportsGlobalDatabases" xml:"SupportsGlobalDatabases"`
 	SupportsIntegrations                      bool                         `json:"supportsIntegrations" xml:"SupportsIntegrations"`
 	SupportsLimitlessDatabase                 bool                         `json:"supportsLimitlessDatabase" xml:"SupportsLimitlessDatabase"`
@@ -1022,6 +1284,7 @@ type DBInstance struct {
 	CopyTagsToSnapshot                            bool                                      `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	CustomIamInstanceProfile                      string                                    `json:"customIamInstanceProfile" xml:"CustomIamInstanceProfile"`
 	CustomerOwnedIpEnabled                        bool                                      `json:"customerOwnedIpEnabled" xml:"CustomerOwnedIpEnabled"`
+	DBCapacityReservationIdentifier               string                                    `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBClusterIdentifier                           string                                    `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBInstanceArn                                 string                                    `json:"dBInstanceArn" xml:"DBInstanceArn"`
 	DBInstanceAutomatedBackupsReplications        DBInstanceAutomatedBackupsReplicationList `json:"dBInstanceAutomatedBackupsReplications" xml:"DBInstanceAutomatedBackupsReplications"`
@@ -1070,6 +1333,7 @@ type DBInstance struct {
 	PerformanceInsightsRetentionPeriod            int32                                     `json:"performanceInsightsRetentionPeriod" xml:"PerformanceInsightsRetentionPeriod"`
 	PreferredBackupWindow                         string                                    `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
 	PreferredMaintenanceWindow                    string                                    `json:"preferredMaintenanceWindow" xml:"PreferredMaintenanceWindow"`
+	PrimaryEndpoint                               *PrimaryEndpoint                          `json:"primaryEndpoint" xml:"PrimaryEndpoint"`
 	ProcessorFeatures                             ProcessorFeatureList                      `json:"processorFeatures" xml:"ProcessorFeatures"`
 	PromotionTier                                 int32                                     `json:"promotionTier" xml:"PromotionTier"`
 	PubliclyAccessible                            bool                                      `json:"publiclyAccessible" xml:"PubliclyAccessible"`
@@ -1083,6 +1347,8 @@ type DBInstance struct {
 	StatusInfos                                   DBInstanceStatusInfoList                  `json:"statusInfos" xml:"StatusInfos"`
 	StorageEncrypted                              bool                                      `json:"storageEncrypted" xml:"StorageEncrypted"`
 	StorageEncryptionType                         string                                    `json:"storageEncryptionType" xml:"StorageEncryptionType"`
+	StorageOperationPercentProgress               int32                                     `json:"storageOperationPercentProgress" xml:"StorageOperationPercentProgress"`
+	StorageOperationStatus                        string                                    `json:"storageOperationStatus" xml:"StorageOperationStatus"`
 	StorageThroughput                             int32                                     `json:"storageThroughput" xml:"StorageThroughput"`
 	StorageType                                   string                                    `json:"storageType" xml:"StorageType"`
 	StorageVolumeStatus                           string                                    `json:"storageVolumeStatus" xml:"StorageVolumeStatus"`
@@ -1090,6 +1356,7 @@ type DBInstance struct {
 	TdeCredentialArn                              string                                    `json:"tdeCredentialArn" xml:"TdeCredentialArn"`
 	Timezone                                      string                                    `json:"timezone" xml:"Timezone"`
 	UpgradeRolloutOrder                           string                                    `json:"upgradeRolloutOrder" xml:"UpgradeRolloutOrder"`
+	VPCNetworkingEnabled                          bool                                      `json:"vPCNetworkingEnabled" xml:"VPCNetworkingEnabled"`
 	VpcSecurityGroups                             VpcSecurityGroupMembershipList            `json:"vpcSecurityGroups" xml:"VpcSecurityGroups"`
 }
 
@@ -1328,6 +1595,7 @@ type DBSnapshot struct {
 	Encrypted                        bool                         `json:"encrypted" xml:"Encrypted"`
 	Engine                           string                       `json:"engine" xml:"Engine"`
 	EngineVersion                    string                       `json:"engineVersion" xml:"EngineVersion"`
+	FullSnapshotSizeInBytes          int64                        `json:"fullSnapshotSizeInBytes" xml:"FullSnapshotSizeInBytes"`
 	IAMDatabaseAuthenticationEnabled bool                         `json:"iAMDatabaseAuthenticationEnabled" xml:"IAMDatabaseAuthenticationEnabled"`
 	InstanceCreateTime               time.Time                    `json:"instanceCreateTime" xml:"InstanceCreateTime"`
 	Iops                             int32                        `json:"iops" xml:"Iops"`
@@ -1409,6 +1677,38 @@ type DBSubnetGroupMessage struct {
 	Marker         string         `json:"marker" xml:"Marker"`
 }
 
+type DataGroup struct {
+	AdditionalEncryptionContext EncryptionContextMap `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
+	DBClusterIdentifier         string               `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	DataGroupArn                string               `json:"dataGroupArn" xml:"DataGroupArn"`
+	DataGroupCreateTime         time.Time            `json:"dataGroupCreateTime" xml:"DataGroupCreateTime"`
+	DataGroupIdentifier         string               `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	DataGroupName               string               `json:"dataGroupName" xml:"DataGroupName"`
+	Endpoint                    string               `json:"endpoint" xml:"Endpoint"`
+	HostedZoneId                string               `json:"hostedZoneId" xml:"HostedZoneId"`
+	KmsKeyId                    string               `json:"kmsKeyId" xml:"KmsKeyId"`
+	ReaderEndpoint              string               `json:"readerEndpoint" xml:"ReaderEndpoint"`
+	Status                      string               `json:"status" xml:"Status"`
+	StorageEncryptionType       string               `json:"storageEncryptionType" xml:"StorageEncryptionType"`
+	TagList                     TagList              `json:"tagList" xml:"TagList"`
+	TargetDBClusterIdentifier   string               `json:"targetDBClusterIdentifier" xml:"TargetDBClusterIdentifier"`
+}
+
+type DataGroupRestoreConfiguration struct {
+	AdditionalEncryptionContext EncryptionContextMap `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
+	DataGroupIdentifier         string               `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	KmsKeyId                    string               `json:"kmsKeyId" xml:"KmsKeyId"`
+}
+
+type DataGroupRestoreWindow struct {
+	AdditionalEncryptionContext  EncryptionContextMap `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
+	DBClusterAutomatedBackupsArn string               `json:"dBClusterAutomatedBackupsArn" xml:"DBClusterAutomatedBackupsArn"`
+	DataGroupIdentifier          string               `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	KmsKeyId                     string               `json:"kmsKeyId" xml:"KmsKeyId"`
+	RestoreWindow                *RestoreWindow       `json:"restoreWindow" xml:"RestoreWindow"`
+	StorageEncryptionType        string               `json:"storageEncryptionType" xml:"StorageEncryptionType"`
+}
+
 type DeleteBlueGreenDeploymentRequest struct {
 	BlueGreenDeploymentIdentifier string `json:"blueGreenDeploymentIdentifier" xml:"BlueGreenDeploymentIdentifier"`
 	DeleteTarget                  bool   `json:"deleteTarget" xml:"DeleteTarget"`
@@ -1416,6 +1716,15 @@ type DeleteBlueGreenDeploymentRequest struct {
 
 type DeleteBlueGreenDeploymentResponse struct {
 	BlueGreenDeployment *BlueGreenDeployment `json:"blueGreenDeployment" xml:"BlueGreenDeployment"`
+}
+
+type DeleteBranchMessage struct {
+	BranchName          string `json:"branchName" xml:"BranchName"`
+	DBClusterIdentifier string `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+}
+
+type DeleteBranchResult struct {
+	Branch *Branch `json:"branch" xml:"Branch"`
 }
 
 type DeleteCustomDBEngineVersionMessage struct {
@@ -1435,9 +1744,35 @@ type DeleteDBClusterEndpointMessage struct {
 	DBClusterEndpointIdentifier string `json:"dBClusterEndpointIdentifier" xml:"DBClusterEndpointIdentifier"`
 }
 
+type DeleteDBClusterGroupAutomatedBackupMessage struct {
+	DBClusterGroupResourceId string `json:"dBClusterGroupResourceId" xml:"DBClusterGroupResourceId"`
+}
+
+type DeleteDBClusterGroupAutomatedBackupResult struct {
+	DBClusterGroupAutomatedBackup *DBClusterGroupAutomatedBackup `json:"dBClusterGroupAutomatedBackup" xml:"DBClusterGroupAutomatedBackup"`
+}
+
+type DeleteDBClusterGroupMessage struct {
+	DBClusterGroupIdentifier string `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DeleteAutomatedBackups   bool   `json:"deleteAutomatedBackups" xml:"DeleteAutomatedBackups"`
+}
+
+type DeleteDBClusterGroupResult struct {
+	DBClusterGroup *DBClusterGroup `json:"dBClusterGroup" xml:"DBClusterGroup"`
+}
+
+type DeleteDBClusterGroupSnapshotMessage struct {
+	DBClusterGroupSnapshotIdentifier string `json:"dBClusterGroupSnapshotIdentifier" xml:"DBClusterGroupSnapshotIdentifier"`
+}
+
+type DeleteDBClusterGroupSnapshotResult struct {
+	DBClusterGroupSnapshot *DBClusterGroupSnapshot `json:"dBClusterGroupSnapshot" xml:"DBClusterGroupSnapshot"`
+}
+
 type DeleteDBClusterMessage struct {
 	DBClusterIdentifier       string `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DeleteAutomatedBackups    bool   `json:"deleteAutomatedBackups" xml:"DeleteAutomatedBackups"`
+	DeleteDBInstances         bool   `json:"deleteDBInstances" xml:"DeleteDBInstances"`
 	FinalDBSnapshotIdentifier string `json:"finalDBSnapshotIdentifier" xml:"FinalDBSnapshotIdentifier"`
 	SkipFinalSnapshot         bool   `json:"skipFinalSnapshot" xml:"SkipFinalSnapshot"`
 }
@@ -1518,6 +1853,14 @@ type DeleteDBSubnetGroupMessage struct {
 	DBSubnetGroupName string `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
 }
 
+type DeleteDataGroupMessage struct {
+	DataGroupIdentifier string `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+}
+
+type DeleteDataGroupResult struct {
+	DataGroup *DataGroup `json:"dataGroup" xml:"DataGroup"`
+}
+
 type DeleteEventSubscriptionMessage struct {
 	SubscriptionName string `json:"subscriptionName" xml:"SubscriptionName"`
 }
@@ -1578,11 +1921,36 @@ type DescribeBlueGreenDeploymentsResponse struct {
 	Marker               string                  `json:"marker" xml:"Marker"`
 }
 
+type DescribeBranchesMessage struct {
+	BranchName          string     `json:"branchName" xml:"BranchName"`
+	DBClusterIdentifier string     `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	Filters             FilterList `json:"filters" xml:"Filters"`
+	Marker              string     `json:"marker" xml:"Marker"`
+	MaxRecords          int32      `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type DescribeBranchesResponse struct {
+	Branches BranchList `json:"branches" xml:"Branches"`
+	Marker   string     `json:"marker" xml:"Marker"`
+}
+
 type DescribeCertificatesMessage struct {
 	CertificateIdentifier string     `json:"certificateIdentifier" xml:"CertificateIdentifier"`
 	Filters               FilterList `json:"filters" xml:"Filters"`
 	Marker                string     `json:"marker" xml:"Marker"`
 	MaxRecords            int32      `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type DescribeDBCapacityReservationsRequest struct {
+	DBCapacityReservationIdentifier string     `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
+	Filters                         FilterList `json:"filters" xml:"Filters"`
+	Marker                          string     `json:"marker" xml:"Marker"`
+	MaxRecords                      int32      `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type DescribeDBCapacityReservationsResponse struct {
+	DBCapacityReservations DBCapacityReservationList `json:"dBCapacityReservations" xml:"DBCapacityReservations"`
+	Marker                 string                    `json:"marker" xml:"Marker"`
 }
 
 type DescribeDBClusterAutomatedBackupsMessage struct {
@@ -1609,6 +1977,59 @@ type DescribeDBClusterEndpointsMessage struct {
 	MaxRecords                  int32      `json:"maxRecords" xml:"MaxRecords"`
 }
 
+type DescribeDBClusterGroupAutomatedBackupMembersMessage struct {
+	DBClusterGroupIdentifier string    `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupResourceId string    `json:"dBClusterGroupResourceId" xml:"DBClusterGroupResourceId"`
+	DBClusterResourceId      string    `json:"dBClusterResourceId" xml:"DBClusterResourceId"`
+	Marker                   string    `json:"marker" xml:"Marker"`
+	MaxRecords               int32     `json:"maxRecords" xml:"MaxRecords"`
+	RestoreToTime            time.Time `json:"restoreToTime" xml:"RestoreToTime"`
+}
+
+type DescribeDBClusterGroupAutomatedBackupMembersResponse struct {
+	DBClusterGroupAutomatedBackupMembers DBClusterGroupAutomatedBackupMemberList `json:"dBClusterGroupAutomatedBackupMembers" xml:"DBClusterGroupAutomatedBackupMembers"`
+	Marker                               string                                  `json:"marker" xml:"Marker"`
+}
+
+type DescribeDBClusterGroupAutomatedBackupsMessage struct {
+	DBClusterGroupIdentifier string     `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupResourceId string     `json:"dBClusterGroupResourceId" xml:"DBClusterGroupResourceId"`
+	Filters                  FilterList `json:"filters" xml:"Filters"`
+	Marker                   string     `json:"marker" xml:"Marker"`
+	MaxRecords               int32      `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type DescribeDBClusterGroupAutomatedBackupsResponse struct {
+	DBClusterGroupAutomatedBackups DBClusterGroupAutomatedBackupList `json:"dBClusterGroupAutomatedBackups" xml:"DBClusterGroupAutomatedBackups"`
+	Marker                         string                            `json:"marker" xml:"Marker"`
+}
+
+type DescribeDBClusterGroupSnapshotsMessage struct {
+	DBClusterGroupIdentifier         string     `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupSnapshotIdentifier string     `json:"dBClusterGroupSnapshotIdentifier" xml:"DBClusterGroupSnapshotIdentifier"`
+	Filters                          FilterList `json:"filters" xml:"Filters"`
+	Marker                           string     `json:"marker" xml:"Marker"`
+	MaxRecords                       int32      `json:"maxRecords" xml:"MaxRecords"`
+	SnapshotType                     string     `json:"snapshotType" xml:"SnapshotType"`
+}
+
+type DescribeDBClusterGroupSnapshotsResponse struct {
+	DBClusterGroupSnapshots DBClusterGroupSnapshotList `json:"dBClusterGroupSnapshots" xml:"DBClusterGroupSnapshots"`
+	Marker                  string                     `json:"marker" xml:"Marker"`
+}
+
+type DescribeDBClusterGroupsMessage struct {
+	DBClusterGroupIdentifier string     `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	Filters                  FilterList `json:"filters" xml:"Filters"`
+	Marker                   string     `json:"marker" xml:"Marker"`
+	MaxRecords               int32      `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type DescribeDBClusterGroupsResponse struct {
+	DBClusterGroups DBClusterGroupList `json:"dBClusterGroups" xml:"DBClusterGroups"`
+	Marker          string             `json:"marker" xml:"Marker"`
+}
+
 type DescribeDBClusterParameterGroupsMessage struct {
 	DBClusterParameterGroupName string     `json:"dBClusterParameterGroupName" xml:"DBClusterParameterGroupName"`
 	Filters                     FilterList `json:"filters" xml:"Filters"`
@@ -1630,6 +2051,18 @@ type DescribeDBClusterSnapshotAttributesMessage struct {
 
 type DescribeDBClusterSnapshotAttributesResult struct {
 	DBClusterSnapshotAttributesResult *DBClusterSnapshotAttributesResult `json:"dBClusterSnapshotAttributesResult" xml:"DBClusterSnapshotAttributesResult"`
+}
+
+type DescribeDBClusterSnapshotDataGroupsMessage struct {
+	DBClusterSnapshotIdentifier string `json:"dBClusterSnapshotIdentifier" xml:"DBClusterSnapshotIdentifier"`
+	DataGroupIdentifier         string `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	Marker                      string `json:"marker" xml:"Marker"`
+	MaxRecords                  int32  `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type DescribeDBClusterSnapshotDataGroupsResponse struct {
+	DBClusterSnapshotDataGroups DBClusterSnapshotDataGroupsList `json:"dBClusterSnapshotDataGroups" xml:"DBClusterSnapshotDataGroups"`
+	Marker                      string                          `json:"marker" xml:"Marker"`
 }
 
 type DescribeDBClusterSnapshotsMessage struct {
@@ -1845,6 +2278,32 @@ type DescribeDBSubnetGroupsMessage struct {
 	MaxRecords        int32      `json:"maxRecords" xml:"MaxRecords"`
 }
 
+type DescribeDataGroupRestoreWindowsMessage struct {
+	DBClusterAutomatedBackupsArn string    `json:"dBClusterAutomatedBackupsArn" xml:"DBClusterAutomatedBackupsArn"`
+	DataGroupIdentifier          string    `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	Marker                       string    `json:"marker" xml:"Marker"`
+	MaxRecords                   int32     `json:"maxRecords" xml:"MaxRecords"`
+	RestoreToTime                time.Time `json:"restoreToTime" xml:"RestoreToTime"`
+}
+
+type DescribeDataGroupRestoreWindowsResponse struct {
+	DataGroupRestoreWindows DataGroupRestoreWindowList `json:"dataGroupRestoreWindows" xml:"DataGroupRestoreWindows"`
+	Marker                  string                     `json:"marker" xml:"Marker"`
+}
+
+type DescribeDataGroupsMessage struct {
+	DBClusterIdentifier string     `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	DataGroupIdentifier string     `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	Filters             FilterList `json:"filters" xml:"Filters"`
+	Marker              string     `json:"marker" xml:"Marker"`
+	MaxRecords          int32      `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type DescribeDataGroupsResponse struct {
+	DataGroups DataGroupList `json:"dataGroups" xml:"DataGroups"`
+	Marker     string        `json:"marker" xml:"Marker"`
+}
+
 type DescribeEngineDefaultClusterParametersMessage struct {
 	DBParameterGroupFamily string     `json:"dBParameterGroupFamily" xml:"DBParameterGroupFamily"`
 	Filters                FilterList `json:"filters" xml:"Filters"`
@@ -1979,6 +2438,16 @@ type DescribeReservedDBInstancesOfferingsMessage struct {
 	OfferingType                  string     `json:"offeringType" xml:"OfferingType"`
 	ProductDescription            string     `json:"productDescription" xml:"ProductDescription"`
 	ReservedDBInstancesOfferingId string     `json:"reservedDBInstancesOfferingId" xml:"ReservedDBInstancesOfferingId"`
+}
+
+type DescribeServerlessV2PlatformVersionsMessage struct {
+	DefaultOnly                 bool       `json:"defaultOnly" xml:"DefaultOnly"`
+	Engine                      string     `json:"engine" xml:"Engine"`
+	Filters                     FilterList `json:"filters" xml:"Filters"`
+	IncludeAll                  bool       `json:"includeAll" xml:"IncludeAll"`
+	Marker                      string     `json:"marker" xml:"Marker"`
+	MaxRecords                  int32      `json:"maxRecords" xml:"MaxRecords"`
+	ServerlessV2PlatformVersion string     `json:"serverlessV2PlatformVersion" xml:"ServerlessV2PlatformVersion"`
 }
 
 type DescribeSourceRegionsMessage struct {
@@ -2208,23 +2677,34 @@ type IPRange struct {
 }
 
 type Integration struct {
-	AdditionalEncryptionContext EncryptionContextMap `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
-	CreateTime                  time.Time            `json:"createTime" xml:"CreateTime"`
-	DataFilter                  string               `json:"dataFilter" xml:"DataFilter"`
-	Description                 string               `json:"description" xml:"Description"`
-	Errors                      IntegrationErrorList `json:"errors" xml:"Errors"`
-	IntegrationArn              string               `json:"integrationArn" xml:"IntegrationArn"`
-	IntegrationName             string               `json:"integrationName" xml:"IntegrationName"`
-	KMSKeyId                    string               `json:"kMSKeyId" xml:"KMSKeyId"`
-	SourceArn                   string               `json:"sourceArn" xml:"SourceArn"`
-	Status                      string               `json:"status" xml:"Status"`
-	Tags                        TagList              `json:"tags" xml:"Tags"`
-	TargetArn                   string               `json:"targetArn" xml:"TargetArn"`
+	AdditionalEncryptionContext EncryptionContextMap   `json:"additionalEncryptionContext" xml:"AdditionalEncryptionContext"`
+	CreateTime                  time.Time              `json:"createTime" xml:"CreateTime"`
+	DataFilter                  string                 `json:"dataFilter" xml:"DataFilter"`
+	DataRules                   string                 `json:"dataRules" xml:"DataRules"`
+	Description                 string                 `json:"description" xml:"Description"`
+	ErrorMessage                string                 `json:"errorMessage" xml:"ErrorMessage"`
+	Errors                      IntegrationErrorList   `json:"errors" xml:"Errors"`
+	IntegrationArn              string                 `json:"integrationArn" xml:"IntegrationArn"`
+	IntegrationCreateTime       time.Time              `json:"integrationCreateTime" xml:"IntegrationCreateTime"`
+	IntegrationName             string                 `json:"integrationName" xml:"IntegrationName"`
+	KMSKeyId                    string                 `json:"kMSKeyId" xml:"KMSKeyId"`
+	SourceArn                   string                 `json:"sourceArn" xml:"SourceArn"`
+	Statistics                  *IntegrationStatistics `json:"statistics" xml:"Statistics"`
+	Status                      string                 `json:"status" xml:"Status"`
+	Tags                        TagList                `json:"tags" xml:"Tags"`
+	TargetArn                   string                 `json:"targetArn" xml:"TargetArn"`
 }
 
 type IntegrationError struct {
 	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
 	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+}
+
+type IntegrationStatistics struct {
+	ReplicationLagMilliseconds int64 `json:"replicationLagMilliseconds" xml:"ReplicationLagMilliseconds"`
+	TablesDropped              int64 `json:"tablesDropped" xml:"TablesDropped"`
+	TablesErrored              int64 `json:"tablesErrored" xml:"TablesErrored"`
+	TablesReplicating          int64 `json:"tablesReplicating" xml:"TablesReplicating"`
 }
 
 type IssueDetails struct {
@@ -2245,6 +2725,27 @@ type MasterUserSecret struct {
 	KmsKeyId     string `json:"kmsKeyId" xml:"KmsKeyId"`
 	SecretArn    string `json:"secretArn" xml:"SecretArn"`
 	SecretStatus string `json:"secretStatus" xml:"SecretStatus"`
+}
+
+type MemberClusterOverride struct {
+	DBClusterIdentifier       string                                  `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+	ProvisioningConfiguration *MemberClusterProvisioningConfiguration `json:"provisioningConfiguration" xml:"ProvisioningConfiguration"`
+	SourceDBClusterResourceId string                                  `json:"sourceDBClusterResourceId" xml:"SourceDBClusterResourceId"`
+}
+
+type MemberClusterProvisioningConfiguration struct {
+	CopyTagsToSnapshot     bool                 `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBSubnetGroupName      string               `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
+	DeletionProtection     bool                 `json:"deletionProtection" xml:"DeletionProtection"`
+	EngineLifecycleSupport string               `json:"engineLifecycleSupport" xml:"EngineLifecycleSupport"`
+	KmsKeyId               string               `json:"kmsKeyId" xml:"KmsKeyId"`
+	TagSpecifications      TagSpecificationList `json:"tagSpecifications" xml:"TagSpecifications"`
+	Tags                   TagList              `json:"tags" xml:"Tags"`
+}
+
+type MembershipInterval struct {
+	End   time.Time `json:"end" xml:"End"`
+	Start time.Time `json:"start" xml:"Start"`
 }
 
 type Metric struct {
@@ -2315,11 +2816,41 @@ type ModifyCustomDBEngineVersionMessage struct {
 	Status        string `json:"status" xml:"Status"`
 }
 
+type ModifyDBCapacityReservationRequest struct {
+	CapacityPerAvailabilityZone     int32     `json:"capacityPerAvailabilityZone" xml:"CapacityPerAvailabilityZone"`
+	DBCapacityReservationIdentifier string    `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
+	EndDate                         time.Time `json:"endDate" xml:"EndDate"`
+	EndDateType                     string    `json:"endDateType" xml:"EndDateType"`
+}
+
+type ModifyDBCapacityReservationResponse struct {
+	DBCapacityReservation *DBCapacityReservation `json:"dBCapacityReservation" xml:"DBCapacityReservation"`
+}
+
 type ModifyDBClusterEndpointMessage struct {
 	DBClusterEndpointIdentifier string     `json:"dBClusterEndpointIdentifier" xml:"DBClusterEndpointIdentifier"`
 	EndpointType                string     `json:"endpointType" xml:"EndpointType"`
 	ExcludedMembers             StringList `json:"excludedMembers" xml:"ExcludedMembers"`
 	StaticMembers               StringList `json:"staticMembers" xml:"StaticMembers"`
+}
+
+type ModifyDBClusterGroupMessage struct {
+	AdminUserPassword            string                        `json:"adminUserPassword" xml:"AdminUserPassword"`
+	AdminUsername                string                        `json:"adminUsername" xml:"AdminUsername"`
+	ApplyImmediately             bool                          `json:"applyImmediately" xml:"ApplyImmediately"`
+	BackupRetentionPeriod        int32                         `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	CopyTagsToSnapshot           bool                          `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBClusterGroupIdentifier     string                        `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DeletionProtection           bool                          `json:"deletionProtection" xml:"DeletionProtection"`
+	EnableRouting                bool                          `json:"enableRouting" xml:"EnableRouting"`
+	EngineVersion                string                        `json:"engineVersion" xml:"EngineVersion"`
+	PreferredBackupWindow        string                        `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
+	PreferredMaintenanceWindow   string                        `json:"preferredMaintenanceWindow" xml:"PreferredMaintenanceWindow"`
+	RoutingEndpointConfiguration *RoutingEndpointConfiguration `json:"routingEndpointConfiguration" xml:"RoutingEndpointConfiguration"`
+}
+
+type ModifyDBClusterGroupResult struct {
+	DBClusterGroup *DBClusterGroup `json:"dBClusterGroup" xml:"DBClusterGroup"`
 }
 
 type ModifyDBClusterMessage struct {
@@ -2334,10 +2865,12 @@ type ModifyDBClusterMessage struct {
 	CACertificateIdentifier            string                             `json:"cACertificateIdentifier" xml:"CACertificateIdentifier"`
 	CloudwatchLogsExportConfiguration  *CloudwatchLogsExportConfiguration `json:"cloudwatchLogsExportConfiguration" xml:"CloudwatchLogsExportConfiguration"`
 	CopyTagsToSnapshot                 bool                               `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBClusterGroupUpgradeWave          int32                              `json:"dBClusterGroupUpgradeWave" xml:"DBClusterGroupUpgradeWave"`
 	DBClusterIdentifier                string                             `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBClusterInstanceClass             string                             `json:"dBClusterInstanceClass" xml:"DBClusterInstanceClass"`
 	DBClusterParameterGroupName        string                             `json:"dBClusterParameterGroupName" xml:"DBClusterParameterGroupName"`
 	DBInstanceParameterGroupName       string                             `json:"dBInstanceParameterGroupName" xml:"DBInstanceParameterGroupName"`
+	DBSubnetGroupName                  string                             `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
 	DatabaseInsightsMode               string                             `json:"databaseInsightsMode" xml:"DatabaseInsightsMode"`
 	DeletionProtection                 bool                               `json:"deletionProtection" xml:"DeletionProtection"`
 	Domain                             string                             `json:"domain" xml:"Domain"`
@@ -2345,9 +2878,12 @@ type ModifyDBClusterMessage struct {
 	EnableGlobalWriteForwarding        bool                               `json:"enableGlobalWriteForwarding" xml:"EnableGlobalWriteForwarding"`
 	EnableHttpEndpoint                 bool                               `json:"enableHttpEndpoint" xml:"EnableHttpEndpoint"`
 	EnableIAMDatabaseAuthentication    bool                               `json:"enableIAMDatabaseAuthentication" xml:"EnableIAMDatabaseAuthentication"`
+	EnableInternetAccessGateway        bool                               `json:"enableInternetAccessGateway" xml:"EnableInternetAccessGateway"`
 	EnableLimitlessDatabase            bool                               `json:"enableLimitlessDatabase" xml:"EnableLimitlessDatabase"`
 	EnableLocalWriteForwarding         bool                               `json:"enableLocalWriteForwarding" xml:"EnableLocalWriteForwarding"`
 	EnablePerformanceInsights          bool                               `json:"enablePerformanceInsights" xml:"EnablePerformanceInsights"`
+	EnableVPCNetworking                bool                               `json:"enableVPCNetworking" xml:"EnableVPCNetworking"`
+	EngineLifecycleSupport             string                             `json:"engineLifecycleSupport" xml:"EngineLifecycleSupport"`
 	EngineMode                         string                             `json:"engineMode" xml:"EngineMode"`
 	EngineVersion                      string                             `json:"engineVersion" xml:"EngineVersion"`
 	Iops                               int32                              `json:"iops" xml:"Iops"`
@@ -2405,6 +2941,7 @@ type ModifyDBInstanceMessage struct {
 	CertificateRotationRestart         bool                               `json:"certificateRotationRestart" xml:"CertificateRotationRestart"`
 	CloudwatchLogsExportConfiguration  *CloudwatchLogsExportConfiguration `json:"cloudwatchLogsExportConfiguration" xml:"CloudwatchLogsExportConfiguration"`
 	CopyTagsToSnapshot                 bool                               `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBCapacityReservationIdentifier    string                             `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBInstanceClass                    string                             `json:"dBInstanceClass" xml:"DBInstanceClass"`
 	DBInstanceIdentifier               string                             `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
 	DBParameterGroupName               string                             `json:"dBParameterGroupName" xml:"DBParameterGroupName"`
@@ -2425,6 +2962,7 @@ type ModifyDBInstanceMessage struct {
 	EnableIAMDatabaseAuthentication    bool                               `json:"enableIAMDatabaseAuthentication" xml:"EnableIAMDatabaseAuthentication"`
 	EnablePerformanceInsights          bool                               `json:"enablePerformanceInsights" xml:"EnablePerformanceInsights"`
 	Engine                             string                             `json:"engine" xml:"Engine"`
+	EngineLifecycleSupport             string                             `json:"engineLifecycleSupport" xml:"EngineLifecycleSupport"`
 	EngineVersion                      string                             `json:"engineVersion" xml:"EngineVersion"`
 	Iops                               int32                              `json:"iops" xml:"Iops"`
 	LicenseModel                       string                             `json:"licenseModel" xml:"LicenseModel"`
@@ -2550,6 +3088,16 @@ type ModifyDBSubnetGroupResult struct {
 	DBSubnetGroup *DBSubnetGroup `json:"dBSubnetGroup" xml:"DBSubnetGroup"`
 }
 
+type ModifyDataGroupMessage struct {
+	DataGroupEndpointName string `json:"dataGroupEndpointName" xml:"DataGroupEndpointName"`
+	DataGroupIdentifier   string `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	EnableEndpoint        bool   `json:"enableEndpoint" xml:"EnableEndpoint"`
+}
+
+type ModifyDataGroupResult struct {
+	DataGroup *DataGroup `json:"dataGroup" xml:"DataGroup"`
+}
+
 type ModifyEventSubscriptionMessage struct {
 	Enabled          bool                `json:"enabled" xml:"Enabled"`
 	EventCategories  EventCategoriesList `json:"eventCategories" xml:"EventCategories"`
@@ -2576,6 +3124,7 @@ type ModifyGlobalClusterResult struct {
 
 type ModifyIntegrationMessage struct {
 	DataFilter            string `json:"dataFilter" xml:"DataFilter"`
+	DataRules             string `json:"dataRules" xml:"DataRules"`
 	Description           string `json:"description" xml:"Description"`
 	IntegrationIdentifier string `json:"integrationIdentifier" xml:"IntegrationIdentifier"`
 	IntegrationName       string `json:"integrationName" xml:"IntegrationName"`
@@ -2604,6 +3153,16 @@ type ModifyTenantDatabaseMessage struct {
 
 type ModifyTenantDatabaseResult struct {
 	TenantDatabase *TenantDatabase `json:"tenantDatabase" xml:"TenantDatabase"`
+}
+
+type MoveDataGroupMessage struct {
+	DataGroupIdentifier       string `json:"dataGroupIdentifier" xml:"DataGroupIdentifier"`
+	MoveOperation             string `json:"moveOperation" xml:"MoveOperation"`
+	TargetDBClusterIdentifier string `json:"targetDBClusterIdentifier" xml:"TargetDBClusterIdentifier"`
+}
+
+type MoveDataGroupResult struct {
+	DataGroup *DataGroup `json:"dataGroup" xml:"DataGroup"`
 }
 
 type Option struct {
@@ -2638,6 +3197,7 @@ type OptionGroup struct {
 	Options                               OptionsList `json:"options" xml:"Options"`
 	SourceAccountId                       string      `json:"sourceAccountId" xml:"SourceAccountId"`
 	SourceOptionGroup                     string      `json:"sourceOptionGroup" xml:"SourceOptionGroup"`
+	SourceRegion                          string      `json:"sourceRegion" xml:"SourceRegion"`
 	VpcId                                 string      `json:"vpcId" xml:"VpcId"`
 }
 
@@ -2648,6 +3208,7 @@ type OptionGroupMembership struct {
 
 type OptionGroupOption struct {
 	CopyableCrossAccount                  bool                          `json:"copyableCrossAccount" xml:"CopyableCrossAccount"`
+	CopyableCrossRegion                   bool                          `json:"copyableCrossRegion" xml:"CopyableCrossRegion"`
 	DefaultPort                           int32                         `json:"defaultPort" xml:"DefaultPort"`
 	Description                           string                        `json:"description" xml:"Description"`
 	EngineName                            string                        `json:"engineName" xml:"EngineName"`
@@ -2732,6 +3293,7 @@ type OrderableDBInstanceOption struct {
 	SupportedNetworkTypes                    StringList                                  `json:"supportedNetworkTypes" xml:"SupportedNetworkTypes"`
 	SupportsAdditionalStorageVolumes         bool                                        `json:"supportsAdditionalStorageVolumes" xml:"SupportsAdditionalStorageVolumes"`
 	SupportsClusters                         bool                                        `json:"supportsClusters" xml:"SupportsClusters"`
+	SupportsDBClusterGroup                   bool                                        `json:"supportsDBClusterGroup" xml:"SupportsDBClusterGroup"`
 	SupportsDedicatedLogVolume               bool                                        `json:"supportsDedicatedLogVolume" xml:"SupportsDedicatedLogVolume"`
 	SupportsEnhancedMonitoring               bool                                        `json:"supportsEnhancedMonitoring" xml:"SupportsEnhancedMonitoring"`
 	SupportsGlobalDatabases                  bool                                        `json:"supportsGlobalDatabases" xml:"SupportsGlobalDatabases"`
@@ -2794,6 +3356,7 @@ type PendingModifiedValues struct {
 	AutomationMode                   string                        `json:"automationMode" xml:"AutomationMode"`
 	BackupRetentionPeriod            int32                         `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
 	CACertificateIdentifier          string                        `json:"cACertificateIdentifier" xml:"CACertificateIdentifier"`
+	DBCapacityReservationIdentifier  string                        `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBInstanceClass                  string                        `json:"dBInstanceClass" xml:"DBInstanceClass"`
 	DBInstanceIdentifier             string                        `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
 	DBSubnetGroupName                string                        `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
@@ -2830,6 +3393,11 @@ type PerformanceIssueDetails struct {
 	EndTime   time.Time  `json:"endTime" xml:"EndTime"`
 	Metrics   MetricList `json:"metrics" xml:"Metrics"`
 	StartTime time.Time  `json:"startTime" xml:"StartTime"`
+}
+
+type PrimaryEndpoint struct {
+	Address      string `json:"address" xml:"Address"`
+	HostedZoneId string `json:"hostedZoneId" xml:"HostedZoneId"`
 }
 
 type ProcessorFeature struct {
@@ -2942,6 +3510,11 @@ type RegisterDBProxyTargetsResponse struct {
 	DBProxyTargets TargetList `json:"dBProxyTargets" xml:"DBProxyTargets"`
 }
 
+type RemoveDBClusterFromDBClusterGroupMessage struct {
+	DBClusterGroupIdentifier string `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterIdentifier      string `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
+}
+
 type RemoveFromGlobalClusterMessage struct {
 	DbClusterIdentifier     string `json:"dbClusterIdentifier" xml:"DbClusterIdentifier"`
 	GlobalClusterIdentifier string `json:"globalClusterIdentifier" xml:"GlobalClusterIdentifier"`
@@ -3037,6 +3610,7 @@ type ResourcePendingMaintenanceActions struct {
 }
 
 type RestoreDBClusterFromS3Message struct {
+	AssociatedRoles                  DBClusterAssociatedRoles          `json:"associatedRoles" xml:"AssociatedRoles"`
 	AvailabilityZones                AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
 	BacktrackWindow                  int64                             `json:"backtrackWindow" xml:"BacktrackWindow"`
 	BackupRetentionPeriod            int32                             `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
@@ -3082,6 +3656,7 @@ type RestoreDBClusterFromS3Result struct {
 }
 
 type RestoreDBClusterFromSnapshotMessage struct {
+	AssociatedRoles                    DBClusterAssociatedRoles          `json:"associatedRoles" xml:"AssociatedRoles"`
 	AvailabilityZones                  AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
 	BacktrackWindow                    int64                             `json:"backtrackWindow" xml:"BacktrackWindow"`
 	BackupRetentionPeriod              int32                             `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
@@ -3090,6 +3665,7 @@ type RestoreDBClusterFromSnapshotMessage struct {
 	DBClusterInstanceClass             string                            `json:"dBClusterInstanceClass" xml:"DBClusterInstanceClass"`
 	DBClusterParameterGroupName        string                            `json:"dBClusterParameterGroupName" xml:"DBClusterParameterGroupName"`
 	DBSubnetGroupName                  string                            `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
+	DataGroupRestoreConfigurations     DataGroupRestoreConfigurationList `json:"dataGroupRestoreConfigurations" xml:"DataGroupRestoreConfigurations"`
 	DatabaseName                       string                            `json:"databaseName" xml:"DatabaseName"`
 	DeletionProtection                 bool                              `json:"deletionProtection" xml:"DeletionProtection"`
 	Domain                             string                            `json:"domain" xml:"Domain"`
@@ -3128,7 +3704,55 @@ type RestoreDBClusterFromSnapshotResult struct {
 	DBCluster *DBCluster `json:"dBCluster" xml:"DBCluster"`
 }
 
+type RestoreDBClusterGroupFromSnapshotMessage struct {
+	AdminUserPassword                      string                                  `json:"adminUserPassword" xml:"AdminUserPassword"`
+	AdminUsername                          string                                  `json:"adminUsername" xml:"AdminUsername"`
+	BackupRetentionPeriod                  int32                                   `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	CopyTagsToSnapshot                     bool                                    `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBClusterGroupIdentifier               string                                  `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DBClusterGroupSnapshotIdentifier       string                                  `json:"dBClusterGroupSnapshotIdentifier" xml:"DBClusterGroupSnapshotIdentifier"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"DeletionProtection"`
+	EnableRouting                          bool                                    `json:"enableRouting" xml:"EnableRouting"`
+	MemberClusterOverrides                 MemberClusterOverrideList               `json:"memberClusterOverrides" xml:"MemberClusterOverrides"`
+	MemberClusterProvisioningConfiguration *MemberClusterProvisioningConfiguration `json:"memberClusterProvisioningConfiguration" xml:"MemberClusterProvisioningConfiguration"`
+	PreferredBackupWindow                  string                                  `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
+	PreferredMaintenanceWindow             string                                  `json:"preferredMaintenanceWindow" xml:"PreferredMaintenanceWindow"`
+	RoutingEndpointConfiguration           *RoutingEndpointConfiguration           `json:"routingEndpointConfiguration" xml:"RoutingEndpointConfiguration"`
+	TagSpecifications                      TagSpecificationList                    `json:"tagSpecifications" xml:"TagSpecifications"`
+	Tags                                   TagList                                 `json:"tags" xml:"Tags"`
+}
+
+type RestoreDBClusterGroupFromSnapshotResult struct {
+	DBClusterGroup *DBClusterGroup `json:"dBClusterGroup" xml:"DBClusterGroup"`
+}
+
+type RestoreDBClusterGroupToPointInTimeMessage struct {
+	AdminUserPassword                      string                                  `json:"adminUserPassword" xml:"AdminUserPassword"`
+	AdminUsername                          string                                  `json:"adminUsername" xml:"AdminUsername"`
+	BackupRetentionPeriod                  int32                                   `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	CopyTagsToSnapshot                     bool                                    `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBClusterGroupIdentifier               string                                  `json:"dBClusterGroupIdentifier" xml:"DBClusterGroupIdentifier"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"DeletionProtection"`
+	EnableRouting                          bool                                    `json:"enableRouting" xml:"EnableRouting"`
+	MemberClusterOverrides                 MemberClusterOverrideList               `json:"memberClusterOverrides" xml:"MemberClusterOverrides"`
+	MemberClusterProvisioningConfiguration *MemberClusterProvisioningConfiguration `json:"memberClusterProvisioningConfiguration" xml:"MemberClusterProvisioningConfiguration"`
+	PreferredBackupWindow                  string                                  `json:"preferredBackupWindow" xml:"PreferredBackupWindow"`
+	PreferredMaintenanceWindow             string                                  `json:"preferredMaintenanceWindow" xml:"PreferredMaintenanceWindow"`
+	RestoreToTime                          time.Time                               `json:"restoreToTime" xml:"RestoreToTime"`
+	RoutingEndpointConfiguration           *RoutingEndpointConfiguration           `json:"routingEndpointConfiguration" xml:"RoutingEndpointConfiguration"`
+	SourceDBClusterGroupIdentifier         string                                  `json:"sourceDBClusterGroupIdentifier" xml:"SourceDBClusterGroupIdentifier"`
+	SourceDBClusterGroupResourceId         string                                  `json:"sourceDBClusterGroupResourceId" xml:"SourceDBClusterGroupResourceId"`
+	TagSpecifications                      TagSpecificationList                    `json:"tagSpecifications" xml:"TagSpecifications"`
+	Tags                                   TagList                                 `json:"tags" xml:"Tags"`
+	UseLatestRestorableTime                bool                                    `json:"useLatestRestorableTime" xml:"UseLatestRestorableTime"`
+}
+
+type RestoreDBClusterGroupToPointInTimeResult struct {
+	DBClusterGroup *DBClusterGroup `json:"dBClusterGroup" xml:"DBClusterGroup"`
+}
+
 type RestoreDBClusterToPointInTimeMessage struct {
+	AssociatedRoles                    DBClusterAssociatedRoles          `json:"associatedRoles" xml:"AssociatedRoles"`
 	BacktrackWindow                    int64                             `json:"backtrackWindow" xml:"BacktrackWindow"`
 	BackupRetentionPeriod              int32                             `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
 	CopyTagsToSnapshot                 bool                              `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
@@ -3136,6 +3760,7 @@ type RestoreDBClusterToPointInTimeMessage struct {
 	DBClusterInstanceClass             string                            `json:"dBClusterInstanceClass" xml:"DBClusterInstanceClass"`
 	DBClusterParameterGroupName        string                            `json:"dBClusterParameterGroupName" xml:"DBClusterParameterGroupName"`
 	DBSubnetGroupName                  string                            `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
+	DataGroupRestoreConfigurations     DataGroupRestoreConfigurationList `json:"dataGroupRestoreConfigurations" xml:"DataGroupRestoreConfigurations"`
 	DeletionProtection                 bool                              `json:"deletionProtection" xml:"DeletionProtection"`
 	Domain                             string                            `json:"domain" xml:"Domain"`
 	DomainIAMRoleName                  string                            `json:"domainIAMRoleName" xml:"DomainIAMRoleName"`
@@ -3185,6 +3810,7 @@ type RestoreDBInstanceFromDBSnapshotMessage struct {
 	CACertificateIdentifier         string                       `json:"cACertificateIdentifier" xml:"CACertificateIdentifier"`
 	CopyTagsToSnapshot              bool                         `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	CustomIamInstanceProfile        string                       `json:"customIamInstanceProfile" xml:"CustomIamInstanceProfile"`
+	DBCapacityReservationIdentifier string                       `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBClusterSnapshotIdentifier     string                       `json:"dBClusterSnapshotIdentifier" xml:"DBClusterSnapshotIdentifier"`
 	DBInstanceClass                 string                       `json:"dBInstanceClass" xml:"DBInstanceClass"`
 	DBInstanceIdentifier            string                       `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
@@ -3206,6 +3832,7 @@ type RestoreDBInstanceFromDBSnapshotMessage struct {
 	Engine                          string                       `json:"engine" xml:"Engine"`
 	EngineLifecycleSupport          string                       `json:"engineLifecycleSupport" xml:"EngineLifecycleSupport"`
 	Iops                            int32                        `json:"iops" xml:"Iops"`
+	KmsKeyId                        string                       `json:"kmsKeyId" xml:"KmsKeyId"`
 	LicenseModel                    string                       `json:"licenseModel" xml:"LicenseModel"`
 	ManageMasterUserPassword        bool                         `json:"manageMasterUserPassword" xml:"ManageMasterUserPassword"`
 	MasterUserSecretKmsKeyId        string                       `json:"masterUserSecretKmsKeyId" xml:"MasterUserSecretKmsKeyId"`
@@ -3238,6 +3865,7 @@ type RestoreDBInstanceFromS3Message struct {
 	BackupRetentionPeriod              int32                        `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
 	CACertificateIdentifier            string                       `json:"cACertificateIdentifier" xml:"CACertificateIdentifier"`
 	CopyTagsToSnapshot                 bool                         `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
+	DBCapacityReservationIdentifier    string                       `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBInstanceClass                    string                       `json:"dBInstanceClass" xml:"DBInstanceClass"`
 	DBInstanceIdentifier               string                       `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
 	DBName                             string                       `json:"dBName" xml:"DBName"`
@@ -3301,6 +3929,7 @@ type RestoreDBInstanceToPointInTimeMessage struct {
 	CACertificateIdentifier             string                       `json:"cACertificateIdentifier" xml:"CACertificateIdentifier"`
 	CopyTagsToSnapshot                  bool                         `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	CustomIamInstanceProfile            string                       `json:"customIamInstanceProfile" xml:"CustomIamInstanceProfile"`
+	DBCapacityReservationIdentifier     string                       `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
 	DBInstanceClass                     string                       `json:"dBInstanceClass" xml:"DBInstanceClass"`
 	DBName                              string                       `json:"dBName" xml:"DBName"`
 	DBParameterGroupName                string                       `json:"dBParameterGroupName" xml:"DBParameterGroupName"`
@@ -3319,6 +3948,7 @@ type RestoreDBInstanceToPointInTimeMessage struct {
 	Engine                              string                       `json:"engine" xml:"Engine"`
 	EngineLifecycleSupport              string                       `json:"engineLifecycleSupport" xml:"EngineLifecycleSupport"`
 	Iops                                int32                        `json:"iops" xml:"Iops"`
+	KmsKeyId                            string                       `json:"kmsKeyId" xml:"KmsKeyId"`
 	LicenseModel                        string                       `json:"licenseModel" xml:"LicenseModel"`
 	ManageMasterUserPassword            bool                         `json:"manageMasterUserPassword" xml:"ManageMasterUserPassword"`
 	MasterUserSecretKmsKeyId            string                       `json:"masterUserSecretKmsKeyId" xml:"MasterUserSecretKmsKeyId"`
@@ -3355,6 +3985,12 @@ type RestoreWindow struct {
 	LatestTime   time.Time `json:"latestTime" xml:"LatestTime"`
 }
 
+type ResyncIntegrationMessage struct {
+	FullResync            bool                `json:"fullResync" xml:"FullResync"`
+	IntegrationIdentifier string              `json:"integrationIdentifier" xml:"IntegrationIdentifier"`
+	Tables                TableIdentifierList `json:"tables" xml:"Tables"`
+}
+
 type RevokeDBSecurityGroupIngressMessage struct {
 	CIDRIP                  string `json:"cIDRIP" xml:"CIDRIP"`
 	DBSecurityGroupName     string `json:"dBSecurityGroupName" xml:"DBSecurityGroupName"`
@@ -3365,6 +4001,25 @@ type RevokeDBSecurityGroupIngressMessage struct {
 
 type RevokeDBSecurityGroupIngressResult struct {
 	DBSecurityGroup *DBSecurityGroup `json:"dBSecurityGroup" xml:"DBSecurityGroup"`
+}
+
+type RoutingEndpointConfiguration struct {
+	NetworkType         string                                   `json:"networkType" xml:"NetworkType"`
+	Parameters          RoutingEndpointConfigurationParameterMap `json:"parameters" xml:"Parameters"`
+	VpcSecurityGroupIds VpcSecurityGroupIdList                   `json:"vpcSecurityGroupIds" xml:"VpcSecurityGroupIds"`
+	VpcSubnetIds        SubnetIdentifierList                     `json:"vpcSubnetIds" xml:"VpcSubnetIds"`
+}
+
+type RoutingEndpointConfigurationInfo struct {
+	Endpoint            string                                   `json:"endpoint" xml:"Endpoint"`
+	NetworkType         string                                   `json:"networkType" xml:"NetworkType"`
+	Parameters          RoutingEndpointConfigurationParameterMap `json:"parameters" xml:"Parameters"`
+	Port                int32                                    `json:"port" xml:"Port"`
+	ReaderEndpoint      string                                   `json:"readerEndpoint" xml:"ReaderEndpoint"`
+	Status              string                                   `json:"status" xml:"Status"`
+	VpcId               string                                   `json:"vpcId" xml:"VpcId"`
+	VpcSecurityGroupIds VpcSecurityGroupIdList                   `json:"vpcSecurityGroupIds" xml:"VpcSecurityGroupIds"`
+	VpcSubnetIds        SubnetIdentifierList                     `json:"vpcSubnetIds" xml:"VpcSubnetIds"`
 }
 
 type ScalarReferenceDetails struct {
@@ -3392,6 +4047,20 @@ type ScalingConfigurationInfo struct {
 type ServerlessV2FeaturesSupport struct {
 	MaxCapacity float64 `json:"maxCapacity" xml:"MaxCapacity"`
 	MinCapacity float64 `json:"minCapacity" xml:"MinCapacity"`
+}
+
+type ServerlessV2PlatformVersionInfo struct {
+	Engine                                 string                       `json:"engine" xml:"Engine"`
+	IsDefault                              bool                         `json:"isDefault" xml:"IsDefault"`
+	ServerlessV2FeaturesSupport            *ServerlessV2FeaturesSupport `json:"serverlessV2FeaturesSupport" xml:"ServerlessV2FeaturesSupport"`
+	ServerlessV2PlatformVersion            string                       `json:"serverlessV2PlatformVersion" xml:"ServerlessV2PlatformVersion"`
+	ServerlessV2PlatformVersionDescription string                       `json:"serverlessV2PlatformVersionDescription" xml:"ServerlessV2PlatformVersionDescription"`
+	Status                                 string                       `json:"status" xml:"Status"`
+}
+
+type ServerlessV2PlatformVersionsMessage struct {
+	Marker                       string                          `json:"marker" xml:"Marker"`
+	ServerlessV2PlatformVersions ServerlessV2PlatformVersionList `json:"serverlessV2PlatformVersions" xml:"ServerlessV2PlatformVersions"`
 }
 
 type ServerlessV2ScalingConfiguration struct {
@@ -3459,7 +4128,8 @@ type StartDBInstanceAutomatedBackupsReplicationResult struct {
 }
 
 type StartDBInstanceMessage struct {
-	DBInstanceIdentifier string `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
+	DBCapacityReservationIdentifier string `json:"dBCapacityReservationIdentifier" xml:"DBCapacityReservationIdentifier"`
+	DBInstanceIdentifier            string `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
 }
 
 type StartDBInstanceResult struct {
@@ -3504,8 +4174,9 @@ type StopDBInstanceAutomatedBackupsReplicationResult struct {
 }
 
 type StopDBInstanceMessage struct {
-	DBInstanceIdentifier string `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
-	DBSnapshotIdentifier string `json:"dBSnapshotIdentifier" xml:"DBSnapshotIdentifier"`
+	DBInstanceIdentifier            string `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
+	DBSnapshotIdentifier            string `json:"dBSnapshotIdentifier" xml:"DBSnapshotIdentifier"`
+	DetachFromDBCapacityReservation bool   `json:"detachFromDBCapacityReservation" xml:"DetachFromDBCapacityReservation"`
 }
 
 type StopDBInstanceResult struct {
@@ -3577,6 +4248,11 @@ type TargetHealth struct {
 	State       string `json:"state" xml:"State"`
 }
 
+type TargetResourceConfiguration struct {
+	SourceArn      string `json:"sourceArn" xml:"SourceArn"`
+	TargetKmsKeyId string `json:"targetKmsKeyId" xml:"TargetKmsKeyId"`
+}
+
 type TenantDatabase struct {
 	CharacterSetName         string                               `json:"characterSetName" xml:"CharacterSetName"`
 	DBInstanceIdentifier     string                               `json:"dBInstanceIdentifier" xml:"DBInstanceIdentifier"`
@@ -3616,6 +4292,7 @@ type UpgradeTarget struct {
 	IsMajorVersionUpgrade        bool           `json:"isMajorVersionUpgrade" xml:"IsMajorVersionUpgrade"`
 	SupportedEngineModes         EngineModeList `json:"supportedEngineModes" xml:"SupportedEngineModes"`
 	SupportsBabelfish            bool           `json:"supportsBabelfish" xml:"SupportsBabelfish"`
+	SupportsDataGroups           bool           `json:"supportsDataGroups" xml:"SupportsDataGroups"`
 	SupportsGlobalDatabases      bool           `json:"supportsGlobalDatabases" xml:"SupportsGlobalDatabases"`
 	SupportsIntegrations         bool           `json:"supportsIntegrations" xml:"SupportsIntegrations"`
 	SupportsLimitlessDatabase    bool           `json:"supportsLimitlessDatabase" xml:"SupportsLimitlessDatabase"`
@@ -3689,11 +4366,15 @@ type AvailabilityZones []string
 
 type AvailableAdditionalStorageVolumesOptionList []*AvailableAdditionalStorageVolumesOption
 
+type AvailableCapacityPerAvailabilityZoneList []*AvailableCapacityPerAvailabilityZone
+
 type AvailableProcessorFeatureList []*AvailableProcessorFeature
 
 type BlueGreenDeploymentList []*BlueGreenDeployment
 
 type BlueGreenDeploymentTaskList []*BlueGreenDeploymentTask
+
+type BranchList []*Branch
 
 type CACertificateIdentifiersList []string
 
@@ -3701,11 +4382,27 @@ type CertificateList []*Certificate
 
 type ContextAttributeList []*ContextAttribute
 
+type DBCapacityReservationList []*DBCapacityReservation
+
+type DBClusterAssociatedRoles []*DBClusterAssociatedRole
+
 type DBClusterAutomatedBackupList []*DBClusterAutomatedBackup
 
 type DBClusterBacktrackList []*DBClusterBacktrack
 
 type DBClusterEndpointList []*DBClusterEndpoint
+
+type DBClusterGroupAutomatedBackupList []*DBClusterGroupAutomatedBackup
+
+type DBClusterGroupAutomatedBackupMemberList []*DBClusterGroupAutomatedBackupMember
+
+type DBClusterGroupList []*DBClusterGroup
+
+type DBClusterGroupMemberList []*DBClusterGroupMember
+
+type DBClusterGroupMemberSnapshotList []*DBClusterGroupMemberSnapshot
+
+type DBClusterGroupSnapshotList []*DBClusterGroupSnapshot
 
 type DBClusterList []*DBCluster
 
@@ -3718,6 +4415,8 @@ type DBClusterParameterGroupList []*DBClusterParameterGroup
 type DBClusterRoles []*DBClusterRole
 
 type DBClusterSnapshotAttributeList []*DBClusterSnapshotAttribute
+
+type DBClusterSnapshotDataGroupsList []*DBClusterSnapshotDataGroup
 
 type DBClusterSnapshotList []*DBClusterSnapshot
 
@@ -3763,6 +4462,12 @@ type DBSnapshotTenantDatabasesList []*DBSnapshotTenantDatabase
 
 type DBSubnetGroups []*DBSubnetGroup
 
+type DataGroupList []*DataGroup
+
+type DataGroupRestoreConfigurationList []*DataGroupRestoreConfiguration
+
+type DataGroupRestoreWindowList []*DataGroupRestoreWindow
+
 type DescribeDBLogFilesList []*DescribeDBLogFilesDetails
 
 type DocLinkList []*DocLink
@@ -3804,6 +4509,8 @@ type IntegrationList []*Integration
 type KeyList []string
 
 type LogTypeList []string
+
+type MemberClusterOverrideList []*MemberClusterOverride
 
 type MetricList []*Metric
 
@@ -3869,6 +4576,8 @@ type ReservedDBInstanceList []*ReservedDBInstance
 
 type ReservedDBInstancesOfferingList []*ReservedDBInstancesOffering
 
+type ServerlessV2PlatformVersionList []*ServerlessV2PlatformVersionInfo
+
 type SourceIdsList []string
 
 type SourceRegionList []*SourceRegion
@@ -3887,6 +4596,8 @@ type SupportedTimezonesList []*Timezone
 
 type SwitchoverDetailList []*SwitchoverDetail
 
+type TableIdentifierList []string
+
 type TagList []*Tag
 
 type TagSpecificationList []*TagSpecification
@@ -3894,6 +4605,8 @@ type TagSpecificationList []*TagSpecification
 type TargetGroupList []*DBProxyTargetGroup
 
 type TargetList []*DBProxyTarget
+
+type TargetResourceConfigurationList []*TargetResourceConfiguration
 
 type TenantDatabasesList []*TenantDatabase
 
@@ -3912,3 +4625,5 @@ type VpcSecurityGroupIdList []string
 type VpcSecurityGroupMembershipList []*VpcSecurityGroupMembership
 
 type EncryptionContextMap map[string]string
+
+type RoutingEndpointConfigurationParameterMap map[string]string

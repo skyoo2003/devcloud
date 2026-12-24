@@ -19,6 +19,15 @@ type ArchivingOptions struct {
 	ArchiveArn string `json:"archiveArn" xml:"ArchiveArn"`
 }
 
+type AssociateEmailIdentityCertificateRequest struct {
+	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+	EmailIdentity  string `json:"emailIdentity" xml:"EmailIdentity"`
+	FromAddress    string `json:"fromAddress" xml:"FromAddress"`
+}
+
+type AssociateEmailIdentityCertificateResponse struct {
+}
+
 type Attachment struct {
 	ContentDescription      string `json:"contentDescription" xml:"ContentDescription"`
 	ContentDisposition      string `json:"contentDisposition" xml:"ContentDisposition"`
@@ -103,12 +112,68 @@ type Complaint struct {
 	ComplaintSubType      string `json:"complaintSubType" xml:"ComplaintSubType"`
 }
 
+type ConfigurationOverrides struct {
+	Tracking *TrackingConfigurationOverrides `json:"tracking" xml:"Tracking"`
+}
+
+type ConfigurationSetListManagementOptions struct {
+	ContactListName string `json:"contactListName" xml:"ContactListName"`
+	TopicName       string `json:"topicName" xml:"TopicName"`
+}
+
 type Contact struct {
-	EmailAddress            string              `json:"emailAddress" xml:"EmailAddress"`
-	LastUpdatedTimestamp    time.Time           `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
-	TopicDefaultPreferences TopicPreferenceList `json:"topicDefaultPreferences" xml:"TopicDefaultPreferences"`
-	TopicPreferences        TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
-	UnsubscribeAll          bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
+	AttributesData            string              `json:"attributesData" xml:"AttributesData"`
+	ContactExpiryTime         time.Time           `json:"contactExpiryTime" xml:"ContactExpiryTime"`
+	DefaultSubscriptionStatus string              `json:"defaultSubscriptionStatus" xml:"DefaultSubscriptionStatus"`
+	EmailAddress              string              `json:"emailAddress" xml:"EmailAddress"`
+	LastUpdatedTimestamp      time.Time           `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
+	TopicDefaultPreferences   TopicPreferenceList `json:"topicDefaultPreferences" xml:"TopicDefaultPreferences"`
+	TopicPreferences          TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
+	UnsubscribeAll            bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
+}
+
+type ContactAttributeBooleanExpression struct {
+	AttributeName string `json:"attributeName" xml:"AttributeName"`
+	Operator      string `json:"operator" xml:"Operator"`
+}
+
+type ContactAttributeDateExpression struct {
+	AttributeName string    `json:"attributeName" xml:"AttributeName"`
+	Operator      string    `json:"operator" xml:"Operator"`
+	Value         time.Time `json:"value" xml:"Value"`
+}
+
+type ContactAttributeExistenceExpression struct {
+	AttributeName string `json:"attributeName" xml:"AttributeName"`
+	Operator      string `json:"operator" xml:"Operator"`
+}
+
+type ContactAttributeFilter struct {
+	FilterGroups    ContactAttributeFilterGroups `json:"filterGroups" xml:"FilterGroups"`
+	LogicalOperator string                       `json:"logicalOperator" xml:"LogicalOperator"`
+}
+
+type ContactAttributeFilterGroup struct {
+	Expressions     ContactAttributeExpressions `json:"expressions" xml:"Expressions"`
+	LogicalOperator string                      `json:"logicalOperator" xml:"LogicalOperator"`
+}
+
+type ContactAttributeNumberExpression struct {
+	AttributeName string                       `json:"attributeName" xml:"AttributeName"`
+	Operator      string                       `json:"operator" xml:"Operator"`
+	Value         float64                      `json:"value" xml:"Value"`
+	Values        ContactAttributeNumberValues `json:"values" xml:"Values"`
+}
+
+type ContactAttributeStringExpression struct {
+	AttributeName string                       `json:"attributeName" xml:"AttributeName"`
+	Operator      string                       `json:"operator" xml:"Operator"`
+	Values        ContactAttributeStringValues `json:"values" xml:"Values"`
+}
+
+type ContactAttributesSchemaDetail struct {
+	Status string `json:"status" xml:"Status"`
+	Type   string `json:"type" xml:"Type"`
 }
 
 type ContactList struct {
@@ -117,8 +182,9 @@ type ContactList struct {
 }
 
 type ContactListDestination struct {
-	ContactListImportAction string `json:"contactListImportAction" xml:"ContactListImportAction"`
-	ContactListName         string `json:"contactListName" xml:"ContactListName"`
+	ContactListImportAction string                  `json:"contactListImportAction" xml:"ContactListImportAction"`
+	ContactListName         string                  `json:"contactListName" xml:"ContactListName"`
+	EmailAddressValidation  *EmailAddressValidation `json:"emailAddressValidation" xml:"EmailAddressValidation"`
 }
 
 type Content struct {
@@ -136,36 +202,40 @@ type CreateConfigurationSetEventDestinationResponse struct {
 }
 
 type CreateConfigurationSetRequest struct {
-	ArchivingOptions     *ArchivingOptions   `json:"archivingOptions" xml:"ArchivingOptions"`
-	ConfigurationSetName string              `json:"configurationSetName" xml:"ConfigurationSetName"`
-	DeliveryOptions      *DeliveryOptions    `json:"deliveryOptions" xml:"DeliveryOptions"`
-	ReputationOptions    *ReputationOptions  `json:"reputationOptions" xml:"ReputationOptions"`
-	SendingOptions       *SendingOptions     `json:"sendingOptions" xml:"SendingOptions"`
-	SuppressionOptions   *SuppressionOptions `json:"suppressionOptions" xml:"SuppressionOptions"`
-	Tags                 TagList             `json:"tags" xml:"Tags"`
-	TrackingOptions      *TrackingOptions    `json:"trackingOptions" xml:"TrackingOptions"`
-	VdmOptions           *VdmOptions         `json:"vdmOptions" xml:"VdmOptions"`
+	ArchivingOptions       *ArchivingOptions       `json:"archivingOptions" xml:"ArchivingOptions"`
+	ConfigurationSetName   string                  `json:"configurationSetName" xml:"ConfigurationSetName"`
+	ContactListOptions     interface{}             `json:"contactListOptions" xml:"ContactListOptions"`
+	DeliveryOptions        *DeliveryOptions        `json:"deliveryOptions" xml:"DeliveryOptions"`
+	MessageSecurityOptions *MessageSecurityOptions `json:"messageSecurityOptions" xml:"MessageSecurityOptions"`
+	ReputationOptions      *ReputationOptions      `json:"reputationOptions" xml:"ReputationOptions"`
+	SendingOptions         *SendingOptions         `json:"sendingOptions" xml:"SendingOptions"`
+	SuppressionOptions     *SuppressionOptions     `json:"suppressionOptions" xml:"SuppressionOptions"`
+	Tags                   TagList                 `json:"tags" xml:"Tags"`
+	TrackingOptions        *TrackingOptions        `json:"trackingOptions" xml:"TrackingOptions"`
+	VdmOptions             *VdmOptions             `json:"vdmOptions" xml:"VdmOptions"`
 }
 
 type CreateConfigurationSetResponse struct {
 }
 
 type CreateContactListRequest struct {
-	ContactListName string  `json:"contactListName" xml:"ContactListName"`
-	Description     string  `json:"description" xml:"Description"`
-	Tags            TagList `json:"tags" xml:"Tags"`
-	Topics          Topics  `json:"topics" xml:"Topics"`
+	AttributesSchema ContactAttributesSchema `json:"attributesSchema" xml:"AttributesSchema"`
+	ContactListName  string                  `json:"contactListName" xml:"ContactListName"`
+	Description      string                  `json:"description" xml:"Description"`
+	Tags             TagList                 `json:"tags" xml:"Tags"`
+	Topics           Topics                  `json:"topics" xml:"Topics"`
 }
 
 type CreateContactListResponse struct {
 }
 
 type CreateContactRequest struct {
-	AttributesData   string              `json:"attributesData" xml:"AttributesData"`
-	ContactListName  string              `json:"contactListName" xml:"ContactListName"`
-	EmailAddress     string              `json:"emailAddress" xml:"EmailAddress"`
-	TopicPreferences TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
-	UnsubscribeAll   bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
+	AttributesData            string              `json:"attributesData" xml:"AttributesData"`
+	ContactListName           string              `json:"contactListName" xml:"ContactListName"`
+	DefaultSubscriptionStatus string              `json:"defaultSubscriptionStatus" xml:"DefaultSubscriptionStatus"`
+	EmailAddress              string              `json:"emailAddress" xml:"EmailAddress"`
+	TopicPreferences          TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
+	UnsubscribeAll            bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
 }
 
 type CreateContactResponse struct {
@@ -203,6 +273,21 @@ type CreateDeliverabilityTestReportRequest struct {
 type CreateDeliverabilityTestReportResponse struct {
 	DeliverabilityTestStatus string `json:"deliverabilityTestStatus" xml:"DeliverabilityTestStatus"`
 	ReportId                 string `json:"reportId" xml:"ReportId"`
+}
+
+type CreateDnsSetupUrlRequest struct {
+	Bimi          *DnsSetupBimi     `json:"bimi" xml:"Bimi"`
+	Dkim          *DnsSetupDkim     `json:"dkim" xml:"Dkim"`
+	Dmarc         *DnsSetupDmarc    `json:"dmarc" xml:"Dmarc"`
+	EmailIdentity string            `json:"emailIdentity" xml:"EmailIdentity"`
+	MailFrom      *DnsSetupMailFrom `json:"mailFrom" xml:"MailFrom"`
+	Tracking      *DnsSetupTracking `json:"tracking" xml:"Tracking"`
+}
+
+type CreateDnsSetupUrlResponse struct {
+	DnsProvider  string           `json:"dnsProvider" xml:"DnsProvider"`
+	SetupRecords *DnsSetupRecords `json:"setupRecords" xml:"SetupRecords"`
+	SetupUrl     string           `json:"setupUrl" xml:"SetupUrl"`
 }
 
 type CreateEmailIdentityPolicyRequest struct {
@@ -266,8 +351,9 @@ type CreateMultiRegionEndpointResponse struct {
 }
 
 type CreateTenantRequest struct {
-	Tags       TagList `json:"tags" xml:"Tags"`
-	TenantName string  `json:"tenantName" xml:"TenantName"`
+	SuppressionAttributes *TenantSuppressionAttributes `json:"suppressionAttributes" xml:"SuppressionAttributes"`
+	Tags                  TagList                      `json:"tags" xml:"Tags"`
+	TenantName            string                       `json:"tenantName" xml:"TenantName"`
 }
 
 type CreateTenantResourceAssociationRequest struct {
@@ -279,12 +365,13 @@ type CreateTenantResourceAssociationResponse struct {
 }
 
 type CreateTenantResponse struct {
-	CreatedTimestamp time.Time `json:"createdTimestamp" xml:"CreatedTimestamp"`
-	SendingStatus    string    `json:"sendingStatus" xml:"SendingStatus"`
-	Tags             TagList   `json:"tags" xml:"Tags"`
-	TenantArn        string    `json:"tenantArn" xml:"TenantArn"`
-	TenantId         string    `json:"tenantId" xml:"TenantId"`
-	TenantName       string    `json:"tenantName" xml:"TenantName"`
+	CreatedTimestamp      time.Time                    `json:"createdTimestamp" xml:"CreatedTimestamp"`
+	SendingStatus         string                       `json:"sendingStatus" xml:"SendingStatus"`
+	SuppressionAttributes *TenantSuppressionAttributes `json:"suppressionAttributes" xml:"SuppressionAttributes"`
+	Tags                  TagList                      `json:"tags" xml:"Tags"`
+	TenantArn             string                       `json:"tenantArn" xml:"TenantArn"`
+	TenantId              string                       `json:"tenantId" xml:"TenantId"`
+	TenantName            string                       `json:"tenantName" xml:"TenantName"`
 }
 
 type CustomVerificationEmailTemplateMetadata struct {
@@ -319,6 +406,9 @@ type DedicatedIp struct {
 type DedicatedIpPool struct {
 	PoolName    string `json:"poolName" xml:"PoolName"`
 	ScalingMode string `json:"scalingMode" xml:"ScalingMode"`
+}
+
+type DefaultSigningScheme struct {
 }
 
 type DeleteConfigurationSetEventDestinationRequest struct {
@@ -397,6 +487,7 @@ type DeleteMultiRegionEndpointResponse struct {
 
 type DeleteSuppressedDestinationRequest struct {
 	EmailAddress string `json:"emailAddress" xml:"EmailAddress"`
+	TenantName   string `json:"tenantName" xml:"TenantName"`
 }
 
 type DeleteSuppressedDestinationResponse struct {
@@ -426,10 +517,15 @@ type DeliverabilityTestReport struct {
 	Subject                  string    `json:"subject" xml:"Subject"`
 }
 
+type DeliveryAttributes struct {
+	SharedPoolDeliveryMode string `json:"sharedPoolDeliveryMode" xml:"SharedPoolDeliveryMode"`
+}
+
 type DeliveryOptions struct {
-	MaxDeliverySeconds int64  `json:"maxDeliverySeconds" xml:"MaxDeliverySeconds"`
-	SendingPoolName    string `json:"sendingPoolName" xml:"SendingPoolName"`
-	TlsPolicy          string `json:"tlsPolicy" xml:"TlsPolicy"`
+	MaxDeliverySeconds     int64  `json:"maxDeliverySeconds" xml:"MaxDeliverySeconds"`
+	SendingPoolName        string `json:"sendingPoolName" xml:"SendingPoolName"`
+	SharedPoolDeliveryMode string `json:"sharedPoolDeliveryMode" xml:"SharedPoolDeliveryMode"`
+	TlsPolicy              string `json:"tlsPolicy" xml:"TlsPolicy"`
 }
 
 type Destination struct {
@@ -440,6 +536,14 @@ type Destination struct {
 
 type Details struct {
 	RoutesDetails RoutesDetails `json:"routesDetails" xml:"RoutesDetails"`
+}
+
+type DisassociateEmailIdentityCertificateRequest struct {
+	EmailIdentity string `json:"emailIdentity" xml:"EmailIdentity"`
+	FromAddress   string `json:"fromAddress" xml:"FromAddress"`
+}
+
+type DisassociateEmailIdentityCertificateResponse struct {
 }
 
 type DkimAttributes struct {
@@ -458,6 +562,37 @@ type DkimSigningAttributes struct {
 	DomainSigningPrivateKey       string `json:"domainSigningPrivateKey" xml:"DomainSigningPrivateKey"`
 	DomainSigningSelector         string `json:"domainSigningSelector" xml:"DomainSigningSelector"`
 	NextSigningKeyLength          string `json:"nextSigningKeyLength" xml:"NextSigningKeyLength"`
+}
+
+type DnsSetupBimi struct {
+	CertificateUrl string `json:"certificateUrl" xml:"CertificateUrl"`
+	LogoUrl        string `json:"logoUrl" xml:"LogoUrl"`
+}
+
+type DnsSetupDkim struct {
+}
+
+type DnsSetupDmarc struct {
+}
+
+type DnsSetupMailFrom struct {
+}
+
+type DnsSetupRecords struct {
+	Bimi     *DnsSetupRecordsResult `json:"bimi" xml:"Bimi"`
+	Dkim     *DnsSetupRecordsResult `json:"dkim" xml:"Dkim"`
+	Dmarc    *DnsSetupRecordsResult `json:"dmarc" xml:"Dmarc"`
+	MailFrom *DnsSetupRecordsResult `json:"mailFrom" xml:"MailFrom"`
+	Tracking *DnsSetupRecordsResult `json:"tracking" xml:"Tracking"`
+}
+
+type DnsSetupRecordsResult struct {
+	Outcome string `json:"outcome" xml:"Outcome"`
+	Reason  string `json:"reason" xml:"Reason"`
+}
+
+type DnsSetupTracking struct {
+	SubdomainPrefix string `json:"subdomainPrefix" xml:"SubdomainPrefix"`
 }
 
 type DomainDeliverabilityCampaign struct {
@@ -502,6 +637,11 @@ type EmailAddressInsightsMailboxEvaluations struct {
 
 type EmailAddressInsightsVerdict struct {
 	ConfidenceVerdict string `json:"confidenceVerdict" xml:"ConfidenceVerdict"`
+}
+
+type EmailAddressValidation struct {
+	ConfidenceVerdictThreshold string `json:"confidenceVerdictThreshold" xml:"ConfidenceVerdictThreshold"`
+	Status                     string `json:"status" xml:"Status"`
 }
 
 type EmailContent struct {
@@ -595,8 +735,10 @@ type GetAccountRequest struct {
 
 type GetAccountResponse struct {
 	DedicatedIpAutoWarmupEnabled bool                   `json:"dedicatedIpAutoWarmupEnabled" xml:"DedicatedIpAutoWarmupEnabled"`
+	DeliveryAttributes           *DeliveryAttributes    `json:"deliveryAttributes" xml:"DeliveryAttributes"`
 	Details                      *AccountDetails        `json:"details" xml:"Details"`
 	EnforcementStatus            string                 `json:"enforcementStatus" xml:"EnforcementStatus"`
+	PricingAttributes            *PricingAttributes     `json:"pricingAttributes" xml:"PricingAttributes"`
 	ProductionAccessEnabled      bool                   `json:"productionAccessEnabled" xml:"ProductionAccessEnabled"`
 	SendQuota                    *SendQuota             `json:"sendQuota" xml:"SendQuota"`
 	SendingEnabled               bool                   `json:"sendingEnabled" xml:"SendingEnabled"`
@@ -625,15 +767,17 @@ type GetConfigurationSetRequest struct {
 }
 
 type GetConfigurationSetResponse struct {
-	ArchivingOptions     *ArchivingOptions   `json:"archivingOptions" xml:"ArchivingOptions"`
-	ConfigurationSetName string              `json:"configurationSetName" xml:"ConfigurationSetName"`
-	DeliveryOptions      *DeliveryOptions    `json:"deliveryOptions" xml:"DeliveryOptions"`
-	ReputationOptions    *ReputationOptions  `json:"reputationOptions" xml:"ReputationOptions"`
-	SendingOptions       *SendingOptions     `json:"sendingOptions" xml:"SendingOptions"`
-	SuppressionOptions   *SuppressionOptions `json:"suppressionOptions" xml:"SuppressionOptions"`
-	Tags                 TagList             `json:"tags" xml:"Tags"`
-	TrackingOptions      *TrackingOptions    `json:"trackingOptions" xml:"TrackingOptions"`
-	VdmOptions           *VdmOptions         `json:"vdmOptions" xml:"VdmOptions"`
+	ArchivingOptions       *ArchivingOptions       `json:"archivingOptions" xml:"ArchivingOptions"`
+	ConfigurationSetName   string                  `json:"configurationSetName" xml:"ConfigurationSetName"`
+	ContactListOptions     interface{}             `json:"contactListOptions" xml:"ContactListOptions"`
+	DeliveryOptions        *DeliveryOptions        `json:"deliveryOptions" xml:"DeliveryOptions"`
+	MessageSecurityOptions *MessageSecurityOptions `json:"messageSecurityOptions" xml:"MessageSecurityOptions"`
+	ReputationOptions      *ReputationOptions      `json:"reputationOptions" xml:"ReputationOptions"`
+	SendingOptions         *SendingOptions         `json:"sendingOptions" xml:"SendingOptions"`
+	SuppressionOptions     *SuppressionOptions     `json:"suppressionOptions" xml:"SuppressionOptions"`
+	Tags                   TagList                 `json:"tags" xml:"Tags"`
+	TrackingOptions        *TrackingOptions        `json:"trackingOptions" xml:"TrackingOptions"`
+	VdmOptions             *VdmOptions             `json:"vdmOptions" xml:"VdmOptions"`
 }
 
 type GetContactListRequest struct {
@@ -641,12 +785,13 @@ type GetContactListRequest struct {
 }
 
 type GetContactListResponse struct {
-	ContactListName      string    `json:"contactListName" xml:"ContactListName"`
-	CreatedTimestamp     time.Time `json:"createdTimestamp" xml:"CreatedTimestamp"`
-	Description          string    `json:"description" xml:"Description"`
-	LastUpdatedTimestamp time.Time `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
-	Tags                 TagList   `json:"tags" xml:"Tags"`
-	Topics               Topics    `json:"topics" xml:"Topics"`
+	AttributesSchemaDetails ContactAttributesSchemaDetailsMap `json:"attributesSchemaDetails" xml:"AttributesSchemaDetails"`
+	ContactListName         string                            `json:"contactListName" xml:"ContactListName"`
+	CreatedTimestamp        time.Time                         `json:"createdTimestamp" xml:"CreatedTimestamp"`
+	Description             string                            `json:"description" xml:"Description"`
+	LastUpdatedTimestamp    time.Time                         `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
+	Tags                    TagList                           `json:"tags" xml:"Tags"`
+	Topics                  Topics                            `json:"topics" xml:"Topics"`
 }
 
 type GetContactRequest struct {
@@ -655,14 +800,16 @@ type GetContactRequest struct {
 }
 
 type GetContactResponse struct {
-	AttributesData          string              `json:"attributesData" xml:"AttributesData"`
-	ContactListName         string              `json:"contactListName" xml:"ContactListName"`
-	CreatedTimestamp        time.Time           `json:"createdTimestamp" xml:"CreatedTimestamp"`
-	EmailAddress            string              `json:"emailAddress" xml:"EmailAddress"`
-	LastUpdatedTimestamp    time.Time           `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
-	TopicDefaultPreferences TopicPreferenceList `json:"topicDefaultPreferences" xml:"TopicDefaultPreferences"`
-	TopicPreferences        TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
-	UnsubscribeAll          bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
+	AttributesData            string              `json:"attributesData" xml:"AttributesData"`
+	ContactExpiryTime         time.Time           `json:"contactExpiryTime" xml:"ContactExpiryTime"`
+	ContactListName           string              `json:"contactListName" xml:"ContactListName"`
+	CreatedTimestamp          time.Time           `json:"createdTimestamp" xml:"CreatedTimestamp"`
+	DefaultSubscriptionStatus string              `json:"defaultSubscriptionStatus" xml:"DefaultSubscriptionStatus"`
+	EmailAddress              string              `json:"emailAddress" xml:"EmailAddress"`
+	LastUpdatedTimestamp      time.Time           `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
+	TopicDefaultPreferences   TopicPreferenceList `json:"topicDefaultPreferences" xml:"TopicDefaultPreferences"`
+	TopicPreferences          TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
+	UnsubscribeAll            bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
 }
 
 type GetCustomVerificationEmailTemplateRequest struct {
@@ -807,6 +954,16 @@ type GetExportJobResponse struct {
 	Statistics         *ExportStatistics  `json:"statistics" xml:"Statistics"`
 }
 
+type GetHealthRequest struct {
+}
+
+type GetHealthResponse struct {
+	LastUpdatedTimestamp time.Time       `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
+	Score                int32           `json:"score" xml:"Score"`
+	Status               string          `json:"status" xml:"Status"`
+	Vitals               HealthVitalList `json:"vitals" xml:"Vitals"`
+}
+
 type GetImportJobRequest struct {
 	JobId string `json:"jobId" xml:"JobId"`
 }
@@ -848,6 +1005,14 @@ type GetMultiRegionEndpointResponse struct {
 	Status               string    `json:"status" xml:"Status"`
 }
 
+type GetRecommendationRequest struct {
+	RecommendationId string `json:"recommendationId" xml:"RecommendationId"`
+}
+
+type GetRecommendationResponse struct {
+	Recommendation *RecommendationDetails `json:"recommendation" xml:"Recommendation"`
+}
+
 type GetReputationEntityRequest struct {
 	ReputationEntityReference string `json:"reputationEntityReference" xml:"ReputationEntityReference"`
 	ReputationEntityType      string `json:"reputationEntityType" xml:"ReputationEntityType"`
@@ -859,6 +1024,7 @@ type GetReputationEntityResponse struct {
 
 type GetSuppressedDestinationRequest struct {
 	EmailAddress string `json:"emailAddress" xml:"EmailAddress"`
+	TenantName   string `json:"tenantName" xml:"TenantName"`
 }
 
 type GetSuppressedDestinationResponse struct {
@@ -874,11 +1040,34 @@ type GetTenantResponse struct {
 }
 
 type GuardianAttributes struct {
+	ActionMode              string `json:"actionMode" xml:"ActionMode"`
 	OptimizedSharedDelivery string `json:"optimizedSharedDelivery" xml:"OptimizedSharedDelivery"`
 }
 
 type GuardianOptions struct {
 	OptimizedSharedDelivery string `json:"optimizedSharedDelivery" xml:"OptimizedSharedDelivery"`
+}
+
+type HealthIssue struct {
+	Points            int32                `json:"points" xml:"Points"`
+	RecommendationIds RecommendationIdList `json:"recommendationIds" xml:"RecommendationIds"`
+	Title             string               `json:"title" xml:"Title"`
+}
+
+type HealthVital struct {
+	Issues    HealthIssueList `json:"issues" xml:"Issues"`
+	MaxScore  int32           `json:"maxScore" xml:"MaxScore"`
+	Reason    string          `json:"reason" xml:"Reason"`
+	Score     int32           `json:"score" xml:"Score"`
+	Status    string          `json:"status" xml:"Status"`
+	VitalName string          `json:"vitalName" xml:"VitalName"`
+}
+
+type IdentityCertificate struct {
+	CertificateArn        string    `json:"certificateArn" xml:"CertificateArn"`
+	CertificateExpiryTime time.Time `json:"certificateExpiryTime" xml:"CertificateExpiryTime"`
+	FromAddress           string    `json:"fromAddress" xml:"FromAddress"`
+	Status                string    `json:"status" xml:"Status"`
 }
 
 type IdentityInfo struct {
@@ -929,8 +1118,9 @@ type KinesisFirehoseDestination struct {
 }
 
 type ListConfigurationSetsRequest struct {
-	NextToken string `json:"nextToken" xml:"NextToken"`
-	PageSize  int32  `json:"pageSize" xml:"PageSize"`
+	Filter    ConfigurationSetFilter `json:"filter" xml:"Filter"`
+	NextToken string                 `json:"nextToken" xml:"NextToken"`
+	PageSize  int32                  `json:"pageSize" xml:"PageSize"`
 }
 
 type ListConfigurationSetsResponse struct {
@@ -949,15 +1139,17 @@ type ListContactListsResponse struct {
 }
 
 type ListContactsFilter struct {
-	FilteredStatus string       `json:"filteredStatus" xml:"FilteredStatus"`
-	TopicFilter    *TopicFilter `json:"topicFilter" xml:"TopicFilter"`
+	AttributeFilter *ContactAttributeFilter `json:"attributeFilter" xml:"AttributeFilter"`
+	FilteredStatus  string                  `json:"filteredStatus" xml:"FilteredStatus"`
+	TopicFilter     *TopicFilter            `json:"topicFilter" xml:"TopicFilter"`
 }
 
 type ListContactsRequest struct {
-	ContactListName string              `json:"contactListName" xml:"ContactListName"`
-	Filter          *ListContactsFilter `json:"filter" xml:"Filter"`
-	NextToken       string              `json:"nextToken" xml:"NextToken"`
-	PageSize        int32               `json:"pageSize" xml:"PageSize"`
+	AttributesToGet ContactAttributesToGet `json:"attributesToGet" xml:"AttributesToGet"`
+	ContactListName string                 `json:"contactListName" xml:"ContactListName"`
+	Filter          *ListContactsFilter    `json:"filter" xml:"Filter"`
+	NextToken       string                 `json:"nextToken" xml:"NextToken"`
+	PageSize        int32                  `json:"pageSize" xml:"PageSize"`
 }
 
 type ListContactsResponse struct {
@@ -1009,13 +1201,25 @@ type ListDomainDeliverabilityCampaignsResponse struct {
 }
 
 type ListEmailIdentitiesRequest struct {
-	NextToken string `json:"nextToken" xml:"NextToken"`
-	PageSize  int32  `json:"pageSize" xml:"PageSize"`
+	Filter    IdentityFilter `json:"filter" xml:"Filter"`
+	NextToken string         `json:"nextToken" xml:"NextToken"`
+	PageSize  int32          `json:"pageSize" xml:"PageSize"`
 }
 
 type ListEmailIdentitiesResponse struct {
 	EmailIdentities IdentityInfoList `json:"emailIdentities" xml:"EmailIdentities"`
 	NextToken       string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListEmailIdentityCertificatesRequest struct {
+	EmailIdentity string `json:"emailIdentity" xml:"EmailIdentity"`
+	NextToken     string `json:"nextToken" xml:"NextToken"`
+	PageSize      int32  `json:"pageSize" xml:"PageSize"`
+}
+
+type ListEmailIdentityCertificatesResponse struct {
+	Certificates IdentityCertificateList `json:"certificates" xml:"Certificates"`
+	NextToken    string                  `json:"nextToken" xml:"NextToken"`
 }
 
 type ListEmailTemplatesRequest struct {
@@ -1066,6 +1270,19 @@ type ListMultiRegionEndpointsResponse struct {
 	NextToken            string               `json:"nextToken" xml:"NextToken"`
 }
 
+type ListRecommendationEventsRequest struct {
+	NextToken        string `json:"nextToken" xml:"NextToken"`
+	PageSize         int32  `json:"pageSize" xml:"PageSize"`
+	RecommendationId string `json:"recommendationId" xml:"RecommendationId"`
+	SortOrder        string `json:"sortOrder" xml:"SortOrder"`
+	Type             string `json:"type" xml:"Type"`
+}
+
+type ListRecommendationEventsResponse struct {
+	Events    RecommendationEventList `json:"events" xml:"Events"`
+	NextToken string                  `json:"nextToken" xml:"NextToken"`
+}
+
 type ListRecommendationsRequest struct {
 	Filter    ListRecommendationsFilter `json:"filter" xml:"Filter"`
 	NextToken string                    `json:"nextToken" xml:"NextToken"`
@@ -1100,11 +1317,12 @@ type ListResourceTenantsResponse struct {
 }
 
 type ListSuppressedDestinationsRequest struct {
-	EndDate   time.Time              `json:"endDate" xml:"EndDate"`
-	NextToken string                 `json:"nextToken" xml:"NextToken"`
-	PageSize  int32                  `json:"pageSize" xml:"PageSize"`
-	Reasons   SuppressionListReasons `json:"reasons" xml:"Reasons"`
-	StartDate time.Time              `json:"startDate" xml:"StartDate"`
+	EndDate    time.Time              `json:"endDate" xml:"EndDate"`
+	NextToken  string                 `json:"nextToken" xml:"NextToken"`
+	PageSize   int32                  `json:"pageSize" xml:"PageSize"`
+	Reasons    SuppressionListReasons `json:"reasons" xml:"Reasons"`
+	StartDate  time.Time              `json:"startDate" xml:"StartDate"`
+	TenantName string                 `json:"tenantName" xml:"TenantName"`
 }
 
 type ListSuppressedDestinationsResponse struct {
@@ -1133,8 +1351,9 @@ type ListTenantResourcesResponse struct {
 }
 
 type ListTenantsRequest struct {
-	NextToken string `json:"nextToken" xml:"NextToken"`
-	PageSize  int32  `json:"pageSize" xml:"PageSize"`
+	Filter    ListTenantsFilter `json:"filter" xml:"Filter"`
+	NextToken string            `json:"nextToken" xml:"NextToken"`
+	PageSize  int32             `json:"pageSize" xml:"PageSize"`
 }
 
 type ListTenantsResponse struct {
@@ -1180,11 +1399,23 @@ type MessageInsightsFilters struct {
 	LastDeliveryEvent   LastDeliveryEventList   `json:"lastDeliveryEvent" xml:"LastDeliveryEvent"`
 	LastEngagementEvent LastEngagementEventList `json:"lastEngagementEvent" xml:"LastEngagementEvent"`
 	Subject             EmailSubjectFilterList  `json:"subject" xml:"Subject"`
+	TenantName          TenantNameFilterList    `json:"tenantName" xml:"TenantName"`
+}
+
+type MessageSecurityOptions struct {
+	SigningScheme interface{} `json:"signingScheme" xml:"SigningScheme"`
 }
 
 type MessageTag struct {
 	Name  string `json:"name" xml:"Name"`
 	Value string `json:"value" xml:"Value"`
+}
+
+type MessageThreading struct {
+	ReplyRuleSetArn        string `json:"replyRuleSetArn" xml:"ReplyRuleSetArn"`
+	ReplyToDisplayName     string `json:"replyToDisplayName" xml:"ReplyToDisplayName"`
+	ReplyToLocalPartPrefix string `json:"replyToLocalPartPrefix" xml:"ReplyToLocalPartPrefix"`
+	Status                 string `json:"status" xml:"Status"`
 }
 
 type MetricDataError struct {
@@ -1216,6 +1447,9 @@ type MultiRegionEndpoint struct {
 	Status               string    `json:"status" xml:"Status"`
 }
 
+type NoContactListOptions struct {
+}
+
 type OverallVolume struct {
 	DomainIspPlacements DomainIspPlacements `json:"domainIspPlacements" xml:"DomainIspPlacements"`
 	ReadRatePercent     float64             `json:"readRatePercent" xml:"ReadRatePercent"`
@@ -1234,11 +1468,23 @@ type PlacementStatistics struct {
 	SpfPercentage     float64 `json:"spfPercentage" xml:"SpfPercentage"`
 }
 
+type PricingAttributes struct {
+	CurrentPlan string `json:"currentPlan" xml:"CurrentPlan"`
+	NextPlan    string `json:"nextPlan" xml:"NextPlan"`
+}
+
 type PutAccountDedicatedIpWarmupAttributesRequest struct {
 	AutoWarmupEnabled bool `json:"autoWarmupEnabled" xml:"AutoWarmupEnabled"`
 }
 
 type PutAccountDedicatedIpWarmupAttributesResponse struct {
+}
+
+type PutAccountDeliveryAttributesRequest struct {
+	SharedPoolDeliveryMode string `json:"sharedPoolDeliveryMode" xml:"SharedPoolDeliveryMode"`
+}
+
+type PutAccountDeliveryAttributesResponse struct {
 }
 
 type PutAccountDetailsRequest struct {
@@ -1251,6 +1497,13 @@ type PutAccountDetailsRequest struct {
 }
 
 type PutAccountDetailsResponse struct {
+}
+
+type PutAccountPricingAttributesRequest struct {
+	Plan string `json:"plan" xml:"Plan"`
+}
+
+type PutAccountPricingAttributesResponse struct {
 }
 
 type PutAccountSendingAttributesRequest struct {
@@ -1284,10 +1537,11 @@ type PutConfigurationSetArchivingOptionsResponse struct {
 }
 
 type PutConfigurationSetDeliveryOptionsRequest struct {
-	ConfigurationSetName string `json:"configurationSetName" xml:"ConfigurationSetName"`
-	MaxDeliverySeconds   int64  `json:"maxDeliverySeconds" xml:"MaxDeliverySeconds"`
-	SendingPoolName      string `json:"sendingPoolName" xml:"SendingPoolName"`
-	TlsPolicy            string `json:"tlsPolicy" xml:"TlsPolicy"`
+	ConfigurationSetName   string `json:"configurationSetName" xml:"ConfigurationSetName"`
+	MaxDeliverySeconds     int64  `json:"maxDeliverySeconds" xml:"MaxDeliverySeconds"`
+	SendingPoolName        string `json:"sendingPoolName" xml:"SendingPoolName"`
+	SharedPoolDeliveryMode string `json:"sharedPoolDeliveryMode" xml:"SharedPoolDeliveryMode"`
+	TlsPolicy              string `json:"tlsPolicy" xml:"TlsPolicy"`
 }
 
 type PutConfigurationSetDeliveryOptionsResponse struct {
@@ -1312,6 +1566,7 @@ type PutConfigurationSetSendingOptionsResponse struct {
 type PutConfigurationSetSuppressionOptionsRequest struct {
 	ConfigurationSetName string                        `json:"configurationSetName" xml:"ConfigurationSetName"`
 	SuppressedReasons    SuppressionListReasons        `json:"suppressedReasons" xml:"SuppressedReasons"`
+	SuppressionScope     string                        `json:"suppressionScope" xml:"SuppressionScope"`
 	ValidationOptions    *SuppressionValidationOptions `json:"validationOptions" xml:"ValidationOptions"`
 }
 
@@ -1415,9 +1670,19 @@ type PutEmailIdentityMailFromAttributesResponse struct {
 type PutSuppressedDestinationRequest struct {
 	EmailAddress string `json:"emailAddress" xml:"EmailAddress"`
 	Reason       string `json:"reason" xml:"Reason"`
+	TenantName   string `json:"tenantName" xml:"TenantName"`
 }
 
 type PutSuppressedDestinationResponse struct {
+}
+
+type PutTenantSuppressionAttributesRequest struct {
+	SuppressedReasons SuppressionListReasons `json:"suppressedReasons" xml:"SuppressedReasons"`
+	SuppressionScope  string                 `json:"suppressionScope" xml:"SuppressionScope"`
+	TenantName        string                 `json:"tenantName" xml:"TenantName"`
+}
+
+type PutTenantSuppressionAttributesResponse struct {
 }
 
 type RawMessage struct {
@@ -1429,9 +1694,42 @@ type Recommendation struct {
 	Description          string    `json:"description" xml:"Description"`
 	Impact               string    `json:"impact" xml:"Impact"`
 	LastUpdatedTimestamp time.Time `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
+	RecommendationId     string    `json:"recommendationId" xml:"RecommendationId"`
 	ResourceArn          string    `json:"resourceArn" xml:"ResourceArn"`
 	Status               string    `json:"status" xml:"Status"`
+	Title                string    `json:"title" xml:"Title"`
 	Type                 string    `json:"type" xml:"Type"`
+	Vital                string    `json:"vital" xml:"Vital"`
+}
+
+type RecommendationAction struct {
+	ActionType    string `json:"actionType" xml:"ActionType"`
+	Description   string `json:"description" xml:"Description"`
+	Reversibility string `json:"reversibility" xml:"Reversibility"`
+	Status        string `json:"status" xml:"Status"`
+}
+
+type RecommendationDetails struct {
+	Action               *RecommendationAction `json:"action" xml:"Action"`
+	CreatedTimestamp     time.Time             `json:"createdTimestamp" xml:"CreatedTimestamp"`
+	Description          string                `json:"description" xml:"Description"`
+	Impact               string                `json:"impact" xml:"Impact"`
+	LastUpdatedTimestamp time.Time             `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
+	RecommendationId     string                `json:"recommendationId" xml:"RecommendationId"`
+	ResourceArn          string                `json:"resourceArn" xml:"ResourceArn"`
+	Status               string                `json:"status" xml:"Status"`
+	SuccessCondition     string                `json:"successCondition" xml:"SuccessCondition"`
+	Title                string                `json:"title" xml:"Title"`
+	Type                 string                `json:"type" xml:"Type"`
+	Vital                string                `json:"vital" xml:"Vital"`
+}
+
+type RecommendationEvent struct {
+	Description string                      `json:"description" xml:"Description"`
+	EventId     string                      `json:"eventId" xml:"EventId"`
+	Metadata    RecommendationEventMetadata `json:"metadata" xml:"Metadata"`
+	Timestamp   time.Time                   `json:"timestamp" xml:"Timestamp"`
+	Type        string                      `json:"type" xml:"Type"`
 }
 
 type ReplacementEmailContent struct {
@@ -1484,17 +1782,18 @@ type SOARecord struct {
 }
 
 type SendBulkEmailRequest struct {
-	BulkEmailEntries                          BulkEmailEntryList `json:"bulkEmailEntries" xml:"BulkEmailEntries"`
-	ConfigurationSetName                      string             `json:"configurationSetName" xml:"ConfigurationSetName"`
-	DefaultContent                            *BulkEmailContent  `json:"defaultContent" xml:"DefaultContent"`
-	DefaultEmailTags                          MessageTagList     `json:"defaultEmailTags" xml:"DefaultEmailTags"`
-	EndpointId                                string             `json:"endpointId" xml:"EndpointId"`
-	FeedbackForwardingEmailAddress            string             `json:"feedbackForwardingEmailAddress" xml:"FeedbackForwardingEmailAddress"`
-	FeedbackForwardingEmailAddressIdentityArn string             `json:"feedbackForwardingEmailAddressIdentityArn" xml:"FeedbackForwardingEmailAddressIdentityArn"`
-	FromEmailAddress                          string             `json:"fromEmailAddress" xml:"FromEmailAddress"`
-	FromEmailAddressIdentityArn               string             `json:"fromEmailAddressIdentityArn" xml:"FromEmailAddressIdentityArn"`
-	ReplyToAddresses                          EmailAddressList   `json:"replyToAddresses" xml:"ReplyToAddresses"`
-	TenantName                                string             `json:"tenantName" xml:"TenantName"`
+	BulkEmailEntries                          BulkEmailEntryList      `json:"bulkEmailEntries" xml:"BulkEmailEntries"`
+	ConfigurationOverrides                    *ConfigurationOverrides `json:"configurationOverrides" xml:"ConfigurationOverrides"`
+	ConfigurationSetName                      string                  `json:"configurationSetName" xml:"ConfigurationSetName"`
+	DefaultContent                            *BulkEmailContent       `json:"defaultContent" xml:"DefaultContent"`
+	DefaultEmailTags                          MessageTagList          `json:"defaultEmailTags" xml:"DefaultEmailTags"`
+	EndpointId                                string                  `json:"endpointId" xml:"EndpointId"`
+	FeedbackForwardingEmailAddress            string                  `json:"feedbackForwardingEmailAddress" xml:"FeedbackForwardingEmailAddress"`
+	FeedbackForwardingEmailAddressIdentityArn string                  `json:"feedbackForwardingEmailAddressIdentityArn" xml:"FeedbackForwardingEmailAddressIdentityArn"`
+	FromEmailAddress                          string                  `json:"fromEmailAddress" xml:"FromEmailAddress"`
+	FromEmailAddressIdentityArn               string                  `json:"fromEmailAddressIdentityArn" xml:"FromEmailAddressIdentityArn"`
+	ReplyToAddresses                          EmailAddressList        `json:"replyToAddresses" xml:"ReplyToAddresses"`
+	TenantName                                string                  `json:"tenantName" xml:"TenantName"`
 }
 
 type SendBulkEmailResponse struct {
@@ -1512,18 +1811,19 @@ type SendCustomVerificationEmailResponse struct {
 }
 
 type SendEmailRequest struct {
-	ConfigurationSetName                      string                 `json:"configurationSetName" xml:"ConfigurationSetName"`
-	Content                                   *EmailContent          `json:"content" xml:"Content"`
-	Destination                               *Destination           `json:"destination" xml:"Destination"`
-	EmailTags                                 MessageTagList         `json:"emailTags" xml:"EmailTags"`
-	EndpointId                                string                 `json:"endpointId" xml:"EndpointId"`
-	FeedbackForwardingEmailAddress            string                 `json:"feedbackForwardingEmailAddress" xml:"FeedbackForwardingEmailAddress"`
-	FeedbackForwardingEmailAddressIdentityArn string                 `json:"feedbackForwardingEmailAddressIdentityArn" xml:"FeedbackForwardingEmailAddressIdentityArn"`
-	FromEmailAddress                          string                 `json:"fromEmailAddress" xml:"FromEmailAddress"`
-	FromEmailAddressIdentityArn               string                 `json:"fromEmailAddressIdentityArn" xml:"FromEmailAddressIdentityArn"`
-	ListManagementOptions                     *ListManagementOptions `json:"listManagementOptions" xml:"ListManagementOptions"`
-	ReplyToAddresses                          EmailAddressList       `json:"replyToAddresses" xml:"ReplyToAddresses"`
-	TenantName                                string                 `json:"tenantName" xml:"TenantName"`
+	ConfigurationOverrides                    *ConfigurationOverrides `json:"configurationOverrides" xml:"ConfigurationOverrides"`
+	ConfigurationSetName                      string                  `json:"configurationSetName" xml:"ConfigurationSetName"`
+	Content                                   *EmailContent           `json:"content" xml:"Content"`
+	Destination                               *Destination            `json:"destination" xml:"Destination"`
+	EmailTags                                 MessageTagList          `json:"emailTags" xml:"EmailTags"`
+	EndpointId                                string                  `json:"endpointId" xml:"EndpointId"`
+	FeedbackForwardingEmailAddress            string                  `json:"feedbackForwardingEmailAddress" xml:"FeedbackForwardingEmailAddress"`
+	FeedbackForwardingEmailAddressIdentityArn string                  `json:"feedbackForwardingEmailAddressIdentityArn" xml:"FeedbackForwardingEmailAddressIdentityArn"`
+	FromEmailAddress                          string                  `json:"fromEmailAddress" xml:"FromEmailAddress"`
+	FromEmailAddressIdentityArn               string                  `json:"fromEmailAddressIdentityArn" xml:"FromEmailAddressIdentityArn"`
+	ListManagementOptions                     *ListManagementOptions  `json:"listManagementOptions" xml:"ListManagementOptions"`
+	ReplyToAddresses                          EmailAddressList        `json:"replyToAddresses" xml:"ReplyToAddresses"`
+	TenantName                                string                  `json:"tenantName" xml:"TenantName"`
 }
 
 type SendEmailResponse struct {
@@ -1538,6 +1838,10 @@ type SendQuota struct {
 
 type SendingOptions struct {
 	SendingEnabled bool `json:"sendingEnabled" xml:"SendingEnabled"`
+}
+
+type SmimeSigningScheme struct {
+	SignatureFormat string `json:"signatureFormat" xml:"SignatureFormat"`
 }
 
 type SnsDestination struct {
@@ -1555,6 +1859,7 @@ type SuppressedDestination struct {
 	EmailAddress   string                           `json:"emailAddress" xml:"EmailAddress"`
 	LastUpdateTime time.Time                        `json:"lastUpdateTime" xml:"LastUpdateTime"`
 	Reason         string                           `json:"reason" xml:"Reason"`
+	TenantName     string                           `json:"tenantName" xml:"TenantName"`
 }
 
 type SuppressedDestinationAttributes struct {
@@ -1588,6 +1893,7 @@ type SuppressionListDestination struct {
 
 type SuppressionOptions struct {
 	SuppressedReasons SuppressionListReasons        `json:"suppressedReasons" xml:"SuppressedReasons"`
+	SuppressionScope  string                        `json:"suppressionScope" xml:"SuppressionScope"`
 	ValidationOptions *SuppressionValidationOptions `json:"validationOptions" xml:"ValidationOptions"`
 }
 
@@ -1622,16 +1928,18 @@ type Template struct {
 }
 
 type Tenant struct {
-	CreatedTimestamp time.Time `json:"createdTimestamp" xml:"CreatedTimestamp"`
-	SendingStatus    string    `json:"sendingStatus" xml:"SendingStatus"`
-	Tags             TagList   `json:"tags" xml:"Tags"`
-	TenantArn        string    `json:"tenantArn" xml:"TenantArn"`
-	TenantId         string    `json:"tenantId" xml:"TenantId"`
-	TenantName       string    `json:"tenantName" xml:"TenantName"`
+	CreatedTimestamp      time.Time                    `json:"createdTimestamp" xml:"CreatedTimestamp"`
+	SendingStatus         string                       `json:"sendingStatus" xml:"SendingStatus"`
+	SuppressionAttributes *TenantSuppressionAttributes `json:"suppressionAttributes" xml:"SuppressionAttributes"`
+	Tags                  TagList                      `json:"tags" xml:"Tags"`
+	TenantArn             string                       `json:"tenantArn" xml:"TenantArn"`
+	TenantId              string                       `json:"tenantId" xml:"TenantId"`
+	TenantName            string                       `json:"tenantName" xml:"TenantName"`
 }
 
 type TenantInfo struct {
 	CreatedTimestamp time.Time `json:"createdTimestamp" xml:"CreatedTimestamp"`
+	SendingStatus    string    `json:"sendingStatus" xml:"SendingStatus"`
 	TenantArn        string    `json:"tenantArn" xml:"TenantArn"`
 	TenantId         string    `json:"tenantId" xml:"TenantId"`
 	TenantName       string    `json:"tenantName" xml:"TenantName"`
@@ -1640,6 +1948,11 @@ type TenantInfo struct {
 type TenantResource struct {
 	ResourceArn  string `json:"resourceArn" xml:"ResourceArn"`
 	ResourceType string `json:"resourceType" xml:"ResourceType"`
+}
+
+type TenantSuppressionAttributes struct {
+	SuppressedReasons SuppressionListReasons `json:"suppressedReasons" xml:"SuppressedReasons"`
+	SuppressionScope  string                 `json:"suppressionScope" xml:"SuppressionScope"`
 }
 
 type TestRenderEmailTemplateRequest struct {
@@ -1655,6 +1968,7 @@ type Topic struct {
 	DefaultSubscriptionStatus string `json:"defaultSubscriptionStatus" xml:"DefaultSubscriptionStatus"`
 	Description               string `json:"description" xml:"Description"`
 	DisplayName               string `json:"displayName" xml:"DisplayName"`
+	SubscriptionManagement    string `json:"subscriptionManagement" xml:"SubscriptionManagement"`
 	TopicName                 string `json:"topicName" xml:"TopicName"`
 }
 
@@ -1668,9 +1982,15 @@ type TopicPreference struct {
 	TopicName          string `json:"topicName" xml:"TopicName"`
 }
 
+type TrackingConfigurationOverrides struct {
+	ClickTrackingEnabled string `json:"clickTrackingEnabled" xml:"ClickTrackingEnabled"`
+	OpenTrackingEnabled  string `json:"openTrackingEnabled" xml:"OpenTrackingEnabled"`
+}
+
 type TrackingOptions struct {
-	CustomRedirectDomain string `json:"customRedirectDomain" xml:"CustomRedirectDomain"`
-	HttpsPolicy          string `json:"httpsPolicy" xml:"HttpsPolicy"`
+	CustomRedirectDomain string            `json:"customRedirectDomain" xml:"CustomRedirectDomain"`
+	HttpsPolicy          string            `json:"httpsPolicy" xml:"HttpsPolicy"`
+	MessageThreading     *MessageThreading `json:"messageThreading" xml:"MessageThreading"`
 }
 
 type UntagResourceRequest struct {
@@ -1690,21 +2010,33 @@ type UpdateConfigurationSetEventDestinationRequest struct {
 type UpdateConfigurationSetEventDestinationResponse struct {
 }
 
+type UpdateConfigurationSetRequest struct {
+	ConfigurationSetName   string                  `json:"configurationSetName" xml:"ConfigurationSetName"`
+	ContactListOptions     interface{}             `json:"contactListOptions" xml:"ContactListOptions"`
+	MessageSecurityOptions *MessageSecurityOptions `json:"messageSecurityOptions" xml:"MessageSecurityOptions"`
+	TrackingOptions        *TrackingOptions        `json:"trackingOptions" xml:"TrackingOptions"`
+}
+
+type UpdateConfigurationSetResponse struct {
+}
+
 type UpdateContactListRequest struct {
-	ContactListName string `json:"contactListName" xml:"ContactListName"`
-	Description     string `json:"description" xml:"Description"`
-	Topics          Topics `json:"topics" xml:"Topics"`
+	AttributesSchema ContactAttributesSchema `json:"attributesSchema" xml:"AttributesSchema"`
+	ContactListName  string                  `json:"contactListName" xml:"ContactListName"`
+	Description      string                  `json:"description" xml:"Description"`
+	Topics           Topics                  `json:"topics" xml:"Topics"`
 }
 
 type UpdateContactListResponse struct {
 }
 
 type UpdateContactRequest struct {
-	AttributesData   string              `json:"attributesData" xml:"AttributesData"`
-	ContactListName  string              `json:"contactListName" xml:"ContactListName"`
-	EmailAddress     string              `json:"emailAddress" xml:"EmailAddress"`
-	TopicPreferences TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
-	UnsubscribeAll   bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
+	AttributesData            string              `json:"attributesData" xml:"AttributesData"`
+	ContactListName           string              `json:"contactListName" xml:"ContactListName"`
+	DefaultSubscriptionStatus string              `json:"defaultSubscriptionStatus" xml:"DefaultSubscriptionStatus"`
+	EmailAddress              string              `json:"emailAddress" xml:"EmailAddress"`
+	TopicPreferences          TopicPreferenceList `json:"topicPreferences" xml:"TopicPreferences"`
+	UnsubscribeAll            bool                `json:"unsubscribeAll" xml:"UnsubscribeAll"`
 }
 
 type UpdateContactResponse struct {
@@ -1737,6 +2069,14 @@ type UpdateEmailTemplateRequest struct {
 }
 
 type UpdateEmailTemplateResponse struct {
+}
+
+type UpdateRecommendationRequest struct {
+	RecommendationId string `json:"recommendationId" xml:"RecommendationId"`
+	Status           string `json:"status" xml:"Status"`
+}
+
+type UpdateRecommendationResponse struct {
 }
 
 type UpdateReputationEntityCustomerManagedStatusRequest struct {
@@ -1800,6 +2140,16 @@ type CloudWatchDimensionConfigurations []*CloudWatchDimensionConfiguration
 
 type ConfigurationSetNameList []string
 
+type ContactAttributeExpressions []interface{}
+
+type ContactAttributeFilterGroups []*ContactAttributeFilterGroup
+
+type ContactAttributeNumberValues []float64
+
+type ContactAttributeStringValues []string
+
+type ContactAttributesToGet []string
+
 type CustomVerificationEmailTemplatesList []*CustomVerificationEmailTemplateMetadata
 
 type DailyVolumes []*DailyVolume
@@ -1838,6 +2188,12 @@ type ExportJobSummaryList []*ExportJobSummary
 
 type ExportMetrics []*ExportMetric
 
+type HealthIssueList []*HealthIssue
+
+type HealthVitalList []*HealthVital
+
+type IdentityCertificateList []*IdentityCertificate
+
 type IdentityInfoList []*IdentityInfo
 
 type ImportJobSummaryList []*ImportJobSummary
@@ -1874,6 +2230,12 @@ type MetricValueList []int64
 
 type MultiRegionEndpoints []*MultiRegionEndpoint
 
+type RecommendationEventList []*RecommendationEvent
+
+type RecommendationEventMetadataValues []string
+
+type RecommendationIdList []string
+
 type RecommendationsList []*Recommendation
 
 type Regions []string
@@ -1896,6 +2258,8 @@ type TagList []*Tag
 
 type TenantInfoList []*TenantInfo
 
+type TenantNameFilterList []string
+
 type TenantResourceList []*TenantResource
 
 type TimestampList []time.Time
@@ -1906,14 +2270,32 @@ type Topics []*Topic
 
 type BlacklistReport map[string]BlacklistEntries
 
+type ConfigurationSetFilter map[string]string
+
+type ContactAttributesSchema map[string]string
+
+type ContactAttributesSchemaDetailsMap map[string]*ContactAttributesSchemaDetail
+
 type Dimensions map[string]string
 
 type ExportDimensions map[string]ExportDimensionValue
+
+type IdentityFilter map[string]string
 
 type ListRecommendationsFilter map[string]string
 
 type ListTenantResourcesFilter map[string]string
 
+type ListTenantsFilter map[string]string
+
 type PolicyMap map[string]string
 
+type RecommendationEventMetadata map[string]RecommendationEventMetadataValues
+
 type ReputationEntityFilter map[string]string
+
+type ContactAttributeExpression interface{}
+
+type ContactListOptions interface{}
+
+type SigningScheme interface{}

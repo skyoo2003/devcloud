@@ -9,6 +9,7 @@ import (
 type AttributionSummary struct {
 	Arn                                          string                     `json:"arn" xml:"Arn"`
 	Catalog                                      string                     `json:"catalog" xml:"Catalog"`
+	Context                                      RevenueAttributionContext  `json:"context" xml:"Context"`
 	CreatedDate                                  time.Time                  `json:"createdDate" xml:"CreatedDate"`
 	EffectiveFrom                                string                     `json:"effectiveFrom" xml:"EffectiveFrom"`
 	EffectiveUntil                               string                     `json:"effectiveUntil" xml:"EffectiveUntil"`
@@ -22,59 +23,65 @@ type AttributionSummary struct {
 	TotalRevenueAttributionAllocationCount       int32                      `json:"totalRevenueAttributionAllocationCount" xml:"TotalRevenueAttributionAllocationCount"`
 }
 
+type ContextFilter struct {
+	Key    string                 `json:"key" xml:"Key"`
+	Values ContextFilterValueList `json:"values" xml:"Values"`
+}
+
 type CreateMarketplaceRevenueShareAllocationInput struct {
-	Catalog             string `json:"catalog" xml:"Catalog"`
-	ClientToken         string `json:"clientToken" xml:"ClientToken"`
-	EffectiveFrom       string `json:"effectiveFrom" xml:"EffectiveFrom"`
-	EffectiveUntil      string `json:"effectiveUntil" xml:"EffectiveUntil"`
-	ProductId           string `json:"productId" xml:"ProductId"`
-	RevenueSharePercent string `json:"revenueSharePercent" xml:"RevenueSharePercent"`
+	Catalog                           string `json:"catalog" xml:"Catalog"`
+	ClientToken                       string `json:"clientToken" xml:"ClientToken"`
+	EffectiveFrom                     string `json:"effectiveFrom" xml:"EffectiveFrom"`
+	EffectiveUntil                    string `json:"effectiveUntil" xml:"EffectiveUntil"`
+	MarketplaceRevenueShareIdentifier string `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
+	MarketplaceRevenueShareRevision   string `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
+	RevenueSharePercent               string `json:"revenueSharePercent" xml:"RevenueSharePercent"`
 }
 
 type CreateMarketplaceRevenueShareAllocationOutput struct {
-	Arn                                   string    `json:"arn" xml:"Arn"`
 	CreatedDate                           time.Time `json:"createdDate" xml:"CreatedDate"`
 	EffectiveFrom                         string    `json:"effectiveFrom" xml:"EffectiveFrom"`
 	EffectiveUntil                        string    `json:"effectiveUntil" xml:"EffectiveUntil"`
 	LastModifiedDate                      time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	LatestMarketplaceRevenueShareRevision string    `json:"latestMarketplaceRevenueShareRevision" xml:"LatestMarketplaceRevenueShareRevision"`
 	MarketplaceRevenueShareAllocationId   string    `json:"marketplaceRevenueShareAllocationId" xml:"MarketplaceRevenueShareAllocationId"`
-	ProductId                             string    `json:"productId" xml:"ProductId"`
-	ProductName                           string    `json:"productName" xml:"ProductName"`
+	MarketplaceRevenueShareIdentifier     string    `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
+	MarketplaceRevenueShareLatestRevision string    `json:"marketplaceRevenueShareLatestRevision" xml:"MarketplaceRevenueShareLatestRevision"`
+	MarketplaceRevenueShareRevision       string    `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
 	RevenueSharePercent                   string    `json:"revenueSharePercent" xml:"RevenueSharePercent"`
 	Status                                string    `json:"status" xml:"Status"`
 }
 
 type CreateMarketplaceRevenueShareInput struct {
-	Catalog     string                         `json:"catalog" xml:"Catalog"`
-	ClientToken string                         `json:"clientToken" xml:"ClientToken"`
-	ProductId   string                         `json:"productId" xml:"ProductId"`
-	Tags        MarketplaceRevenueShareTagList `json:"tags" xml:"Tags"`
+	Catalog     string                                  `json:"catalog" xml:"Catalog"`
+	ClientToken string                                  `json:"clientToken" xml:"ClientToken"`
+	Products    MarketplaceRevenueShareProductEntryList `json:"products" xml:"Products"`
+	Tags        TagList                                 `json:"tags" xml:"Tags"`
 }
 
 type CreateMarketplaceRevenueShareOutput struct {
-	Arn              string    `json:"arn" xml:"Arn"`
-	Catalog          string    `json:"catalog" xml:"Catalog"`
-	CreatedDate      time.Time `json:"createdDate" xml:"CreatedDate"`
-	LastModifiedDate time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	ProductCode      string    `json:"productCode" xml:"ProductCode"`
-	ProductId        string    `json:"productId" xml:"ProductId"`
-	ProductName      string    `json:"productName" xml:"ProductName"`
-	Revision         int32     `json:"revision" xml:"Revision"`
+	Arn              string                                    `json:"arn" xml:"Arn"`
+	Catalog          string                                    `json:"catalog" xml:"Catalog"`
+	CreatedDate      time.Time                                 `json:"createdDate" xml:"CreatedDate"`
+	Id               string                                    `json:"id" xml:"Id"`
+	LastModifiedDate time.Time                                 `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	Products         MarketplaceRevenueShareProductSummaryList `json:"products" xml:"Products"`
+	Revision         string                                    `json:"revision" xml:"Revision"`
 }
 
 type CreateRevenueAttributionInput struct {
-	Catalog           string  `json:"catalog" xml:"Catalog"`
-	ClientToken       string  `json:"clientToken" xml:"ClientToken"`
-	Description       string  `json:"description" xml:"Description"`
-	Name              string  `json:"name" xml:"Name"`
-	ProductIdentifier string  `json:"productIdentifier" xml:"ProductIdentifier"`
-	Tags              TagList `json:"tags" xml:"Tags"`
-	TenancyModel      string  `json:"tenancyModel" xml:"TenancyModel"`
+	Catalog           string                    `json:"catalog" xml:"Catalog"`
+	ClientToken       string                    `json:"clientToken" xml:"ClientToken"`
+	Context           RevenueAttributionContext `json:"context" xml:"Context"`
+	Description       string                    `json:"description" xml:"Description"`
+	Name              string                    `json:"name" xml:"Name"`
+	ProductIdentifier string                    `json:"productIdentifier" xml:"ProductIdentifier"`
+	Tags              TagList                   `json:"tags" xml:"Tags"`
+	TenancyModel      string                    `json:"tenancyModel" xml:"TenancyModel"`
 }
 
 type CreateRevenueAttributionOutput struct {
 	Arn                string                     `json:"arn" xml:"Arn"`
+	Context            RevenueAttributionContext  `json:"context" xml:"Context"`
 	Description        string                     `json:"description" xml:"Description"`
 	Id                 string                     `json:"id" xml:"Id"`
 	MarketplaceProduct *MarketplaceProductSummary `json:"marketplaceProduct" xml:"MarketplaceProduct"`
@@ -86,42 +93,42 @@ type CreateRevenueAttributionOutput struct {
 type GetMarketplaceRevenueShareAllocationInput struct {
 	Catalog                             string `json:"catalog" xml:"Catalog"`
 	MarketplaceRevenueShareAllocationId string `json:"marketplaceRevenueShareAllocationId" xml:"MarketplaceRevenueShareAllocationId"`
+	MarketplaceRevenueShareIdentifier   string `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
 	MarketplaceRevenueShareRevision     string `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
-	ProductId                           string `json:"productId" xml:"ProductId"`
 }
 
 type GetMarketplaceRevenueShareAllocationOutput struct {
-	Arn                                   string    `json:"arn" xml:"Arn"`
 	CreatedDate                           time.Time `json:"createdDate" xml:"CreatedDate"`
 	EffectiveFrom                         string    `json:"effectiveFrom" xml:"EffectiveFrom"`
 	EffectiveUntil                        string    `json:"effectiveUntil" xml:"EffectiveUntil"`
 	LastModifiedDate                      time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	LatestMarketplaceRevenueShareRevision string    `json:"latestMarketplaceRevenueShareRevision" xml:"LatestMarketplaceRevenueShareRevision"`
 	MarketplaceRevenueShareAllocationId   string    `json:"marketplaceRevenueShareAllocationId" xml:"MarketplaceRevenueShareAllocationId"`
-	ProductId                             string    `json:"productId" xml:"ProductId"`
-	ProductName                           string    `json:"productName" xml:"ProductName"`
+	MarketplaceRevenueShareIdentifier     string    `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
+	MarketplaceRevenueShareLatestRevision string    `json:"marketplaceRevenueShareLatestRevision" xml:"MarketplaceRevenueShareLatestRevision"`
+	MarketplaceRevenueShareRevision       string    `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
 	RevenueSharePercent                   string    `json:"revenueSharePercent" xml:"RevenueSharePercent"`
 	Status                                string    `json:"status" xml:"Status"`
 }
 
 type GetMarketplaceRevenueShareInput struct {
-	Catalog   string `json:"catalog" xml:"Catalog"`
-	ProductId string `json:"productId" xml:"ProductId"`
-	Revision  int32  `json:"revision" xml:"Revision"`
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+	Revision   string `json:"revision" xml:"Revision"`
 }
 
 type GetMarketplaceRevenueShareOutput struct {
-	Arn                                               string    `json:"arn" xml:"Arn"`
-	Catalog                                           string    `json:"catalog" xml:"Catalog"`
-	CreatedDate                                       time.Time `json:"createdDate" xml:"CreatedDate"`
-	LastModifiedDate                                  time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	LatestRevision                                    int32     `json:"latestRevision" xml:"LatestRevision"`
-	ProductCode                                       string    `json:"productCode" xml:"ProductCode"`
-	ProductId                                         string    `json:"productId" xml:"ProductId"`
-	ProductName                                       string    `json:"productName" xml:"ProductName"`
-	Revision                                          int32     `json:"revision" xml:"Revision"`
-	TotalActiveMarketplaceRevenueShareAllocationCount int32     `json:"totalActiveMarketplaceRevenueShareAllocationCount" xml:"TotalActiveMarketplaceRevenueShareAllocationCount"`
-	TotalMarketplaceRevenueShareAllocationCount       int32     `json:"totalMarketplaceRevenueShareAllocationCount" xml:"TotalMarketplaceRevenueShareAllocationCount"`
+	Arn                                               string                                   `json:"arn" xml:"Arn"`
+	Catalog                                           string                                   `json:"catalog" xml:"Catalog"`
+	CreatedDate                                       time.Time                                `json:"createdDate" xml:"CreatedDate"`
+	EffectiveFrom                                     string                                   `json:"effectiveFrom" xml:"EffectiveFrom"`
+	EffectiveUntil                                    string                                   `json:"effectiveUntil" xml:"EffectiveUntil"`
+	Id                                                string                                   `json:"id" xml:"Id"`
+	LastModifiedDate                                  time.Time                                `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	LatestRevision                                    string                                   `json:"latestRevision" xml:"LatestRevision"`
+	Products                                          MarketplaceRevenueShareProductDetailList `json:"products" xml:"Products"`
+	Revision                                          string                                   `json:"revision" xml:"Revision"`
+	TotalActiveMarketplaceRevenueShareAllocationCount int32                                    `json:"totalActiveMarketplaceRevenueShareAllocationCount" xml:"TotalActiveMarketplaceRevenueShareAllocationCount"`
+	TotalMarketplaceRevenueShareAllocationCount       int32                                    `json:"totalMarketplaceRevenueShareAllocationCount" xml:"TotalMarketplaceRevenueShareAllocationCount"`
 }
 
 type GetRevenueAttributionAllocationInput struct {
@@ -175,6 +182,7 @@ type GetRevenueAttributionInput struct {
 type GetRevenueAttributionOutput struct {
 	Arn                                          string                     `json:"arn" xml:"Arn"`
 	Catalog                                      string                     `json:"catalog" xml:"Catalog"`
+	Context                                      RevenueAttributionContext  `json:"context" xml:"Context"`
 	CreatedDate                                  time.Time                  `json:"createdDate" xml:"CreatedDate"`
 	Description                                  string                     `json:"description" xml:"Description"`
 	EffectiveFrom                                string                     `json:"effectiveFrom" xml:"EffectiveFrom"`
@@ -191,16 +199,18 @@ type GetRevenueAttributionOutput struct {
 }
 
 type ListMarketplaceRevenueShareAllocationsInput struct {
-	AfterEffectiveFrom              string `json:"afterEffectiveFrom" xml:"AfterEffectiveFrom"`
-	BeforeEffectiveFrom             string `json:"beforeEffectiveFrom" xml:"BeforeEffectiveFrom"`
-	Catalog                         string `json:"catalog" xml:"Catalog"`
-	MarketplaceRevenueShareRevision string `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
-	MaxResults                      int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken                       string `json:"nextToken" xml:"NextToken"`
-	ProductId                       string `json:"productId" xml:"ProductId"`
-	SortBy                          string `json:"sortBy" xml:"SortBy"`
-	SortOrder                       string `json:"sortOrder" xml:"SortOrder"`
-	Status                          string `json:"status" xml:"Status"`
+	AfterEffectiveFrom                string `json:"afterEffectiveFrom" xml:"AfterEffectiveFrom"`
+	AfterEffectiveUntil               string `json:"afterEffectiveUntil" xml:"AfterEffectiveUntil"`
+	BeforeEffectiveFrom               string `json:"beforeEffectiveFrom" xml:"BeforeEffectiveFrom"`
+	BeforeEffectiveUntil              string `json:"beforeEffectiveUntil" xml:"BeforeEffectiveUntil"`
+	Catalog                           string `json:"catalog" xml:"Catalog"`
+	MarketplaceRevenueShareIdentifier string `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
+	MarketplaceRevenueShareRevision   string `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
+	MaxResults                        int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken                         string `json:"nextToken" xml:"NextToken"`
+	SortBy                            string `json:"sortBy" xml:"SortBy"`
+	SortOrder                         string `json:"sortOrder" xml:"SortOrder"`
+	StatusFilter                      string `json:"statusFilter" xml:"StatusFilter"`
 }
 
 type ListMarketplaceRevenueShareAllocationsOutput struct {
@@ -209,15 +219,16 @@ type ListMarketplaceRevenueShareAllocationsOutput struct {
 }
 
 type ListMarketplaceRevenueSharesInput struct {
-	Catalog       string                   `json:"catalog" xml:"Catalog"`
-	CreatedAfter  time.Time                `json:"createdAfter" xml:"CreatedAfter"`
-	CreatedBefore time.Time                `json:"createdBefore" xml:"CreatedBefore"`
-	MaxResults    int32                    `json:"maxResults" xml:"MaxResults"`
-	NextToken     string                   `json:"nextToken" xml:"NextToken"`
-	ProductCodes  ProductCodeList          `json:"productCodes" xml:"ProductCodes"`
-	ProductIds    MarketplaceProductIdList `json:"productIds" xml:"ProductIds"`
-	SortBy        string                   `json:"sortBy" xml:"SortBy"`
-	SortOrder     string                   `json:"sortOrder" xml:"SortOrder"`
+	Catalog       string                                `json:"catalog" xml:"Catalog"`
+	CreatedAfter  time.Time                             `json:"createdAfter" xml:"CreatedAfter"`
+	CreatedBefore time.Time                             `json:"createdBefore" xml:"CreatedBefore"`
+	Identifiers   MarketplaceRevenueShareIdentifierList `json:"identifiers" xml:"Identifiers"`
+	MaxResults    int32                                 `json:"maxResults" xml:"MaxResults"`
+	NextToken     string                                `json:"nextToken" xml:"NextToken"`
+	ProductCodes  ProductCodeList                       `json:"productCodes" xml:"ProductCodes"`
+	ProductIds    MarketplaceProductIdList              `json:"productIds" xml:"ProductIds"`
+	SortBy        string                                `json:"sortBy" xml:"SortBy"`
+	SortOrder     string                                `json:"sortOrder" xml:"SortOrder"`
 }
 
 type ListMarketplaceRevenueSharesOutput struct {
@@ -249,14 +260,15 @@ type ListRevenueAttributionAllocationsOutput struct {
 }
 
 type ListRevenueAttributionsInput struct {
-	Catalog       string                           `json:"catalog" xml:"Catalog"`
-	CreatedAfter  time.Time                        `json:"createdAfter" xml:"CreatedAfter"`
-	CreatedBefore time.Time                        `json:"createdBefore" xml:"CreatedBefore"`
-	Identifiers   RevenueAttributionIdentifierList `json:"identifiers" xml:"Identifiers"`
-	MaxResults    int32                            `json:"maxResults" xml:"MaxResults"`
-	NextToken     string                           `json:"nextToken" xml:"NextToken"`
-	SortBy        string                           `json:"sortBy" xml:"SortBy"`
-	SortOrder     string                           `json:"sortOrder" xml:"SortOrder"`
+	Catalog        string                           `json:"catalog" xml:"Catalog"`
+	ContextFilters ContextFilterList                `json:"contextFilters" xml:"ContextFilters"`
+	CreatedAfter   time.Time                        `json:"createdAfter" xml:"CreatedAfter"`
+	CreatedBefore  time.Time                        `json:"createdBefore" xml:"CreatedBefore"`
+	Identifiers    RevenueAttributionIdentifierList `json:"identifiers" xml:"Identifiers"`
+	MaxResults     int32                            `json:"maxResults" xml:"MaxResults"`
+	NextToken      string                           `json:"nextToken" xml:"NextToken"`
+	SortBy         string                           `json:"sortBy" xml:"SortBy"`
+	SortOrder      string                           `json:"sortOrder" xml:"SortOrder"`
 }
 
 type ListRevenueAttributionsOutput struct {
@@ -279,29 +291,47 @@ type MarketplaceProductSummary struct {
 }
 
 type MarketplaceRevenueShareAllocationSummary struct {
-	Arn                                 string    `json:"arn" xml:"Arn"`
 	CreatedDate                         time.Time `json:"createdDate" xml:"CreatedDate"`
 	EffectiveFrom                       string    `json:"effectiveFrom" xml:"EffectiveFrom"`
 	EffectiveUntil                      string    `json:"effectiveUntil" xml:"EffectiveUntil"`
 	LastModifiedDate                    time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
 	MarketplaceRevenueShareAllocationId string    `json:"marketplaceRevenueShareAllocationId" xml:"MarketplaceRevenueShareAllocationId"`
-	ProductId                           string    `json:"productId" xml:"ProductId"`
-	ProductName                         string    `json:"productName" xml:"ProductName"`
+	MarketplaceRevenueShareIdentifier   string    `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
 	RevenueSharePercent                 string    `json:"revenueSharePercent" xml:"RevenueSharePercent"`
 	Status                              string    `json:"status" xml:"Status"`
 }
 
+type MarketplaceRevenueShareProductDetail struct {
+	Accounts    RevenueShareProductAccountDetailList `json:"accounts" xml:"Accounts"`
+	ProductCode string                               `json:"productCode" xml:"ProductCode"`
+	ProductId   string                               `json:"productId" xml:"ProductId"`
+	ProductName string                               `json:"productName" xml:"ProductName"`
+}
+
+type MarketplaceRevenueShareProductEntry struct {
+	Accounts  RevenueShareProductAccountEntryList `json:"accounts" xml:"Accounts"`
+	ProductId string                              `json:"productId" xml:"ProductId"`
+}
+
+type MarketplaceRevenueShareProductSummary struct {
+	Accounts    RevenueShareProductAccountSummaryList `json:"accounts" xml:"Accounts"`
+	ProductCode string                                `json:"productCode" xml:"ProductCode"`
+	ProductId   string                                `json:"productId" xml:"ProductId"`
+	ProductName string                                `json:"productName" xml:"ProductName"`
+}
+
 type MarketplaceRevenueShareSummary struct {
-	Arn                                               string    `json:"arn" xml:"Arn"`
-	Catalog                                           string    `json:"catalog" xml:"Catalog"`
-	CreatedDate                                       time.Time `json:"createdDate" xml:"CreatedDate"`
-	LastModifiedDate                                  time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	LatestRevision                                    int32     `json:"latestRevision" xml:"LatestRevision"`
-	ProductCode                                       string    `json:"productCode" xml:"ProductCode"`
-	ProductId                                         string    `json:"productId" xml:"ProductId"`
-	ProductName                                       string    `json:"productName" xml:"ProductName"`
-	TotalActiveMarketplaceRevenueShareAllocationCount int32     `json:"totalActiveMarketplaceRevenueShareAllocationCount" xml:"TotalActiveMarketplaceRevenueShareAllocationCount"`
-	TotalMarketplaceRevenueShareAllocationCount       int32     `json:"totalMarketplaceRevenueShareAllocationCount" xml:"TotalMarketplaceRevenueShareAllocationCount"`
+	Arn                                               string                                    `json:"arn" xml:"Arn"`
+	Catalog                                           string                                    `json:"catalog" xml:"Catalog"`
+	CreatedDate                                       time.Time                                 `json:"createdDate" xml:"CreatedDate"`
+	EffectiveFrom                                     string                                    `json:"effectiveFrom" xml:"EffectiveFrom"`
+	EffectiveUntil                                    string                                    `json:"effectiveUntil" xml:"EffectiveUntil"`
+	Id                                                string                                    `json:"id" xml:"Id"`
+	LastModifiedDate                                  time.Time                                 `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	LatestRevision                                    string                                    `json:"latestRevision" xml:"LatestRevision"`
+	Products                                          MarketplaceRevenueShareProductSummaryList `json:"products" xml:"Products"`
+	TotalActiveMarketplaceRevenueShareAllocationCount int32                                     `json:"totalActiveMarketplaceRevenueShareAllocationCount" xml:"TotalActiveMarketplaceRevenueShareAllocationCount"`
+	TotalMarketplaceRevenueShareAllocationCount       int32                                     `json:"totalMarketplaceRevenueShareAllocationCount" xml:"TotalMarketplaceRevenueShareAllocationCount"`
 }
 
 type RevenueAttributionAllocationErrorDetail struct {
@@ -339,6 +369,22 @@ type RevenueShareAllocation struct {
 	RevenueAttributionAllocationId string `json:"revenueAttributionAllocationId" xml:"RevenueAttributionAllocationId"`
 	RevenueSharePercent            string `json:"revenueSharePercent" xml:"RevenueSharePercent"`
 	Status                         string `json:"status" xml:"Status"`
+}
+
+type RevenueShareProductAccountDetail struct {
+	AccountIds  RevenueShareProductAccountIdList `json:"accountIds" xml:"AccountIds"`
+	AccountType string                           `json:"accountType" xml:"AccountType"`
+	Count       int32                            `json:"count" xml:"Count"`
+}
+
+type RevenueShareProductAccountEntry struct {
+	AccountIds  RevenueShareProductAccountIdList `json:"accountIds" xml:"AccountIds"`
+	AccountType string                           `json:"accountType" xml:"AccountType"`
+}
+
+type RevenueShareProductAccountSummary struct {
+	AccountType string `json:"accountType" xml:"AccountType"`
+	Count       int32  `json:"count" xml:"Count"`
 }
 
 type SmithyUnit struct {
@@ -380,43 +426,58 @@ type UntagResourceInput struct {
 type UpdateMarketplaceRevenueShareAllocationInput struct {
 	Catalog                             string `json:"catalog" xml:"Catalog"`
 	ClientToken                         string `json:"clientToken" xml:"ClientToken"`
-	EffectiveFrom                       string `json:"effectiveFrom" xml:"EffectiveFrom"`
-	EffectiveUntil                      string `json:"effectiveUntil" xml:"EffectiveUntil"`
 	MarketplaceRevenueShareAllocationId string `json:"marketplaceRevenueShareAllocationId" xml:"MarketplaceRevenueShareAllocationId"`
+	MarketplaceRevenueShareIdentifier   string `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
 	MarketplaceRevenueShareRevision     string `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
-	ProductId                           string `json:"productId" xml:"ProductId"`
 	RevenueSharePercent                 string `json:"revenueSharePercent" xml:"RevenueSharePercent"`
 	Status                              string `json:"status" xml:"Status"`
 }
 
 type UpdateMarketplaceRevenueShareAllocationOutput struct {
-	Arn                                   string    `json:"arn" xml:"Arn"`
 	CreatedDate                           time.Time `json:"createdDate" xml:"CreatedDate"`
 	EffectiveFrom                         string    `json:"effectiveFrom" xml:"EffectiveFrom"`
 	EffectiveUntil                        string    `json:"effectiveUntil" xml:"EffectiveUntil"`
 	LastModifiedDate                      time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	LatestMarketplaceRevenueShareRevision string    `json:"latestMarketplaceRevenueShareRevision" xml:"LatestMarketplaceRevenueShareRevision"`
 	MarketplaceRevenueShareAllocationId   string    `json:"marketplaceRevenueShareAllocationId" xml:"MarketplaceRevenueShareAllocationId"`
-	ProductId                             string    `json:"productId" xml:"ProductId"`
-	ProductName                           string    `json:"productName" xml:"ProductName"`
+	MarketplaceRevenueShareIdentifier     string    `json:"marketplaceRevenueShareIdentifier" xml:"MarketplaceRevenueShareIdentifier"`
+	MarketplaceRevenueShareLatestRevision string    `json:"marketplaceRevenueShareLatestRevision" xml:"MarketplaceRevenueShareLatestRevision"`
+	MarketplaceRevenueShareRevision       string    `json:"marketplaceRevenueShareRevision" xml:"MarketplaceRevenueShareRevision"`
 	RevenueSharePercent                   string    `json:"revenueSharePercent" xml:"RevenueSharePercent"`
 	Status                                string    `json:"status" xml:"Status"`
 }
 
+type UpdateMarketplaceRevenueShareInput struct {
+	Catalog     string                                  `json:"catalog" xml:"Catalog"`
+	ClientToken string                                  `json:"clientToken" xml:"ClientToken"`
+	Identifier  string                                  `json:"identifier" xml:"Identifier"`
+	Products    MarketplaceRevenueShareProductEntryList `json:"products" xml:"Products"`
+	Revision    string                                  `json:"revision" xml:"Revision"`
+}
+
+type UpdateMarketplaceRevenueShareOutput struct {
+	Arn              string                                    `json:"arn" xml:"Arn"`
+	Id               string                                    `json:"id" xml:"Id"`
+	LastModifiedDate time.Time                                 `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	LatestRevision   string                                    `json:"latestRevision" xml:"LatestRevision"`
+	Products         MarketplaceRevenueShareProductSummaryList `json:"products" xml:"Products"`
+}
+
 type UpdateRevenueAttributionInput struct {
-	Catalog     string `json:"catalog" xml:"Catalog"`
-	ClientToken string `json:"clientToken" xml:"ClientToken"`
-	Description string `json:"description" xml:"Description"`
-	Identifier  string `json:"identifier" xml:"Identifier"`
-	Revision    string `json:"revision" xml:"Revision"`
+	Catalog     string                    `json:"catalog" xml:"Catalog"`
+	ClientToken string                    `json:"clientToken" xml:"ClientToken"`
+	Context     RevenueAttributionContext `json:"context" xml:"Context"`
+	Description string                    `json:"description" xml:"Description"`
+	Identifier  string                    `json:"identifier" xml:"Identifier"`
+	Revision    string                    `json:"revision" xml:"Revision"`
 }
 
 type UpdateRevenueAttributionOutput struct {
-	Arn              string    `json:"arn" xml:"Arn"`
-	Description      string    `json:"description" xml:"Description"`
-	Id               string    `json:"id" xml:"Id"`
-	LastModifiedDate time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	LatestRevision   string    `json:"latestRevision" xml:"LatestRevision"`
+	Arn              string                    `json:"arn" xml:"Arn"`
+	Context          RevenueAttributionContext `json:"context" xml:"Context"`
+	Description      string                    `json:"description" xml:"Description"`
+	Id               string                    `json:"id" xml:"Id"`
+	LastModifiedDate time.Time                 `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	LatestRevision   string                    `json:"latestRevision" xml:"LatestRevision"`
 }
 
 type ValidationExceptionField struct {
@@ -424,6 +485,10 @@ type ValidationExceptionField struct {
 	Message string `json:"message" xml:"Message"`
 	Name    string `json:"name" xml:"Name"`
 }
+
+type ContextFilterList []*ContextFilter
+
+type ContextFilterValueList []string
 
 type CustomerAwsAccountIdFilterList []string
 
@@ -435,9 +500,15 @@ type MarketplaceProductIdList []string
 
 type MarketplaceRevenueShareAllocationSummaryList []*MarketplaceRevenueShareAllocationSummary
 
-type MarketplaceRevenueShareSummaryList []*MarketplaceRevenueShareSummary
+type MarketplaceRevenueShareIdentifierList []string
 
-type MarketplaceRevenueShareTagList []*Tag
+type MarketplaceRevenueShareProductDetailList []*MarketplaceRevenueShareProductDetail
+
+type MarketplaceRevenueShareProductEntryList []*MarketplaceRevenueShareProductEntry
+
+type MarketplaceRevenueShareProductSummaryList []*MarketplaceRevenueShareProductSummary
+
+type MarketplaceRevenueShareSummaryList []*MarketplaceRevenueShareSummary
 
 type ProductCodeList []string
 
@@ -451,8 +522,18 @@ type RevenueAttributionSummaries []*AttributionSummary
 
 type RevenueShareAllocationChangeList []*RevenueShareAllocation
 
+type RevenueShareProductAccountDetailList []*RevenueShareProductAccountDetail
+
+type RevenueShareProductAccountEntryList []*RevenueShareProductAccountEntry
+
+type RevenueShareProductAccountIdList []string
+
+type RevenueShareProductAccountSummaryList []*RevenueShareProductAccountSummary
+
 type TagKeyList []string
 
 type TagList []*Tag
 
 type ValidationExceptionFieldList []*ValidationExceptionField
+
+type RevenueAttributionContext map[string]string

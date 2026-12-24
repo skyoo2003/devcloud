@@ -11,16 +11,32 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AssociateContract(ctx context.Context, input *AssociateContractRequest) (*AssociateContractResponse, error) {
+	return nil, fmt.Errorf("AssociateContract: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateSourceViews(ctx context.Context, input *AssociateSourceViewsRequest) (*AssociateSourceViewsResponse, error) {
 	return nil, fmt.Errorf("AssociateSourceViews: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CancelContractualInvestmentAttestation(ctx context.Context, input *CancelContractualInvestmentAttestationRequest) (*CancelContractualInvestmentAttestationResponse, error) {
+	return nil, fmt.Errorf("CancelContractualInvestmentAttestation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateBillingView(ctx context.Context, input *CreateBillingViewRequest) (*CreateBillingViewResponse, error) {
 	return nil, fmt.Errorf("CreateBillingView: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateContractualInvestmentAttestation(ctx context.Context, input *CreateContractualInvestmentAttestationRequest) (*CreateContractualInvestmentAttestationResponse, error) {
+	return nil, fmt.Errorf("CreateContractualInvestmentAttestation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteBillingView(ctx context.Context, input *DeleteBillingViewRequest) (*DeleteBillingViewResponse, error) {
 	return nil, fmt.Errorf("DeleteBillingView: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisassociateContract(ctx context.Context, input *DisassociateContractRequest) (*DisassociateContractResponse, error) {
+	return nil, fmt.Errorf("DisassociateContract: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisassociateSourceViews(ctx context.Context, input *DisassociateSourceViewsRequest) (*DisassociateSourceViewsResponse, error) {
@@ -33,6 +49,10 @@ func (b *BaseProvider) GetBillingPreferences(ctx context.Context, input *GetBill
 
 func (b *BaseProvider) GetBillingView(ctx context.Context, input *GetBillingViewRequest) (*GetBillingViewResponse, error) {
 	return nil, fmt.Errorf("GetBillingView: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetContractInformation(ctx context.Context, input *GetContractInformationRequest) (*GetContractInformationResponse, error) {
+	return nil, fmt.Errorf("GetContractInformation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetCreditAllocationHistory(ctx context.Context, input *GetCreditAllocationHistoryRequest) (*GetCreditAllocationHistoryResponse, error) {
@@ -55,8 +75,36 @@ func (b *BaseProvider) GetResourcePolicy(ctx context.Context, input *GetResource
 	return nil, fmt.Errorf("GetResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListBillingViewSegments(ctx context.Context, input *ListBillingViewSegmentsRequest) (*ListBillingViewSegmentsResponse, error) {
+	return nil, fmt.Errorf("ListBillingViewSegments: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListBillingViews(ctx context.Context, input *ListBillingViewsRequest) (*ListBillingViewsResponse, error) {
 	return nil, fmt.Errorf("ListBillingViews: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessSupportAccountCharges(ctx context.Context, input *ListBusinessSupportAccountChargesRequest) (*ListBusinessSupportAccountChargesResponse, error) {
+	return nil, fmt.Errorf("ListBusinessSupportAccountCharges: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListBusinessSupportSubscriptionHistory(ctx context.Context, input *ListBusinessSupportSubscriptionHistoryRequest) (*ListBusinessSupportSubscriptionHistoryResponse, error) {
+	return nil, fmt.Errorf("ListBusinessSupportSubscriptionHistory: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContracts(ctx context.Context, input *ListContractsRequest) (*ListContractsResponse, error) {
+	return nil, fmt.Errorf("ListContracts: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContractualInvestmentAttestations(ctx context.Context, input *ListContractualInvestmentAttestationsRequest) (*ListContractualInvestmentAttestationsResponse, error) {
+	return nil, fmt.Errorf("ListContractualInvestmentAttestations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContractualInvestmentSummaries(ctx context.Context, input *ListContractualInvestmentSummariesRequest) (*ListContractualInvestmentSummariesResponse, error) {
+	return nil, fmt.Errorf("ListContractualInvestmentSummaries: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContractualInvestments(ctx context.Context, input *ListContractualInvestmentsRequest) (*ListContractualInvestmentsResponse, error) {
+	return nil, fmt.Errorf("ListContractualInvestments: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListEnterpriseSupportLinkedAccountCharges(ctx context.Context, input *ListEnterpriseSupportLinkedAccountChargesRequest) (*ListEnterpriseSupportLinkedAccountChargesResponse, error) {
@@ -75,8 +123,16 @@ func (b *BaseProvider) RedeemCredits(ctx context.Context, input *RedeemCreditsRe
 	return nil, fmt.Errorf("RedeemCredits: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) SplitCredit(ctx context.Context, input *SplitCreditRequest) (*SplitCreditResponse, error) {
+	return nil, fmt.Errorf("SplitCredit: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {
 	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) TransferCredit(ctx context.Context, input *TransferCreditRequest) (*TransferCreditResponse, error) {
+	return nil, fmt.Errorf("TransferCredit: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {

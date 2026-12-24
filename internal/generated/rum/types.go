@@ -263,6 +263,7 @@ type PutRumEventsRequest struct {
 	BatchId           string             `json:"batchId" xml:"BatchId"`
 	Id                string             `json:"id" xml:"Id"`
 	RumEvents         RumEventList       `json:"rumEvents" xml:"RumEvents"`
+	SessionMetadata   string             `json:"sessionMetadata" xml:"SessionMetadata"`
 	UserDetails       *UserDetails       `json:"userDetails" xml:"UserDetails"`
 }
 

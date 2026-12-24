@@ -31,6 +31,10 @@ func (b *BaseProvider) DeleteProcurementPortalPreference(ctx context.Context, in
 	return nil, fmt.Errorf("DeleteProcurementPortalPreference: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetEinvoiceDocument(ctx context.Context, input *GetEinvoiceDocumentRequest) (*GetEinvoiceDocumentResponse, error) {
+	return nil, fmt.Errorf("GetEinvoiceDocument: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetInvoicePDF(ctx context.Context, input *GetInvoicePDFRequest) (*GetInvoicePDFResponse, error) {
 	return nil, fmt.Errorf("GetInvoicePDF: %w", ErrNotImplemented)
 }

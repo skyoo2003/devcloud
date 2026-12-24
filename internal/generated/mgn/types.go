@@ -124,6 +124,7 @@ type CreateLaunchConfigurationTemplateRequest struct {
 	LargeVolumeConf                     *LaunchTemplateDiskConf `json:"largeVolumeConf" xml:"largeVolumeConf"`
 	LaunchDisposition                   string                  `json:"launchDisposition" xml:"launchDisposition"`
 	Licensing                           *Licensing              `json:"licensing" xml:"licensing"`
+	MapAutoTaggingKey                   string                  `json:"mapAutoTaggingKey" xml:"mapAutoTaggingKey"`
 	MapAutoTaggingMpeID                 string                  `json:"mapAutoTaggingMpeID" xml:"mapAutoTaggingMpeID"`
 	ParametersEncryptionKey             string                  `json:"parametersEncryptionKey" xml:"parametersEncryptionKey"`
 	PostLaunchActions                   *PostLaunchActions      `json:"postLaunchActions" xml:"postLaunchActions"`
@@ -135,6 +136,8 @@ type CreateLaunchConfigurationTemplateRequest struct {
 
 type CreateNetworkMigrationDefinitionRequest struct {
 	CidrMappings            CidrMappingsList        `json:"cidrMappings" xml:"cidrMappings"`
+	ClientToken             string                  `json:"clientToken" xml:"clientToken"`
+	DefinitionType          string                  `json:"definitionType" xml:"definitionType"`
 	Description             string                  `json:"description" xml:"description"`
 	Name                    string                  `json:"name" xml:"name"`
 	ScopeTags               ScopeTagsMap            `json:"scopeTags" xml:"scopeTags"`
@@ -146,6 +149,34 @@ type CreateNetworkMigrationDefinitionRequest struct {
 	VpcProvisioningStrategy string                  `json:"vpcProvisioningStrategy" xml:"vpcProvisioningStrategy"`
 }
 
+type CreateOperation struct {
+	Configuration interface{}        `json:"configuration" xml:"configuration"`
+	Excluded      bool               `json:"excluded" xml:"excluded"`
+	Name          string             `json:"name" xml:"name"`
+	Properties    EnrichedProperties `json:"properties" xml:"properties"`
+}
+
+type CreateRemoteSourceActionRequest struct {
+	AccountID        string  `json:"accountID" xml:"accountID"`
+	Description      string  `json:"description" xml:"description"`
+	Name             string  `json:"name" xml:"name"`
+	OperatingSystem  string  `json:"operatingSystem" xml:"operatingSystem"`
+	SsmParameterName string  `json:"ssmParameterName" xml:"ssmParameterName"`
+	Tags             TagsMap `json:"tags" xml:"tags"`
+	TimeoutSeconds   int32   `json:"timeoutSeconds" xml:"timeoutSeconds"`
+}
+
+type CreateRemoteSourceActionResponse struct {
+	Arn                  string  `json:"arn" xml:"arn"`
+	Description          string  `json:"description" xml:"description"`
+	Name                 string  `json:"name" xml:"name"`
+	OperatingSystem      string  `json:"operatingSystem" xml:"operatingSystem"`
+	RemoteSourceActionID string  `json:"remoteSourceActionID" xml:"remoteSourceActionID"`
+	SsmParameterName     string  `json:"ssmParameterName" xml:"ssmParameterName"`
+	Tags                 TagsMap `json:"tags" xml:"tags"`
+	TimeoutSeconds       int32   `json:"timeoutSeconds" xml:"timeoutSeconds"`
+}
+
 type CreateReplicationConfigurationTemplateRequest struct {
 	AssociateDefaultSecurityGroup       bool                                `json:"associateDefaultSecurityGroup" xml:"associateDefaultSecurityGroup"`
 	BandwidthThrottling                 int64                               `json:"bandwidthThrottling" xml:"bandwidthThrottling"`
@@ -155,6 +186,7 @@ type CreateReplicationConfigurationTemplateRequest struct {
 	EbsEncryption                       string                              `json:"ebsEncryption" xml:"ebsEncryption"`
 	EbsEncryptionKeyArn                 string                              `json:"ebsEncryptionKeyArn" xml:"ebsEncryptionKeyArn"`
 	InternetProtocol                    string                              `json:"internetProtocol" xml:"internetProtocol"`
+	OutpostSnapshotLocation             string                              `json:"outpostSnapshotLocation" xml:"outpostSnapshotLocation"`
 	ReplicationServerInstanceType       string                              `json:"replicationServerInstanceType" xml:"replicationServerInstanceType"`
 	ReplicationServersSecurityGroupsIDs ReplicationServersSecurityGroupsIDs `json:"replicationServersSecurityGroupsIDs" xml:"replicationServersSecurityGroupsIDs"`
 	StagingAreaSubnetId                 string                              `json:"stagingAreaSubnetId" xml:"stagingAreaSubnetId"`
@@ -187,6 +219,7 @@ type DataReplicationInfo struct {
 	LastSnapshotDateTime      string                             `json:"lastSnapshotDateTime" xml:"lastSnapshotDateTime"`
 	ReplicatedDisks           DataReplicationInfoReplicatedDisks `json:"replicatedDisks" xml:"replicatedDisks"`
 	ReplicatorId              string                             `json:"replicatorId" xml:"replicatorId"`
+	StagingOutpostArn         string                             `json:"stagingOutpostArn" xml:"stagingOutpostArn"`
 }
 
 type DataReplicationInfoReplicatedDisk struct {
@@ -243,6 +276,14 @@ type DeleteNetworkMigrationDefinitionResponse struct {
 }
 
 type DeleteOperation struct {
+}
+
+type DeleteRemoteSourceActionRequest struct {
+	AccountID            string `json:"accountID" xml:"accountID"`
+	RemoteSourceActionID string `json:"remoteSourceActionID" xml:"remoteSourceActionID"`
+}
+
+type DeleteRemoteSourceActionResponse struct {
 }
 
 type DeleteReplicationConfigurationTemplateRequest struct {
@@ -440,6 +481,18 @@ type FsxOntapConfiguration struct {
 	StorageVirtualMachineId string `json:"storageVirtualMachineId" xml:"storageVirtualMachineId"`
 }
 
+type GetLaunchConfigurationDefaultsRequest struct {
+	AccountID      string `json:"accountID" xml:"accountID"`
+	SourceServerID string `json:"sourceServerID" xml:"sourceServerID"`
+}
+
+type GetLaunchConfigurationDefaultsResponse struct {
+	LargeVolumeConfiguration *SourceServerVolumeConfiguration `json:"largeVolumeConfiguration" xml:"largeVolumeConfiguration"`
+	SmallVolumeConfiguration *SourceServerVolumeConfiguration `json:"smallVolumeConfiguration" xml:"smallVolumeConfiguration"`
+	SmallVolumeMaxSize       int64                            `json:"smallVolumeMaxSize" xml:"smallVolumeMaxSize"`
+	SourceServerID           string                           `json:"sourceServerID" xml:"sourceServerID"`
+}
+
 type GetLaunchConfigurationRequest struct {
 	AccountID      string `json:"accountID" xml:"accountID"`
 	SourceServerID string `json:"sourceServerID" xml:"sourceServerID"`
@@ -538,6 +591,12 @@ type InitializeServiceRequest struct {
 type InitializeServiceResponse struct {
 }
 
+type InsightMessage struct {
+	Code    string `json:"code" xml:"code"`
+	Message string `json:"message" xml:"message"`
+	Topic   string `json:"topic" xml:"topic"`
+}
+
 type Job struct {
 	Arn                  string               `json:"arn" xml:"arn"`
 	CreationDateTime     string               `json:"creationDateTime" xml:"creationDateTime"`
@@ -589,6 +648,7 @@ type LaunchConfiguration struct {
 	EnableMapAutoTagging                bool               `json:"enableMapAutoTagging" xml:"enableMapAutoTagging"`
 	LaunchDisposition                   string             `json:"launchDisposition" xml:"launchDisposition"`
 	Licensing                           *Licensing         `json:"licensing" xml:"licensing"`
+	MapAutoTaggingKey                   string             `json:"mapAutoTaggingKey" xml:"mapAutoTaggingKey"`
 	MapAutoTaggingMpeID                 string             `json:"mapAutoTaggingMpeID" xml:"mapAutoTaggingMpeID"`
 	Name                                string             `json:"name" xml:"name"`
 	PostLaunchActions                   *PostLaunchActions `json:"postLaunchActions" xml:"postLaunchActions"`
@@ -609,6 +669,7 @@ type LaunchConfigurationTemplate struct {
 	LaunchConfigurationTemplateID       string                  `json:"launchConfigurationTemplateID" xml:"launchConfigurationTemplateID"`
 	LaunchDisposition                   string                  `json:"launchDisposition" xml:"launchDisposition"`
 	Licensing                           *Licensing              `json:"licensing" xml:"licensing"`
+	MapAutoTaggingKey                   string                  `json:"mapAutoTaggingKey" xml:"mapAutoTaggingKey"`
 	MapAutoTaggingMpeID                 string                  `json:"mapAutoTaggingMpeID" xml:"mapAutoTaggingMpeID"`
 	ParametersEncryptionKey             string                  `json:"parametersEncryptionKey" xml:"parametersEncryptionKey"`
 	PostLaunchActions                   *PostLaunchActions      `json:"postLaunchActions" xml:"postLaunchActions"`
@@ -925,6 +986,26 @@ type ListNetworkMigrationExecutionsResponse struct {
 	NextToken string                         `json:"nextToken" xml:"nextToken"`
 }
 
+type ListNetworkMigrationInsightsFilters struct {
+	InsightTypes ListNetworkMigrationInsightsTypesFilter `json:"insightTypes" xml:"insightTypes"`
+}
+
+type ListNetworkMigrationInsightsRequest struct {
+	ConstructID                  string                               `json:"constructID" xml:"constructID"`
+	Filters                      *ListNetworkMigrationInsightsFilters `json:"filters" xml:"filters"`
+	MaxResults                   int32                                `json:"maxResults" xml:"maxResults"`
+	NetworkMigrationDefinitionID string                               `json:"networkMigrationDefinitionID" xml:"networkMigrationDefinitionID"`
+	NetworkMigrationExecutionID  string                               `json:"networkMigrationExecutionID" xml:"networkMigrationExecutionID"`
+	NextToken                    string                               `json:"nextToken" xml:"nextToken"`
+	ProducerID                   string                               `json:"producerID" xml:"producerID"`
+	SegmentID                    string                               `json:"segmentID" xml:"segmentID"`
+}
+
+type ListNetworkMigrationInsightsResponse struct {
+	Items     NetworkMigrationInsightsList `json:"items" xml:"items"`
+	NextToken string                       `json:"nextToken" xml:"nextToken"`
+}
+
 type ListNetworkMigrationMapperSegmentConstructsFilters struct {
 	ConstructIDs   ListNetworkMigrationMapperSegmentConstructsIDsFilter  `json:"constructIDs" xml:"constructIDs"`
 	ConstructTypes ListNetworkMigrationMapperSegmentConstructTypesFilter `json:"constructTypes" xml:"constructTypes"`
@@ -932,6 +1013,8 @@ type ListNetworkMigrationMapperSegmentConstructsFilters struct {
 
 type ListNetworkMigrationMapperSegmentConstructsRequest struct {
 	Filters                      *ListNetworkMigrationMapperSegmentConstructsFilters `json:"filters" xml:"filters"`
+	IncludeConfiguration         bool                                                `json:"includeConfiguration" xml:"includeConfiguration"`
+	IncludeEnrichedProperties    bool                                                `json:"includeEnrichedProperties" xml:"includeEnrichedProperties"`
 	MaxResults                   int32                                               `json:"maxResults" xml:"maxResults"`
 	NetworkMigrationDefinitionID string                                              `json:"networkMigrationDefinitionID" xml:"networkMigrationDefinitionID"`
 	NetworkMigrationExecutionID  string                                              `json:"networkMigrationExecutionID" xml:"networkMigrationExecutionID"`
@@ -993,6 +1076,69 @@ type ListNetworkMigrationMappingsRequest struct {
 type ListNetworkMigrationMappingsResponse struct {
 	Items     NetworkMigrationMappingsList `json:"items" xml:"items"`
 	NextToken string                       `json:"nextToken" xml:"nextToken"`
+}
+
+type ListRemoteSourceActionInvocationResultsRequest struct {
+	AccountID      string `json:"accountID" xml:"accountID"`
+	MaxResults     int32  `json:"maxResults" xml:"maxResults"`
+	NextToken      string `json:"nextToken" xml:"nextToken"`
+	SourceServerID string `json:"sourceServerID" xml:"sourceServerID"`
+}
+
+type ListRemoteSourceActionInvocationResultsResponse struct {
+	Items     RemoteSourceActionInvocationResultsList `json:"items" xml:"items"`
+	NextToken string                                  `json:"nextToken" xml:"nextToken"`
+}
+
+type ListRemoteSourceActionInvocationsRequest struct {
+	AccountID               string                                           `json:"accountID" xml:"accountID"`
+	Filters                 *ListRemoteSourceActionInvocationsRequestFilters `json:"filters" xml:"filters"`
+	MaxResults              int32                                            `json:"maxResults" xml:"maxResults"`
+	NextToken               string                                           `json:"nextToken" xml:"nextToken"`
+	RemoteSourceActionJobID string                                           `json:"remoteSourceActionJobID" xml:"remoteSourceActionJobID"`
+}
+
+type ListRemoteSourceActionInvocationsRequestFilters struct {
+	RemoteSourceActionArns RemoteSourceActionArnsFilter               `json:"remoteSourceActionArns" xml:"remoteSourceActionArns"`
+	SourceServerArns       SourceServerArnsFilter                     `json:"sourceServerArns" xml:"sourceServerArns"`
+	Statuses               RemoteSourceActionInvocationStatusesFilter `json:"statuses" xml:"statuses"`
+}
+
+type ListRemoteSourceActionInvocationsResponse struct {
+	Items     RemoteSourceActionInvocationsList `json:"items" xml:"items"`
+	NextToken string                            `json:"nextToken" xml:"nextToken"`
+}
+
+type ListRemoteSourceActionJobsRequest struct {
+	AccountID  string                                    `json:"accountID" xml:"accountID"`
+	Filters    *ListRemoteSourceActionJobsRequestFilters `json:"filters" xml:"filters"`
+	MaxResults int32                                     `json:"maxResults" xml:"maxResults"`
+	NextToken  string                                    `json:"nextToken" xml:"nextToken"`
+}
+
+type ListRemoteSourceActionJobsRequestFilters struct {
+	RemoteSourceActionJobIDs RemoteSourceActionJobIDsFilter `json:"remoteSourceActionJobIDs" xml:"remoteSourceActionJobIDs"`
+}
+
+type ListRemoteSourceActionJobsResponse struct {
+	Items     RemoteSourceActionJobsList `json:"items" xml:"items"`
+	NextToken string                     `json:"nextToken" xml:"nextToken"`
+}
+
+type ListRemoteSourceActionsRequest struct {
+	AccountID  string                                 `json:"accountID" xml:"accountID"`
+	Filters    *ListRemoteSourceActionsRequestFilters `json:"filters" xml:"filters"`
+	MaxResults int32                                  `json:"maxResults" xml:"maxResults"`
+	NextToken  string                                 `json:"nextToken" xml:"nextToken"`
+}
+
+type ListRemoteSourceActionsRequestFilters struct {
+	RemoteSourceActionIDs RemoteSourceActionIDsFilter `json:"remoteSourceActionIDs" xml:"remoteSourceActionIDs"`
+}
+
+type ListRemoteSourceActionsResponse struct {
+	Items     RemoteSourceActionsList `json:"items" xml:"items"`
+	NextToken string                  `json:"nextToken" xml:"nextToken"`
 }
 
 type ListSourceServerActionsRequest struct {
@@ -1138,6 +1284,7 @@ type NetworkMigrationDefinition struct {
 	Arn                          string                  `json:"arn" xml:"arn"`
 	CidrMappings                 CidrMappingsList        `json:"cidrMappings" xml:"cidrMappings"`
 	CreatedAt                    time.Time               `json:"createdAt" xml:"createdAt"`
+	DefinitionType               string                  `json:"definitionType" xml:"definitionType"`
 	Description                  string                  `json:"description" xml:"description"`
 	Name                         string                  `json:"name" xml:"name"`
 	NetworkMigrationDefinitionID string                  `json:"networkMigrationDefinitionID" xml:"networkMigrationDefinitionID"`
@@ -1153,6 +1300,7 @@ type NetworkMigrationDefinition struct {
 
 type NetworkMigrationDefinitionSummary struct {
 	Arn                          string       `json:"arn" xml:"arn"`
+	DefinitionType               string       `json:"definitionType" xml:"definitionType"`
 	Name                         string       `json:"name" xml:"name"`
 	NetworkMigrationDefinitionID string       `json:"networkMigrationDefinitionID" xml:"networkMigrationDefinitionID"`
 	ScopeTags                    ScopeTagsMap `json:"scopeTags" xml:"scopeTags"`
@@ -1196,6 +1344,21 @@ type NetworkMigrationFailedResourceDetails struct {
 	StatusReason string `json:"statusReason" xml:"statusReason"`
 }
 
+type NetworkMigrationInsight struct {
+	ConstructID                  string          `json:"constructID" xml:"constructID"`
+	CreatedAt                    time.Time       `json:"createdAt" xml:"createdAt"`
+	InsightID                    string          `json:"insightID" xml:"insightID"`
+	InsightLevel                 string          `json:"insightLevel" xml:"insightLevel"`
+	InsightMessage               *InsightMessage `json:"insightMessage" xml:"insightMessage"`
+	InsightType                  string          `json:"insightType" xml:"insightType"`
+	NetworkMigrationDefinitionID string          `json:"networkMigrationDefinitionID" xml:"networkMigrationDefinitionID"`
+	NetworkMigrationExecutionID  string          `json:"networkMigrationExecutionID" xml:"networkMigrationExecutionID"`
+	ProducerID                   string          `json:"producerID" xml:"producerID"`
+	ProducerName                 string          `json:"producerName" xml:"producerName"`
+	ProducerType                 string          `json:"producerType" xml:"producerType"`
+	SegmentID                    string          `json:"segmentID" xml:"segmentID"`
+}
+
 type NetworkMigrationMapperSegment struct {
 	Checksum                     *Checksum              `json:"checksum" xml:"checksum"`
 	CreatedAt                    time.Time              `json:"createdAt" xml:"createdAt"`
@@ -1215,15 +1378,17 @@ type NetworkMigrationMapperSegment struct {
 }
 
 type NetworkMigrationMapperSegmentConstruct struct {
-	ConstructID   string              `json:"constructID" xml:"constructID"`
-	ConstructType string              `json:"constructType" xml:"constructType"`
-	CreatedAt     time.Time           `json:"createdAt" xml:"createdAt"`
-	Description   string              `json:"description" xml:"description"`
-	Excluded      bool                `json:"excluded" xml:"excluded"`
-	LogicalID     string              `json:"logicalID" xml:"logicalID"`
-	Name          string              `json:"name" xml:"name"`
-	Properties    ConstructProperties `json:"properties" xml:"properties"`
-	UpdatedAt     time.Time           `json:"updatedAt" xml:"updatedAt"`
+	Configuration      interface{}         `json:"configuration" xml:"configuration"`
+	ConstructID        string              `json:"constructID" xml:"constructID"`
+	ConstructType      string              `json:"constructType" xml:"constructType"`
+	CreatedAt          time.Time           `json:"createdAt" xml:"createdAt"`
+	Description        string              `json:"description" xml:"description"`
+	EnrichedProperties EnrichedProperties  `json:"enrichedProperties" xml:"enrichedProperties"`
+	Excluded           bool                `json:"excluded" xml:"excluded"`
+	LogicalID          string              `json:"logicalID" xml:"logicalID"`
+	Name               string              `json:"name" xml:"name"`
+	Properties         ConstructProperties `json:"properties" xml:"properties"`
+	UpdatedAt          time.Time           `json:"updatedAt" xml:"updatedAt"`
 }
 
 type NetworkMigrationMappingJobDetails struct {
@@ -1309,6 +1474,47 @@ type PutTemplateActionRequest struct {
 	TimeoutSeconds                int32                         `json:"timeoutSeconds" xml:"timeoutSeconds"`
 }
 
+type RemoteSourceAction struct {
+	Arn                  string  `json:"arn" xml:"arn"`
+	Description          string  `json:"description" xml:"description"`
+	Name                 string  `json:"name" xml:"name"`
+	OperatingSystem      string  `json:"operatingSystem" xml:"operatingSystem"`
+	RemoteSourceActionID string  `json:"remoteSourceActionID" xml:"remoteSourceActionID"`
+	SsmParameterName     string  `json:"ssmParameterName" xml:"ssmParameterName"`
+	Tags                 TagsMap `json:"tags" xml:"tags"`
+	TimeoutSeconds       int32   `json:"timeoutSeconds" xml:"timeoutSeconds"`
+}
+
+type RemoteSourceActionInvocation struct {
+	EndedAt                time.Time `json:"endedAt" xml:"endedAt"`
+	RemoteSourceActionArn  string    `json:"remoteSourceActionArn" xml:"remoteSourceActionArn"`
+	SourceServerArn        string    `json:"sourceServerArn" xml:"sourceServerArn"`
+	SsmCommandInvocationID string    `json:"ssmCommandInvocationID" xml:"ssmCommandInvocationID"`
+	StartedAt              time.Time `json:"startedAt" xml:"startedAt"`
+	Status                 string    `json:"status" xml:"status"`
+}
+
+type RemoteSourceActionInvocationResult struct {
+	ConnectorOwnerAccountID string    `json:"connectorOwnerAccountID" xml:"connectorOwnerAccountID"`
+	EndedAt                 time.Time `json:"endedAt" xml:"endedAt"`
+	RemoteSourceActionID    string    `json:"remoteSourceActionID" xml:"remoteSourceActionID"`
+	StartedAt               time.Time `json:"startedAt" xml:"startedAt"`
+	Status                  string    `json:"status" xml:"status"`
+}
+
+type RemoteSourceActionJob struct {
+	Arn                     string                 `json:"arn" xml:"arn"`
+	ConnectorArn            string                 `json:"connectorArn" xml:"connectorArn"`
+	EndedAt                 time.Time              `json:"endedAt" xml:"endedAt"`
+	RemoteSourceActionArns  RemoteSourceActionArns `json:"remoteSourceActionArns" xml:"remoteSourceActionArns"`
+	RemoteSourceActionJobID string                 `json:"remoteSourceActionJobID" xml:"remoteSourceActionJobID"`
+	SourceServerArns        SourceServerArns       `json:"sourceServerArns" xml:"sourceServerArns"`
+	StartedAt               time.Time              `json:"startedAt" xml:"startedAt"`
+	Status                  string                 `json:"status" xml:"status"`
+	StatusReason            string                 `json:"statusReason" xml:"statusReason"`
+	Tags                    TagsMap                `json:"tags" xml:"tags"`
+}
+
 type RemoveSourceServerActionRequest struct {
 	AccountID      string `json:"accountID" xml:"accountID"`
 	ActionID       string `json:"actionID" xml:"actionID"`
@@ -1336,6 +1542,7 @@ type ReplicationConfiguration struct {
 	EbsEncryptionKeyArn                 string                                  `json:"ebsEncryptionKeyArn" xml:"ebsEncryptionKeyArn"`
 	InternetProtocol                    string                                  `json:"internetProtocol" xml:"internetProtocol"`
 	Name                                string                                  `json:"name" xml:"name"`
+	OutpostSnapshotLocation             string                                  `json:"outpostSnapshotLocation" xml:"outpostSnapshotLocation"`
 	ReplicatedDisks                     ReplicationConfigurationReplicatedDisks `json:"replicatedDisks" xml:"replicatedDisks"`
 	ReplicationServerInstanceType       string                                  `json:"replicationServerInstanceType" xml:"replicationServerInstanceType"`
 	ReplicationServersSecurityGroupsIDs ReplicationServersSecurityGroupsIDs     `json:"replicationServersSecurityGroupsIDs" xml:"replicationServersSecurityGroupsIDs"`
@@ -1366,6 +1573,7 @@ type ReplicationConfigurationTemplate struct {
 	EbsEncryption                       string                              `json:"ebsEncryption" xml:"ebsEncryption"`
 	EbsEncryptionKeyArn                 string                              `json:"ebsEncryptionKeyArn" xml:"ebsEncryptionKeyArn"`
 	InternetProtocol                    string                              `json:"internetProtocol" xml:"internetProtocol"`
+	OutpostSnapshotLocation             string                              `json:"outpostSnapshotLocation" xml:"outpostSnapshotLocation"`
 	ReplicationConfigurationTemplateID  string                              `json:"replicationConfigurationTemplateID" xml:"replicationConfigurationTemplateID"`
 	ReplicationServerInstanceType       string                              `json:"replicationServerInstanceType" xml:"replicationServerInstanceType"`
 	ReplicationServersSecurityGroupsIDs ReplicationServersSecurityGroupsIDs `json:"replicationServersSecurityGroupsIDs" xml:"replicationServersSecurityGroupsIDs"`
@@ -1398,6 +1606,37 @@ type S3Configuration struct {
 	S3Bucket      string `json:"s3Bucket" xml:"s3Bucket"`
 	S3BucketOwner string `json:"s3BucketOwner" xml:"s3BucketOwner"`
 	S3Key         string `json:"s3Key" xml:"s3Key"`
+}
+
+type SecurityGroupAssociations struct {
+	Cidrs           AssociationCidrList           `json:"cidrs" xml:"cidrs"`
+	UserProvidedIDs AssociationUserProvidedIDList `json:"userProvidedIDs" xml:"userProvidedIDs"`
+	VmUUIDs         AssociationVmUUIDList         `json:"vmUUIDs" xml:"vmUUIDs"`
+}
+
+type SecurityGroupConfiguration struct {
+	Associations *SecurityGroupAssociations `json:"associations" xml:"associations"`
+}
+
+type SecurityGroupRuleConfiguration struct {
+	EnableReferencing bool `json:"enableReferencing" xml:"enableReferencing"`
+}
+
+type SegmentCreateOperation struct {
+	Description   string       `json:"description" xml:"description"`
+	Name          string       `json:"name" xml:"name"`
+	ScopeTags     ScopeTagsMap `json:"scopeTags" xml:"scopeTags"`
+	TargetAccount string       `json:"targetAccount" xml:"targetAccount"`
+}
+
+type SegmentDeleteOperation struct {
+}
+
+type SegmentUpdateOperation struct {
+	Description   string       `json:"description" xml:"description"`
+	Name          string       `json:"name" xml:"name"`
+	ScopeTags     ScopeTagsMap `json:"scopeTags" xml:"scopeTags"`
+	TargetAccount string       `json:"targetAccount" xml:"targetAccount"`
 }
 
 type SmithyUnit struct {
@@ -1464,6 +1703,14 @@ type SourceServerActionsRequestFilters struct {
 type SourceServerConnectorAction struct {
 	ConnectorArn         string `json:"connectorArn" xml:"connectorArn"`
 	CredentialsSecretArn string `json:"credentialsSecretArn" xml:"credentialsSecretArn"`
+}
+
+type SourceServerVolumeConfiguration struct {
+	DeleteOnTermination      string `json:"deleteOnTermination" xml:"deleteOnTermination"`
+	Iops                     int64  `json:"iops" xml:"iops"`
+	Throughput               int64  `json:"throughput" xml:"throughput"`
+	VolumeInitializationRate int64  `json:"volumeInitializationRate" xml:"volumeInitializationRate"`
+	VolumeType               string `json:"volumeType" xml:"volumeType"`
 }
 
 type SplitConstruct struct {
@@ -1569,10 +1816,12 @@ type StartNetworkMigrationMappingResponse struct {
 }
 
 type StartNetworkMigrationMappingUpdateConstruct struct {
-	ConstructID   string      `json:"constructID" xml:"constructID"`
-	ConstructType string      `json:"constructType" xml:"constructType"`
-	Operation     interface{} `json:"operation" xml:"operation"`
-	SegmentID     string      `json:"segmentID" xml:"segmentID"`
+	ConstructID        string      `json:"constructID" xml:"constructID"`
+	ConstructLogicalID string      `json:"constructLogicalID" xml:"constructLogicalID"`
+	ConstructType      string      `json:"constructType" xml:"constructType"`
+	Operation          interface{} `json:"operation" xml:"operation"`
+	SegmentID          string      `json:"segmentID" xml:"segmentID"`
+	SegmentLogicalID   string      `json:"segmentLogicalID" xml:"segmentLogicalID"`
 }
 
 type StartNetworkMigrationMappingUpdateRequest struct {
@@ -1587,9 +1836,24 @@ type StartNetworkMigrationMappingUpdateResponse struct {
 }
 
 type StartNetworkMigrationMappingUpdateSegment struct {
-	ScopeTags     ScopeTagsMap `json:"scopeTags" xml:"scopeTags"`
-	SegmentID     string       `json:"segmentID" xml:"segmentID"`
-	TargetAccount string       `json:"targetAccount" xml:"targetAccount"`
+	Operation        interface{}  `json:"operation" xml:"operation"`
+	ScopeTags        ScopeTagsMap `json:"scopeTags" xml:"scopeTags"`
+	SegmentID        string       `json:"segmentID" xml:"segmentID"`
+	SegmentLogicalID string       `json:"segmentLogicalID" xml:"segmentLogicalID"`
+	TargetAccount    string       `json:"targetAccount" xml:"targetAccount"`
+}
+
+type StartRemoteSourceActionJobRequest struct {
+	AccountID              string                 `json:"accountID" xml:"accountID"`
+	ClientToken            string                 `json:"clientToken" xml:"clientToken"`
+	ConnectorArn           string                 `json:"connectorArn" xml:"connectorArn"`
+	RemoteSourceActionArns RemoteSourceActionArns `json:"remoteSourceActionArns" xml:"remoteSourceActionArns"`
+	SourceServerArns       SourceServerArns       `json:"sourceServerArns" xml:"sourceServerArns"`
+	Tags                   TagsMap                `json:"tags" xml:"tags"`
+}
+
+type StartRemoteSourceActionJobResponse struct {
+	RemoteSourceActionJob *RemoteSourceActionJob `json:"remoteSourceActionJob" xml:"remoteSourceActionJob"`
 }
 
 type StartReplicationRequest struct {
@@ -1704,6 +1968,21 @@ type UpdateConnectorRequest struct {
 	SsmCommandConfig *ConnectorSsmCommandConfig `json:"ssmCommandConfig" xml:"ssmCommandConfig"`
 }
 
+type UpdateLaunchConfigurationDefaultsRequest struct {
+	AccountID                string                           `json:"accountID" xml:"accountID"`
+	LargeVolumeConfiguration *SourceServerVolumeConfiguration `json:"largeVolumeConfiguration" xml:"largeVolumeConfiguration"`
+	SmallVolumeConfiguration *SourceServerVolumeConfiguration `json:"smallVolumeConfiguration" xml:"smallVolumeConfiguration"`
+	SmallVolumeMaxSize       int64                            `json:"smallVolumeMaxSize" xml:"smallVolumeMaxSize"`
+	SourceServerID           string                           `json:"sourceServerID" xml:"sourceServerID"`
+}
+
+type UpdateLaunchConfigurationDefaultsResponse struct {
+	LargeVolumeConfiguration *SourceServerVolumeConfiguration `json:"largeVolumeConfiguration" xml:"largeVolumeConfiguration"`
+	SmallVolumeConfiguration *SourceServerVolumeConfiguration `json:"smallVolumeConfiguration" xml:"smallVolumeConfiguration"`
+	SmallVolumeMaxSize       int64                            `json:"smallVolumeMaxSize" xml:"smallVolumeMaxSize"`
+	SourceServerID           string                           `json:"sourceServerID" xml:"sourceServerID"`
+}
+
 type UpdateLaunchConfigurationRequest struct {
 	AccountID                           string             `json:"accountID" xml:"accountID"`
 	BootMode                            string             `json:"bootMode" xml:"bootMode"`
@@ -1712,6 +1991,7 @@ type UpdateLaunchConfigurationRequest struct {
 	EnableMapAutoTagging                bool               `json:"enableMapAutoTagging" xml:"enableMapAutoTagging"`
 	LaunchDisposition                   string             `json:"launchDisposition" xml:"launchDisposition"`
 	Licensing                           *Licensing         `json:"licensing" xml:"licensing"`
+	MapAutoTaggingKey                   string             `json:"mapAutoTaggingKey" xml:"mapAutoTaggingKey"`
 	MapAutoTaggingMpeID                 string             `json:"mapAutoTaggingMpeID" xml:"mapAutoTaggingMpeID"`
 	Name                                string             `json:"name" xml:"name"`
 	PostLaunchActions                   *PostLaunchActions `json:"postLaunchActions" xml:"postLaunchActions"`
@@ -1730,6 +2010,7 @@ type UpdateLaunchConfigurationTemplateRequest struct {
 	LaunchConfigurationTemplateID       string                  `json:"launchConfigurationTemplateID" xml:"launchConfigurationTemplateID"`
 	LaunchDisposition                   string                  `json:"launchDisposition" xml:"launchDisposition"`
 	Licensing                           *Licensing              `json:"licensing" xml:"licensing"`
+	MapAutoTaggingKey                   string                  `json:"mapAutoTaggingKey" xml:"mapAutoTaggingKey"`
 	MapAutoTaggingMpeID                 string                  `json:"mapAutoTaggingMpeID" xml:"mapAutoTaggingMpeID"`
 	ParametersEncryptionKey             string                  `json:"parametersEncryptionKey" xml:"parametersEncryptionKey"`
 	PostLaunchActions                   *PostLaunchActions      `json:"postLaunchActions" xml:"postLaunchActions"`
@@ -1740,6 +2021,7 @@ type UpdateLaunchConfigurationTemplateRequest struct {
 
 type UpdateNetworkMigrationDefinitionRequest struct {
 	CidrMappings                 CidrMappingsList             `json:"cidrMappings" xml:"cidrMappings"`
+	DefinitionType               string                       `json:"definitionType" xml:"definitionType"`
 	Description                  string                       `json:"description" xml:"description"`
 	Name                         string                       `json:"name" xml:"name"`
 	NetworkMigrationDefinitionID string                       `json:"networkMigrationDefinitionID" xml:"networkMigrationDefinitionID"`
@@ -1764,6 +2046,35 @@ type UpdateOperation struct {
 	Properties ConstructProperties `json:"properties" xml:"properties"`
 }
 
+type UpdateOperationV2 struct {
+	Configuration      interface{}        `json:"configuration" xml:"configuration"`
+	Excluded           bool               `json:"excluded" xml:"excluded"`
+	Name               string             `json:"name" xml:"name"`
+	Properties         EnrichedProperties `json:"properties" xml:"properties"`
+	PropertiesToDelete PropertiesToDelete `json:"propertiesToDelete" xml:"propertiesToDelete"`
+}
+
+type UpdateRemoteSourceActionRequest struct {
+	AccountID            string `json:"accountID" xml:"accountID"`
+	Description          string `json:"description" xml:"description"`
+	Name                 string `json:"name" xml:"name"`
+	OperatingSystem      string `json:"operatingSystem" xml:"operatingSystem"`
+	RemoteSourceActionID string `json:"remoteSourceActionID" xml:"remoteSourceActionID"`
+	SsmParameterName     string `json:"ssmParameterName" xml:"ssmParameterName"`
+	TimeoutSeconds       int32  `json:"timeoutSeconds" xml:"timeoutSeconds"`
+}
+
+type UpdateRemoteSourceActionResponse struct {
+	Arn                  string  `json:"arn" xml:"arn"`
+	Description          string  `json:"description" xml:"description"`
+	Name                 string  `json:"name" xml:"name"`
+	OperatingSystem      string  `json:"operatingSystem" xml:"operatingSystem"`
+	RemoteSourceActionID string  `json:"remoteSourceActionID" xml:"remoteSourceActionID"`
+	SsmParameterName     string  `json:"ssmParameterName" xml:"ssmParameterName"`
+	Tags                 TagsMap `json:"tags" xml:"tags"`
+	TimeoutSeconds       int32   `json:"timeoutSeconds" xml:"timeoutSeconds"`
+}
+
 type UpdateReplicationConfigurationRequest struct {
 	AccountID                           string                                  `json:"accountID" xml:"accountID"`
 	AssociateDefaultSecurityGroup       bool                                    `json:"associateDefaultSecurityGroup" xml:"associateDefaultSecurityGroup"`
@@ -1775,6 +2086,7 @@ type UpdateReplicationConfigurationRequest struct {
 	EbsEncryptionKeyArn                 string                                  `json:"ebsEncryptionKeyArn" xml:"ebsEncryptionKeyArn"`
 	InternetProtocol                    string                                  `json:"internetProtocol" xml:"internetProtocol"`
 	Name                                string                                  `json:"name" xml:"name"`
+	OutpostSnapshotLocation             string                                  `json:"outpostSnapshotLocation" xml:"outpostSnapshotLocation"`
 	ReplicatedDisks                     ReplicationConfigurationReplicatedDisks `json:"replicatedDisks" xml:"replicatedDisks"`
 	ReplicationServerInstanceType       string                                  `json:"replicationServerInstanceType" xml:"replicationServerInstanceType"`
 	ReplicationServersSecurityGroupsIDs ReplicationServersSecurityGroupsIDs     `json:"replicationServersSecurityGroupsIDs" xml:"replicationServersSecurityGroupsIDs"`
@@ -1797,6 +2109,7 @@ type UpdateReplicationConfigurationTemplateRequest struct {
 	EbsEncryption                       string                              `json:"ebsEncryption" xml:"ebsEncryption"`
 	EbsEncryptionKeyArn                 string                              `json:"ebsEncryptionKeyArn" xml:"ebsEncryptionKeyArn"`
 	InternetProtocol                    string                              `json:"internetProtocol" xml:"internetProtocol"`
+	OutpostSnapshotLocation             string                              `json:"outpostSnapshotLocation" xml:"outpostSnapshotLocation"`
 	ReplicationConfigurationTemplateID  string                              `json:"replicationConfigurationTemplateID" xml:"replicationConfigurationTemplateID"`
 	ReplicationServerInstanceType       string                              `json:"replicationServerInstanceType" xml:"replicationServerInstanceType"`
 	ReplicationServersSecurityGroupsIDs ReplicationServersSecurityGroupsIDs `json:"replicationServersSecurityGroupsIDs" xml:"replicationServersSecurityGroupsIDs"`
@@ -1876,6 +2189,12 @@ type ApplicationsList []*Application
 
 type AssociateSourceServersRequestSourceServerIDs []string
 
+type AssociationCidrList []string
+
+type AssociationUserProvidedIDList []string
+
+type AssociationVmUUIDList []string
+
 type CidrMappingsList []*CidrMapping
 
 type CodeGenerationOutputFormatTypes []string
@@ -1940,6 +2259,8 @@ type ListNetworkMigrationCodeGenerationsIDsFilter []string
 
 type ListNetworkMigrationDeployerJobIDsFilters []string
 
+type ListNetworkMigrationInsightsTypesFilter []string
+
 type ListNetworkMigrationMapperSegmentConstructTypesFilter []string
 
 type ListNetworkMigrationMapperSegmentConstructsIDsFilter []string
@@ -1982,6 +2303,8 @@ type NetworkMigrationExecutionsList []*NetworkMigrationExecution
 
 type NetworkMigrationFailedResourcesList []*NetworkMigrationFailedResourceDetails
 
+type NetworkMigrationInsightsList []*NetworkMigrationInsight
+
 type NetworkMigrationMapperSegmentConstructs []*NetworkMigrationMapperSegmentConstruct
 
 type NetworkMigrationMapperSegmentsList []*NetworkMigrationMapperSegment
@@ -1993,6 +2316,26 @@ type NetworkMigrationMappingsList []*NetworkMigrationMappingJobDetails
 type ParticipatingServers []*ParticipatingServer
 
 type PostLaunchActionsLaunchStatusList []*JobPostLaunchActionsLaunchStatus
+
+type PropertiesToDelete []string
+
+type RemoteSourceActionArns []string
+
+type RemoteSourceActionArnsFilter []string
+
+type RemoteSourceActionIDsFilter []string
+
+type RemoteSourceActionInvocationResultsList []*RemoteSourceActionInvocationResult
+
+type RemoteSourceActionInvocationStatusesFilter []string
+
+type RemoteSourceActionInvocationsList []*RemoteSourceActionInvocation
+
+type RemoteSourceActionJobIDsFilter []string
+
+type RemoteSourceActionJobsList []*RemoteSourceActionJob
+
+type RemoteSourceActionsList []*RemoteSourceAction
 
 type ReplicationConfigurationReplicatedDisks []*ReplicationConfigurationReplicatedDisk
 
@@ -2007,6 +2350,10 @@ type ReplicationTypes []string
 type SourceConfigurationList []*SourceConfiguration
 
 type SourceServerActionDocuments []*SourceServerActionDocument
+
+type SourceServerArns []string
+
+type SourceServerArnsFilter []string
 
 type SourceServersList []*SourceServer
 
@@ -2046,6 +2393,8 @@ type CodeGenerationOutputFormatStatusDetailsMap map[string]*CodeGenerationOutput
 
 type ConstructProperties map[string]string
 
+type EnrichedProperties map[string]interface{}
+
 type ScopeTagsMap map[string]string
 
 type SsmDocumentExternalParameters map[string]interface{}
@@ -2054,6 +2403,10 @@ type SsmDocumentParameters map[string]SsmParameterStoreParameters
 
 type TagsMap map[string]string
 
+type OperationConfigurationUnion interface{}
+
 type OperationUnion interface{}
+
+type SegmentOperation interface{}
 
 type SsmExternalParameter interface{}

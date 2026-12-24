@@ -11,12 +11,6 @@ type AgentInputMessage struct {
 	Type string `json:"type" xml:"Type"`
 }
 
-type AgentOutputMessage struct {
-	Body        string                            `json:"body" xml:"Body"`
-	OptionsList DataTransformationChatOptionsList `json:"optionsList" xml:"OptionsList"`
-	Type        string                            `json:"type" xml:"Type"`
-}
-
 type AnalyticsConfiguration struct {
 	Status string `json:"status" xml:"Status"`
 }
@@ -185,9 +179,20 @@ type DescribeFHIRImportJobResponse struct {
 	ImportJobProperties *ImportJobProperties `json:"importJobProperties" xml:"ImportJobProperties"`
 }
 
+type EndOfOutputEvent struct {
+	ConversationId       string                            `json:"conversationId" xml:"ConversationId"`
+	FinalResponseMessage string                            `json:"finalResponseMessage" xml:"FinalResponseMessage"`
+	Options              DataTransformationChatOptionsList `json:"options" xml:"Options"`
+}
+
 type ErrorCause struct {
 	ErrorCategory string `json:"errorCategory" xml:"ErrorCategory"`
 	ErrorMessage  string `json:"errorMessage" xml:"ErrorMessage"`
+}
+
+type ErrorEvent struct {
+	Error   string `json:"error" xml:"Error"`
+	Message string `json:"message" xml:"Message"`
 }
 
 type ExistingVersionedProfileSource struct {
@@ -222,6 +227,9 @@ type GetDataTransformationProfileResponse struct {
 	SourceFormat       string         `json:"sourceFormat" xml:"SourceFormat"`
 	TargetFormat       string         `json:"targetFormat" xml:"TargetFormat"`
 	Version            int32          `json:"version" xml:"Version"`
+}
+
+type HeartbeatEvent struct {
 }
 
 type IdentityProviderConfiguration struct {
@@ -372,6 +380,10 @@ type ProfileMappingSource struct {
 	ProfileMapping StringMap `json:"profileMapping" xml:"ProfileMapping"`
 }
 
+type ProgressEvent struct {
+	Message string `json:"message" xml:"Message"`
+}
+
 type PublishDataTransformationProfileRequest struct {
 	ChangeDescription   string `json:"changeDescription" xml:"ChangeDescription"`
 	FromExistingVersion int32  `json:"fromExistingVersion" xml:"FromExistingVersion"`
@@ -499,6 +511,10 @@ type TagResourceRequest struct {
 type TagResourceResponse struct {
 }
 
+type TextMessageEvent struct {
+	Message string `json:"message" xml:"Message"`
+}
+
 type TransformDataRequest struct {
 	DriftDetectionEnabled bool        `json:"driftDetectionEnabled" xml:"DriftDetectionEnabled"`
 	InputData             interface{} `json:"inputData" xml:"InputData"`
@@ -507,8 +523,21 @@ type TransformDataRequest struct {
 }
 
 type TransformDataResponse struct {
-	DriftReport     string `json:"driftReport" xml:"DriftReport"`
-	TransformedData string `json:"transformedData" xml:"TransformedData"`
+	DriftReport       string                   `json:"driftReport" xml:"DriftReport"`
+	TransformedData   string                   `json:"transformedData" xml:"TransformedData"`
+	WarningCount      int32                    `json:"warningCount" xml:"WarningCount"`
+	Warnings          TransformDataWarningList `json:"warnings" xml:"Warnings"`
+	WarningsTruncated bool                     `json:"warningsTruncated" xml:"WarningsTruncated"`
+}
+
+type TransformDataWarning struct {
+	ColumnName string `json:"columnName" xml:"ColumnName"`
+	Count      int32  `json:"count" xml:"Count"`
+	Kind       string `json:"kind" xml:"Kind"`
+	Message    string `json:"message" xml:"Message"`
+	ReasonCode string `json:"reasonCode" xml:"ReasonCode"`
+	Severity   string `json:"severity" xml:"Severity"`
+	TableName  string `json:"tableName" xml:"TableName"`
 }
 
 type TransformationInputDataConfig struct {
@@ -594,12 +623,10 @@ type UpdateProfileWithAgentRequest struct {
 	ConversationId string             `json:"conversationId" xml:"ConversationId"`
 	InputMessage   *AgentInputMessage `json:"inputMessage" xml:"InputMessage"`
 	ProfileId      string             `json:"profileId" xml:"ProfileId"`
-	SourceFormat   string             `json:"sourceFormat" xml:"SourceFormat"`
 }
 
 type UpdateProfileWithAgentResponse struct {
-	AgentResponse  *AgentOutputMessage `json:"agentResponse" xml:"AgentResponse"`
-	ConversationId string              `json:"conversationId" xml:"ConversationId"`
+	AgentResponse interface{} `json:"agentResponse" xml:"AgentResponse"`
 }
 
 type ValidateSourceRequest struct {
@@ -639,6 +666,8 @@ type TagKeyList []string
 
 type TagList []*Tag
 
+type TransformDataWarningList []*TransformDataWarning
+
 type TransformationJobSummaryList []*TransformationJobSummary
 
 type FileInputMap map[string]string
@@ -648,6 +677,8 @@ type ProfileMapping map[string]string
 type StringMap map[string]string
 
 type TagMap map[string]string
+
+type AgentOutputMessageStream interface{}
 
 type CreateDataTransformationProfileSource interface{}
 

@@ -41,20 +41,21 @@ type AcceptSubscriptionRequestInput struct {
 }
 
 type AcceptSubscriptionRequestOutput struct {
-	CreatedAt              time.Time            `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string               `json:"createdBy" xml:"createdBy"`
-	DecisionComment        string               `json:"decisionComment" xml:"decisionComment"`
-	DomainId               string               `json:"domainId" xml:"domainId"`
-	ExistingSubscriptionId string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
-	Id                     string               `json:"id" xml:"id"`
-	MetadataForms          MetadataForms        `json:"metadataForms" xml:"metadataForms"`
-	RequestReason          string               `json:"requestReason" xml:"requestReason"`
-	ReviewerId             string               `json:"reviewerId" xml:"reviewerId"`
-	Status                 string               `json:"status" xml:"status"`
-	SubscribedListings     SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
-	SubscribedPrincipals   SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
-	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy              string               `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time            `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string               `json:"createdBy" xml:"createdBy"`
+	DecisionComment           string               `json:"decisionComment" xml:"decisionComment"`
+	DefaultSubscribedLocation *SubscribedLocation  `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string               `json:"domainId" xml:"domainId"`
+	ExistingSubscriptionId    string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
+	Id                        string               `json:"id" xml:"id"`
+	MetadataForms             MetadataForms        `json:"metadataForms" xml:"metadataForms"`
+	RequestReason             string               `json:"requestReason" xml:"requestReason"`
+	ReviewerId                string               `json:"reviewerId" xml:"reviewerId"`
+	Status                    string               `json:"status" xml:"status"`
+	SubscribedListings        SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
+	SubscribedPrincipals      SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
+	UpdatedAt                 time.Time            `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string               `json:"updatedBy" xml:"updatedBy"`
 }
 
 type AcceptedAssetScope struct {
@@ -236,6 +237,14 @@ type AssetListingItemAdditionalAttributes struct {
 	MatchRationale                 MatchRationale                           `json:"matchRationale" xml:"matchRationale"`
 }
 
+type AssetOwnershipTransfer struct {
+	SourceProjectId string    `json:"sourceProjectId" xml:"sourceProjectId"`
+	StartedAt       time.Time `json:"startedAt" xml:"startedAt"`
+	Status          string    `json:"status" xml:"status"`
+	TargetProjectId string    `json:"targetProjectId" xml:"targetProjectId"`
+	UpdatedAt       time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
 type AssetPermission struct {
 	AssetId     string      `json:"assetId" xml:"assetId"`
 	Permissions interface{} `json:"permissions" xml:"permissions"`
@@ -341,6 +350,7 @@ type AuthenticationConfigurationInput struct {
 
 type AuthenticationConfigurationPatch struct {
 	BasicAuthenticationCredentials *BasicAuthenticationCredentials `json:"basicAuthenticationCredentials" xml:"basicAuthenticationCredentials"`
+	OAuth2Properties               *OAuth2PropertiesPatch          `json:"oAuth2Properties" xml:"oAuth2Properties"`
 	SecretArn                      string                          `json:"secretArn" xml:"secretArn"`
 }
 
@@ -418,17 +428,18 @@ type CancelSubscriptionInput struct {
 }
 
 type CancelSubscriptionOutput struct {
-	CreatedAt             time.Time          `json:"createdAt" xml:"createdAt"`
-	CreatedBy             string             `json:"createdBy" xml:"createdBy"`
-	DomainId              string             `json:"domainId" xml:"domainId"`
-	Id                    string             `json:"id" xml:"id"`
-	RetainPermissions     bool               `json:"retainPermissions" xml:"retainPermissions"`
-	Status                string             `json:"status" xml:"status"`
-	SubscribedListing     *SubscribedListing `json:"subscribedListing" xml:"subscribedListing"`
-	SubscribedPrincipal   interface{}        `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
-	SubscriptionRequestId string             `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
-	UpdatedAt             time.Time          `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy             string             `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string              `json:"createdBy" xml:"createdBy"`
+	DefaultSubscribedLocation *SubscribedLocation `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string              `json:"domainId" xml:"domainId"`
+	Id                        string              `json:"id" xml:"id"`
+	RetainPermissions         bool                `json:"retainPermissions" xml:"retainPermissions"`
+	Status                    string              `json:"status" xml:"status"`
+	SubscribedListing         *SubscribedListing  `json:"subscribedListing" xml:"subscribedListing"`
+	SubscribedPrincipal       interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionRequestId     string              `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
+	UpdatedAt                 time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type CellInformation struct {
@@ -772,6 +783,27 @@ type CreateDataSourceOutput struct {
 	UpdatedAt           time.Time                    `json:"updatedAt" xml:"updatedAt"`
 }
 
+type CreateDesignationInput struct {
+	DeletionProtection bool   `json:"deletionProtection" xml:"deletionProtection"`
+	Description        string `json:"description" xml:"description"`
+	DomainIdentifier   string `json:"domainIdentifier" xml:"domainIdentifier"`
+	Name               string `json:"name" xml:"name"`
+	Policy             string `json:"policy" xml:"policy"`
+}
+
+type CreateDesignationOutput struct {
+	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
+	CreatedBy          string    `json:"createdBy" xml:"createdBy"`
+	DeletionProtection bool      `json:"deletionProtection" xml:"deletionProtection"`
+	Description        string    `json:"description" xml:"description"`
+	DesignationType    string    `json:"designationType" xml:"designationType"`
+	DomainId           string    `json:"domainId" xml:"domainId"`
+	Id                 string    `json:"id" xml:"id"`
+	LastUpdatedAt      time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
+	Name               string    `json:"name" xml:"name"`
+	Policy             string    `json:"policy" xml:"policy"`
+}
+
 type CreateDomainInput struct {
 	ClientToken         string        `json:"clientToken" xml:"clientToken"`
 	Description         string        `json:"description" xml:"description"`
@@ -842,6 +874,7 @@ type CreateEnvironmentActionOutput struct {
 }
 
 type CreateEnvironmentBlueprintInput struct {
+	BlueprintCategory      string              `json:"blueprintCategory" xml:"blueprintCategory"`
 	Description            string              `json:"description" xml:"description"`
 	DomainIdentifier       string              `json:"domainIdentifier" xml:"domainIdentifier"`
 	Name                   string              `json:"name" xml:"name"`
@@ -850,6 +883,7 @@ type CreateEnvironmentBlueprintInput struct {
 }
 
 type CreateEnvironmentBlueprintOutput struct {
+	BlueprintCategory      string                `json:"blueprintCategory" xml:"blueprintCategory"`
 	CreatedAt              time.Time             `json:"createdAt" xml:"createdAt"`
 	DeploymentProperties   *DeploymentProperties `json:"deploymentProperties" xml:"deploymentProperties"`
 	Description            string                `json:"description" xml:"description"`
@@ -1043,6 +1077,7 @@ type CreateNotebookInput struct {
 	Name                    string     `json:"name" xml:"name"`
 	OwningProjectIdentifier string     `json:"owningProjectIdentifier" xml:"owningProjectIdentifier"`
 	Parameters              Parameters `json:"parameters" xml:"parameters"`
+	Type                    string     `json:"type" xml:"type"`
 }
 
 type CreateNotebookOutput struct {
@@ -1064,6 +1099,7 @@ type CreateNotebookOutput struct {
 	OwningProjectId          string             `json:"owningProjectId" xml:"owningProjectId"`
 	Parameters               Parameters         `json:"parameters" xml:"parameters"`
 	Status                   string             `json:"status" xml:"status"`
+	Type                     string             `json:"type" xml:"type"`
 	UpdatedAt                time.Time          `json:"updatedAt" xml:"updatedAt"`
 	UpdatedBy                string             `json:"updatedBy" xml:"updatedBy"`
 }
@@ -1088,10 +1124,11 @@ type CreateProjectInput struct {
 }
 
 type CreateProjectMembershipInput struct {
-	Designation       string      `json:"designation" xml:"designation"`
-	DomainIdentifier  string      `json:"domainIdentifier" xml:"domainIdentifier"`
-	Member            interface{} `json:"member" xml:"member"`
-	ProjectIdentifier string      `json:"projectIdentifier" xml:"projectIdentifier"`
+	Designation              string      `json:"designation" xml:"designation"`
+	DomainIdentifier         string      `json:"domainIdentifier" xml:"domainIdentifier"`
+	Member                   interface{} `json:"member" xml:"member"`
+	ProjectIdentifier        string      `json:"projectIdentifier" xml:"projectIdentifier"`
+	UserCreatedDesignationId string      `json:"userCreatedDesignationId" xml:"userCreatedDesignationId"`
 }
 
 type CreateProjectMembershipOutput struct {
@@ -1174,55 +1211,61 @@ type CreateRuleOutput struct {
 }
 
 type CreateSubscriptionGrantInput struct {
-	AssetTargetNames             AssetTargetNames `json:"assetTargetNames" xml:"assetTargetNames"`
-	ClientToken                  string           `json:"clientToken" xml:"clientToken"`
-	DomainIdentifier             string           `json:"domainIdentifier" xml:"domainIdentifier"`
-	EnvironmentIdentifier        string           `json:"environmentIdentifier" xml:"environmentIdentifier"`
-	GrantedEntity                interface{}      `json:"grantedEntity" xml:"grantedEntity"`
-	SubscriptionTargetIdentifier string           `json:"subscriptionTargetIdentifier" xml:"subscriptionTargetIdentifier"`
+	AssetTargetNames             AssetTargetNames    `json:"assetTargetNames" xml:"assetTargetNames"`
+	ClientToken                  string              `json:"clientToken" xml:"clientToken"`
+	DomainIdentifier             string              `json:"domainIdentifier" xml:"domainIdentifier"`
+	EnvironmentIdentifier        string              `json:"environmentIdentifier" xml:"environmentIdentifier"`
+	GrantedEntity                interface{}         `json:"grantedEntity" xml:"grantedEntity"`
+	SubscribedLocation           *SubscribedLocation `json:"subscribedLocation" xml:"subscribedLocation"`
+	SubscribedPrincipal          interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionTargetIdentifier string              `json:"subscriptionTargetIdentifier" xml:"subscriptionTargetIdentifier"`
 }
 
 type CreateSubscriptionGrantOutput struct {
-	Assets               SubscribedAssets `json:"assets" xml:"assets"`
-	CreatedAt            time.Time        `json:"createdAt" xml:"createdAt"`
-	CreatedBy            string           `json:"createdBy" xml:"createdBy"`
-	DomainId             string           `json:"domainId" xml:"domainId"`
-	EnvironmentId        string           `json:"environmentId" xml:"environmentId"`
-	GrantedEntity        interface{}      `json:"grantedEntity" xml:"grantedEntity"`
-	Id                   string           `json:"id" xml:"id"`
-	Status               string           `json:"status" xml:"status"`
-	SubscriptionId       string           `json:"subscriptionId" xml:"subscriptionId"`
-	SubscriptionTargetId string           `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
-	UpdatedAt            time.Time        `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy            string           `json:"updatedBy" xml:"updatedBy"`
+	Assets               SubscribedAssets    `json:"assets" xml:"assets"`
+	CreatedAt            time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy            string              `json:"createdBy" xml:"createdBy"`
+	DomainId             string              `json:"domainId" xml:"domainId"`
+	EnvironmentId        string              `json:"environmentId" xml:"environmentId"`
+	GrantedEntity        interface{}         `json:"grantedEntity" xml:"grantedEntity"`
+	Id                   string              `json:"id" xml:"id"`
+	Status               string              `json:"status" xml:"status"`
+	SubscribedLocation   *SubscribedLocation `json:"subscribedLocation" xml:"subscribedLocation"`
+	SubscribedPrincipal  interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionId       string              `json:"subscriptionId" xml:"subscriptionId"`
+	SubscriptionTargetId string              `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
+	UpdatedAt            time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy            string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type CreateSubscriptionRequestInput struct {
-	AssetPermissions     AssetPermissions          `json:"assetPermissions" xml:"assetPermissions"`
-	AssetScopes          AcceptedAssetScopes       `json:"assetScopes" xml:"assetScopes"`
-	ClientToken          string                    `json:"clientToken" xml:"clientToken"`
-	DomainIdentifier     string                    `json:"domainIdentifier" xml:"domainIdentifier"`
-	MetadataForms        MetadataFormInputs        `json:"metadataForms" xml:"metadataForms"`
-	RequestReason        string                    `json:"requestReason" xml:"requestReason"`
-	SubscribedListings   SubscribedListingInputs   `json:"subscribedListings" xml:"subscribedListings"`
-	SubscribedPrincipals SubscribedPrincipalInputs `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
+	AssetPermissions          AssetPermissions          `json:"assetPermissions" xml:"assetPermissions"`
+	AssetScopes               AcceptedAssetScopes       `json:"assetScopes" xml:"assetScopes"`
+	ClientToken               string                    `json:"clientToken" xml:"clientToken"`
+	DefaultSubscribedLocation *SubscribedLocation       `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainIdentifier          string                    `json:"domainIdentifier" xml:"domainIdentifier"`
+	MetadataForms             MetadataFormInputs        `json:"metadataForms" xml:"metadataForms"`
+	RequestReason             string                    `json:"requestReason" xml:"requestReason"`
+	SubscribedListings        SubscribedListingInputs   `json:"subscribedListings" xml:"subscribedListings"`
+	SubscribedPrincipals      SubscribedPrincipalInputs `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
 }
 
 type CreateSubscriptionRequestOutput struct {
-	CreatedAt              time.Time            `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string               `json:"createdBy" xml:"createdBy"`
-	DecisionComment        string               `json:"decisionComment" xml:"decisionComment"`
-	DomainId               string               `json:"domainId" xml:"domainId"`
-	ExistingSubscriptionId string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
-	Id                     string               `json:"id" xml:"id"`
-	MetadataForms          MetadataForms        `json:"metadataForms" xml:"metadataForms"`
-	RequestReason          string               `json:"requestReason" xml:"requestReason"`
-	ReviewerId             string               `json:"reviewerId" xml:"reviewerId"`
-	Status                 string               `json:"status" xml:"status"`
-	SubscribedListings     SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
-	SubscribedPrincipals   SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
-	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy              string               `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time            `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string               `json:"createdBy" xml:"createdBy"`
+	DecisionComment           string               `json:"decisionComment" xml:"decisionComment"`
+	DefaultSubscribedLocation *SubscribedLocation  `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string               `json:"domainId" xml:"domainId"`
+	ExistingSubscriptionId    string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
+	Id                        string               `json:"id" xml:"id"`
+	MetadataForms             MetadataForms        `json:"metadataForms" xml:"metadataForms"`
+	RequestReason             string               `json:"requestReason" xml:"requestReason"`
+	ReviewerId                string               `json:"reviewerId" xml:"reviewerId"`
+	Status                    string               `json:"status" xml:"status"`
+	SubscribedListings        SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
+	SubscribedPrincipals      SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
+	UpdatedAt                 time.Time            `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string               `json:"updatedBy" xml:"updatedBy"`
 }
 
 type CreateSubscriptionTargetInput struct {
@@ -1496,6 +1539,14 @@ type DeleteDataSourceOutput struct {
 	UpdatedAt                        time.Time               `json:"updatedAt" xml:"updatedAt"`
 }
 
+type DeleteDesignationInput struct {
+	DomainIdentifier string `json:"domainIdentifier" xml:"domainIdentifier"`
+	Identifier       string `json:"identifier" xml:"identifier"`
+}
+
+type DeleteDesignationOutput struct {
+}
+
 type DeleteDomainInput struct {
 	CascadeDelete     bool   `json:"cascadeDelete" xml:"cascadeDelete"`
 	ClientToken       string `json:"clientToken" xml:"clientToken"`
@@ -1639,18 +1690,20 @@ type DeleteSubscriptionGrantInput struct {
 }
 
 type DeleteSubscriptionGrantOutput struct {
-	Assets               SubscribedAssets `json:"assets" xml:"assets"`
-	CreatedAt            time.Time        `json:"createdAt" xml:"createdAt"`
-	CreatedBy            string           `json:"createdBy" xml:"createdBy"`
-	DomainId             string           `json:"domainId" xml:"domainId"`
-	EnvironmentId        string           `json:"environmentId" xml:"environmentId"`
-	GrantedEntity        interface{}      `json:"grantedEntity" xml:"grantedEntity"`
-	Id                   string           `json:"id" xml:"id"`
-	Status               string           `json:"status" xml:"status"`
-	SubscriptionId       string           `json:"subscriptionId" xml:"subscriptionId"`
-	SubscriptionTargetId string           `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
-	UpdatedAt            time.Time        `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy            string           `json:"updatedBy" xml:"updatedBy"`
+	Assets               SubscribedAssets    `json:"assets" xml:"assets"`
+	CreatedAt            time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy            string              `json:"createdBy" xml:"createdBy"`
+	DomainId             string              `json:"domainId" xml:"domainId"`
+	EnvironmentId        string              `json:"environmentId" xml:"environmentId"`
+	GrantedEntity        interface{}         `json:"grantedEntity" xml:"grantedEntity"`
+	Id                   string              `json:"id" xml:"id"`
+	Status               string              `json:"status" xml:"status"`
+	SubscribedLocation   *SubscribedLocation `json:"subscribedLocation" xml:"subscribedLocation"`
+	SubscribedPrincipal  interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionId       string              `json:"subscriptionId" xml:"subscriptionId"`
+	SubscriptionTargetId string              `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
+	UpdatedAt            time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy            string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type DeleteSubscriptionRequestInput struct {
@@ -1687,6 +1740,18 @@ type Deployment struct {
 type DeploymentProperties struct {
 	EndTimeoutMinutes   int32 `json:"endTimeoutMinutes" xml:"endTimeoutMinutes"`
 	StartTimeoutMinutes int32 `json:"startTimeoutMinutes" xml:"startTimeoutMinutes"`
+}
+
+type DesignationSummary struct {
+	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
+	CreatedBy          string    `json:"createdBy" xml:"createdBy"`
+	DeletionProtection bool      `json:"deletionProtection" xml:"deletionProtection"`
+	Description        string    `json:"description" xml:"description"`
+	DesignationType    string    `json:"designationType" xml:"designationType"`
+	DomainId           string    `json:"domainId" xml:"domainId"`
+	Id                 string    `json:"id" xml:"id"`
+	Name               string    `json:"name" xml:"name"`
+	UpdatedAt          time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type DetailedGlossaryTerm struct {
@@ -1791,6 +1856,7 @@ type EnvironmentBlueprintConfigurationItem struct {
 }
 
 type EnvironmentBlueprintSummary struct {
+	BlueprintCategory      string      `json:"blueprintCategory" xml:"blueprintCategory"`
 	CreatedAt              time.Time   `json:"createdAt" xml:"createdAt"`
 	Description            string      `json:"description" xml:"description"`
 	Id                     string      `json:"id" xml:"id"`
@@ -1831,6 +1897,7 @@ type EnvironmentConfigurationParametersDetails struct {
 }
 
 type EnvironmentConfigurationUserParameter struct {
+	EnvironmentBlueprintId       string                      `json:"environmentBlueprintId" xml:"environmentBlueprintId"`
 	EnvironmentConfigurationName string                      `json:"environmentConfigurationName" xml:"environmentConfigurationName"`
 	EnvironmentId                string                      `json:"environmentId" xml:"environmentId"`
 	EnvironmentParameters        EnvironmentParametersList   `json:"environmentParameters" xml:"environmentParameters"`
@@ -2017,6 +2084,7 @@ type GetAssetOutput struct {
 	LatestTimeSeriesDataPointFormsOutput TimeSeriesDataPointSummaryFormOutputList `json:"latestTimeSeriesDataPointFormsOutput" xml:"latestTimeSeriesDataPointFormsOutput"`
 	Listing                              *AssetListingDetails                     `json:"listing" xml:"listing"`
 	Name                                 string                                   `json:"name" xml:"name"`
+	OwnershipTransfer                    *AssetOwnershipTransfer                  `json:"ownershipTransfer" xml:"ownershipTransfer"`
 	OwningProjectId                      string                                   `json:"owningProjectId" xml:"owningProjectId"`
 	ReadOnlyFormsOutput                  FormOutputList                           `json:"readOnlyFormsOutput" xml:"readOnlyFormsOutput"`
 	Revision                             string                                   `json:"revision" xml:"revision"`
@@ -2157,6 +2225,24 @@ type GetDataSourceRunOutput struct {
 	UpdatedAt                       time.Time                    `json:"updatedAt" xml:"updatedAt"`
 }
 
+type GetDesignationInput struct {
+	DomainIdentifier string `json:"domainIdentifier" xml:"domainIdentifier"`
+	Identifier       string `json:"identifier" xml:"identifier"`
+}
+
+type GetDesignationOutput struct {
+	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
+	CreatedBy          string    `json:"createdBy" xml:"createdBy"`
+	DeletionProtection bool      `json:"deletionProtection" xml:"deletionProtection"`
+	Description        string    `json:"description" xml:"description"`
+	DesignationType    string    `json:"designationType" xml:"designationType"`
+	DomainId           string    `json:"domainId" xml:"domainId"`
+	Id                 string    `json:"id" xml:"id"`
+	LastUpdatedAt      time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
+	Name               string    `json:"name" xml:"name"`
+	Policy             string    `json:"policy" xml:"policy"`
+}
+
 type GetDomainInput struct {
 	Identifier string `json:"identifier" xml:"identifier"`
 }
@@ -2240,6 +2326,7 @@ type GetEnvironmentBlueprintInput struct {
 }
 
 type GetEnvironmentBlueprintOutput struct {
+	BlueprintCategory      string                `json:"blueprintCategory" xml:"blueprintCategory"`
 	CreatedAt              time.Time             `json:"createdAt" xml:"createdAt"`
 	DeploymentProperties   *DeploymentProperties `json:"deploymentProperties" xml:"deploymentProperties"`
 	Description            string                `json:"description" xml:"description"`
@@ -2540,6 +2627,7 @@ type GetNotebookOutput struct {
 	OwningProjectId          string             `json:"owningProjectId" xml:"owningProjectId"`
 	Parameters               Parameters         `json:"parameters" xml:"parameters"`
 	Status                   string             `json:"status" xml:"status"`
+	Type                     string             `json:"type" xml:"type"`
 	UpdatedAt                time.Time          `json:"updatedAt" xml:"updatedAt"`
 	UpdatedBy                string             `json:"updatedBy" xml:"updatedBy"`
 }
@@ -2550,28 +2638,29 @@ type GetNotebookRunInput struct {
 }
 
 type GetNotebookRunOutput struct {
-	CellOrder                CellOrder          `json:"cellOrder" xml:"cellOrder"`
-	CompletedAt              time.Time          `json:"completedAt" xml:"completedAt"`
-	ComputeConfiguration     *ComputeConfig     `json:"computeConfiguration" xml:"computeConfiguration"`
-	CreatedAt                time.Time          `json:"createdAt" xml:"createdAt"`
-	CreatedBy                string             `json:"createdBy" xml:"createdBy"`
-	DomainId                 string             `json:"domainId" xml:"domainId"`
-	EnvironmentConfiguration *EnvironmentConfig `json:"environmentConfiguration" xml:"environmentConfiguration"`
-	Error                    *NotebookRunError  `json:"error" xml:"error"`
-	Id                       string             `json:"id" xml:"id"`
-	Metadata                 Metadata           `json:"metadata" xml:"metadata"`
-	NetworkConfiguration     *NetworkConfig     `json:"networkConfiguration" xml:"networkConfiguration"`
-	NotebookId               string             `json:"notebookId" xml:"notebookId"`
-	OwningProjectId          string             `json:"owningProjectId" xml:"owningProjectId"`
-	Parameters               Parameters         `json:"parameters" xml:"parameters"`
-	ScheduleId               string             `json:"scheduleId" xml:"scheduleId"`
-	StartedAt                time.Time          `json:"startedAt" xml:"startedAt"`
-	Status                   string             `json:"status" xml:"status"`
-	StorageConfiguration     *StorageConfig     `json:"storageConfiguration" xml:"storageConfiguration"`
-	TimeoutConfiguration     *TimeoutConfig     `json:"timeoutConfiguration" xml:"timeoutConfiguration"`
-	TriggerSource            *TriggerSource     `json:"triggerSource" xml:"triggerSource"`
-	UpdatedAt                time.Time          `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy                string             `json:"updatedBy" xml:"updatedBy"`
+	CellOrder                 CellOrder           `json:"cellOrder" xml:"cellOrder"`
+	CompletedAt               time.Time           `json:"completedAt" xml:"completedAt"`
+	ComputeConfiguration      *ComputeConfig      `json:"computeConfiguration" xml:"computeConfiguration"`
+	CreatedAt                 time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string              `json:"createdBy" xml:"createdBy"`
+	DomainId                  string              `json:"domainId" xml:"domainId"`
+	EnvironmentConfiguration  *EnvironmentConfig  `json:"environmentConfiguration" xml:"environmentConfiguration"`
+	Error                     *NotebookRunError   `json:"error" xml:"error"`
+	Id                        string              `json:"id" xml:"id"`
+	Metadata                  Metadata            `json:"metadata" xml:"metadata"`
+	NetworkConfiguration      *NetworkConfig      `json:"networkConfiguration" xml:"networkConfiguration"`
+	NotebookId                string              `json:"notebookId" xml:"notebookId"`
+	NotificationConfiguration *NotificationConfig `json:"notificationConfiguration" xml:"notificationConfiguration"`
+	OwningProjectId           string              `json:"owningProjectId" xml:"owningProjectId"`
+	Parameters                Parameters          `json:"parameters" xml:"parameters"`
+	ScheduleId                string              `json:"scheduleId" xml:"scheduleId"`
+	StartedAt                 time.Time           `json:"startedAt" xml:"startedAt"`
+	Status                    string              `json:"status" xml:"status"`
+	StorageConfiguration      *StorageConfig      `json:"storageConfiguration" xml:"storageConfiguration"`
+	TimeoutConfiguration      *TimeoutConfig      `json:"timeoutConfiguration" xml:"timeoutConfiguration"`
+	TriggerSource             *TriggerSource      `json:"triggerSource" xml:"triggerSource"`
+	UpdatedAt                 time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type GetProjectInput struct {
@@ -2648,18 +2737,20 @@ type GetSubscriptionGrantInput struct {
 }
 
 type GetSubscriptionGrantOutput struct {
-	Assets               SubscribedAssets `json:"assets" xml:"assets"`
-	CreatedAt            time.Time        `json:"createdAt" xml:"createdAt"`
-	CreatedBy            string           `json:"createdBy" xml:"createdBy"`
-	DomainId             string           `json:"domainId" xml:"domainId"`
-	EnvironmentId        string           `json:"environmentId" xml:"environmentId"`
-	GrantedEntity        interface{}      `json:"grantedEntity" xml:"grantedEntity"`
-	Id                   string           `json:"id" xml:"id"`
-	Status               string           `json:"status" xml:"status"`
-	SubscriptionId       string           `json:"subscriptionId" xml:"subscriptionId"`
-	SubscriptionTargetId string           `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
-	UpdatedAt            time.Time        `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy            string           `json:"updatedBy" xml:"updatedBy"`
+	Assets               SubscribedAssets    `json:"assets" xml:"assets"`
+	CreatedAt            time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy            string              `json:"createdBy" xml:"createdBy"`
+	DomainId             string              `json:"domainId" xml:"domainId"`
+	EnvironmentId        string              `json:"environmentId" xml:"environmentId"`
+	GrantedEntity        interface{}         `json:"grantedEntity" xml:"grantedEntity"`
+	Id                   string              `json:"id" xml:"id"`
+	Status               string              `json:"status" xml:"status"`
+	SubscribedLocation   *SubscribedLocation `json:"subscribedLocation" xml:"subscribedLocation"`
+	SubscribedPrincipal  interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionId       string              `json:"subscriptionId" xml:"subscriptionId"`
+	SubscriptionTargetId string              `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
+	UpdatedAt            time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy            string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type GetSubscriptionInput struct {
@@ -2668,17 +2759,18 @@ type GetSubscriptionInput struct {
 }
 
 type GetSubscriptionOutput struct {
-	CreatedAt             time.Time          `json:"createdAt" xml:"createdAt"`
-	CreatedBy             string             `json:"createdBy" xml:"createdBy"`
-	DomainId              string             `json:"domainId" xml:"domainId"`
-	Id                    string             `json:"id" xml:"id"`
-	RetainPermissions     bool               `json:"retainPermissions" xml:"retainPermissions"`
-	Status                string             `json:"status" xml:"status"`
-	SubscribedListing     *SubscribedListing `json:"subscribedListing" xml:"subscribedListing"`
-	SubscribedPrincipal   interface{}        `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
-	SubscriptionRequestId string             `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
-	UpdatedAt             time.Time          `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy             string             `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string              `json:"createdBy" xml:"createdBy"`
+	DefaultSubscribedLocation *SubscribedLocation `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string              `json:"domainId" xml:"domainId"`
+	Id                        string              `json:"id" xml:"id"`
+	RetainPermissions         bool                `json:"retainPermissions" xml:"retainPermissions"`
+	Status                    string              `json:"status" xml:"status"`
+	SubscribedListing         *SubscribedListing  `json:"subscribedListing" xml:"subscribedListing"`
+	SubscribedPrincipal       interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionRequestId     string              `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
+	UpdatedAt                 time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type GetSubscriptionRequestDetailsInput struct {
@@ -2687,20 +2779,21 @@ type GetSubscriptionRequestDetailsInput struct {
 }
 
 type GetSubscriptionRequestDetailsOutput struct {
-	CreatedAt              time.Time            `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string               `json:"createdBy" xml:"createdBy"`
-	DecisionComment        string               `json:"decisionComment" xml:"decisionComment"`
-	DomainId               string               `json:"domainId" xml:"domainId"`
-	ExistingSubscriptionId string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
-	Id                     string               `json:"id" xml:"id"`
-	MetadataForms          MetadataForms        `json:"metadataForms" xml:"metadataForms"`
-	RequestReason          string               `json:"requestReason" xml:"requestReason"`
-	ReviewerId             string               `json:"reviewerId" xml:"reviewerId"`
-	Status                 string               `json:"status" xml:"status"`
-	SubscribedListings     SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
-	SubscribedPrincipals   SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
-	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy              string               `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time            `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string               `json:"createdBy" xml:"createdBy"`
+	DecisionComment           string               `json:"decisionComment" xml:"decisionComment"`
+	DefaultSubscribedLocation *SubscribedLocation  `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string               `json:"domainId" xml:"domainId"`
+	ExistingSubscriptionId    string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
+	Id                        string               `json:"id" xml:"id"`
+	MetadataForms             MetadataForms        `json:"metadataForms" xml:"metadataForms"`
+	RequestReason             string               `json:"requestReason" xml:"requestReason"`
+	ReviewerId                string               `json:"reviewerId" xml:"reviewerId"`
+	Status                    string               `json:"status" xml:"status"`
+	SubscribedListings        SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
+	SubscribedPrincipals      SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
+	UpdatedAt                 time.Time            `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string               `json:"updatedBy" xml:"updatedBy"`
 }
 
 type GetSubscriptionTargetInput struct {
@@ -2948,7 +3041,8 @@ type HyperPodPropertiesOutput struct {
 }
 
 type IamPropertiesInput struct {
-	GlueLineageSyncEnabled bool `json:"glueLineageSyncEnabled" xml:"glueLineageSyncEnabled"`
+	GlueLineageSyncEnabled bool   `json:"glueLineageSyncEnabled" xml:"glueLineageSyncEnabled"`
+	RoleArn                string `json:"roleArn" xml:"roleArn"`
 }
 
 type IamPropertiesOutput struct {
@@ -3259,6 +3353,17 @@ type ListDataSourcesOutput struct {
 	NextToken string              `json:"nextToken" xml:"nextToken"`
 }
 
+type ListDesignationsInput struct {
+	DomainIdentifier string `json:"domainIdentifier" xml:"domainIdentifier"`
+	MaxResults       int32  `json:"maxResults" xml:"maxResults"`
+	NextToken        string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListDesignationsOutput struct {
+	Items     DesignationSummaries `json:"items" xml:"items"`
+	NextToken string               `json:"nextToken" xml:"nextToken"`
+}
+
 type ListDomainUnitsForParentInput struct {
 	DomainIdentifier           string `json:"domainIdentifier" xml:"domainIdentifier"`
 	MaxResults                 int32  `json:"maxResults" xml:"maxResults"`
@@ -3449,6 +3554,7 @@ type ListNotebooksInput struct {
 	SortBy                  string `json:"sortBy" xml:"sortBy"`
 	SortOrder               string `json:"sortOrder" xml:"sortOrder"`
 	Status                  string `json:"status" xml:"status"`
+	Type                    string `json:"type" xml:"type"`
 }
 
 type ListNotebooksOutput struct {
@@ -3557,6 +3663,7 @@ type ListSubscriptionGrantsInput struct {
 	OwningIamPrincipalArn string `json:"owningIamPrincipalArn" xml:"owningIamPrincipalArn"`
 	OwningProjectId       string `json:"owningProjectId" xml:"owningProjectId"`
 	OwningUserId          string `json:"owningUserId" xml:"owningUserId"`
+	RequesterId           string `json:"requesterId" xml:"requesterId"`
 	SortBy                string `json:"sortBy" xml:"sortBy"`
 	SortOrder             string `json:"sortOrder" xml:"sortOrder"`
 	SubscribedListingId   string `json:"subscribedListingId" xml:"subscribedListingId"`
@@ -3578,6 +3685,7 @@ type ListSubscriptionRequestsInput struct {
 	OwningIamPrincipalArn string `json:"owningIamPrincipalArn" xml:"owningIamPrincipalArn"`
 	OwningProjectId       string `json:"owningProjectId" xml:"owningProjectId"`
 	OwningUserId          string `json:"owningUserId" xml:"owningUserId"`
+	RequesterId           string `json:"requesterId" xml:"requesterId"`
 	SortBy                string `json:"sortBy" xml:"sortBy"`
 	SortOrder             string `json:"sortOrder" xml:"sortOrder"`
 	Status                string `json:"status" xml:"status"`
@@ -3612,6 +3720,7 @@ type ListSubscriptionsInput struct {
 	OwningIamPrincipalArn         string `json:"owningIamPrincipalArn" xml:"owningIamPrincipalArn"`
 	OwningProjectId               string `json:"owningProjectId" xml:"owningProjectId"`
 	OwningUserId                  string `json:"owningUserId" xml:"owningUserId"`
+	RequesterId                   string `json:"requesterId" xml:"requesterId"`
 	SortBy                        string `json:"sortBy" xml:"sortBy"`
 	SortOrder                     string `json:"sortOrder" xml:"sortOrder"`
 	Status                        string `json:"status" xml:"status"`
@@ -3795,8 +3904,13 @@ type NotebookSummary struct {
 	Name            string    `json:"name" xml:"name"`
 	OwningProjectId string    `json:"owningProjectId" xml:"owningProjectId"`
 	Status          string    `json:"status" xml:"status"`
+	Type            string    `json:"type" xml:"type"`
 	UpdatedAt       time.Time `json:"updatedAt" xml:"updatedAt"`
 	UpdatedBy       string    `json:"updatedBy" xml:"updatedBy"`
+}
+
+type NotificationConfig struct {
+	NotifyOn NotifyOnStates `json:"notifyOn" xml:"notifyOn"`
 }
 
 type NotificationOutput struct {
@@ -3831,6 +3945,13 @@ type OAuth2Properties struct {
 	OAuth2GrantType             string                       `json:"oAuth2GrantType" xml:"oAuth2GrantType"`
 	TokenUrl                    string                       `json:"tokenUrl" xml:"tokenUrl"`
 	TokenUrlParametersMap       TokenUrlParametersMap        `json:"tokenUrlParametersMap" xml:"tokenUrlParametersMap"`
+}
+
+type OAuth2PropertiesPatch struct {
+	OAuth2ClientApplication *OAuth2ClientApplication `json:"oAuth2ClientApplication" xml:"oAuth2ClientApplication"`
+	OAuth2GrantType         string                   `json:"oAuth2GrantType" xml:"oAuth2GrantType"`
+	TokenUrl                string                   `json:"tokenUrl" xml:"tokenUrl"`
+	TokenUrlParametersMap   TokenUrlParametersMap    `json:"tokenUrlParametersMap" xml:"tokenUrlParametersMap"`
 }
 
 type OpenLineageRunEventSummary struct {
@@ -3933,19 +4054,22 @@ type ProjectDeletionError struct {
 }
 
 type ProjectMember struct {
-	Designation   string      `json:"designation" xml:"designation"`
-	MemberDetails interface{} `json:"memberDetails" xml:"memberDetails"`
+	Designation              string      `json:"designation" xml:"designation"`
+	MemberDetails            interface{} `json:"memberDetails" xml:"memberDetails"`
+	UserCreatedDesignationId string      `json:"userCreatedDesignationId" xml:"userCreatedDesignationId"`
 }
 
 type ProjectMembershipAssignment struct {
-	Designation string      `json:"designation" xml:"designation"`
-	Member      interface{} `json:"member" xml:"member"`
+	Designation              string      `json:"designation" xml:"designation"`
+	Member                   interface{} `json:"member" xml:"member"`
+	UserCreatedDesignationId string      `json:"userCreatedDesignationId" xml:"userCreatedDesignationId"`
 }
 
 type ProjectPolicyGrantPrincipal struct {
-	ProjectDesignation string      `json:"projectDesignation" xml:"projectDesignation"`
-	ProjectGrantFilter interface{} `json:"projectGrantFilter" xml:"projectGrantFilter"`
-	ProjectIdentifier  string      `json:"projectIdentifier" xml:"projectIdentifier"`
+	ProjectDesignation       string      `json:"projectDesignation" xml:"projectDesignation"`
+	ProjectGrantFilter       interface{} `json:"projectGrantFilter" xml:"projectGrantFilter"`
+	ProjectIdentifier        string      `json:"projectIdentifier" xml:"projectIdentifier"`
+	UserCreatedDesignationId string      `json:"userCreatedDesignationId" xml:"userCreatedDesignationId"`
 }
 
 type ProjectProfileSummary struct {
@@ -4147,20 +4271,21 @@ type RejectSubscriptionRequestInput struct {
 }
 
 type RejectSubscriptionRequestOutput struct {
-	CreatedAt              time.Time            `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string               `json:"createdBy" xml:"createdBy"`
-	DecisionComment        string               `json:"decisionComment" xml:"decisionComment"`
-	DomainId               string               `json:"domainId" xml:"domainId"`
-	ExistingSubscriptionId string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
-	Id                     string               `json:"id" xml:"id"`
-	MetadataForms          MetadataForms        `json:"metadataForms" xml:"metadataForms"`
-	RequestReason          string               `json:"requestReason" xml:"requestReason"`
-	ReviewerId             string               `json:"reviewerId" xml:"reviewerId"`
-	Status                 string               `json:"status" xml:"status"`
-	SubscribedListings     SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
-	SubscribedPrincipals   SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
-	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy              string               `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time            `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string               `json:"createdBy" xml:"createdBy"`
+	DecisionComment           string               `json:"decisionComment" xml:"decisionComment"`
+	DefaultSubscribedLocation *SubscribedLocation  `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string               `json:"domainId" xml:"domainId"`
+	ExistingSubscriptionId    string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
+	Id                        string               `json:"id" xml:"id"`
+	MetadataForms             MetadataForms        `json:"metadataForms" xml:"metadataForms"`
+	RequestReason             string               `json:"requestReason" xml:"requestReason"`
+	ReviewerId                string               `json:"reviewerId" xml:"reviewerId"`
+	Status                    string               `json:"status" xml:"status"`
+	SubscribedListings        SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
+	SubscribedPrincipals      SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
+	UpdatedAt                 time.Time            `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string               `json:"updatedBy" xml:"updatedBy"`
 }
 
 type RelationPattern struct {
@@ -4233,17 +4358,18 @@ type RevokeSubscriptionInput struct {
 }
 
 type RevokeSubscriptionOutput struct {
-	CreatedAt             time.Time          `json:"createdAt" xml:"createdAt"`
-	CreatedBy             string             `json:"createdBy" xml:"createdBy"`
-	DomainId              string             `json:"domainId" xml:"domainId"`
-	Id                    string             `json:"id" xml:"id"`
-	RetainPermissions     bool               `json:"retainPermissions" xml:"retainPermissions"`
-	Status                string             `json:"status" xml:"status"`
-	SubscribedListing     *SubscribedListing `json:"subscribedListing" xml:"subscribedListing"`
-	SubscribedPrincipal   interface{}        `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
-	SubscriptionRequestId string             `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
-	UpdatedAt             time.Time          `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy             string             `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string              `json:"createdBy" xml:"createdBy"`
+	DefaultSubscribedLocation *SubscribedLocation `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string              `json:"domainId" xml:"domainId"`
+	Id                        string              `json:"id" xml:"id"`
+	RetainPermissions         bool                `json:"retainPermissions" xml:"retainPermissions"`
+	Status                    string              `json:"status" xml:"status"`
+	SubscribedListing         *SubscribedListing  `json:"subscribedListing" xml:"subscribedListing"`
+	SubscribedPrincipal       interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionRequestId     string              `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
+	UpdatedAt                 time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type RowFilterConfiguration struct {
@@ -4280,6 +4406,15 @@ type RunStatisticsForAssets struct {
 
 type S3Destination struct {
 	Uri string `json:"uri" xml:"uri"`
+}
+
+type S3File struct {
+	Key string `json:"key" xml:"key"`
+}
+
+type S3FilesLocation struct {
+	Bucket   string     `json:"bucket" xml:"bucket"`
+	FileList S3FileList `json:"fileList" xml:"fileList"`
 }
 
 type S3PropertiesInput struct {
@@ -4586,6 +4721,7 @@ type StartNotebookImportInput struct {
 	Name                    string      `json:"name" xml:"name"`
 	OwningProjectIdentifier string      `json:"owningProjectIdentifier" xml:"owningProjectIdentifier"`
 	SourceLocation          interface{} `json:"sourceLocation" xml:"sourceLocation"`
+	Type                    string      `json:"type" xml:"type"`
 }
 
 type StartNotebookImportOutput struct {
@@ -4598,45 +4734,48 @@ type StartNotebookImportOutput struct {
 	OwningProjectId string      `json:"owningProjectId" xml:"owningProjectId"`
 	SourceLocation  interface{} `json:"sourceLocation" xml:"sourceLocation"`
 	Status          string      `json:"status" xml:"status"`
+	Type            string      `json:"type" xml:"type"`
 }
 
 type StartNotebookRunInput struct {
-	ClientToken             string         `json:"clientToken" xml:"clientToken"`
-	ComputeConfiguration    *ComputeConfig `json:"computeConfiguration" xml:"computeConfiguration"`
-	DomainIdentifier        string         `json:"domainIdentifier" xml:"domainIdentifier"`
-	Metadata                Metadata       `json:"metadata" xml:"metadata"`
-	NetworkConfiguration    *NetworkConfig `json:"networkConfiguration" xml:"networkConfiguration"`
-	NotebookIdentifier      string         `json:"notebookIdentifier" xml:"notebookIdentifier"`
-	OwningProjectIdentifier string         `json:"owningProjectIdentifier" xml:"owningProjectIdentifier"`
-	Parameters              Parameters     `json:"parameters" xml:"parameters"`
-	ScheduleIdentifier      string         `json:"scheduleIdentifier" xml:"scheduleIdentifier"`
-	TimeoutConfiguration    *TimeoutConfig `json:"timeoutConfiguration" xml:"timeoutConfiguration"`
-	TriggerSource           *TriggerSource `json:"triggerSource" xml:"triggerSource"`
+	ClientToken               string              `json:"clientToken" xml:"clientToken"`
+	ComputeConfiguration      *ComputeConfig      `json:"computeConfiguration" xml:"computeConfiguration"`
+	DomainIdentifier          string              `json:"domainIdentifier" xml:"domainIdentifier"`
+	Metadata                  Metadata            `json:"metadata" xml:"metadata"`
+	NetworkConfiguration      *NetworkConfig      `json:"networkConfiguration" xml:"networkConfiguration"`
+	NotebookIdentifier        string              `json:"notebookIdentifier" xml:"notebookIdentifier"`
+	NotificationConfiguration *NotificationConfig `json:"notificationConfiguration" xml:"notificationConfiguration"`
+	OwningProjectIdentifier   string              `json:"owningProjectIdentifier" xml:"owningProjectIdentifier"`
+	Parameters                Parameters          `json:"parameters" xml:"parameters"`
+	ScheduleIdentifier        string              `json:"scheduleIdentifier" xml:"scheduleIdentifier"`
+	TimeoutConfiguration      *TimeoutConfig      `json:"timeoutConfiguration" xml:"timeoutConfiguration"`
+	TriggerSource             *TriggerSource      `json:"triggerSource" xml:"triggerSource"`
 }
 
 type StartNotebookRunOutput struct {
-	CellOrder                CellOrder          `json:"cellOrder" xml:"cellOrder"`
-	CompletedAt              time.Time          `json:"completedAt" xml:"completedAt"`
-	ComputeConfiguration     *ComputeConfig     `json:"computeConfiguration" xml:"computeConfiguration"`
-	CreatedAt                time.Time          `json:"createdAt" xml:"createdAt"`
-	CreatedBy                string             `json:"createdBy" xml:"createdBy"`
-	DomainId                 string             `json:"domainId" xml:"domainId"`
-	EnvironmentConfiguration *EnvironmentConfig `json:"environmentConfiguration" xml:"environmentConfiguration"`
-	Error                    *NotebookRunError  `json:"error" xml:"error"`
-	Id                       string             `json:"id" xml:"id"`
-	Metadata                 Metadata           `json:"metadata" xml:"metadata"`
-	NetworkConfiguration     *NetworkConfig     `json:"networkConfiguration" xml:"networkConfiguration"`
-	NotebookId               string             `json:"notebookId" xml:"notebookId"`
-	OwningProjectId          string             `json:"owningProjectId" xml:"owningProjectId"`
-	Parameters               Parameters         `json:"parameters" xml:"parameters"`
-	ScheduleId               string             `json:"scheduleId" xml:"scheduleId"`
-	StartedAt                time.Time          `json:"startedAt" xml:"startedAt"`
-	Status                   string             `json:"status" xml:"status"`
-	StorageConfiguration     *StorageConfig     `json:"storageConfiguration" xml:"storageConfiguration"`
-	TimeoutConfiguration     *TimeoutConfig     `json:"timeoutConfiguration" xml:"timeoutConfiguration"`
-	TriggerSource            *TriggerSource     `json:"triggerSource" xml:"triggerSource"`
-	UpdatedAt                time.Time          `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy                string             `json:"updatedBy" xml:"updatedBy"`
+	CellOrder                 CellOrder           `json:"cellOrder" xml:"cellOrder"`
+	CompletedAt               time.Time           `json:"completedAt" xml:"completedAt"`
+	ComputeConfiguration      *ComputeConfig      `json:"computeConfiguration" xml:"computeConfiguration"`
+	CreatedAt                 time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string              `json:"createdBy" xml:"createdBy"`
+	DomainId                  string              `json:"domainId" xml:"domainId"`
+	EnvironmentConfiguration  *EnvironmentConfig  `json:"environmentConfiguration" xml:"environmentConfiguration"`
+	Error                     *NotebookRunError   `json:"error" xml:"error"`
+	Id                        string              `json:"id" xml:"id"`
+	Metadata                  Metadata            `json:"metadata" xml:"metadata"`
+	NetworkConfiguration      *NetworkConfig      `json:"networkConfiguration" xml:"networkConfiguration"`
+	NotebookId                string              `json:"notebookId" xml:"notebookId"`
+	NotificationConfiguration *NotificationConfig `json:"notificationConfiguration" xml:"notificationConfiguration"`
+	OwningProjectId           string              `json:"owningProjectId" xml:"owningProjectId"`
+	Parameters                Parameters          `json:"parameters" xml:"parameters"`
+	ScheduleId                string              `json:"scheduleId" xml:"scheduleId"`
+	StartedAt                 time.Time           `json:"startedAt" xml:"startedAt"`
+	Status                    string              `json:"status" xml:"status"`
+	StorageConfiguration      *StorageConfig      `json:"storageConfiguration" xml:"storageConfiguration"`
+	TimeoutConfiguration      *TimeoutConfig      `json:"timeoutConfiguration" xml:"timeoutConfiguration"`
+	TriggerSource             *TriggerSource      `json:"triggerSource" xml:"triggerSource"`
+	UpdatedAt                 time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type StartNotebookSyncInput struct {
@@ -4734,6 +4873,11 @@ type SubscribedListingInput struct {
 	Identifier string `json:"identifier" xml:"identifier"`
 }
 
+type SubscribedLocation struct {
+	AccountId string `json:"accountId" xml:"accountId"`
+	Region    string `json:"region" xml:"region"`
+}
+
 type SubscribedProductListing struct {
 	AssetListings  AssetInDataProductListingItems `json:"assetListings" xml:"assetListings"`
 	Description    string                         `json:"description" xml:"description"`
@@ -4762,49 +4906,53 @@ type SubscribedUserInput struct {
 }
 
 type SubscriptionGrantSummary struct {
-	Assets               SubscribedAssets `json:"assets" xml:"assets"`
-	CreatedAt            time.Time        `json:"createdAt" xml:"createdAt"`
-	CreatedBy            string           `json:"createdBy" xml:"createdBy"`
-	DomainId             string           `json:"domainId" xml:"domainId"`
-	EnvironmentId        string           `json:"environmentId" xml:"environmentId"`
-	GrantedEntity        interface{}      `json:"grantedEntity" xml:"grantedEntity"`
-	Id                   string           `json:"id" xml:"id"`
-	Status               string           `json:"status" xml:"status"`
-	SubscriptionId       string           `json:"subscriptionId" xml:"subscriptionId"`
-	SubscriptionTargetId string           `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
-	UpdatedAt            time.Time        `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy            string           `json:"updatedBy" xml:"updatedBy"`
+	Assets               SubscribedAssets    `json:"assets" xml:"assets"`
+	CreatedAt            time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy            string              `json:"createdBy" xml:"createdBy"`
+	DomainId             string              `json:"domainId" xml:"domainId"`
+	EnvironmentId        string              `json:"environmentId" xml:"environmentId"`
+	GrantedEntity        interface{}         `json:"grantedEntity" xml:"grantedEntity"`
+	Id                   string              `json:"id" xml:"id"`
+	Status               string              `json:"status" xml:"status"`
+	SubscribedLocation   *SubscribedLocation `json:"subscribedLocation" xml:"subscribedLocation"`
+	SubscribedPrincipal  interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionId       string              `json:"subscriptionId" xml:"subscriptionId"`
+	SubscriptionTargetId string              `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
+	UpdatedAt            time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy            string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type SubscriptionRequestSummary struct {
-	CreatedAt              time.Time            `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string               `json:"createdBy" xml:"createdBy"`
-	DecisionComment        string               `json:"decisionComment" xml:"decisionComment"`
-	DomainId               string               `json:"domainId" xml:"domainId"`
-	ExistingSubscriptionId string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
-	Id                     string               `json:"id" xml:"id"`
-	MetadataFormsSummary   MetadataFormsSummary `json:"metadataFormsSummary" xml:"metadataFormsSummary"`
-	RequestReason          string               `json:"requestReason" xml:"requestReason"`
-	ReviewerId             string               `json:"reviewerId" xml:"reviewerId"`
-	Status                 string               `json:"status" xml:"status"`
-	SubscribedListings     SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
-	SubscribedPrincipals   SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
-	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy              string               `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time            `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string               `json:"createdBy" xml:"createdBy"`
+	DecisionComment           string               `json:"decisionComment" xml:"decisionComment"`
+	DefaultSubscribedLocation *SubscribedLocation  `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string               `json:"domainId" xml:"domainId"`
+	ExistingSubscriptionId    string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
+	Id                        string               `json:"id" xml:"id"`
+	MetadataFormsSummary      MetadataFormsSummary `json:"metadataFormsSummary" xml:"metadataFormsSummary"`
+	RequestReason             string               `json:"requestReason" xml:"requestReason"`
+	ReviewerId                string               `json:"reviewerId" xml:"reviewerId"`
+	Status                    string               `json:"status" xml:"status"`
+	SubscribedListings        SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
+	SubscribedPrincipals      SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
+	UpdatedAt                 time.Time            `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string               `json:"updatedBy" xml:"updatedBy"`
 }
 
 type SubscriptionSummary struct {
-	CreatedAt             time.Time          `json:"createdAt" xml:"createdAt"`
-	CreatedBy             string             `json:"createdBy" xml:"createdBy"`
-	DomainId              string             `json:"domainId" xml:"domainId"`
-	Id                    string             `json:"id" xml:"id"`
-	RetainPermissions     bool               `json:"retainPermissions" xml:"retainPermissions"`
-	Status                string             `json:"status" xml:"status"`
-	SubscribedListing     *SubscribedListing `json:"subscribedListing" xml:"subscribedListing"`
-	SubscribedPrincipal   interface{}        `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
-	SubscriptionRequestId string             `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
-	UpdatedAt             time.Time          `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy             string             `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string              `json:"createdBy" xml:"createdBy"`
+	DefaultSubscribedLocation *SubscribedLocation `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string              `json:"domainId" xml:"domainId"`
+	Id                        string              `json:"id" xml:"id"`
+	RetainPermissions         bool                `json:"retainPermissions" xml:"retainPermissions"`
+	Status                    string              `json:"status" xml:"status"`
+	SubscribedListing         *SubscribedListing  `json:"subscribedListing" xml:"subscribedListing"`
+	SubscribedPrincipal       interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionRequestId     string              `json:"subscriptionRequestId" xml:"subscriptionRequestId"`
+	UpdatedAt                 time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type SubscriptionTargetForm struct {
@@ -4948,6 +5096,19 @@ type UpdateAssetFilterOutput struct {
 	Status               string         `json:"status" xml:"status"`
 }
 
+type UpdateAssetOwnerInput struct {
+	ClientToken             string `json:"clientToken" xml:"clientToken"`
+	DomainIdentifier        string `json:"domainIdentifier" xml:"domainIdentifier"`
+	Identifier              string `json:"identifier" xml:"identifier"`
+	TargetProjectIdentifier string `json:"targetProjectIdentifier" xml:"targetProjectIdentifier"`
+}
+
+type UpdateAssetOwnerOutput struct {
+	Id                string                  `json:"id" xml:"id"`
+	OwnershipTransfer *AssetOwnershipTransfer `json:"ownershipTransfer" xml:"ownershipTransfer"`
+	Revision          string                  `json:"revision" xml:"revision"`
+}
+
 type UpdateConnectionInput struct {
 	AwsLocation      *AwsLocation   `json:"awsLocation" xml:"awsLocation"`
 	Configurations   Configurations `json:"configurations" xml:"configurations"`
@@ -5012,6 +5173,28 @@ type UpdateDataSourceOutput struct {
 	UpdatedAt                        time.Time                    `json:"updatedAt" xml:"updatedAt"`
 }
 
+type UpdateDesignationInput struct {
+	DeletionProtection bool   `json:"deletionProtection" xml:"deletionProtection"`
+	Description        string `json:"description" xml:"description"`
+	DomainIdentifier   string `json:"domainIdentifier" xml:"domainIdentifier"`
+	Identifier         string `json:"identifier" xml:"identifier"`
+	Name               string `json:"name" xml:"name"`
+	Policy             string `json:"policy" xml:"policy"`
+}
+
+type UpdateDesignationOutput struct {
+	CreatedAt          time.Time `json:"createdAt" xml:"createdAt"`
+	CreatedBy          string    `json:"createdBy" xml:"createdBy"`
+	DeletionProtection bool      `json:"deletionProtection" xml:"deletionProtection"`
+	Description        string    `json:"description" xml:"description"`
+	DesignationType    string    `json:"designationType" xml:"designationType"`
+	DomainId           string    `json:"domainId" xml:"domainId"`
+	Id                 string    `json:"id" xml:"id"`
+	LastUpdatedAt      time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
+	Name               string    `json:"name" xml:"name"`
+	Policy             string    `json:"policy" xml:"policy"`
+}
+
 type UpdateDomainInput struct {
 	ClientToken         string        `json:"clientToken" xml:"clientToken"`
 	Description         string        `json:"description" xml:"description"`
@@ -5072,6 +5255,7 @@ type UpdateEnvironmentActionOutput struct {
 }
 
 type UpdateEnvironmentBlueprintInput struct {
+	BlueprintCategory      string              `json:"blueprintCategory" xml:"blueprintCategory"`
 	Description            string              `json:"description" xml:"description"`
 	DomainIdentifier       string              `json:"domainIdentifier" xml:"domainIdentifier"`
 	Identifier             string              `json:"identifier" xml:"identifier"`
@@ -5080,6 +5264,7 @@ type UpdateEnvironmentBlueprintInput struct {
 }
 
 type UpdateEnvironmentBlueprintOutput struct {
+	BlueprintCategory      string                `json:"blueprintCategory" xml:"blueprintCategory"`
 	CreatedAt              time.Time             `json:"createdAt" xml:"createdAt"`
 	DeploymentProperties   *DeploymentProperties `json:"deploymentProperties" xml:"deploymentProperties"`
 	Description            string                `json:"description" xml:"description"`
@@ -5222,6 +5407,7 @@ type UpdateNotebookInput struct {
 	Name                     string             `json:"name" xml:"name"`
 	Parameters               Parameters         `json:"parameters" xml:"parameters"`
 	Status                   string             `json:"status" xml:"status"`
+	Type                     string             `json:"type" xml:"type"`
 }
 
 type UpdateNotebookOutput struct {
@@ -5243,6 +5429,7 @@ type UpdateNotebookOutput struct {
 	OwningProjectId          string             `json:"owningProjectId" xml:"owningProjectId"`
 	Parameters               Parameters         `json:"parameters" xml:"parameters"`
 	Status                   string             `json:"status" xml:"status"`
+	Type                     string             `json:"type" xml:"type"`
 	UpdatedAt                time.Time          `json:"updatedAt" xml:"updatedAt"`
 	UpdatedBy                string             `json:"updatedBy" xml:"updatedBy"`
 }
@@ -5255,6 +5442,7 @@ type UpdateProjectInput struct {
 	GlossaryTerms                GlossaryTerms                              `json:"glossaryTerms" xml:"glossaryTerms"`
 	Identifier                   string                                     `json:"identifier" xml:"identifier"`
 	Name                         string                                     `json:"name" xml:"name"`
+	ProjectProfileAction         string                                     `json:"projectProfileAction" xml:"projectProfileAction"`
 	ProjectProfileVersion        string                                     `json:"projectProfileVersion" xml:"projectProfileVersion"`
 	ResourceTags                 Tags                                       `json:"resourceTags" xml:"resourceTags"`
 	UserParameters               EnvironmentConfigurationUserParametersList `json:"userParameters" xml:"userParameters"`
@@ -5354,18 +5542,20 @@ type UpdateSubscriptionGrantStatusInput struct {
 }
 
 type UpdateSubscriptionGrantStatusOutput struct {
-	Assets               SubscribedAssets `json:"assets" xml:"assets"`
-	CreatedAt            time.Time        `json:"createdAt" xml:"createdAt"`
-	CreatedBy            string           `json:"createdBy" xml:"createdBy"`
-	DomainId             string           `json:"domainId" xml:"domainId"`
-	EnvironmentId        string           `json:"environmentId" xml:"environmentId"`
-	GrantedEntity        interface{}      `json:"grantedEntity" xml:"grantedEntity"`
-	Id                   string           `json:"id" xml:"id"`
-	Status               string           `json:"status" xml:"status"`
-	SubscriptionId       string           `json:"subscriptionId" xml:"subscriptionId"`
-	SubscriptionTargetId string           `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
-	UpdatedAt            time.Time        `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy            string           `json:"updatedBy" xml:"updatedBy"`
+	Assets               SubscribedAssets    `json:"assets" xml:"assets"`
+	CreatedAt            time.Time           `json:"createdAt" xml:"createdAt"`
+	CreatedBy            string              `json:"createdBy" xml:"createdBy"`
+	DomainId             string              `json:"domainId" xml:"domainId"`
+	EnvironmentId        string              `json:"environmentId" xml:"environmentId"`
+	GrantedEntity        interface{}         `json:"grantedEntity" xml:"grantedEntity"`
+	Id                   string              `json:"id" xml:"id"`
+	Status               string              `json:"status" xml:"status"`
+	SubscribedLocation   *SubscribedLocation `json:"subscribedLocation" xml:"subscribedLocation"`
+	SubscribedPrincipal  interface{}         `json:"subscribedPrincipal" xml:"subscribedPrincipal"`
+	SubscriptionId       string              `json:"subscriptionId" xml:"subscriptionId"`
+	SubscriptionTargetId string              `json:"subscriptionTargetId" xml:"subscriptionTargetId"`
+	UpdatedAt            time.Time           `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy            string              `json:"updatedBy" xml:"updatedBy"`
 }
 
 type UpdateSubscriptionRequestInput struct {
@@ -5375,20 +5565,21 @@ type UpdateSubscriptionRequestInput struct {
 }
 
 type UpdateSubscriptionRequestOutput struct {
-	CreatedAt              time.Time            `json:"createdAt" xml:"createdAt"`
-	CreatedBy              string               `json:"createdBy" xml:"createdBy"`
-	DecisionComment        string               `json:"decisionComment" xml:"decisionComment"`
-	DomainId               string               `json:"domainId" xml:"domainId"`
-	ExistingSubscriptionId string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
-	Id                     string               `json:"id" xml:"id"`
-	MetadataForms          MetadataForms        `json:"metadataForms" xml:"metadataForms"`
-	RequestReason          string               `json:"requestReason" xml:"requestReason"`
-	ReviewerId             string               `json:"reviewerId" xml:"reviewerId"`
-	Status                 string               `json:"status" xml:"status"`
-	SubscribedListings     SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
-	SubscribedPrincipals   SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
-	UpdatedAt              time.Time            `json:"updatedAt" xml:"updatedAt"`
-	UpdatedBy              string               `json:"updatedBy" xml:"updatedBy"`
+	CreatedAt                 time.Time            `json:"createdAt" xml:"createdAt"`
+	CreatedBy                 string               `json:"createdBy" xml:"createdBy"`
+	DecisionComment           string               `json:"decisionComment" xml:"decisionComment"`
+	DefaultSubscribedLocation *SubscribedLocation  `json:"defaultSubscribedLocation" xml:"defaultSubscribedLocation"`
+	DomainId                  string               `json:"domainId" xml:"domainId"`
+	ExistingSubscriptionId    string               `json:"existingSubscriptionId" xml:"existingSubscriptionId"`
+	Id                        string               `json:"id" xml:"id"`
+	MetadataForms             MetadataForms        `json:"metadataForms" xml:"metadataForms"`
+	RequestReason             string               `json:"requestReason" xml:"requestReason"`
+	ReviewerId                string               `json:"reviewerId" xml:"reviewerId"`
+	Status                    string               `json:"status" xml:"status"`
+	SubscribedListings        SubscribedListings   `json:"subscribedListings" xml:"subscribedListings"`
+	SubscribedPrincipals      SubscribedPrincipals `json:"subscribedPrincipals" xml:"subscribedPrincipals"`
+	UpdatedAt                 time.Time            `json:"updatedAt" xml:"updatedAt"`
+	UpdatedBy                 string               `json:"updatedBy" xml:"updatedBy"`
 }
 
 type UpdateSubscriptionTargetInput struct {
@@ -5564,6 +5755,8 @@ type DataSourceSummaries []*DataSourceSummary
 
 type DeploymentMessagesList []string
 
+type DesignationSummaries []*DesignationSummary
+
 type DetailedGlossaryTerms []*DetailedGlossaryTerm
 
 type DomainSummaries []*DomainSummary
@@ -5678,6 +5871,8 @@ type NotificationSubjects []string
 
 type NotificationsList []*NotificationOutput
 
+type NotifyOnStates []string
+
 type PhysicalEndpoints []*PhysicalEndpoint
 
 type PolicyGrantList []*PolicyGrantMember
@@ -5723,6 +5918,8 @@ type RuleAssetTypeList []string
 type RuleProjectIdentifierList []string
 
 type RuleSummaries []*RuleSummary
+
+type S3FileList []*S3File
 
 type S3LocationList []string
 

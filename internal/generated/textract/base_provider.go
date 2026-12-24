@@ -31,12 +31,32 @@ func (b *BaseProvider) CreateAdapterVersion(ctx context.Context, input *CreateAd
 	return nil, fmt.Errorf("CreateAdapterVersion: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateBlueprint(ctx context.Context, input *CreateBlueprintRequest) (*CreateBlueprintResponse, error) {
+	return nil, fmt.Errorf("CreateBlueprint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateBlueprintVersion(ctx context.Context, input *CreateBlueprintVersionRequest) (*CreateBlueprintVersionResponse, error) {
+	return nil, fmt.Errorf("CreateBlueprintVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateProject(ctx context.Context, input *CreateProjectRequest) (*CreateProjectResponse, error) {
+	return nil, fmt.Errorf("CreateProject: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteAdapter(ctx context.Context, input *DeleteAdapterRequest) (*DeleteAdapterResponse, error) {
 	return nil, fmt.Errorf("DeleteAdapter: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteAdapterVersion(ctx context.Context, input *DeleteAdapterVersionRequest) (*DeleteAdapterVersionResponse, error) {
 	return nil, fmt.Errorf("DeleteAdapterVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteBlueprint(ctx context.Context, input *DeleteBlueprintRequest) (*DeleteBlueprintResponse, error) {
+	return nil, fmt.Errorf("DeleteBlueprint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteProject(ctx context.Context, input *DeleteProjectRequest) (*DeleteProjectResponse, error) {
+	return nil, fmt.Errorf("DeleteProject: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DetectDocumentText(ctx context.Context, input *DetectDocumentTextRequest) (*DetectDocumentTextResponse, error) {
@@ -51,8 +71,16 @@ func (b *BaseProvider) GetAdapterVersion(ctx context.Context, input *GetAdapterV
 	return nil, fmt.Errorf("GetAdapterVersion: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetBlueprint(ctx context.Context, input *GetBlueprintRequest) (*GetBlueprintResponse, error) {
+	return nil, fmt.Errorf("GetBlueprint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetDocumentAnalysis(ctx context.Context, input *GetDocumentAnalysisRequest) (*GetDocumentAnalysisResponse, error) {
 	return nil, fmt.Errorf("GetDocumentAnalysis: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDocumentInsights(ctx context.Context, input *GetDocumentInsightsRequest) (*GetDocumentInsightsResponse, error) {
+	return nil, fmt.Errorf("GetDocumentInsights: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetDocumentTextDetection(ctx context.Context, input *GetDocumentTextDetectionRequest) (*GetDocumentTextDetectionResponse, error) {
@@ -71,6 +99,10 @@ func (b *BaseProvider) GetLendingAnalysisSummary(ctx context.Context, input *Get
 	return nil, fmt.Errorf("GetLendingAnalysisSummary: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetProject(ctx context.Context, input *GetProjectRequest) (*GetProjectResponse, error) {
+	return nil, fmt.Errorf("GetProject: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListAdapterVersions(ctx context.Context, input *ListAdapterVersionsRequest) (*ListAdapterVersionsResponse, error) {
 	return nil, fmt.Errorf("ListAdapterVersions: %w", ErrNotImplemented)
 }
@@ -79,12 +111,24 @@ func (b *BaseProvider) ListAdapters(ctx context.Context, input *ListAdaptersRequ
 	return nil, fmt.Errorf("ListAdapters: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListBlueprints(ctx context.Context, input *ListBlueprintsRequest) (*ListBlueprintsResponse, error) {
+	return nil, fmt.Errorf("ListBlueprints: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListProjects(ctx context.Context, input *ListProjectsRequest) (*ListProjectsResponse, error) {
+	return nil, fmt.Errorf("ListProjects: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartDocumentAnalysis(ctx context.Context, input *StartDocumentAnalysisRequest) (*StartDocumentAnalysisResponse, error) {
 	return nil, fmt.Errorf("StartDocumentAnalysis: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartDocumentInsights(ctx context.Context, input *StartDocumentInsightsRequest) (*StartDocumentInsightsResponse, error) {
+	return nil, fmt.Errorf("StartDocumentInsights: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartDocumentTextDetection(ctx context.Context, input *StartDocumentTextDetectionRequest) (*StartDocumentTextDetectionResponse, error) {
@@ -109,4 +153,12 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRe
 
 func (b *BaseProvider) UpdateAdapter(ctx context.Context, input *UpdateAdapterRequest) (*UpdateAdapterResponse, error) {
 	return nil, fmt.Errorf("UpdateAdapter: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateBlueprint(ctx context.Context, input *UpdateBlueprintRequest) (*UpdateBlueprintResponse, error) {
+	return nil, fmt.Errorf("UpdateBlueprint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateProject(ctx context.Context, input *UpdateProjectRequest) (*UpdateProjectResponse, error) {
+	return nil, fmt.Errorf("UpdateProject: %w", ErrNotImplemented)
 }

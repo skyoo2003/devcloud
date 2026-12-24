@@ -152,9 +152,10 @@ type AutomationRulesActionTypeObjectV2 struct {
 }
 
 type AutomationRulesActionV2 struct {
-	ExternalIntegrationConfiguration *ExternalIntegrationConfiguration     `json:"externalIntegrationConfiguration" xml:"ExternalIntegrationConfiguration"`
-	FindingFieldsUpdate              *AutomationRulesFindingFieldsUpdateV2 `json:"findingFieldsUpdate" xml:"FindingFieldsUpdate"`
-	Type                             string                                `json:"type" xml:"Type"`
+	ExternalIntegrationConfiguration *ExternalIntegrationConfiguration      `json:"externalIntegrationConfiguration" xml:"ExternalIntegrationConfiguration"`
+	FindingFieldsUpdate              *AutomationRulesFindingFieldsUpdateV2  `json:"findingFieldsUpdate" xml:"FindingFieldsUpdate"`
+	ResourceFieldsUpdate             *AutomationRulesResourceFieldsUpdateV2 `json:"resourceFieldsUpdate" xml:"ResourceFieldsUpdate"`
+	Type                             string                                 `json:"type" xml:"Type"`
 }
 
 type AutomationRulesConfig struct {
@@ -255,6 +256,10 @@ type AutomationRulesMetadataV2 struct {
 	RuleOrder   float32                         `json:"ruleOrder" xml:"RuleOrder"`
 	RuleStatus  string                          `json:"ruleStatus" xml:"RuleStatus"`
 	UpdatedAt   time.Time                       `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AutomationRulesResourceFieldsUpdateV2 struct {
+	Criticality string `json:"criticality" xml:"Criticality"`
 }
 
 type AvailabilityZone struct {
@@ -4348,6 +4353,15 @@ type BooleanFilter struct {
 	Value bool `json:"value" xml:"Value"`
 }
 
+type CancelExportJobV2Request struct {
+	ExportJobId string `json:"exportJobId" xml:"ExportJobId"`
+}
+
+type CancelExportJobV2Response struct {
+	ExportJobId string `json:"exportJobId" xml:"ExportJobId"`
+	Status      string `json:"status" xml:"Status"`
+}
+
 type Cell struct {
 	CellReference string `json:"cellReference" xml:"CellReference"`
 	Column        int64  `json:"column" xml:"Column"`
@@ -4601,6 +4615,63 @@ type CreateMembersResponse struct {
 	UnprocessedAccounts ResultList `json:"unprocessedAccounts" xml:"UnprocessedAccounts"`
 }
 
+type CreateProviderDeploymentRequest struct {
+	AutoDeploymentMode   string                   `json:"autoDeploymentMode" xml:"AutoDeploymentMode"`
+	CapabilityId         string                   `json:"capabilityId" xml:"CapabilityId"`
+	ClientToken          string                   `json:"clientToken" xml:"ClientToken"`
+	CrossAccountRoleArns CrossAccountRoleArnList  `json:"crossAccountRoleArns" xml:"CrossAccountRoleArns"`
+	DeploymentParameters DeploymentParameterList  `json:"deploymentParameters" xml:"DeploymentParameters"`
+	DeploymentTargets    *DeploymentTargets       `json:"deploymentTargets" xml:"DeploymentTargets"`
+	InvokerRoleArn       string                   `json:"invokerRoleArn" xml:"InvokerRoleArn"`
+	Tags                 TagMap                   `json:"tags" xml:"Tags"`
+	TargetRegions        AutoDeploymentRegionList `json:"targetRegions" xml:"TargetRegions"`
+	TenantId             string                   `json:"tenantId" xml:"TenantId"`
+}
+
+type CreateProviderDeploymentResponse struct {
+	AutoDeploymentMode     string                   `json:"autoDeploymentMode" xml:"AutoDeploymentMode"`
+	CapabilityId           string                   `json:"capabilityId" xml:"CapabilityId"`
+	CapabilityVersion      string                   `json:"capabilityVersion" xml:"CapabilityVersion"`
+	CreatedAt              time.Time                `json:"createdAt" xml:"CreatedAt"`
+	CrossAccountRoleArns   CrossAccountRoleArnList  `json:"crossAccountRoleArns" xml:"CrossAccountRoleArns"`
+	DeploymentArn          string                   `json:"deploymentArn" xml:"DeploymentArn"`
+	DeploymentId           string                   `json:"deploymentId" xml:"DeploymentId"`
+	DeploymentParameters   DeploymentParameterList  `json:"deploymentParameters" xml:"DeploymentParameters"`
+	DeploymentRequestToken string                   `json:"deploymentRequestToken" xml:"DeploymentRequestToken"`
+	DeploymentResourceArn  string                   `json:"deploymentResourceArn" xml:"DeploymentResourceArn"`
+	DeploymentStatus       string                   `json:"deploymentStatus" xml:"DeploymentStatus"`
+	DeploymentStatusReason string                   `json:"deploymentStatusReason" xml:"DeploymentStatusReason"`
+	DeploymentTargets      *DeploymentTargets       `json:"deploymentTargets" xml:"DeploymentTargets"`
+	InvokerRoleArn         string                   `json:"invokerRoleArn" xml:"InvokerRoleArn"`
+	ProductId              string                   `json:"productId" xml:"ProductId"`
+	StartedAt              time.Time                `json:"startedAt" xml:"StartedAt"`
+	TargetRegions          AutoDeploymentRegionList `json:"targetRegions" xml:"TargetRegions"`
+	TenantId               string                   `json:"tenantId" xml:"TenantId"`
+	UpdatedAt              time.Time                `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type CreateProviderTenantRequest struct {
+	ClientToken        string         `json:"clientToken" xml:"ClientToken"`
+	EncryptionKeyType  string         `json:"encryptionKeyType" xml:"EncryptionKeyType"`
+	KmsEncryptionKeyId string         `json:"kmsEncryptionKeyId" xml:"KmsEncryptionKeyId"`
+	ProductId          string         `json:"productId" xml:"ProductId"`
+	Tags               TagMap         `json:"tags" xml:"Tags"`
+	TenantData         TenantDataList `json:"tenantData" xml:"TenantData"`
+}
+
+type CreateProviderTenantResponse struct {
+	CreatedAt           time.Time      `json:"createdAt" xml:"CreatedAt"`
+	EncryptionKeyType   string         `json:"encryptionKeyType" xml:"EncryptionKeyType"`
+	KmsEncryptionKeyArn string         `json:"kmsEncryptionKeyArn" xml:"KmsEncryptionKeyArn"`
+	ProductId           string         `json:"productId" xml:"ProductId"`
+	TenantArn           string         `json:"tenantArn" xml:"TenantArn"`
+	TenantData          TenantDataList `json:"tenantData" xml:"TenantData"`
+	TenantId            string         `json:"tenantId" xml:"TenantId"`
+	TenantStatus        string         `json:"tenantStatus" xml:"TenantStatus"`
+	TenantStatusReason  string         `json:"tenantStatusReason" xml:"TenantStatusReason"`
+	UpdatedAt           time.Time      `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type CreateTicketV2Request struct {
 	ClientToken        string `json:"clientToken" xml:"ClientToken"`
 	ConnectorId        string `json:"connectorId" xml:"ConnectorId"`
@@ -4611,6 +4682,11 @@ type CreateTicketV2Request struct {
 type CreateTicketV2Response struct {
 	TicketId     string `json:"ticketId" xml:"TicketId"`
 	TicketSrcUrl string `json:"ticketSrcUrl" xml:"TicketSrcUrl"`
+}
+
+type CriticalitySource struct {
+	Reason string `json:"reason" xml:"Reason"`
+	Source string `json:"source" xml:"Source"`
 }
 
 type CspmConnectorSummary struct {
@@ -4758,6 +4834,40 @@ type DeleteMembersResponse struct {
 	UnprocessedAccounts ResultList `json:"unprocessedAccounts" xml:"UnprocessedAccounts"`
 }
 
+type DeleteProviderDeploymentRequest struct {
+	ClientToken  string `json:"clientToken" xml:"ClientToken"`
+	DeploymentId string `json:"deploymentId" xml:"DeploymentId"`
+}
+
+type DeleteProviderDeploymentResponse struct {
+	DeploymentArn          string `json:"deploymentArn" xml:"DeploymentArn"`
+	DeploymentId           string `json:"deploymentId" xml:"DeploymentId"`
+	DeploymentStatus       string `json:"deploymentStatus" xml:"DeploymentStatus"`
+	DeploymentStatusReason string `json:"deploymentStatusReason" xml:"DeploymentStatusReason"`
+}
+
+type DeleteProviderTenantRequest struct {
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	TenantId    string `json:"tenantId" xml:"TenantId"`
+}
+
+type DeleteProviderTenantResponse struct {
+	TenantArn          string `json:"tenantArn" xml:"TenantArn"`
+	TenantId           string `json:"tenantId" xml:"TenantId"`
+	TenantStatus       string `json:"tenantStatus" xml:"TenantStatus"`
+	TenantStatusReason string `json:"tenantStatusReason" xml:"TenantStatusReason"`
+}
+
+type DeploymentParameter struct {
+	Key   string `json:"key" xml:"Key"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type DeploymentTargets struct {
+	OrganizationalUnitIds AutoDeploymentOrganizationalUnitIdList `json:"organizationalUnitIds" xml:"OrganizationalUnitIds"`
+	TargetType            string                                 `json:"targetType" xml:"TargetType"`
+}
+
 type DescribeActionTargetsRequest struct {
 	ActionTargetArns ArnList `json:"actionTargetArns" xml:"ActionTargetArns"`
 	MaxResults       int32   `json:"maxResults" xml:"MaxResults"`
@@ -4815,9 +4925,10 @@ type DescribeSecurityHubV2Request struct {
 }
 
 type DescribeSecurityHubV2Response struct {
-	Features     Features `json:"features" xml:"Features"`
-	HubV2Arn     string   `json:"hubV2Arn" xml:"HubV2Arn"`
-	SubscribedAt string   `json:"subscribedAt" xml:"SubscribedAt"`
+	Features        Features `json:"features" xml:"Features"`
+	HubV2Arn        string   `json:"hubV2Arn" xml:"HubV2Arn"`
+	SecurityHubPlan string   `json:"securityHubPlan" xml:"SecurityHubPlan"`
+	SubscribedAt    string   `json:"subscribedAt" xml:"SubscribedAt"`
 }
 
 type DescribeStandardsControlsRequest struct {
@@ -4946,7 +5057,8 @@ type EnableSecurityHubResponse struct {
 }
 
 type EnableSecurityHubV2Request struct {
-	Tags TagMap `json:"tags" xml:"Tags"`
+	SecurityHubPlan string `json:"securityHubPlan" xml:"SecurityHubPlan"`
+	Tags            TagMap `json:"tags" xml:"Tags"`
 }
 
 type EnableSecurityHubV2Response struct {
@@ -4962,6 +5074,32 @@ type EnumListConfigurationOptions struct {
 	AllowedValues StringList `json:"allowedValues" xml:"AllowedValues"`
 	DefaultValue  StringList `json:"defaultValue" xml:"DefaultValue"`
 	MaxItems      int32      `json:"maxItems" xml:"MaxItems"`
+}
+
+type ExportScopes struct {
+	AwsOrganizations AwsOrganizationScopeList `json:"awsOrganizations" xml:"AwsOrganizations"`
+}
+
+type ExportSummary struct {
+	DataType            string        `json:"dataType" xml:"DataType"`
+	Destination         interface{}   `json:"destination" xml:"Destination"`
+	EndedAt             time.Time     `json:"endedAt" xml:"EndedAt"`
+	ExportJobId         string        `json:"exportJobId" xml:"ExportJobId"`
+	FailureCode         string        `json:"failureCode" xml:"FailureCode"`
+	FailureMessage      string        `json:"failureMessage" xml:"FailureMessage"`
+	Name                string        `json:"name" xml:"Name"`
+	OutputConfiguration interface{}   `json:"outputConfiguration" xml:"OutputConfiguration"`
+	Scopes              *ExportScopes `json:"scopes" xml:"Scopes"`
+	StartedAt           time.Time     `json:"startedAt" xml:"StartedAt"`
+	Status              string        `json:"status" xml:"Status"`
+}
+
+type ExposureFinding struct {
+	Impact            string `json:"impact" xml:"Impact"`
+	MetadataUid       string `json:"metadataUid" xml:"MetadataUid"`
+	PreviousSeverity  string `json:"previousSeverity" xml:"PreviousSeverity"`
+	ProjectedSeverity string `json:"projectedSeverity" xml:"ProjectedSeverity"`
+	Title             string `json:"title" xml:"Title"`
 }
 
 type ExternalIntegrationConfiguration struct {
@@ -5021,6 +5159,16 @@ type FindingScopes struct {
 	AwsOrganizations AwsOrganizationScopeList `json:"awsOrganizations" xml:"AwsOrganizations"`
 }
 
+type FindingsOutput struct {
+	Filters        *OcsfFindingFilters       `json:"filters" xml:"Filters"`
+	Format         string                    `json:"format" xml:"Format"`
+	SelectedFields FindingsSelectedFieldList `json:"selectedFields" xml:"SelectedFields"`
+}
+
+type FindingsOutputSummary struct {
+	Format string `json:"format" xml:"Format"`
+}
+
 type FindingsTrendsCompositeFilter struct {
 	NestedCompositeFilters FindingsTrendsCompositeFilterList `json:"nestedCompositeFilters" xml:"NestedCompositeFilters"`
 	Operator               string                            `json:"operator" xml:"Operator"`
@@ -5064,6 +5212,28 @@ type FreeTrialStatus struct {
 	FeatureType string    `json:"featureType" xml:"FeatureType"`
 	StartedAt   time.Time `json:"startedAt" xml:"StartedAt"`
 	Status      string    `json:"status" xml:"Status"`
+}
+
+type GcpDetail struct {
+	AWSConfigConnectorArn string                 `json:"aWSConfigConnectorArn" xml:"AWSConfigConnectorArn"`
+	GCPRegions            GcpRegionList          `json:"gCPRegions" xml:"GCPRegions"`
+	ScopeConfiguration    *GcpScopeConfiguration `json:"scopeConfiguration" xml:"ScopeConfiguration"`
+}
+
+type GcpProviderConfiguration struct {
+	AWSConfigConnectorArn string                 `json:"aWSConfigConnectorArn" xml:"AWSConfigConnectorArn"`
+	GCPRegions            GcpRegionList          `json:"gCPRegions" xml:"GCPRegions"`
+	ScopeConfiguration    *GcpScopeConfiguration `json:"scopeConfiguration" xml:"ScopeConfiguration"`
+}
+
+type GcpScopeConfiguration struct {
+	ScopeType   string         `json:"scopeType" xml:"ScopeType"`
+	ScopeValues ScopeValueList `json:"scopeValues" xml:"ScopeValues"`
+}
+
+type GcpUpdateConfiguration struct {
+	GCPRegions         GcpRegionList          `json:"gCPRegions" xml:"GCPRegions"`
+	ScopeConfiguration *GcpScopeConfiguration `json:"scopeConfiguration" xml:"ScopeConfiguration"`
 }
 
 type GenerateRecommendedPolicyV2Request struct {
@@ -5194,6 +5364,24 @@ type GetEnabledStandardsResponse struct {
 	StandardsSubscriptions StandardsSubscriptions `json:"standardsSubscriptions" xml:"StandardsSubscriptions"`
 }
 
+type GetExportJobV2Request struct {
+	ExportJobId string `json:"exportJobId" xml:"ExportJobId"`
+}
+
+type GetExportJobV2Response struct {
+	DataType            string        `json:"dataType" xml:"DataType"`
+	Destination         interface{}   `json:"destination" xml:"Destination"`
+	EndedAt             time.Time     `json:"endedAt" xml:"EndedAt"`
+	ExportJobId         string        `json:"exportJobId" xml:"ExportJobId"`
+	FailureCode         string        `json:"failureCode" xml:"FailureCode"`
+	FailureMessage      string        `json:"failureMessage" xml:"FailureMessage"`
+	Name                string        `json:"name" xml:"Name"`
+	OutputConfiguration interface{}   `json:"outputConfiguration" xml:"OutputConfiguration"`
+	Scopes              *ExportScopes `json:"scopes" xml:"Scopes"`
+	StartedAt           time.Time     `json:"startedAt" xml:"StartedAt"`
+	Status              string        `json:"status" xml:"Status"`
+}
+
 type GetFindingAggregatorRequest struct {
 	FindingAggregatorArn string `json:"findingAggregatorArn" xml:"FindingAggregatorArn"`
 }
@@ -5310,6 +5498,49 @@ type GetMembersResponse struct {
 	UnprocessedAccounts ResultList `json:"unprocessedAccounts" xml:"UnprocessedAccounts"`
 }
 
+type GetProviderDeploymentRequest struct {
+	DeploymentId string `json:"deploymentId" xml:"DeploymentId"`
+}
+
+type GetProviderDeploymentResponse struct {
+	AutoDeploymentMode     string                   `json:"autoDeploymentMode" xml:"AutoDeploymentMode"`
+	CapabilityId           string                   `json:"capabilityId" xml:"CapabilityId"`
+	CapabilityVersion      string                   `json:"capabilityVersion" xml:"CapabilityVersion"`
+	CreatedAt              time.Time                `json:"createdAt" xml:"CreatedAt"`
+	CrossAccountRoleArns   CrossAccountRoleArnList  `json:"crossAccountRoleArns" xml:"CrossAccountRoleArns"`
+	DeploymentArn          string                   `json:"deploymentArn" xml:"DeploymentArn"`
+	DeploymentId           string                   `json:"deploymentId" xml:"DeploymentId"`
+	DeploymentParameters   DeploymentParameterList  `json:"deploymentParameters" xml:"DeploymentParameters"`
+	DeploymentRequestToken string                   `json:"deploymentRequestToken" xml:"DeploymentRequestToken"`
+	DeploymentResourceArn  string                   `json:"deploymentResourceArn" xml:"DeploymentResourceArn"`
+	DeploymentStatus       string                   `json:"deploymentStatus" xml:"DeploymentStatus"`
+	DeploymentStatusReason string                   `json:"deploymentStatusReason" xml:"DeploymentStatusReason"`
+	DeploymentTargets      *DeploymentTargets       `json:"deploymentTargets" xml:"DeploymentTargets"`
+	InvokerRoleArn         string                   `json:"invokerRoleArn" xml:"InvokerRoleArn"`
+	ProductId              string                   `json:"productId" xml:"ProductId"`
+	StartedAt              time.Time                `json:"startedAt" xml:"StartedAt"`
+	TargetRegions          AutoDeploymentRegionList `json:"targetRegions" xml:"TargetRegions"`
+	TenantId               string                   `json:"tenantId" xml:"TenantId"`
+	UpdatedAt              time.Time                `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetProviderTenantRequest struct {
+	TenantId string `json:"tenantId" xml:"TenantId"`
+}
+
+type GetProviderTenantResponse struct {
+	CreatedAt           time.Time      `json:"createdAt" xml:"CreatedAt"`
+	EncryptionKeyType   string         `json:"encryptionKeyType" xml:"EncryptionKeyType"`
+	KmsEncryptionKeyArn string         `json:"kmsEncryptionKeyArn" xml:"KmsEncryptionKeyArn"`
+	ProductId           string         `json:"productId" xml:"ProductId"`
+	TenantArn           string         `json:"tenantArn" xml:"TenantArn"`
+	TenantData          TenantDataList `json:"tenantData" xml:"TenantData"`
+	TenantId            string         `json:"tenantId" xml:"TenantId"`
+	TenantStatus        string         `json:"tenantStatus" xml:"TenantStatus"`
+	TenantStatusReason  string         `json:"tenantStatusReason" xml:"TenantStatusReason"`
+	UpdatedAt           time.Time      `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type GetRecommendedPolicyV2Request struct {
 	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
 	MetadataUid string `json:"metadataUid" xml:"MetadataUid"`
@@ -5323,6 +5554,21 @@ type GetRecommendedPolicyV2Response struct {
 	RecommendationType  string               `json:"recommendationType" xml:"RecommendationType"`
 	ResourceArn         string               `json:"resourceArn" xml:"ResourceArn"`
 	Status              string               `json:"status" xml:"Status"`
+}
+
+type GetRemediationsV2Request struct {
+	Filters        *RemediationFilters `json:"filters" xml:"Filters"`
+	GuidanceFormat string              `json:"guidanceFormat" xml:"GuidanceFormat"`
+	MaxResults     int32               `json:"maxResults" xml:"MaxResults"`
+	MetadataUid    string              `json:"metadataUid" xml:"MetadataUid"`
+	NextToken      string              `json:"nextToken" xml:"NextToken"`
+	ShowGuidance   bool                `json:"showGuidance" xml:"ShowGuidance"`
+	TargetUid      string              `json:"targetUid" xml:"TargetUid"`
+}
+
+type GetRemediationsV2Response struct {
+	Items     RemediationV2ItemList `json:"items" xml:"Items"`
+	NextToken string                `json:"nextToken" xml:"NextToken"`
 }
 
 type GetResourcesStatisticsV2Request struct {
@@ -5369,6 +5615,46 @@ type GetSecurityControlDefinitionRequest struct {
 
 type GetSecurityControlDefinitionResponse struct {
 	SecurityControlDefinition *SecurityControlDefinition `json:"securityControlDefinition" xml:"SecurityControlDefinition"`
+}
+
+type GetSoftwareResourcesV2Request struct {
+	Filters        *SoftwareFilters `json:"filters" xml:"Filters"`
+	MaxResults     int32            `json:"maxResults" xml:"MaxResults"`
+	NextToken      string           `json:"nextToken" xml:"NextToken"`
+	PackageName    string           `json:"packageName" xml:"PackageName"`
+	PackageType    string           `json:"packageType" xml:"PackageType"`
+	PackageVersion string           `json:"packageVersion" xml:"PackageVersion"`
+	Scopes         *SoftwareScopes  `json:"scopes" xml:"Scopes"`
+	SortCriteria   SortCriteria     `json:"sortCriteria" xml:"SortCriteria"`
+}
+
+type GetSoftwareResourcesV2Response struct {
+	NextToken         string                     `json:"nextToken" xml:"NextToken"`
+	SoftwareResources SoftwareResourceResultList `json:"softwareResources" xml:"SoftwareResources"`
+}
+
+type GetSoftwareStatisticsV2Request struct {
+	GroupByRules        SoftwareGroupByRules `json:"groupByRules" xml:"GroupByRules"`
+	MaxStatisticResults int32                `json:"maxStatisticResults" xml:"MaxStatisticResults"`
+	Scopes              *SoftwareScopes      `json:"scopes" xml:"Scopes"`
+	SortOrder           string               `json:"sortOrder" xml:"SortOrder"`
+}
+
+type GetSoftwareStatisticsV2Response struct {
+	GroupByResults GroupByResults `json:"groupByResults" xml:"GroupByResults"`
+}
+
+type GetSoftwareV2Request struct {
+	Filters      *SoftwareFilters `json:"filters" xml:"Filters"`
+	MaxResults   int32            `json:"maxResults" xml:"MaxResults"`
+	NextToken    string           `json:"nextToken" xml:"NextToken"`
+	Scopes       *SoftwareScopes  `json:"scopes" xml:"Scopes"`
+	SortCriteria SortCriteria     `json:"sortCriteria" xml:"SortCriteria"`
+}
+
+type GetSoftwareV2Response struct {
+	NextToken string       `json:"nextToken" xml:"NextToken"`
+	Software  SoftwareList `json:"software" xml:"Software"`
 }
 
 type GroupByResult struct {
@@ -5495,6 +5781,11 @@ type JiraCloudUpdateConfiguration struct {
 	ProjectKey string `json:"projectKey" xml:"ProjectKey"`
 }
 
+type KbArticle struct {
+	Title string `json:"title" xml:"Title"`
+	Url   string `json:"url" xml:"Url"`
+}
+
 type KeywordFilter struct {
 	Value string `json:"value" xml:"Value"`
 }
@@ -5586,6 +5877,33 @@ type ListEnabledProductsForImportResponse struct {
 	ProductSubscriptions ProductSubscriptionArnList `json:"productSubscriptions" xml:"ProductSubscriptions"`
 }
 
+type ListExportJobsV2Request struct {
+	DataType   string `json:"dataType" xml:"DataType"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Status     string `json:"status" xml:"Status"`
+}
+
+type ListExportJobsV2Response struct {
+	Items     ExportSummaryList `json:"items" xml:"Items"`
+	NextToken string            `json:"nextToken" xml:"NextToken"`
+}
+
+type ListExposuresByRemediationV2Request struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	TargetUid  string `json:"targetUid" xml:"TargetUid"`
+}
+
+type ListExposuresByRemediationV2Response struct {
+	Items      ExposureFindingItemsList `json:"items" xml:"Items"`
+	NextToken  string                   `json:"nextToken" xml:"NextToken"`
+	Resource   *RemediationResource     `json:"resource" xml:"Resource"`
+	TargetUid  string                   `json:"targetUid" xml:"TargetUid"`
+	TotalCount int32                    `json:"totalCount" xml:"TotalCount"`
+	Trait      *RemediationTrait        `json:"trait" xml:"Trait"`
+}
+
 type ListFindingAggregatorsRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
@@ -5639,6 +5957,28 @@ type ListOrganizationAdminAccountsResponse struct {
 	AdminAccounts AdminAccounts `json:"adminAccounts" xml:"AdminAccounts"`
 	Feature       string        `json:"feature" xml:"Feature"`
 	NextToken     string        `json:"nextToken" xml:"NextToken"`
+}
+
+type ListProviderDeploymentsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	TenantId   string `json:"tenantId" xml:"TenantId"`
+}
+
+type ListProviderDeploymentsResponse struct {
+	NextToken           string                        `json:"nextToken" xml:"NextToken"`
+	ProviderDeployments ProviderDeploymentSummaryList `json:"providerDeployments" xml:"ProviderDeployments"`
+}
+
+type ListProviderTenantsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	ProductId  string `json:"productId" xml:"ProductId"`
+}
+
+type ListProviderTenantsResponse struct {
+	NextToken       string                    `json:"nextToken" xml:"NextToken"`
+	ProviderTenants ProviderTenantSummaryList `json:"providerTenants" xml:"ProviderTenants"`
 }
 
 type ListSecurityControlDefinitionsRequest struct {
@@ -5929,10 +6269,53 @@ type PropagatingVgwSetDetails struct {
 	GatewayId string `json:"gatewayId" xml:"GatewayId"`
 }
 
+type ProviderDeploymentSummary struct {
+	AutoDeploymentMode string    `json:"autoDeploymentMode" xml:"AutoDeploymentMode"`
+	CapabilityId       string    `json:"capabilityId" xml:"CapabilityId"`
+	CapabilityVersion  string    `json:"capabilityVersion" xml:"CapabilityVersion"`
+	CreatedAt          time.Time `json:"createdAt" xml:"CreatedAt"`
+	DeploymentArn      string    `json:"deploymentArn" xml:"DeploymentArn"`
+	DeploymentId       string    `json:"deploymentId" xml:"DeploymentId"`
+	DeploymentStatus   string    `json:"deploymentStatus" xml:"DeploymentStatus"`
+	ProductId          string    `json:"productId" xml:"ProductId"`
+	StartedAt          time.Time `json:"startedAt" xml:"StartedAt"`
+	TenantId           string    `json:"tenantId" xml:"TenantId"`
+	UpdatedAt          time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type ProviderParameter struct {
+	Key   string `json:"key" xml:"Key"`
+	Value string `json:"value" xml:"Value"`
+}
+
 type ProviderSummary struct {
 	ConnectorStatus       string      `json:"connectorStatus" xml:"ConnectorStatus"`
 	ProviderConfiguration interface{} `json:"providerConfiguration" xml:"ProviderConfiguration"`
 	ProviderName          string      `json:"providerName" xml:"ProviderName"`
+}
+
+type ProviderTenantSummary struct {
+	CreatedAt          time.Time `json:"createdAt" xml:"CreatedAt"`
+	ProductId          string    `json:"productId" xml:"ProductId"`
+	TenantArn          string    `json:"tenantArn" xml:"TenantArn"`
+	TenantId           string    `json:"tenantId" xml:"TenantId"`
+	TenantStatus       string    `json:"tenantStatus" xml:"TenantStatus"`
+	TenantStatusReason string    `json:"tenantStatusReason" xml:"TenantStatusReason"`
+	UpdatedAt          time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type PutProviderParametersRequest struct {
+	ClientToken        string                `json:"clientToken" xml:"ClientToken"`
+	CustomerAccountId  string                `json:"customerAccountId" xml:"CustomerAccountId"`
+	FailedReason       string                `json:"failedReason" xml:"FailedReason"`
+	MessageId          string                `json:"messageId" xml:"MessageId"`
+	ProviderParameters ProviderParameterList `json:"providerParameters" xml:"ProviderParameters"`
+	ProvisioningStatus string                `json:"provisioningStatus" xml:"ProvisioningStatus"`
+}
+
+type PutProviderParametersResponse struct {
+	Error     string `json:"error" xml:"Error"`
+	MessageId string `json:"messageId" xml:"MessageId"`
 }
 
 type Range struct {
@@ -5973,6 +6356,132 @@ type RelatedFinding struct {
 
 type Remediation struct {
 	Recommendation *Recommendation `json:"recommendation" xml:"Recommendation"`
+}
+
+type RemediationCompositeFilter struct {
+	StringFilters RemediationStringFilterList `json:"stringFilters" xml:"StringFilters"`
+}
+
+type RemediationFilters struct {
+	CompositeFilters RemediationCompositeFilterList `json:"compositeFilters" xml:"CompositeFilters"`
+}
+
+type RemediationGuidance struct {
+	Context        *RemediationGuidanceContext       `json:"context" xml:"Context"`
+	Examples       *RemediationGuidanceExamples      `json:"examples" xml:"Examples"`
+	Metadata       *RemediationGuidanceMetadata      `json:"metadata" xml:"Metadata"`
+	Pattern        string                            `json:"pattern" xml:"Pattern"`
+	Specification  *RemediationGuidanceSpecification `json:"specification" xml:"Specification"`
+	TargetTypeName string                            `json:"targetTypeName" xml:"TargetTypeName"`
+	Version        string                            `json:"version" xml:"Version"`
+}
+
+type RemediationGuidanceContext struct {
+	AffectedScope    string                `json:"affectedScope" xml:"AffectedScope"`
+	Prerequisites    RemediationStringList `json:"prerequisites" xml:"Prerequisites"`
+	ProblemStatement string                `json:"problemStatement" xml:"ProblemStatement"`
+	RiskAssessment   string                `json:"riskAssessment" xml:"RiskAssessment"`
+}
+
+type RemediationGuidanceExamples struct {
+	AwsCli         string `json:"awsCli" xml:"AwsCli"`
+	Cdk            string `json:"cdk" xml:"Cdk"`
+	Cli            string `json:"cli" xml:"Cli"`
+	CloudFormation string `json:"cloudFormation" xml:"CloudFormation"`
+	IaC            string `json:"iaC" xml:"IaC"`
+	Python         string `json:"python" xml:"Python"`
+	Template       string `json:"template" xml:"Template"`
+	Terraform      string `json:"terraform" xml:"Terraform"`
+}
+
+type RemediationGuidanceMetadata struct {
+	AutomationLevel     string                `json:"automationLevel" xml:"AutomationLevel"`
+	ExposureType        string                `json:"exposureType" xml:"ExposureType"`
+	FixEffect           string                `json:"fixEffect" xml:"FixEffect"`
+	GeneratedAt         time.Time             `json:"generatedAt" xml:"GeneratedAt"`
+	HumanReviewRequired bool                  `json:"humanReviewRequired" xml:"HumanReviewRequired"`
+	ResourceType        string                `json:"resourceType" xml:"ResourceType"`
+	Reversibility       string                `json:"reversibility" xml:"Reversibility"`
+	RiskLevel           string                `json:"riskLevel" xml:"RiskLevel"`
+	TraitTitles         RemediationStringList `json:"traitTitles" xml:"TraitTitles"`
+	VerificationStatus  string                `json:"verificationStatus" xml:"VerificationStatus"`
+}
+
+type RemediationGuidanceSpecification struct {
+	ExpectedEndState    string                   `json:"expectedEndState" xml:"ExpectedEndState"`
+	Parameters          RemediationParameterList `json:"parameters" xml:"Parameters"`
+	RequiredPermissions RemediationStringList    `json:"requiredPermissions" xml:"RequiredPermissions"`
+	Steps               RemediationStepList      `json:"steps" xml:"Steps"`
+}
+
+type RemediationOutcome struct {
+	ResolvedFindingsCount          int32 `json:"resolvedFindingsCount" xml:"ResolvedFindingsCount"`
+	SeverityReductionFindingsCount int32 `json:"severityReductionFindingsCount" xml:"SeverityReductionFindingsCount"`
+	SeverityUnchangedCount         int32 `json:"severityUnchangedCount" xml:"SeverityUnchangedCount"`
+}
+
+type RemediationParameter struct {
+	Description string `json:"description" xml:"Description"`
+	Name        string `json:"name" xml:"Name"`
+	Required    bool   `json:"required" xml:"Required"`
+	Type        string `json:"type" xml:"Type"`
+}
+
+type RemediationResource struct {
+	AccountId              string `json:"accountId" xml:"AccountId"`
+	CloudProvider          string `json:"cloudProvider" xml:"CloudProvider"`
+	Id                     string `json:"id" xml:"Id"`
+	Name                   string `json:"name" xml:"Name"`
+	Region                 string `json:"region" xml:"Region"`
+	ResourceGuid           string `json:"resourceGuid" xml:"ResourceGuid"`
+	ResourceOwnerAccountId string `json:"resourceOwnerAccountId" xml:"ResourceOwnerAccountId"`
+	ResourceOwnerOrgId     string `json:"resourceOwnerOrgId" xml:"ResourceOwnerOrgId"`
+	ResourceRegion         string `json:"resourceRegion" xml:"ResourceRegion"`
+	Type                   string `json:"type" xml:"Type"`
+}
+
+type RemediationStep struct {
+	Action      string `json:"action" xml:"Action"`
+	Description string `json:"description" xml:"Description"`
+	Inverse     string `json:"inverse" xml:"Inverse"`
+	Logic       string `json:"logic" xml:"Logic"`
+	Phase       string `json:"phase" xml:"Phase"`
+	Service     string `json:"service" xml:"Service"`
+	VerifyAfter string `json:"verifyAfter" xml:"VerifyAfter"`
+}
+
+type RemediationStringFilter struct {
+	FieldName string                            `json:"fieldName" xml:"FieldName"`
+	Filter    *RemediationStringFilterCondition `json:"filter" xml:"Filter"`
+}
+
+type RemediationStringFilterCondition struct {
+	Value string `json:"value" xml:"Value"`
+}
+
+type RemediationSummaryDetail struct {
+	Action               string                `json:"action" xml:"Action"`
+	Description          string                `json:"description" xml:"Description"`
+	IsImmediate          bool                  `json:"isImmediate" xml:"IsImmediate"`
+	KbArticles           KbArticleList         `json:"kbArticles" xml:"KbArticles"`
+	PostRemediationSteps RemediationStringList `json:"postRemediationSteps" xml:"PostRemediationSteps"`
+}
+
+type RemediationTrait struct {
+	Title string `json:"title" xml:"Title"`
+	Type  string `json:"type" xml:"Type"`
+}
+
+type RemediationV2Item struct {
+	Guidance           *RemediationGuidance      `json:"guidance" xml:"Guidance"`
+	Outcome            *RemediationOutcome       `json:"outcome" xml:"Outcome"`
+	Priority           string                    `json:"priority" xml:"Priority"`
+	RemediationSummary *RemediationSummaryDetail `json:"remediationSummary" xml:"RemediationSummary"`
+	Resource           *RemediationResource      `json:"resource" xml:"Resource"`
+	Status             string                    `json:"status" xml:"Status"`
+	TargetUid          string                    `json:"targetUid" xml:"TargetUid"`
+	Trait              *RemediationTrait         `json:"trait" xml:"Trait"`
+	UpdatedAt          time.Time                 `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type Resource struct {
@@ -6091,6 +6600,7 @@ type ResourceDetails struct {
 	AzureResource                     interface{}                               `json:"azureResource" xml:"AzureResource"`
 	CodeRepository                    *CodeRepositoryDetails                    `json:"codeRepository" xml:"CodeRepository"`
 	Container                         *ContainerDetails                         `json:"container" xml:"Container"`
+	GcpResource                       interface{}                               `json:"gcpResource" xml:"GcpResource"`
 	Other                             FieldMap                                  `json:"other" xml:"Other"`
 }
 
@@ -6126,6 +6636,7 @@ type ResourceOwnerOrg struct {
 type ResourceResult struct {
 	AccountId                   string                      `json:"accountId" xml:"AccountId"`
 	AccountName                 string                      `json:"accountName" xml:"AccountName"`
+	CriticalitySources          CriticalitySourceList       `json:"criticalitySources" xml:"CriticalitySources"`
 	DiscoveryType               string                      `json:"discoveryType" xml:"DiscoveryType"`
 	FindingsSummary             ResourceFindingsSummaryList `json:"findingsSummary" xml:"FindingsSummary"`
 	Region                      string                      `json:"region" xml:"Region"`
@@ -6133,6 +6644,7 @@ type ResourceResult struct {
 	ResourceCloudPartition      string                      `json:"resourceCloudPartition" xml:"ResourceCloudPartition"`
 	ResourceConfig              interface{}                 `json:"resourceConfig" xml:"ResourceConfig"`
 	ResourceCreationTimeDt      string                      `json:"resourceCreationTimeDt" xml:"ResourceCreationTimeDt"`
+	ResourceCriticality         string                      `json:"resourceCriticality" xml:"ResourceCriticality"`
 	ResourceDetailCaptureTimeDt string                      `json:"resourceDetailCaptureTimeDt" xml:"ResourceDetailCaptureTimeDt"`
 	ResourceGuid                string                      `json:"resourceGuid" xml:"ResourceGuid"`
 	ResourceId                  string                      `json:"resourceId" xml:"ResourceId"`
@@ -6357,6 +6869,12 @@ type RuleGroupVariablesPortSetsDetails struct {
 	Definition NonEmptyStringList `json:"definition" xml:"Definition"`
 }
 
+type S3ExportDestination struct {
+	BucketArn    string `json:"bucketArn" xml:"BucketArn"`
+	KmsKeyArn    string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	ObjectPrefix string `json:"objectPrefix" xml:"ObjectPrefix"`
+}
+
 type SecurityControl struct {
 	Description           string     `json:"description" xml:"Description"`
 	LastUpdateReason      string     `json:"lastUpdateReason" xml:"LastUpdateReason"`
@@ -6482,6 +7000,22 @@ type Signal struct {
 	UpdatedAt        int64              `json:"updatedAt" xml:"UpdatedAt"`
 }
 
+type SoftwareCompositeFilter struct {
+	NestedCompositeFilters SoftwareCompositeFilterList `json:"nestedCompositeFilters" xml:"NestedCompositeFilters"`
+	Operator               string                      `json:"operator" xml:"Operator"`
+	StringFilters          SoftwareStringFilterList    `json:"stringFilters" xml:"StringFilters"`
+}
+
+type SoftwareFilters struct {
+	CompositeFilters  SoftwareCompositeFilterList `json:"compositeFilters" xml:"CompositeFilters"`
+	CompositeOperator string                      `json:"compositeOperator" xml:"CompositeOperator"`
+}
+
+type SoftwareGroupByRule struct {
+	Filters      *SoftwareFilters `json:"filters" xml:"Filters"`
+	GroupByField string           `json:"groupByField" xml:"GroupByField"`
+}
+
 type SoftwarePackage struct {
 	Architecture    string `json:"architecture" xml:"Architecture"`
 	Epoch           string `json:"epoch" xml:"Epoch"`
@@ -6494,6 +7028,34 @@ type SoftwarePackage struct {
 	SourceLayerArn  string `json:"sourceLayerArn" xml:"SourceLayerArn"`
 	SourceLayerHash string `json:"sourceLayerHash" xml:"SourceLayerHash"`
 	Version         string `json:"version" xml:"Version"`
+}
+
+type SoftwareResourceResult struct {
+	AccountId              string `json:"accountId" xml:"AccountId"`
+	Region                 string `json:"region" xml:"Region"`
+	ResourceCloudPartition string `json:"resourceCloudPartition" xml:"ResourceCloudPartition"`
+	ResourceId             string `json:"resourceId" xml:"ResourceId"`
+	ResourceOwnerAccountId string `json:"resourceOwnerAccountId" xml:"ResourceOwnerAccountId"`
+	ResourceOwnerOrgId     string `json:"resourceOwnerOrgId" xml:"ResourceOwnerOrgId"`
+	ResourceProvider       string `json:"resourceProvider" xml:"ResourceProvider"`
+	ResourceRegion         string `json:"resourceRegion" xml:"ResourceRegion"`
+	ResourceType           string `json:"resourceType" xml:"ResourceType"`
+}
+
+type SoftwareResult struct {
+	PackageName    string `json:"packageName" xml:"PackageName"`
+	PackageType    string `json:"packageType" xml:"PackageType"`
+	PackageVersion string `json:"packageVersion" xml:"PackageVersion"`
+	ResourceCount  int32  `json:"resourceCount" xml:"ResourceCount"`
+}
+
+type SoftwareScopes struct {
+	AwsOrganizations AwsOrganizationScopeList `json:"awsOrganizations" xml:"AwsOrganizations"`
+}
+
+type SoftwareStringFilter struct {
+	FieldName string        `json:"fieldName" xml:"FieldName"`
+	Filter    *StringFilter `json:"filter" xml:"Filter"`
 }
 
 type SortCriterion struct {
@@ -6607,6 +7169,45 @@ type StartConfigurationPolicyDisassociationRequest struct {
 type StartConfigurationPolicyDisassociationResponse struct {
 }
 
+type StartExportJobV2Request struct {
+	ClientToken         string        `json:"clientToken" xml:"ClientToken"`
+	Destination         interface{}   `json:"destination" xml:"Destination"`
+	Name                string        `json:"name" xml:"Name"`
+	OutputConfiguration interface{}   `json:"outputConfiguration" xml:"OutputConfiguration"`
+	Scopes              *ExportScopes `json:"scopes" xml:"Scopes"`
+}
+
+type StartExportJobV2Response struct {
+	ExportJobId string `json:"exportJobId" xml:"ExportJobId"`
+}
+
+type StartProviderDeploymentRequest struct {
+	ClientToken  string `json:"clientToken" xml:"ClientToken"`
+	DeploymentId string `json:"deploymentId" xml:"DeploymentId"`
+}
+
+type StartProviderDeploymentResponse struct {
+	AutoDeploymentMode     string                   `json:"autoDeploymentMode" xml:"AutoDeploymentMode"`
+	CapabilityId           string                   `json:"capabilityId" xml:"CapabilityId"`
+	CapabilityVersion      string                   `json:"capabilityVersion" xml:"CapabilityVersion"`
+	CreatedAt              time.Time                `json:"createdAt" xml:"CreatedAt"`
+	CrossAccountRoleArns   CrossAccountRoleArnList  `json:"crossAccountRoleArns" xml:"CrossAccountRoleArns"`
+	DeploymentArn          string                   `json:"deploymentArn" xml:"DeploymentArn"`
+	DeploymentId           string                   `json:"deploymentId" xml:"DeploymentId"`
+	DeploymentParameters   DeploymentParameterList  `json:"deploymentParameters" xml:"DeploymentParameters"`
+	DeploymentRequestToken string                   `json:"deploymentRequestToken" xml:"DeploymentRequestToken"`
+	DeploymentResourceArn  string                   `json:"deploymentResourceArn" xml:"DeploymentResourceArn"`
+	DeploymentStatus       string                   `json:"deploymentStatus" xml:"DeploymentStatus"`
+	DeploymentStatusReason string                   `json:"deploymentStatusReason" xml:"DeploymentStatusReason"`
+	DeploymentTargets      *DeploymentTargets       `json:"deploymentTargets" xml:"DeploymentTargets"`
+	InvokerRoleArn         string                   `json:"invokerRoleArn" xml:"InvokerRoleArn"`
+	ProductId              string                   `json:"productId" xml:"ProductId"`
+	StartedAt              time.Time                `json:"startedAt" xml:"StartedAt"`
+	TargetRegions          AutoDeploymentRegionList `json:"targetRegions" xml:"TargetRegions"`
+	TenantId               string                   `json:"tenantId" xml:"TenantId"`
+	UpdatedAt              time.Time                `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type StatelessCustomActionDefinition struct {
 	PublishMetricAction *StatelessCustomPublishMetricAction `json:"publishMetricAction" xml:"PublishMetricAction"`
 }
@@ -6648,6 +7249,11 @@ type TagResourceRequest struct {
 }
 
 type TagResourceResponse struct {
+}
+
+type TenantDataItem struct {
+	Key   string `json:"key" xml:"Key"`
+	Value string `json:"value" xml:"Value"`
 }
 
 type Threat struct {
@@ -6848,6 +7454,59 @@ type UpdateOrganizationConfigurationRequest struct {
 type UpdateOrganizationConfigurationResponse struct {
 }
 
+type UpdateProviderDeploymentRequest struct {
+	AutoDeploymentMode   string                   `json:"autoDeploymentMode" xml:"AutoDeploymentMode"`
+	ClientToken          string                   `json:"clientToken" xml:"ClientToken"`
+	CrossAccountRoleArns CrossAccountRoleArnList  `json:"crossAccountRoleArns" xml:"CrossAccountRoleArns"`
+	DeploymentId         string                   `json:"deploymentId" xml:"DeploymentId"`
+	DeploymentParameters DeploymentParameterList  `json:"deploymentParameters" xml:"DeploymentParameters"`
+	DeploymentTargets    *DeploymentTargets       `json:"deploymentTargets" xml:"DeploymentTargets"`
+	InvokerRoleArn       string                   `json:"invokerRoleArn" xml:"InvokerRoleArn"`
+	TargetRegions        AutoDeploymentRegionList `json:"targetRegions" xml:"TargetRegions"`
+}
+
+type UpdateProviderDeploymentResponse struct {
+	AutoDeploymentMode     string                   `json:"autoDeploymentMode" xml:"AutoDeploymentMode"`
+	CapabilityId           string                   `json:"capabilityId" xml:"CapabilityId"`
+	CapabilityVersion      string                   `json:"capabilityVersion" xml:"CapabilityVersion"`
+	CreatedAt              time.Time                `json:"createdAt" xml:"CreatedAt"`
+	CrossAccountRoleArns   CrossAccountRoleArnList  `json:"crossAccountRoleArns" xml:"CrossAccountRoleArns"`
+	DeploymentArn          string                   `json:"deploymentArn" xml:"DeploymentArn"`
+	DeploymentId           string                   `json:"deploymentId" xml:"DeploymentId"`
+	DeploymentParameters   DeploymentParameterList  `json:"deploymentParameters" xml:"DeploymentParameters"`
+	DeploymentRequestToken string                   `json:"deploymentRequestToken" xml:"DeploymentRequestToken"`
+	DeploymentResourceArn  string                   `json:"deploymentResourceArn" xml:"DeploymentResourceArn"`
+	DeploymentStatus       string                   `json:"deploymentStatus" xml:"DeploymentStatus"`
+	DeploymentStatusReason string                   `json:"deploymentStatusReason" xml:"DeploymentStatusReason"`
+	DeploymentTargets      *DeploymentTargets       `json:"deploymentTargets" xml:"DeploymentTargets"`
+	InvokerRoleArn         string                   `json:"invokerRoleArn" xml:"InvokerRoleArn"`
+	ProductId              string                   `json:"productId" xml:"ProductId"`
+	StartedAt              time.Time                `json:"startedAt" xml:"StartedAt"`
+	TargetRegions          AutoDeploymentRegionList `json:"targetRegions" xml:"TargetRegions"`
+	TenantId               string                   `json:"tenantId" xml:"TenantId"`
+	UpdatedAt              time.Time                `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type UpdateProviderTenantRequest struct {
+	ClientToken        string `json:"clientToken" xml:"ClientToken"`
+	EncryptionKeyType  string `json:"encryptionKeyType" xml:"EncryptionKeyType"`
+	KmsEncryptionKeyId string `json:"kmsEncryptionKeyId" xml:"KmsEncryptionKeyId"`
+	TenantId           string `json:"tenantId" xml:"TenantId"`
+}
+
+type UpdateProviderTenantResponse struct {
+	CreatedAt           time.Time      `json:"createdAt" xml:"CreatedAt"`
+	EncryptionKeyType   string         `json:"encryptionKeyType" xml:"EncryptionKeyType"`
+	KmsEncryptionKeyArn string         `json:"kmsEncryptionKeyArn" xml:"KmsEncryptionKeyArn"`
+	ProductId           string         `json:"productId" xml:"ProductId"`
+	TenantArn           string         `json:"tenantArn" xml:"TenantArn"`
+	TenantData          TenantDataList `json:"tenantData" xml:"TenantData"`
+	TenantId            string         `json:"tenantId" xml:"TenantId"`
+	TenantStatus        string         `json:"tenantStatus" xml:"TenantStatus"`
+	TenantStatusReason  string         `json:"tenantStatusReason" xml:"TenantStatusReason"`
+	UpdatedAt           time.Time      `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type UpdateSecurityControlRequest struct {
 	LastUpdateReason  string     `json:"lastUpdateReason" xml:"LastUpdateReason"`
 	Parameters        Parameters `json:"parameters" xml:"Parameters"`
@@ -6863,6 +7522,14 @@ type UpdateSecurityHubConfigurationRequest struct {
 }
 
 type UpdateSecurityHubConfigurationResponse struct {
+}
+
+type UpdateSecurityHubV2Request struct {
+	SecurityHubPlan string `json:"securityHubPlan" xml:"SecurityHubPlan"`
+}
+
+type UpdateSecurityHubV2Response struct {
+	HubV2Arn string `json:"hubV2Arn" xml:"HubV2Arn"`
 }
 
 type UpdateStandardsControlRequest struct {
@@ -6969,6 +7636,10 @@ type ArnList []string
 type AssociatedStandardsList []*AssociatedStandard
 
 type AssociationSetList []*AssociationSetDetails
+
+type AutoDeploymentOrganizationalUnitIdList []string
+
+type AutoDeploymentRegionList []string
 
 type AutomationRulesActionListV2 []*AutomationRulesActionV2
 
@@ -7314,6 +7985,10 @@ type ConfigurationPolicySummaryList []*ConfigurationPolicySummary
 
 type ConnectorSummaryList []*ConnectorSummary
 
+type CriticalitySourceList []*CriticalitySource
+
+type CrossAccountRoleArnList []string
+
 type CspmConnectorSummaryList []*CspmConnectorSummary
 
 type CustomDataIdentifiersDetectionsList []*CustomDataIdentifiersDetections
@@ -7324,11 +7999,17 @@ type CvssList []*Cvss
 
 type DateFilterList []*DateFilter
 
+type DeploymentParameterList []*DeploymentParameter
+
 type DisabledSecurityControlIdentifierList []string
 
 type EnabledSecurityControlIdentifierList []string
 
 type EnabledStandardIdentifierList []string
+
+type ExportSummaryList []*ExportSummary
+
+type ExposureFindingItemsList []*ExposureFinding
 
 type FilePathList []*FilePaths
 
@@ -7337,6 +8018,8 @@ type FindingAggregatorList []*FindingAggregator
 type FindingHistoryRecordList []*FindingHistoryRecord
 
 type FindingHistoryUpdatesList []*FindingHistoryUpdate
+
+type FindingsSelectedFieldList []string
 
 type FindingsTrendsCompositeFilterList []*FindingsTrendsCompositeFilter
 
@@ -7353,6 +8036,8 @@ type FreeTrialAccountIdList []string
 type FreeTrialStatusList []*FreeTrialStatus
 
 type FreeTrialStatusValueList []string
+
+type GcpRegionList []string
 
 type GroupByResults []*GroupByResult
 
@@ -7381,6 +8066,8 @@ type InvitationList []*Invitation
 type IpFilterList []*IpFilter
 
 type Ipv6CidrBlockAssociationList []*Ipv6CidrBlockAssociation
+
+type KbArticleList []*KbArticle
 
 type KeywordFilterList []*KeywordFilter
 
@@ -7430,6 +8117,12 @@ type ProductsV2List []*ProductV2
 
 type PropagatingVgwSetList []*PropagatingVgwSetDetails
 
+type ProviderDeploymentSummaryList []*ProviderDeploymentSummary
+
+type ProviderParameterList []*ProviderParameter
+
+type ProviderTenantSummaryList []*ProviderTenantSummary
+
 type Ranges []*Range
 
 type RecommendationSteps []interface{}
@@ -7439,6 +8132,18 @@ type Records []*Record
 type RelatedFindingList []*RelatedFinding
 
 type RelatedRequirementsList []string
+
+type RemediationCompositeFilterList []*RemediationCompositeFilter
+
+type RemediationParameterList []*RemediationParameter
+
+type RemediationStepList []*RemediationStep
+
+type RemediationStringFilterList []*RemediationStringFilter
+
+type RemediationStringList []string
+
+type RemediationV2ItemList []*RemediationV2Item
 
 type ResourceFindingsSummaryList []*ResourceFindingsSummary
 
@@ -7512,7 +8217,17 @@ type SensitiveDataResultList []*SensitiveDataResult
 
 type SignalsList []*Signal
 
+type SoftwareCompositeFilterList []*SoftwareCompositeFilter
+
+type SoftwareGroupByRules []*SoftwareGroupByRule
+
+type SoftwareList []*SoftwareResult
+
 type SoftwarePackageList []*SoftwarePackage
+
+type SoftwareResourceResultList []*SoftwareResourceResult
+
+type SoftwareStringFilterList []*SoftwareStringFilter
 
 type SortCriteria []*SortCriterion
 
@@ -7547,6 +8262,8 @@ type StringFilterList []*StringFilter
 type StringList []string
 
 type TagKeyList []string
+
+type TenantDataList []*TenantDataItem
 
 type ThreatIntelIndicatorList []*ThreatIntelIndicator
 
@@ -7603,6 +8320,14 @@ type CspmProviderConfiguration interface{}
 type CspmProviderDetail interface{}
 
 type CspmProviderUpdateConfiguration interface{}
+
+type ExportDestination interface{}
+
+type ExportOutput interface{}
+
+type ExportOutputSummary interface{}
+
+type GcpResourceDetails interface{}
 
 type OcsfFinding interface{}
 

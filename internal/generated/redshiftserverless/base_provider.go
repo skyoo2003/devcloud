@@ -31,6 +31,10 @@ func (b *BaseProvider) CreateReservation(ctx context.Context, input *CreateReser
 	return nil, fmt.Errorf("CreateReservation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateRoleAssociation(ctx context.Context, input *CreateRoleAssociationRequest) (*CreateRoleAssociationResponse, error) {
+	return nil, fmt.Errorf("CreateRoleAssociation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateScheduledAction(ctx context.Context, input *CreateScheduledActionRequest) (*CreateScheduledActionResponse, error) {
 	return nil, fmt.Errorf("CreateScheduledAction: %w", ErrNotImplemented)
 }
@@ -67,6 +71,10 @@ func (b *BaseProvider) DeleteResourcePolicy(ctx context.Context, input *DeleteRe
 	return nil, fmt.Errorf("DeleteResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteRoleAssociation(ctx context.Context, input *DeleteRoleAssociationRequest) (*DeleteRoleAssociationResponse, error) {
+	return nil, fmt.Errorf("DeleteRoleAssociation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteScheduledAction(ctx context.Context, input *DeleteScheduledActionRequest) (*DeleteScheduledActionResponse, error) {
 	return nil, fmt.Errorf("DeleteScheduledAction: %w", ErrNotImplemented)
 }
@@ -97,6 +105,10 @@ func (b *BaseProvider) GetCustomDomainAssociation(ctx context.Context, input *Ge
 
 func (b *BaseProvider) GetEndpointAccess(ctx context.Context, input *GetEndpointAccessRequest) (*GetEndpointAccessResponse, error) {
 	return nil, fmt.Errorf("GetEndpointAccess: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetExpressConfiguration(ctx context.Context, input *GetExpressConfigurationRequest) (*GetExpressConfigurationResponse, error) {
+	return nil, fmt.Errorf("GetExpressConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetIdentityCenterAuthToken(ctx context.Context, input *GetIdentityCenterAuthTokenRequest) (*GetIdentityCenterAuthTokenResponse, error) {
@@ -175,6 +187,10 @@ func (b *BaseProvider) ListReservations(ctx context.Context, input *ListReservat
 	return nil, fmt.Errorf("ListReservations: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListRoleAssociations(ctx context.Context, input *ListRoleAssociationsRequest) (*ListRoleAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListRoleAssociations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListScheduledActions(ctx context.Context, input *ListScheduledActionsRequest) (*ListScheduledActionsResponse, error) {
 	return nil, fmt.Errorf("ListScheduledActions: %w", ErrNotImplemented)
 }
@@ -241,6 +257,10 @@ func (b *BaseProvider) UpdateCustomDomainAssociation(ctx context.Context, input 
 
 func (b *BaseProvider) UpdateEndpointAccess(ctx context.Context, input *UpdateEndpointAccessRequest) (*UpdateEndpointAccessResponse, error) {
 	return nil, fmt.Errorf("UpdateEndpointAccess: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateExpressConfiguration(ctx context.Context, input *UpdateExpressConfigurationRequest) (*UpdateExpressConfigurationResponse, error) {
+	return nil, fmt.Errorf("UpdateExpressConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateLakehouseConfiguration(ctx context.Context, input *UpdateLakehouseConfigurationRequest) (*UpdateLakehouseConfigurationResponse, error) {

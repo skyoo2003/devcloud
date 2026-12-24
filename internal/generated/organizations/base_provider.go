@@ -239,6 +239,10 @@ func (b *BaseProvider) RemoveAccountFromOrganization(ctx context.Context, input 
 	return nil, fmt.Errorf("RemoveAccountFromOrganization: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ResendOneTimePasscode(ctx context.Context, input *ResendOneTimePasscodeRequest) (*ResendOneTimePasscodeResponse, error) {
+	return nil, fmt.Errorf("ResendOneTimePasscode: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
 }

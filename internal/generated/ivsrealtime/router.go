@@ -43,6 +43,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/ListStages", Operation: "ListStages"},
 	{Method: "POST", Pattern: "/ListStorageConfigurations", Operation: "ListStorageConfigurations"},
 	{Method: "GET", Pattern: "/tags/{resourceArn}", Operation: "ListTagsForResource"},
+	{Method: "POST", Pattern: "/RevokeConnectionToken", Operation: "RevokeConnectionToken"},
 	{Method: "POST", Pattern: "/StartComposition", Operation: "StartComposition"},
 	{Method: "POST", Pattern: "/StartParticipantReplication", Operation: "StartParticipantReplication"},
 	{Method: "POST", Pattern: "/StopComposition", Operation: "StopComposition"},

@@ -30,6 +30,7 @@ type Campaign struct {
 	ConnectInstanceId           string                     `json:"connectInstanceId" xml:"connectInstanceId"`
 	EntryLimitsConfig           *EntryLimitsConfig         `json:"entryLimitsConfig" xml:"entryLimitsConfig"`
 	Id                          string                     `json:"id" xml:"id"`
+	LastModifiedTime            time.Time                  `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                        string                     `json:"name" xml:"name"`
 	Schedule                    *Schedule                  `json:"schedule" xml:"schedule"`
 	Source                      interface{}                `json:"source" xml:"source"`
@@ -48,6 +49,7 @@ type CampaignSummary struct {
 	ConnectInstanceId      string             `json:"connectInstanceId" xml:"connectInstanceId"`
 	EntryLimitsConfig      *EntryLimitsConfig `json:"entryLimitsConfig" xml:"entryLimitsConfig"`
 	Id                     string             `json:"id" xml:"id"`
+	LastModifiedTime       time.Time          `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                   string             `json:"name" xml:"name"`
 	Schedule               *Schedule          `json:"schedule" xml:"schedule"`
 	Type                   string             `json:"type" xml:"type"`
@@ -60,6 +62,7 @@ type ChannelContext struct {
 type ChannelSubtypeConfig struct {
 	Email     *EmailChannelSubtypeConfig     `json:"email" xml:"email"`
 	Sms       *SmsChannelSubtypeConfig       `json:"sms" xml:"sms"`
+	Task      *TaskChannelSubtypeConfig      `json:"task" xml:"task"`
 	Telephony *TelephonyChannelSubtypeConfig `json:"telephony" xml:"telephony"`
 	WhatsApp  *WhatsAppChannelSubtypeConfig  `json:"whatsApp" xml:"whatsApp"`
 }
@@ -418,6 +421,12 @@ type Schedule struct {
 	StartTime        time.Time `json:"startTime" xml:"startTime"`
 }
 
+type SegmentAttributeValue struct {
+	ValueInteger int32             `json:"valueInteger" xml:"valueInteger"`
+	ValueMap     SegmentAttributes `json:"valueMap" xml:"valueMap"`
+	ValueString  string            `json:"valueString" xml:"valueString"`
+}
+
 type SmithyUnit struct {
 }
 
@@ -474,6 +483,37 @@ type SuccessfulRequest struct {
 type TagResourceRequest struct {
 	Arn  string `json:"arn" xml:"arn"`
 	Tags TagMap `json:"tags" xml:"tags"`
+}
+
+type TaskChannelSubtypeConfig struct {
+	Capacity              float64             `json:"capacity" xml:"capacity"`
+	ConnectQueueId        string              `json:"connectQueueId" xml:"connectQueueId"`
+	DefaultOutboundConfig *TaskOutboundConfig `json:"defaultOutboundConfig" xml:"defaultOutboundConfig"`
+	OutboundMode          interface{}         `json:"outboundMode" xml:"outboundMode"`
+}
+
+type TaskChannelSubtypeParameters struct {
+	Attributes        Attributes        `json:"attributes" xml:"attributes"`
+	ContactFlowId     string            `json:"contactFlowId" xml:"contactFlowId"`
+	PreviousContactId string            `json:"previousContactId" xml:"previousContactId"`
+	QuickConnectId    string            `json:"quickConnectId" xml:"quickConnectId"`
+	References        TaskReferences    `json:"references" xml:"references"`
+	RelatedContactId  string            `json:"relatedContactId" xml:"relatedContactId"`
+	ScheduledTime     time.Time         `json:"scheduledTime" xml:"scheduledTime"`
+	SegmentAttributes SegmentAttributes `json:"segmentAttributes" xml:"segmentAttributes"`
+	TaskDescription   string            `json:"taskDescription" xml:"taskDescription"`
+	TaskName          string            `json:"taskName" xml:"taskName"`
+	TaskTemplateId    string            `json:"taskTemplateId" xml:"taskTemplateId"`
+}
+
+type TaskOutboundConfig struct {
+	ContactFlowId  string `json:"contactFlowId" xml:"contactFlowId"`
+	TaskTemplateId string `json:"taskTemplateId" xml:"taskTemplateId"`
+}
+
+type TaskReference struct {
+	Type  string `json:"type" xml:"type"`
+	Value string `json:"value" xml:"value"`
 }
 
 type TelephonyChannelSubtypeConfig struct {
@@ -624,7 +664,11 @@ type DailyHours map[string]TimeRangeList
 
 type ObjectTypeNamesMap map[string]string
 
+type SegmentAttributes map[string]*SegmentAttributeValue
+
 type TagMap map[string]string
+
+type TaskReferences map[string]*TaskReference
 
 type ChannelSubtypeParameters interface{}
 
@@ -647,6 +691,8 @@ type RestrictedPeriods interface{}
 type SmsOutboundMode interface{}
 
 type Source interface{}
+
+type TaskOutboundMode interface{}
 
 type TelephonyOutboundMode interface{}
 

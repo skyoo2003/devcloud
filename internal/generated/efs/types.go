@@ -47,6 +47,18 @@ type CreateFileSystemRequest struct {
 	ThroughputMode               string  `json:"throughputMode" xml:"ThroughputMode"`
 }
 
+type CreateMountSessionRequest struct {
+	FileSystemId                string `json:"fileSystemId" xml:"FileSystemId"`
+	NetworkOrigin               string `json:"networkOrigin" xml:"NetworkOrigin"`
+	PreferredAvailabilityZoneId string `json:"preferredAvailabilityZoneId" xml:"PreferredAvailabilityZoneId"`
+}
+
+type CreateMountSessionResponse struct {
+	Endpoints                   MountSessionEndpoints `json:"endpoints" xml:"Endpoints"`
+	FileSystemId                string                `json:"fileSystemId" xml:"FileSystemId"`
+	PreferredAvailabilityZoneId string                `json:"preferredAvailabilityZoneId" xml:"PreferredAvailabilityZoneId"`
+}
+
 type CreateMountTargetRequest struct {
 	FileSystemId   string         `json:"fileSystemId" xml:"FileSystemId"`
 	IpAddress      string         `json:"ipAddress" xml:"IpAddress"`
@@ -272,6 +284,15 @@ type ModifyMountTargetSecurityGroupsRequest struct {
 	SecurityGroups SecurityGroups `json:"securityGroups" xml:"SecurityGroups"`
 }
 
+type MountSessionEndpoint struct {
+	AvailabilityZoneId string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	Ipv4Address        string    `json:"ipv4Address" xml:"Ipv4Address"`
+	Ipv6Address        string    `json:"ipv6Address" xml:"Ipv6Address"`
+	IssuedAt           time.Time `json:"issuedAt" xml:"IssuedAt"`
+	MountToken         string    `json:"mountToken" xml:"MountToken"`
+	Port               int32     `json:"port" xml:"Port"`
+}
+
 type MountTargetDescription struct {
 	AvailabilityZoneId   string `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	AvailabilityZoneName string `json:"availabilityZoneName" xml:"AvailabilityZoneName"`
@@ -282,6 +303,7 @@ type MountTargetDescription struct {
 	MountTargetId        string `json:"mountTargetId" xml:"MountTargetId"`
 	NetworkInterfaceId   string `json:"networkInterfaceId" xml:"NetworkInterfaceId"`
 	OwnerId              string `json:"ownerId" xml:"OwnerId"`
+	StatusMessage        string `json:"statusMessage" xml:"StatusMessage"`
 	SubnetId             string `json:"subnetId" xml:"SubnetId"`
 	VpcId                string `json:"vpcId" xml:"VpcId"`
 }
@@ -374,6 +396,8 @@ type DestinationsToCreate []*DestinationToCreate
 type FileSystemDescriptions []*FileSystemDescription
 
 type LifecyclePolicies []*LifecyclePolicy
+
+type MountSessionEndpoints []*MountSessionEndpoint
 
 type MountTargetDescriptions []*MountTargetDescription
 

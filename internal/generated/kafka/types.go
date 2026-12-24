@@ -10,6 +10,47 @@ type AmazonMskCluster struct {
 	MskClusterArn string `json:"mskClusterArn" xml:"MskClusterArn"`
 }
 
+type ApacheKafkaCluster struct {
+	ApacheKafkaClusterId  string `json:"apacheKafkaClusterId" xml:"ApacheKafkaClusterId"`
+	BootstrapBrokerString string `json:"bootstrapBrokerString" xml:"BootstrapBrokerString"`
+}
+
+type AssessmentFinding struct {
+	Category    string              `json:"category" xml:"Category"`
+	FindingId   string              `json:"findingId" xml:"FindingId"`
+	Message     string              `json:"message" xml:"Message"`
+	Remediation *FindingRemediation `json:"remediation" xml:"Remediation"`
+	Resource    string              `json:"resource" xml:"Resource"`
+	Severity    string              `json:"severity" xml:"Severity"`
+}
+
+type AssessmentInfo struct {
+	AssessmentArn  string          `json:"assessmentArn" xml:"AssessmentArn"`
+	AssessmentType string          `json:"assessmentType" xml:"AssessmentType"`
+	ClusterArn     string          `json:"clusterArn" xml:"ClusterArn"`
+	CreationTime   time.Time       `json:"creationTime" xml:"CreationTime"`
+	Status         string          `json:"status" xml:"Status"`
+	Tags           __mapOf__string `json:"tags" xml:"Tags"`
+}
+
+type AssessmentParameters struct {
+	TargetInstanceType string `json:"targetInstanceType" xml:"TargetInstanceType"`
+}
+
+type AssessmentSummary struct {
+	ByCategory          __mapOf__integer `json:"byCategory" xml:"ByCategory"`
+	BySeverity          __mapOf__integer `json:"bySeverity" xml:"BySeverity"`
+	FindingsCapped      bool             `json:"findingsCapped" xml:"FindingsCapped"`
+	HasBlockingFindings bool             `json:"hasBlockingFindings" xml:"HasBlockingFindings"`
+	TotalFindings       int32            `json:"totalFindings" xml:"TotalFindings"`
+}
+
+type AuthorizerLogs struct {
+	CloudWatchLogs *CloudWatchLogs `json:"cloudWatchLogs" xml:"CloudWatchLogs"`
+	Firehose       *Firehose       `json:"firehose" xml:"Firehose"`
+	S3             *S3             `json:"s3" xml:"S3"`
+}
+
 type BatchAssociateScramSecretRequest struct {
 	ClusterArn    string           `json:"clusterArn" xml:"ClusterArn"`
 	SecretArnList __listOf__string `json:"secretArnList" xml:"SecretArnList"`
@@ -60,6 +101,7 @@ type BrokerNodeGroupInfo struct {
 type BrokerNodeInfo struct {
 	AttachedENIId             string              `json:"attachedENIId" xml:"AttachedENIId"`
 	BrokerId                  float64             `json:"brokerId" xml:"BrokerId"`
+	BrokerNodeType            string              `json:"brokerNodeType" xml:"BrokerNodeType"`
 	ClientSubnet              string              `json:"clientSubnet" xml:"ClientSubnet"`
 	ClientVpcIpAddress        string              `json:"clientVpcIpAddress" xml:"ClientVpcIpAddress"`
 	CurrentBrokerSoftwareInfo *BrokerSoftwareInfo `json:"currentBrokerSoftwareInfo" xml:"CurrentBrokerSoftwareInfo"`
@@ -70,6 +112,36 @@ type BrokerSoftwareInfo struct {
 	ConfigurationArn      string `json:"configurationArn" xml:"ConfigurationArn"`
 	ConfigurationRevision int64  `json:"configurationRevision" xml:"ConfigurationRevision"`
 	KafkaVersion          string `json:"kafkaVersion" xml:"KafkaVersion"`
+}
+
+type BrokerTypeUpgradeInfo struct {
+	TopicReassignmentMode         string `json:"topicReassignmentMode" xml:"TopicReassignmentMode"`
+	TopicReassignmentOperationArn string `json:"topicReassignmentOperationArn" xml:"TopicReassignmentOperationArn"`
+}
+
+type Catalog struct {
+	CatalogArn        string `json:"catalogArn" xml:"CatalogArn"`
+	WarehouseLocation string `json:"warehouseLocation" xml:"WarehouseLocation"`
+}
+
+type ChannelInfo struct {
+	ChannelArn          string    `json:"channelArn" xml:"ChannelArn"`
+	ChannelName         string    `json:"channelName" xml:"ChannelName"`
+	ClusterOperationArn string    `json:"clusterOperationArn" xml:"ClusterOperationArn"`
+	CreationTime        time.Time `json:"creationTime" xml:"CreationTime"`
+	DestinationType     string    `json:"destinationType" xml:"DestinationType"`
+	Status              string    `json:"status" xml:"Status"`
+}
+
+type ChannelLoggingInfo struct {
+	CloudWatchLogs *CloudWatchLogs `json:"cloudWatchLogs" xml:"CloudWatchLogs"`
+	Firehose       *Firehose       `json:"firehose" xml:"Firehose"`
+	S3             *S3             `json:"s3" xml:"S3"`
+}
+
+type ChannelStateInfo struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
 }
 
 type ClientAuthentication struct {
@@ -130,18 +202,19 @@ type ClusterInfo struct {
 }
 
 type ClusterOperationInfo struct {
-	ClientRequestId   string                       `json:"clientRequestId" xml:"ClientRequestId"`
-	ClusterArn        string                       `json:"clusterArn" xml:"ClusterArn"`
-	CreationTime      time.Time                    `json:"creationTime" xml:"CreationTime"`
-	EndTime           time.Time                    `json:"endTime" xml:"EndTime"`
-	ErrorInfo         *ErrorInfo                   `json:"errorInfo" xml:"ErrorInfo"`
-	OperationArn      string                       `json:"operationArn" xml:"OperationArn"`
-	OperationState    string                       `json:"operationState" xml:"OperationState"`
-	OperationSteps    __listOfClusterOperationStep `json:"operationSteps" xml:"OperationSteps"`
-	OperationType     string                       `json:"operationType" xml:"OperationType"`
-	SourceClusterInfo *MutableClusterInfo          `json:"sourceClusterInfo" xml:"SourceClusterInfo"`
-	TargetClusterInfo *MutableClusterInfo          `json:"targetClusterInfo" xml:"TargetClusterInfo"`
-	VpcConnectionInfo *VpcConnectionInfo           `json:"vpcConnectionInfo" xml:"VpcConnectionInfo"`
+	BrokerTypeUpgradeInfo *BrokerTypeUpgradeInfo       `json:"brokerTypeUpgradeInfo" xml:"BrokerTypeUpgradeInfo"`
+	ClientRequestId       string                       `json:"clientRequestId" xml:"ClientRequestId"`
+	ClusterArn            string                       `json:"clusterArn" xml:"ClusterArn"`
+	CreationTime          time.Time                    `json:"creationTime" xml:"CreationTime"`
+	EndTime               time.Time                    `json:"endTime" xml:"EndTime"`
+	ErrorInfo             *ErrorInfo                   `json:"errorInfo" xml:"ErrorInfo"`
+	OperationArn          string                       `json:"operationArn" xml:"OperationArn"`
+	OperationState        string                       `json:"operationState" xml:"OperationState"`
+	OperationSteps        __listOfClusterOperationStep `json:"operationSteps" xml:"OperationSteps"`
+	OperationType         string                       `json:"operationType" xml:"OperationType"`
+	SourceClusterInfo     *MutableClusterInfo          `json:"sourceClusterInfo" xml:"SourceClusterInfo"`
+	TargetClusterInfo     *MutableClusterInfo          `json:"targetClusterInfo" xml:"TargetClusterInfo"`
+	VpcConnectionInfo     *VpcConnectionInfo           `json:"vpcConnectionInfo" xml:"VpcConnectionInfo"`
 }
 
 type ClusterOperationStep struct {
@@ -167,10 +240,11 @@ type ClusterOperationV2 struct {
 }
 
 type ClusterOperationV2Provisioned struct {
-	OperationSteps    __listOfClusterOperationStep `json:"operationSteps" xml:"OperationSteps"`
-	SourceClusterInfo *MutableClusterInfo          `json:"sourceClusterInfo" xml:"SourceClusterInfo"`
-	TargetClusterInfo *MutableClusterInfo          `json:"targetClusterInfo" xml:"TargetClusterInfo"`
-	VpcConnectionInfo *VpcConnectionInfo           `json:"vpcConnectionInfo" xml:"VpcConnectionInfo"`
+	BrokerTypeUpgradeInfo *BrokerTypeUpgradeInfo       `json:"brokerTypeUpgradeInfo" xml:"BrokerTypeUpgradeInfo"`
+	OperationSteps        __listOfClusterOperationStep `json:"operationSteps" xml:"OperationSteps"`
+	SourceClusterInfo     *MutableClusterInfo          `json:"sourceClusterInfo" xml:"SourceClusterInfo"`
+	TargetClusterInfo     *MutableClusterInfo          `json:"targetClusterInfo" xml:"TargetClusterInfo"`
+	VpcConnectionInfo     *VpcConnectionInfo           `json:"vpcConnectionInfo" xml:"VpcConnectionInfo"`
 }
 
 type ClusterOperationV2Serverless struct {
@@ -222,6 +296,7 @@ type ConnectivityInfo struct {
 }
 
 type ConsumerGroupReplication struct {
+	ConsumerGroupOffsetSyncMode     string                 `json:"consumerGroupOffsetSyncMode" xml:"ConsumerGroupOffsetSyncMode"`
 	ConsumerGroupsToExclude         __listOf__stringMax256 `json:"consumerGroupsToExclude" xml:"ConsumerGroupsToExclude"`
 	ConsumerGroupsToReplicate       __listOf__stringMax256 `json:"consumerGroupsToReplicate" xml:"ConsumerGroupsToReplicate"`
 	DetectAndCopyNewConsumerGroups  bool                   `json:"detectAndCopyNewConsumerGroups" xml:"DetectAndCopyNewConsumerGroups"`
@@ -237,6 +312,37 @@ type ConsumerGroupReplicationUpdate struct {
 
 type ControllerNodeInfo struct {
 	Endpoints __listOf__string `json:"endpoints" xml:"Endpoints"`
+}
+
+type CreateAssessmentRequest struct {
+	AssessmentParameters *AssessmentParameters `json:"assessmentParameters" xml:"AssessmentParameters"`
+	AssessmentType       string                `json:"assessmentType" xml:"AssessmentType"`
+	ClusterArn           string                `json:"clusterArn" xml:"ClusterArn"`
+	Tags                 __mapOf__string       `json:"tags" xml:"Tags"`
+}
+
+type CreateAssessmentResponse struct {
+	AssessmentArn  string    `json:"assessmentArn" xml:"AssessmentArn"`
+	AssessmentType string    `json:"assessmentType" xml:"AssessmentType"`
+	ClusterArn     string    `json:"clusterArn" xml:"ClusterArn"`
+	CreationTime   time.Time `json:"creationTime" xml:"CreationTime"`
+	Status         string    `json:"status" xml:"Status"`
+}
+
+type CreateChannelRequest struct {
+	ChannelName                     string                           `json:"channelName" xml:"ChannelName"`
+	ClusterArn                      string                           `json:"clusterArn" xml:"ClusterArn"`
+	EncryptionConfiguration         *EncryptionConfiguration         `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	IcebergDestinationConfiguration *IcebergDestinationConfiguration `json:"icebergDestinationConfiguration" xml:"IcebergDestinationConfiguration"`
+	LoggingInfo                     *ChannelLoggingInfo              `json:"loggingInfo" xml:"LoggingInfo"`
+	S3DestinationConfiguration      *S3DestinationConfiguration      `json:"s3DestinationConfiguration" xml:"S3DestinationConfiguration"`
+	Tags                            __mapOf__string                  `json:"tags" xml:"Tags"`
+	TopicConfigurationList          __listOfTopicConfiguration       `json:"topicConfigurationList" xml:"TopicConfigurationList"`
+}
+
+type CreateChannelResponse struct {
+	ChannelArn          string `json:"channelArn" xml:"ChannelArn"`
+	ClusterOperationArn string `json:"clusterOperationArn" xml:"ClusterOperationArn"`
 }
 
 type CreateClusterRequest struct {
@@ -293,6 +399,7 @@ type CreateConfigurationResponse struct {
 type CreateReplicatorRequest struct {
 	Description             string                  `json:"description" xml:"Description"`
 	KafkaClusters           __listOfKafkaCluster    `json:"kafkaClusters" xml:"KafkaClusters"`
+	LogDelivery             *LogDelivery            `json:"logDelivery" xml:"LogDelivery"`
 	ReplicationInfoList     __listOfReplicationInfo `json:"replicationInfoList" xml:"ReplicationInfoList"`
 	ReplicatorName          string                  `json:"replicatorName" xml:"ReplicatorName"`
 	ServiceExecutionRoleArn string                  `json:"serviceExecutionRoleArn" xml:"ServiceExecutionRoleArn"`
@@ -337,6 +444,32 @@ type CreateVpcConnectionResponse struct {
 	Tags             __mapOf__string  `json:"tags" xml:"Tags"`
 	VpcConnectionArn string           `json:"vpcConnectionArn" xml:"VpcConnectionArn"`
 	VpcId            string           `json:"vpcId" xml:"VpcId"`
+}
+
+type DeadLetterQueueS3 struct {
+	BucketArn           string `json:"bucketArn" xml:"BucketArn"`
+	ErrorOutputPrefix   string `json:"errorOutputPrefix" xml:"ErrorOutputPrefix"`
+	ExpectedBucketOwner string `json:"expectedBucketOwner" xml:"ExpectedBucketOwner"`
+}
+
+type DeleteAssessmentRequest struct {
+	AssessmentArn string `json:"assessmentArn" xml:"AssessmentArn"`
+	ClusterArn    string `json:"clusterArn" xml:"ClusterArn"`
+}
+
+type DeleteAssessmentResponse struct {
+	AssessmentArn string `json:"assessmentArn" xml:"AssessmentArn"`
+	Status        string `json:"status" xml:"Status"`
+}
+
+type DeleteChannelRequest struct {
+	ChannelArn string `json:"channelArn" xml:"ChannelArn"`
+	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
+}
+
+type DeleteChannelResponse struct {
+	ChannelArn          string `json:"channelArn" xml:"ChannelArn"`
+	ClusterOperationArn string `json:"clusterOperationArn" xml:"ClusterOperationArn"`
 }
 
 type DeleteClusterPolicyRequest struct {
@@ -393,6 +526,45 @@ type DeleteVpcConnectionRequest struct {
 type DeleteVpcConnectionResponse struct {
 	State            string `json:"state" xml:"State"`
 	VpcConnectionArn string `json:"vpcConnectionArn" xml:"VpcConnectionArn"`
+}
+
+type DescribeAssessmentRequest struct {
+	AssessmentArn string `json:"assessmentArn" xml:"AssessmentArn"`
+	ClusterArn    string `json:"clusterArn" xml:"ClusterArn"`
+}
+
+type DescribeAssessmentResponse struct {
+	AssessmentArn        string                `json:"assessmentArn" xml:"AssessmentArn"`
+	AssessmentParameters *AssessmentParameters `json:"assessmentParameters" xml:"AssessmentParameters"`
+	AssessmentType       string                `json:"assessmentType" xml:"AssessmentType"`
+	ClusterArn           string                `json:"clusterArn" xml:"ClusterArn"`
+	CompletionTime       time.Time             `json:"completionTime" xml:"CompletionTime"`
+	CreationTime         time.Time             `json:"creationTime" xml:"CreationTime"`
+	Status               string                `json:"status" xml:"Status"`
+	StatusMessage        string                `json:"statusMessage" xml:"StatusMessage"`
+	Summary              *AssessmentSummary    `json:"summary" xml:"Summary"`
+	Tags                 __mapOf__string       `json:"tags" xml:"Tags"`
+}
+
+type DescribeChannelRequest struct {
+	ChannelArn string `json:"channelArn" xml:"ChannelArn"`
+	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
+}
+
+type DescribeChannelResponse struct {
+	ChannelArn                      string                           `json:"channelArn" xml:"ChannelArn"`
+	ChannelName                     string                           `json:"channelName" xml:"ChannelName"`
+	ClusterOperationArn             string                           `json:"clusterOperationArn" xml:"ClusterOperationArn"`
+	CreationTime                    time.Time                        `json:"creationTime" xml:"CreationTime"`
+	DestinationType                 string                           `json:"destinationType" xml:"DestinationType"`
+	EncryptionConfiguration         *EncryptionConfiguration         `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	IcebergDestinationConfiguration *IcebergDestinationConfiguration `json:"icebergDestinationConfiguration" xml:"IcebergDestinationConfiguration"`
+	LoggingInfo                     *ChannelLoggingInfo              `json:"loggingInfo" xml:"LoggingInfo"`
+	S3DestinationConfiguration      *S3DestinationConfiguration      `json:"s3DestinationConfiguration" xml:"S3DestinationConfiguration"`
+	StateInfo                       *ChannelStateInfo                `json:"stateInfo" xml:"StateInfo"`
+	Status                          string                           `json:"status" xml:"Status"`
+	Tags                            __mapOf__string                  `json:"tags" xml:"Tags"`
+	TopicConfigurationList          __listOfTopicConfiguration       `json:"topicConfigurationList" xml:"TopicConfigurationList"`
 }
 
 type DescribeClusterOperationRequest struct {
@@ -463,6 +635,7 @@ type DescribeReplicatorResponse struct {
 	CurrentVersion          string                             `json:"currentVersion" xml:"CurrentVersion"`
 	IsReplicatorReference   bool                               `json:"isReplicatorReference" xml:"IsReplicatorReference"`
 	KafkaClusters           __listOfKafkaClusterDescription    `json:"kafkaClusters" xml:"KafkaClusters"`
+	LogDelivery             *LogDelivery                       `json:"logDelivery" xml:"LogDelivery"`
 	ReplicationInfoList     __listOfReplicationInfoDescription `json:"replicationInfoList" xml:"ReplicationInfoList"`
 	ReplicatorArn           string                             `json:"replicatorArn" xml:"ReplicatorArn"`
 	ReplicatorDescription   string                             `json:"replicatorDescription" xml:"ReplicatorDescription"`
@@ -486,18 +659,40 @@ type DescribeTopicPartitionsResponse struct {
 	Partitions __listOfTopicPartitionInfo `json:"partitions" xml:"Partitions"`
 }
 
+type DescribeTopicReassignmentRequest struct {
+	ClusterArn                    string `json:"clusterArn" xml:"ClusterArn"`
+	TopicReassignmentOperationArn string `json:"topicReassignmentOperationArn" xml:"TopicReassignmentOperationArn"`
+}
+
+type DescribeTopicReassignmentResponse struct {
+	ClusterArn                    string           `json:"clusterArn" xml:"ClusterArn"`
+	CompletedTopics               int32            `json:"completedTopics" xml:"CompletedTopics"`
+	CreationTime                  time.Time        `json:"creationTime" xml:"CreationTime"`
+	ErrorInfo                     *ErrorInfo       `json:"errorInfo" xml:"ErrorInfo"`
+	LastUpdateTime                time.Time        `json:"lastUpdateTime" xml:"LastUpdateTime"`
+	MigratedPartitions            int32            `json:"migratedPartitions" xml:"MigratedPartitions"`
+	Status                        string           `json:"status" xml:"Status"`
+	TargetInstanceType            string           `json:"targetInstanceType" xml:"TargetInstanceType"`
+	TopicReassignmentOperationArn string           `json:"topicReassignmentOperationArn" xml:"TopicReassignmentOperationArn"`
+	TopicsToExclude               __listOf__string `json:"topicsToExclude" xml:"TopicsToExclude"`
+	TopicsToInclude               __listOf__string `json:"topicsToInclude" xml:"TopicsToInclude"`
+	TotalPartitions               int32            `json:"totalPartitions" xml:"TotalPartitions"`
+	TotalTopics                   int32            `json:"totalTopics" xml:"TotalTopics"`
+}
+
 type DescribeTopicRequest struct {
 	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
 	TopicName  string `json:"topicName" xml:"TopicName"`
 }
 
 type DescribeTopicResponse struct {
-	Configs           string `json:"configs" xml:"Configs"`
-	PartitionCount    int32  `json:"partitionCount" xml:"PartitionCount"`
-	ReplicationFactor int32  `json:"replicationFactor" xml:"ReplicationFactor"`
-	Status            string `json:"status" xml:"Status"`
-	TopicArn          string `json:"topicArn" xml:"TopicArn"`
-	TopicName         string `json:"topicName" xml:"TopicName"`
+	Configs           string            `json:"configs" xml:"Configs"`
+	PartitionCount    int32             `json:"partitionCount" xml:"PartitionCount"`
+	ReplicaIds        __listOf__integer `json:"replicaIds" xml:"ReplicaIds"`
+	ReplicationFactor int32             `json:"replicationFactor" xml:"ReplicationFactor"`
+	Status            string            `json:"status" xml:"Status"`
+	TopicArn          string            `json:"topicArn" xml:"TopicArn"`
+	TopicName         string            `json:"topicName" xml:"TopicName"`
 }
 
 type DescribeVpcConnectionRequest struct {
@@ -516,6 +711,12 @@ type DescribeVpcConnectionResponse struct {
 	VpcId            string           `json:"vpcId" xml:"VpcId"`
 }
 
+type DestinationTable struct {
+	DestinationDatabaseName string         `json:"destinationDatabaseName" xml:"DestinationDatabaseName"`
+	DestinationTableName    string         `json:"destinationTableName" xml:"DestinationTableName"`
+	PartitionSpec           *PartitionSpec `json:"partitionSpec" xml:"PartitionSpec"`
+}
+
 type EBSStorageInfo struct {
 	ProvisionedThroughput *ProvisionedThroughput `json:"provisionedThroughput" xml:"ProvisionedThroughput"`
 	VolumeSize            int32                  `json:"volumeSize" xml:"VolumeSize"`
@@ -523,6 +724,10 @@ type EBSStorageInfo struct {
 
 type EncryptionAtRest struct {
 	DataVolumeKMSKeyId string `json:"dataVolumeKMSKeyId" xml:"DataVolumeKMSKeyId"`
+}
+
+type EncryptionConfiguration struct {
+	KmsKeyArn string `json:"kmsKeyArn" xml:"KmsKeyArn"`
 }
 
 type EncryptionInTransit struct {
@@ -538,6 +743,11 @@ type EncryptionInfo struct {
 type ErrorInfo struct {
 	ErrorCode   string `json:"errorCode" xml:"ErrorCode"`
 	ErrorString string `json:"errorString" xml:"ErrorString"`
+}
+
+type FindingRemediation struct {
+	Action           string `json:"action" xml:"Action"`
+	DocumentationUrl string `json:"documentationUrl" xml:"DocumentationUrl"`
 }
 
 type Firehose struct {
@@ -587,6 +797,22 @@ type Iam struct {
 	Enabled bool `json:"enabled" xml:"Enabled"`
 }
 
+type IcebergDestinationConfiguration struct {
+	AppendOnly              bool                     `json:"appendOnly" xml:"AppendOnly"`
+	Catalog                 *Catalog                 `json:"catalog" xml:"Catalog"`
+	CompressionType         string                   `json:"compressionType" xml:"CompressionType"`
+	DataFreshnessInSeconds  int32                    `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+	DeadLetterQueueS3       *DeadLetterQueueS3       `json:"deadLetterQueueS3" xml:"DeadLetterQueueS3"`
+	DestinationTableList    __listOfDestinationTable `json:"destinationTableList" xml:"DestinationTableList"`
+	SchemaEvolution         *SchemaEvolution         `json:"schemaEvolution" xml:"SchemaEvolution"`
+	ServiceExecutionRoleArn string                   `json:"serviceExecutionRoleArn" xml:"ServiceExecutionRoleArn"`
+	TableCreation           *TableCreation           `json:"tableCreation" xml:"TableCreation"`
+}
+
+type IcebergDestinationUpdate struct {
+	DataFreshnessInSeconds int32 `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+}
+
 type JmxExporter struct {
 	EnabledInBroker bool `json:"enabledInBroker" xml:"EnabledInBroker"`
 }
@@ -596,8 +822,17 @@ type JmxExporterInfo struct {
 }
 
 type KafkaCluster struct {
-	AmazonMskCluster *AmazonMskCluster            `json:"amazonMskCluster" xml:"AmazonMskCluster"`
-	VpcConfig        *KafkaClusterClientVpcConfig `json:"vpcConfig" xml:"VpcConfig"`
+	AmazonMskCluster     *AmazonMskCluster                 `json:"amazonMskCluster" xml:"AmazonMskCluster"`
+	ApacheKafkaCluster   *ApacheKafkaCluster               `json:"apacheKafkaCluster" xml:"ApacheKafkaCluster"`
+	ClientAuthentication *KafkaClusterClientAuthentication `json:"clientAuthentication" xml:"ClientAuthentication"`
+	EncryptionInTransit  *KafkaClusterEncryptionInTransit  `json:"encryptionInTransit" xml:"EncryptionInTransit"`
+	VpcConfig            *KafkaClusterClientVpcConfig      `json:"vpcConfig" xml:"VpcConfig"`
+}
+
+type KafkaClusterClientAuthentication struct {
+	MTLS            *KafkaClusterMTLSAuthentication            `json:"mTLS" xml:"MTLS"`
+	SaslOAuthBearer *KafkaClusterSaslOAuthBearerAuthentication `json:"saslOAuthBearer" xml:"SaslOAuthBearer"`
+	SaslScram       *KafkaClusterSaslScramAuthentication       `json:"saslScram" xml:"SaslScram"`
 }
 
 type KafkaClusterClientVpcConfig struct {
@@ -606,19 +841,101 @@ type KafkaClusterClientVpcConfig struct {
 }
 
 type KafkaClusterDescription struct {
-	AmazonMskCluster  *AmazonMskCluster            `json:"amazonMskCluster" xml:"AmazonMskCluster"`
-	KafkaClusterAlias string                       `json:"kafkaClusterAlias" xml:"KafkaClusterAlias"`
-	VpcConfig         *KafkaClusterClientVpcConfig `json:"vpcConfig" xml:"VpcConfig"`
+	AmazonMskCluster     *AmazonMskCluster                 `json:"amazonMskCluster" xml:"AmazonMskCluster"`
+	ApacheKafkaCluster   *ApacheKafkaCluster               `json:"apacheKafkaCluster" xml:"ApacheKafkaCluster"`
+	ClientAuthentication *KafkaClusterClientAuthentication `json:"clientAuthentication" xml:"ClientAuthentication"`
+	EncryptionInTransit  *KafkaClusterEncryptionInTransit  `json:"encryptionInTransit" xml:"EncryptionInTransit"`
+	KafkaClusterAlias    string                            `json:"kafkaClusterAlias" xml:"KafkaClusterAlias"`
+	VpcConfig            *KafkaClusterClientVpcConfig      `json:"vpcConfig" xml:"VpcConfig"`
+}
+
+type KafkaClusterEncryptionInTransit struct {
+	EncryptionType    string `json:"encryptionType" xml:"EncryptionType"`
+	RootCaCertificate string `json:"rootCaCertificate" xml:"RootCaCertificate"`
+}
+
+type KafkaClusterMTLSAuthentication struct {
+	SecretArn string `json:"secretArn" xml:"SecretArn"`
+}
+
+type KafkaClusterOAuthClientCredentials struct {
+	TokenRequestSecretArn string `json:"tokenRequestSecretArn" xml:"TokenRequestSecretArn"`
+}
+
+type KafkaClusterOAuthClientCredentialsAssertion struct {
+	Audience              string `json:"audience" xml:"Audience"`
+	SigningAlgorithm      string `json:"signingAlgorithm" xml:"SigningAlgorithm"`
+	TokenRequestSecretArn string `json:"tokenRequestSecretArn" xml:"TokenRequestSecretArn"`
+}
+
+type KafkaClusterOAuthIamJwtBearer struct {
+	Audience              string `json:"audience" xml:"Audience"`
+	SigningAlgorithm      string `json:"signingAlgorithm" xml:"SigningAlgorithm"`
+	TokenRequestSecretArn string `json:"tokenRequestSecretArn" xml:"TokenRequestSecretArn"`
+}
+
+type KafkaClusterSaslOAuthBearerAuthentication struct {
+	ClientCredentials                 *KafkaClusterOAuthClientCredentials          `json:"clientCredentials" xml:"ClientCredentials"`
+	ClientCredentialsAssertion        *KafkaClusterOAuthClientCredentialsAssertion `json:"clientCredentialsAssertion" xml:"ClientCredentialsAssertion"`
+	IamJwtBearer                      *KafkaClusterOAuthIamJwtBearer               `json:"iamJwtBearer" xml:"IamJwtBearer"`
+	Scope                             string                                       `json:"scope" xml:"Scope"`
+	TokenEndpointAuthenticationMethod string                                       `json:"tokenEndpointAuthenticationMethod" xml:"TokenEndpointAuthenticationMethod"`
+	TokenEndpointTlsCertificateArn    string                                       `json:"tokenEndpointTlsCertificateArn" xml:"TokenEndpointTlsCertificateArn"`
+	TokenEndpointUrl                  string                                       `json:"tokenEndpointUrl" xml:"TokenEndpointUrl"`
+}
+
+type KafkaClusterSaslScramAuthentication struct {
+	Mechanism string `json:"mechanism" xml:"Mechanism"`
+	SecretArn string `json:"secretArn" xml:"SecretArn"`
 }
 
 type KafkaClusterSummary struct {
-	AmazonMskCluster  *AmazonMskCluster `json:"amazonMskCluster" xml:"AmazonMskCluster"`
-	KafkaClusterAlias string            `json:"kafkaClusterAlias" xml:"KafkaClusterAlias"`
+	AmazonMskCluster   *AmazonMskCluster   `json:"amazonMskCluster" xml:"AmazonMskCluster"`
+	ApacheKafkaCluster *ApacheKafkaCluster `json:"apacheKafkaCluster" xml:"ApacheKafkaCluster"`
+	KafkaClusterAlias  string              `json:"kafkaClusterAlias" xml:"KafkaClusterAlias"`
 }
 
 type KafkaVersion struct {
 	Status  string `json:"status" xml:"Status"`
 	Version string `json:"version" xml:"Version"`
+}
+
+type ListAssessmentFindingsRequest struct {
+	AssessmentArn string `json:"assessmentArn" xml:"AssessmentArn"`
+	Category      string `json:"category" xml:"Category"`
+	ClusterArn    string `json:"clusterArn" xml:"ClusterArn"`
+	MaxResults    int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken     string `json:"nextToken" xml:"NextToken"`
+	Severity      string `json:"severity" xml:"Severity"`
+}
+
+type ListAssessmentFindingsResponse struct {
+	Findings  __listOfAssessmentFinding `json:"findings" xml:"Findings"`
+	NextToken string                    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAssessmentsRequest struct {
+	AssessmentType string `json:"assessmentType" xml:"AssessmentType"`
+	ClusterArn     string `json:"clusterArn" xml:"ClusterArn"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAssessmentsResponse struct {
+	Assessments __listOfAssessmentInfo `json:"assessments" xml:"Assessments"`
+	NextToken   string                 `json:"nextToken" xml:"NextToken"`
+}
+
+type ListChannelsRequest struct {
+	ClusterArn      string `json:"clusterArn" xml:"ClusterArn"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+	TopicNameFilter string `json:"topicNameFilter" xml:"TopicNameFilter"`
+}
+
+type ListChannelsResponse struct {
+	Channels  __listOfChannelInfo `json:"channels" xml:"Channels"`
+	NextToken string              `json:"nextToken" xml:"NextToken"`
 }
 
 type ListClientVpcConnectionsRequest struct {
@@ -749,6 +1066,18 @@ type ListTagsForResourceResponse struct {
 	Tags __mapOf__string `json:"tags" xml:"Tags"`
 }
 
+type ListTopicReassignmentsRequest struct {
+	ClusterArn   string `json:"clusterArn" xml:"ClusterArn"`
+	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+	StatusFilter string `json:"statusFilter" xml:"StatusFilter"`
+}
+
+type ListTopicReassignmentsResponse struct {
+	NextToken     string                        `json:"nextToken" xml:"NextToken"`
+	Reassignments __listOfTopicReassignmentInfo `json:"reassignments" xml:"Reassignments"`
+}
+
 type ListTopicsRequest struct {
 	ClusterArn      string `json:"clusterArn" xml:"ClusterArn"`
 	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
@@ -771,8 +1100,13 @@ type ListVpcConnectionsResponse struct {
 	VpcConnections __listOfVpcConnection `json:"vpcConnections" xml:"VpcConnections"`
 }
 
+type LogDelivery struct {
+	ReplicatorLogDelivery *ReplicatorLogDelivery `json:"replicatorLogDelivery" xml:"ReplicatorLogDelivery"`
+}
+
 type LoggingInfo struct {
-	BrokerLogs *BrokerLogs `json:"brokerLogs" xml:"BrokerLogs"`
+	AuthorizerLogs *AuthorizerLogs `json:"authorizerLogs" xml:"AuthorizerLogs"`
+	BrokerLogs     *BrokerLogs     `json:"brokerLogs" xml:"BrokerLogs"`
 }
 
 type MutableClusterInfo struct {
@@ -790,6 +1124,7 @@ type MutableClusterInfo struct {
 	OpenMonitoring        *OpenMonitoring             `json:"openMonitoring" xml:"OpenMonitoring"`
 	Rebalancing           *Rebalancing                `json:"rebalancing" xml:"Rebalancing"`
 	StorageMode           string                      `json:"storageMode" xml:"StorageMode"`
+	ZookeeperAccess       *ZookeeperAccess            `json:"zookeeperAccess" xml:"ZookeeperAccess"`
 }
 
 type NodeExporter struct {
@@ -816,6 +1151,15 @@ type OpenMonitoring struct {
 
 type OpenMonitoringInfo struct {
 	Prometheus *PrometheusInfo `json:"prometheus" xml:"Prometheus"`
+}
+
+type PartitionSource struct {
+	SourceName string `json:"sourceName" xml:"SourceName"`
+}
+
+type PartitionSpec struct {
+	PartitionStrategy string                  `json:"partitionStrategy" xml:"PartitionStrategy"`
+	SourceList        __listOfPartitionSource `json:"sourceList" xml:"SourceList"`
 }
 
 type Prometheus struct {
@@ -891,6 +1235,14 @@ type RebootBrokerResponse struct {
 	ClusterOperationArn string `json:"clusterOperationArn" xml:"ClusterOperationArn"`
 }
 
+type RecordConverter struct {
+	ValueConverter string `json:"valueConverter" xml:"ValueConverter"`
+}
+
+type RecordSchema struct {
+	GsrArn string `json:"gsrArn" xml:"GsrArn"`
+}
+
 type RejectClientVpcConnectionRequest struct {
 	ClusterArn       string `json:"clusterArn" xml:"ClusterArn"`
 	VpcConnectionArn string `json:"vpcConnectionArn" xml:"VpcConnectionArn"`
@@ -902,8 +1254,10 @@ type RejectClientVpcConnectionResponse struct {
 type ReplicationInfo struct {
 	ConsumerGroupReplication *ConsumerGroupReplication `json:"consumerGroupReplication" xml:"ConsumerGroupReplication"`
 	SourceKafkaClusterArn    string                    `json:"sourceKafkaClusterArn" xml:"SourceKafkaClusterArn"`
+	SourceKafkaClusterId     string                    `json:"sourceKafkaClusterId" xml:"SourceKafkaClusterId"`
 	TargetCompressionType    string                    `json:"targetCompressionType" xml:"TargetCompressionType"`
 	TargetKafkaClusterArn    string                    `json:"targetKafkaClusterArn" xml:"TargetKafkaClusterArn"`
+	TargetKafkaClusterId     string                    `json:"targetKafkaClusterId" xml:"TargetKafkaClusterId"`
 	TopicReplication         *TopicReplication         `json:"topicReplication" xml:"TopicReplication"`
 }
 
@@ -933,6 +1287,28 @@ type ReplicationTopicNameConfiguration struct {
 	Type string `json:"type" xml:"Type"`
 }
 
+type ReplicatorCloudWatchLogs struct {
+	Enabled  bool   `json:"enabled" xml:"Enabled"`
+	LogGroup string `json:"logGroup" xml:"LogGroup"`
+}
+
+type ReplicatorFirehose struct {
+	DeliveryStream string `json:"deliveryStream" xml:"DeliveryStream"`
+	Enabled        bool   `json:"enabled" xml:"Enabled"`
+}
+
+type ReplicatorLogDelivery struct {
+	CloudWatchLogs *ReplicatorCloudWatchLogs `json:"cloudWatchLogs" xml:"CloudWatchLogs"`
+	Firehose       *ReplicatorFirehose       `json:"firehose" xml:"Firehose"`
+	S3             *ReplicatorS3             `json:"s3" xml:"S3"`
+}
+
+type ReplicatorS3 struct {
+	Bucket  string `json:"bucket" xml:"Bucket"`
+	Enabled bool   `json:"enabled" xml:"Enabled"`
+	Prefix  string `json:"prefix" xml:"Prefix"`
+}
+
 type ReplicatorSummary struct {
 	CreationTime               time.Time                      `json:"creationTime" xml:"CreationTime"`
 	CurrentVersion             string                         `json:"currentVersion" xml:"CurrentVersion"`
@@ -951,9 +1327,33 @@ type S3 struct {
 	Prefix  string `json:"prefix" xml:"Prefix"`
 }
 
+type S3DestinationConfiguration struct {
+	DataFreshnessInSeconds  int32              `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+	DeadLetterQueueS3       *DeadLetterQueueS3 `json:"deadLetterQueueS3" xml:"DeadLetterQueueS3"`
+	ServiceExecutionRoleArn string             `json:"serviceExecutionRoleArn" xml:"ServiceExecutionRoleArn"`
+	Storage                 *S3Storage         `json:"storage" xml:"Storage"`
+}
+
+type S3DestinationUpdate struct {
+	DataFreshnessInSeconds int32 `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+}
+
+type S3Storage struct {
+	BucketArn           string `json:"bucketArn" xml:"BucketArn"`
+	CompressionType     string `json:"compressionType" xml:"CompressionType"`
+	ExpectedBucketOwner string `json:"expectedBucketOwner" xml:"ExpectedBucketOwner"`
+	OutputKeyTemplate   string `json:"outputKeyTemplate" xml:"OutputKeyTemplate"`
+	OutputPrefix        string `json:"outputPrefix" xml:"OutputPrefix"`
+	StorageClass        string `json:"storageClass" xml:"StorageClass"`
+}
+
 type Sasl struct {
 	Iam   *Iam   `json:"iam" xml:"Iam"`
 	Scram *Scram `json:"scram" xml:"Scram"`
+}
+
+type SchemaEvolution struct {
+	EnableSchemaEvolution bool `json:"enableSchemaEvolution" xml:"EnableSchemaEvolution"`
 }
 
 type Scram struct {
@@ -986,13 +1386,41 @@ type ServerlessSasl struct {
 type SmithyUnit struct {
 }
 
+type StartTopicReassignmentRequest struct {
+	ClientToken        string                     `json:"clientToken" xml:"ClientToken"`
+	ClusterArn         string                     `json:"clusterArn" xml:"ClusterArn"`
+	TargetInstanceType string                     `json:"targetInstanceType" xml:"TargetInstanceType"`
+	TopicsToExclude    __listOf__stringMin1Max256 `json:"topicsToExclude" xml:"TopicsToExclude"`
+	TopicsToInclude    __listOf__stringMin1Max256 `json:"topicsToInclude" xml:"TopicsToInclude"`
+}
+
+type StartTopicReassignmentResponse struct {
+	ClusterArn                    string `json:"clusterArn" xml:"ClusterArn"`
+	Status                        string `json:"status" xml:"Status"`
+	TopicReassignmentOperationArn string `json:"topicReassignmentOperationArn" xml:"TopicReassignmentOperationArn"`
+}
+
 type StateInfo struct {
 	Code    string `json:"code" xml:"Code"`
 	Message string `json:"message" xml:"Message"`
 }
 
+type StopTopicReassignmentRequest struct {
+	ClusterArn                    string `json:"clusterArn" xml:"ClusterArn"`
+	TopicReassignmentOperationArn string `json:"topicReassignmentOperationArn" xml:"TopicReassignmentOperationArn"`
+}
+
+type StopTopicReassignmentResponse struct {
+	Status                        string `json:"status" xml:"Status"`
+	TopicReassignmentOperationArn string `json:"topicReassignmentOperationArn" xml:"TopicReassignmentOperationArn"`
+}
+
 type StorageInfo struct {
 	EbsStorageInfo *EBSStorageInfo `json:"ebsStorageInfo" xml:"EbsStorageInfo"`
+}
+
+type TableCreation struct {
+	EnableTableCreation bool `json:"enableTableCreation" xml:"EnableTableCreation"`
 }
 
 type TagResourceRequest struct {
@@ -1005,12 +1433,19 @@ type Tls struct {
 	Enabled                     bool             `json:"enabled" xml:"Enabled"`
 }
 
+type TopicConfiguration struct {
+	RecordConverter *RecordConverter `json:"recordConverter" xml:"RecordConverter"`
+	RecordSchema    *RecordSchema    `json:"recordSchema" xml:"RecordSchema"`
+	TopicArn        string           `json:"topicArn" xml:"TopicArn"`
+}
+
 type TopicInfo struct {
-	OutOfSyncReplicaCount int32  `json:"outOfSyncReplicaCount" xml:"OutOfSyncReplicaCount"`
-	PartitionCount        int32  `json:"partitionCount" xml:"PartitionCount"`
-	ReplicationFactor     int32  `json:"replicationFactor" xml:"ReplicationFactor"`
-	TopicArn              string `json:"topicArn" xml:"TopicArn"`
-	TopicName             string `json:"topicName" xml:"TopicName"`
+	OutOfSyncReplicaCount int32             `json:"outOfSyncReplicaCount" xml:"OutOfSyncReplicaCount"`
+	PartitionCount        int32             `json:"partitionCount" xml:"PartitionCount"`
+	ReplicaIds            __listOf__integer `json:"replicaIds" xml:"ReplicaIds"`
+	ReplicationFactor     int32             `json:"replicationFactor" xml:"ReplicationFactor"`
+	TopicArn              string            `json:"topicArn" xml:"TopicArn"`
+	TopicName             string            `json:"topicName" xml:"TopicName"`
 }
 
 type TopicPartitionInfo struct {
@@ -1018,6 +1453,15 @@ type TopicPartitionInfo struct {
 	Leader    int32             `json:"leader" xml:"Leader"`
 	Partition int32             `json:"partition" xml:"Partition"`
 	Replicas  __listOf__integer `json:"replicas" xml:"Replicas"`
+}
+
+type TopicReassignmentInfo struct {
+	CompletedTopics               int32     `json:"completedTopics" xml:"CompletedTopics"`
+	CreationTime                  time.Time `json:"creationTime" xml:"CreationTime"`
+	Status                        string    `json:"status" xml:"Status"`
+	TargetInstanceType            string    `json:"targetInstanceType" xml:"TargetInstanceType"`
+	TopicReassignmentOperationArn string    `json:"topicReassignmentOperationArn" xml:"TopicReassignmentOperationArn"`
+	TotalTopics                   int32     `json:"totalTopics" xml:"TotalTopics"`
 }
 
 type TopicReplication struct {
@@ -1079,10 +1523,23 @@ type UpdateBrokerTypeRequest struct {
 	ClusterArn         string `json:"clusterArn" xml:"ClusterArn"`
 	CurrentVersion     string `json:"currentVersion" xml:"CurrentVersion"`
 	TargetInstanceType string `json:"targetInstanceType" xml:"TargetInstanceType"`
+	TopicReassignment  string `json:"topicReassignment" xml:"TopicReassignment"`
 }
 
 type UpdateBrokerTypeResponse struct {
 	ClusterArn          string `json:"clusterArn" xml:"ClusterArn"`
+	ClusterOperationArn string `json:"clusterOperationArn" xml:"ClusterOperationArn"`
+}
+
+type UpdateChannelRequest struct {
+	ChannelArn               string                    `json:"channelArn" xml:"ChannelArn"`
+	ClusterArn               string                    `json:"clusterArn" xml:"ClusterArn"`
+	IcebergDestinationUpdate *IcebergDestinationUpdate `json:"icebergDestinationUpdate" xml:"IcebergDestinationUpdate"`
+	S3DestinationUpdate      *S3DestinationUpdate      `json:"s3DestinationUpdate" xml:"S3DestinationUpdate"`
+}
+
+type UpdateChannelResponse struct {
+	ChannelArn          string `json:"channelArn" xml:"ChannelArn"`
 	ClusterOperationArn string `json:"clusterOperationArn" xml:"ClusterOperationArn"`
 }
 
@@ -1124,6 +1581,7 @@ type UpdateConnectivityRequest struct {
 	ClusterArn       string            `json:"clusterArn" xml:"ClusterArn"`
 	ConnectivityInfo *ConnectivityInfo `json:"connectivityInfo" xml:"ConnectivityInfo"`
 	CurrentVersion   string            `json:"currentVersion" xml:"CurrentVersion"`
+	ZookeeperAccess  *ZookeeperAccess  `json:"zookeeperAccess" xml:"ZookeeperAccess"`
 }
 
 type UpdateConnectivityResponse struct {
@@ -1158,9 +1616,12 @@ type UpdateRebalancingResponse struct {
 type UpdateReplicationInfoRequest struct {
 	ConsumerGroupReplication *ConsumerGroupReplicationUpdate `json:"consumerGroupReplication" xml:"ConsumerGroupReplication"`
 	CurrentVersion           string                          `json:"currentVersion" xml:"CurrentVersion"`
+	LogDelivery              *LogDelivery                    `json:"logDelivery" xml:"LogDelivery"`
 	ReplicatorArn            string                          `json:"replicatorArn" xml:"ReplicatorArn"`
 	SourceKafkaClusterArn    string                          `json:"sourceKafkaClusterArn" xml:"SourceKafkaClusterArn"`
+	SourceKafkaClusterId     string                          `json:"sourceKafkaClusterId" xml:"SourceKafkaClusterId"`
 	TargetKafkaClusterArn    string                          `json:"targetKafkaClusterArn" xml:"TargetKafkaClusterArn"`
+	TargetKafkaClusterId     string                          `json:"targetKafkaClusterId" xml:"TargetKafkaClusterId"`
 	TopicReplication         *TopicReplicationUpdate         `json:"topicReplication" xml:"TopicReplication"`
 }
 
@@ -1266,6 +1727,10 @@ type VpcConnectivityTls struct {
 	Enabled bool `json:"enabled" xml:"Enabled"`
 }
 
+type ZookeeperAccess struct {
+	Enabled bool `json:"enabled" xml:"Enabled"`
+}
+
 type ZookeeperNodeInfo struct {
 	AttachedENIId      string           `json:"attachedENIId" xml:"AttachedENIId"`
 	ClientVpcIpAddress string           `json:"clientVpcIpAddress" xml:"ClientVpcIpAddress"`
@@ -1274,7 +1739,13 @@ type ZookeeperNodeInfo struct {
 	ZookeeperVersion   string           `json:"zookeeperVersion" xml:"ZookeeperVersion"`
 }
 
+type __listOfAssessmentFinding []*AssessmentFinding
+
+type __listOfAssessmentInfo []*AssessmentInfo
+
 type __listOfBrokerEBSVolumeInfo []*BrokerEBSVolumeInfo
+
+type __listOfChannelInfo []*ChannelInfo
 
 type __listOfClientVpcConnection []*ClientVpcConnection
 
@@ -1294,6 +1765,8 @@ type __listOfConfiguration []*Configuration
 
 type __listOfConfigurationRevision []*ConfigurationRevision
 
+type __listOfDestinationTable []*DestinationTable
+
 type __listOfKafkaCluster []*KafkaCluster
 
 type __listOfKafkaClusterDescription []*KafkaClusterDescription
@@ -1304,6 +1777,8 @@ type __listOfKafkaVersion []*KafkaVersion
 
 type __listOfNodeInfo []*NodeInfo
 
+type __listOfPartitionSource []*PartitionSource
+
 type __listOfReplicationInfo []*ReplicationInfo
 
 type __listOfReplicationInfoDescription []*ReplicationInfoDescription
@@ -1312,9 +1787,13 @@ type __listOfReplicationInfoSummary []*ReplicationInfoSummary
 
 type __listOfReplicatorSummary []*ReplicatorSummary
 
+type __listOfTopicConfiguration []*TopicConfiguration
+
 type __listOfTopicInfo []*TopicInfo
 
 type __listOfTopicPartitionInfo []*TopicPartitionInfo
+
+type __listOfTopicReassignmentInfo []*TopicReassignmentInfo
 
 type __listOfUnprocessedScramSecret []*UnprocessedScramSecret
 
@@ -1331,5 +1810,9 @@ type __listOf__string []string
 type __listOf__stringMax249 []string
 
 type __listOf__stringMax256 []string
+
+type __listOf__stringMin1Max256 []string
+
+type __mapOf__integer map[string]int32
 
 type __mapOf__string map[string]string

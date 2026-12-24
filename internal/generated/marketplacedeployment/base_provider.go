@@ -11,12 +11,28 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) GetDeploymentConfiguration(ctx context.Context, input *GetDeploymentConfigurationRequest) (*GetDeploymentConfigurationResponse, error) {
+	return nil, fmt.Errorf("GetDeploymentConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDeploymentConfigurationJob(ctx context.Context, input *GetDeploymentConfigurationJobRequest) (*GetDeploymentConfigurationJobResponse, error) {
+	return nil, fmt.Errorf("GetDeploymentConfigurationJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDeploymentConfigurationJobs(ctx context.Context, input *ListDeploymentConfigurationJobsRequest) (*ListDeploymentConfigurationJobsResponse, error) {
+	return nil, fmt.Errorf("ListDeploymentConfigurationJobs: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutDeploymentParameter(ctx context.Context, input *PutDeploymentParameterRequest) (*PutDeploymentParameterResponse, error) {
 	return nil, fmt.Errorf("PutDeploymentParameter: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartDeploymentConfigurationJob(ctx context.Context, input *StartDeploymentConfigurationJobRequest) (*StartDeploymentConfigurationJobResponse, error) {
+	return nil, fmt.Errorf("StartDeploymentConfigurationJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {

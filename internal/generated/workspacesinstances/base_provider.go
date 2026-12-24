@@ -55,6 +55,10 @@ func (b *BaseProvider) ListWorkspaceInstances(ctx context.Context, input *ListWo
 	return nil, fmt.Errorf("ListWorkspaceInstances: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ModifyVolume(ctx context.Context, input *ModifyVolumeRequest) (*ModifyVolumeResponse, error) {
+	return nil, fmt.Errorf("ModifyVolume: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {
 	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
 }

@@ -59,6 +59,10 @@ func (b *BaseProvider) PutResourcePolicy(ctx context.Context, input *PutResource
 	return nil, fmt.Errorf("PutResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartAssessment(ctx context.Context, input *StartAssessmentRequest) (*StartAssessmentResponse, error) {
+	return nil, fmt.Errorf("StartAssessment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartChangeSet(ctx context.Context, input *StartChangeSetRequest) (*StartChangeSetResponse, error) {
 	return nil, fmt.Errorf("StartChangeSet: %w", ErrNotImplemented)
 }

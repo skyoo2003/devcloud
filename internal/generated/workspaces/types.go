@@ -32,6 +32,12 @@ type AccountLink struct {
 	TargetAccountId   string `json:"targetAccountId" xml:"TargetAccountId"`
 }
 
+type AccountModel struct {
+	ModelId string `json:"modelId" xml:"ModelId"`
+	Name    string `json:"name" xml:"Name"`
+	Status  string `json:"status" xml:"Status"`
+}
+
 type AccountModification struct {
 	DedicatedTenancyManagementCidrRange string    `json:"dedicatedTenancyManagementCidrRange" xml:"DedicatedTenancyManagementCidrRange"`
 	DedicatedTenancySupport             string    `json:"dedicatedTenancySupport" xml:"DedicatedTenancySupport"`
@@ -44,6 +50,178 @@ type AccountModification struct {
 type ActiveDirectoryConfig struct {
 	DomainName              string `json:"domainName" xml:"DomainName"`
 	ServiceAccountSecretArn string `json:"serviceAccountSecretArn" xml:"ServiceAccountSecretArn"`
+}
+
+type AgentEnforcedPolicy struct {
+	CreatedAt  time.Time `json:"createdAt" xml:"CreatedAt"`
+	Id         string    `json:"id" xml:"Id"`
+	Name       string    `json:"name" xml:"Name"`
+	Owner      string    `json:"owner" xml:"Owner"`
+	PolicyBody string    `json:"policyBody" xml:"PolicyBody"`
+}
+
+type AgentEnforcedPolicyAssociation struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+	PolicyId     string `json:"policyId" xml:"PolicyId"`
+	SyncStatus   string `json:"syncStatus" xml:"SyncStatus"`
+}
+
+type AgentEnforcedPolicyError struct {
+	ErrorCode string `json:"errorCode" xml:"ErrorCode"`
+	Message   string `json:"message" xml:"Message"`
+	PolicyId  string `json:"policyId" xml:"PolicyId"`
+}
+
+type AgentEnforcedPolicyListSummary struct {
+	Id    string `json:"id" xml:"Id"`
+	Name  string `json:"name" xml:"Name"`
+	Owner string `json:"owner" xml:"Owner"`
+}
+
+type AgentEnforcedPolicySummary struct {
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	Id        string    `json:"id" xml:"Id"`
+	Name      string    `json:"name" xml:"Name"`
+	Owner     string    `json:"owner" xml:"Owner"`
+}
+
+type AgentRuntime struct {
+	Id   string `json:"id" xml:"Id"`
+	Name string `json:"name" xml:"Name"`
+}
+
+type AgentRuntimeError struct {
+	AgentRuntimeId string `json:"agentRuntimeId" xml:"AgentRuntimeId"`
+	ErrorCode      string `json:"errorCode" xml:"ErrorCode"`
+	Message        string `json:"message" xml:"Message"`
+}
+
+type AgenticAccountSetup struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+	Status       string `json:"status" xml:"Status"`
+}
+
+type AgenticConnector struct {
+	ActivationStatus string                       `json:"activationStatus" xml:"ActivationStatus"`
+	AllowedTools     AgenticConnectorToolNames    `json:"allowedTools" xml:"AllowedTools"`
+	ApiKeySecretArn  string                       `json:"apiKeySecretArn" xml:"ApiKeySecretArn"`
+	Args             AgenticConnectorArguments    `json:"args" xml:"Args"`
+	AuthType         string                       `json:"authType" xml:"AuthType"`
+	BlockedTools     AgenticConnectorToolNames    `json:"blockedTools" xml:"BlockedTools"`
+	Command          string                       `json:"command" xml:"Command"`
+	CreatedAt        time.Time                    `json:"createdAt" xml:"CreatedAt"`
+	Description      string                       `json:"description" xml:"Description"`
+	Id               string                       `json:"id" xml:"Id"`
+	Name             string                       `json:"name" xml:"Name"`
+	OAuthConfig      *AgenticConnectorOAuthConfig `json:"oAuthConfig" xml:"OAuthConfig"`
+	ServerType       string                       `json:"serverType" xml:"ServerType"`
+	UpdatedAt        time.Time                    `json:"updatedAt" xml:"UpdatedAt"`
+	Url              string                       `json:"url" xml:"Url"`
+}
+
+type AgenticConnectorError struct {
+	AgenticConnectorId string `json:"agenticConnectorId" xml:"AgenticConnectorId"`
+	ErrorCode          string `json:"errorCode" xml:"ErrorCode"`
+	Message            string `json:"message" xml:"Message"`
+}
+
+type AgenticConnectorOAuthConfig struct {
+	AuthorizationUrl string      `json:"authorizationUrl" xml:"AuthorizationUrl"`
+	ClientId         string      `json:"clientId" xml:"ClientId"`
+	ClientSecretArn  string      `json:"clientSecretArn" xml:"ClientSecretArn"`
+	Scopes           OAuthScopes `json:"scopes" xml:"Scopes"`
+	TokenUrl         string      `json:"tokenUrl" xml:"TokenUrl"`
+}
+
+type AgenticConnectorSummary struct {
+	ActivationStatus string `json:"activationStatus" xml:"ActivationStatus"`
+	AuthType         string `json:"authType" xml:"AuthType"`
+	Description      string `json:"description" xml:"Description"`
+	Id               string `json:"id" xml:"Id"`
+	Name             string `json:"name" xml:"Name"`
+	ServerType       string `json:"serverType" xml:"ServerType"`
+}
+
+type AgenticContext struct {
+	ContextBody          string    `json:"contextBody" xml:"ContextBody"`
+	ContextBodySizeBytes int32     `json:"contextBodySizeBytes" xml:"ContextBodySizeBytes"`
+	ContextType          string    `json:"contextType" xml:"ContextType"`
+	CreatedAt            time.Time `json:"createdAt" xml:"CreatedAt"`
+	Description          string    `json:"description" xml:"Description"`
+	Id                   string    `json:"id" xml:"Id"`
+	Name                 string    `json:"name" xml:"Name"`
+	TargetFilePath       string    `json:"targetFilePath" xml:"TargetFilePath"`
+	UpdatedAt            time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AgenticContextError struct {
+	AgenticContextId string `json:"agenticContextId" xml:"AgenticContextId"`
+	ErrorCode        string `json:"errorCode" xml:"ErrorCode"`
+	Message          string `json:"message" xml:"Message"`
+}
+
+type AgenticContextMetadata struct {
+	ContextBodySizeBytes int32     `json:"contextBodySizeBytes" xml:"ContextBodySizeBytes"`
+	ContextType          string    `json:"contextType" xml:"ContextType"`
+	CreatedAt            time.Time `json:"createdAt" xml:"CreatedAt"`
+	Description          string    `json:"description" xml:"Description"`
+	Id                   string    `json:"id" xml:"Id"`
+	Name                 string    `json:"name" xml:"Name"`
+	TargetFilePath       string    `json:"targetFilePath" xml:"TargetFilePath"`
+	UpdatedAt            time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AgenticContextSummary struct {
+	ContextType string `json:"contextType" xml:"ContextType"`
+	Description string `json:"description" xml:"Description"`
+	Id          string `json:"id" xml:"Id"`
+	Name        string `json:"name" xml:"Name"`
+}
+
+type AgenticPersonaConfiguration struct {
+	AgentEnforcedPolicyId     string                 `json:"agentEnforcedPolicyId" xml:"AgentEnforcedPolicyId"`
+	AgentRuntimeId            string                 `json:"agentRuntimeId" xml:"AgentRuntimeId"`
+	AgenticConnectorIds       AgenticConnectorIdList `json:"agenticConnectorIds" xml:"AgenticConnectorIds"`
+	AgenticContextIds         AgenticContextIdList   `json:"agenticContextIds" xml:"AgenticContextIds"`
+	AgenticManagementMode     string                 `json:"agenticManagementMode" xml:"AgenticManagementMode"`
+	CreatedAt                 time.Time              `json:"createdAt" xml:"CreatedAt"`
+	Description               string                 `json:"description" xml:"Description"`
+	Id                        string                 `json:"id" xml:"Id"`
+	ModelIds                  AgenticModelIdList     `json:"modelIds" xml:"ModelIds"`
+	Name                      string                 `json:"name" xml:"Name"`
+	WorkspaceEnforcedPolicyId string                 `json:"workspaceEnforcedPolicyId" xml:"WorkspaceEnforcedPolicyId"`
+}
+
+type AgenticPersonaConfigurationError struct {
+	AgenticPersonaConfigurationId string `json:"agenticPersonaConfigurationId" xml:"AgenticPersonaConfigurationId"`
+	ErrorCode                     string `json:"errorCode" xml:"ErrorCode"`
+	Message                       string `json:"message" xml:"Message"`
+}
+
+type AgenticPersonaConfigurationSummary struct {
+	AgenticManagementMode string `json:"agenticManagementMode" xml:"AgenticManagementMode"`
+	Description           string `json:"description" xml:"Description"`
+	Id                    string `json:"id" xml:"Id"`
+	Name                  string `json:"name" xml:"Name"`
+}
+
+type AgenticRuntimeState struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+	Status       string `json:"status" xml:"Status"`
+}
+
+type AgenticWorkspaceConfiguration struct {
+	AgentEnforcedPolicy     *AgentEnforcedPolicyAssociation     `json:"agentEnforcedPolicy" xml:"AgentEnforcedPolicy"`
+	AgentRuntime            *WorkspaceAgentRuntime              `json:"agentRuntime" xml:"AgentRuntime"`
+	AgenticManagementMode   string                              `json:"agenticManagementMode" xml:"AgenticManagementMode"`
+	AgenticRuntimeState     *AgenticRuntimeState                `json:"agenticRuntimeState" xml:"AgenticRuntimeState"`
+	Connectors              WorkspaceAgenticConnectorList       `json:"connectors" xml:"Connectors"`
+	Contexts                WorkspaceAgenticContextList         `json:"contexts" xml:"Contexts"`
+	Models                  WorkspaceModelList                  `json:"models" xml:"Models"`
+	WorkspaceEnforcedPolicy *WorkspaceEnforcedPolicyAssociation `json:"workspaceEnforcedPolicy" xml:"WorkspaceEnforcedPolicy"`
 }
 
 type ApplicationResourceAssociation struct {
@@ -67,6 +245,21 @@ type ApplicationSettingsResponse struct {
 	Status        string `json:"status" xml:"Status"`
 }
 
+type AssociateAccountModelsRequest struct {
+	ModelIds AccountModelIdList `json:"modelIds" xml:"ModelIds"`
+}
+
+type AssociateAccountModelsResult struct {
+}
+
+type AssociateAgentEnforcedPolicyRequest struct {
+	PolicyId    string `json:"policyId" xml:"PolicyId"`
+	WorkspaceId string `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type AssociateAgentEnforcedPolicyResult struct {
+}
+
 type AssociateConnectionAliasRequest struct {
 	AliasId    string `json:"aliasId" xml:"AliasId"`
 	ResourceId string `json:"resourceId" xml:"ResourceId"`
@@ -84,6 +277,22 @@ type AssociateIpGroupsRequest struct {
 type AssociateIpGroupsResult struct {
 }
 
+type AssociateWorkspaceAgenticConnectorsRequest struct {
+	AgenticConnectorIds WorkspaceAgenticConnectorIdList `json:"agenticConnectorIds" xml:"AgenticConnectorIds"`
+	WorkspaceId         string                          `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type AssociateWorkspaceAgenticConnectorsResult struct {
+}
+
+type AssociateWorkspaceAgenticContextsRequest struct {
+	AgenticContextIds WorkspaceAgenticContextIdList `json:"agenticContextIds" xml:"AgenticContextIds"`
+	WorkspaceId       string                        `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type AssociateWorkspaceAgenticContextsResult struct {
+}
+
 type AssociateWorkspaceApplicationRequest struct {
 	ApplicationId string `json:"applicationId" xml:"ApplicationId"`
 	WorkspaceId   string `json:"workspaceId" xml:"WorkspaceId"`
@@ -91,6 +300,22 @@ type AssociateWorkspaceApplicationRequest struct {
 
 type AssociateWorkspaceApplicationResult struct {
 	Association *WorkspaceResourceAssociation `json:"association" xml:"Association"`
+}
+
+type AssociateWorkspaceEnforcedPolicyRequest struct {
+	PolicyId    string `json:"policyId" xml:"PolicyId"`
+	WorkspaceId string `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type AssociateWorkspaceEnforcedPolicyResult struct {
+}
+
+type AssociateWorkspaceModelsRequest struct {
+	ModelIds    WorkspaceModelIdList `json:"modelIds" xml:"ModelIds"`
+	WorkspaceId string               `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type AssociateWorkspaceModelsResult struct {
 }
 
 type AssociationStateReason struct {
@@ -104,6 +329,69 @@ type AuthorizeIpRulesRequest struct {
 }
 
 type AuthorizeIpRulesResult struct {
+}
+
+type BatchGetAgentEnforcedPolicyRequest struct {
+	PolicyIds AgentEnforcedPolicyLookupIdList `json:"policyIds" xml:"PolicyIds"`
+}
+
+type BatchGetAgentEnforcedPolicyResult struct {
+	Errors   AgentEnforcedPolicyErrorList `json:"errors" xml:"Errors"`
+	Policies AgentEnforcedPolicyList      `json:"policies" xml:"Policies"`
+}
+
+type BatchGetAgentRuntimeRequest struct {
+	AgentRuntimeIds AgentRuntimeLookupIdList `json:"agentRuntimeIds" xml:"AgentRuntimeIds"`
+}
+
+type BatchGetAgentRuntimeResult struct {
+	AgentRuntimes AgentRuntimeList      `json:"agentRuntimes" xml:"AgentRuntimes"`
+	Errors        AgentRuntimeErrorList `json:"errors" xml:"Errors"`
+}
+
+type BatchGetAgenticConnectorRequest struct {
+	AgenticConnectorIds AgenticConnectorLookupIdList `json:"agenticConnectorIds" xml:"AgenticConnectorIds"`
+}
+
+type BatchGetAgenticConnectorResult struct {
+	Connectors AgenticConnectorDetailList `json:"connectors" xml:"Connectors"`
+	Errors     AgenticConnectorErrorList  `json:"errors" xml:"Errors"`
+}
+
+type BatchGetAgenticContextMetadataRequest struct {
+	AgenticContextIds AgenticContextLookupIdList `json:"agenticContextIds" xml:"AgenticContextIds"`
+}
+
+type BatchGetAgenticContextMetadataResult struct {
+	AgenticContextMetadata AgenticContextMetadataList `json:"agenticContextMetadata" xml:"AgenticContextMetadata"`
+	Errors                 AgenticContextErrorList    `json:"errors" xml:"Errors"`
+}
+
+type BatchGetAgenticPersonaConfigurationRequest struct {
+	AgenticPersonaConfigurationIds AgenticPersonaConfigurationLookupIdList `json:"agenticPersonaConfigurationIds" xml:"AgenticPersonaConfigurationIds"`
+}
+
+type BatchGetAgenticPersonaConfigurationResult struct {
+	AgenticPersonaConfigurations AgenticPersonaConfigurationList      `json:"agenticPersonaConfigurations" xml:"AgenticPersonaConfigurations"`
+	Errors                       AgenticPersonaConfigurationErrorList `json:"errors" xml:"Errors"`
+}
+
+type BatchGetModelRequest struct {
+	ModelIds ModelLookupIdList `json:"modelIds" xml:"ModelIds"`
+}
+
+type BatchGetModelResult struct {
+	Errors ModelErrorList `json:"errors" xml:"Errors"`
+	Models ModelList      `json:"models" xml:"Models"`
+}
+
+type BatchGetWorkspaceEnforcedPolicyRequest struct {
+	PolicyIds WorkspaceEnforcedPolicyLookupIdList `json:"policyIds" xml:"PolicyIds"`
+}
+
+type BatchGetWorkspaceEnforcedPolicyResult struct {
+	Errors   WorkspaceEnforcedPolicyErrorList `json:"errors" xml:"Errors"`
+	Policies WorkspaceEnforcedPolicyList      `json:"policies" xml:"Policies"`
 }
 
 type BundleResourceAssociation struct {
@@ -195,6 +483,48 @@ type CreateAccountLinkInvitationResult struct {
 	AccountLink *AccountLink `json:"accountLink" xml:"AccountLink"`
 }
 
+type CreateAgentEnforcedPolicyRequest struct {
+	ClientToken string  `json:"clientToken" xml:"ClientToken"`
+	Name        string  `json:"name" xml:"Name"`
+	PolicyBody  string  `json:"policyBody" xml:"PolicyBody"`
+	Tags        TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateAgentEnforcedPolicyResult struct {
+	PolicySummary *AgentEnforcedPolicySummary `json:"policySummary" xml:"PolicySummary"`
+}
+
+type CreateAgenticContextRequest struct {
+	ClientToken    string  `json:"clientToken" xml:"ClientToken"`
+	ContextBody    string  `json:"contextBody" xml:"ContextBody"`
+	ContextType    string  `json:"contextType" xml:"ContextType"`
+	Description    string  `json:"description" xml:"Description"`
+	Name           string  `json:"name" xml:"Name"`
+	Tags           TagList `json:"tags" xml:"Tags"`
+	TargetFilePath string  `json:"targetFilePath" xml:"TargetFilePath"`
+}
+
+type CreateAgenticContextResult struct {
+	AgenticContextId string `json:"agenticContextId" xml:"AgenticContextId"`
+}
+
+type CreateAgenticPersonaConfigurationRequest struct {
+	AgentEnforcedPolicyId     string                 `json:"agentEnforcedPolicyId" xml:"AgentEnforcedPolicyId"`
+	AgenticConnectorIds       AgenticConnectorIdList `json:"agenticConnectorIds" xml:"AgenticConnectorIds"`
+	AgenticContextIds         AgenticContextIdList   `json:"agenticContextIds" xml:"AgenticContextIds"`
+	AgenticManagementMode     string                 `json:"agenticManagementMode" xml:"AgenticManagementMode"`
+	ClientToken               string                 `json:"clientToken" xml:"ClientToken"`
+	Description               string                 `json:"description" xml:"Description"`
+	ModelIds                  AgenticModelIdList     `json:"modelIds" xml:"ModelIds"`
+	Name                      string                 `json:"name" xml:"Name"`
+	Tags                      TagList                `json:"tags" xml:"Tags"`
+	WorkspaceEnforcedPolicyId string                 `json:"workspaceEnforcedPolicyId" xml:"WorkspaceEnforcedPolicyId"`
+}
+
+type CreateAgenticPersonaConfigurationResult struct {
+	AgenticPersonaConfigurationId string `json:"agenticPersonaConfigurationId" xml:"AgenticPersonaConfigurationId"`
+}
+
 type CreateConnectClientAddInRequest struct {
 	Name       string `json:"name" xml:"Name"`
 	ResourceId string `json:"resourceId" xml:"ResourceId"`
@@ -266,6 +596,17 @@ type CreateWorkspaceBundleRequest struct {
 
 type CreateWorkspaceBundleResult struct {
 	WorkspaceBundle *WorkspaceBundle `json:"workspaceBundle" xml:"WorkspaceBundle"`
+}
+
+type CreateWorkspaceEnforcedPolicyRequest struct {
+	ClientToken string  `json:"clientToken" xml:"ClientToken"`
+	Name        string  `json:"name" xml:"Name"`
+	PolicyBody  string  `json:"policyBody" xml:"PolicyBody"`
+	Tags        TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateWorkspaceEnforcedPolicyResult struct {
+	PolicySummary *WorkspaceEnforcedPolicySummary `json:"policySummary" xml:"PolicySummary"`
 }
 
 type CreateWorkspaceImageRequest struct {
@@ -355,6 +696,27 @@ type DeleteAccountLinkInvitationResult struct {
 	AccountLink *AccountLink `json:"accountLink" xml:"AccountLink"`
 }
 
+type DeleteAgentEnforcedPolicyRequest struct {
+	PolicyId string `json:"policyId" xml:"PolicyId"`
+}
+
+type DeleteAgentEnforcedPolicyResult struct {
+}
+
+type DeleteAgenticContextRequest struct {
+	AgenticContextId string `json:"agenticContextId" xml:"AgenticContextId"`
+}
+
+type DeleteAgenticContextResult struct {
+}
+
+type DeleteAgenticPersonaConfigurationRequest struct {
+	AgenticPersonaConfigurationId string `json:"agenticPersonaConfigurationId" xml:"AgenticPersonaConfigurationId"`
+}
+
+type DeleteAgenticPersonaConfigurationResult struct {
+}
+
 type DeleteClientBrandingRequest struct {
 	Platforms  ClientDeviceTypeList `json:"platforms" xml:"Platforms"`
 	ResourceId string               `json:"resourceId" xml:"ResourceId"`
@@ -398,6 +760,13 @@ type DeleteWorkspaceBundleRequest struct {
 }
 
 type DeleteWorkspaceBundleResult struct {
+}
+
+type DeleteWorkspaceEnforcedPolicyRequest struct {
+	PolicyId string `json:"policyId" xml:"PolicyId"`
+}
+
+type DeleteWorkspaceEnforcedPolicyResult struct {
 }
 
 type DeleteWorkspaceImageRequest struct {
@@ -705,6 +1074,13 @@ type DescribeWorkspacesResult struct {
 	Workspaces WorkspaceList `json:"workspaces" xml:"Workspaces"`
 }
 
+type DisassociateAccountModelsRequest struct {
+	ModelIds AccountModelIdList `json:"modelIds" xml:"ModelIds"`
+}
+
+type DisassociateAccountModelsResult struct {
+}
+
 type DisassociateConnectionAliasRequest struct {
 	AliasId string `json:"aliasId" xml:"AliasId"`
 }
@@ -720,6 +1096,22 @@ type DisassociateIpGroupsRequest struct {
 type DisassociateIpGroupsResult struct {
 }
 
+type DisassociateWorkspaceAgenticConnectorsRequest struct {
+	AgenticConnectorIds WorkspaceAgenticConnectorIdList `json:"agenticConnectorIds" xml:"AgenticConnectorIds"`
+	WorkspaceId         string                          `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type DisassociateWorkspaceAgenticConnectorsResult struct {
+}
+
+type DisassociateWorkspaceAgenticContextsRequest struct {
+	AgenticContextIds WorkspaceAgenticContextIdList `json:"agenticContextIds" xml:"AgenticContextIds"`
+	WorkspaceId       string                        `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type DisassociateWorkspaceAgenticContextsResult struct {
+}
+
 type DisassociateWorkspaceApplicationRequest struct {
 	ApplicationId string `json:"applicationId" xml:"ApplicationId"`
 	WorkspaceId   string `json:"workspaceId" xml:"WorkspaceId"`
@@ -727,6 +1119,14 @@ type DisassociateWorkspaceApplicationRequest struct {
 
 type DisassociateWorkspaceApplicationResult struct {
 	Association *WorkspaceResourceAssociation `json:"association" xml:"Association"`
+}
+
+type DisassociateWorkspaceModelsRequest struct {
+	ModelIds    WorkspaceModelIdList `json:"modelIds" xml:"ModelIds"`
+	WorkspaceId string               `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type DisassociateWorkspaceModelsResult struct {
 }
 
 type ErrorDetails struct {
@@ -759,6 +1159,29 @@ type GetAccountLinkRequest struct {
 
 type GetAccountLinkResult struct {
 	AccountLink *AccountLink `json:"accountLink" xml:"AccountLink"`
+}
+
+type GetAgenticAccountSetupRequest struct {
+}
+
+type GetAgenticAccountSetupResult struct {
+	AgenticAccountSetup *AgenticAccountSetup `json:"agenticAccountSetup" xml:"AgenticAccountSetup"`
+}
+
+type GetAgenticContextRequest struct {
+	AgenticContextId string `json:"agenticContextId" xml:"AgenticContextId"`
+}
+
+type GetAgenticContextResult struct {
+	AgenticContext *AgenticContext `json:"agenticContext" xml:"AgenticContext"`
+}
+
+type GetAgenticWorkspaceConfigurationRequest struct {
+	WorkspaceId string `json:"workspaceId" xml:"WorkspaceId"`
+}
+
+type GetAgenticWorkspaceConfigurationResult struct {
+	AgenticWorkspaceConfiguration *AgenticWorkspaceConfiguration `json:"agenticWorkspaceConfiguration" xml:"AgenticWorkspaceConfiguration"`
 }
 
 type GlobalAcceleratorForDirectory struct {
@@ -814,6 +1237,7 @@ type ImportCustomWorkspaceImageRequest struct {
 	ImageDescription               string      `json:"imageDescription" xml:"ImageDescription"`
 	ImageName                      string      `json:"imageName" xml:"ImageName"`
 	ImageSource                    interface{} `json:"imageSource" xml:"ImageSource"`
+	ImageValidationMode            string      `json:"imageValidationMode" xml:"ImageValidationMode"`
 	InfrastructureConfigurationArn string      `json:"infrastructureConfigurationArn" xml:"InfrastructureConfigurationArn"`
 	OsVersion                      string      `json:"osVersion" xml:"OsVersion"`
 	Platform                       string      `json:"platform" xml:"Platform"`
@@ -837,6 +1261,10 @@ type ImportWorkspaceImageRequest struct {
 
 type ImportWorkspaceImageResult struct {
 	ImageId string `json:"imageId" xml:"ImageId"`
+}
+
+type InstalledApplicationsDifference struct {
+	RemovedApplications WorkSpaceApplicationSummaryList `json:"removedApplications" xml:"RemovedApplications"`
 }
 
 type IosClientBrandingAttributes struct {
@@ -875,6 +1303,59 @@ type ListAccountLinksResult struct {
 	NextToken    string          `json:"nextToken" xml:"NextToken"`
 }
 
+type ListAccountModelsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAccountModelsResult struct {
+	Models    AccountModelList `json:"models" xml:"Models"`
+	NextToken string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAgentEnforcedPoliciesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Owner      string `json:"owner" xml:"Owner"`
+}
+
+type ListAgentEnforcedPoliciesResult struct {
+	NextToken       string                             `json:"nextToken" xml:"NextToken"`
+	PolicySummaries AgentEnforcedPolicyListSummaryPage `json:"policySummaries" xml:"PolicySummaries"`
+}
+
+type ListAgenticConnectorsRequest struct {
+	ActivationStatus string `json:"activationStatus" xml:"ActivationStatus"`
+	MaxResults       int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken        string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAgenticConnectorsResult struct {
+	AgenticConnectorSummaries AgenticConnectorSummaryPage `json:"agenticConnectorSummaries" xml:"AgenticConnectorSummaries"`
+	NextToken                 string                      `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAgenticContextsRequest struct {
+	ContextType string `json:"contextType" xml:"ContextType"`
+	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken   string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAgenticContextsResult struct {
+	AgenticContextSummaries AgenticContextSummaryPage `json:"agenticContextSummaries" xml:"AgenticContextSummaries"`
+	NextToken               string                    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAgenticPersonaConfigurationsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAgenticPersonaConfigurationsResult struct {
+	AgenticPersonaConfigurationSummaries AgenticPersonaConfigurationSummaryPage `json:"agenticPersonaConfigurationSummaries" xml:"AgenticPersonaConfigurationSummaries"`
+	NextToken                            string                                 `json:"nextToken" xml:"NextToken"`
+}
+
 type ListAvailableManagementCidrRangesRequest struct {
 	ManagementCidrRangeConstraint string `json:"managementCidrRangeConstraint" xml:"ManagementCidrRangeConstraint"`
 	MaxResults                    int32  `json:"maxResults" xml:"MaxResults"`
@@ -884,6 +1365,27 @@ type ListAvailableManagementCidrRangesRequest struct {
 type ListAvailableManagementCidrRangesResult struct {
 	ManagementCidrRanges DedicatedTenancyCidrRangeList `json:"managementCidrRanges" xml:"ManagementCidrRanges"`
 	NextToken            string                        `json:"nextToken" xml:"NextToken"`
+}
+
+type ListSupportedModelsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListSupportedModelsResult struct {
+	ModelSummaries ModelSummaryList `json:"modelSummaries" xml:"ModelSummaries"`
+	NextToken      string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListWorkspaceEnforcedPoliciesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Owner      string `json:"owner" xml:"Owner"`
+}
+
+type ListWorkspaceEnforcedPoliciesResult struct {
+	NextToken       string                                 `json:"nextToken" xml:"NextToken"`
+	PolicySummaries WorkspaceEnforcedPolicyListSummaryPage `json:"policySummaries" xml:"PolicySummaries"`
 }
 
 type MicrosoftEntraConfig struct {
@@ -899,6 +1401,22 @@ type MigrateWorkspaceRequest struct {
 type MigrateWorkspaceResult struct {
 	SourceWorkspaceId string `json:"sourceWorkspaceId" xml:"SourceWorkspaceId"`
 	TargetWorkspaceId string `json:"targetWorkspaceId" xml:"TargetWorkspaceId"`
+}
+
+type Model struct {
+	ModelId string `json:"modelId" xml:"ModelId"`
+	Name    string `json:"name" xml:"Name"`
+}
+
+type ModelError struct {
+	ErrorCode string `json:"errorCode" xml:"ErrorCode"`
+	Message   string `json:"message" xml:"Message"`
+	ModelId   string `json:"modelId" xml:"ModelId"`
+}
+
+type ModelSummary struct {
+	ModelId string `json:"modelId" xml:"ModelId"`
+	Name    string `json:"name" xml:"Name"`
 }
 
 type ModificationState struct {
@@ -1027,7 +1545,8 @@ type RebootWorkspacesResult struct {
 }
 
 type RebuildRequest struct {
-	WorkspaceId string `json:"workspaceId" xml:"WorkspaceId"`
+	SelectedSnapshotTimestamp time.Time `json:"selectedSnapshotTimestamp" xml:"SelectedSnapshotTimestamp"`
+	WorkspaceId               string    `json:"workspaceId" xml:"WorkspaceId"`
 }
 
 type RebuildWorkspacesRequest struct {
@@ -1050,6 +1569,7 @@ type RegisterWorkspaceDirectoryRequest struct {
 	UserIdentityType              string                 `json:"userIdentityType" xml:"UserIdentityType"`
 	WorkspaceDirectoryDescription string                 `json:"workspaceDirectoryDescription" xml:"WorkspaceDirectoryDescription"`
 	WorkspaceDirectoryName        string                 `json:"workspaceDirectoryName" xml:"WorkspaceDirectoryName"`
+	WorkspaceOsUserMode           string                 `json:"workspaceOsUserMode" xml:"WorkspaceOsUserMode"`
 	WorkspaceType                 string                 `json:"workspaceType" xml:"WorkspaceType"`
 }
 
@@ -1075,7 +1595,8 @@ type RelatedWorkspaceProperties struct {
 }
 
 type RestoreWorkspaceRequest struct {
-	WorkspaceId string `json:"workspaceId" xml:"WorkspaceId"`
+	SelectedSnapshotTimestamp time.Time `json:"selectedSnapshotTimestamp" xml:"SelectedSnapshotTimestamp"`
+	WorkspaceId               string    `json:"workspaceId" xml:"WorkspaceId"`
 }
 
 type RestoreWorkspaceResult struct {
@@ -1100,15 +1621,32 @@ type SamlProperties struct {
 }
 
 type SelfservicePermissions struct {
-	ChangeComputeType  string `json:"changeComputeType" xml:"ChangeComputeType"`
-	IncreaseVolumeSize string `json:"increaseVolumeSize" xml:"IncreaseVolumeSize"`
-	RebuildWorkspace   string `json:"rebuildWorkspace" xml:"RebuildWorkspace"`
-	RestartWorkspace   string `json:"restartWorkspace" xml:"RestartWorkspace"`
-	SwitchRunningMode  string `json:"switchRunningMode" xml:"SwitchRunningMode"`
+	ChangeComputeType    string `json:"changeComputeType" xml:"ChangeComputeType"`
+	EnableEndUserAdvisor string `json:"enableEndUserAdvisor" xml:"EnableEndUserAdvisor"`
+	IncreaseVolumeSize   string `json:"increaseVolumeSize" xml:"IncreaseVolumeSize"`
+	NestedVirtualization string `json:"nestedVirtualization" xml:"NestedVirtualization"`
+	RebuildWorkspace     string `json:"rebuildWorkspace" xml:"RebuildWorkspace"`
+	RestartWorkspace     string `json:"restartWorkspace" xml:"RestartWorkspace"`
+	SwitchRunningMode    string `json:"switchRunningMode" xml:"SwitchRunningMode"`
 }
 
 type Snapshot struct {
-	SnapshotTime time.Time `json:"snapshotTime" xml:"SnapshotTime"`
+	ExpirationTime     time.Time           `json:"expirationTime" xml:"ExpirationTime"`
+	SnapshotProperties *SnapshotProperties `json:"snapshotProperties" xml:"SnapshotProperties"`
+	SnapshotTime       time.Time           `json:"snapshotTime" xml:"SnapshotTime"`
+}
+
+type SnapshotProperties struct {
+	PropertyDifferences SnapshotPropertyDifferenceList `json:"propertyDifferences" xml:"PropertyDifferences"`
+}
+
+type SnapshotPropertyDifference struct {
+	Details      *SnapshotPropertyDifferenceDetails `json:"details" xml:"Details"`
+	PropertyName string                             `json:"propertyName" xml:"PropertyName"`
+}
+
+type SnapshotPropertyDifferenceDetails struct {
+	InstalledApplications *InstalledApplicationsDifference `json:"installedApplications" xml:"InstalledApplications"`
 }
 
 type StandbyWorkspace struct {
@@ -1123,6 +1661,14 @@ type StandbyWorkspacesProperties struct {
 	DataReplication      string    `json:"dataReplication" xml:"DataReplication"`
 	RecoverySnapshotTime time.Time `json:"recoverySnapshotTime" xml:"RecoverySnapshotTime"`
 	StandbyWorkspaceId   string    `json:"standbyWorkspaceId" xml:"StandbyWorkspaceId"`
+}
+
+type StartAgenticAccountSetupRequest struct {
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+}
+
+type StartAgenticAccountSetupResult struct {
+	AgenticAccountSetup *AgenticAccountSetup `json:"agenticAccountSetup" xml:"AgenticAccountSetup"`
 }
 
 type StartRequest struct {
@@ -1210,6 +1756,15 @@ type TimeoutSettings struct {
 	DisconnectTimeoutInSeconds     int32 `json:"disconnectTimeoutInSeconds" xml:"DisconnectTimeoutInSeconds"`
 	IdleDisconnectTimeoutInSeconds int32 `json:"idleDisconnectTimeoutInSeconds" xml:"IdleDisconnectTimeoutInSeconds"`
 	MaxUserDurationInSeconds       int32 `json:"maxUserDurationInSeconds" xml:"MaxUserDurationInSeconds"`
+}
+
+type UpdateAgenticConnectorActivationStatusRequest struct {
+	ActivationStatus   string `json:"activationStatus" xml:"ActivationStatus"`
+	AgenticConnectorId string `json:"agenticConnectorId" xml:"AgenticConnectorId"`
+}
+
+type UpdateAgenticConnectorActivationStatusResult struct {
+	AgenticConnector *AgenticConnector `json:"agenticConnector" xml:"AgenticConnector"`
 }
 
 type UpdateConnectClientAddInRequest struct {
@@ -1301,6 +1856,11 @@ type WorkSpaceApplicationDeployment struct {
 	Associations WorkspaceResourceAssociationList `json:"associations" xml:"Associations"`
 }
 
+type WorkSpaceApplicationSummary struct {
+	ApplicationId string `json:"applicationId" xml:"ApplicationId"`
+	DisplayName   string `json:"displayName" xml:"DisplayName"`
+}
+
 type Workspace struct {
 	BundleId                    string                          `json:"bundleId" xml:"BundleId"`
 	ComputerName                string                          `json:"computerName" xml:"ComputerName"`
@@ -1319,6 +1879,7 @@ type Workspace struct {
 	UserName                    string                          `json:"userName" xml:"UserName"`
 	UserVolumeEncryptionEnabled bool                            `json:"userVolumeEncryptionEnabled" xml:"UserVolumeEncryptionEnabled"`
 	VolumeEncryptionKey         string                          `json:"volumeEncryptionKey" xml:"VolumeEncryptionKey"`
+	WorkspaceCategory           string                          `json:"workspaceCategory" xml:"WorkspaceCategory"`
 	WorkspaceId                 string                          `json:"workspaceId" xml:"WorkspaceId"`
 	WorkspaceName               string                          `json:"workspaceName" xml:"WorkspaceName"`
 	WorkspaceProperties         *WorkspaceProperties            `json:"workspaceProperties" xml:"WorkspaceProperties"`
@@ -1335,6 +1896,23 @@ type WorkspaceAccessProperties struct {
 	DeviceTypeWindows              string                `json:"deviceTypeWindows" xml:"DeviceTypeWindows"`
 	DeviceTypeWorkSpacesThinClient string                `json:"deviceTypeWorkSpacesThinClient" xml:"DeviceTypeWorkSpacesThinClient"`
 	DeviceTypeZeroClient           string                `json:"deviceTypeZeroClient" xml:"DeviceTypeZeroClient"`
+}
+
+type WorkspaceAgentRuntime struct {
+	Id   string `json:"id" xml:"Id"`
+	Name string `json:"name" xml:"Name"`
+}
+
+type WorkspaceAgenticConnector struct {
+	Id   string `json:"id" xml:"Id"`
+	Name string `json:"name" xml:"Name"`
+}
+
+type WorkspaceAgenticContext struct {
+	ContextType string `json:"contextType" xml:"ContextType"`
+	FileName    string `json:"fileName" xml:"FileName"`
+	Id          string `json:"id" xml:"Id"`
+	Name        string `json:"name" xml:"Name"`
 }
 
 type WorkspaceBundle struct {
@@ -1395,9 +1973,44 @@ type WorkspaceDirectory struct {
 	WorkspaceCreationProperties    *DefaultWorkspaceCreationProperties `json:"workspaceCreationProperties" xml:"WorkspaceCreationProperties"`
 	WorkspaceDirectoryDescription  string                              `json:"workspaceDirectoryDescription" xml:"WorkspaceDirectoryDescription"`
 	WorkspaceDirectoryName         string                              `json:"workspaceDirectoryName" xml:"WorkspaceDirectoryName"`
+	WorkspaceOsUserMode            string                              `json:"workspaceOsUserMode" xml:"WorkspaceOsUserMode"`
 	WorkspaceSecurityGroupId       string                              `json:"workspaceSecurityGroupId" xml:"WorkspaceSecurityGroupId"`
 	WorkspaceType                  string                              `json:"workspaceType" xml:"WorkspaceType"`
 	IpGroupIds                     IpGroupIdList                       `json:"ipGroupIds" xml:"ipGroupIds"`
+}
+
+type WorkspaceEnforcedPolicy struct {
+	CreatedAt  time.Time `json:"createdAt" xml:"CreatedAt"`
+	Id         string    `json:"id" xml:"Id"`
+	Name       string    `json:"name" xml:"Name"`
+	Owner      string    `json:"owner" xml:"Owner"`
+	PolicyBody string    `json:"policyBody" xml:"PolicyBody"`
+}
+
+type WorkspaceEnforcedPolicyAssociation struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+	PolicyId     string `json:"policyId" xml:"PolicyId"`
+	SyncStatus   string `json:"syncStatus" xml:"SyncStatus"`
+}
+
+type WorkspaceEnforcedPolicyError struct {
+	ErrorCode string `json:"errorCode" xml:"ErrorCode"`
+	Message   string `json:"message" xml:"Message"`
+	PolicyId  string `json:"policyId" xml:"PolicyId"`
+}
+
+type WorkspaceEnforcedPolicyListSummary struct {
+	Id    string `json:"id" xml:"Id"`
+	Name  string `json:"name" xml:"Name"`
+	Owner string `json:"owner" xml:"Owner"`
+}
+
+type WorkspaceEnforcedPolicySummary struct {
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	Id        string    `json:"id" xml:"Id"`
+	Name      string    `json:"name" xml:"Name"`
+	Owner     string    `json:"owner" xml:"Owner"`
 }
 
 type WorkspaceImage struct {
@@ -1415,6 +2028,11 @@ type WorkspaceImage struct {
 	Updates         *UpdateResult    `json:"updates" xml:"Updates"`
 }
 
+type WorkspaceModel struct {
+	Id   string `json:"id" xml:"Id"`
+	Name string `json:"name" xml:"Name"`
+}
+
 type WorkspaceProperties struct {
 	ComputeTypeName                     string                         `json:"computeTypeName" xml:"ComputeTypeName"`
 	GlobalAccelerator                   *GlobalAcceleratorForWorkSpace `json:"globalAccelerator" xml:"GlobalAccelerator"`
@@ -1428,16 +2046,17 @@ type WorkspaceProperties struct {
 }
 
 type WorkspaceRequest struct {
-	BundleId                    string               `json:"bundleId" xml:"BundleId"`
-	DirectoryId                 string               `json:"directoryId" xml:"DirectoryId"`
-	Ipv6Address                 string               `json:"ipv6Address" xml:"Ipv6Address"`
-	RootVolumeEncryptionEnabled bool                 `json:"rootVolumeEncryptionEnabled" xml:"RootVolumeEncryptionEnabled"`
-	Tags                        TagList              `json:"tags" xml:"Tags"`
-	UserName                    string               `json:"userName" xml:"UserName"`
-	UserVolumeEncryptionEnabled bool                 `json:"userVolumeEncryptionEnabled" xml:"UserVolumeEncryptionEnabled"`
-	VolumeEncryptionKey         string               `json:"volumeEncryptionKey" xml:"VolumeEncryptionKey"`
-	WorkspaceName               string               `json:"workspaceName" xml:"WorkspaceName"`
-	WorkspaceProperties         *WorkspaceProperties `json:"workspaceProperties" xml:"WorkspaceProperties"`
+	AgenticPersonaConfigurationId string               `json:"agenticPersonaConfigurationId" xml:"AgenticPersonaConfigurationId"`
+	BundleId                      string               `json:"bundleId" xml:"BundleId"`
+	DirectoryId                   string               `json:"directoryId" xml:"DirectoryId"`
+	Ipv6Address                   string               `json:"ipv6Address" xml:"Ipv6Address"`
+	RootVolumeEncryptionEnabled   bool                 `json:"rootVolumeEncryptionEnabled" xml:"RootVolumeEncryptionEnabled"`
+	Tags                          TagList              `json:"tags" xml:"Tags"`
+	UserName                      string               `json:"userName" xml:"UserName"`
+	UserVolumeEncryptionEnabled   bool                 `json:"userVolumeEncryptionEnabled" xml:"UserVolumeEncryptionEnabled"`
+	VolumeEncryptionKey           string               `json:"volumeEncryptionKey" xml:"VolumeEncryptionKey"`
+	WorkspaceName                 string               `json:"workspaceName" xml:"WorkspaceName"`
+	WorkspaceProperties           *WorkspaceProperties `json:"workspaceProperties" xml:"WorkspaceProperties"`
 }
 
 type WorkspaceResourceAssociation struct {
@@ -1494,7 +2113,59 @@ type AccessEndpointList []*AccessEndpoint
 
 type AccountLinkList []*AccountLink
 
+type AccountModelIdList []string
+
+type AccountModelList []*AccountModel
+
 type AccountModificationList []*AccountModification
+
+type AgentEnforcedPolicyErrorList []*AgentEnforcedPolicyError
+
+type AgentEnforcedPolicyList []*AgentEnforcedPolicy
+
+type AgentEnforcedPolicyListSummaryPage []*AgentEnforcedPolicyListSummary
+
+type AgentEnforcedPolicyLookupIdList []string
+
+type AgentRuntimeErrorList []*AgentRuntimeError
+
+type AgentRuntimeList []*AgentRuntime
+
+type AgentRuntimeLookupIdList []string
+
+type AgenticConnectorArguments []string
+
+type AgenticConnectorDetailList []*AgenticConnector
+
+type AgenticConnectorErrorList []*AgenticConnectorError
+
+type AgenticConnectorIdList []string
+
+type AgenticConnectorLookupIdList []string
+
+type AgenticConnectorSummaryPage []*AgenticConnectorSummary
+
+type AgenticConnectorToolNames []string
+
+type AgenticContextErrorList []*AgenticContextError
+
+type AgenticContextIdList []string
+
+type AgenticContextLookupIdList []string
+
+type AgenticContextMetadataList []*AgenticContextMetadata
+
+type AgenticContextSummaryPage []*AgenticContextSummary
+
+type AgenticModelIdList []string
+
+type AgenticPersonaConfigurationErrorList []*AgenticPersonaConfigurationError
+
+type AgenticPersonaConfigurationList []*AgenticPersonaConfiguration
+
+type AgenticPersonaConfigurationLookupIdList []string
+
+type AgenticPersonaConfigurationSummaryPage []*AgenticPersonaConfigurationSummary
 
 type ApplicationAssociatedResourceTypeList []string
 
@@ -1582,7 +2253,17 @@ type IpRuleList []*IpRuleItem
 
 type LinkStatusFilterList []string
 
+type ModelErrorList []*ModelError
+
+type ModelList []*Model
+
+type ModelLookupIdList []string
+
+type ModelSummaryList []*ModelSummary
+
 type ModificationStateList []*ModificationState
+
+type OAuthScopes []string
 
 type OperatingSystemNameList []string
 
@@ -1599,6 +2280,8 @@ type RelatedWorkspaces []*RelatedWorkspaceProperties
 type ResourceIdList []string
 
 type SnapshotList []*Snapshot
+
+type SnapshotPropertyDifferenceList []*SnapshotPropertyDifference
 
 type StandbyWorkspacesList []*StandbyWorkspace
 
@@ -1624,11 +2307,29 @@ type WorkSpaceApplicationIdList []string
 
 type WorkSpaceApplicationList []*WorkSpaceApplication
 
+type WorkSpaceApplicationSummaryList []*WorkSpaceApplicationSummary
+
 type WorkSpaceAssociatedResourceTypeList []string
+
+type WorkspaceAgenticConnectorIdList []string
+
+type WorkspaceAgenticConnectorList []*WorkspaceAgenticConnector
+
+type WorkspaceAgenticContextIdList []string
+
+type WorkspaceAgenticContextList []*WorkspaceAgenticContext
 
 type WorkspaceConnectionStatusList []*WorkspaceConnectionStatus
 
 type WorkspaceDirectoryNameList []string
+
+type WorkspaceEnforcedPolicyErrorList []*WorkspaceEnforcedPolicyError
+
+type WorkspaceEnforcedPolicyList []*WorkspaceEnforcedPolicy
+
+type WorkspaceEnforcedPolicyListSummaryPage []*WorkspaceEnforcedPolicyListSummary
+
+type WorkspaceEnforcedPolicyLookupIdList []string
 
 type WorkspaceIdList []string
 
@@ -1637,6 +2338,10 @@ type WorkspaceImageIdList []string
 type WorkspaceImageList []*WorkspaceImage
 
 type WorkspaceList []*Workspace
+
+type WorkspaceModelIdList []string
+
+type WorkspaceModelList []*WorkspaceModel
 
 type WorkspaceRequestList []*WorkspaceRequest
 

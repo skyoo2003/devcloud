@@ -28,10 +28,11 @@ type GetRecordsOutput struct {
 }
 
 type GetShardIteratorInput struct {
-	SequenceNumber    string `json:"sequenceNumber" xml:"SequenceNumber"`
-	ShardId           string `json:"shardId" xml:"ShardId"`
-	ShardIteratorType string `json:"shardIteratorType" xml:"ShardIteratorType"`
-	StreamArn         string `json:"streamArn" xml:"StreamArn"`
+	SequenceNumber    string    `json:"sequenceNumber" xml:"SequenceNumber"`
+	ShardId           string    `json:"shardId" xml:"ShardId"`
+	ShardIteratorType string    `json:"shardIteratorType" xml:"ShardIteratorType"`
+	StreamArn         string    `json:"streamArn" xml:"StreamArn"`
+	Timestamp         time.Time `json:"timestamp" xml:"Timestamp"`
 }
 
 type GetShardIteratorOutput struct {

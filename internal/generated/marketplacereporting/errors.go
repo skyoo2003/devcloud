@@ -38,6 +38,40 @@ func (e *BadRequestException) HTTPStatus() int {
 	return 400
 }
 
+// ConflictException is returned with HTTP status 409.
+type ConflictException struct {
+	Message string
+}
+
+func (e *ConflictException) Error() string {
+	return fmt.Sprintf("ConflictException: %s", e.Message)
+}
+
+func (e *ConflictException) ErrorCode() string {
+	return "ConflictException"
+}
+
+func (e *ConflictException) HTTPStatus() int {
+	return 409
+}
+
+// IdempotentParameterMismatchException is returned with HTTP status 409.
+type IdempotentParameterMismatchException struct {
+	Message string
+}
+
+func (e *IdempotentParameterMismatchException) Error() string {
+	return fmt.Sprintf("IdempotentParameterMismatchException: %s", e.Message)
+}
+
+func (e *IdempotentParameterMismatchException) ErrorCode() string {
+	return "IdempotentParameterMismatchException"
+}
+
+func (e *IdempotentParameterMismatchException) HTTPStatus() int {
+	return 409
+}
+
 // InternalServerException is returned with HTTP status 500.
 type InternalServerException struct {
 	Message string
@@ -53,6 +87,91 @@ func (e *InternalServerException) ErrorCode() string {
 
 func (e *InternalServerException) HTTPStatus() int {
 	return 500
+}
+
+// KmsKeyAccessException is returned with HTTP status 400.
+type KmsKeyAccessException struct {
+	Message string
+}
+
+func (e *KmsKeyAccessException) Error() string {
+	return fmt.Sprintf("KmsKeyAccessException: %s", e.Message)
+}
+
+func (e *KmsKeyAccessException) ErrorCode() string {
+	return "KmsKeyAccessException"
+}
+
+func (e *KmsKeyAccessException) HTTPStatus() int {
+	return 400
+}
+
+// ResourceNotFoundException is returned with HTTP status 404.
+type ResourceNotFoundException struct {
+	Message string
+}
+
+func (e *ResourceNotFoundException) Error() string {
+	return fmt.Sprintf("ResourceNotFoundException: %s", e.Message)
+}
+
+func (e *ResourceNotFoundException) ErrorCode() string {
+	return "ResourceNotFoundException"
+}
+
+func (e *ResourceNotFoundException) HTTPStatus() int {
+	return 404
+}
+
+// S3AccessException is returned with HTTP status 400.
+type S3AccessException struct {
+	Message string
+}
+
+func (e *S3AccessException) Error() string {
+	return fmt.Sprintf("S3AccessException: %s", e.Message)
+}
+
+func (e *S3AccessException) ErrorCode() string {
+	return "S3AccessException"
+}
+
+func (e *S3AccessException) HTTPStatus() int {
+	return 400
+}
+
+// ServiceQuotaExceededException is returned with HTTP status 402.
+type ServiceQuotaExceededException struct {
+	Message string
+}
+
+func (e *ServiceQuotaExceededException) Error() string {
+	return fmt.Sprintf("ServiceQuotaExceededException: %s", e.Message)
+}
+
+func (e *ServiceQuotaExceededException) ErrorCode() string {
+	return "ServiceQuotaExceededException"
+}
+
+func (e *ServiceQuotaExceededException) HTTPStatus() int {
+	return 402
+}
+
+// ThrottlingException is returned with HTTP status 429.
+type ThrottlingException struct {
+	Message string
+}
+
+func (e *ThrottlingException) Error() string {
+	return fmt.Sprintf("ThrottlingException: %s", e.Message)
+}
+
+func (e *ThrottlingException) ErrorCode() string {
+	return "ThrottlingException"
+}
+
+func (e *ThrottlingException) HTTPStatus() int {
+	return 429
 }
 
 // UnauthorizedException is returned with HTTP status 401.

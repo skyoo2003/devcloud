@@ -35,6 +35,10 @@ func (b *BaseProvider) CreateKey(ctx context.Context, input *CreateKeyRequest) (
 	return nil, fmt.Errorf("CreateKey: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) Decapsulate(ctx context.Context, input *DecapsulateRequest) (*DecapsulateResponse, error) {
+	return nil, fmt.Errorf("Decapsulate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) Decrypt(ctx context.Context, input *DecryptRequest) (*DecryptResponse, error) {
 	return nil, fmt.Errorf("Decrypt: %w", ErrNotImplemented)
 }
@@ -83,6 +87,10 @@ func (b *BaseProvider) EnableKeyRotation(ctx context.Context, input *EnableKeyRo
 	return nil, fmt.Errorf("EnableKeyRotation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) Encapsulate(ctx context.Context, input *EncapsulateRequest) (*EncapsulateResponse, error) {
+	return nil, fmt.Errorf("Encapsulate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) Encrypt(ctx context.Context, input *EncryptRequest) (*EncryptResponse, error) {
 	return nil, fmt.Errorf("Encrypt: %w", ErrNotImplemented)
 }
@@ -109,6 +117,10 @@ func (b *BaseProvider) GenerateMac(ctx context.Context, input *GenerateMacReques
 
 func (b *BaseProvider) GenerateRandom(ctx context.Context, input *GenerateRandomRequest) (*GenerateRandomResponse, error) {
 	return nil, fmt.Errorf("GenerateRandom: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetKeyLastUsage(ctx context.Context, input *GetKeyLastUsageRequest) (*GetKeyLastUsageResponse, error) {
+	return nil, fmt.Errorf("GetKeyLastUsage: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetKeyPolicy(ctx context.Context, input *GetKeyPolicyRequest) (*GetKeyPolicyResponse, error) {

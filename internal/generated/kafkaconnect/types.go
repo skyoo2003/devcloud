@@ -194,6 +194,11 @@ type CustomPluginSummary struct {
 	Name              string                       `json:"name" xml:"name"`
 }
 
+type CustomPluginUpdate struct {
+	CustomPluginArn string `json:"customPluginArn" xml:"customPluginArn"`
+	Revision        int64  `json:"revision" xml:"revision"`
+}
+
 type DeleteConnectorRequest struct {
 	ConnectorArn   string `json:"connectorArn" xml:"connectorArn"`
 	CurrentVersion string `json:"currentVersion" xml:"currentVersion"`
@@ -387,12 +392,25 @@ type LogDeliveryDescription struct {
 	WorkerLogDelivery *WorkerLogDeliveryDescription `json:"workerLogDelivery" xml:"workerLogDelivery"`
 }
 
+type PauseConnectorRequest struct {
+	ConnectorArn string `json:"connectorArn" xml:"connectorArn"`
+}
+
+type PauseConnectorResponse struct {
+	ConnectorArn          string `json:"connectorArn" xml:"connectorArn"`
+	ConnectorOperationArn string `json:"connectorOperationArn" xml:"connectorOperationArn"`
+}
+
 type Plugin struct {
 	CustomPlugin *CustomPlugin `json:"customPlugin" xml:"customPlugin"`
 }
 
 type PluginDescription struct {
 	CustomPlugin *CustomPluginDescription `json:"customPlugin" xml:"customPlugin"`
+}
+
+type PluginUpdate struct {
+	CustomPlugin *CustomPluginUpdate `json:"customPlugin" xml:"customPlugin"`
 }
 
 type ProvisionedCapacity struct {
@@ -416,6 +434,15 @@ type RestartConnectorRequest struct {
 }
 
 type RestartConnectorResponse struct {
+	ConnectorArn          string `json:"connectorArn" xml:"connectorArn"`
+	ConnectorOperationArn string `json:"connectorOperationArn" xml:"connectorOperationArn"`
+}
+
+type ResumeConnectorRequest struct {
+	ConnectorArn string `json:"connectorArn" xml:"connectorArn"`
+}
+
+type ResumeConnectorResponse struct {
 	ConnectorArn          string `json:"connectorArn" xml:"connectorArn"`
 	ConnectorOperationArn string `json:"connectorOperationArn" xml:"connectorOperationArn"`
 }
@@ -490,10 +517,14 @@ type UntagResourceResponse struct {
 }
 
 type UpdateConnectorRequest struct {
-	Capacity               *CapacityUpdate              `json:"capacity" xml:"capacity"`
-	ConnectorArn           string                       `json:"connectorArn" xml:"connectorArn"`
-	ConnectorConfiguration ConnectorConfigurationUpdate `json:"connectorConfiguration" xml:"connectorConfiguration"`
-	CurrentVersion         string                       `json:"currentVersion" xml:"currentVersion"`
+	Capacity                      *CapacityUpdate              `json:"capacity" xml:"capacity"`
+	ConnectorArn                  string                       `json:"connectorArn" xml:"connectorArn"`
+	ConnectorConfiguration        ConnectorConfigurationUpdate `json:"connectorConfiguration" xml:"connectorConfiguration"`
+	CurrentVersion                string                       `json:"currentVersion" xml:"currentVersion"`
+	Plugins                       __listOfPluginUpdate         `json:"plugins" xml:"plugins"`
+	SkipHealthValidation          bool                         `json:"skipHealthValidation" xml:"skipHealthValidation"`
+	UseDefaultWorkerConfiguration bool                         `json:"useDefaultWorkerConfiguration" xml:"useDefaultWorkerConfiguration"`
+	WorkerConfiguration           *WorkerConfigurationUpdate   `json:"workerConfiguration" xml:"workerConfiguration"`
 }
 
 type UpdateConnectorResponse struct {
@@ -544,6 +575,11 @@ type WorkerConfigurationSummary struct {
 	WorkerConfigurationState string                              `json:"workerConfigurationState" xml:"workerConfigurationState"`
 }
 
+type WorkerConfigurationUpdate struct {
+	Revision               int64  `json:"revision" xml:"revision"`
+	WorkerConfigurationArn string `json:"workerConfigurationArn" xml:"workerConfigurationArn"`
+}
+
 type WorkerLogDelivery struct {
 	CloudWatchLogs *CloudWatchLogsLogDelivery `json:"cloudWatchLogs" xml:"cloudWatchLogs"`
 	Firehose       *FirehoseLogDelivery       `json:"firehose" xml:"firehose"`
@@ -557,7 +593,10 @@ type WorkerLogDeliveryDescription struct {
 }
 
 type WorkerSetting struct {
-	Capacity *CapacityDescription `json:"capacity" xml:"capacity"`
+	Capacity                      *CapacityDescription            `json:"capacity" xml:"capacity"`
+	Plugins                       __listOfPluginDescription       `json:"plugins" xml:"plugins"`
+	UseDefaultWorkerConfiguration bool                            `json:"useDefaultWorkerConfiguration" xml:"useDefaultWorkerConfiguration"`
+	WorkerConfiguration           *WorkerConfigurationDescription `json:"workerConfiguration" xml:"workerConfiguration"`
 }
 
 type TagKeyList []string
@@ -573,6 +612,8 @@ type __listOfCustomPluginSummary []*CustomPluginSummary
 type __listOfPlugin []*Plugin
 
 type __listOfPluginDescription []*PluginDescription
+
+type __listOfPluginUpdate []*PluginUpdate
 
 type __listOfWorkerConfigurationSummary []*WorkerConfigurationSummary
 

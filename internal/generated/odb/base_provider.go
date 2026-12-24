@@ -19,6 +19,10 @@ func (b *BaseProvider) AssociateIamRoleToResource(ctx context.Context, input *As
 	return nil, fmt.Errorf("AssociateIamRoleToResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateVirtualMachinesToCloudVmCluster(ctx context.Context, input *AssociateVirtualMachinesToCloudVmClusterInput) (*AssociateVirtualMachinesToCloudVmClusterOutput, error) {
+	return nil, fmt.Errorf("AssociateVirtualMachinesToCloudVmCluster: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateVirtualMachinesToExadbVmCluster(ctx context.Context, input *AssociateVirtualMachinesToExadbVmClusterInput) (*AssociateVirtualMachinesToExadbVmClusterOutput, error) {
 	return nil, fmt.Errorf("AssociateVirtualMachinesToExadbVmCluster: %w", ErrNotImplemented)
 }
@@ -103,6 +107,10 @@ func (b *BaseProvider) DisassociateIamRoleFromResource(ctx context.Context, inpu
 	return nil, fmt.Errorf("DisassociateIamRoleFromResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateVirtualMachinesFromCloudVmCluster(ctx context.Context, input *DisassociateVirtualMachinesFromCloudVmClusterInput) (*DisassociateVirtualMachinesFromCloudVmClusterOutput, error) {
+	return nil, fmt.Errorf("DisassociateVirtualMachinesFromCloudVmCluster: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateVirtualMachinesFromExadbVmCluster(ctx context.Context, input *DisassociateVirtualMachinesFromExadbVmClusterInput) (*DisassociateVirtualMachinesFromExadbVmClusterOutput, error) {
 	return nil, fmt.Errorf("DisassociateVirtualMachinesFromExadbVmCluster: %w", ErrNotImplemented)
 }
@@ -185,6 +193,10 @@ func (b *BaseProvider) ListAutonomousDatabaseClones(ctx context.Context, input *
 
 func (b *BaseProvider) ListAutonomousDatabasePeers(ctx context.Context, input *ListAutonomousDatabasePeersInput) (*ListAutonomousDatabasePeersOutput, error) {
 	return nil, fmt.Errorf("ListAutonomousDatabasePeers: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAutonomousDatabaseRefreshableClones(ctx context.Context, input *ListAutonomousDatabaseRefreshableClonesInput) (*ListAutonomousDatabaseRefreshableClonesOutput, error) {
+	return nil, fmt.Errorf("ListAutonomousDatabaseRefreshableClones: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListAutonomousDatabaseVersions(ctx context.Context, input *ListAutonomousDatabaseVersionsInput) (*ListAutonomousDatabaseVersionsOutput, error) {
@@ -279,6 +291,10 @@ func (b *BaseProvider) StartAutonomousDatabase(ctx context.Context, input *Start
 	return nil, fmt.Errorf("StartAutonomousDatabase: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartAutonomousDatabaseRefresh(ctx context.Context, input *StartAutonomousDatabaseRefreshInput) (*StartAutonomousDatabaseRefreshOutput, error) {
+	return nil, fmt.Errorf("StartAutonomousDatabaseRefresh: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartDbNode(ctx context.Context, input *StartDbNodeInput) (*StartDbNodeOutput, error) {
 	return nil, fmt.Errorf("StartDbNode: %w", ErrNotImplemented)
 }
@@ -311,12 +327,28 @@ func (b *BaseProvider) UpdateAutonomousDatabaseBackup(ctx context.Context, input
 	return nil, fmt.Errorf("UpdateAutonomousDatabaseBackup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateCloudAutonomousVmCluster(ctx context.Context, input *UpdateCloudAutonomousVmClusterInput) (*UpdateCloudAutonomousVmClusterOutput, error) {
+	return nil, fmt.Errorf("UpdateCloudAutonomousVmCluster: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateCloudExadataInfrastructure(ctx context.Context, input *UpdateCloudExadataInfrastructureInput) (*UpdateCloudExadataInfrastructureOutput, error) {
 	return nil, fmt.Errorf("UpdateCloudExadataInfrastructure: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateCloudExadataInfrastructureStorageCapacity(ctx context.Context, input *UpdateCloudExadataInfrastructureStorageCapacityInput) (*UpdateCloudExadataInfrastructureStorageCapacityOutput, error) {
+	return nil, fmt.Errorf("UpdateCloudExadataInfrastructureStorageCapacity: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateCloudVmCluster(ctx context.Context, input *UpdateCloudVmClusterInput) (*UpdateCloudVmClusterOutput, error) {
+	return nil, fmt.Errorf("UpdateCloudVmCluster: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateExadbVmCluster(ctx context.Context, input *UpdateExadbVmClusterInput) (*UpdateExadbVmClusterOutput, error) {
 	return nil, fmt.Errorf("UpdateExadbVmCluster: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateExascaleCloudExadataInfrastructure(ctx context.Context, input *UpdateExascaleCloudExadataInfrastructureInput) (*UpdateExascaleCloudExadataInfrastructureOutput, error) {
+	return nil, fmt.Errorf("UpdateExascaleCloudExadataInfrastructure: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateExascaleDbStorageVault(ctx context.Context, input *UpdateExascaleDbStorageVaultInput) (*UpdateExascaleDbStorageVaultOutput, error) {

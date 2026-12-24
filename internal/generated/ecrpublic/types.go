@@ -6,6 +6,27 @@ import (
 	"time"
 )
 
+type AssociateRepositoriesRequest struct {
+	AssociatedRepositoryName string `json:"associatedRepositoryName" xml:"associatedRepositoryName"`
+	AssociatedRepositoryType string `json:"associatedRepositoryType" xml:"associatedRepositoryType"`
+	RegistryId               string `json:"registryId" xml:"registryId"`
+	RepositoryName           string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType           string `json:"repositoryType" xml:"repositoryType"`
+}
+
+type AssociateRepositoriesResponse struct {
+	AssociatedRepositoryName string `json:"associatedRepositoryName" xml:"associatedRepositoryName"`
+	AssociatedRepositoryType string `json:"associatedRepositoryType" xml:"associatedRepositoryType"`
+	RegistryId               string `json:"registryId" xml:"registryId"`
+	RepositoryName           string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType           string `json:"repositoryType" xml:"repositoryType"`
+}
+
+type AssociatedRepository struct {
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string `json:"repositoryType" xml:"repositoryType"`
+}
+
 type AuthorizationData struct {
 	AuthorizationToken string    `json:"authorizationToken" xml:"authorizationToken"`
 	ExpiresAt          time.Time `json:"expiresAt" xml:"expiresAt"`
@@ -15,6 +36,7 @@ type BatchCheckLayerAvailabilityRequest struct {
 	LayerDigests   BatchedOperationLayerDigestList `json:"layerDigests" xml:"layerDigests"`
 	RegistryId     string                          `json:"registryId" xml:"registryId"`
 	RepositoryName string                          `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string                          `json:"repositoryType" xml:"repositoryType"`
 }
 
 type BatchCheckLayerAvailabilityResponse struct {
@@ -26,6 +48,7 @@ type BatchDeleteImageRequest struct {
 	ImageIds       ImageIdentifierList `json:"imageIds" xml:"imageIds"`
 	RegistryId     string              `json:"registryId" xml:"registryId"`
 	RepositoryName string              `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string              `json:"repositoryType" xml:"repositoryType"`
 }
 
 type BatchDeleteImageResponse struct {
@@ -37,6 +60,7 @@ type CompleteLayerUploadRequest struct {
 	LayerDigests   LayerDigestList `json:"layerDigests" xml:"layerDigests"`
 	RegistryId     string          `json:"registryId" xml:"registryId"`
 	RepositoryName string          `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string          `json:"repositoryType" xml:"repositoryType"`
 	UploadId       string          `json:"uploadId" xml:"uploadId"`
 }
 
@@ -44,7 +68,31 @@ type CompleteLayerUploadResponse struct {
 	LayerDigest    string `json:"layerDigest" xml:"layerDigest"`
 	RegistryId     string `json:"registryId" xml:"registryId"`
 	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string `json:"repositoryType" xml:"repositoryType"`
 	UploadId       string `json:"uploadId" xml:"uploadId"`
+}
+
+type ContainerImageDetails struct {
+	Architecture   string        `json:"architecture" xml:"architecture"`
+	Author         string        `json:"author" xml:"author"`
+	ImageHash      string        `json:"imageHash" xml:"imageHash"`
+	ImageTags      ImageTagsList `json:"imageTags" xml:"imageTags"`
+	Platform       string        `json:"platform" xml:"platform"`
+	PushedAt       time.Time     `json:"pushedAt" xml:"pushedAt"`
+	Registry       string        `json:"registry" xml:"registry"`
+	RepositoryName string        `json:"repositoryName" xml:"repositoryName"`
+}
+
+type CreatePremiumRepositoryRequest struct {
+	CatalogData         *RepositoryCatalogDataInput `json:"catalogData" xml:"catalogData"`
+	MarketplaceProducts MarketplaceProductIdList    `json:"marketplaceProducts" xml:"marketplaceProducts"`
+	RepositoryName      string                      `json:"repositoryName" xml:"repositoryName"`
+	Tags                TagList                     `json:"tags" xml:"tags"`
+}
+
+type CreatePremiumRepositoryResponse struct {
+	CatalogData       *RepositoryCatalogData `json:"catalogData" xml:"catalogData"`
+	PremiumRepository *PremiumRepository     `json:"premiumRepository" xml:"premiumRepository"`
 }
 
 type CreateRepositoryRequest struct {
@@ -56,6 +104,46 @@ type CreateRepositoryRequest struct {
 type CreateRepositoryResponse struct {
 	CatalogData *RepositoryCatalogData `json:"catalogData" xml:"catalogData"`
 	Repository  *Repository            `json:"repository" xml:"repository"`
+}
+
+type CvssScore struct {
+	BaseScore     float64 `json:"baseScore" xml:"baseScore"`
+	ScoringVector string  `json:"scoringVector" xml:"scoringVector"`
+	Source        string  `json:"source" xml:"source"`
+	Version       string  `json:"version" xml:"version"`
+}
+
+type CvssScoreAdjustment struct {
+	Metric string `json:"metric" xml:"metric"`
+	Reason string `json:"reason" xml:"reason"`
+}
+
+type CvssScoreDetails struct {
+	Adjustments   CvssScoreAdjustmentList `json:"adjustments" xml:"adjustments"`
+	Score         float64                 `json:"score" xml:"score"`
+	ScoreSource   string                  `json:"scoreSource" xml:"scoreSource"`
+	ScoringVector string                  `json:"scoringVector" xml:"scoringVector"`
+	Version       string                  `json:"version" xml:"version"`
+}
+
+type DeletePremiumRepositoryPolicyRequest struct {
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type DeletePremiumRepositoryPolicyResponse struct {
+	PolicyText     string `json:"policyText" xml:"policyText"`
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type DeletePremiumRepositoryRequest struct {
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type DeletePremiumRepositoryResponse struct {
+	PremiumRepository *PremiumRepository `json:"premiumRepository" xml:"premiumRepository"`
 }
 
 type DeleteRepositoryPolicyRequest struct {
@@ -79,11 +167,69 @@ type DeleteRepositoryResponse struct {
 	Repository *Repository `json:"repository" xml:"repository"`
 }
 
+type DescribeEntitledImageTagsRequest struct {
+	MaxResults     int32  `json:"maxResults" xml:"maxResults"`
+	NextToken      string `json:"nextToken" xml:"nextToken"`
+	RegistryAlias  string `json:"registryAlias" xml:"registryAlias"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type DescribeEntitledImageTagsResponse struct {
+	ImageTagDetails EntitledImageTagDetailList `json:"imageTagDetails" xml:"imageTagDetails"`
+	NextToken       string                     `json:"nextToken" xml:"nextToken"`
+	RegistryAlias   string                     `json:"registryAlias" xml:"registryAlias"`
+	RepositoryName  string                     `json:"repositoryName" xml:"repositoryName"`
+}
+
+type DescribeEntitledImagesRequest struct {
+	ImageIds       ImageIdentifierList `json:"imageIds" xml:"imageIds"`
+	MaxResults     int32               `json:"maxResults" xml:"maxResults"`
+	NextToken      string              `json:"nextToken" xml:"nextToken"`
+	RegistryAlias  string              `json:"registryAlias" xml:"registryAlias"`
+	RepositoryName string              `json:"repositoryName" xml:"repositoryName"`
+}
+
+type DescribeEntitledImagesResponse struct {
+	ImageDetails   EntitledImageDetailList `json:"imageDetails" xml:"imageDetails"`
+	NextToken      string                  `json:"nextToken" xml:"nextToken"`
+	RegistryAlias  string                  `json:"registryAlias" xml:"registryAlias"`
+	RepositoryName string                  `json:"repositoryName" xml:"repositoryName"`
+}
+
+type DescribeEntitledRepositoriesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type DescribeEntitledRepositoriesResponse struct {
+	NextToken    string                 `json:"nextToken" xml:"nextToken"`
+	Repositories EntitledRepositoryList `json:"repositories" xml:"repositories"`
+}
+
+type DescribeImageScanFindingsRequest struct {
+	ImageId        *ImageIdentifier `json:"imageId" xml:"imageId"`
+	MaxResults     int32            `json:"maxResults" xml:"maxResults"`
+	NextToken      string           `json:"nextToken" xml:"nextToken"`
+	RegistryId     string           `json:"registryId" xml:"registryId"`
+	RepositoryName string           `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string           `json:"repositoryType" xml:"repositoryType"`
+}
+
+type DescribeImageScanFindingsResponse struct {
+	ImageId           *ImageIdentifier   `json:"imageId" xml:"imageId"`
+	ImageScanFindings *ImageScanFindings `json:"imageScanFindings" xml:"imageScanFindings"`
+	ImageScanStatus   *ImageScanStatus   `json:"imageScanStatus" xml:"imageScanStatus"`
+	NextToken         string             `json:"nextToken" xml:"nextToken"`
+	RegistryId        string             `json:"registryId" xml:"registryId"`
+	RepositoryName    string             `json:"repositoryName" xml:"repositoryName"`
+}
+
 type DescribeImageTagsRequest struct {
 	MaxResults     int32  `json:"maxResults" xml:"maxResults"`
 	NextToken      string `json:"nextToken" xml:"nextToken"`
 	RegistryId     string `json:"registryId" xml:"registryId"`
 	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string `json:"repositoryType" xml:"repositoryType"`
 }
 
 type DescribeImageTagsResponse struct {
@@ -97,11 +243,24 @@ type DescribeImagesRequest struct {
 	NextToken      string              `json:"nextToken" xml:"nextToken"`
 	RegistryId     string              `json:"registryId" xml:"registryId"`
 	RepositoryName string              `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string              `json:"repositoryType" xml:"repositoryType"`
 }
 
 type DescribeImagesResponse struct {
 	ImageDetails ImageDetailList `json:"imageDetails" xml:"imageDetails"`
 	NextToken    string          `json:"nextToken" xml:"nextToken"`
+}
+
+type DescribePremiumRepositoriesRequest struct {
+	MaxResults      int32              `json:"maxResults" xml:"maxResults"`
+	NextToken       string             `json:"nextToken" xml:"nextToken"`
+	RegistryId      string             `json:"registryId" xml:"registryId"`
+	RepositoryNames RepositoryNameList `json:"repositoryNames" xml:"repositoryNames"`
+}
+
+type DescribePremiumRepositoriesResponse struct {
+	NextToken    string                `json:"nextToken" xml:"nextToken"`
+	Repositories PremiumRepositoryList `json:"repositories" xml:"repositories"`
 }
 
 type DescribeRegistriesRequest struct {
@@ -126,11 +285,86 @@ type DescribeRepositoriesResponse struct {
 	Repositories RepositoryList `json:"repositories" xml:"repositories"`
 }
 
+type DisassociateRepositoriesRequest struct {
+	AssociatedRepositoryName string `json:"associatedRepositoryName" xml:"associatedRepositoryName"`
+	AssociatedRepositoryType string `json:"associatedRepositoryType" xml:"associatedRepositoryType"`
+	RegistryId               string `json:"registryId" xml:"registryId"`
+	RepositoryName           string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType           string `json:"repositoryType" xml:"repositoryType"`
+}
+
+type DisassociateRepositoriesResponse struct {
+	AssociatedRepositoryName string `json:"associatedRepositoryName" xml:"associatedRepositoryName"`
+	AssociatedRepositoryType string `json:"associatedRepositoryType" xml:"associatedRepositoryType"`
+	RegistryId               string `json:"registryId" xml:"registryId"`
+	RepositoryName           string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType           string `json:"repositoryType" xml:"repositoryType"`
+}
+
+type EntitledImageDetail struct {
+	ArtifactMediaType      string       `json:"artifactMediaType" xml:"artifactMediaType"`
+	ImageDigest            string       `json:"imageDigest" xml:"imageDigest"`
+	ImageManifestMediaType string       `json:"imageManifestMediaType" xml:"imageManifestMediaType"`
+	ImagePushedAt          time.Time    `json:"imagePushedAt" xml:"imagePushedAt"`
+	ImageSizeInBytes       int64        `json:"imageSizeInBytes" xml:"imageSizeInBytes"`
+	ImageStatus            string       `json:"imageStatus" xml:"imageStatus"`
+	ImageTags              ImageTagList `json:"imageTags" xml:"imageTags"`
+	RepositoryName         string       `json:"repositoryName" xml:"repositoryName"`
+	ScheduledDeletionAt    time.Time    `json:"scheduledDeletionAt" xml:"scheduledDeletionAt"`
+}
+
+type EntitledImageTagDetail struct {
+	CreatedAt   time.Time              `json:"createdAt" xml:"createdAt"`
+	ImageDetail *ReferencedImageDetail `json:"imageDetail" xml:"imageDetail"`
+	ImageTag    string                 `json:"imageTag" xml:"imageTag"`
+}
+
+type EntitledRepository struct {
+	EntitledViaProductId string `json:"entitledViaProductId" xml:"entitledViaProductId"`
+	RegistryAlias        string `json:"registryAlias" xml:"registryAlias"`
+	RegistryDisplayName  string `json:"registryDisplayName" xml:"registryDisplayName"`
+	RepositoryArn        string `json:"repositoryArn" xml:"repositoryArn"`
+	RepositoryName       string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryUri        string `json:"repositoryUri" xml:"repositoryUri"`
+	State                string `json:"state" xml:"state"`
+}
+
 type GetAuthorizationTokenRequest struct {
 }
 
 type GetAuthorizationTokenResponse struct {
 	AuthorizationData *AuthorizationData `json:"authorizationData" xml:"authorizationData"`
+}
+
+type GetDownloadUrlForPublisherReportRequest struct {
+	ReportId string `json:"reportId" xml:"reportId"`
+}
+
+type GetDownloadUrlForPublisherReportResponse struct {
+	DownloadUrl string `json:"downloadUrl" xml:"downloadUrl"`
+	ReportId    string `json:"reportId" xml:"reportId"`
+}
+
+type GetPremiumRepositoryCatalogDataRequest struct {
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type GetPremiumRepositoryCatalogDataResponse struct {
+	CatalogData    *RepositoryCatalogData `json:"catalogData" xml:"catalogData"`
+	RegistryId     string                 `json:"registryId" xml:"registryId"`
+	RepositoryName string                 `json:"repositoryName" xml:"repositoryName"`
+}
+
+type GetPremiumRepositoryPolicyRequest struct {
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type GetPremiumRepositoryPolicyResponse struct {
+	PolicyText     string `json:"policyText" xml:"policyText"`
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
 }
 
 type GetRegistryCatalogDataRequest struct {
@@ -166,6 +400,8 @@ type Image struct {
 	ImageManifestMediaType string           `json:"imageManifestMediaType" xml:"imageManifestMediaType"`
 	RegistryId             string           `json:"registryId" xml:"registryId"`
 	RepositoryName         string           `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType         string           `json:"repositoryType" xml:"repositoryType"`
+	SubjectManifestDigest  string           `json:"subjectManifestDigest" xml:"subjectManifestDigest"`
 }
 
 type ImageDetail struct {
@@ -174,9 +410,13 @@ type ImageDetail struct {
 	ImageManifestMediaType string       `json:"imageManifestMediaType" xml:"imageManifestMediaType"`
 	ImagePushedAt          time.Time    `json:"imagePushedAt" xml:"imagePushedAt"`
 	ImageSizeInBytes       int64        `json:"imageSizeInBytes" xml:"imageSizeInBytes"`
+	ImageStatus            string       `json:"imageStatus" xml:"imageStatus"`
 	ImageTags              ImageTagList `json:"imageTags" xml:"imageTags"`
 	RegistryId             string       `json:"registryId" xml:"registryId"`
 	RepositoryName         string       `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType         string       `json:"repositoryType" xml:"repositoryType"`
+	ScheduledDeletionAt    time.Time    `json:"scheduledDeletionAt" xml:"scheduledDeletionAt"`
+	SubjectManifestDigest  string       `json:"subjectManifestDigest" xml:"subjectManifestDigest"`
 }
 
 type ImageFailure struct {
@@ -190,6 +430,38 @@ type ImageIdentifier struct {
 	ImageTag    string `json:"imageTag" xml:"imageTag"`
 }
 
+type ImageScanFinding struct {
+	AwsAccountId                string                       `json:"awsAccountId" xml:"awsAccountId"`
+	Description                 string                       `json:"description" xml:"description"`
+	ExploitAvailable            string                       `json:"exploitAvailable" xml:"exploitAvailable"`
+	FindingId                   string                       `json:"findingId" xml:"findingId"`
+	FirstObservedAt             time.Time                    `json:"firstObservedAt" xml:"firstObservedAt"`
+	FixAvailable                string                       `json:"fixAvailable" xml:"fixAvailable"`
+	LastObservedAt              time.Time                    `json:"lastObservedAt" xml:"lastObservedAt"`
+	PackageVulnerabilityDetails *PackageVulnerabilityDetails `json:"packageVulnerabilityDetails" xml:"packageVulnerabilityDetails"`
+	Remediation                 *Remediation                 `json:"remediation" xml:"remediation"`
+	Resources                   ResourceList                 `json:"resources" xml:"resources"`
+	Score                       float64                      `json:"score" xml:"score"`
+	ScoreDetails                *ScoreDetails                `json:"scoreDetails" xml:"scoreDetails"`
+	Severity                    string                       `json:"severity" xml:"severity"`
+	Status                      string                       `json:"status" xml:"status"`
+	Title                       string                       `json:"title" xml:"title"`
+	Type                        string                       `json:"type" xml:"type"`
+	UpdatedAt                   time.Time                    `json:"updatedAt" xml:"updatedAt"`
+}
+
+type ImageScanFindings struct {
+	FindingSeverityCounts        FindingSeverityCounts `json:"findingSeverityCounts" xml:"findingSeverityCounts"`
+	Findings                     ImageScanFindingList  `json:"findings" xml:"findings"`
+	ImageScanCompletedAt         time.Time             `json:"imageScanCompletedAt" xml:"imageScanCompletedAt"`
+	VulnerabilitySourceUpdatedAt time.Time             `json:"vulnerabilitySourceUpdatedAt" xml:"vulnerabilitySourceUpdatedAt"`
+}
+
+type ImageScanStatus struct {
+	Description string `json:"description" xml:"description"`
+	Status      string `json:"status" xml:"status"`
+}
+
 type ImageTagDetail struct {
 	CreatedAt   time.Time              `json:"createdAt" xml:"createdAt"`
 	ImageDetail *ReferencedImageDetail `json:"imageDetail" xml:"imageDetail"`
@@ -199,6 +471,7 @@ type ImageTagDetail struct {
 type InitiateLayerUploadRequest struct {
 	RegistryId     string `json:"registryId" xml:"registryId"`
 	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string `json:"repositoryType" xml:"repositoryType"`
 }
 
 type InitiateLayerUploadResponse struct {
@@ -219,12 +492,62 @@ type LayerFailure struct {
 	LayerDigest   string `json:"layerDigest" xml:"layerDigest"`
 }
 
+type ListPublisherReportsRequest struct {
+	Granularity string `json:"granularity" xml:"granularity"`
+	MaxResults  int32  `json:"maxResults" xml:"maxResults"`
+	NextToken   string `json:"nextToken" xml:"nextToken"`
+	ReportType  string `json:"reportType" xml:"reportType"`
+}
+
+type ListPublisherReportsResponse struct {
+	NextToken string              `json:"nextToken" xml:"nextToken"`
+	Reports   PublisherReportList `json:"reports" xml:"reports"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 }
 
 type ListTagsForResourceResponse struct {
 	Tags TagList `json:"tags" xml:"tags"`
+}
+
+type PackageVulnerabilityDetails struct {
+	Cvss                   CvssScoreList              `json:"cvss" xml:"cvss"`
+	ReferenceUrls          ReferenceUrlsList          `json:"referenceUrls" xml:"referenceUrls"`
+	RelatedVulnerabilities RelatedVulnerabilitiesList `json:"relatedVulnerabilities" xml:"relatedVulnerabilities"`
+	Source                 string                     `json:"source" xml:"source"`
+	SourceUrl              string                     `json:"sourceUrl" xml:"sourceUrl"`
+	VendorCreatedAt        time.Time                  `json:"vendorCreatedAt" xml:"vendorCreatedAt"`
+	VendorSeverity         string                     `json:"vendorSeverity" xml:"vendorSeverity"`
+	VendorUpdatedAt        time.Time                  `json:"vendorUpdatedAt" xml:"vendorUpdatedAt"`
+	VulnerabilityId        string                     `json:"vulnerabilityId" xml:"vulnerabilityId"`
+	VulnerablePackages     VulnerablePackagesList     `json:"vulnerablePackages" xml:"vulnerablePackages"`
+}
+
+type PremiumRepository struct {
+	AssociatedRepositories AssociatedRepositoryList `json:"associatedRepositories" xml:"associatedRepositories"`
+	CreatedAt              time.Time                `json:"createdAt" xml:"createdAt"`
+	MarketplaceProducts    MarketplaceProductIdList `json:"marketplaceProducts" xml:"marketplaceProducts"`
+	RegistryId             string                   `json:"registryId" xml:"registryId"`
+	RepositoryArn          string                   `json:"repositoryArn" xml:"repositoryArn"`
+	RepositoryName         string                   `json:"repositoryName" xml:"repositoryName"`
+	RepositoryUri          string                   `json:"repositoryUri" xml:"repositoryUri"`
+	State                  string                   `json:"state" xml:"state"`
+}
+
+type PublisherReport struct {
+	CreatedAt   time.Time              `json:"createdAt" xml:"createdAt"`
+	Granularity string                 `json:"granularity" xml:"granularity"`
+	Period      *PublisherReportPeriod `json:"period" xml:"period"`
+	ReportId    string                 `json:"reportId" xml:"reportId"`
+	ReportType  string                 `json:"reportType" xml:"reportType"`
+	SizeInBytes int64                  `json:"sizeInBytes" xml:"sizeInBytes"`
+}
+
+type PublisherReportPeriod struct {
+	EndDate   string `json:"endDate" xml:"endDate"`
+	StartDate string `json:"startDate" xml:"startDate"`
 }
 
 type PutImageRequest struct {
@@ -234,14 +557,41 @@ type PutImageRequest struct {
 	ImageTag               string `json:"imageTag" xml:"imageTag"`
 	RegistryId             string `json:"registryId" xml:"registryId"`
 	RepositoryName         string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType         string `json:"repositoryType" xml:"repositoryType"`
 }
 
 type PutImageResponse struct {
 	Image *Image `json:"image" xml:"image"`
 }
 
+type PutPremiumRepositoryCatalogDataRequest struct {
+	CatalogData    *RepositoryCatalogDataInput `json:"catalogData" xml:"catalogData"`
+	RegistryId     string                      `json:"registryId" xml:"registryId"`
+	RepositoryName string                      `json:"repositoryName" xml:"repositoryName"`
+}
+
+type PutPremiumRepositoryCatalogDataResponse struct {
+	CatalogData    *RepositoryCatalogData `json:"catalogData" xml:"catalogData"`
+	RegistryId     string                 `json:"registryId" xml:"registryId"`
+	RepositoryName string                 `json:"repositoryName" xml:"repositoryName"`
+}
+
+type PutPremiumRepositoryProductsRequest struct {
+	MarketplaceProducts MarketplaceProductIdList `json:"marketplaceProducts" xml:"marketplaceProducts"`
+	RegistryId          string                   `json:"registryId" xml:"registryId"`
+	RepositoryName      string                   `json:"repositoryName" xml:"repositoryName"`
+}
+
+type PutPremiumRepositoryProductsResponse struct {
+	MarketplaceProducts MarketplaceProductIdList `json:"marketplaceProducts" xml:"marketplaceProducts"`
+	RegistryId          string                   `json:"registryId" xml:"registryId"`
+	RepositoryName      string                   `json:"repositoryName" xml:"repositoryName"`
+}
+
 type PutRegistryCatalogDataRequest struct {
-	DisplayName string `json:"displayName" xml:"displayName"`
+	Description   string `json:"description" xml:"description"`
+	DisplayName   string `json:"displayName" xml:"displayName"`
+	LogoImageBlob []byte `json:"logoImageBlob" xml:"logoImageBlob"`
 }
 
 type PutRegistryCatalogDataResponse struct {
@@ -258,20 +608,29 @@ type PutRepositoryCatalogDataResponse struct {
 	CatalogData *RepositoryCatalogData `json:"catalogData" xml:"catalogData"`
 }
 
+type Recommendation struct {
+	Text string `json:"text" xml:"text"`
+	Url  string `json:"url" xml:"url"`
+}
+
 type ReferencedImageDetail struct {
 	ArtifactMediaType      string    `json:"artifactMediaType" xml:"artifactMediaType"`
 	ImageDigest            string    `json:"imageDigest" xml:"imageDigest"`
 	ImageManifestMediaType string    `json:"imageManifestMediaType" xml:"imageManifestMediaType"`
 	ImagePushedAt          time.Time `json:"imagePushedAt" xml:"imagePushedAt"`
 	ImageSizeInBytes       int64     `json:"imageSizeInBytes" xml:"imageSizeInBytes"`
+	ImageStatus            string    `json:"imageStatus" xml:"imageStatus"`
+	ScheduledDeletionAt    time.Time `json:"scheduledDeletionAt" xml:"scheduledDeletionAt"`
 }
 
 type Registry struct {
-	Aliases     RegistryAliasList `json:"aliases" xml:"aliases"`
-	RegistryArn string            `json:"registryArn" xml:"registryArn"`
-	RegistryId  string            `json:"registryId" xml:"registryId"`
-	RegistryUri string            `json:"registryUri" xml:"registryUri"`
-	Verified    bool              `json:"verified" xml:"verified"`
+	Aliases            RegistryAliasList `json:"aliases" xml:"aliases"`
+	PremiumRegistryUri string            `json:"premiumRegistryUri" xml:"premiumRegistryUri"`
+	PremiumStatus      string            `json:"premiumStatus" xml:"premiumStatus"`
+	RegistryArn        string            `json:"registryArn" xml:"registryArn"`
+	RegistryId         string            `json:"registryId" xml:"registryId"`
+	RegistryUri        string            `json:"registryUri" xml:"registryUri"`
+	Verified           bool              `json:"verified" xml:"verified"`
 }
 
 type RegistryAlias struct {
@@ -282,34 +641,88 @@ type RegistryAlias struct {
 }
 
 type RegistryCatalogData struct {
+	Description string `json:"description" xml:"description"`
 	DisplayName string `json:"displayName" xml:"displayName"`
+	LogoUrl     string `json:"logoUrl" xml:"logoUrl"`
+}
+
+type Remediation struct {
+	Recommendation *Recommendation `json:"recommendation" xml:"recommendation"`
 }
 
 type Repository struct {
-	CreatedAt      time.Time `json:"createdAt" xml:"createdAt"`
-	RegistryId     string    `json:"registryId" xml:"registryId"`
-	RepositoryArn  string    `json:"repositoryArn" xml:"repositoryArn"`
-	RepositoryName string    `json:"repositoryName" xml:"repositoryName"`
-	RepositoryUri  string    `json:"repositoryUri" xml:"repositoryUri"`
+	AssociatedRepositories AssociatedRepositoryList `json:"associatedRepositories" xml:"associatedRepositories"`
+	CreatedAt              time.Time                `json:"createdAt" xml:"createdAt"`
+	RegistryId             string                   `json:"registryId" xml:"registryId"`
+	RepositoryArn          string                   `json:"repositoryArn" xml:"repositoryArn"`
+	RepositoryName         string                   `json:"repositoryName" xml:"repositoryName"`
+	RepositoryUri          string                   `json:"repositoryUri" xml:"repositoryUri"`
 }
 
 type RepositoryCatalogData struct {
-	AboutText            string              `json:"aboutText" xml:"aboutText"`
-	Architectures        ArchitectureList    `json:"architectures" xml:"architectures"`
-	Description          string              `json:"description" xml:"description"`
-	LogoUrl              string              `json:"logoUrl" xml:"logoUrl"`
-	MarketplaceCertified bool                `json:"marketplaceCertified" xml:"marketplaceCertified"`
-	OperatingSystems     OperatingSystemList `json:"operatingSystems" xml:"operatingSystems"`
-	UsageText            string              `json:"usageText" xml:"usageText"`
+	AboutText            string                     `json:"aboutText" xml:"aboutText"`
+	Architectures        ArchitectureList           `json:"architectures" xml:"architectures"`
+	ArtifactTypes        RepositoryArtifactTypeList `json:"artifactTypes" xml:"artifactTypes"`
+	Badges               BadgeList                  `json:"badges" xml:"badges"`
+	Categories           CategoryList               `json:"categories" xml:"categories"`
+	Description          string                     `json:"description" xml:"description"`
+	LogoUrl              string                     `json:"logoUrl" xml:"logoUrl"`
+	MarketplaceCertified bool                       `json:"marketplaceCertified" xml:"marketplaceCertified"`
+	OperatingSystems     OperatingSystemList        `json:"operatingSystems" xml:"operatingSystems"`
+	UsageText            string                     `json:"usageText" xml:"usageText"`
 }
 
 type RepositoryCatalogDataInput struct {
 	AboutText        string              `json:"aboutText" xml:"aboutText"`
 	Architectures    ArchitectureList    `json:"architectures" xml:"architectures"`
+	Categories       CategoryList        `json:"categories" xml:"categories"`
 	Description      string              `json:"description" xml:"description"`
 	LogoImageBlob    []byte              `json:"logoImageBlob" xml:"logoImageBlob"`
 	OperatingSystems OperatingSystemList `json:"operatingSystems" xml:"operatingSystems"`
 	UsageText        string              `json:"usageText" xml:"usageText"`
+}
+
+type Resource struct {
+	Details *ResourceDetails `json:"details" xml:"details"`
+	Type    string           `json:"type" xml:"type"`
+}
+
+type ResourceDetails struct {
+	ContainerImage *ContainerImageDetails `json:"containerImage" xml:"containerImage"`
+}
+
+type ScoreDetails struct {
+	Cvss *CvssScoreDetails `json:"cvss" xml:"cvss"`
+}
+
+type SetImageStatusRequest struct {
+	DeprecationPeriodDays int32            `json:"deprecationPeriodDays" xml:"deprecationPeriodDays"`
+	ImageId               *ImageIdentifier `json:"imageId" xml:"imageId"`
+	RegistryId            string           `json:"registryId" xml:"registryId"`
+	RepositoryName        string           `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType        string           `json:"repositoryType" xml:"repositoryType"`
+	Status                string           `json:"status" xml:"status"`
+}
+
+type SetImageStatusResponse struct {
+	ImageId             *ImageIdentifier `json:"imageId" xml:"imageId"`
+	RepositoryName      string           `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType      string           `json:"repositoryType" xml:"repositoryType"`
+	ScheduledDeletionAt time.Time        `json:"scheduledDeletionAt" xml:"scheduledDeletionAt"`
+	Status              string           `json:"status" xml:"status"`
+}
+
+type SetPremiumRepositoryPolicyRequest struct {
+	Force          bool   `json:"force" xml:"force"`
+	PolicyText     string `json:"policyText" xml:"policyText"`
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type SetPremiumRepositoryPolicyResponse struct {
+	PolicyText     string `json:"policyText" xml:"policyText"`
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
 }
 
 type SetRepositoryPolicyRequest struct {
@@ -323,6 +736,20 @@ type SetRepositoryPolicyResponse struct {
 	PolicyText     string `json:"policyText" xml:"policyText"`
 	RegistryId     string `json:"registryId" xml:"registryId"`
 	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+}
+
+type SetRepositoryStateRequest struct {
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string `json:"repositoryType" xml:"repositoryType"`
+	State          string `json:"state" xml:"state"`
+}
+
+type SetRepositoryStateResponse struct {
+	RegistryId     string `json:"registryId" xml:"registryId"`
+	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string `json:"repositoryType" xml:"repositoryType"`
+	State          string `json:"state" xml:"state"`
 }
 
 type Tag struct {
@@ -352,6 +779,7 @@ type UploadLayerPartRequest struct {
 	PartLastByte   int64  `json:"partLastByte" xml:"partLastByte"`
 	RegistryId     string `json:"registryId" xml:"registryId"`
 	RepositoryName string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType string `json:"repositoryType" xml:"repositoryType"`
 	UploadId       string `json:"uploadId" xml:"uploadId"`
 }
 
@@ -359,12 +787,41 @@ type UploadLayerPartResponse struct {
 	LastByteReceived int64  `json:"lastByteReceived" xml:"lastByteReceived"`
 	RegistryId       string `json:"registryId" xml:"registryId"`
 	RepositoryName   string `json:"repositoryName" xml:"repositoryName"`
+	RepositoryType   string `json:"repositoryType" xml:"repositoryType"`
 	UploadId         string `json:"uploadId" xml:"uploadId"`
+}
+
+type VulnerablePackage struct {
+	Arch            string `json:"arch" xml:"arch"`
+	Epoch           int32  `json:"epoch" xml:"epoch"`
+	FilePath        string `json:"filePath" xml:"filePath"`
+	FixedInVersion  string `json:"fixedInVersion" xml:"fixedInVersion"`
+	Name            string `json:"name" xml:"name"`
+	PackageManager  string `json:"packageManager" xml:"packageManager"`
+	Release         string `json:"release" xml:"release"`
+	SourceLayerHash string `json:"sourceLayerHash" xml:"sourceLayerHash"`
+	Version         string `json:"version" xml:"version"`
 }
 
 type ArchitectureList []string
 
+type AssociatedRepositoryList []*AssociatedRepository
+
+type BadgeList []string
+
 type BatchedOperationLayerDigestList []string
+
+type CategoryList []string
+
+type CvssScoreAdjustmentList []*CvssScoreAdjustment
+
+type CvssScoreList []*CvssScore
+
+type EntitledImageDetailList []*EntitledImageDetail
+
+type EntitledImageTagDetailList []*EntitledImageTagDetail
+
+type EntitledRepositoryList []*EntitledRepository
 
 type ImageDetailList []*ImageDetail
 
@@ -372,9 +829,13 @@ type ImageFailureList []*ImageFailure
 
 type ImageIdentifierList []*ImageIdentifier
 
+type ImageScanFindingList []*ImageScanFinding
+
 type ImageTagDetailList []*ImageTagDetail
 
 type ImageTagList []string
+
+type ImageTagsList []string
 
 type LayerDigestList []string
 
@@ -382,16 +843,34 @@ type LayerFailureList []*LayerFailure
 
 type LayerList []*Layer
 
+type MarketplaceProductIdList []string
+
 type OperatingSystemList []string
+
+type PremiumRepositoryList []*PremiumRepository
+
+type PublisherReportList []*PublisherReport
+
+type ReferenceUrlsList []string
 
 type RegistryAliasList []*RegistryAlias
 
 type RegistryList []*Registry
 
+type RelatedVulnerabilitiesList []string
+
+type RepositoryArtifactTypeList []string
+
 type RepositoryList []*Repository
 
 type RepositoryNameList []string
 
+type ResourceList []*Resource
+
 type TagKeyList []string
 
 type TagList []*Tag
+
+type VulnerablePackagesList []*VulnerablePackage
+
+type FindingSeverityCounts map[string]int32
