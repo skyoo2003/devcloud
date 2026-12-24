@@ -53,7 +53,7 @@ func (s *DynamoStore) CloneTable(sourceName, targetName string) (*TableInfo, err
 		return nil, err
 	}
 
-	items, err := s.Scan(sourceName)
+	items, err := s.Scan(sourceName, nil, 0)
 	if err == nil {
 		for _, it := range items {
 			_ = s.PutItem(targetName, it)

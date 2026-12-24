@@ -586,7 +586,7 @@ func runOnce(t *testing.T, p *DynamoDBProvider, h handler, start table, reqs []r
 		s.settle(t)
 	}
 	active = nil
-	items, err := p.store.Scan("T")
+	items, err := p.store.Scan("T", nil, 0)
 	require.NoError(t, err)
 	return widths, trace, outcome(reqs, resp, toTable(items)), s.blocked
 }
