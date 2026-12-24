@@ -47,6 +47,14 @@ func (b *BaseProvider) CreateTest(ctx context.Context, input *CreateTestRequest)
 	return nil, fmt.Errorf("CreateTest: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateTestTemplate(ctx context.Context, input *CreateTestTemplateRequest) (*CreateTestTemplateResponse, error) {
+	return nil, fmt.Errorf("CreateTestTemplate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateTestTemplateVersion(ctx context.Context, input *CreateTestTemplateVersionRequest) (*CreateTestTemplateVersionResponse, error) {
+	return nil, fmt.Errorf("CreateTestTemplateVersion: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateUserJourney(ctx context.Context, input *CreateUserJourneyRequest) (*CreateUserJourneyResponse, error) {
 	return nil, fmt.Errorf("CreateUserJourney: %w", ErrNotImplemented)
 }
@@ -87,8 +95,16 @@ func (b *BaseProvider) DeleteTestSources(ctx context.Context, input *DeleteTestS
 	return nil, fmt.Errorf("DeleteTestSources: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteTestTemplate(ctx context.Context, input *DeleteTestTemplateRequest) (*DeleteTestTemplateResponse, error) {
+	return nil, fmt.Errorf("DeleteTestTemplate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteUserJourney(ctx context.Context, input *DeleteUserJourneyRequest) (*DeleteUserJourneyResponse, error) {
 	return nil, fmt.Errorf("DeleteUserJourney: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDependencyInsights(ctx context.Context, input *GetDependencyInsightsRequest) (*GetDependencyInsightsResponse, error) {
+	return nil, fmt.Errorf("GetDependencyInsights: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetFailureModeFinding(ctx context.Context, input *GetFailureModeFindingRequest) (*GetFailureModeFindingResponse, error) {
@@ -97,6 +113,14 @@ func (b *BaseProvider) GetFailureModeFinding(ctx context.Context, input *GetFail
 
 func (b *BaseProvider) GetPolicy(ctx context.Context, input *GetPolicyRequest) (*GetPolicyResponse, error) {
 	return nil, fmt.Errorf("GetPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetResilienceScore(ctx context.Context, input *GetResilienceScoreRequest) (*GetResilienceScoreResponse, error) {
+	return nil, fmt.Errorf("GetResilienceScore: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetScoringConfiguration(ctx context.Context, input *GetScoringConfigurationRequest) (*GetScoringConfigurationResponse, error) {
+	return nil, fmt.Errorf("GetScoringConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetService(ctx context.Context, input *GetServiceRequest) (*GetServiceResponse, error) {
@@ -155,6 +179,10 @@ func (b *BaseProvider) ListPolicies(ctx context.Context, input *ListPoliciesRequ
 	return nil, fmt.Errorf("ListPolicies: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListPolicyEvents(ctx context.Context, input *ListPolicyEventsRequest) (*ListPolicyEventsResponse, error) {
+	return nil, fmt.Errorf("ListPolicyEvents: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListReports(ctx context.Context, input *ListReportsRequest) (*ListReportsResponse, error) {
 	return nil, fmt.Errorf("ListReports: %w", ErrNotImplemented)
 }
@@ -173,6 +201,10 @@ func (b *BaseProvider) ListServiceEvents(ctx context.Context, input *ListService
 
 func (b *BaseProvider) ListServiceFunctions(ctx context.Context, input *ListServiceFunctionsRequest) (*ListServiceFunctionsResponse, error) {
 	return nil, fmt.Errorf("ListServiceFunctions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListServiceScoreEvents(ctx context.Context, input *ListServiceScoreEventsRequest) (*ListServiceScoreEventsResponse, error) {
+	return nil, fmt.Errorf("ListServiceScoreEvents: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListServiceTopologyEdges(ctx context.Context, input *ListServiceTopologyEdgesRequest) (*ListServiceTopologyEdgesResponse, error) {
@@ -219,6 +251,10 @@ func (b *BaseProvider) ListTestSources(ctx context.Context, input *ListTestSourc
 	return nil, fmt.Errorf("ListTestSources: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListTestTemplateVersions(ctx context.Context, input *ListTestTemplateVersionsRequest) (*ListTestTemplateVersionsResponse, error) {
+	return nil, fmt.Errorf("ListTestTemplateVersions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTestTemplates(ctx context.Context, input *ListTestTemplatesRequest) (*ListTestTemplatesResponse, error) {
 	return nil, fmt.Errorf("ListTestTemplates: %w", ErrNotImplemented)
 }
@@ -231,8 +267,16 @@ func (b *BaseProvider) ListUserJourneys(ctx context.Context, input *ListUserJour
 	return nil, fmt.Errorf("ListUserJourneys: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutScoringConfiguration(ctx context.Context, input *PutScoringConfigurationRequest) (*PutScoringConfigurationResponse, error) {
+	return nil, fmt.Errorf("PutScoringConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutTestSources(ctx context.Context, input *PutTestSourcesRequest) (*PutTestSourcesResponse, error) {
 	return nil, fmt.Errorf("PutTestSources: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartDependencyInsights(ctx context.Context, input *StartDependencyInsightsRequest) (*StartDependencyInsightsResponse, error) {
+	return nil, fmt.Errorf("StartDependencyInsights: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartFailureModeAssessment(ctx context.Context, input *StartFailureModeAssessmentRequest) (*StartFailureModeAssessmentResponse, error) {
@@ -285,6 +329,10 @@ func (b *BaseProvider) UpdateSystem(ctx context.Context, input *UpdateSystemRequ
 
 func (b *BaseProvider) UpdateTest(ctx context.Context, input *UpdateTestRequest) (*UpdateTestResponse, error) {
 	return nil, fmt.Errorf("UpdateTest: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateTestTemplate(ctx context.Context, input *UpdateTestTemplateRequest) (*UpdateTestTemplateResponse, error) {
+	return nil, fmt.Errorf("UpdateTestTemplate: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateUserJourney(ctx context.Context, input *UpdateUserJourneyRequest) (*UpdateUserJourneyResponse, error) {

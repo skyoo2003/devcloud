@@ -13,6 +13,7 @@ type OperationRoute = httproute.Route
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
 	{Method: "DELETE", Pattern: "/gremlin/status/{queryId}", Operation: "CancelGremlinQuery"},
+	{Method: "POST", Pattern: "/storage/indexes/rebuilds/{rebuildId}/cancel", Operation: "CancelIndexRebuild"},
 	{Method: "DELETE", Pattern: "/loader/{loadId}", Operation: "CancelLoaderJob"},
 	{Method: "DELETE", Pattern: "/ml/dataprocessing/{id}", Operation: "CancelMLDataProcessingJob"},
 	{Method: "DELETE", Pattern: "/ml/modeltraining/{id}", Operation: "CancelMLModelTrainingJob"},
@@ -30,6 +31,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/opencypher", Operation: "ExecuteOpenCypherQuery"},
 	{Method: "GET", Pattern: "/status", Operation: "GetEngineStatus"},
 	{Method: "GET", Pattern: "/gremlin/status/{queryId}", Operation: "GetGremlinQueryStatus"},
+	{Method: "GET", Pattern: "/storage/indexes/rebuilds/{rebuildId}", Operation: "GetIndexRebuildStatus"},
 	{Method: "GET", Pattern: "/loader/{loadId}", Operation: "GetLoaderJobStatus"},
 	{Method: "GET", Pattern: "/ml/dataprocessing/{id}", Operation: "GetMLDataProcessingJob"},
 	{Method: "GET", Pattern: "/ml/endpoints/{id}", Operation: "GetMLEndpoint"},
@@ -42,7 +44,9 @@ var OperationRoutes = []OperationRoute{
 	{Method: "GET", Pattern: "/rdf/statistics/summary", Operation: "GetRDFGraphSummary"},
 	{Method: "GET", Pattern: "/sparql/statistics", Operation: "GetSparqlStatistics"},
 	{Method: "GET", Pattern: "/sparql/stream", Operation: "GetSparqlStream"},
+	{Method: "GET", Pattern: "/storage/info", Operation: "GetStorageInfo"},
 	{Method: "GET", Pattern: "/gremlin/status", Operation: "ListGremlinQueries"},
+	{Method: "GET", Pattern: "/storage/indexes/rebuilds", Operation: "ListIndexRebuilds"},
 	{Method: "GET", Pattern: "/loader", Operation: "ListLoaderJobs"},
 	{Method: "GET", Pattern: "/ml/dataprocessing", Operation: "ListMLDataProcessingJobs"},
 	{Method: "GET", Pattern: "/ml/endpoints", Operation: "ListMLEndpoints"},
@@ -51,6 +55,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "GET", Pattern: "/opencypher/status", Operation: "ListOpenCypherQueries"},
 	{Method: "POST", Pattern: "/propertygraph/statistics", Operation: "ManagePropertygraphStatistics"},
 	{Method: "POST", Pattern: "/sparql/statistics", Operation: "ManageSparqlStatistics"},
+	{Method: "POST", Pattern: "/storage/indexes/rebuilds", Operation: "StartIndexRebuild"},
 	{Method: "POST", Pattern: "/loader", Operation: "StartLoaderJob"},
 	{Method: "POST", Pattern: "/ml/dataprocessing", Operation: "StartMLDataProcessingJob"},
 	{Method: "POST", Pattern: "/ml/modeltraining", Operation: "StartMLModelTrainingJob"},

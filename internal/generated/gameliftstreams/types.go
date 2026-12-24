@@ -239,6 +239,7 @@ type GetStreamSessionOutput struct {
 	AdditionalEnvironmentVariables EnvironmentVariables           `json:"additionalEnvironmentVariables" xml:"AdditionalEnvironmentVariables"`
 	AdditionalLaunchArgs           GameLaunchArgList              `json:"additionalLaunchArgs" xml:"AdditionalLaunchArgs"`
 	ApplicationArn                 string                         `json:"applicationArn" xml:"ApplicationArn"`
+	ApplicationStartedAt           time.Time                      `json:"applicationStartedAt" xml:"ApplicationStartedAt"`
 	Arn                            string                         `json:"arn" xml:"Arn"`
 	ConnectionTimeoutSeconds       int32                          `json:"connectionTimeoutSeconds" xml:"ConnectionTimeoutSeconds"`
 	CreatedAt                      time.Time                      `json:"createdAt" xml:"CreatedAt"`
@@ -257,6 +258,8 @@ type GetStreamSessionOutput struct {
 	Status                         string                         `json:"status" xml:"Status"`
 	StatusReason                   string                         `json:"statusReason" xml:"StatusReason"`
 	StreamGroupId                  string                         `json:"streamGroupId" xml:"StreamGroupId"`
+	StreamingEndedAt               time.Time                      `json:"streamingEndedAt" xml:"StreamingEndedAt"`
+	StreamingStartedAt             time.Time                      `json:"streamingStartedAt" xml:"StreamingStartedAt"`
 	UserId                         string                         `json:"userId" xml:"UserId"`
 	WebSdkProtocolUrl              string                         `json:"webSdkProtocolUrl" xml:"WebSdkProtocolUrl"`
 }
@@ -449,6 +452,7 @@ type StartStreamSessionOutput struct {
 	AdditionalEnvironmentVariables EnvironmentVariables           `json:"additionalEnvironmentVariables" xml:"AdditionalEnvironmentVariables"`
 	AdditionalLaunchArgs           GameLaunchArgList              `json:"additionalLaunchArgs" xml:"AdditionalLaunchArgs"`
 	ApplicationArn                 string                         `json:"applicationArn" xml:"ApplicationArn"`
+	ApplicationStartedAt           time.Time                      `json:"applicationStartedAt" xml:"ApplicationStartedAt"`
 	Arn                            string                         `json:"arn" xml:"Arn"`
 	ConnectionTimeoutSeconds       int32                          `json:"connectionTimeoutSeconds" xml:"ConnectionTimeoutSeconds"`
 	CreatedAt                      time.Time                      `json:"createdAt" xml:"CreatedAt"`
@@ -467,6 +471,8 @@ type StartStreamSessionOutput struct {
 	Status                         string                         `json:"status" xml:"Status"`
 	StatusReason                   string                         `json:"statusReason" xml:"StatusReason"`
 	StreamGroupId                  string                         `json:"streamGroupId" xml:"StreamGroupId"`
+	StreamingEndedAt               time.Time                      `json:"streamingEndedAt" xml:"StreamingEndedAt"`
+	StreamingStartedAt             time.Time                      `json:"streamingStartedAt" xml:"StreamingStartedAt"`
 	UserId                         string                         `json:"userId" xml:"UserId"`
 	WebSdkProtocolUrl              string                         `json:"webSdkProtocolUrl" xml:"WebSdkProtocolUrl"`
 }

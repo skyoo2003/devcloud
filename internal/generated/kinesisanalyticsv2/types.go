@@ -181,6 +181,11 @@ type ApplicationMaintenanceConfigurationUpdate struct {
 	ApplicationMaintenanceWindowStartTimeUpdate string `json:"applicationMaintenanceWindowStartTimeUpdate" xml:"ApplicationMaintenanceWindowStartTimeUpdate"`
 }
 
+type ApplicationOperationDescription struct {
+	ApplicationName        string `json:"applicationName" xml:"ApplicationName"`
+	ApplicationOperationId string `json:"applicationOperationId" xml:"ApplicationOperationId"`
+}
+
 type ApplicationOperationInfo struct {
 	EndTime         time.Time `json:"endTime" xml:"EndTime"`
 	Operation       string    `json:"operation" xml:"Operation"`
@@ -200,19 +205,23 @@ type ApplicationOperationInfoDetails struct {
 
 type ApplicationRestoreConfiguration struct {
 	ApplicationRestoreType string `json:"applicationRestoreType" xml:"ApplicationRestoreType"`
+	SnapshotArn            string `json:"snapshotArn" xml:"SnapshotArn"`
 	SnapshotName           string `json:"snapshotName" xml:"SnapshotName"`
 }
 
 type ApplicationSnapshotConfiguration struct {
-	SnapshotsEnabled bool `json:"snapshotsEnabled" xml:"SnapshotsEnabled"`
+	SnapshotMode     string `json:"snapshotMode" xml:"SnapshotMode"`
+	SnapshotsEnabled bool   `json:"snapshotsEnabled" xml:"SnapshotsEnabled"`
 }
 
 type ApplicationSnapshotConfigurationDescription struct {
-	SnapshotsEnabled bool `json:"snapshotsEnabled" xml:"SnapshotsEnabled"`
+	SnapshotMode     string `json:"snapshotMode" xml:"SnapshotMode"`
+	SnapshotsEnabled bool   `json:"snapshotsEnabled" xml:"SnapshotsEnabled"`
 }
 
 type ApplicationSnapshotConfigurationUpdate struct {
-	SnapshotsEnabledUpdate bool `json:"snapshotsEnabledUpdate" xml:"SnapshotsEnabledUpdate"`
+	SnapshotModeUpdate     string `json:"snapshotModeUpdate" xml:"SnapshotModeUpdate"`
+	SnapshotsEnabledUpdate bool   `json:"snapshotsEnabledUpdate" xml:"SnapshotsEnabledUpdate"`
 }
 
 type ApplicationSummary struct {
@@ -351,6 +360,20 @@ type CreateApplicationSnapshotRequest struct {
 type CreateApplicationSnapshotResponse struct {
 }
 
+type CreateSnapshotRequest struct {
+	ApplicationName     string `json:"applicationName" xml:"ApplicationName"`
+	SnapshotDescription string `json:"snapshotDescription" xml:"SnapshotDescription"`
+	SnapshotName        string `json:"snapshotName" xml:"SnapshotName"`
+	Tags                Tags   `json:"tags" xml:"Tags"`
+}
+
+type CreateSnapshotResponse struct {
+	SnapshotArn             string `json:"snapshotArn" xml:"SnapshotArn"`
+	SnapshotOperationId     string `json:"snapshotOperationId" xml:"SnapshotOperationId"`
+	SnapshotOperationStatus string `json:"snapshotOperationStatus" xml:"SnapshotOperationStatus"`
+	SnapshotStatus          string `json:"snapshotStatus" xml:"SnapshotStatus"`
+}
+
 type CustomArtifactConfiguration struct {
 	ArtifactType      string             `json:"artifactType" xml:"ArtifactType"`
 	MavenReference    *MavenReference    `json:"mavenReference" xml:"MavenReference"`
@@ -440,6 +463,18 @@ type DeleteApplicationVpcConfigurationResponse struct {
 	OperationId          string `json:"operationId" xml:"OperationId"`
 }
 
+type DeleteSnapshotRequest struct {
+	SnapshotCreationTimestamp time.Time `json:"snapshotCreationTimestamp" xml:"SnapshotCreationTimestamp"`
+	SnapshotName              string    `json:"snapshotName" xml:"SnapshotName"`
+}
+
+type DeleteSnapshotResponse struct {
+	SnapshotArn             string `json:"snapshotArn" xml:"SnapshotArn"`
+	SnapshotOperationId     string `json:"snapshotOperationId" xml:"SnapshotOperationId"`
+	SnapshotOperationStatus string `json:"snapshotOperationStatus" xml:"SnapshotOperationStatus"`
+	SnapshotStatus          string `json:"snapshotStatus" xml:"SnapshotStatus"`
+}
+
 type DeployAsApplicationConfiguration struct {
 	S3ContentLocation *S3ContentBaseLocation `json:"s3ContentLocation" xml:"S3ContentLocation"`
 }
@@ -488,6 +523,23 @@ type DescribeApplicationVersionResponse struct {
 	ApplicationVersionDetail *ApplicationDetail `json:"applicationVersionDetail" xml:"ApplicationVersionDetail"`
 }
 
+type DescribeSnapshotOperationRequest struct {
+	SnapshotName        string `json:"snapshotName" xml:"SnapshotName"`
+	SnapshotOperationId string `json:"snapshotOperationId" xml:"SnapshotOperationId"`
+}
+
+type DescribeSnapshotOperationResponse struct {
+	SnapshotOperationInfoDetails *SnapshotOperationInfoDetails `json:"snapshotOperationInfoDetails" xml:"SnapshotOperationInfoDetails"`
+}
+
+type DescribeSnapshotRequest struct {
+	SnapshotName string `json:"snapshotName" xml:"SnapshotName"`
+}
+
+type DescribeSnapshotResponse struct {
+	SnapshotInfoDetails *SnapshotInfoDetails `json:"snapshotInfoDetails" xml:"SnapshotInfoDetails"`
+}
+
 type DestinationSchema struct {
 	RecordFormatType string `json:"recordFormatType" xml:"RecordFormatType"`
 }
@@ -507,6 +559,11 @@ type DiscoverInputSchemaResponse struct {
 	RawInputRecords       RawInputRecords       `json:"rawInputRecords" xml:"RawInputRecords"`
 }
 
+type EncryptionConfigurationDescription struct {
+	KeyId   string `json:"keyId" xml:"KeyId"`
+	KeyType string `json:"keyType" xml:"KeyType"`
+}
+
 type EnvironmentProperties struct {
 	PropertyGroups PropertyGroups `json:"propertyGroups" xml:"PropertyGroups"`
 }
@@ -521,6 +578,23 @@ type EnvironmentPropertyUpdates struct {
 
 type ErrorInfo struct {
 	ErrorString string `json:"errorString" xml:"ErrorString"`
+}
+
+type ExportDestinationConfiguration struct {
+	DestinationEncryptionConfiguration *SnapshotEncryptionConfiguration `json:"destinationEncryptionConfiguration" xml:"DestinationEncryptionConfiguration"`
+	DestinationS3PrefixLocation        *S3PrefixLocation                `json:"destinationS3PrefixLocation" xml:"DestinationS3PrefixLocation"`
+	DestinationType                    string                           `json:"destinationType" xml:"DestinationType"`
+	ExportRoleArn                      string                           `json:"exportRoleArn" xml:"ExportRoleArn"`
+}
+
+type ExportSnapshotRequest struct {
+	ExportDestinationConfiguration *ExportDestinationConfiguration `json:"exportDestinationConfiguration" xml:"ExportDestinationConfiguration"`
+	SnapshotName                   string                          `json:"snapshotName" xml:"SnapshotName"`
+}
+
+type ExportSnapshotResponse struct {
+	SnapshotOperationId     string `json:"snapshotOperationId" xml:"SnapshotOperationId"`
+	SnapshotOperationStatus string `json:"snapshotOperationStatus" xml:"SnapshotOperationStatus"`
 }
 
 type FlinkApplicationConfiguration struct {
@@ -556,6 +630,29 @@ type GlueDataCatalogConfigurationDescription struct {
 
 type GlueDataCatalogConfigurationUpdate struct {
 	DatabaseARNUpdate string `json:"databaseARNUpdate" xml:"DatabaseARNUpdate"`
+}
+
+type ImportSnapshotRequest struct {
+	DestinationEncryptionConfiguration *SnapshotEncryptionConfiguration `json:"destinationEncryptionConfiguration" xml:"DestinationEncryptionConfiguration"`
+	ImportSourceConfiguration          *ImportSourceConfiguration       `json:"importSourceConfiguration" xml:"ImportSourceConfiguration"`
+	SnapshotDescription                string                           `json:"snapshotDescription" xml:"SnapshotDescription"`
+	SnapshotFormat                     string                           `json:"snapshotFormat" xml:"SnapshotFormat"`
+	SnapshotName                       string                           `json:"snapshotName" xml:"SnapshotName"`
+	Tags                               Tags                             `json:"tags" xml:"Tags"`
+}
+
+type ImportSnapshotResponse struct {
+	SnapshotArn             string `json:"snapshotArn" xml:"SnapshotArn"`
+	SnapshotOperationId     string `json:"snapshotOperationId" xml:"SnapshotOperationId"`
+	SnapshotOperationStatus string `json:"snapshotOperationStatus" xml:"SnapshotOperationStatus"`
+	SnapshotStatus          string `json:"snapshotStatus" xml:"SnapshotStatus"`
+}
+
+type ImportSourceConfiguration struct {
+	ImportRoleArn                 string                           `json:"importRoleArn" xml:"ImportRoleArn"`
+	SourceEncryptionConfiguration *SnapshotEncryptionConfiguration `json:"sourceEncryptionConfiguration" xml:"SourceEncryptionConfiguration"`
+	SourceS3PrefixLocation        *S3PrefixLocation                `json:"sourceS3PrefixLocation" xml:"SourceS3PrefixLocation"`
+	SourceType                    string                           `json:"sourceType" xml:"SourceType"`
 }
 
 type Input struct {
@@ -744,6 +841,33 @@ type ListApplicationsRequest struct {
 type ListApplicationsResponse struct {
 	ApplicationSummaries ApplicationSummaries `json:"applicationSummaries" xml:"ApplicationSummaries"`
 	NextToken            string               `json:"nextToken" xml:"NextToken"`
+}
+
+type ListSnapshotOperationsRequest struct {
+	Limit                   int32  `json:"limit" xml:"Limit"`
+	NextToken               string `json:"nextToken" xml:"NextToken"`
+	SnapshotName            string `json:"snapshotName" xml:"SnapshotName"`
+	SnapshotOperation       string `json:"snapshotOperation" xml:"SnapshotOperation"`
+	SnapshotOperationStatus string `json:"snapshotOperationStatus" xml:"SnapshotOperationStatus"`
+}
+
+type ListSnapshotOperationsResponse struct {
+	NextToken                 string                    `json:"nextToken" xml:"NextToken"`
+	SnapshotOperationInfoList SnapshotOperationInfoList `json:"snapshotOperationInfoList" xml:"SnapshotOperationInfoList"`
+}
+
+type ListSnapshotsRequest struct {
+	Limit                      int32  `json:"limit" xml:"Limit"`
+	NextToken                  string `json:"nextToken" xml:"NextToken"`
+	SnapshotInitiator          string `json:"snapshotInitiator" xml:"SnapshotInitiator"`
+	SnapshotInitiatorOperation string `json:"snapshotInitiatorOperation" xml:"SnapshotInitiatorOperation"`
+	SnapshotStatus             string `json:"snapshotStatus" xml:"SnapshotStatus"`
+	SourceApplicationName      string `json:"sourceApplicationName" xml:"SourceApplicationName"`
+}
+
+type ListSnapshotsResponse struct {
+	NextToken        string           `json:"nextToken" xml:"NextToken"`
+	SnapshotInfoList SnapshotInfoList `json:"snapshotInfoList" xml:"SnapshotInfoList"`
 }
 
 type ListTagsForResourceRequest struct {
@@ -936,6 +1060,11 @@ type S3ContentLocationUpdate struct {
 	ObjectVersionUpdate string `json:"objectVersionUpdate" xml:"ObjectVersionUpdate"`
 }
 
+type S3PrefixLocation struct {
+	BucketARN string `json:"bucketARN" xml:"BucketARN"`
+	KeyPrefix string `json:"keyPrefix" xml:"KeyPrefix"`
+}
+
 type S3ReferenceDataSource struct {
 	BucketARN string `json:"bucketARN" xml:"BucketARN"`
 	FileKey   string `json:"fileKey" xml:"FileKey"`
@@ -959,6 +1088,91 @@ type SnapshotDetails struct {
 	SnapshotCreationTimestamp                     time.Time                                      `json:"snapshotCreationTimestamp" xml:"SnapshotCreationTimestamp"`
 	SnapshotName                                  string                                         `json:"snapshotName" xml:"SnapshotName"`
 	SnapshotStatus                                string                                         `json:"snapshotStatus" xml:"SnapshotStatus"`
+}
+
+type SnapshotEncryptionConfiguration struct {
+	KeyId   string `json:"keyId" xml:"KeyId"`
+	KeyType string `json:"keyType" xml:"KeyType"`
+}
+
+type SnapshotErrorInfo struct {
+	ErrorCode   string `json:"errorCode" xml:"ErrorCode"`
+	ErrorString string `json:"errorString" xml:"ErrorString"`
+}
+
+type SnapshotInfo struct {
+	SnapshotArn                string    `json:"snapshotArn" xml:"SnapshotArn"`
+	SnapshotCreationTimestamp  time.Time `json:"snapshotCreationTimestamp" xml:"SnapshotCreationTimestamp"`
+	SnapshotFormat             string    `json:"snapshotFormat" xml:"SnapshotFormat"`
+	SnapshotInitiator          string    `json:"snapshotInitiator" xml:"SnapshotInitiator"`
+	SnapshotInitiatorOperation string    `json:"snapshotInitiatorOperation" xml:"SnapshotInitiatorOperation"`
+	SnapshotName               string    `json:"snapshotName" xml:"SnapshotName"`
+	SnapshotStatus             string    `json:"snapshotStatus" xml:"SnapshotStatus"`
+	SourceApplicationName      string    `json:"sourceApplicationName" xml:"SourceApplicationName"`
+}
+
+type SnapshotInfoDetails struct {
+	RuntimeEnvironment                         string                           `json:"runtimeEnvironment" xml:"RuntimeEnvironment"`
+	SnapshotArn                                string                           `json:"snapshotArn" xml:"SnapshotArn"`
+	SnapshotCreationTimestamp                  time.Time                        `json:"snapshotCreationTimestamp" xml:"SnapshotCreationTimestamp"`
+	SnapshotDescription                        string                           `json:"snapshotDescription" xml:"SnapshotDescription"`
+	SnapshotEncryptionConfigurationDescription *SnapshotEncryptionConfiguration `json:"snapshotEncryptionConfigurationDescription" xml:"SnapshotEncryptionConfigurationDescription"`
+	SnapshotFormat                             string                           `json:"snapshotFormat" xml:"SnapshotFormat"`
+	SnapshotInitiator                          string                           `json:"snapshotInitiator" xml:"SnapshotInitiator"`
+	SnapshotInitiatorOperation                 string                           `json:"snapshotInitiatorOperation" xml:"SnapshotInitiatorOperation"`
+	SnapshotName                               string                           `json:"snapshotName" xml:"SnapshotName"`
+	SnapshotSizeInBytes                        int64                            `json:"snapshotSizeInBytes" xml:"SnapshotSizeInBytes"`
+	SnapshotSourceDescription                  *SnapshotSourceDescription       `json:"snapshotSourceDescription" xml:"SnapshotSourceDescription"`
+	SnapshotStatus                             string                           `json:"snapshotStatus" xml:"SnapshotStatus"`
+}
+
+type SnapshotOperationFailureDetails struct {
+	ErrorInfo *SnapshotErrorInfo `json:"errorInfo" xml:"ErrorInfo"`
+}
+
+type SnapshotOperationInfo struct {
+	EndTime                 time.Time `json:"endTime" xml:"EndTime"`
+	SnapshotOperation       string    `json:"snapshotOperation" xml:"SnapshotOperation"`
+	SnapshotOperationId     string    `json:"snapshotOperationId" xml:"SnapshotOperationId"`
+	SnapshotOperationStatus string    `json:"snapshotOperationStatus" xml:"SnapshotOperationStatus"`
+	StartTime               time.Time `json:"startTime" xml:"StartTime"`
+}
+
+type SnapshotOperationInfoDetails struct {
+	ApplicationOperationDescription               *ApplicationOperationDescription      `json:"applicationOperationDescription" xml:"ApplicationOperationDescription"`
+	DestinationEncryptionConfigurationDescription *EncryptionConfigurationDescription   `json:"destinationEncryptionConfigurationDescription" xml:"DestinationEncryptionConfigurationDescription"`
+	EndTime                                       time.Time                             `json:"endTime" xml:"EndTime"`
+	SnapshotArn                                   string                                `json:"snapshotArn" xml:"SnapshotArn"`
+	SnapshotDestinationLocationDescription        *SnapshotOperationLocationDescription `json:"snapshotDestinationLocationDescription" xml:"SnapshotDestinationLocationDescription"`
+	SnapshotOperation                             string                                `json:"snapshotOperation" xml:"SnapshotOperation"`
+	SnapshotOperationFailureDetails               *SnapshotOperationFailureDetails      `json:"snapshotOperationFailureDetails" xml:"SnapshotOperationFailureDetails"`
+	SnapshotOperationId                           string                                `json:"snapshotOperationId" xml:"SnapshotOperationId"`
+	SnapshotOperationStatus                       string                                `json:"snapshotOperationStatus" xml:"SnapshotOperationStatus"`
+	SnapshotSourceLocationDescription             *SnapshotOperationLocationDescription `json:"snapshotSourceLocationDescription" xml:"SnapshotSourceLocationDescription"`
+	SourceEncryptionConfigurationDescription      *EncryptionConfigurationDescription   `json:"sourceEncryptionConfigurationDescription" xml:"SourceEncryptionConfigurationDescription"`
+	StartTime                                     time.Time                             `json:"startTime" xml:"StartTime"`
+}
+
+type SnapshotOperationLocationDescription struct {
+	LocationType     string                             `json:"locationType" xml:"LocationType"`
+	S3PrefixLocation *SnapshotOperationS3PrefixLocation `json:"s3PrefixLocation" xml:"S3PrefixLocation"`
+}
+
+type SnapshotOperationS3PrefixLocation struct {
+	BucketARN      string `json:"bucketARN" xml:"BucketARN"`
+	ExportedPrefix string `json:"exportedPrefix" xml:"ExportedPrefix"`
+	KeyPrefix      string `json:"keyPrefix" xml:"KeyPrefix"`
+}
+
+type SnapshotSourceDescription struct {
+	S3PrefixLocation             *S3PrefixLocation             `json:"s3PrefixLocation" xml:"S3PrefixLocation"`
+	SourceApplicationDescription *SourceApplicationDescription `json:"sourceApplicationDescription" xml:"SourceApplicationDescription"`
+}
+
+type SourceApplicationDescription struct {
+	ApplicationCreationTimestamp time.Time `json:"applicationCreationTimestamp" xml:"ApplicationCreationTimestamp"`
+	ApplicationName              string    `json:"applicationName" xml:"ApplicationName"`
+	ApplicationVersionId         int64     `json:"applicationVersionId" xml:"ApplicationVersionId"`
 }
 
 type SourceSchema struct {
@@ -1155,6 +1369,10 @@ type ReferenceDataSourceUpdates []*ReferenceDataSourceUpdate
 type ReferenceDataSources []*ReferenceDataSource
 
 type SecurityGroupIds []string
+
+type SnapshotInfoList []*SnapshotInfo
+
+type SnapshotOperationInfoList []*SnapshotOperationInfo
 
 type SnapshotSummaries []*SnapshotDetails
 

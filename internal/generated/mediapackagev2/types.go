@@ -31,14 +31,20 @@ type ChannelGroupListConfiguration struct {
 }
 
 type ChannelListConfiguration struct {
-	Arn               string    `json:"arn" xml:"Arn"`
-	ChannelGroupName  string    `json:"channelGroupName" xml:"ChannelGroupName"`
-	ChannelName       string    `json:"channelName" xml:"ChannelName"`
-	CreatedAt         time.Time `json:"createdAt" xml:"CreatedAt"`
-	Description       string    `json:"description" xml:"Description"`
-	InputType         string    `json:"inputType" xml:"InputType"`
-	ModifiedAt        time.Time `json:"modifiedAt" xml:"ModifiedAt"`
-	OutputLockingMode string    `json:"outputLockingMode" xml:"OutputLockingMode"`
+	Arn                       string                       `json:"arn" xml:"Arn"`
+	AttachedMultiviewChannels AttachedMultiviewChannelList `json:"attachedMultiviewChannels" xml:"AttachedMultiviewChannels"`
+	ChannelGroupName          string                       `json:"channelGroupName" xml:"ChannelGroupName"`
+	ChannelName               string                       `json:"channelName" xml:"ChannelName"`
+	CreatedAt                 time.Time                    `json:"createdAt" xml:"CreatedAt"`
+	Description               string                       `json:"description" xml:"Description"`
+	InputType                 string                       `json:"inputType" xml:"InputType"`
+	ModifiedAt                time.Time                    `json:"modifiedAt" xml:"ModifiedAt"`
+	MultiviewConfiguration    *MultiviewConfiguration      `json:"multiviewConfiguration" xml:"MultiviewConfiguration"`
+	OutputLockingMode         string                       `json:"outputLockingMode" xml:"OutputLockingMode"`
+}
+
+type ContentKeyPeriodConfiguration struct {
+	ContentKeyPeriodTiming string `json:"contentKeyPeriodTiming" xml:"ContentKeyPeriodTiming"`
 }
 
 type CreateChannelGroupRequest struct {
@@ -66,30 +72,34 @@ type CreateChannelRequest struct {
 	Description               string                     `json:"description" xml:"Description"`
 	InputSwitchConfiguration  *InputSwitchConfiguration  `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
 	InputType                 string                     `json:"inputType" xml:"InputType"`
+	MultiviewConfiguration    *MultiviewConfiguration    `json:"multiviewConfiguration" xml:"MultiviewConfiguration"`
 	OutputHeaderConfiguration *OutputHeaderConfiguration `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
 	OutputLockingMode         string                     `json:"outputLockingMode" xml:"OutputLockingMode"`
 	Tags                      TagMap                     `json:"tags" xml:"Tags"`
 }
 
 type CreateChannelResponse struct {
-	Arn                       string                     `json:"arn" xml:"Arn"`
-	ChannelGroupName          string                     `json:"channelGroupName" xml:"ChannelGroupName"`
-	ChannelName               string                     `json:"channelName" xml:"ChannelName"`
-	CreatedAt                 time.Time                  `json:"createdAt" xml:"CreatedAt"`
-	Description               string                     `json:"description" xml:"Description"`
-	ETag                      string                     `json:"eTag" xml:"ETag"`
-	IngestEndpoints           IngestEndpointList         `json:"ingestEndpoints" xml:"IngestEndpoints"`
-	InputSwitchConfiguration  *InputSwitchConfiguration  `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
-	InputType                 string                     `json:"inputType" xml:"InputType"`
-	ModifiedAt                time.Time                  `json:"modifiedAt" xml:"ModifiedAt"`
-	OutputHeaderConfiguration *OutputHeaderConfiguration `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
-	OutputLockingMode         string                     `json:"outputLockingMode" xml:"OutputLockingMode"`
-	Tags                      TagMap                     `json:"tags" xml:"Tags"`
+	Arn                       string                       `json:"arn" xml:"Arn"`
+	AttachedMultiviewChannels AttachedMultiviewChannelList `json:"attachedMultiviewChannels" xml:"AttachedMultiviewChannels"`
+	ChannelGroupName          string                       `json:"channelGroupName" xml:"ChannelGroupName"`
+	ChannelName               string                       `json:"channelName" xml:"ChannelName"`
+	CreatedAt                 time.Time                    `json:"createdAt" xml:"CreatedAt"`
+	Description               string                       `json:"description" xml:"Description"`
+	ETag                      string                       `json:"eTag" xml:"ETag"`
+	IngestEndpoints           IngestEndpointList           `json:"ingestEndpoints" xml:"IngestEndpoints"`
+	InputSwitchConfiguration  *InputSwitchConfiguration    `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
+	InputType                 string                       `json:"inputType" xml:"InputType"`
+	ModifiedAt                time.Time                    `json:"modifiedAt" xml:"ModifiedAt"`
+	MultiviewConfiguration    *MultiviewConfiguration      `json:"multiviewConfiguration" xml:"MultiviewConfiguration"`
+	OutputHeaderConfiguration *OutputHeaderConfiguration   `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
+	OutputLockingMode         string                       `json:"outputLockingMode" xml:"OutputLockingMode"`
+	Tags                      TagMap                       `json:"tags" xml:"Tags"`
 }
 
 type CreateDashManifestConfiguration struct {
 	AudioTimelinePattern               string                     `json:"audioTimelinePattern" xml:"AudioTimelinePattern"`
 	AvailabilityStartTimeConfiguration interface{}                `json:"availabilityStartTimeConfiguration" xml:"AvailabilityStartTimeConfiguration"`
+	BandwidthReportingMode             string                     `json:"bandwidthReportingMode" xml:"BandwidthReportingMode"`
 	BaseUrls                           DashBaseUrls               `json:"baseUrls" xml:"BaseUrls"`
 	Compactness                        string                     `json:"compactness" xml:"Compactness"`
 	DrmSignaling                       string                     `json:"drmSignaling" xml:"DrmSignaling"`
@@ -322,12 +332,13 @@ type EncryptionMethod struct {
 }
 
 type FilterConfiguration struct {
-	ClipStartTime    time.Time `json:"clipStartTime" xml:"ClipStartTime"`
-	DrmSettings      string    `json:"drmSettings" xml:"DrmSettings"`
-	End              time.Time `json:"end" xml:"End"`
-	ManifestFilter   string    `json:"manifestFilter" xml:"ManifestFilter"`
-	Start            time.Time `json:"start" xml:"Start"`
-	TimeDelaySeconds int32     `json:"timeDelaySeconds" xml:"TimeDelaySeconds"`
+	ClipStartTime    time.Time                     `json:"clipStartTime" xml:"ClipStartTime"`
+	DrmSettings      string                        `json:"drmSettings" xml:"DrmSettings"`
+	End              time.Time                     `json:"end" xml:"End"`
+	ManifestFilter   string                        `json:"manifestFilter" xml:"ManifestFilter"`
+	Multiview        *MultiviewFilterConfiguration `json:"multiview" xml:"Multiview"`
+	Start            time.Time                     `json:"start" xml:"Start"`
+	TimeDelaySeconds int32                         `json:"timeDelaySeconds" xml:"TimeDelaySeconds"`
 }
 
 type ForceEndpointErrorConfiguration struct {
@@ -366,25 +377,28 @@ type GetChannelRequest struct {
 }
 
 type GetChannelResponse struct {
-	Arn                       string                     `json:"arn" xml:"Arn"`
-	ChannelGroupName          string                     `json:"channelGroupName" xml:"ChannelGroupName"`
-	ChannelName               string                     `json:"channelName" xml:"ChannelName"`
-	CreatedAt                 time.Time                  `json:"createdAt" xml:"CreatedAt"`
-	Description               string                     `json:"description" xml:"Description"`
-	ETag                      string                     `json:"eTag" xml:"ETag"`
-	IngestEndpoints           IngestEndpointList         `json:"ingestEndpoints" xml:"IngestEndpoints"`
-	InputSwitchConfiguration  *InputSwitchConfiguration  `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
-	InputType                 string                     `json:"inputType" xml:"InputType"`
-	ModifiedAt                time.Time                  `json:"modifiedAt" xml:"ModifiedAt"`
-	OutputHeaderConfiguration *OutputHeaderConfiguration `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
-	OutputLockingMode         string                     `json:"outputLockingMode" xml:"OutputLockingMode"`
-	ResetAt                   time.Time                  `json:"resetAt" xml:"ResetAt"`
-	Tags                      TagMap                     `json:"tags" xml:"Tags"`
+	Arn                       string                       `json:"arn" xml:"Arn"`
+	AttachedMultiviewChannels AttachedMultiviewChannelList `json:"attachedMultiviewChannels" xml:"AttachedMultiviewChannels"`
+	ChannelGroupName          string                       `json:"channelGroupName" xml:"ChannelGroupName"`
+	ChannelName               string                       `json:"channelName" xml:"ChannelName"`
+	CreatedAt                 time.Time                    `json:"createdAt" xml:"CreatedAt"`
+	Description               string                       `json:"description" xml:"Description"`
+	ETag                      string                       `json:"eTag" xml:"ETag"`
+	IngestEndpoints           IngestEndpointList           `json:"ingestEndpoints" xml:"IngestEndpoints"`
+	InputSwitchConfiguration  *InputSwitchConfiguration    `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
+	InputType                 string                       `json:"inputType" xml:"InputType"`
+	ModifiedAt                time.Time                    `json:"modifiedAt" xml:"ModifiedAt"`
+	MultiviewConfiguration    *MultiviewConfiguration      `json:"multiviewConfiguration" xml:"MultiviewConfiguration"`
+	OutputHeaderConfiguration *OutputHeaderConfiguration   `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
+	OutputLockingMode         string                       `json:"outputLockingMode" xml:"OutputLockingMode"`
+	ResetAt                   time.Time                    `json:"resetAt" xml:"ResetAt"`
+	Tags                      TagMap                       `json:"tags" xml:"Tags"`
 }
 
 type GetDashManifestConfiguration struct {
 	AudioTimelinePattern               string                     `json:"audioTimelinePattern" xml:"AudioTimelinePattern"`
 	AvailabilityStartTimeConfiguration interface{}                `json:"availabilityStartTimeConfiguration" xml:"AvailabilityStartTimeConfiguration"`
+	BandwidthReportingMode             string                     `json:"bandwidthReportingMode" xml:"BandwidthReportingMode"`
 	BaseUrls                           DashBaseUrls               `json:"baseUrls" xml:"BaseUrls"`
 	Compactness                        string                     `json:"compactness" xml:"Compactness"`
 	DrmSignaling                       string                     `json:"drmSignaling" xml:"DrmSignaling"`
@@ -635,6 +649,16 @@ type ListTagsForResourceResponse struct {
 	Tags TagMap `json:"tags" xml:"Tags"`
 }
 
+type MultiviewConfiguration struct {
+	AvailableLayouts MultiviewLayoutList `json:"availableLayouts" xml:"AvailableLayouts"`
+	AvailableSources MultiviewSourceList `json:"availableSources" xml:"AvailableSources"`
+}
+
+type MultiviewFilterConfiguration struct {
+	Layout  string              `json:"layout" xml:"Layout"`
+	Sources MultiviewSourceList `json:"sources" xml:"Sources"`
+}
+
 type OriginEndpointListConfiguration struct {
 	Arn                             string                           `json:"arn" xml:"Arn"`
 	ChannelGroupName                string                           `json:"channelGroupName" xml:"ChannelGroupName"`
@@ -740,10 +764,12 @@ type SmithyUnit struct {
 
 type SpekeKeyProvider struct {
 	CertificateArn                  string                           `json:"certificateArn" xml:"CertificateArn"`
+	ContentKeyPeriodConfiguration   *ContentKeyPeriodConfiguration   `json:"contentKeyPeriodConfiguration" xml:"ContentKeyPeriodConfiguration"`
 	DrmSystems                      DrmSystems                       `json:"drmSystems" xml:"DrmSystems"`
 	EncryptionContractConfiguration *EncryptionContractConfiguration `json:"encryptionContractConfiguration" xml:"EncryptionContractConfiguration"`
 	ResourceId                      string                           `json:"resourceId" xml:"ResourceId"`
 	RoleArn                         string                           `json:"roleArn" xml:"RoleArn"`
+	SpekeVersion                    string                           `json:"spekeVersion" xml:"SpekeVersion"`
 	Url                             string                           `json:"url" xml:"Url"`
 }
 
@@ -785,23 +811,26 @@ type UpdateChannelRequest struct {
 	Description               string                     `json:"description" xml:"Description"`
 	ETag                      string                     `json:"eTag" xml:"ETag"`
 	InputSwitchConfiguration  *InputSwitchConfiguration  `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
+	MultiviewConfiguration    *MultiviewConfiguration    `json:"multiviewConfiguration" xml:"MultiviewConfiguration"`
 	OutputHeaderConfiguration *OutputHeaderConfiguration `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
 }
 
 type UpdateChannelResponse struct {
-	Arn                       string                     `json:"arn" xml:"Arn"`
-	ChannelGroupName          string                     `json:"channelGroupName" xml:"ChannelGroupName"`
-	ChannelName               string                     `json:"channelName" xml:"ChannelName"`
-	CreatedAt                 time.Time                  `json:"createdAt" xml:"CreatedAt"`
-	Description               string                     `json:"description" xml:"Description"`
-	ETag                      string                     `json:"eTag" xml:"ETag"`
-	IngestEndpoints           IngestEndpointList         `json:"ingestEndpoints" xml:"IngestEndpoints"`
-	InputSwitchConfiguration  *InputSwitchConfiguration  `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
-	InputType                 string                     `json:"inputType" xml:"InputType"`
-	ModifiedAt                time.Time                  `json:"modifiedAt" xml:"ModifiedAt"`
-	OutputHeaderConfiguration *OutputHeaderConfiguration `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
-	OutputLockingMode         string                     `json:"outputLockingMode" xml:"OutputLockingMode"`
-	Tags                      TagMap                     `json:"tags" xml:"Tags"`
+	Arn                       string                       `json:"arn" xml:"Arn"`
+	AttachedMultiviewChannels AttachedMultiviewChannelList `json:"attachedMultiviewChannels" xml:"AttachedMultiviewChannels"`
+	ChannelGroupName          string                       `json:"channelGroupName" xml:"ChannelGroupName"`
+	ChannelName               string                       `json:"channelName" xml:"ChannelName"`
+	CreatedAt                 time.Time                    `json:"createdAt" xml:"CreatedAt"`
+	Description               string                       `json:"description" xml:"Description"`
+	ETag                      string                       `json:"eTag" xml:"ETag"`
+	IngestEndpoints           IngestEndpointList           `json:"ingestEndpoints" xml:"IngestEndpoints"`
+	InputSwitchConfiguration  *InputSwitchConfiguration    `json:"inputSwitchConfiguration" xml:"InputSwitchConfiguration"`
+	InputType                 string                       `json:"inputType" xml:"InputType"`
+	ModifiedAt                time.Time                    `json:"modifiedAt" xml:"ModifiedAt"`
+	MultiviewConfiguration    *MultiviewConfiguration      `json:"multiviewConfiguration" xml:"MultiviewConfiguration"`
+	OutputHeaderConfiguration *OutputHeaderConfiguration   `json:"outputHeaderConfiguration" xml:"OutputHeaderConfiguration"`
+	OutputLockingMode         string                       `json:"outputLockingMode" xml:"OutputLockingMode"`
+	Tags                      TagMap                       `json:"tags" xml:"Tags"`
 }
 
 type UpdateOriginEndpointRequest struct {
@@ -843,6 +872,8 @@ type UpdateOriginEndpointResponse struct {
 	Tags                            TagMap                           `json:"tags" xml:"Tags"`
 	UriSeparator                    string                           `json:"uriSeparator" xml:"UriSeparator"`
 }
+
+type AttachedMultiviewChannelList []string
 
 type CdnIdentifierSecretArns []string
 
@@ -897,6 +928,10 @@ type ListHlsManifests []*ListHlsManifestConfiguration
 type ListLowLatencyHlsManifests []*ListLowLatencyHlsManifestConfiguration
 
 type ListMssManifests []*ListMssManifestConfiguration
+
+type MultiviewLayoutList []string
+
+type MultiviewSourceList []string
 
 type OriginEndpointsList []*OriginEndpointListConfiguration
 

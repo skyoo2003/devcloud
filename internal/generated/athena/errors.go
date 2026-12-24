@@ -55,6 +55,23 @@ func (e *MetadataException) HTTPStatus() int {
 	return 0
 }
 
+// RangeNotSatisfiableException is returned with HTTP status 416.
+type RangeNotSatisfiableException struct {
+	Message string
+}
+
+func (e *RangeNotSatisfiableException) Error() string {
+	return fmt.Sprintf("RangeNotSatisfiableException: %s", e.Message)
+}
+
+func (e *RangeNotSatisfiableException) ErrorCode() string {
+	return "RangeNotSatisfiableException"
+}
+
+func (e *RangeNotSatisfiableException) HTTPStatus() int {
+	return 416
+}
+
 // ResourceNotFoundException is returned with HTTP status 0.
 type ResourceNotFoundException struct {
 	Message string

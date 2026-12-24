@@ -6,9 +6,61 @@ import (
 	"time"
 )
 
+type DataAsAServiceConfigurationDetail struct {
+	FulfillmentUrl string `json:"fulfillmentUrl" xml:"fulfillmentUrl"`
+}
+
+type DeploymentConfigurationJobSummary struct {
+	Configuration interface{} `json:"configuration" xml:"configuration"`
+	CreatedAt     time.Time   `json:"createdAt" xml:"createdAt"`
+	JobId         string      `json:"jobId" xml:"jobId"`
+	Status        string      `json:"status" xml:"status"`
+}
+
 type DeploymentParameterInput struct {
 	Name         string `json:"name" xml:"name"`
 	SecretString string `json:"secretString" xml:"secretString"`
+}
+
+type GetDeploymentConfigurationJobRequest struct {
+	Catalog            string `json:"catalog" xml:"catalog"`
+	DeliveryOptionType string `json:"deliveryOptionType" xml:"deliveryOptionType"`
+	JobId              string `json:"jobId" xml:"jobId"`
+	ProductId          string `json:"productId" xml:"productId"`
+}
+
+type GetDeploymentConfigurationJobResponse struct {
+	Configuration    interface{} `json:"configuration" xml:"configuration"`
+	ConfigurationArn string      `json:"configurationArn" xml:"configurationArn"`
+	CreatedAt        time.Time   `json:"createdAt" xml:"createdAt"`
+	EndedAt          time.Time   `json:"endedAt" xml:"endedAt"`
+	ErrorCode        string      `json:"errorCode" xml:"errorCode"`
+	JobId            string      `json:"jobId" xml:"jobId"`
+	Message          string      `json:"message" xml:"message"`
+	Status           string      `json:"status" xml:"status"`
+}
+
+type GetDeploymentConfigurationRequest struct {
+	Catalog            string `json:"catalog" xml:"catalog"`
+	DeliveryOptionType string `json:"deliveryOptionType" xml:"deliveryOptionType"`
+	ProductId          string `json:"productId" xml:"productId"`
+}
+
+type GetDeploymentConfigurationResponse struct {
+	Configuration interface{} `json:"configuration" xml:"configuration"`
+}
+
+type ListDeploymentConfigurationJobsRequest struct {
+	Catalog            string `json:"catalog" xml:"catalog"`
+	DeliveryOptionType string `json:"deliveryOptionType" xml:"deliveryOptionType"`
+	MaxResults         int32  `json:"maxResults" xml:"maxResults"`
+	NextToken          string `json:"nextToken" xml:"nextToken"`
+	ProductId          string `json:"productId" xml:"productId"`
+}
+
+type ListDeploymentConfigurationJobsResponse struct {
+	Jobs      DeploymentConfigurationJobSummaries `json:"jobs" xml:"jobs"`
+	NextToken string                              `json:"nextToken" xml:"nextToken"`
 }
 
 type ListTagsForResourceRequest struct {
@@ -36,6 +88,22 @@ type PutDeploymentParameterResponse struct {
 	Tags                  TagsMap `json:"tags" xml:"tags"`
 }
 
+type StartDeploymentConfigurationJobRequest struct {
+	Catalog            string      `json:"catalog" xml:"catalog"`
+	ClientToken        string      `json:"clientToken" xml:"clientToken"`
+	Configuration      interface{} `json:"configuration" xml:"configuration"`
+	DeliveryOptionType string      `json:"deliveryOptionType" xml:"deliveryOptionType"`
+	ProductId          string      `json:"productId" xml:"productId"`
+	Tags               TagsMap     `json:"tags" xml:"tags"`
+}
+
+type StartDeploymentConfigurationJobResponse struct {
+	Configuration interface{} `json:"configuration" xml:"configuration"`
+	CreatedAt     time.Time   `json:"createdAt" xml:"createdAt"`
+	JobId         string      `json:"jobId" xml:"jobId"`
+	Status        string      `json:"status" xml:"status"`
+}
+
 type TagResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 	Tags        Tags   `json:"tags" xml:"tags"`
@@ -52,8 +120,12 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type DeploymentConfigurationJobSummaries []*DeploymentConfigurationJobSummary
+
 type StringList []string
 
 type Tags map[string]string
 
 type TagsMap map[string]string
+
+type DeploymentConfigurationDetail interface{}

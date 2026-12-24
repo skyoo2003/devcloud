@@ -12,16 +12,22 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "POST", Pattern: "/v1/voices", Operation: "CreateVoice"},
 	{Method: "DELETE", Pattern: "/v1/lexicons/{Name}", Operation: "DeleteLexicon"},
+	{Method: "DELETE", Pattern: "/v1/voices/{VoiceId}", Operation: "DeleteVoice"},
 	{Method: "GET", Pattern: "/v1/voices", Operation: "DescribeVoices"},
 	{Method: "GET", Pattern: "/v1/lexicons/{Name}", Operation: "GetLexicon"},
 	{Method: "GET", Pattern: "/v1/synthesisTasks/{TaskId}", Operation: "GetSpeechSynthesisTask"},
+	{Method: "GET", Pattern: "/v1/voices/{VoiceId}", Operation: "GetVoice"},
 	{Method: "GET", Pattern: "/v1/lexicons", Operation: "ListLexicons"},
 	{Method: "GET", Pattern: "/v1/synthesisTasks", Operation: "ListSpeechSynthesisTasks"},
+	{Method: "GET", Pattern: "/v1/listTagsForResource", Operation: "ListTagsForResource"},
 	{Method: "PUT", Pattern: "/v1/lexicons/{Name}", Operation: "PutLexicon"},
 	{Method: "POST", Pattern: "/v1/synthesisStream", Operation: "StartSpeechSynthesisStream"},
 	{Method: "POST", Pattern: "/v1/synthesisTasks", Operation: "StartSpeechSynthesisTask"},
 	{Method: "POST", Pattern: "/v1/speech", Operation: "SynthesizeSpeech"},
+	{Method: "POST", Pattern: "/v1/tagResource", Operation: "TagResource"},
+	{Method: "POST", Pattern: "/v1/untagResource", Operation: "UntagResource"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

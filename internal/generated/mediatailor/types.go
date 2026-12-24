@@ -70,6 +70,7 @@ type AlternateMedia struct {
 	DurationMillis           int64           `json:"durationMillis" xml:"DurationMillis"`
 	LiveSourceName           string          `json:"liveSourceName" xml:"LiveSourceName"`
 	ScheduledStartTimeMillis int64           `json:"scheduledStartTimeMillis" xml:"ScheduledStartTimeMillis"`
+	Scte35Markers            *Scte35Markers  `json:"scte35Markers" xml:"Scte35Markers"`
 	SourceLocationName       string          `json:"sourceLocationName" xml:"SourceLocationName"`
 	VodSourceName            string          `json:"vodSourceName" xml:"VodSourceName"`
 }
@@ -91,15 +92,20 @@ type AvailSuppression struct {
 }
 
 type AwsServiceRequestConfiguration struct {
-	Body                       string          `json:"body" xml:"Body"`
-	Headers                    __mapOf__string `json:"headers" xml:"Headers"`
-	MethodType                 string          `json:"methodType" xml:"MethodType"`
-	Output                     __mapOf__string `json:"output" xml:"Output"`
-	RequestTimeoutMilliseconds int32           `json:"requestTimeoutMilliseconds" xml:"RequestTimeoutMilliseconds"`
-	Runtime                    string          `json:"runtime" xml:"Runtime"`
-	TargetRegion               string          `json:"targetRegion" xml:"TargetRegion"`
-	TargetService              string          `json:"targetService" xml:"TargetService"`
-	Url                        string          `json:"url" xml:"Url"`
+	Body                       string                         `json:"body" xml:"Body"`
+	Cache                      *HttpRequestCacheConfiguration `json:"cache" xml:"Cache"`
+	Headers                    __mapOf__string                `json:"headers" xml:"Headers"`
+	MethodType                 string                         `json:"methodType" xml:"MethodType"`
+	Output                     __mapOf__string                `json:"output" xml:"Output"`
+	RequestTimeoutMilliseconds int32                          `json:"requestTimeoutMilliseconds" xml:"RequestTimeoutMilliseconds"`
+	Runtime                    string                         `json:"runtime" xml:"Runtime"`
+	TargetRegion               string                         `json:"targetRegion" xml:"TargetRegion"`
+	TargetService              string                         `json:"targetService" xml:"TargetService"`
+	Url                        string                         `json:"url" xml:"Url"`
+}
+
+type BeaconingConfiguration struct {
+	ClientSide *ClientSideBeaconingConfiguration `json:"clientSide" xml:"ClientSide"`
 }
 
 type Bumper struct {
@@ -125,6 +131,11 @@ type Channel struct {
 	PlaybackMode     string                      `json:"playbackMode" xml:"PlaybackMode"`
 	Tags             __mapOf__string             `json:"tags" xml:"Tags"`
 	Tier             string                      `json:"tier" xml:"Tier"`
+}
+
+type ClientSideBeaconingConfiguration struct {
+	AdditionalEventTypes BeaconEventTypeList `json:"additionalEventTypes" xml:"AdditionalEventTypes"`
+	ReportingMode        string              `json:"reportingMode" xml:"ReportingMode"`
 }
 
 type ClipRange struct {
@@ -239,6 +250,7 @@ type CreateProgramRequest struct {
 	LiveSourceName        string                 `json:"liveSourceName" xml:"LiveSourceName"`
 	ProgramName           string                 `json:"programName" xml:"ProgramName"`
 	ScheduleConfiguration *ScheduleConfiguration `json:"scheduleConfiguration" xml:"ScheduleConfiguration"`
+	Scte35Markers         *Scte35Markers         `json:"scte35Markers" xml:"Scte35Markers"`
 	SourceLocationName    string                 `json:"sourceLocationName" xml:"SourceLocationName"`
 	Tags                  __mapOf__string        `json:"tags" xml:"Tags"`
 	VodSourceName         string                 `json:"vodSourceName" xml:"VodSourceName"`
@@ -255,6 +267,7 @@ type CreateProgramResponse struct {
 	LiveSourceName     string                `json:"liveSourceName" xml:"LiveSourceName"`
 	ProgramName        string                `json:"programName" xml:"ProgramName"`
 	ScheduledStartTime time.Time             `json:"scheduledStartTime" xml:"ScheduledStartTime"`
+	Scte35Markers      *Scte35Markers        `json:"scte35Markers" xml:"Scte35Markers"`
 	SourceLocationName string                `json:"sourceLocationName" xml:"SourceLocationName"`
 	Tags               __mapOf__string       `json:"tags" xml:"Tags"`
 	VodSourceName      string                `json:"vodSourceName" xml:"VodSourceName"`
@@ -313,6 +326,13 @@ type DashConfiguration struct {
 type DashConfigurationForPut struct {
 	MpdLocation        string `json:"mpdLocation" xml:"MpdLocation"`
 	OriginManifestType string `json:"originManifestType" xml:"OriginManifestType"`
+}
+
+type DashNodeProcessorConfiguration struct {
+	NodeFilter   DashNodeFilterList `json:"nodeFilter" xml:"NodeFilter"`
+	Output       __mapOf__string    `json:"output" xml:"Output"`
+	RunCondition string             `json:"runCondition" xml:"RunCondition"`
+	Runtime      string             `json:"runtime" xml:"Runtime"`
 }
 
 type DashPlaylistSettings struct {
@@ -444,6 +464,7 @@ type DescribeProgramResponse struct {
 	LiveSourceName     string                `json:"liveSourceName" xml:"LiveSourceName"`
 	ProgramName        string                `json:"programName" xml:"ProgramName"`
 	ScheduledStartTime time.Time             `json:"scheduledStartTime" xml:"ScheduledStartTime"`
+	Scte35Markers      *Scte35Markers        `json:"scte35Markers" xml:"Scte35Markers"`
 	SourceLocationName string                `json:"sourceLocationName" xml:"SourceLocationName"`
 	Tags               __mapOf__string       `json:"tags" xml:"Tags"`
 	VodSourceName      string                `json:"vodSourceName" xml:"VodSourceName"`
@@ -486,9 +507,11 @@ type Function struct {
 	AwsServiceRequestConfiguration  *AwsServiceRequestConfiguration  `json:"awsServiceRequestConfiguration" xml:"AwsServiceRequestConfiguration"`
 	ConcurrentExecutorConfiguration *ConcurrentExecutorConfiguration `json:"concurrentExecutorConfiguration" xml:"ConcurrentExecutorConfiguration"`
 	CustomOutputConfiguration       *CustomOutputConfiguration       `json:"customOutputConfiguration" xml:"CustomOutputConfiguration"`
+	DashNodeProcessorConfiguration  *DashNodeProcessorConfiguration  `json:"dashNodeProcessorConfiguration" xml:"DashNodeProcessorConfiguration"`
 	Description                     string                           `json:"description" xml:"Description"`
 	FunctionId                      string                           `json:"functionId" xml:"FunctionId"`
 	FunctionType                    string                           `json:"functionType" xml:"FunctionType"`
+	HlsTagProcessorConfiguration    *HlsTagProcessorConfiguration    `json:"hlsTagProcessorConfiguration" xml:"HlsTagProcessorConfiguration"`
 	HttpRequestConfiguration        *HttpRequestConfiguration        `json:"httpRequestConfiguration" xml:"HttpRequestConfiguration"`
 	SequentialExecutorConfiguration *SequentialExecutorConfiguration `json:"sequentialExecutorConfiguration" xml:"SequentialExecutorConfiguration"`
 	Tags                            __mapOf__string                  `json:"tags" xml:"Tags"`
@@ -531,9 +554,11 @@ type GetFunctionResponse struct {
 	AwsServiceRequestConfiguration  *AwsServiceRequestConfiguration  `json:"awsServiceRequestConfiguration" xml:"AwsServiceRequestConfiguration"`
 	ConcurrentExecutorConfiguration *ConcurrentExecutorConfiguration `json:"concurrentExecutorConfiguration" xml:"ConcurrentExecutorConfiguration"`
 	CustomOutputConfiguration       *CustomOutputConfiguration       `json:"customOutputConfiguration" xml:"CustomOutputConfiguration"`
+	DashNodeProcessorConfiguration  *DashNodeProcessorConfiguration  `json:"dashNodeProcessorConfiguration" xml:"DashNodeProcessorConfiguration"`
 	Description                     string                           `json:"description" xml:"Description"`
 	FunctionId                      string                           `json:"functionId" xml:"FunctionId"`
 	FunctionType                    string                           `json:"functionType" xml:"FunctionType"`
+	HlsTagProcessorConfiguration    *HlsTagProcessorConfiguration    `json:"hlsTagProcessorConfiguration" xml:"HlsTagProcessorConfiguration"`
 	HttpRequestConfiguration        *HttpRequestConfiguration        `json:"httpRequestConfiguration" xml:"HttpRequestConfiguration"`
 	SequentialExecutorConfiguration *SequentialExecutorConfiguration `json:"sequentialExecutorConfiguration" xml:"SequentialExecutorConfiguration"`
 	Tags                            __mapOf__string                  `json:"tags" xml:"Tags"`
@@ -551,6 +576,7 @@ type GetPlaybackConfigurationResponse struct {
 	AdsPersonalizationConcurrency                *AdsPersonalizationConcurrency  `json:"adsPersonalizationConcurrency" xml:"AdsPersonalizationConcurrency"`
 	AdsPersonalizationTimeouts                   *AdsPersonalizationTimeouts     `json:"adsPersonalizationTimeouts" xml:"AdsPersonalizationTimeouts"`
 	AvailSuppression                             *AvailSuppression               `json:"availSuppression" xml:"AvailSuppression"`
+	BeaconingConfiguration                       *BeaconingConfiguration         `json:"beaconingConfiguration" xml:"BeaconingConfiguration"`
 	Bumper                                       *Bumper                         `json:"bumper" xml:"Bumper"`
 	CdnConfiguration                             *CdnConfiguration               `json:"cdnConfiguration" xml:"CdnConfiguration"`
 	ConfigurationAliases                         ConfigurationAliasesResponse    `json:"configurationAliases" xml:"ConfigurationAliases"`
@@ -602,6 +628,13 @@ type HlsPlaylistSettings struct {
 	ManifestWindowSeconds int32         `json:"manifestWindowSeconds" xml:"ManifestWindowSeconds"`
 }
 
+type HlsTagProcessorConfiguration struct {
+	Output       __mapOf__string `json:"output" xml:"Output"`
+	RunCondition string          `json:"runCondition" xml:"RunCondition"`
+	Runtime      string          `json:"runtime" xml:"Runtime"`
+	TagFilter    TagFilterList   `json:"tagFilter" xml:"TagFilter"`
+}
+
 type HttpConfiguration struct {
 	BaseUrl string `json:"baseUrl" xml:"BaseUrl"`
 }
@@ -619,14 +652,21 @@ type HttpRequest struct {
 	Method          string    `json:"method" xml:"Method"`
 }
 
+type HttpRequestCacheConfiguration struct {
+	Key               string `json:"key" xml:"Key"`
+	TtlMaximumSeconds int32  `json:"ttlMaximumSeconds" xml:"TtlMaximumSeconds"`
+	TtlMinimumSeconds int32  `json:"ttlMinimumSeconds" xml:"TtlMinimumSeconds"`
+}
+
 type HttpRequestConfiguration struct {
-	Body                       string          `json:"body" xml:"Body"`
-	Headers                    __mapOf__string `json:"headers" xml:"Headers"`
-	MethodType                 string          `json:"methodType" xml:"MethodType"`
-	Output                     __mapOf__string `json:"output" xml:"Output"`
-	RequestTimeoutMilliseconds int32           `json:"requestTimeoutMilliseconds" xml:"RequestTimeoutMilliseconds"`
-	Runtime                    string          `json:"runtime" xml:"Runtime"`
-	Url                        string          `json:"url" xml:"Url"`
+	Body                       string                         `json:"body" xml:"Body"`
+	Cache                      *HttpRequestCacheConfiguration `json:"cache" xml:"Cache"`
+	Headers                    __mapOf__string                `json:"headers" xml:"Headers"`
+	MethodType                 string                         `json:"methodType" xml:"MethodType"`
+	Output                     __mapOf__string                `json:"output" xml:"Output"`
+	RequestTimeoutMilliseconds int32                          `json:"requestTimeoutMilliseconds" xml:"RequestTimeoutMilliseconds"`
+	Runtime                    string                         `json:"runtime" xml:"Runtime"`
+	Url                        string                         `json:"url" xml:"Url"`
 }
 
 type KeyValuePair struct {
@@ -771,6 +811,7 @@ type PlaybackConfiguration struct {
 	AdsPersonalizationConcurrency                *AdsPersonalizationConcurrency  `json:"adsPersonalizationConcurrency" xml:"AdsPersonalizationConcurrency"`
 	AdsPersonalizationTimeouts                   *AdsPersonalizationTimeouts     `json:"adsPersonalizationTimeouts" xml:"AdsPersonalizationTimeouts"`
 	AvailSuppression                             *AvailSuppression               `json:"availSuppression" xml:"AvailSuppression"`
+	BeaconingConfiguration                       *BeaconingConfiguration         `json:"beaconingConfiguration" xml:"BeaconingConfiguration"`
 	Bumper                                       *Bumper                         `json:"bumper" xml:"Bumper"`
 	CdnConfiguration                             *CdnConfiguration               `json:"cdnConfiguration" xml:"CdnConfiguration"`
 	ConfigurationAliases                         ConfigurationAliasesResponse    `json:"configurationAliases" xml:"ConfigurationAliases"`
@@ -830,6 +871,11 @@ type PrefetchSchedule struct {
 	Tags                           __mapOf__string                 `json:"tags" xml:"Tags"`
 }
 
+type ProgramStartEndMarkers struct {
+	SegmentationUpid     string `json:"segmentationUpid" xml:"SegmentationUpid"`
+	SegmentationUpidType int32  `json:"segmentationUpidType" xml:"SegmentationUpidType"`
+}
+
 type PutChannelPolicyRequest struct {
 	ChannelName string `json:"channelName" xml:"ChannelName"`
 	Policy      string `json:"policy" xml:"Policy"`
@@ -842,9 +888,11 @@ type PutFunctionRequest struct {
 	AwsServiceRequestConfiguration  *AwsServiceRequestConfiguration  `json:"awsServiceRequestConfiguration" xml:"AwsServiceRequestConfiguration"`
 	ConcurrentExecutorConfiguration *ConcurrentExecutorConfiguration `json:"concurrentExecutorConfiguration" xml:"ConcurrentExecutorConfiguration"`
 	CustomOutputConfiguration       *CustomOutputConfiguration       `json:"customOutputConfiguration" xml:"CustomOutputConfiguration"`
+	DashNodeProcessorConfiguration  *DashNodeProcessorConfiguration  `json:"dashNodeProcessorConfiguration" xml:"DashNodeProcessorConfiguration"`
 	Description                     string                           `json:"description" xml:"Description"`
 	FunctionId                      string                           `json:"functionId" xml:"FunctionId"`
 	FunctionType                    string                           `json:"functionType" xml:"FunctionType"`
+	HlsTagProcessorConfiguration    *HlsTagProcessorConfiguration    `json:"hlsTagProcessorConfiguration" xml:"HlsTagProcessorConfiguration"`
 	HttpRequestConfiguration        *HttpRequestConfiguration        `json:"httpRequestConfiguration" xml:"HttpRequestConfiguration"`
 	SequentialExecutorConfiguration *SequentialExecutorConfiguration `json:"sequentialExecutorConfiguration" xml:"SequentialExecutorConfiguration"`
 	Tags                            __mapOf__string                  `json:"tags" xml:"Tags"`
@@ -856,9 +904,11 @@ type PutFunctionResponse struct {
 	AwsServiceRequestConfiguration  *AwsServiceRequestConfiguration  `json:"awsServiceRequestConfiguration" xml:"AwsServiceRequestConfiguration"`
 	ConcurrentExecutorConfiguration *ConcurrentExecutorConfiguration `json:"concurrentExecutorConfiguration" xml:"ConcurrentExecutorConfiguration"`
 	CustomOutputConfiguration       *CustomOutputConfiguration       `json:"customOutputConfiguration" xml:"CustomOutputConfiguration"`
+	DashNodeProcessorConfiguration  *DashNodeProcessorConfiguration  `json:"dashNodeProcessorConfiguration" xml:"DashNodeProcessorConfiguration"`
 	Description                     string                           `json:"description" xml:"Description"`
 	FunctionId                      string                           `json:"functionId" xml:"FunctionId"`
 	FunctionType                    string                           `json:"functionType" xml:"FunctionType"`
+	HlsTagProcessorConfiguration    *HlsTagProcessorConfiguration    `json:"hlsTagProcessorConfiguration" xml:"HlsTagProcessorConfiguration"`
 	HttpRequestConfiguration        *HttpRequestConfiguration        `json:"httpRequestConfiguration" xml:"HttpRequestConfiguration"`
 	SequentialExecutorConfiguration *SequentialExecutorConfiguration `json:"sequentialExecutorConfiguration" xml:"SequentialExecutorConfiguration"`
 	Tags                            __mapOf__string                  `json:"tags" xml:"Tags"`
@@ -872,6 +922,7 @@ type PutPlaybackConfigurationRequest struct {
 	AdsPersonalizationConcurrency   *AdsPersonalizationConcurrency  `json:"adsPersonalizationConcurrency" xml:"AdsPersonalizationConcurrency"`
 	AdsPersonalizationTimeouts      *AdsPersonalizationTimeouts     `json:"adsPersonalizationTimeouts" xml:"AdsPersonalizationTimeouts"`
 	AvailSuppression                *AvailSuppression               `json:"availSuppression" xml:"AvailSuppression"`
+	BeaconingConfiguration          *BeaconingConfiguration         `json:"beaconingConfiguration" xml:"BeaconingConfiguration"`
 	Bumper                          *Bumper                         `json:"bumper" xml:"Bumper"`
 	CdnConfiguration                *CdnConfiguration               `json:"cdnConfiguration" xml:"CdnConfiguration"`
 	ConfigurationAliases            ConfigurationAliasesRequest     `json:"configurationAliases" xml:"ConfigurationAliases"`
@@ -896,6 +947,7 @@ type PutPlaybackConfigurationResponse struct {
 	AdsPersonalizationConcurrency                *AdsPersonalizationConcurrency  `json:"adsPersonalizationConcurrency" xml:"AdsPersonalizationConcurrency"`
 	AdsPersonalizationTimeouts                   *AdsPersonalizationTimeouts     `json:"adsPersonalizationTimeouts" xml:"AdsPersonalizationTimeouts"`
 	AvailSuppression                             *AvailSuppression               `json:"availSuppression" xml:"AvailSuppression"`
+	BeaconingConfiguration                       *BeaconingConfiguration         `json:"beaconingConfiguration" xml:"BeaconingConfiguration"`
 	Bumper                                       *Bumper                         `json:"bumper" xml:"Bumper"`
 	CdnConfiguration                             *CdnConfiguration               `json:"cdnConfiguration" xml:"CdnConfiguration"`
 	ConfigurationAliases                         ConfigurationAliasesResponse    `json:"configurationAliases" xml:"ConfigurationAliases"`
@@ -978,8 +1030,13 @@ type ScheduleEntry struct {
 	ProgramName                string                  `json:"programName" xml:"ProgramName"`
 	ScheduleAdBreaks           __listOfScheduleAdBreak `json:"scheduleAdBreaks" xml:"ScheduleAdBreaks"`
 	ScheduleEntryType          string                  `json:"scheduleEntryType" xml:"ScheduleEntryType"`
+	Scte35Markers              *Scte35Markers          `json:"scte35Markers" xml:"Scte35Markers"`
 	SourceLocationName         string                  `json:"sourceLocationName" xml:"SourceLocationName"`
 	VodSourceName              string                  `json:"vodSourceName" xml:"VodSourceName"`
+}
+
+type Scte35Markers struct {
+	ProgramStartEndMarkers *ProgramStartEndMarkers `json:"programStartEndMarkers" xml:"ProgramStartEndMarkers"`
 }
 
 type SecretsManagerAccessTokenConfiguration struct {
@@ -1132,6 +1189,7 @@ type UpdateProgramRequest struct {
 	ChannelName           string                              `json:"channelName" xml:"ChannelName"`
 	ProgramName           string                              `json:"programName" xml:"ProgramName"`
 	ScheduleConfiguration *UpdateProgramScheduleConfiguration `json:"scheduleConfiguration" xml:"ScheduleConfiguration"`
+	Scte35Markers         *Scte35Markers                      `json:"scte35Markers" xml:"Scte35Markers"`
 }
 
 type UpdateProgramResponse struct {
@@ -1145,6 +1203,7 @@ type UpdateProgramResponse struct {
 	LiveSourceName     string                `json:"liveSourceName" xml:"LiveSourceName"`
 	ProgramName        string                `json:"programName" xml:"ProgramName"`
 	ScheduledStartTime time.Time             `json:"scheduledStartTime" xml:"ScheduledStartTime"`
+	Scte35Markers      *Scte35Markers        `json:"scte35Markers" xml:"Scte35Markers"`
 	SourceLocationName string                `json:"sourceLocationName" xml:"SourceLocationName"`
 	Tags               __mapOf__string       `json:"tags" xml:"Tags"`
 	VodSourceName      string                `json:"vodSourceName" xml:"VodSourceName"`
@@ -1197,13 +1256,14 @@ type UpdateVodSourceResponse struct {
 }
 
 type VastRequestConfiguration struct {
-	Body                       string          `json:"body" xml:"Body"`
-	Headers                    __mapOf__string `json:"headers" xml:"Headers"`
-	MethodType                 string          `json:"methodType" xml:"MethodType"`
-	Output                     __mapOf__string `json:"output" xml:"Output"`
-	RequestTimeoutMilliseconds int32           `json:"requestTimeoutMilliseconds" xml:"RequestTimeoutMilliseconds"`
-	Runtime                    string          `json:"runtime" xml:"Runtime"`
-	Url                        string          `json:"url" xml:"Url"`
+	Body                       string                         `json:"body" xml:"Body"`
+	Cache                      *HttpRequestCacheConfiguration `json:"cache" xml:"Cache"`
+	Headers                    __mapOf__string                `json:"headers" xml:"Headers"`
+	MethodType                 string                         `json:"methodType" xml:"MethodType"`
+	Output                     __mapOf__string                `json:"output" xml:"Output"`
+	RequestTimeoutMilliseconds int32                          `json:"requestTimeoutMilliseconds" xml:"RequestTimeoutMilliseconds"`
+	Runtime                    string                         `json:"runtime" xml:"Runtime"`
+	Url                        string                         `json:"url" xml:"Url"`
 }
 
 type VastResponse struct {
@@ -1233,6 +1293,10 @@ type AdBreakOpportunities []*AdBreakOpportunity
 
 type Audiences []string
 
+type BeaconEventTypeList []string
+
+type DashNodeFilterList []string
+
 type HttpPackageConfigurations []*HttpPackageConfiguration
 
 type LogTypes []string
@@ -1242,6 +1306,8 @@ type RequestOutputs []*RequestOutputItem
 type ResponseOutputs []*ResponseOutputItem
 
 type SegmentationDescriptorList []*SegmentationDescriptor
+
+type TagFilterList []string
 
 type __adsInteractionExcludeEventTypesList []string
 

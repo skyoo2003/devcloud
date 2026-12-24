@@ -69,6 +69,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "PutResourcePolicy"},
 	{Method: "", Pattern: "", Operation: "RegisterDelegatedAdministrator"},
 	{Method: "", Pattern: "", Operation: "RemoveAccountFromOrganization"},
+	{Method: "", Pattern: "", Operation: "ResendOneTimePasscode"},
 	{Method: "", Pattern: "", Operation: "TagResource"},
 	{Method: "", Pattern: "", Operation: "TerminateResponsibilityTransfer"},
 	{Method: "", Pattern: "", Operation: "UntagResource"},

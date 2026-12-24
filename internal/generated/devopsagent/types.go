@@ -12,17 +12,30 @@ type AWSConfiguration struct {
 	AgentElevatedRoleArn       string `json:"agentElevatedRoleArn" xml:"agentElevatedRoleArn"`
 	AgentElevatedRoleArnStatus string `json:"agentElevatedRoleArnStatus" xml:"agentElevatedRoleArnStatus"`
 	AssumableRoleArn           string `json:"assumableRoleArn" xml:"assumableRoleArn"`
+	ServiceManagementRoleArn   string `json:"serviceManagementRoleArn" xml:"serviceManagementRoleArn"`
 }
 
 type AgentSpace struct {
-	AgentSpaceId string                `json:"agentSpaceId" xml:"agentSpaceId"`
-	CreatedAt    time.Time             `json:"createdAt" xml:"createdAt"`
-	Description  string                `json:"description" xml:"description"`
-	KmsKeyArn    string                `json:"kmsKeyArn" xml:"kmsKeyArn"`
-	Locale       string                `json:"locale" xml:"locale"`
-	Name         string                `json:"name" xml:"name"`
-	Preferences  AgentSpacePreferences `json:"preferences" xml:"preferences"`
-	UpdatedAt    time.Time             `json:"updatedAt" xml:"updatedAt"`
+	AgentSpaceId  string                `json:"agentSpaceId" xml:"agentSpaceId"`
+	AwsSourceMode string                `json:"awsSourceMode" xml:"awsSourceMode"`
+	CreatedAt     time.Time             `json:"createdAt" xml:"createdAt"`
+	Description   string                `json:"description" xml:"description"`
+	KmsKeyArn     string                `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	Locale        string                `json:"locale" xml:"locale"`
+	Name          string                `json:"name" xml:"name"`
+	Preferences   AgentSpacePreferences `json:"preferences" xml:"preferences"`
+	UpdatedAt     time.Time             `json:"updatedAt" xml:"updatedAt"`
+}
+
+type AgentSpaceConfiguration struct {
+	RelationshipType            string `json:"relationshipType" xml:"relationshipType"`
+	TargetAgentSpaceArn         string `json:"targetAgentSpaceArn" xml:"targetAgentSpaceArn"`
+	TargetAgentSpaceDescription string `json:"targetAgentSpaceDescription" xml:"targetAgentSpaceDescription"`
+	TargetAgentSpaceName        string `json:"targetAgentSpaceName" xml:"targetAgentSpaceName"`
+}
+
+type AgentSpaceServiceDetails struct {
+	AssumableRoleArn string `json:"assumableRoleArn" xml:"assumableRoleArn"`
 }
 
 type ApprovalAction struct {
@@ -90,10 +103,11 @@ type AssetZipContent struct {
 }
 
 type AssociateServiceInput struct {
-	AgentSpaceId  string                  `json:"agentSpaceId" xml:"agentSpaceId"`
-	Capabilities  AssociationCapabilities `json:"capabilities" xml:"capabilities"`
-	Configuration interface{}             `json:"configuration" xml:"configuration"`
-	ServiceId     string                  `json:"serviceId" xml:"serviceId"`
+	AgentSpaceId       string                  `json:"agentSpaceId" xml:"agentSpaceId"`
+	Capabilities       AssociationCapabilities `json:"capabilities" xml:"capabilities"`
+	Configuration      interface{}             `json:"configuration" xml:"configuration"`
+	NotificationPolicy *NotificationPolicy     `json:"notificationPolicy" xml:"notificationPolicy"`
+	ServiceId          string                  `json:"serviceId" xml:"serviceId"`
 }
 
 type AssociateServiceOutput struct {
@@ -102,14 +116,15 @@ type AssociateServiceOutput struct {
 }
 
 type Association struct {
-	AgentSpaceId  string                  `json:"agentSpaceId" xml:"agentSpaceId"`
-	AssociationId string                  `json:"associationId" xml:"associationId"`
-	Capabilities  AssociationCapabilities `json:"capabilities" xml:"capabilities"`
-	Configuration interface{}             `json:"configuration" xml:"configuration"`
-	CreatedAt     time.Time               `json:"createdAt" xml:"createdAt"`
-	ServiceId     string                  `json:"serviceId" xml:"serviceId"`
-	Status        string                  `json:"status" xml:"status"`
-	UpdatedAt     time.Time               `json:"updatedAt" xml:"updatedAt"`
+	AgentSpaceId       string                  `json:"agentSpaceId" xml:"agentSpaceId"`
+	AssociationId      string                  `json:"associationId" xml:"associationId"`
+	Capabilities       AssociationCapabilities `json:"capabilities" xml:"capabilities"`
+	Configuration      interface{}             `json:"configuration" xml:"configuration"`
+	CreatedAt          time.Time               `json:"createdAt" xml:"createdAt"`
+	NotificationPolicy *NotificationPolicy     `json:"notificationPolicy" xml:"notificationPolicy"`
+	ServiceId          string                  `json:"serviceId" xml:"serviceId"`
+	Status             string                  `json:"status" xml:"status"`
+	UpdatedAt          time.Time               `json:"updatedAt" xml:"updatedAt"`
 }
 
 type AzureConfiguration struct {
@@ -128,20 +143,22 @@ type CapabilityConfiguration struct {
 }
 
 type ChatExecution struct {
-	CreatedAt   time.Time `json:"createdAt" xml:"createdAt"`
-	ExecutionId string    `json:"executionId" xml:"executionId"`
-	Summary     string    `json:"summary" xml:"summary"`
-	UpdatedAt   time.Time `json:"updatedAt" xml:"updatedAt"`
+	ArchiveStatus string    `json:"archiveStatus" xml:"archiveStatus"`
+	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
+	ExecutionId   string    `json:"executionId" xml:"executionId"`
+	Summary       string    `json:"summary" xml:"summary"`
+	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type CreateAgentSpaceInput struct {
-	ClientToken string                `json:"clientToken" xml:"clientToken"`
-	Description string                `json:"description" xml:"description"`
-	KmsKeyArn   string                `json:"kmsKeyArn" xml:"kmsKeyArn"`
-	Locale      string                `json:"locale" xml:"locale"`
-	Name        string                `json:"name" xml:"name"`
-	Preferences AgentSpacePreferences `json:"preferences" xml:"preferences"`
-	Tags        Tags                  `json:"tags" xml:"tags"`
+	AwsSourceMode string                `json:"awsSourceMode" xml:"awsSourceMode"`
+	ClientToken   string                `json:"clientToken" xml:"clientToken"`
+	Description   string                `json:"description" xml:"description"`
+	KmsKeyArn     string                `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	Locale        string                `json:"locale" xml:"locale"`
+	Name          string                `json:"name" xml:"name"`
+	Preferences   AgentSpacePreferences `json:"preferences" xml:"preferences"`
+	Tags          Tags                  `json:"tags" xml:"tags"`
 }
 
 type CreateAgentSpaceOutput struct {
@@ -230,6 +247,13 @@ type CreateTriggerRequest struct {
 
 type CreateTriggerResponse struct {
 	Trigger *Trigger `json:"trigger" xml:"trigger"`
+}
+
+type CronSchedule struct {
+	Expression string `json:"expression" xml:"expression"`
+}
+
+type DailyRecurrence struct {
 }
 
 type DatadogServiceDetails struct {
@@ -386,6 +410,7 @@ type GetAccountUsageInput struct {
 
 type GetAccountUsageOutput struct {
 	MonthlyAccountEvaluationHours     *UsageMetric `json:"monthlyAccountEvaluationHours" xml:"monthlyAccountEvaluationHours"`
+	MonthlyAccountGraderHours         *UsageMetric `json:"monthlyAccountGraderHours" xml:"monthlyAccountGraderHours"`
 	MonthlyAccountInvestigationHours  *UsageMetric `json:"monthlyAccountInvestigationHours" xml:"monthlyAccountInvestigationHours"`
 	MonthlyAccountOnDemandHours       *UsageMetric `json:"monthlyAccountOnDemandHours" xml:"monthlyAccountOnDemandHours"`
 	MonthlyAccountSystemLearningHours *UsageMetric `json:"monthlyAccountSystemLearningHours" xml:"monthlyAccountSystemLearningHours"`
@@ -395,6 +420,7 @@ type GetAccountUsageOutput struct {
 
 type GetAgentSpaceInput struct {
 	AgentSpaceId string `json:"agentSpaceId" xml:"agentSpaceId"`
+	IncludedData string `json:"includedData" xml:"includedData"`
 }
 
 type GetAgentSpaceOutput struct {
@@ -452,6 +478,19 @@ type GetBacklogTaskResponse struct {
 	Task *Task `json:"task" xml:"task"`
 }
 
+type GetChatRequest struct {
+	AgentSpaceId string `json:"agentSpaceId" xml:"agentSpaceId"`
+	ExecutionId  string `json:"executionId" xml:"executionId"`
+}
+
+type GetChatResponse struct {
+	ArchiveStatus string    `json:"archiveStatus" xml:"archiveStatus"`
+	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
+	ExecutionId   string    `json:"executionId" xml:"executionId"`
+	Summary       string    `json:"summary" xml:"summary"`
+	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
 type GetOperatorAppInput struct {
 	AgentSpaceId string `json:"agentSpaceId" xml:"agentSpaceId"`
 }
@@ -492,19 +531,21 @@ type GetTriggerResponse struct {
 }
 
 type GitHubConfiguration struct {
-	InstanceIdentifier string `json:"instanceIdentifier" xml:"instanceIdentifier"`
-	Owner              string `json:"owner" xml:"owner"`
-	OwnerType          string `json:"ownerType" xml:"ownerType"`
-	RepoId             string `json:"repoId" xml:"repoId"`
-	RepoName           string `json:"repoName" xml:"repoName"`
-	RuntimeRoleArn     string `json:"runtimeRoleArn" xml:"runtimeRoleArn"`
+	InstanceIdentifier             string `json:"instanceIdentifier" xml:"instanceIdentifier"`
+	Owner                          string `json:"owner" xml:"owner"`
+	OwnerType                      string `json:"ownerType" xml:"ownerType"`
+	ReleaseManagementAssociationId string `json:"releaseManagementAssociationId" xml:"releaseManagementAssociationId"`
+	RepoId                         string `json:"repoId" xml:"repoId"`
+	RepoName                       string `json:"repoName" xml:"repoName"`
+	RuntimeRoleArn                 string `json:"runtimeRoleArn" xml:"runtimeRoleArn"`
 }
 
 type GitLabConfiguration struct {
-	InstanceIdentifier string `json:"instanceIdentifier" xml:"instanceIdentifier"`
-	ProjectId          string `json:"projectId" xml:"projectId"`
-	ProjectPath        string `json:"projectPath" xml:"projectPath"`
-	RuntimeRoleArn     string `json:"runtimeRoleArn" xml:"runtimeRoleArn"`
+	InstanceIdentifier             string `json:"instanceIdentifier" xml:"instanceIdentifier"`
+	ProjectId                      string `json:"projectId" xml:"projectId"`
+	ProjectPath                    string `json:"projectPath" xml:"projectPath"`
+	ReleaseManagementAssociationId string `json:"releaseManagementAssociationId" xml:"releaseManagementAssociationId"`
+	RuntimeRoleArn                 string `json:"runtimeRoleArn" xml:"runtimeRoleArn"`
 }
 
 type GitLabDetails struct {
@@ -585,8 +626,9 @@ type JournalRecord struct {
 }
 
 type ListAgentSpacesInput struct {
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
+	IncludedData string `json:"includedData" xml:"includedData"`
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
 }
 
 type ListAgentSpacesOutput struct {
@@ -670,10 +712,11 @@ type ListBacklogTasksResponse struct {
 }
 
 type ListChatsRequest struct {
-	AgentSpaceId string `json:"agentSpaceId" xml:"agentSpaceId"`
-	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
-	NextToken    string `json:"nextToken" xml:"nextToken"`
-	UserId       string `json:"userId" xml:"userId"`
+	AgentSpaceId  string `json:"agentSpaceId" xml:"agentSpaceId"`
+	ArchiveStatus string `json:"archiveStatus" xml:"archiveStatus"`
+	MaxResults    int32  `json:"maxResults" xml:"maxResults"`
+	NextToken     string `json:"nextToken" xml:"nextToken"`
+	UserId        string `json:"userId" xml:"userId"`
 }
 
 type ListChatsResponse struct {
@@ -815,6 +858,10 @@ type MCPServerConfiguration struct {
 	Tools       MCPToolsList       `json:"tools" xml:"tools"`
 }
 
+type MCPServerCustomHeadersConfig struct {
+	Headers CustomHeaders `json:"headers" xml:"headers"`
+}
+
 type MCPServerDatadogConfiguration struct {
 	EnabledElevatedTools MCPToolDetailsList `json:"enabledElevatedTools" xml:"enabledElevatedTools"`
 }
@@ -887,6 +934,32 @@ type MCPToolDetail struct {
 	ToolClassification string `json:"toolClassification" xml:"toolClassification"`
 }
 
+type MSTeamsBidirectionalConfiguration struct {
+	Enabled bool   `json:"enabled" xml:"enabled"`
+	RoleArn string `json:"roleArn" xml:"roleArn"`
+}
+
+type MSTeamsChannel struct {
+	ChannelId   string `json:"channelId" xml:"channelId"`
+	ChannelName string `json:"channelName" xml:"channelName"`
+}
+
+type MSTeamsConfiguration struct {
+	Bidirectional      *MSTeamsBidirectionalConfiguration `json:"bidirectional" xml:"bidirectional"`
+	TeamId             string                             `json:"teamId" xml:"teamId"`
+	TeamName           string                             `json:"teamName" xml:"teamName"`
+	TransmissionTarget *MSTeamsTransmissionTarget         `json:"transmissionTarget" xml:"transmissionTarget"`
+}
+
+type MSTeamsTransmissionTarget struct {
+	OpsOncallTarget *MSTeamsChannel `json:"opsOncallTarget" xml:"opsOncallTarget"`
+	OpsSRETarget    *MSTeamsChannel `json:"opsSRETarget" xml:"opsSRETarget"`
+}
+
+type MonthlyRecurrence struct {
+	DayOfMonth int32 `json:"dayOfMonth" xml:"dayOfMonth"`
+}
+
 type NewRelicApiKeyConfig struct {
 	AccountId      string                 `json:"accountId" xml:"accountId"`
 	AlertPolicyIds NewRelicAlertPolicyIds `json:"alertPolicyIds" xml:"alertPolicyIds"`
@@ -900,8 +973,32 @@ type NewRelicServiceDetails struct {
 	AuthorizationConfig interface{} `json:"authorizationConfig" xml:"authorizationConfig"`
 }
 
+type NotificationFilter struct {
+	ExcludedTriageOutcomes NotificationFilterTriageOutcomeList `json:"excludedTriageOutcomes" xml:"excludedTriageOutcomes"`
+	Priorities             NotificationFilterPriorityList      `json:"priorities" xml:"priorities"`
+	SourceAssociationIds   NotificationFilterAssociationIdList `json:"sourceAssociationIds" xml:"sourceAssociationIds"`
+}
+
+type NotificationPolicy struct {
+	Delivery string              `json:"delivery" xml:"delivery"`
+	Filter   *NotificationFilter `json:"filter" xml:"filter"`
+}
+
 type OAuthAdditionalStepDetails struct {
 	AuthorizationUrl string `json:"authorizationUrl" xml:"authorizationUrl"`
+}
+
+type OrgSourceDeploymentState struct {
+	DeployedAccountCount int32              `json:"deployedAccountCount" xml:"deployedAccountCount"`
+	Issues               OrgSourceIssueList `json:"issues" xml:"issues"`
+	LastEvaluatedAt      time.Time          `json:"lastEvaluatedAt" xml:"lastEvaluatedAt"`
+}
+
+type OrgSourceIssue struct {
+	AccountCount int32         `json:"accountCount" xml:"accountCount"`
+	AccountIds   AccountIdList `json:"accountIds" xml:"accountIds"`
+	Message      string        `json:"message" xml:"message"`
+	ReasonCode   string        `json:"reasonCode" xml:"reasonCode"`
 }
 
 type PagerDutyConfiguration struct {
@@ -941,6 +1038,11 @@ type PrivateConnectionSummary struct {
 	Status                  string    `json:"status" xml:"status"`
 	Type                    string    `json:"type" xml:"type"`
 	VpcId                   string    `json:"vpcId" xml:"vpcId"`
+}
+
+type PrivateNetworkAccess struct {
+	PrivateConnectionName string `json:"privateConnectionName" xml:"privateConnectionName"`
+	RuntimeRoleArn        string `json:"runtimeRoleArn" xml:"runtimeRoleArn"`
 }
 
 type Recommendation struct {
@@ -1000,6 +1102,10 @@ type RegisterServiceOutput struct {
 	Tags           Tags        `json:"tags" xml:"tags"`
 }
 
+type RegisteredAgentSpaceServiceDetails struct {
+	AssumableRoleArn string `json:"assumableRoleArn" xml:"assumableRoleArn"`
+}
+
 type RegisteredAzureDevOpsServiceDetails struct {
 	OrganizationName string `json:"organizationName" xml:"organizationName"`
 }
@@ -1029,11 +1135,12 @@ type RegisteredGrafanaServerDetails struct {
 }
 
 type RegisteredMCPServerDetails struct {
-	ApiKeyHeader        string `json:"apiKeyHeader" xml:"apiKeyHeader"`
-	AuthorizationMethod string `json:"authorizationMethod" xml:"authorizationMethod"`
-	Description         string `json:"description" xml:"description"`
-	Endpoint            string `json:"endpoint" xml:"endpoint"`
-	Name                string `json:"name" xml:"name"`
+	ApiKeyHeader        string            `json:"apiKeyHeader" xml:"apiKeyHeader"`
+	AuthorizationMethod string            `json:"authorizationMethod" xml:"authorizationMethod"`
+	CustomHeaderNames   CustomHeaderNames `json:"customHeaderNames" xml:"customHeaderNames"`
+	Description         string            `json:"description" xml:"description"`
+	Endpoint            string            `json:"endpoint" xml:"endpoint"`
+	Name                string            `json:"name" xml:"name"`
 }
 
 type RegisteredMCPServerSigV4Details struct {
@@ -1095,6 +1202,11 @@ type RegisteredSlackServiceDetails struct {
 	TeamName string `json:"teamName" xml:"teamName"`
 }
 
+type ReleaseManagementConfiguration struct {
+	Name          string      `json:"name" xml:"name"`
+	NetworkAccess interface{} `json:"networkAccess" xml:"networkAccess"`
+}
+
 type RemoteAgentAPIKeyConfig struct {
 	ApiKeyHeader string `json:"apiKeyHeader" xml:"apiKeyHeader"`
 	ApiKeyName   string `json:"apiKeyName" xml:"apiKeyName"`
@@ -1143,7 +1255,8 @@ type RemoteAgentSigV4ServiceDetails struct {
 }
 
 type ScheduleCondition struct {
-	Expression string `json:"expression" xml:"expression"`
+	Expression string      `json:"expression" xml:"expression"`
+	Spec       interface{} `json:"spec" xml:"spec"`
 }
 
 type SelfManagedInput struct {
@@ -1302,6 +1415,17 @@ type SourceAwsConfiguration struct {
 	ExternalId                 string `json:"externalId" xml:"externalId"`
 }
 
+type SourceAwsOrgConfiguration struct {
+	AccountType        string                    `json:"accountType" xml:"accountType"`
+	DeploymentState    *OrgSourceDeploymentState `json:"deploymentState" xml:"deploymentState"`
+	OrganizationalUnit *SourceAwsOrgUnit         `json:"organizationalUnit" xml:"organizationalUnit"`
+}
+
+type SourceAwsOrgUnit struct {
+	AccountIds           AccountIdList `json:"accountIds" xml:"accountIds"`
+	OrganizationalUnitId string        `json:"organizationalUnitId" xml:"organizationalUnitId"`
+}
+
 type TagResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
 	Tags        Tags   `json:"tags" xml:"tags"`
@@ -1339,6 +1463,12 @@ type TaskFilter struct {
 	TaskType      TaskTypeList   `json:"taskType" xml:"taskType"`
 }
 
+type TimeRangeSchedule struct {
+	Recurrence  interface{} `json:"recurrence" xml:"recurrence"`
+	StartAfter  string      `json:"startAfter" xml:"startAfter"`
+	StartBefore string      `json:"startBefore" xml:"startBefore"`
+}
+
 type Trigger struct {
 	Action       interface{} `json:"action" xml:"action"`
 	AgentSpaceId string      `json:"agentSpaceId" xml:"agentSpaceId"`
@@ -1364,11 +1494,12 @@ type UntagResourceResponse struct {
 }
 
 type UpdateAgentSpaceInput struct {
-	AgentSpaceId string                `json:"agentSpaceId" xml:"agentSpaceId"`
-	Description  string                `json:"description" xml:"description"`
-	Locale       string                `json:"locale" xml:"locale"`
-	Name         string                `json:"name" xml:"name"`
-	Preferences  AgentSpacePreferences `json:"preferences" xml:"preferences"`
+	AgentSpaceId  string                `json:"agentSpaceId" xml:"agentSpaceId"`
+	AwsSourceMode string                `json:"awsSourceMode" xml:"awsSourceMode"`
+	Description   string                `json:"description" xml:"description"`
+	Locale        string                `json:"locale" xml:"locale"`
+	Name          string                `json:"name" xml:"name"`
+	Preferences   AgentSpacePreferences `json:"preferences" xml:"preferences"`
 }
 
 type UpdateAgentSpaceOutput struct {
@@ -1417,10 +1548,11 @@ type UpdateAssetResponse struct {
 }
 
 type UpdateAssociationInput struct {
-	AgentSpaceId  string                  `json:"agentSpaceId" xml:"agentSpaceId"`
-	AssociationId string                  `json:"associationId" xml:"associationId"`
-	Capabilities  AssociationCapabilities `json:"capabilities" xml:"capabilities"`
-	Configuration interface{}             `json:"configuration" xml:"configuration"`
+	AgentSpaceId       string                  `json:"agentSpaceId" xml:"agentSpaceId"`
+	AssociationId      string                  `json:"associationId" xml:"associationId"`
+	Capabilities       AssociationCapabilities `json:"capabilities" xml:"capabilities"`
+	Configuration      interface{}             `json:"configuration" xml:"configuration"`
+	NotificationPolicy *NotificationPolicy     `json:"notificationPolicy" xml:"notificationPolicy"`
 }
 
 type UpdateAssociationOutput struct {
@@ -1437,6 +1569,21 @@ type UpdateBacklogTaskRequest struct {
 
 type UpdateBacklogTaskResponse struct {
 	Task *Task `json:"task" xml:"task"`
+}
+
+type UpdateChatRequest struct {
+	AgentSpaceId  string `json:"agentSpaceId" xml:"agentSpaceId"`
+	ArchiveStatus string `json:"archiveStatus" xml:"archiveStatus"`
+	ClientToken   string `json:"clientToken" xml:"clientToken"`
+	ExecutionId   string `json:"executionId" xml:"executionId"`
+	Summary       string `json:"summary" xml:"summary"`
+}
+
+type UpdateChatResponse struct {
+	ArchiveStatus string    `json:"archiveStatus" xml:"archiveStatus"`
+	ExecutionId   string    `json:"executionId" xml:"executionId"`
+	Summary       string    `json:"summary" xml:"summary"`
+	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdateGoalRequest struct {
@@ -1529,6 +1676,12 @@ type Webhook struct {
 	WebhookUrl  string `json:"webhookUrl" xml:"webhookUrl"`
 }
 
+type WeeklyRecurrence struct {
+	DayOfWeek string `json:"dayOfWeek" xml:"dayOfWeek"`
+}
+
+type AccountIdList []string
+
 type AgentSpaceList []*AgentSpace
 
 type AssetFileSummaryList []*AssetFileSummary
@@ -1546,6 +1699,8 @@ type AssistantMessage []interface{}
 type AssociationsList []*Association
 
 type ChatExecutionList []*ChatExecution
+
+type CustomHeaderNames []string
 
 type DocumentList []interface{}
 
@@ -1570,6 +1725,14 @@ type NewRelicAlertPolicyIds []string
 type NewRelicApplicationIds []string
 
 type NewRelicEntityGuids []string
+
+type NotificationFilterAssociationIdList []string
+
+type NotificationFilterPriorityList []string
+
+type NotificationFilterTriageOutcomeList []string
+
+type OrgSourceIssueList []*OrgSourceIssue
 
 type PagerDutyScopes []string
 
@@ -1647,13 +1810,19 @@ type MCPServerAuthorizationConfig interface{}
 
 type Message interface{}
 
+type NetworkAccessConfiguration interface{}
+
 type NewRelicServiceAuthorizationConfig interface{}
 
 type PagerDutyAuthorizationConfig interface{}
 
 type PrivateConnectionMode interface{}
 
+type Recurrence interface{}
+
 type RemoteAgentAuthorizationConfig interface{}
+
+type ScheduleSpec interface{}
 
 type SendMessageContentBlockDelta interface{}
 

@@ -47,6 +47,10 @@ func (b *BaseProvider) CreateNetworkMigrationDefinition(ctx context.Context, inp
 	return nil, fmt.Errorf("CreateNetworkMigrationDefinition: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateRemoteSourceAction(ctx context.Context, input *CreateRemoteSourceActionRequest) (*CreateRemoteSourceActionResponse, error) {
+	return nil, fmt.Errorf("CreateRemoteSourceAction: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateReplicationConfigurationTemplate(ctx context.Context, input *CreateReplicationConfigurationTemplateRequest) (*ReplicationConfigurationTemplate, error) {
 	return nil, fmt.Errorf("CreateReplicationConfigurationTemplate: %w", ErrNotImplemented)
 }
@@ -73,6 +77,10 @@ func (b *BaseProvider) DeleteLaunchConfigurationTemplate(ctx context.Context, in
 
 func (b *BaseProvider) DeleteNetworkMigrationDefinition(ctx context.Context, input *DeleteNetworkMigrationDefinitionRequest) (*DeleteNetworkMigrationDefinitionResponse, error) {
 	return nil, fmt.Errorf("DeleteNetworkMigrationDefinition: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteRemoteSourceAction(ctx context.Context, input *DeleteRemoteSourceActionRequest) (*DeleteRemoteSourceActionResponse, error) {
+	return nil, fmt.Errorf("DeleteRemoteSourceAction: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteReplicationConfigurationTemplate(ctx context.Context, input *DeleteReplicationConfigurationTemplateRequest) (*DeleteReplicationConfigurationTemplateResponse, error) {
@@ -133,6 +141,10 @@ func (b *BaseProvider) FinalizeCutover(ctx context.Context, input *FinalizeCutov
 
 func (b *BaseProvider) GetLaunchConfiguration(ctx context.Context, input *GetLaunchConfigurationRequest) (*LaunchConfiguration, error) {
 	return nil, fmt.Errorf("GetLaunchConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetLaunchConfigurationDefaults(ctx context.Context, input *GetLaunchConfigurationDefaultsRequest) (*GetLaunchConfigurationDefaultsResponse, error) {
+	return nil, fmt.Errorf("GetLaunchConfigurationDefaults: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetNetworkMigrationDefinition(ctx context.Context, input *GetNetworkMigrationDefinitionRequest) (*NetworkMigrationDefinition, error) {
@@ -215,6 +227,10 @@ func (b *BaseProvider) ListNetworkMigrationExecutions(ctx context.Context, input
 	return nil, fmt.Errorf("ListNetworkMigrationExecutions: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListNetworkMigrationInsights(ctx context.Context, input *ListNetworkMigrationInsightsRequest) (*ListNetworkMigrationInsightsResponse, error) {
+	return nil, fmt.Errorf("ListNetworkMigrationInsights: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListNetworkMigrationMapperSegmentConstructs(ctx context.Context, input *ListNetworkMigrationMapperSegmentConstructsRequest) (*ListNetworkMigrationMapperSegmentConstructsResponse, error) {
 	return nil, fmt.Errorf("ListNetworkMigrationMapperSegmentConstructs: %w", ErrNotImplemented)
 }
@@ -229,6 +245,22 @@ func (b *BaseProvider) ListNetworkMigrationMappingUpdates(ctx context.Context, i
 
 func (b *BaseProvider) ListNetworkMigrationMappings(ctx context.Context, input *ListNetworkMigrationMappingsRequest) (*ListNetworkMigrationMappingsResponse, error) {
 	return nil, fmt.Errorf("ListNetworkMigrationMappings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRemoteSourceActionInvocationResults(ctx context.Context, input *ListRemoteSourceActionInvocationResultsRequest) (*ListRemoteSourceActionInvocationResultsResponse, error) {
+	return nil, fmt.Errorf("ListRemoteSourceActionInvocationResults: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRemoteSourceActionInvocations(ctx context.Context, input *ListRemoteSourceActionInvocationsRequest) (*ListRemoteSourceActionInvocationsResponse, error) {
+	return nil, fmt.Errorf("ListRemoteSourceActionInvocations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRemoteSourceActionJobs(ctx context.Context, input *ListRemoteSourceActionJobsRequest) (*ListRemoteSourceActionJobsResponse, error) {
+	return nil, fmt.Errorf("ListRemoteSourceActionJobs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRemoteSourceActions(ctx context.Context, input *ListRemoteSourceActionsRequest) (*ListRemoteSourceActionsResponse, error) {
+	return nil, fmt.Errorf("ListRemoteSourceActions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListSourceServerActions(ctx context.Context, input *ListSourceServerActionsRequest) (*ListSourceServerActionsResponse, error) {
@@ -315,6 +347,10 @@ func (b *BaseProvider) StartNetworkMigrationMappingUpdate(ctx context.Context, i
 	return nil, fmt.Errorf("StartNetworkMigrationMappingUpdate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartRemoteSourceActionJob(ctx context.Context, input *StartRemoteSourceActionJobRequest) (*StartRemoteSourceActionJobResponse, error) {
+	return nil, fmt.Errorf("StartRemoteSourceActionJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartReplication(ctx context.Context, input *StartReplicationRequest) (*SourceServer, error) {
 	return nil, fmt.Errorf("StartReplication: %w", ErrNotImplemented)
 }
@@ -359,6 +395,10 @@ func (b *BaseProvider) UpdateLaunchConfiguration(ctx context.Context, input *Upd
 	return nil, fmt.Errorf("UpdateLaunchConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateLaunchConfigurationDefaults(ctx context.Context, input *UpdateLaunchConfigurationDefaultsRequest) (*UpdateLaunchConfigurationDefaultsResponse, error) {
+	return nil, fmt.Errorf("UpdateLaunchConfigurationDefaults: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateLaunchConfigurationTemplate(ctx context.Context, input *UpdateLaunchConfigurationTemplateRequest) (*LaunchConfigurationTemplate, error) {
 	return nil, fmt.Errorf("UpdateLaunchConfigurationTemplate: %w", ErrNotImplemented)
 }
@@ -369,6 +409,10 @@ func (b *BaseProvider) UpdateNetworkMigrationDefinition(ctx context.Context, inp
 
 func (b *BaseProvider) UpdateNetworkMigrationMapperSegment(ctx context.Context, input *UpdateNetworkMigrationMapperSegmentRequest) (*NetworkMigrationMapperSegment, error) {
 	return nil, fmt.Errorf("UpdateNetworkMigrationMapperSegment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateRemoteSourceAction(ctx context.Context, input *UpdateRemoteSourceActionRequest) (*UpdateRemoteSourceActionResponse, error) {
+	return nil, fmt.Errorf("UpdateRemoteSourceAction: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateReplicationConfiguration(ctx context.Context, input *UpdateReplicationConfigurationRequest) (*ReplicationConfiguration, error) {

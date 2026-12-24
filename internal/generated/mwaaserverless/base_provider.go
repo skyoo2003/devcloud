@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) CreateAirflowUiUrl(ctx context.Context, input *CreateAirflowUiUrlRequest) (*CreateAirflowUiUrlResponse, error) {
+	return nil, fmt.Errorf("CreateAirflowUiUrl: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateWorkflow(ctx context.Context, input *CreateWorkflowRequest) (*CreateWorkflowResponse, error) {
 	return nil, fmt.Errorf("CreateWorkflow: %w", ErrNotImplemented)
 }

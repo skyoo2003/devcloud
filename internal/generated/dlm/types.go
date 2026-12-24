@@ -19,19 +19,26 @@ type ArchiveRule struct {
 	RetainRule *ArchiveRetainRule `json:"retainRule" xml:"RetainRule"`
 }
 
+type CopyInterval struct {
+	Interval     int32  `json:"interval" xml:"Interval"`
+	IntervalUnit string `json:"intervalUnit" xml:"IntervalUnit"`
+}
+
 type CreateLifecyclePolicyRequest struct {
-	CopyTags               bool                      `json:"copyTags" xml:"CopyTags"`
-	CreateInterval         int32                     `json:"createInterval" xml:"CreateInterval"`
-	CrossRegionCopyTargets CrossRegionCopyTargetList `json:"crossRegionCopyTargets" xml:"CrossRegionCopyTargets"`
-	DefaultPolicy          string                    `json:"defaultPolicy" xml:"DefaultPolicy"`
-	Description            string                    `json:"description" xml:"Description"`
-	Exclusions             *Exclusions               `json:"exclusions" xml:"Exclusions"`
-	ExecutionRoleArn       string                    `json:"executionRoleArn" xml:"ExecutionRoleArn"`
-	ExtendDeletion         bool                      `json:"extendDeletion" xml:"ExtendDeletion"`
-	PolicyDetails          *PolicyDetails            `json:"policyDetails" xml:"PolicyDetails"`
-	RetainInterval         int32                     `json:"retainInterval" xml:"RetainInterval"`
-	State                  string                    `json:"state" xml:"State"`
-	Tags                   TagMap                    `json:"tags" xml:"Tags"`
+	CopyTags                     bool                          `json:"copyTags" xml:"CopyTags"`
+	CreateInterval               int32                         `json:"createInterval" xml:"CreateInterval"`
+	CrossRegionCopyConfiguration *CrossRegionCopyConfiguration `json:"crossRegionCopyConfiguration" xml:"CrossRegionCopyConfiguration"`
+	CrossRegionCopyTargets       CrossRegionCopyTargetList     `json:"crossRegionCopyTargets" xml:"CrossRegionCopyTargets"`
+	DefaultPolicy                string                        `json:"defaultPolicy" xml:"DefaultPolicy"`
+	Description                  string                        `json:"description" xml:"Description"`
+	Exclusions                   *Exclusions                   `json:"exclusions" xml:"Exclusions"`
+	ExecutionRoleArn             string                        `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	ExtendDeletion               bool                          `json:"extendDeletion" xml:"ExtendDeletion"`
+	PolicyClass                  string                        `json:"policyClass" xml:"PolicyClass"`
+	PolicyDetails                *PolicyDetails                `json:"policyDetails" xml:"PolicyDetails"`
+	RetainInterval               int32                         `json:"retainInterval" xml:"RetainInterval"`
+	State                        string                        `json:"state" xml:"State"`
+	Tags                         TagMap                        `json:"tags" xml:"Tags"`
 }
 
 type CreateLifecyclePolicyResponse struct {
@@ -51,6 +58,11 @@ type CrossRegionCopyAction struct {
 	EncryptionConfiguration *EncryptionConfiguration   `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
 	RetainRule              *CrossRegionCopyRetainRule `json:"retainRule" xml:"RetainRule"`
 	Target                  string                     `json:"target" xml:"Target"`
+}
+
+type CrossRegionCopyConfiguration struct {
+	CopyInterval *CopyInterval                  `json:"copyInterval" xml:"CopyInterval"`
+	Destinations CrossRegionCopyDestinationList `json:"destinations" xml:"Destinations"`
 }
 
 type CrossRegionCopyDeprecateRule struct {
@@ -122,6 +134,7 @@ type FastRestoreRule struct {
 
 type GetLifecyclePoliciesRequest struct {
 	DefaultPolicyType string                 `json:"defaultPolicyType" xml:"DefaultPolicyType"`
+	PolicyClass       string                 `json:"policyClass" xml:"PolicyClass"`
 	PolicyIds         PolicyIdList           `json:"policyIds" xml:"PolicyIds"`
 	ResourceTypes     ResourceTypeValuesList `json:"resourceTypes" xml:"ResourceTypes"`
 	State             string                 `json:"state" xml:"State"`
@@ -148,6 +161,7 @@ type LifecyclePolicy struct {
 	Description      string         `json:"description" xml:"Description"`
 	ExecutionRoleArn string         `json:"executionRoleArn" xml:"ExecutionRoleArn"`
 	PolicyArn        string         `json:"policyArn" xml:"PolicyArn"`
+	PolicyClass      string         `json:"policyClass" xml:"PolicyClass"`
 	PolicyDetails    *PolicyDetails `json:"policyDetails" xml:"PolicyDetails"`
 	PolicyId         string         `json:"policyId" xml:"PolicyId"`
 	State            string         `json:"state" xml:"State"`
@@ -158,6 +172,7 @@ type LifecyclePolicy struct {
 type LifecyclePolicySummary struct {
 	DefaultPolicy bool   `json:"defaultPolicy" xml:"DefaultPolicy"`
 	Description   string `json:"description" xml:"Description"`
+	PolicyClass   string `json:"policyClass" xml:"PolicyClass"`
 	PolicyId      string `json:"policyId" xml:"PolicyId"`
 	PolicyType    string `json:"policyType" xml:"PolicyType"`
 	State         string `json:"state" xml:"State"`
@@ -179,22 +194,23 @@ type Parameters struct {
 }
 
 type PolicyDetails struct {
-	Actions                ActionList                `json:"actions" xml:"Actions"`
-	CopyTags               bool                      `json:"copyTags" xml:"CopyTags"`
-	CreateInterval         int32                     `json:"createInterval" xml:"CreateInterval"`
-	CrossRegionCopyTargets CrossRegionCopyTargetList `json:"crossRegionCopyTargets" xml:"CrossRegionCopyTargets"`
-	EventSource            *EventSource              `json:"eventSource" xml:"EventSource"`
-	Exclusions             *Exclusions               `json:"exclusions" xml:"Exclusions"`
-	ExtendDeletion         bool                      `json:"extendDeletion" xml:"ExtendDeletion"`
-	Parameters             *Parameters               `json:"parameters" xml:"Parameters"`
-	PolicyLanguage         string                    `json:"policyLanguage" xml:"PolicyLanguage"`
-	PolicyType             string                    `json:"policyType" xml:"PolicyType"`
-	ResourceLocations      ResourceLocationList      `json:"resourceLocations" xml:"ResourceLocations"`
-	ResourceType           string                    `json:"resourceType" xml:"ResourceType"`
-	ResourceTypes          ResourceTypeValuesList    `json:"resourceTypes" xml:"ResourceTypes"`
-	RetainInterval         int32                     `json:"retainInterval" xml:"RetainInterval"`
-	Schedules              ScheduleList              `json:"schedules" xml:"Schedules"`
-	TargetTags             TargetTagList             `json:"targetTags" xml:"TargetTags"`
+	Actions                      ActionList                    `json:"actions" xml:"Actions"`
+	CopyTags                     bool                          `json:"copyTags" xml:"CopyTags"`
+	CreateInterval               int32                         `json:"createInterval" xml:"CreateInterval"`
+	CrossRegionCopyConfiguration *CrossRegionCopyConfiguration `json:"crossRegionCopyConfiguration" xml:"CrossRegionCopyConfiguration"`
+	CrossRegionCopyTargets       CrossRegionCopyTargetList     `json:"crossRegionCopyTargets" xml:"CrossRegionCopyTargets"`
+	EventSource                  *EventSource                  `json:"eventSource" xml:"EventSource"`
+	Exclusions                   *Exclusions                   `json:"exclusions" xml:"Exclusions"`
+	ExtendDeletion               bool                          `json:"extendDeletion" xml:"ExtendDeletion"`
+	Parameters                   *Parameters                   `json:"parameters" xml:"Parameters"`
+	PolicyLanguage               string                        `json:"policyLanguage" xml:"PolicyLanguage"`
+	PolicyType                   string                        `json:"policyType" xml:"PolicyType"`
+	ResourceLocations            ResourceLocationList          `json:"resourceLocations" xml:"ResourceLocations"`
+	ResourceType                 string                        `json:"resourceType" xml:"ResourceType"`
+	ResourceTypes                ResourceTypeValuesList        `json:"resourceTypes" xml:"ResourceTypes"`
+	RetainInterval               int32                         `json:"retainInterval" xml:"RetainInterval"`
+	Schedules                    ScheduleList                  `json:"schedules" xml:"Schedules"`
+	TargetTags                   TargetTagList                 `json:"targetTags" xml:"TargetTags"`
 }
 
 type RetainRule struct {
@@ -260,17 +276,18 @@ type UntagResourceResponse struct {
 }
 
 type UpdateLifecyclePolicyRequest struct {
-	CopyTags               bool                      `json:"copyTags" xml:"CopyTags"`
-	CreateInterval         int32                     `json:"createInterval" xml:"CreateInterval"`
-	CrossRegionCopyTargets CrossRegionCopyTargetList `json:"crossRegionCopyTargets" xml:"CrossRegionCopyTargets"`
-	Description            string                    `json:"description" xml:"Description"`
-	Exclusions             *Exclusions               `json:"exclusions" xml:"Exclusions"`
-	ExecutionRoleArn       string                    `json:"executionRoleArn" xml:"ExecutionRoleArn"`
-	ExtendDeletion         bool                      `json:"extendDeletion" xml:"ExtendDeletion"`
-	PolicyDetails          *PolicyDetails            `json:"policyDetails" xml:"PolicyDetails"`
-	PolicyId               string                    `json:"policyId" xml:"PolicyId"`
-	RetainInterval         int32                     `json:"retainInterval" xml:"RetainInterval"`
-	State                  string                    `json:"state" xml:"State"`
+	CopyTags                     bool                          `json:"copyTags" xml:"CopyTags"`
+	CreateInterval               int32                         `json:"createInterval" xml:"CreateInterval"`
+	CrossRegionCopyConfiguration *CrossRegionCopyConfiguration `json:"crossRegionCopyConfiguration" xml:"CrossRegionCopyConfiguration"`
+	CrossRegionCopyTargets       CrossRegionCopyTargetList     `json:"crossRegionCopyTargets" xml:"CrossRegionCopyTargets"`
+	Description                  string                        `json:"description" xml:"Description"`
+	Exclusions                   *Exclusions                   `json:"exclusions" xml:"Exclusions"`
+	ExecutionRoleArn             string                        `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	ExtendDeletion               bool                          `json:"extendDeletion" xml:"ExtendDeletion"`
+	PolicyDetails                *PolicyDetails                `json:"policyDetails" xml:"PolicyDetails"`
+	PolicyId                     string                        `json:"policyId" xml:"PolicyId"`
+	RetainInterval               int32                         `json:"retainInterval" xml:"RetainInterval"`
+	State                        string                        `json:"state" xml:"State"`
 }
 
 type UpdateLifecyclePolicyResponse struct {
@@ -283,6 +300,8 @@ type AvailabilityZoneIdList []string
 type AvailabilityZoneList []string
 
 type CrossRegionCopyActionList []*CrossRegionCopyAction
+
+type CrossRegionCopyDestinationList []*CrossRegionCopyTarget
 
 type CrossRegionCopyRules []*CrossRegionCopyRule
 

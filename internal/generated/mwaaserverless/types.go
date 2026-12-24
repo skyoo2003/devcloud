@@ -6,6 +6,18 @@ import (
 	"time"
 )
 
+type CreateAirflowUiUrlRequest struct {
+	ExpiresInSeconds         int32 `json:"expiresInSeconds" xml:"ExpiresInSeconds"`
+	SessionDurationInSeconds int32 `json:"sessionDurationInSeconds" xml:"SessionDurationInSeconds"`
+}
+
+type CreateAirflowUiUrlResponse struct {
+	AuthorizedUrl    string    `json:"authorizedUrl" xml:"AuthorizedUrl"`
+	SessionExpiresAt time.Time `json:"sessionExpiresAt" xml:"SessionExpiresAt"`
+	SessionId        string    `json:"sessionId" xml:"SessionId"`
+	UrlExpiresAt     time.Time `json:"urlExpiresAt" xml:"UrlExpiresAt"`
+}
+
 type CreateWorkflowRequest struct {
 	ClientToken             string                   `json:"clientToken" xml:"ClientToken"`
 	Code                    interface{}              `json:"code" xml:"Code"`
@@ -13,9 +25,11 @@ type CreateWorkflowRequest struct {
 	Description             string                   `json:"description" xml:"Description"`
 	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
 	EngineVersion           int32                    `json:"engineVersion" xml:"EngineVersion"`
+	Environment             *Environment             `json:"environment" xml:"Environment"`
 	LoggingConfiguration    *LoggingConfiguration    `json:"loggingConfiguration" xml:"LoggingConfiguration"`
 	Name                    string                   `json:"name" xml:"Name"`
 	NetworkConfiguration    *NetworkConfiguration    `json:"networkConfiguration" xml:"NetworkConfiguration"`
+	OnBehalfOf              string                   `json:"onBehalfOf" xml:"OnBehalfOf"`
 	RoleArn                 string                   `json:"roleArn" xml:"RoleArn"`
 	Tags                    Tags                     `json:"tags" xml:"Tags"`
 	TriggerMode             string                   `json:"triggerMode" xml:"TriggerMode"`
@@ -50,6 +64,10 @@ type DeleteWorkflowResponse struct {
 type EncryptionConfiguration struct {
 	KmsKeyId string `json:"kmsKeyId" xml:"KmsKeyId"`
 	Type     string `json:"type" xml:"Type"`
+}
+
+type Environment struct {
+	Variables EnvironmentVariablesMap `json:"variables" xml:"Variables"`
 }
 
 type GetTaskInstanceRequest struct {
@@ -89,10 +107,13 @@ type GetWorkflowResponse struct {
 	Description             string                   `json:"description" xml:"Description"`
 	EncryptionConfiguration *EncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
 	EngineVersion           int32                    `json:"engineVersion" xml:"EngineVersion"`
+	Environment             *Environment             `json:"environment" xml:"Environment"`
+	IdentityContextStatus   *IdentityContextStatus   `json:"identityContextStatus" xml:"IdentityContextStatus"`
 	LoggingConfiguration    *LoggingConfiguration    `json:"loggingConfiguration" xml:"LoggingConfiguration"`
 	ModifiedAt              time.Time                `json:"modifiedAt" xml:"ModifiedAt"`
 	Name                    string                   `json:"name" xml:"Name"`
 	NetworkConfiguration    *NetworkConfiguration    `json:"networkConfiguration" xml:"NetworkConfiguration"`
+	OnBehalfOf              *OnBehalfOfDetails       `json:"onBehalfOf" xml:"OnBehalfOf"`
 	RoleArn                 string                   `json:"roleArn" xml:"RoleArn"`
 	ScheduleConfiguration   *ScheduleConfiguration   `json:"scheduleConfiguration" xml:"ScheduleConfiguration"`
 	TriggerMode             string                   `json:"triggerMode" xml:"TriggerMode"`
@@ -108,12 +129,19 @@ type GetWorkflowRunRequest struct {
 }
 
 type GetWorkflowRunResponse struct {
+	OnBehalfOf         *OnBehalfOfDetails `json:"onBehalfOf" xml:"OnBehalfOf"`
 	OverrideParameters ObjectMap          `json:"overrideParameters" xml:"OverrideParameters"`
 	RunDetail          *WorkflowRunDetail `json:"runDetail" xml:"RunDetail"`
 	RunId              string             `json:"runId" xml:"RunId"`
 	RunType            string             `json:"runType" xml:"RunType"`
 	WorkflowArn        string             `json:"workflowArn" xml:"WorkflowArn"`
 	WorkflowVersion    string             `json:"workflowVersion" xml:"WorkflowVersion"`
+}
+
+type IdentityContextStatus struct {
+	ExpiresAt time.Time `json:"expiresAt" xml:"ExpiresAt"`
+	Reason    string    `json:"reason" xml:"Reason"`
+	Status    string    `json:"status" xml:"Status"`
 }
 
 type ListTagsForResourceRequest struct {
@@ -176,6 +204,10 @@ type LoggingConfiguration struct {
 type NetworkConfiguration struct {
 	SecurityGroupIds SecurityGroupIds `json:"securityGroupIds" xml:"SecurityGroupIds"`
 	SubnetIds        SubnetIds        `json:"subnetIds" xml:"SubnetIds"`
+}
+
+type OnBehalfOfDetails struct {
+	Subject string `json:"subject" xml:"Subject"`
 }
 
 type RunDetailSummary struct {
@@ -251,8 +283,10 @@ type UpdateWorkflowRequest struct {
 	DefinitionS3Location *DefinitionS3Location `json:"definitionS3Location" xml:"DefinitionS3Location"`
 	Description          string                `json:"description" xml:"Description"`
 	EngineVersion        int32                 `json:"engineVersion" xml:"EngineVersion"`
+	Environment          *Environment          `json:"environment" xml:"Environment"`
 	LoggingConfiguration *LoggingConfiguration `json:"loggingConfiguration" xml:"LoggingConfiguration"`
 	NetworkConfiguration *NetworkConfiguration `json:"networkConfiguration" xml:"NetworkConfiguration"`
+	OnBehalfOf           string                `json:"onBehalfOf" xml:"OnBehalfOf"`
 	RoleArn              string                `json:"roleArn" xml:"RoleArn"`
 	TriggerMode          string                `json:"triggerMode" xml:"TriggerMode"`
 	WorkflowArn          string                `json:"workflowArn" xml:"WorkflowArn"`
@@ -334,6 +368,8 @@ type WorkflowRunSummaries []*WorkflowRunSummary
 type WorkflowSummaries []*WorkflowSummary
 
 type WorkflowVersionSummaries []*WorkflowVersionSummary
+
+type EnvironmentVariablesMap map[string]string
 
 type GenericMap map[string]string
 

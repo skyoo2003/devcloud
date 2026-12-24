@@ -40,6 +40,16 @@ type AccessKeyMetadata struct {
 	UserName    string    `json:"userName" xml:"UserName"`
 }
 
+type AcquireRoleRequest struct {
+	ReplacementValues    mapStringReplacementValueEntry `json:"replacementValues" xml:"ReplacementValues"`
+	TemplateArn          string                         `json:"templateArn" xml:"TemplateArn"`
+	TemplateMinorVersion int32                          `json:"templateMinorVersion" xml:"TemplateMinorVersion"`
+}
+
+type AcquireRoleResponse struct {
+	Role *Role `json:"role" xml:"Role"`
+}
+
 type AddClientIDToOpenIDConnectProviderRequest struct {
 	ClientID                 string `json:"clientID" xml:"ClientID"`
 	OpenIDConnectProviderArn string `json:"openIDConnectProviderArn" xml:"OpenIDConnectProviderArn"`
@@ -95,6 +105,18 @@ type ContextEntry struct {
 	ContextKeyValues ContextKeyValueListType `json:"contextKeyValues" xml:"ContextKeyValues"`
 }
 
+type ContextProvider struct {
+	KeyDefinitionList    keyDefinitionListType `json:"keyDefinitionList" xml:"KeyDefinitionList"`
+	SubjectSourceKey     string                `json:"subjectSourceKey" xml:"SubjectSourceKey"`
+	SubjectTypeSourceKey string                `json:"subjectTypeSourceKey" xml:"SubjectTypeSourceKey"`
+	SubjectTypeValue     string                `json:"subjectTypeValue" xml:"SubjectTypeValue"`
+}
+
+type ContextProviderKeyDefinition struct {
+	SourceKey string `json:"sourceKey" xml:"SourceKey"`
+	TargetKey string `json:"targetKey" xml:"TargetKey"`
+}
+
 type CreateAccessKeyRequest struct {
 	UserName string `json:"userName" xml:"UserName"`
 }
@@ -144,9 +166,10 @@ type CreateInstanceProfileResponse struct {
 }
 
 type CreateLoginProfileRequest struct {
-	Password              string `json:"password" xml:"Password"`
-	PasswordResetRequired bool   `json:"passwordResetRequired" xml:"PasswordResetRequired"`
-	UserName              string `json:"userName" xml:"UserName"`
+	MaxSigninSessionDuration int32  `json:"maxSigninSessionDuration" xml:"MaxSigninSessionDuration"`
+	Password                 string `json:"password" xml:"Password"`
+	PasswordResetRequired    bool   `json:"passwordResetRequired" xml:"PasswordResetRequired"`
+	UserName                 string `json:"userName" xml:"UserName"`
 }
 
 type CreateLoginProfileResponse struct {
@@ -154,10 +177,12 @@ type CreateLoginProfileResponse struct {
 }
 
 type CreateOpenIDConnectProviderRequest struct {
-	ClientIDList   clientIDListType   `json:"clientIDList" xml:"ClientIDList"`
-	Tags           tagListType        `json:"tags" xml:"Tags"`
-	ThumbprintList thumbprintListType `json:"thumbprintList" xml:"ThumbprintList"`
-	Url            string             `json:"url" xml:"Url"`
+	ClientIDList              clientIDListType   `json:"clientIDList" xml:"ClientIDList"`
+	ContextProvider           *ContextProvider   `json:"contextProvider" xml:"ContextProvider"`
+	IdentityCenterInstanceArn string             `json:"identityCenterInstanceArn" xml:"IdentityCenterInstanceArn"`
+	Tags                      tagListType        `json:"tags" xml:"Tags"`
+	ThumbprintList            thumbprintListType `json:"thumbprintList" xml:"ThumbprintList"`
+	Url                       string             `json:"url" xml:"Url"`
 }
 
 type CreateOpenIDConnectProviderResponse struct {
@@ -191,6 +216,7 @@ type CreateRoleRequest struct {
 	AssumeRolePolicyDocument string      `json:"assumeRolePolicyDocument" xml:"AssumeRolePolicyDocument"`
 	Description              string      `json:"description" xml:"Description"`
 	MaxSessionDuration       int32       `json:"maxSessionDuration" xml:"MaxSessionDuration"`
+	MaxSigninSessionDuration int32       `json:"maxSigninSessionDuration" xml:"MaxSigninSessionDuration"`
 	Path                     string      `json:"path" xml:"Path"`
 	PermissionsBoundary      string      `json:"permissionsBoundary" xml:"PermissionsBoundary"`
 	RoleName                 string      `json:"roleName" xml:"RoleName"`
@@ -202,11 +228,13 @@ type CreateRoleResponse struct {
 }
 
 type CreateSAMLProviderRequest struct {
-	AddPrivateKey           string      `json:"addPrivateKey" xml:"AddPrivateKey"`
-	AssertionEncryptionMode string      `json:"assertionEncryptionMode" xml:"AssertionEncryptionMode"`
-	Name                    string      `json:"name" xml:"Name"`
-	SAMLMetadataDocument    string      `json:"sAMLMetadataDocument" xml:"SAMLMetadataDocument"`
-	Tags                    tagListType `json:"tags" xml:"Tags"`
+	AddPrivateKey             string           `json:"addPrivateKey" xml:"AddPrivateKey"`
+	AssertionEncryptionMode   string           `json:"assertionEncryptionMode" xml:"AssertionEncryptionMode"`
+	ContextProvider           *ContextProvider `json:"contextProvider" xml:"ContextProvider"`
+	IdentityCenterInstanceArn string           `json:"identityCenterInstanceArn" xml:"IdentityCenterInstanceArn"`
+	Name                      string           `json:"name" xml:"Name"`
+	SAMLMetadataDocument      string           `json:"sAMLMetadataDocument" xml:"SAMLMetadataDocument"`
+	Tags                      tagListType      `json:"tags" xml:"Tags"`
 }
 
 type CreateSAMLProviderResponse struct {
@@ -253,6 +281,63 @@ type CreateVirtualMFADeviceRequest struct {
 
 type CreateVirtualMFADeviceResponse struct {
 	VirtualMFADevice *VirtualMFADevice `json:"virtualMFADevice" xml:"VirtualMFADevice"`
+}
+
+type CreateWorkloadIdentityProviderOutboundSignerRequest struct {
+	OutboundSigner              interface{} `json:"outboundSigner" xml:"OutboundSigner"`
+	SigningDelayInHours         int32       `json:"signingDelayInHours" xml:"SigningDelayInHours"`
+	WorkloadIdentityProviderArn string      `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type CreateWorkloadIdentityProviderOutboundSignerResponse struct {
+}
+
+type CreateWorkloadIdentityProviderRequest struct {
+	Description            string      `json:"description" xml:"Description"`
+	ProviderName           string      `json:"providerName" xml:"ProviderName"`
+	ResourceScope          string      `json:"resourceScope" xml:"ResourceScope"`
+	Scheme                 string      `json:"scheme" xml:"Scheme"`
+	Tags                   tagListType `json:"tags" xml:"Tags"`
+	WorkloadIdentityDomain string      `json:"workloadIdentityDomain" xml:"WorkloadIdentityDomain"`
+}
+
+type CreateWorkloadIdentityProviderResponse struct {
+	Arn                    string                           `json:"arn" xml:"Arn"`
+	CreateDate             time.Time                        `json:"createDate" xml:"CreateDate"`
+	Description            string                           `json:"description" xml:"Description"`
+	OutboundSigners        *WorkloadIdentityOutboundSigners `json:"outboundSigners" xml:"OutboundSigners"`
+	ProviderId             string                           `json:"providerId" xml:"ProviderId"`
+	ProviderName           string                           `json:"providerName" xml:"ProviderName"`
+	ResourceScope          string                           `json:"resourceScope" xml:"ResourceScope"`
+	Scheme                 string                           `json:"scheme" xml:"Scheme"`
+	Tags                   tagListType                      `json:"tags" xml:"Tags"`
+	WorkloadIdentityDomain string                           `json:"workloadIdentityDomain" xml:"WorkloadIdentityDomain"`
+}
+
+type CreateWorkloadIdentityTemplateRequest struct {
+	AttestationPolicy           string                                  `json:"attestationPolicy" xml:"AttestationPolicy"`
+	Description                 string                                  `json:"description" xml:"Description"`
+	Name                        string                                  `json:"name" xml:"Name"`
+	PathPattern                 string                                  `json:"pathPattern" xml:"PathPattern"`
+	PathPrefix                  string                                  `json:"pathPrefix" xml:"PathPrefix"`
+	ResourceScope               string                                  `json:"resourceScope" xml:"ResourceScope"`
+	Tags                        tagListType                             `json:"tags" xml:"Tags"`
+	TemplateDefinition          *WorkloadIdentityTemplateDefinitionType `json:"templateDefinition" xml:"TemplateDefinition"`
+	WorkloadIdentityProviderArn string                                  `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type CreateWorkloadIdentityTemplateResponse struct {
+	Arn                         string      `json:"arn" xml:"Arn"`
+	AttestationPolicy           string      `json:"attestationPolicy" xml:"AttestationPolicy"`
+	CreateDate                  time.Time   `json:"createDate" xml:"CreateDate"`
+	Description                 string      `json:"description" xml:"Description"`
+	Name                        string      `json:"name" xml:"Name"`
+	PathPattern                 string      `json:"pathPattern" xml:"PathPattern"`
+	PathPrefix                  string      `json:"pathPrefix" xml:"PathPrefix"`
+	ResourceScope               string      `json:"resourceScope" xml:"ResourceScope"`
+	Tags                        tagListType `json:"tags" xml:"Tags"`
+	TemplateId                  string      `json:"templateId" xml:"TemplateId"`
+	WorkloadIdentityProviderArn string      `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
 }
 
 type DeactivateMFADeviceRequest struct {
@@ -388,6 +473,48 @@ type DeleteVirtualMFADeviceRequest struct {
 	SerialNumber string `json:"serialNumber" xml:"SerialNumber"`
 }
 
+type DeleteWorkloadIdentityProviderOutboundSignerRequest struct {
+	OutboundSigner              interface{} `json:"outboundSigner" xml:"OutboundSigner"`
+	WorkloadIdentityProviderArn string      `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type DeleteWorkloadIdentityProviderOutboundSignerResponse struct {
+	OutboundSigner              interface{} `json:"outboundSigner" xml:"OutboundSigner"`
+	Status                      string      `json:"status" xml:"Status"`
+	WorkloadIdentityProviderArn string      `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type DeleteWorkloadIdentityProviderRequest struct {
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type DeleteWorkloadIdentityProviderResourcePolicyRequest struct {
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type DeleteWorkloadIdentityProviderResourcePolicyResponse struct {
+}
+
+type DeleteWorkloadIdentityProviderResponse struct {
+	DeletionTaskId string `json:"deletionTaskId" xml:"DeletionTaskId"`
+}
+
+type DeleteWorkloadIdentityTemplateAttestationPolicyRequest struct {
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
+type DeleteWorkloadIdentityTemplateAttestationPolicyResponse struct {
+}
+
+type DeleteWorkloadIdentityTemplateRequest struct {
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
+type DeleteWorkloadIdentityTemplateResponse struct {
+	Status                      string `json:"status" xml:"Status"`
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
 type DeletionTaskFailureReasonType struct {
 	Reason        string            `json:"reason" xml:"Reason"`
 	RoleUsageList RoleUsageListType `json:"roleUsageList" xml:"RoleUsageList"`
@@ -408,6 +535,14 @@ type DetachUserPolicyRequest struct {
 	UserName  string `json:"userName" xml:"UserName"`
 }
 
+type DisableOrganizationLevelResourcesRequest struct {
+}
+
+type DisableOrganizationLevelResourcesResponse struct {
+	EnabledFeatures FeaturesListType `json:"enabledFeatures" xml:"EnabledFeatures"`
+	OrganizationId  string           `json:"organizationId" xml:"OrganizationId"`
+}
+
 type DisableOrganizationsRootCredentialsManagementRequest struct {
 }
 
@@ -424,11 +559,27 @@ type DisableOrganizationsRootSessionsResponse struct {
 	OrganizationId  string           `json:"organizationId" xml:"OrganizationId"`
 }
 
+type DisableWorkloadIdentityProviderOutboundSignerRequest struct {
+	SignerType                  string `json:"signerType" xml:"SignerType"`
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type DisableWorkloadIdentityProviderOutboundSignerResponse struct {
+}
+
 type EnableMFADeviceRequest struct {
 	AuthenticationCode1 string `json:"authenticationCode1" xml:"AuthenticationCode1"`
 	AuthenticationCode2 string `json:"authenticationCode2" xml:"AuthenticationCode2"`
 	SerialNumber        string `json:"serialNumber" xml:"SerialNumber"`
 	UserName            string `json:"userName" xml:"UserName"`
+}
+
+type EnableOrganizationLevelResourcesRequest struct {
+}
+
+type EnableOrganizationLevelResourcesResponse struct {
+	EnabledFeatures FeaturesListType `json:"enabledFeatures" xml:"EnabledFeatures"`
+	OrganizationId  string           `json:"organizationId" xml:"OrganizationId"`
 }
 
 type EnableOrganizationsRootCredentialsManagementRequest struct {
@@ -449,6 +600,15 @@ type EnableOrganizationsRootSessionsResponse struct {
 
 type EnableOutboundWebIdentityFederationResponse struct {
 	IssuerIdentifier string `json:"issuerIdentifier" xml:"IssuerIdentifier"`
+}
+
+type EnableWorkloadIdentityProviderOutboundSignerRequest struct {
+	SignerType                  string `json:"signerType" xml:"SignerType"`
+	SigningDelayInHours         int32  `json:"signingDelayInHours" xml:"SigningDelayInHours"`
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type EnableWorkloadIdentityProviderOutboundSignerResponse struct {
 }
 
 type EntityDetails struct {
@@ -530,6 +690,13 @@ type GetAccountAuthorizationDetailsResponse struct {
 
 type GetAccountPasswordPolicyResponse struct {
 	PasswordPolicy *PasswordPolicy `json:"passwordPolicy" xml:"PasswordPolicy"`
+}
+
+type GetAccountPropertiesRequest struct {
+}
+
+type GetAccountPropertiesResponse struct {
+	Properties accountPropertiesMapType `json:"properties" xml:"Properties"`
 }
 
 type GetAccountSummaryResponse struct {
@@ -634,11 +801,14 @@ type GetOpenIDConnectProviderRequest struct {
 }
 
 type GetOpenIDConnectProviderResponse struct {
-	ClientIDList   clientIDListType   `json:"clientIDList" xml:"ClientIDList"`
-	CreateDate     time.Time          `json:"createDate" xml:"CreateDate"`
-	Tags           tagListType        `json:"tags" xml:"Tags"`
-	ThumbprintList thumbprintListType `json:"thumbprintList" xml:"ThumbprintList"`
-	Url            string             `json:"url" xml:"Url"`
+	ClientIDList              clientIDListType   `json:"clientIDList" xml:"ClientIDList"`
+	ContextProvider           *ContextProvider   `json:"contextProvider" xml:"ContextProvider"`
+	CreateDate                time.Time          `json:"createDate" xml:"CreateDate"`
+	IdentityCenterInstanceArn string             `json:"identityCenterInstanceArn" xml:"IdentityCenterInstanceArn"`
+	IdentityStoreArn          string             `json:"identityStoreArn" xml:"IdentityStoreArn"`
+	Tags                      tagListType        `json:"tags" xml:"Tags"`
+	ThumbprintList            thumbprintListType `json:"thumbprintList" xml:"ThumbprintList"`
+	Url                       string             `json:"url" xml:"Url"`
 }
 
 type GetOrganizationsAccessReportRequest struct {
@@ -701,18 +871,31 @@ type GetRoleResponse struct {
 	Role *Role `json:"role" xml:"Role"`
 }
 
+type GetRoleTemplateVersionRequest struct {
+	MinorVersion int32  `json:"minorVersion" xml:"MinorVersion"`
+	TemplateArn  string `json:"templateArn" xml:"TemplateArn"`
+}
+
+type GetRoleTemplateVersionResponse struct {
+	RoleTemplateVersion *RoleTemplateVersion `json:"roleTemplateVersion" xml:"RoleTemplateVersion"`
+}
+
 type GetSAMLProviderRequest struct {
 	SAMLProviderArn string `json:"sAMLProviderArn" xml:"SAMLProviderArn"`
 }
 
 type GetSAMLProviderResponse struct {
-	AssertionEncryptionMode string         `json:"assertionEncryptionMode" xml:"AssertionEncryptionMode"`
-	CreateDate              time.Time      `json:"createDate" xml:"CreateDate"`
-	PrivateKeyList          privateKeyList `json:"privateKeyList" xml:"PrivateKeyList"`
-	SAMLMetadataDocument    string         `json:"sAMLMetadataDocument" xml:"SAMLMetadataDocument"`
-	SAMLProviderUUID        string         `json:"sAMLProviderUUID" xml:"SAMLProviderUUID"`
-	Tags                    tagListType    `json:"tags" xml:"Tags"`
-	ValidUntil              time.Time      `json:"validUntil" xml:"ValidUntil"`
+	AssertionEncryptionMode   string              `json:"assertionEncryptionMode" xml:"AssertionEncryptionMode"`
+	ContextProvider           *ContextProvider    `json:"contextProvider" xml:"ContextProvider"`
+	CreateDate                time.Time           `json:"createDate" xml:"CreateDate"`
+	IdentityCenterInstanceArn string              `json:"identityCenterInstanceArn" xml:"IdentityCenterInstanceArn"`
+	IdentityStoreArn          string              `json:"identityStoreArn" xml:"IdentityStoreArn"`
+	PrivateKeyList            privateKeyList      `json:"privateKeyList" xml:"PrivateKeyList"`
+	SAMLKeyHashes             SAMLKeyHashListType `json:"sAMLKeyHashes" xml:"SAMLKeyHashes"`
+	SAMLMetadataDocument      string              `json:"sAMLMetadataDocument" xml:"SAMLMetadataDocument"`
+	SAMLProviderUUID          string              `json:"sAMLProviderUUID" xml:"SAMLProviderUUID"`
+	Tags                      tagListType         `json:"tags" xml:"Tags"`
+	ValidUntil                time.Time           `json:"validUntil" xml:"ValidUntil"`
 }
 
 type GetSSHPublicKeyRequest struct {
@@ -795,6 +978,67 @@ type GetUserResponse struct {
 	User *User `json:"user" xml:"User"`
 }
 
+type GetWorkloadIdentityProviderDeletionStatusRequest struct {
+	DeletionTaskId string `json:"deletionTaskId" xml:"DeletionTaskId"`
+}
+
+type GetWorkloadIdentityProviderDeletionStatusResponse struct {
+	Status                      string `json:"status" xml:"Status"`
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type GetWorkloadIdentityProviderRequest struct {
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type GetWorkloadIdentityProviderResourcePolicyRequest struct {
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type GetWorkloadIdentityProviderResourcePolicyResponse struct {
+	Arn            string `json:"arn" xml:"Arn"`
+	PolicyDocument string `json:"policyDocument" xml:"PolicyDocument"`
+}
+
+type GetWorkloadIdentityProviderResponse struct {
+	Arn                    string                           `json:"arn" xml:"Arn"`
+	CreateDate             time.Time                        `json:"createDate" xml:"CreateDate"`
+	Description            string                           `json:"description" xml:"Description"`
+	OutboundSigners        *WorkloadIdentityOutboundSigners `json:"outboundSigners" xml:"OutboundSigners"`
+	ProviderId             string                           `json:"providerId" xml:"ProviderId"`
+	ProviderName           string                           `json:"providerName" xml:"ProviderName"`
+	ResourceScope          string                           `json:"resourceScope" xml:"ResourceScope"`
+	Scheme                 string                           `json:"scheme" xml:"Scheme"`
+	Tags                   tagListType                      `json:"tags" xml:"Tags"`
+	WorkloadIdentityDomain string                           `json:"workloadIdentityDomain" xml:"WorkloadIdentityDomain"`
+}
+
+type GetWorkloadIdentityTemplateAttestationPolicyRequest struct {
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
+type GetWorkloadIdentityTemplateAttestationPolicyResponse struct {
+	AttestationPolicy           string `json:"attestationPolicy" xml:"AttestationPolicy"`
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
+type GetWorkloadIdentityTemplateRequest struct {
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
+type GetWorkloadIdentityTemplateResponse struct {
+	Arn                         string      `json:"arn" xml:"Arn"`
+	CreateDate                  time.Time   `json:"createDate" xml:"CreateDate"`
+	Description                 string      `json:"description" xml:"Description"`
+	Name                        string      `json:"name" xml:"Name"`
+	PathPattern                 string      `json:"pathPattern" xml:"PathPattern"`
+	PathPrefix                  string      `json:"pathPrefix" xml:"PathPrefix"`
+	ResourceScope               string      `json:"resourceScope" xml:"ResourceScope"`
+	Tags                        tagListType `json:"tags" xml:"Tags"`
+	TemplateId                  string      `json:"templateId" xml:"TemplateId"`
+	WorkloadIdentityProviderArn string      `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
 type Group struct {
 	Arn        string    `json:"arn" xml:"Arn"`
 	CreateDate time.Time `json:"createDate" xml:"CreateDate"`
@@ -811,6 +1055,17 @@ type GroupDetail struct {
 	GroupName               string                   `json:"groupName" xml:"GroupName"`
 	GroupPolicyList         policyDetailListType     `json:"groupPolicyList" xml:"GroupPolicyList"`
 	Path                    string                   `json:"path" xml:"Path"`
+}
+
+type InlinePolicy struct {
+	PolicyDocument string `json:"policyDocument" xml:"PolicyDocument"`
+	PolicyName     string `json:"policyName" xml:"PolicyName"`
+}
+
+type InlinePolicyIdentifierType struct {
+	AttachmentName string `json:"attachmentName" xml:"AttachmentName"`
+	AttachmentType string `json:"attachmentType" xml:"AttachmentType"`
+	PolicyName     string `json:"policyName" xml:"PolicyName"`
 }
 
 type InstanceProfile struct {
@@ -1258,10 +1513,73 @@ type ListVirtualMFADevicesResponse struct {
 	VirtualMFADevices virtualMFADeviceListType `json:"virtualMFADevices" xml:"VirtualMFADevices"`
 }
 
+type ListWorkloadIdentityProviderOutboundSignersRequest struct {
+	Marker                      string `json:"marker" xml:"Marker"`
+	MaxItems                    int32  `json:"maxItems" xml:"MaxItems"`
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type ListWorkloadIdentityProviderOutboundSignersResponse struct {
+	IsTruncated     bool                                          `json:"isTruncated" xml:"IsTruncated"`
+	Marker          string                                        `json:"marker" xml:"Marker"`
+	OutboundSigners workloadIdentityOutboundSignerSummaryListType `json:"outboundSigners" xml:"OutboundSigners"`
+}
+
+type ListWorkloadIdentityProviderTagsRequest struct {
+	Marker                      string `json:"marker" xml:"Marker"`
+	MaxItems                    int32  `json:"maxItems" xml:"MaxItems"`
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type ListWorkloadIdentityProviderTagsResponse struct {
+	IsTruncated bool        `json:"isTruncated" xml:"IsTruncated"`
+	Marker      string      `json:"marker" xml:"Marker"`
+	Tags        tagListType `json:"tags" xml:"Tags"`
+}
+
+type ListWorkloadIdentityProvidersRequest struct {
+	Marker        string `json:"marker" xml:"Marker"`
+	MaxItems      int32  `json:"maxItems" xml:"MaxItems"`
+	ResourceScope string `json:"resourceScope" xml:"ResourceScope"`
+}
+
+type ListWorkloadIdentityProvidersResponse struct {
+	IsTruncated               bool                             `json:"isTruncated" xml:"IsTruncated"`
+	Marker                    string                           `json:"marker" xml:"Marker"`
+	WorkloadIdentityProviders workloadIdentityProviderListType `json:"workloadIdentityProviders" xml:"WorkloadIdentityProviders"`
+}
+
+type ListWorkloadIdentityTemplateTagsRequest struct {
+	Marker                      string `json:"marker" xml:"Marker"`
+	MaxItems                    int32  `json:"maxItems" xml:"MaxItems"`
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
+type ListWorkloadIdentityTemplateTagsResponse struct {
+	IsTruncated bool        `json:"isTruncated" xml:"IsTruncated"`
+	Marker      string      `json:"marker" xml:"Marker"`
+	Tags        tagListType `json:"tags" xml:"Tags"`
+}
+
+type ListWorkloadIdentityTemplatesRequest struct {
+	Filter                      string `json:"filter" xml:"Filter"`
+	Marker                      string `json:"marker" xml:"Marker"`
+	MaxItems                    int32  `json:"maxItems" xml:"MaxItems"`
+	ResourceScope               string `json:"resourceScope" xml:"ResourceScope"`
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type ListWorkloadIdentityTemplatesResponse struct {
+	IsTruncated               bool                                    `json:"isTruncated" xml:"IsTruncated"`
+	Marker                    string                                  `json:"marker" xml:"Marker"`
+	WorkloadIdentityTemplates workloadIdentityTemplateSummaryListType `json:"workloadIdentityTemplates" xml:"WorkloadIdentityTemplates"`
+}
+
 type LoginProfile struct {
-	CreateDate            time.Time `json:"createDate" xml:"CreateDate"`
-	PasswordResetRequired bool      `json:"passwordResetRequired" xml:"PasswordResetRequired"`
-	UserName              string    `json:"userName" xml:"UserName"`
+	CreateDate               time.Time `json:"createDate" xml:"CreateDate"`
+	MaxSigninSessionDuration int32     `json:"maxSigninSessionDuration" xml:"MaxSigninSessionDuration"`
+	PasswordResetRequired    bool      `json:"passwordResetRequired" xml:"PasswordResetRequired"`
+	UserName                 string    `json:"userName" xml:"UserName"`
 }
 
 type MFADevice struct {
@@ -1286,11 +1604,26 @@ type ManagedPolicyDetail struct {
 }
 
 type OpenIDConnectProviderListEntry struct {
-	Arn string `json:"arn" xml:"Arn"`
+	Arn                                 string `json:"arn" xml:"Arn"`
+	IsTrustedIdentityPropagationEnabled bool   `json:"isTrustedIdentityPropagationEnabled" xml:"IsTrustedIdentityPropagationEnabled"`
+}
+
+type OrderedOrganizationPolicyType struct {
+	ServiceControlPolicyInputList SimulationPolicyListType `json:"serviceControlPolicyInputList" xml:"ServiceControlPolicyInputList"`
 }
 
 type OrganizationsDecisionDetail struct {
 	AllowedByOrganizations bool `json:"allowedByOrganizations" xml:"AllowedByOrganizations"`
+}
+
+type ParameterDefinition struct {
+	DefaultValue string `json:"defaultValue" xml:"DefaultValue"`
+	Description  string `json:"description" xml:"Description"`
+	Immutable    bool   `json:"immutable" xml:"Immutable"`
+	IsRequired   bool   `json:"isRequired" xml:"IsRequired"`
+	Name         string `json:"name" xml:"Name"`
+	SubType      string `json:"subType" xml:"SubType"`
+	Type         string `json:"type" xml:"Type"`
 }
 
 type PasswordPolicy struct {
@@ -1371,6 +1704,13 @@ type Position struct {
 	Line   int32 `json:"line" xml:"Line"`
 }
 
+type PutAccountPropertiesRequest struct {
+	Properties accountPropertiesMapType `json:"properties" xml:"Properties"`
+}
+
+type PutAccountPropertiesResponse struct {
+}
+
 type PutGroupPolicyRequest struct {
 	GroupName      string `json:"groupName" xml:"GroupName"`
 	PolicyDocument string `json:"policyDocument" xml:"PolicyDocument"`
@@ -1399,6 +1739,22 @@ type PutUserPolicyRequest struct {
 	UserName       string `json:"userName" xml:"UserName"`
 }
 
+type PutWorkloadIdentityProviderResourcePolicyRequest struct {
+	PolicyDocument              string `json:"policyDocument" xml:"PolicyDocument"`
+	WorkloadIdentityProviderArn string `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type PutWorkloadIdentityProviderResourcePolicyResponse struct {
+}
+
+type PutWorkloadIdentityTemplateAttestationPolicyRequest struct {
+	AttestationPolicy           string `json:"attestationPolicy" xml:"AttestationPolicy"`
+	WorkloadIdentityTemplateArn string `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
+type PutWorkloadIdentityTemplateAttestationPolicyResponse struct {
+}
+
 type RejectDelegationRequestRequest struct {
 	DelegationRequestId string `json:"delegationRequestId" xml:"DelegationRequestId"`
 	Notes               string `json:"notes" xml:"Notes"`
@@ -1417,6 +1773,10 @@ type RemoveRoleFromInstanceProfileRequest struct {
 type RemoveUserFromGroupRequest struct {
 	GroupName string `json:"groupName" xml:"GroupName"`
 	UserName  string `json:"userName" xml:"UserName"`
+}
+
+type ReplacementValueEntry struct {
+	Values replacementValueListType `json:"values" xml:"Values"`
 }
 
 type ResetServiceSpecificCredentialRequest struct {
@@ -1450,11 +1810,13 @@ type Role struct {
 	CreateDate               time.Time                    `json:"createDate" xml:"CreateDate"`
 	Description              string                       `json:"description" xml:"Description"`
 	MaxSessionDuration       int32                        `json:"maxSessionDuration" xml:"MaxSessionDuration"`
+	MaxSigninSessionDuration int32                        `json:"maxSigninSessionDuration" xml:"MaxSigninSessionDuration"`
 	Path                     string                       `json:"path" xml:"Path"`
 	PermissionsBoundary      *AttachedPermissionsBoundary `json:"permissionsBoundary" xml:"PermissionsBoundary"`
 	RoleId                   string                       `json:"roleId" xml:"RoleId"`
 	RoleLastUsed             *RoleLastUsed                `json:"roleLastUsed" xml:"RoleLastUsed"`
 	RoleName                 string                       `json:"roleName" xml:"RoleName"`
+	SourceRoleTemplate       *SourceRoleTemplate          `json:"sourceRoleTemplate" xml:"SourceRoleTemplate"`
 	Tags                     tagListType                  `json:"tags" xml:"Tags"`
 }
 
@@ -1478,9 +1840,40 @@ type RoleLastUsed struct {
 	Region       string    `json:"region" xml:"Region"`
 }
 
+type RoleTemplateVersion struct {
+	AssumeRolePolicyDocumentTemplate string                       `json:"assumeRolePolicyDocumentTemplate" xml:"AssumeRolePolicyDocumentTemplate"`
+	CreateTimestamp                  time.Time                    `json:"createTimestamp" xml:"CreateTimestamp"`
+	DefaultMinorVersion              int32                        `json:"defaultMinorVersion" xml:"DefaultMinorVersion"`
+	Description                      string                       `json:"description" xml:"Description"`
+	Enabled                          bool                         `json:"enabled" xml:"Enabled"`
+	InlinePolicyTemplates            inlinePolicyTemplateListType `json:"inlinePolicyTemplates" xml:"InlinePolicyTemplates"`
+	MajorVersion                     int32                        `json:"majorVersion" xml:"MajorVersion"`
+	ManagedByType                    string                       `json:"managedByType" xml:"ManagedByType"`
+	ManagedByValue                   string                       `json:"managedByValue" xml:"ManagedByValue"`
+	ManagedPolicyArns                managedPolicyArnListType     `json:"managedPolicyArns" xml:"ManagedPolicyArns"`
+	MaxSessionDuration               int32                        `json:"maxSessionDuration" xml:"MaxSessionDuration"`
+	MinorVersion                     int32                        `json:"minorVersion" xml:"MinorVersion"`
+	ParametersDefinition             parametersDefinitionListType `json:"parametersDefinition" xml:"ParametersDefinition"`
+	PermissionBoundaryArn            string                       `json:"permissionBoundaryArn" xml:"PermissionBoundaryArn"`
+	RoleDescriptionPattern           string                       `json:"roleDescriptionPattern" xml:"RoleDescriptionPattern"`
+	RoleNamePattern                  string                       `json:"roleNamePattern" xml:"RoleNamePattern"`
+	RolePathPattern                  string                       `json:"rolePathPattern" xml:"RolePathPattern"`
+	RoleTagsTemplate                 tagTemplateListType          `json:"roleTagsTemplate" xml:"RoleTagsTemplate"`
+	TemplateArn                      string                       `json:"templateArn" xml:"TemplateArn"`
+	TemplateName                     string                       `json:"templateName" xml:"TemplateName"`
+	TemplateVersionId                string                       `json:"templateVersionId" xml:"TemplateVersionId"`
+	UpdateTimestamp                  time.Time                    `json:"updateTimestamp" xml:"UpdateTimestamp"`
+	VersionEnabled                   bool                         `json:"versionEnabled" xml:"VersionEnabled"`
+}
+
 type RoleUsageType struct {
 	Region    string      `json:"region" xml:"Region"`
 	Resources ArnListType `json:"resources" xml:"Resources"`
+}
+
+type SAMLKeyHashEntry struct {
+	IssuerURL string          `json:"issuerURL" xml:"IssuerURL"`
+	KeyHashes KeyHashListType `json:"keyHashes" xml:"KeyHashes"`
 }
 
 type SAMLPrivateKey struct {
@@ -1489,9 +1882,10 @@ type SAMLPrivateKey struct {
 }
 
 type SAMLProviderListEntry struct {
-	Arn        string    `json:"arn" xml:"Arn"`
-	CreateDate time.Time `json:"createDate" xml:"CreateDate"`
-	ValidUntil time.Time `json:"validUntil" xml:"ValidUntil"`
+	Arn                                 string    `json:"arn" xml:"Arn"`
+	CreateDate                          time.Time `json:"createDate" xml:"CreateDate"`
+	IsTrustedIdentityPropagationEnabled bool      `json:"isTrustedIdentityPropagationEnabled" xml:"IsTrustedIdentityPropagationEnabled"`
+	ValidUntil                          time.Time `json:"validUntil" xml:"ValidUntil"`
 }
 
 type SSHPublicKey struct {
@@ -1582,17 +1976,18 @@ type SigningCertificate struct {
 }
 
 type SimulateCustomPolicyRequest struct {
-	ActionNames                        ActionNameListType       `json:"actionNames" xml:"ActionNames"`
-	CallerArn                          string                   `json:"callerArn" xml:"CallerArn"`
-	ContextEntries                     ContextEntryListType     `json:"contextEntries" xml:"ContextEntries"`
-	Marker                             string                   `json:"marker" xml:"Marker"`
-	MaxItems                           int32                    `json:"maxItems" xml:"MaxItems"`
-	PermissionsBoundaryPolicyInputList SimulationPolicyListType `json:"permissionsBoundaryPolicyInputList" xml:"PermissionsBoundaryPolicyInputList"`
-	PolicyInputList                    SimulationPolicyListType `json:"policyInputList" xml:"PolicyInputList"`
-	ResourceArns                       ResourceNameListType     `json:"resourceArns" xml:"ResourceArns"`
-	ResourceHandlingOption             string                   `json:"resourceHandlingOption" xml:"ResourceHandlingOption"`
-	ResourceOwner                      string                   `json:"resourceOwner" xml:"ResourceOwner"`
-	ResourcePolicy                     string                   `json:"resourcePolicy" xml:"ResourcePolicy"`
+	ActionNames                        ActionNameListType         `json:"actionNames" xml:"ActionNames"`
+	CallerArn                          string                     `json:"callerArn" xml:"CallerArn"`
+	ContextEntries                     ContextEntryListType       `json:"contextEntries" xml:"ContextEntries"`
+	Marker                             string                     `json:"marker" xml:"Marker"`
+	MaxItems                           int32                      `json:"maxItems" xml:"MaxItems"`
+	OrderedOrganizationPolicyInputList OrganizationPolicyListType `json:"orderedOrganizationPolicyInputList" xml:"OrderedOrganizationPolicyInputList"`
+	PermissionsBoundaryPolicyInputList SimulationPolicyListType   `json:"permissionsBoundaryPolicyInputList" xml:"PermissionsBoundaryPolicyInputList"`
+	PolicyInputList                    SimulationPolicyListType   `json:"policyInputList" xml:"PolicyInputList"`
+	ResourceArns                       ResourceNameListType       `json:"resourceArns" xml:"ResourceArns"`
+	ResourceHandlingOption             string                     `json:"resourceHandlingOption" xml:"ResourceHandlingOption"`
+	ResourceOwner                      string                     `json:"resourceOwner" xml:"ResourceOwner"`
+	ResourcePolicy                     string                     `json:"resourcePolicy" xml:"ResourcePolicy"`
 }
 
 type SimulatePolicyResponse struct {
@@ -1608,6 +2003,7 @@ type SimulatePrincipalPolicyRequest struct {
 	Marker                             string                   `json:"marker" xml:"Marker"`
 	MaxItems                           int32                    `json:"maxItems" xml:"MaxItems"`
 	PermissionsBoundaryPolicyInputList SimulationPolicyListType `json:"permissionsBoundaryPolicyInputList" xml:"PermissionsBoundaryPolicyInputList"`
+	PolicyExclusionList                PolicyExclusionsListType `json:"policyExclusionList" xml:"PolicyExclusionList"`
 	PolicyInputList                    SimulationPolicyListType `json:"policyInputList" xml:"PolicyInputList"`
 	PolicySourceArn                    string                   `json:"policySourceArn" xml:"PolicySourceArn"`
 	ResourceArns                       ResourceNameListType     `json:"resourceArns" xml:"ResourceArns"`
@@ -1617,6 +2013,11 @@ type SimulatePrincipalPolicyRequest struct {
 }
 
 type SmithyUnit struct {
+}
+
+type SourceRoleTemplate struct {
+	TemplateArn          string `json:"templateArn" xml:"TemplateArn"`
+	TemplateMinorVersion int32  `json:"templateMinorVersion" xml:"TemplateMinorVersion"`
 }
 
 type Statement struct {
@@ -1666,9 +2067,24 @@ type TagServerCertificateRequest struct {
 	Tags                  tagListType `json:"tags" xml:"Tags"`
 }
 
+type TagTemplate struct {
+	Key   string `json:"key" xml:"Key"`
+	Value string `json:"value" xml:"Value"`
+}
+
 type TagUserRequest struct {
 	Tags     tagListType `json:"tags" xml:"Tags"`
 	UserName string      `json:"userName" xml:"UserName"`
+}
+
+type TagWorkloadIdentityProviderRequest struct {
+	Tags                        tagListType `json:"tags" xml:"Tags"`
+	WorkloadIdentityProviderArn string      `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type TagWorkloadIdentityTemplateRequest struct {
+	Tags                        tagListType `json:"tags" xml:"Tags"`
+	WorkloadIdentityTemplateArn string      `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
 }
 
 type TrackedActionLastAccessed struct {
@@ -1718,6 +2134,16 @@ type UntagUserRequest struct {
 	UserName string         `json:"userName" xml:"UserName"`
 }
 
+type UntagWorkloadIdentityProviderRequest struct {
+	TagKeys                     tagKeyListType `json:"tagKeys" xml:"TagKeys"`
+	WorkloadIdentityProviderArn string         `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type UntagWorkloadIdentityTemplateRequest struct {
+	TagKeys                     tagKeyListType `json:"tagKeys" xml:"TagKeys"`
+	WorkloadIdentityTemplateArn string         `json:"workloadIdentityTemplateArn" xml:"WorkloadIdentityTemplateArn"`
+}
+
 type UpdateAccessKeyRequest struct {
 	AccessKeyId string `json:"accessKeyId" xml:"AccessKeyId"`
 	Status      string `json:"status" xml:"Status"`
@@ -1753,9 +2179,19 @@ type UpdateGroupRequest struct {
 }
 
 type UpdateLoginProfileRequest struct {
-	Password              string `json:"password" xml:"Password"`
-	PasswordResetRequired bool   `json:"passwordResetRequired" xml:"PasswordResetRequired"`
-	UserName              string `json:"userName" xml:"UserName"`
+	MaxSigninSessionDuration      int32  `json:"maxSigninSessionDuration" xml:"MaxSigninSessionDuration"`
+	Password                      string `json:"password" xml:"Password"`
+	PasswordResetRequired         bool   `json:"passwordResetRequired" xml:"PasswordResetRequired"`
+	ResetMaxSigninSessionDuration bool   `json:"resetMaxSigninSessionDuration" xml:"ResetMaxSigninSessionDuration"`
+	UserName                      string `json:"userName" xml:"UserName"`
+}
+
+type UpdateOpenIDConnectProviderRequest struct {
+	ContextProvider              *ContextProvider `json:"contextProvider" xml:"ContextProvider"`
+	IdentityCenterInstanceArn    string           `json:"identityCenterInstanceArn" xml:"IdentityCenterInstanceArn"`
+	OpenIDConnectProviderArn     string           `json:"openIDConnectProviderArn" xml:"OpenIDConnectProviderArn"`
+	RemoveContextProvider        bool             `json:"removeContextProvider" xml:"RemoveContextProvider"`
+	RemoveIdentityCenterInstance bool             `json:"removeIdentityCenterInstance" xml:"RemoveIdentityCenterInstance"`
 }
 
 type UpdateOpenIDConnectProviderThumbprintRequest struct {
@@ -1773,20 +2209,26 @@ type UpdateRoleDescriptionResponse struct {
 }
 
 type UpdateRoleRequest struct {
-	Description        string `json:"description" xml:"Description"`
-	MaxSessionDuration int32  `json:"maxSessionDuration" xml:"MaxSessionDuration"`
-	RoleName           string `json:"roleName" xml:"RoleName"`
+	Description                   string `json:"description" xml:"Description"`
+	MaxSessionDuration            int32  `json:"maxSessionDuration" xml:"MaxSessionDuration"`
+	MaxSigninSessionDuration      int32  `json:"maxSigninSessionDuration" xml:"MaxSigninSessionDuration"`
+	ResetMaxSigninSessionDuration bool   `json:"resetMaxSigninSessionDuration" xml:"ResetMaxSigninSessionDuration"`
+	RoleName                      string `json:"roleName" xml:"RoleName"`
 }
 
 type UpdateRoleResponse struct {
 }
 
 type UpdateSAMLProviderRequest struct {
-	AddPrivateKey           string `json:"addPrivateKey" xml:"AddPrivateKey"`
-	AssertionEncryptionMode string `json:"assertionEncryptionMode" xml:"AssertionEncryptionMode"`
-	RemovePrivateKey        string `json:"removePrivateKey" xml:"RemovePrivateKey"`
-	SAMLMetadataDocument    string `json:"sAMLMetadataDocument" xml:"SAMLMetadataDocument"`
-	SAMLProviderArn         string `json:"sAMLProviderArn" xml:"SAMLProviderArn"`
+	AddPrivateKey                string           `json:"addPrivateKey" xml:"AddPrivateKey"`
+	AssertionEncryptionMode      string           `json:"assertionEncryptionMode" xml:"AssertionEncryptionMode"`
+	ContextProvider              *ContextProvider `json:"contextProvider" xml:"ContextProvider"`
+	IdentityCenterInstanceArn    string           `json:"identityCenterInstanceArn" xml:"IdentityCenterInstanceArn"`
+	RemoveContextProvider        bool             `json:"removeContextProvider" xml:"RemoveContextProvider"`
+	RemoveIdentityCenterInstance bool             `json:"removeIdentityCenterInstance" xml:"RemoveIdentityCenterInstance"`
+	RemovePrivateKey             string           `json:"removePrivateKey" xml:"RemovePrivateKey"`
+	SAMLMetadataDocument         string           `json:"sAMLMetadataDocument" xml:"SAMLMetadataDocument"`
+	SAMLProviderArn              string           `json:"sAMLProviderArn" xml:"SAMLProviderArn"`
 }
 
 type UpdateSAMLProviderResponse struct {
@@ -1821,6 +2263,15 @@ type UpdateUserRequest struct {
 	NewPath     string `json:"newPath" xml:"NewPath"`
 	NewUserName string `json:"newUserName" xml:"NewUserName"`
 	UserName    string `json:"userName" xml:"UserName"`
+}
+
+type UpdateWorkloadIdentityProviderOutboundSignerRequest struct {
+	OutboundSigner              interface{} `json:"outboundSigner" xml:"OutboundSigner"`
+	SigningDelayInHours         int32       `json:"signingDelayInHours" xml:"SigningDelayInHours"`
+	WorkloadIdentityProviderArn string      `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type UpdateWorkloadIdentityProviderOutboundSignerResponse struct {
 }
 
 type UploadSSHPublicKeyRequest struct {
@@ -1888,6 +2339,77 @@ type VirtualMFADevice struct {
 	User             *User       `json:"user" xml:"User"`
 }
 
+type WorkloadIdentityJwtOutboundSignerDetail struct {
+	Configuration    *WorkloadIdentityJwtSignerConfiguration `json:"configuration" xml:"Configuration"`
+	SigningAlgorithm string                                  `json:"signingAlgorithm" xml:"SigningAlgorithm"`
+	StartSigningTime time.Time                               `json:"startSigningTime" xml:"StartSigningTime"`
+}
+
+type WorkloadIdentityJwtSignerConfiguration struct {
+	KeyAlgorithm string `json:"keyAlgorithm" xml:"KeyAlgorithm"`
+}
+
+type WorkloadIdentityOutboundSignerSummary struct {
+	Configuration           interface{} `json:"configuration" xml:"Configuration"`
+	DiscoveryExpirationTime time.Time   `json:"discoveryExpirationTime" xml:"DiscoveryExpirationTime"`
+	EndSigningTime          time.Time   `json:"endSigningTime" xml:"EndSigningTime"`
+	SignerType              string      `json:"signerType" xml:"SignerType"`
+	SigningAlgorithm        string      `json:"signingAlgorithm" xml:"SigningAlgorithm"`
+	StartSigningTime        time.Time   `json:"startSigningTime" xml:"StartSigningTime"`
+	Status                  string      `json:"status" xml:"Status"`
+}
+
+type WorkloadIdentityOutboundSigners struct {
+	BundleEndpointUrl string                                     `json:"bundleEndpointUrl" xml:"BundleEndpointUrl"`
+	Jwt               workloadIdentityJwtOutboundSignerListType  `json:"jwt" xml:"Jwt"`
+	OidcIssuerUri     string                                     `json:"oidcIssuerUri" xml:"OidcIssuerUri"`
+	X509              workloadIdentityX509OutboundSignerListType `json:"x509" xml:"X509"`
+}
+
+type WorkloadIdentityPrivateCa struct {
+	AccountId              string `json:"accountId" xml:"AccountId"`
+	CertificateAuthorityId string `json:"certificateAuthorityId" xml:"CertificateAuthorityId"`
+}
+
+type WorkloadIdentityProviderListEntry struct {
+	Arn                    string    `json:"arn" xml:"Arn"`
+	CreateDate             time.Time `json:"createDate" xml:"CreateDate"`
+	Description            string    `json:"description" xml:"Description"`
+	ProviderId             string    `json:"providerId" xml:"ProviderId"`
+	ProviderName           string    `json:"providerName" xml:"ProviderName"`
+	ResourceScope          string    `json:"resourceScope" xml:"ResourceScope"`
+	Scheme                 string    `json:"scheme" xml:"Scheme"`
+	WorkloadIdentityDomain string    `json:"workloadIdentityDomain" xml:"WorkloadIdentityDomain"`
+}
+
+type WorkloadIdentityReplacementValueEntry struct {
+	Values workloadIdentityReplacementValueListType `json:"values" xml:"Values"`
+}
+
+type WorkloadIdentityTemplateDefinitionType struct {
+	ReplacementValues     mapStringWorkloadIdentityReplacementValueEntry `json:"replacementValues" xml:"ReplacementValues"`
+	TemplateDefinitionArn string                                         `json:"templateDefinitionArn" xml:"TemplateDefinitionArn"`
+}
+
+type WorkloadIdentityTemplateSummary struct {
+	Arn                         string    `json:"arn" xml:"Arn"`
+	CreateDate                  time.Time `json:"createDate" xml:"CreateDate"`
+	Description                 string    `json:"description" xml:"Description"`
+	Name                        string    `json:"name" xml:"Name"`
+	PathPattern                 string    `json:"pathPattern" xml:"PathPattern"`
+	PathPrefix                  string    `json:"pathPrefix" xml:"PathPrefix"`
+	ResourceScope               string    `json:"resourceScope" xml:"ResourceScope"`
+	WorkloadIdentityProviderArn string    `json:"workloadIdentityProviderArn" xml:"WorkloadIdentityProviderArn"`
+}
+
+type WorkloadIdentityX509OutboundSignerDetail struct {
+	Configuration           *WorkloadIdentityPrivateCa `json:"configuration" xml:"Configuration"`
+	DiscoveryExpirationTime time.Time                  `json:"discoveryExpirationTime" xml:"DiscoveryExpirationTime"`
+	EndSigningTime          time.Time                  `json:"endSigningTime" xml:"EndSigningTime"`
+	StartSigningTime        time.Time                  `json:"startSigningTime" xml:"StartSigningTime"`
+	Status                  string                     `json:"status" xml:"Status"`
+}
+
 type AccessDetails []*AccessDetail
 
 type ActionNameListType []string
@@ -1904,9 +2426,15 @@ type EvaluationResultsListType []*EvaluationResult
 
 type FeaturesListType []string
 
+type KeyHashListType []string
+
 type ManagedPolicyDetailListType []*ManagedPolicyDetail
 
 type OpenIDConnectProviderListType []*OpenIDConnectProviderListEntry
+
+type OrganizationPolicyListType []*OrderedOrganizationPolicyType
+
+type PolicyExclusionsListType []interface{}
 
 type PolicyGroupListType []*PolicyGroup
 
@@ -1919,6 +2447,8 @@ type ResourceNameListType []string
 type ResourceSpecificResultListType []*ResourceSpecificResult
 
 type RoleUsageListType []*RoleUsageType
+
+type SAMLKeyHashListType []*SAMLKeyHashEntry
 
 type SAMLProviderListType []*SAMLProviderListEntry
 
@@ -1956,11 +2486,19 @@ type groupListType []*Group
 
 type groupNameListType []string
 
+type inlinePolicyTemplateListType []*InlinePolicy
+
 type instanceProfileListType []*InstanceProfile
+
+type keyDefinitionListType []*ContextProviderKeyDefinition
 
 type listPolicyGrantingServiceAccessResponseListType []*ListPoliciesGrantingServiceAccessEntry
 
+type managedPolicyArnListType []string
+
 type mfaDeviceListType []*MFADevice
+
+type parametersDefinitionListType []*ParameterDefinition
 
 type policyDetailListType []*PolicyDetail
 
@@ -1978,6 +2516,8 @@ type policyParameterValuesListType []string
 
 type privateKeyList []*SAMLPrivateKey
 
+type replacementValueListType []string
+
 type roleDetailListType []*RoleDetail
 
 type roleListType []*Role
@@ -1992,6 +2532,8 @@ type tagKeyListType []string
 
 type tagListType []*Tag
 
+type tagTemplateListType []*TagTemplate
+
 type thumbprintListType []string
 
 type userDetailListType []*UserDetail
@@ -2000,8 +2542,32 @@ type userListType []*User
 
 type virtualMFADeviceListType []*VirtualMFADevice
 
+type workloadIdentityJwtOutboundSignerListType []*WorkloadIdentityJwtOutboundSignerDetail
+
+type workloadIdentityOutboundSignerSummaryListType []*WorkloadIdentityOutboundSignerSummary
+
+type workloadIdentityProviderListType []*WorkloadIdentityProviderListEntry
+
+type workloadIdentityReplacementValueListType []string
+
+type workloadIdentityTemplateSummaryListType []*WorkloadIdentityTemplateSummary
+
+type workloadIdentityX509OutboundSignerListType []*WorkloadIdentityX509OutboundSignerDetail
+
 type CertificationMapType map[string]string
 
 type EvalDecisionDetailsType map[string]string
 
+type accountPropertiesMapType map[string]string
+
+type mapStringReplacementValueEntry map[string]*ReplacementValueEntry
+
+type mapStringWorkloadIdentityReplacementValueEntry map[string]*WorkloadIdentityReplacementValueEntry
+
 type summaryMapType map[string]int32
+
+type PolicyIdentifier interface{}
+
+type WorkloadIdentityOutboundSignerConfiguration interface{}
+
+type WorkloadIdentityOutboundSignerDetailConfiguration interface{}

@@ -35,6 +35,15 @@ type AssociateConnectPeerResponse struct {
 	ConnectPeerAssociation *ConnectPeerAssociation `json:"connectPeerAssociation" xml:"ConnectPeerAssociation"`
 }
 
+type AssociateContextStoreRequest struct {
+	ContextStoreId    string `json:"contextStoreId" xml:"ContextStoreId"`
+	TransitGatewayArn string `json:"transitGatewayArn" xml:"TransitGatewayArn"`
+}
+
+type AssociateContextStoreResponse struct {
+	ContextStoreAssociation *ContextStoreAssociation `json:"contextStoreAssociation" xml:"ContextStoreAssociation"`
+}
+
 type AssociateCustomerGatewayRequest struct {
 	CustomerGatewayArn string `json:"customerGatewayArn" xml:"CustomerGatewayArn"`
 	DeviceId           string `json:"deviceId" xml:"DeviceId"`
@@ -54,6 +63,19 @@ type AssociateLinkRequest struct {
 
 type AssociateLinkResponse struct {
 	LinkAssociation *LinkAssociation `json:"linkAssociation" xml:"LinkAssociation"`
+}
+
+type AssociateNetworkScopePrincipalRequest struct {
+	NetworkScopeId string `json:"networkScopeId" xml:"NetworkScopeId"`
+	Principal      string `json:"principal" xml:"Principal"`
+}
+
+type AssociateNetworkScopePrincipalResponse struct {
+	NetworkScopeId   string                            `json:"networkScopeId" xml:"NetworkScopeId"`
+	Principal        string                            `json:"principal" xml:"Principal"`
+	PrincipalRegions NetworkScopeRegionList            `json:"principalRegions" xml:"PrincipalRegions"`
+	State            string                            `json:"state" xml:"State"`
+	StateReason      *NetworkScopePrincipalStateReason `json:"stateReason" xml:"StateReason"`
 }
 
 type AssociateTransitGatewayConnectPeerRequest struct {
@@ -77,6 +99,8 @@ type Attachment struct {
 	EdgeLocation                       string                              `json:"edgeLocation" xml:"EdgeLocation"`
 	EdgeLocations                      ExternalRegionCodeList              `json:"edgeLocations" xml:"EdgeLocations"`
 	LastModificationErrors             AttachmentErrorList                 `json:"lastModificationErrors" xml:"LastModificationErrors"`
+	NatGatewaySupport                  string                              `json:"natGatewaySupport" xml:"NatGatewaySupport"`
+	NatSystemRouteSupport              bool                                `json:"natSystemRouteSupport" xml:"NatSystemRouteSupport"`
 	NetworkFunctionGroupName           string                              `json:"networkFunctionGroupName" xml:"NetworkFunctionGroupName"`
 	OwnerAccountId                     string                              `json:"ownerAccountId" xml:"OwnerAccountId"`
 	ProposedNetworkFunctionGroupChange *ProposedNetworkFunctionGroupChange `json:"proposedNetworkFunctionGroupChange" xml:"ProposedNetworkFunctionGroupChange"`
@@ -93,6 +117,13 @@ type AttachmentError struct {
 	Message     string `json:"message" xml:"Message"`
 	RequestId   string `json:"requestId" xml:"RequestId"`
 	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type AttachmentNatConfiguration struct {
+	AttachmentId          string      `json:"attachmentId" xml:"AttachmentId"`
+	NatGatewayRules       NatRuleList `json:"natGatewayRules" xml:"NatGatewayRules"`
+	NatGatewaySupport     string      `json:"natGatewaySupport" xml:"NatGatewaySupport"`
+	NatSystemRouteSupport bool        `json:"natSystemRouteSupport" xml:"NatSystemRouteSupport"`
 }
 
 type AttachmentRoutingPolicyAssociationSummary struct {
@@ -195,6 +226,38 @@ type ConnectionHealth struct {
 	Type      string    `json:"type" xml:"Type"`
 }
 
+type ContextChange struct {
+	ChangeType string        `json:"changeType" xml:"ChangeType"`
+	Context    *ContextEntry `json:"context" xml:"Context"`
+}
+
+type ContextEntry struct {
+	AttachmentType   string `json:"attachmentType" xml:"AttachmentType"`
+	AvailabilityZone string `json:"availabilityZone" xml:"AvailabilityZone"`
+	ContextId        string `json:"contextId" xml:"ContextId"`
+	ContextType      string `json:"contextType" xml:"ContextType"`
+	PublicId         string `json:"publicId" xml:"PublicId"`
+	Region           string `json:"region" xml:"Region"`
+	SegmentType      string `json:"segmentType" xml:"SegmentType"`
+}
+
+type ContextStore struct {
+	ContextStoreArn string    `json:"contextStoreArn" xml:"ContextStoreArn"`
+	ContextStoreId  string    `json:"contextStoreId" xml:"ContextStoreId"`
+	CreatedAt       time.Time `json:"createdAt" xml:"CreatedAt"`
+	Description     string    `json:"description" xml:"Description"`
+	GlobalNetworkId string    `json:"globalNetworkId" xml:"GlobalNetworkId"`
+	State           string    `json:"state" xml:"State"`
+	Tags            TagList   `json:"tags" xml:"Tags"`
+}
+
+type ContextStoreAssociation struct {
+	ContextStoreId    string    `json:"contextStoreId" xml:"ContextStoreId"`
+	CreatedAt         time.Time `json:"createdAt" xml:"CreatedAt"`
+	State             string    `json:"state" xml:"State"`
+	TransitGatewayArn string    `json:"transitGatewayArn" xml:"TransitGatewayArn"`
+}
+
 type CoreNetwork struct {
 	CoreNetworkArn        string                              `json:"coreNetworkArn" xml:"CoreNetworkArn"`
 	CoreNetworkId         string                              `json:"coreNetworkId" xml:"CoreNetworkId"`
@@ -245,6 +308,7 @@ type CoreNetworkChangeValues struct {
 	DnsSupport                      bool                                `json:"dnsSupport" xml:"DnsSupport"`
 	EdgeLocations                   ExternalRegionCodeList              `json:"edgeLocations" xml:"EdgeLocations"`
 	InsideCidrBlocks                ConstrainedStringList               `json:"insideCidrBlocks" xml:"InsideCidrBlocks"`
+	MultipathResilience             *MultipathResilienceChangeValues    `json:"multipathResilience" xml:"MultipathResilience"`
 	NetworkFunctionGroupName        string                              `json:"networkFunctionGroupName" xml:"NetworkFunctionGroupName"`
 	PeerEdgeLocations               ExternalRegionCodeList              `json:"peerEdgeLocations" xml:"PeerEdgeLocations"`
 	RoutingPolicy                   string                              `json:"routingPolicy" xml:"RoutingPolicy"`
@@ -276,14 +340,17 @@ type CoreNetworkNetworkFunctionGroupIdentifier struct {
 }
 
 type CoreNetworkPolicy struct {
-	Alias           string                     `json:"alias" xml:"Alias"`
-	ChangeSetState  string                     `json:"changeSetState" xml:"ChangeSetState"`
-	CoreNetworkId   string                     `json:"coreNetworkId" xml:"CoreNetworkId"`
-	CreatedAt       time.Time                  `json:"createdAt" xml:"CreatedAt"`
-	Description     string                     `json:"description" xml:"Description"`
-	PolicyDocument  string                     `json:"policyDocument" xml:"PolicyDocument"`
-	PolicyErrors    CoreNetworkPolicyErrorList `json:"policyErrors" xml:"PolicyErrors"`
-	PolicyVersionId int32                      `json:"policyVersionId" xml:"PolicyVersionId"`
+	Alias               string                     `json:"alias" xml:"Alias"`
+	ChangeSetState      string                     `json:"changeSetState" xml:"ChangeSetState"`
+	CoreNetworkId       string                     `json:"coreNetworkId" xml:"CoreNetworkId"`
+	CreatedAt           time.Time                  `json:"createdAt" xml:"CreatedAt"`
+	Description         string                     `json:"description" xml:"Description"`
+	DryRunFailureReason string                     `json:"dryRunFailureReason" xml:"DryRunFailureReason"`
+	DryRunState         string                     `json:"dryRunState" xml:"DryRunState"`
+	DryRunUpdatedAt     time.Time                  `json:"dryRunUpdatedAt" xml:"DryRunUpdatedAt"`
+	PolicyDocument      string                     `json:"policyDocument" xml:"PolicyDocument"`
+	PolicyErrors        CoreNetworkPolicyErrorList `json:"policyErrors" xml:"PolicyErrors"`
+	PolicyVersionId     int32                      `json:"policyVersionId" xml:"PolicyVersionId"`
 }
 
 type CoreNetworkPolicyError struct {
@@ -336,6 +403,8 @@ type CreateConnectAttachmentRequest struct {
 	ClientToken           string                    `json:"clientToken" xml:"ClientToken"`
 	CoreNetworkId         string                    `json:"coreNetworkId" xml:"CoreNetworkId"`
 	EdgeLocation          string                    `json:"edgeLocation" xml:"EdgeLocation"`
+	NatGatewayRules       NatRuleRequestList        `json:"natGatewayRules" xml:"NatGatewayRules"`
+	NatGatewaySupport     string                    `json:"natGatewaySupport" xml:"NatGatewaySupport"`
 	Options               *ConnectAttachmentOptions `json:"options" xml:"Options"`
 	RoutingPolicyLabel    string                    `json:"routingPolicyLabel" xml:"RoutingPolicyLabel"`
 	Tags                  TagList                   `json:"tags" xml:"Tags"`
@@ -373,6 +442,17 @@ type CreateConnectionRequest struct {
 
 type CreateConnectionResponse struct {
 	Connection *Connection `json:"connection" xml:"Connection"`
+}
+
+type CreateContextStoreRequest struct {
+	ClientToken     string  `json:"clientToken" xml:"ClientToken"`
+	Description     string  `json:"description" xml:"Description"`
+	GlobalNetworkId string  `json:"globalNetworkId" xml:"GlobalNetworkId"`
+	Tags            TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateContextStoreResponse struct {
+	ContextStore *ContextStore `json:"contextStore" xml:"ContextStore"`
 }
 
 type CreateCoreNetworkPrefixListAssociationRequest struct {
@@ -422,6 +502,9 @@ type CreateDirectConnectGatewayAttachmentRequest struct {
 	CoreNetworkId           string                 `json:"coreNetworkId" xml:"CoreNetworkId"`
 	DirectConnectGatewayArn string                 `json:"directConnectGatewayArn" xml:"DirectConnectGatewayArn"`
 	EdgeLocations           ExternalRegionCodeList `json:"edgeLocations" xml:"EdgeLocations"`
+	NatGatewayRules         NatRuleRequestList     `json:"natGatewayRules" xml:"NatGatewayRules"`
+	NatGatewaySupport       string                 `json:"natGatewaySupport" xml:"NatGatewaySupport"`
+	NatSystemRouteSupport   bool                   `json:"natSystemRouteSupport" xml:"NatSystemRouteSupport"`
 	RoutingPolicyLabel      string                 `json:"routingPolicyLabel" xml:"RoutingPolicyLabel"`
 	Tags                    TagList                `json:"tags" xml:"Tags"`
 }
@@ -453,6 +536,18 @@ type CreateLinkResponse struct {
 	Link *Link `json:"link" xml:"Link"`
 }
 
+type CreateNetworkScopeRequest struct {
+	AccessMode          string                 `json:"accessMode" xml:"AccessMode"`
+	ClientToken         string                 `json:"clientToken" xml:"ClientToken"`
+	Name                string                 `json:"name" xml:"Name"`
+	NetworkScopeRegions NetworkScopeRegionList `json:"networkScopeRegions" xml:"NetworkScopeRegions"`
+	Tags                TagList                `json:"tags" xml:"Tags"`
+}
+
+type CreateNetworkScopeResponse struct {
+	NetworkScope *NetworkScope `json:"networkScope" xml:"NetworkScope"`
+}
+
 type CreateSiteRequest struct {
 	Description     string    `json:"description" xml:"Description"`
 	GlobalNetworkId string    `json:"globalNetworkId" xml:"GlobalNetworkId"`
@@ -465,15 +560,55 @@ type CreateSiteResponse struct {
 }
 
 type CreateSiteToSiteVpnAttachmentRequest struct {
-	ClientToken        string  `json:"clientToken" xml:"ClientToken"`
-	CoreNetworkId      string  `json:"coreNetworkId" xml:"CoreNetworkId"`
-	RoutingPolicyLabel string  `json:"routingPolicyLabel" xml:"RoutingPolicyLabel"`
-	Tags               TagList `json:"tags" xml:"Tags"`
-	VpnConnectionArn   string  `json:"vpnConnectionArn" xml:"VpnConnectionArn"`
+	ClientToken           string             `json:"clientToken" xml:"ClientToken"`
+	CoreNetworkId         string             `json:"coreNetworkId" xml:"CoreNetworkId"`
+	NatGatewayRules       NatRuleRequestList `json:"natGatewayRules" xml:"NatGatewayRules"`
+	NatGatewaySupport     string             `json:"natGatewaySupport" xml:"NatGatewaySupport"`
+	NatSystemRouteSupport bool               `json:"natSystemRouteSupport" xml:"NatSystemRouteSupport"`
+	RoutingPolicyLabel    string             `json:"routingPolicyLabel" xml:"RoutingPolicyLabel"`
+	Tags                  TagList            `json:"tags" xml:"Tags"`
+	VpnConnectionArn      string             `json:"vpnConnectionArn" xml:"VpnConnectionArn"`
 }
 
 type CreateSiteToSiteVpnAttachmentResponse struct {
 	SiteToSiteVpnAttachment *SiteToSiteVpnAttachment `json:"siteToSiteVpnAttachment" xml:"SiteToSiteVpnAttachment"`
+}
+
+type CreateSseConnectAttachmentRequest struct {
+	ClientToken   string  `json:"clientToken" xml:"ClientToken"`
+	CoreNetworkId string  `json:"coreNetworkId" xml:"CoreNetworkId"`
+	SseConnectArn string  `json:"sseConnectArn" xml:"SseConnectArn"`
+	Tags          TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateSseConnectAttachmentResponse struct {
+	SseConnectAttachment *SseConnectAttachment `json:"sseConnectAttachment" xml:"SseConnectAttachment"`
+}
+
+type CreateSseConnectRequest struct {
+	ClientToken     string            `json:"clientToken" xml:"ClientToken"`
+	Description     string            `json:"description" xml:"Description"`
+	DryRun          bool              `json:"dryRun" xml:"DryRun"`
+	SseLicenseModel string            `json:"sseLicenseModel" xml:"SseLicenseModel"`
+	SseRegions      SseRegionNameList `json:"sseRegions" xml:"SseRegions"`
+	SseVendor       string            `json:"sseVendor" xml:"SseVendor"`
+	Tags            TagList           `json:"tags" xml:"Tags"`
+}
+
+type CreateSseConnectResponse struct {
+	SseConnect *SseConnect `json:"sseConnect" xml:"SseConnect"`
+}
+
+type CreateSseConnectTransitGatewayAttachmentRequest struct {
+	ClientToken       string  `json:"clientToken" xml:"ClientToken"`
+	DryRun            bool    `json:"dryRun" xml:"DryRun"`
+	SseConnectId      string  `json:"sseConnectId" xml:"SseConnectId"`
+	Tags              TagList `json:"tags" xml:"Tags"`
+	TransitGatewayArn string  `json:"transitGatewayArn" xml:"TransitGatewayArn"`
+}
+
+type CreateSseConnectTransitGatewayAttachmentResponse struct {
+	SseConnectTransitGatewayAttachment *SseConnectTransitGatewayAttachment `json:"sseConnectTransitGatewayAttachment" xml:"SseConnectTransitGatewayAttachment"`
 }
 
 type CreateTransitGatewayPeeringRequest struct {
@@ -500,13 +635,15 @@ type CreateTransitGatewayRouteTableAttachmentResponse struct {
 }
 
 type CreateVpcAttachmentRequest struct {
-	ClientToken        string        `json:"clientToken" xml:"ClientToken"`
-	CoreNetworkId      string        `json:"coreNetworkId" xml:"CoreNetworkId"`
-	Options            *VpcOptions   `json:"options" xml:"Options"`
-	RoutingPolicyLabel string        `json:"routingPolicyLabel" xml:"RoutingPolicyLabel"`
-	SubnetArns         SubnetArnList `json:"subnetArns" xml:"SubnetArns"`
-	Tags               TagList       `json:"tags" xml:"Tags"`
-	VpcArn             string        `json:"vpcArn" xml:"VpcArn"`
+	ClientToken        string             `json:"clientToken" xml:"ClientToken"`
+	CoreNetworkId      string             `json:"coreNetworkId" xml:"CoreNetworkId"`
+	NatGatewayRules    NatRuleRequestList `json:"natGatewayRules" xml:"NatGatewayRules"`
+	NatGatewaySupport  string             `json:"natGatewaySupport" xml:"NatGatewaySupport"`
+	Options            *VpcOptions        `json:"options" xml:"Options"`
+	RoutingPolicyLabel string             `json:"routingPolicyLabel" xml:"RoutingPolicyLabel"`
+	SubnetArns         SubnetArnList      `json:"subnetArns" xml:"SubnetArns"`
+	Tags               TagList            `json:"tags" xml:"Tags"`
+	VpcArn             string             `json:"vpcArn" xml:"VpcArn"`
 }
 
 type CreateVpcAttachmentResponse struct {
@@ -544,6 +681,14 @@ type DeleteConnectionRequest struct {
 
 type DeleteConnectionResponse struct {
 	Connection *Connection `json:"connection" xml:"Connection"`
+}
+
+type DeleteContextStoreRequest struct {
+	ContextStoreId string `json:"contextStoreId" xml:"ContextStoreId"`
+}
+
+type DeleteContextStoreResponse struct {
+	ContextStore *ContextStore `json:"contextStore" xml:"ContextStore"`
 }
 
 type DeleteCoreNetworkPolicyVersionRequest struct {
@@ -599,6 +744,14 @@ type DeleteLinkResponse struct {
 	Link *Link `json:"link" xml:"Link"`
 }
 
+type DeleteNetworkScopeRequest struct {
+	NetworkScopeId string `json:"networkScopeId" xml:"NetworkScopeId"`
+}
+
+type DeleteNetworkScopeResponse struct {
+	NetworkScope *NetworkScope `json:"networkScope" xml:"NetworkScope"`
+}
+
 type DeletePeeringRequest struct {
 	PeeringId string `json:"peeringId" xml:"PeeringId"`
 }
@@ -621,6 +774,24 @@ type DeleteSiteRequest struct {
 
 type DeleteSiteResponse struct {
 	Site *Site `json:"site" xml:"Site"`
+}
+
+type DeleteSseConnectRequest struct {
+	DryRun       bool   `json:"dryRun" xml:"DryRun"`
+	SseConnectId string `json:"sseConnectId" xml:"SseConnectId"`
+}
+
+type DeleteSseConnectResponse struct {
+	SseConnect *SseConnect `json:"sseConnect" xml:"SseConnect"`
+}
+
+type DeleteSseConnectTransitGatewayAttachmentRequest struct {
+	DryRun                               bool   `json:"dryRun" xml:"DryRun"`
+	SseConnectTransitGatewayAttachmentId string `json:"sseConnectTransitGatewayAttachmentId" xml:"SseConnectTransitGatewayAttachmentId"`
+}
+
+type DeleteSseConnectTransitGatewayAttachmentResponse struct {
+	SseConnectTransitGatewayAttachment *SseConnectTransitGatewayAttachment `json:"sseConnectTransitGatewayAttachment" xml:"SseConnectTransitGatewayAttachment"`
 }
 
 type DeregisterTransitGatewayRequest struct {
@@ -674,6 +845,15 @@ type DisassociateConnectPeerResponse struct {
 	ConnectPeerAssociation *ConnectPeerAssociation `json:"connectPeerAssociation" xml:"ConnectPeerAssociation"`
 }
 
+type DisassociateContextStoreRequest struct {
+	ContextStoreId    string `json:"contextStoreId" xml:"ContextStoreId"`
+	TransitGatewayArn string `json:"transitGatewayArn" xml:"TransitGatewayArn"`
+}
+
+type DisassociateContextStoreResponse struct {
+	ContextStoreAssociation *ContextStoreAssociation `json:"contextStoreAssociation" xml:"ContextStoreAssociation"`
+}
+
 type DisassociateCustomerGatewayRequest struct {
 	CustomerGatewayArn string `json:"customerGatewayArn" xml:"CustomerGatewayArn"`
 	GlobalNetworkId    string `json:"globalNetworkId" xml:"GlobalNetworkId"`
@@ -691,6 +871,18 @@ type DisassociateLinkRequest struct {
 
 type DisassociateLinkResponse struct {
 	LinkAssociation *LinkAssociation `json:"linkAssociation" xml:"LinkAssociation"`
+}
+
+type DisassociateNetworkScopePrincipalRequest struct {
+	NetworkScopeId string `json:"networkScopeId" xml:"NetworkScopeId"`
+	Principal      string `json:"principal" xml:"Principal"`
+}
+
+type DisassociateNetworkScopePrincipalResponse struct {
+	NetworkScopeId string                            `json:"networkScopeId" xml:"NetworkScopeId"`
+	Principal      string                            `json:"principal" xml:"Principal"`
+	State          string                            `json:"state" xml:"State"`
+	StateReason    *NetworkScopePrincipalStateReason `json:"stateReason" xml:"StateReason"`
 }
 
 type DisassociateTransitGatewayConnectPeerRequest struct {
@@ -754,6 +946,31 @@ type GetConnectionsRequest struct {
 type GetConnectionsResponse struct {
 	Connections ConnectionList `json:"connections" xml:"Connections"`
 	NextToken   string         `json:"nextToken" xml:"NextToken"`
+}
+
+type GetContextStoreAssociationRequest struct {
+	ContextStoreId    string `json:"contextStoreId" xml:"ContextStoreId"`
+	TransitGatewayArn string `json:"transitGatewayArn" xml:"TransitGatewayArn"`
+}
+
+type GetContextStoreAssociationResponse struct {
+	ContextStoreAssociation *ContextStoreAssociation `json:"contextStoreAssociation" xml:"ContextStoreAssociation"`
+}
+
+type GetContextStoreRequest struct {
+	ContextStoreId string `json:"contextStoreId" xml:"ContextStoreId"`
+}
+
+type GetContextStoreResponse struct {
+	ContextStore *ContextStore `json:"contextStore" xml:"ContextStore"`
+}
+
+type GetContextVersionRequest struct {
+	ContextStoreId string `json:"contextStoreId" xml:"ContextStoreId"`
+}
+
+type GetContextVersionResponse struct {
+	VersionId string `json:"versionId" xml:"VersionId"`
 }
 
 type GetCoreNetworkChangeEventsRequest struct {
@@ -910,6 +1127,8 @@ type GetNetworkRoutesRequest struct {
 	ExactCidrMatches     ConstrainedStringList `json:"exactCidrMatches" xml:"ExactCidrMatches"`
 	GlobalNetworkId      string                `json:"globalNetworkId" xml:"GlobalNetworkId"`
 	LongestPrefixMatches ConstrainedStringList `json:"longestPrefixMatches" xml:"LongestPrefixMatches"`
+	MaxResults           int32                 `json:"maxResults" xml:"MaxResults"`
+	NextToken            string                `json:"nextToken" xml:"NextToken"`
 	PrefixListIds        ConstrainedStringList `json:"prefixListIds" xml:"PrefixListIds"`
 	RouteTableIdentifier *RouteTableIdentifier `json:"routeTableIdentifier" xml:"RouteTableIdentifier"`
 	States               RouteStateList        `json:"states" xml:"States"`
@@ -919,11 +1138,21 @@ type GetNetworkRoutesRequest struct {
 }
 
 type GetNetworkRoutesResponse struct {
-	CoreNetworkSegmentEdge *CoreNetworkSegmentEdgeIdentifier `json:"coreNetworkSegmentEdge" xml:"CoreNetworkSegmentEdge"`
-	NetworkRoutes          NetworkRouteList                  `json:"networkRoutes" xml:"NetworkRoutes"`
-	RouteTableArn          string                            `json:"routeTableArn" xml:"RouteTableArn"`
-	RouteTableTimestamp    time.Time                         `json:"routeTableTimestamp" xml:"RouteTableTimestamp"`
-	RouteTableType         string                            `json:"routeTableType" xml:"RouteTableType"`
+	CoreNetworkNetworkFunctionGroup *CoreNetworkNetworkFunctionGroupIdentifier `json:"coreNetworkNetworkFunctionGroup" xml:"CoreNetworkNetworkFunctionGroup"`
+	CoreNetworkSegmentEdge          *CoreNetworkSegmentEdgeIdentifier          `json:"coreNetworkSegmentEdge" xml:"CoreNetworkSegmentEdge"`
+	NetworkRoutes                   NetworkRouteList                           `json:"networkRoutes" xml:"NetworkRoutes"`
+	NextToken                       string                                     `json:"nextToken" xml:"NextToken"`
+	RouteTableArn                   string                                     `json:"routeTableArn" xml:"RouteTableArn"`
+	RouteTableTimestamp             time.Time                                  `json:"routeTableTimestamp" xml:"RouteTableTimestamp"`
+	RouteTableType                  string                                     `json:"routeTableType" xml:"RouteTableType"`
+}
+
+type GetNetworkScopeRequest struct {
+	NetworkScopeId string `json:"networkScopeId" xml:"NetworkScopeId"`
+}
+
+type GetNetworkScopeResponse struct {
+	NetworkScope *NetworkScope `json:"networkScope" xml:"NetworkScope"`
 }
 
 type GetNetworkTelemetryRequest struct {
@@ -978,6 +1207,44 @@ type GetSitesRequest struct {
 type GetSitesResponse struct {
 	NextToken string   `json:"nextToken" xml:"NextToken"`
 	Sites     SiteList `json:"sites" xml:"Sites"`
+}
+
+type GetSseConnectAttachmentRequest struct {
+	AttachmentId string `json:"attachmentId" xml:"AttachmentId"`
+}
+
+type GetSseConnectAttachmentResponse struct {
+	SseConnectAttachment *SseConnectAttachment `json:"sseConnectAttachment" xml:"SseConnectAttachment"`
+}
+
+type GetSseConnectRequest struct {
+	SseConnectId string `json:"sseConnectId" xml:"SseConnectId"`
+}
+
+type GetSseConnectResponse struct {
+	SseConnect *SseConnect `json:"sseConnect" xml:"SseConnect"`
+}
+
+type GetSseConnectRoutesRequest struct {
+	DestinationFilters SseConnectRouteDestinationFilterMap `json:"destinationFilters" xml:"DestinationFilters"`
+	ExactCidrMatches   SseConnectRouteCidrMatchList        `json:"exactCidrMatches" xml:"ExactCidrMatches"`
+	MaxResults         int32                               `json:"maxResults" xml:"MaxResults"`
+	NextToken          string                              `json:"nextToken" xml:"NextToken"`
+	RegionName         string                              `json:"regionName" xml:"RegionName"`
+	SseConnectId       string                              `json:"sseConnectId" xml:"SseConnectId"`
+}
+
+type GetSseConnectRoutesResponse struct {
+	NextToken string              `json:"nextToken" xml:"NextToken"`
+	Routes    SseConnectRouteList `json:"routes" xml:"Routes"`
+}
+
+type GetSseConnectTransitGatewayAttachmentRequest struct {
+	SseConnectTransitGatewayAttachmentId string `json:"sseConnectTransitGatewayAttachmentId" xml:"SseConnectTransitGatewayAttachmentId"`
+}
+
+type GetSseConnectTransitGatewayAttachmentResponse struct {
+	SseConnectTransitGatewayAttachment *SseConnectTransitGatewayAttachment `json:"sseConnectTransitGatewayAttachment" xml:"SseConnectTransitGatewayAttachment"`
 }
 
 type GetTransitGatewayConnectPeerAssociationsRequest struct {
@@ -1058,6 +1325,19 @@ type LinkAssociation struct {
 	LinkId               string `json:"linkId" xml:"LinkId"`
 }
 
+type ListAttachmentNatConfigurationsRequest struct {
+	AttachmentId  string    `json:"attachmentId" xml:"AttachmentId"`
+	CoreNetworkId string    `json:"coreNetworkId" xml:"CoreNetworkId"`
+	Filters       FilterMap `json:"filters" xml:"Filters"`
+	MaxResults    int32     `json:"maxResults" xml:"MaxResults"`
+	NextToken     string    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAttachmentNatConfigurationsResponse struct {
+	AttachmentNatConfigurations AttachmentNatConfigurationList `json:"attachmentNatConfigurations" xml:"AttachmentNatConfigurations"`
+	NextToken                   string                         `json:"nextToken" xml:"NextToken"`
+}
+
 type ListAttachmentRoutingPolicyAssociationsRequest struct {
 	AttachmentId  string `json:"attachmentId" xml:"AttachmentId"`
 	CoreNetworkId string `json:"coreNetworkId" xml:"CoreNetworkId"`
@@ -1096,6 +1376,79 @@ type ListConnectPeersResponse struct {
 	NextToken    string                 `json:"nextToken" xml:"NextToken"`
 }
 
+type ListContextChangesRequest struct {
+	ContextStoreId string `json:"contextStoreId" xml:"ContextStoreId"`
+	FromVersionId  string `json:"fromVersionId" xml:"FromVersionId"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContextChangesResponse struct {
+	ContextChanges ContextChangeList `json:"contextChanges" xml:"ContextChanges"`
+	FromVersionId  string            `json:"fromVersionId" xml:"FromVersionId"`
+	NextToken      string            `json:"nextToken" xml:"NextToken"`
+	ToVersionId    string            `json:"toVersionId" xml:"ToVersionId"`
+}
+
+type ListContextStoreAssociationsRequest struct {
+	ContextStoreId string `json:"contextStoreId" xml:"ContextStoreId"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContextStoreAssociationsResponse struct {
+	ContextStoreAssociations ContextStoreAssociationList `json:"contextStoreAssociations" xml:"ContextStoreAssociations"`
+	NextToken                string                      `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContextStoresRequest struct {
+	GlobalNetworkId string `json:"globalNetworkId" xml:"GlobalNetworkId"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContextStoresResponse struct {
+	ContextStores ContextStoreList `json:"contextStores" xml:"ContextStores"`
+	NextToken     string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContextsRequest struct {
+	ContextStoreId string `json:"contextStoreId" xml:"ContextStoreId"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContextsResponse struct {
+	Contexts  ContextList `json:"contexts" xml:"Contexts"`
+	NextToken string      `json:"nextToken" xml:"NextToken"`
+	VersionId string      `json:"versionId" xml:"VersionId"`
+}
+
+type ListCoreNetworkDryRunRoutesRequest struct {
+	CoreNetworkId            string                     `json:"coreNetworkId" xml:"CoreNetworkId"`
+	DestinationFilters       DryRunFilterMap            `json:"destinationFilters" xml:"DestinationFilters"`
+	DryRunChangeStates       DryRunRouteChangeStateList `json:"dryRunChangeStates" xml:"DryRunChangeStates"`
+	EdgeLocation             string                     `json:"edgeLocation" xml:"EdgeLocation"`
+	ExactCidrMatches         DryRunRouteFilterList      `json:"exactCidrMatches" xml:"ExactCidrMatches"`
+	IsOverlappingRoute       bool                       `json:"isOverlappingRoute" xml:"IsOverlappingRoute"`
+	LongestPrefixMatches     DryRunRouteFilterList      `json:"longestPrefixMatches" xml:"LongestPrefixMatches"`
+	MaxResults               int32                      `json:"maxResults" xml:"MaxResults"`
+	NetworkFunctionGroupName string                     `json:"networkFunctionGroupName" xml:"NetworkFunctionGroupName"`
+	NextToken                string                     `json:"nextToken" xml:"NextToken"`
+	PolicyVersionId          int32                      `json:"policyVersionId" xml:"PolicyVersionId"`
+	PrefixListIds            DryRunRouteFilterList      `json:"prefixListIds" xml:"PrefixListIds"`
+	SegmentName              string                     `json:"segmentName" xml:"SegmentName"`
+	States                   DryRunRouteStateList       `json:"states" xml:"States"`
+	SubnetOfMatches          DryRunRouteFilterList      `json:"subnetOfMatches" xml:"SubnetOfMatches"`
+	SupernetOfMatches        DryRunRouteFilterList      `json:"supernetOfMatches" xml:"SupernetOfMatches"`
+	Types                    DryRunRouteTypeList        `json:"types" xml:"Types"`
+}
+
+type ListCoreNetworkDryRunRoutesResponse struct {
+	NetworkRoutes NetworkRouteList `json:"networkRoutes" xml:"NetworkRoutes"`
+	NextToken     string           `json:"nextToken" xml:"NextToken"`
+}
+
 type ListCoreNetworkPolicyVersionsRequest struct {
 	CoreNetworkId string `json:"coreNetworkId" xml:"CoreNetworkId"`
 	MaxResults    int32  `json:"maxResults" xml:"MaxResults"`
@@ -1124,12 +1477,16 @@ type ListCoreNetworkRoutingInformationRequest struct {
 	CoreNetworkId          string                `json:"coreNetworkId" xml:"CoreNetworkId"`
 	EdgeLocation           string                `json:"edgeLocation" xml:"EdgeLocation"`
 	ExactAsPathMatches     ConstrainedStringList `json:"exactAsPathMatches" xml:"ExactAsPathMatches"`
+	ExactPrefixMatches     ConstrainedStringList `json:"exactPrefixMatches" xml:"ExactPrefixMatches"`
 	LocalPreferenceMatches ConstrainedStringList `json:"localPreferenceMatches" xml:"LocalPreferenceMatches"`
+	LongestPrefixMatches   ConstrainedStringList `json:"longestPrefixMatches" xml:"LongestPrefixMatches"`
 	MaxResults             int32                 `json:"maxResults" xml:"MaxResults"`
 	MedMatches             ConstrainedStringList `json:"medMatches" xml:"MedMatches"`
 	NextHopFilters         FilterMap             `json:"nextHopFilters" xml:"NextHopFilters"`
 	NextToken              string                `json:"nextToken" xml:"NextToken"`
 	SegmentName            string                `json:"segmentName" xml:"SegmentName"`
+	SubnetOfMatches        ConstrainedStringList `json:"subnetOfMatches" xml:"SubnetOfMatches"`
+	SupernetOfMatches      ConstrainedStringList `json:"supernetOfMatches" xml:"SupernetOfMatches"`
 }
 
 type ListCoreNetworkRoutingInformationResponse struct {
@@ -1145,6 +1502,28 @@ type ListCoreNetworksRequest struct {
 type ListCoreNetworksResponse struct {
 	CoreNetworks CoreNetworkSummaryList `json:"coreNetworks" xml:"CoreNetworks"`
 	NextToken    string                 `json:"nextToken" xml:"NextToken"`
+}
+
+type ListNetworkScopePrincipalsRequest struct {
+	MaxResults     int32         `json:"maxResults" xml:"MaxResults"`
+	NetworkScopeId string        `json:"networkScopeId" xml:"NetworkScopeId"`
+	NextToken      string        `json:"nextToken" xml:"NextToken"`
+	Principals     PrincipalList `json:"principals" xml:"Principals"`
+}
+
+type ListNetworkScopePrincipalsResponse struct {
+	NetworkScopePrincipals NetworkScopePrincipalList `json:"networkScopePrincipals" xml:"NetworkScopePrincipals"`
+	NextToken              string                    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListNetworkScopesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListNetworkScopesResponse struct {
+	NetworkScopes NetworkScopeSummaryList `json:"networkScopes" xml:"NetworkScopes"`
+	NextToken     string                  `json:"nextToken" xml:"NextToken"`
 }
 
 type ListOrganizationServiceAccessStatusRequest struct {
@@ -1171,6 +1550,38 @@ type ListPeeringsResponse struct {
 	Peerings  PeeringList `json:"peerings" xml:"Peerings"`
 }
 
+type ListSSERegionsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	SseVendor  string `json:"sseVendor" xml:"SseVendor"`
+}
+
+type ListSSERegionsResponse struct {
+	NextToken string                 `json:"nextToken" xml:"NextToken"`
+	Regions   ExternalRegionCodeList `json:"regions" xml:"Regions"`
+}
+
+type ListSseConnectTransitGatewayAttachmentsRequest struct {
+	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+	SseConnectId string `json:"sseConnectId" xml:"SseConnectId"`
+}
+
+type ListSseConnectTransitGatewayAttachmentsResponse struct {
+	NextToken                           string                                 `json:"nextToken" xml:"NextToken"`
+	SseConnectTransitGatewayAttachments SseConnectTransitGatewayAttachmentList `json:"sseConnectTransitGatewayAttachments" xml:"SseConnectTransitGatewayAttachments"`
+}
+
+type ListSseConnectsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListSseConnectsResponse struct {
+	NextToken   string         `json:"nextToken" xml:"NextToken"`
+	SseConnects SseConnectList `json:"sseConnects" xml:"SseConnects"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
 }
@@ -1183,6 +1594,24 @@ type Location struct {
 	Address   string `json:"address" xml:"Address"`
 	Latitude  string `json:"latitude" xml:"Latitude"`
 	Longitude string `json:"longitude" xml:"Longitude"`
+}
+
+type MultipathResilienceChangeValues struct {
+	EdgeSets EdgeSetList `json:"edgeSets" xml:"EdgeSets"`
+	Mode     string      `json:"mode" xml:"Mode"`
+}
+
+type NatRule struct {
+	MatchSourceCidr string `json:"matchSourceCidr" xml:"MatchSourceCidr"`
+	NatCidr         string `json:"natCidr" xml:"NatCidr"`
+	RuleNumber      int32  `json:"ruleNumber" xml:"RuleNumber"`
+	State           string `json:"state" xml:"State"`
+}
+
+type NatRuleRequest struct {
+	MatchSourceCidr string `json:"matchSourceCidr" xml:"MatchSourceCidr"`
+	NatCidr         string `json:"natCidr" xml:"NatCidr"`
+	RuleNumber      int32  `json:"ruleNumber" xml:"RuleNumber"`
 }
 
 type NetworkFunctionGroup struct {
@@ -1220,6 +1649,8 @@ type NetworkResourceSummary struct {
 type NetworkRoute struct {
 	DestinationCidrBlock string                      `json:"destinationCidrBlock" xml:"DestinationCidrBlock"`
 	Destinations         NetworkRouteDestinationList `json:"destinations" xml:"Destinations"`
+	DryRunChangeState    string                      `json:"dryRunChangeState" xml:"DryRunChangeState"`
+	IsOverlappingRoute   bool                        `json:"isOverlappingRoute" xml:"IsOverlappingRoute"`
 	PrefixListId         string                      `json:"prefixListId" xml:"PrefixListId"`
 	State                string                      `json:"state" xml:"State"`
 	Type                 string                      `json:"type" xml:"Type"`
@@ -1233,6 +1664,45 @@ type NetworkRouteDestination struct {
 	ResourceType               string `json:"resourceType" xml:"ResourceType"`
 	SegmentName                string `json:"segmentName" xml:"SegmentName"`
 	TransitGatewayAttachmentId string `json:"transitGatewayAttachmentId" xml:"TransitGatewayAttachmentId"`
+}
+
+type NetworkScope struct {
+	AccessMode          string                   `json:"accessMode" xml:"AccessMode"`
+	CreatedAt           time.Time                `json:"createdAt" xml:"CreatedAt"`
+	Name                string                   `json:"name" xml:"Name"`
+	NetworkScopeArn     string                   `json:"networkScopeArn" xml:"NetworkScopeArn"`
+	NetworkScopeId      string                   `json:"networkScopeId" xml:"NetworkScopeId"`
+	NetworkScopeRegions NetworkScopeRegionList   `json:"networkScopeRegions" xml:"NetworkScopeRegions"`
+	State               string                   `json:"state" xml:"State"`
+	StateReason         *NetworkScopeStateReason `json:"stateReason" xml:"StateReason"`
+}
+
+type NetworkScopePrincipal struct {
+	NetworkScopeId   string                            `json:"networkScopeId" xml:"NetworkScopeId"`
+	Principal        string                            `json:"principal" xml:"Principal"`
+	PrincipalRegions NetworkScopeRegionList            `json:"principalRegions" xml:"PrincipalRegions"`
+	State            string                            `json:"state" xml:"State"`
+	StateReason      *NetworkScopePrincipalStateReason `json:"stateReason" xml:"StateReason"`
+}
+
+type NetworkScopePrincipalStateReason struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type NetworkScopeStateReason struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type NetworkScopeSummary struct {
+	AccessMode      string                   `json:"accessMode" xml:"AccessMode"`
+	CreatedAt       time.Time                `json:"createdAt" xml:"CreatedAt"`
+	Name            string                   `json:"name" xml:"Name"`
+	NetworkScopeArn string                   `json:"networkScopeArn" xml:"NetworkScopeArn"`
+	NetworkScopeId  string                   `json:"networkScopeId" xml:"NetworkScopeId"`
+	State           string                   `json:"state" xml:"State"`
+	StateReason     *NetworkScopeStateReason `json:"stateReason" xml:"StateReason"`
 }
 
 type NetworkTelemetry struct {
@@ -1463,6 +1933,91 @@ type SiteToSiteVpnAttachment struct {
 	VpnConnectionArn string      `json:"vpnConnectionArn" xml:"VpnConnectionArn"`
 }
 
+type SseConnect struct {
+	AttachmentRegions SseConnectAttachmentRegionList `json:"attachmentRegions" xml:"AttachmentRegions"`
+	CreatedAt         time.Time                      `json:"createdAt" xml:"CreatedAt"`
+	Description       string                         `json:"description" xml:"Description"`
+	PartnerLinkStatus string                         `json:"partnerLinkStatus" xml:"PartnerLinkStatus"`
+	SseConnectArn     string                         `json:"sseConnectArn" xml:"SseConnectArn"`
+	SseConnectId      string                         `json:"sseConnectId" xml:"SseConnectId"`
+	SseRegions        SseRegionList                  `json:"sseRegions" xml:"SseRegions"`
+	SseVendor         string                         `json:"sseVendor" xml:"SseVendor"`
+	State             string                         `json:"state" xml:"State"`
+	Tags              TagList                        `json:"tags" xml:"Tags"`
+	UpdatedAt         time.Time                      `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type SseConnectAttachment struct {
+	Attachment    *Attachment `json:"attachment" xml:"Attachment"`
+	SseConnectArn string      `json:"sseConnectArn" xml:"SseConnectArn"`
+}
+
+type SseConnectAttachmentRegion struct {
+	RegionName string `json:"regionName" xml:"RegionName"`
+}
+
+type SseConnectRoute struct {
+	DestinationCidrBlock string                         `json:"destinationCidrBlock" xml:"DestinationCidrBlock"`
+	Destinations         SseConnectRouteDestinationList `json:"destinations" xml:"Destinations"`
+	Source               string                         `json:"source" xml:"Source"`
+}
+
+type SseConnectRouteDestination struct {
+	CoreNetworkDestination    *SseRouteCoreNetworkDestination    `json:"coreNetworkDestination" xml:"CoreNetworkDestination"`
+	SseDestination            *SseRouteSseDestination            `json:"sseDestination" xml:"SseDestination"`
+	TransitGatewayDestination *SseRouteTransitGatewayDestination `json:"transitGatewayDestination" xml:"TransitGatewayDestination"`
+}
+
+type SseConnectSseRegion struct {
+	PeerHealthStatus string `json:"peerHealthStatus" xml:"PeerHealthStatus"`
+	RegionName       string `json:"regionName" xml:"RegionName"`
+}
+
+type SseConnectTransitGatewayAttachment struct {
+	CreatedAt                             time.Time                                      `json:"createdAt" xml:"CreatedAt"`
+	OwnerAccountId                        string                                         `json:"ownerAccountId" xml:"OwnerAccountId"`
+	SseConnectId                          string                                         `json:"sseConnectId" xml:"SseConnectId"`
+	SseConnectTransitGatewayAttachmentArn string                                         `json:"sseConnectTransitGatewayAttachmentArn" xml:"SseConnectTransitGatewayAttachmentArn"`
+	SseConnectTransitGatewayAttachmentId  string                                         `json:"sseConnectTransitGatewayAttachmentId" xml:"SseConnectTransitGatewayAttachmentId"`
+	State                                 string                                         `json:"state" xml:"State"`
+	StateReason                           *SseConnectTransitGatewayAttachmentStateReason `json:"stateReason" xml:"StateReason"`
+	Tags                                  TagList                                        `json:"tags" xml:"Tags"`
+	TransitGatewayArn                     string                                         `json:"transitGatewayArn" xml:"TransitGatewayArn"`
+	TransitGatewayAttachmentId            string                                         `json:"transitGatewayAttachmentId" xml:"TransitGatewayAttachmentId"`
+	UpdatedAt                             time.Time                                      `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type SseConnectTransitGatewayAttachmentStateReason struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type SseRouteCoreNetworkDestination struct {
+	SseConnectCoreNetworkAttachmentId string `json:"sseConnectCoreNetworkAttachmentId" xml:"SseConnectCoreNetworkAttachmentId"`
+}
+
+type SseRouteSseDestination struct {
+	SseRegion    string `json:"sseRegion" xml:"SseRegion"`
+	SseRouteType string `json:"sseRouteType" xml:"SseRouteType"`
+	SseVendor    string `json:"sseVendor" xml:"SseVendor"`
+}
+
+type SseRouteTransitGatewayDestination struct {
+	SseConnectTransitGatewayAttachmentId string `json:"sseConnectTransitGatewayAttachmentId" xml:"SseConnectTransitGatewayAttachmentId"`
+}
+
+type StartCoreNetworkPolicyDryRunRequest struct {
+	ClientToken     string `json:"clientToken" xml:"ClientToken"`
+	CoreNetworkId   string `json:"coreNetworkId" xml:"CoreNetworkId"`
+	PolicyVersionId int32  `json:"policyVersionId" xml:"PolicyVersionId"`
+}
+
+type StartCoreNetworkPolicyDryRunResponse struct {
+	CoreNetworkId   string `json:"coreNetworkId" xml:"CoreNetworkId"`
+	DryRunState     string `json:"dryRunState" xml:"DryRunState"`
+	PolicyVersionId int32  `json:"policyVersionId" xml:"PolicyVersionId"`
+}
+
 type StartOrganizationServiceAccessUpdateRequest struct {
 	Action string `json:"action" xml:"Action"`
 }
@@ -1535,6 +2090,21 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type UpdateAttachmentNatConfigurationRequest struct {
+	AttachmentId          string             `json:"attachmentId" xml:"AttachmentId"`
+	ClientToken           string             `json:"clientToken" xml:"ClientToken"`
+	NatGatewayRules       NatRuleRequestList `json:"natGatewayRules" xml:"NatGatewayRules"`
+	NatGatewaySupport     string             `json:"natGatewaySupport" xml:"NatGatewaySupport"`
+	NatSystemRouteSupport bool               `json:"natSystemRouteSupport" xml:"NatSystemRouteSupport"`
+}
+
+type UpdateAttachmentNatConfigurationResponse struct {
+	AttachmentId          string      `json:"attachmentId" xml:"AttachmentId"`
+	NatGatewayRules       NatRuleList `json:"natGatewayRules" xml:"NatGatewayRules"`
+	NatGatewaySupport     string      `json:"natGatewaySupport" xml:"NatGatewaySupport"`
+	NatSystemRouteSupport bool        `json:"natSystemRouteSupport" xml:"NatSystemRouteSupport"`
+}
+
 type UpdateConnectionRequest struct {
 	ConnectedLinkId string `json:"connectedLinkId" xml:"ConnectedLinkId"`
 	ConnectionId    string `json:"connectionId" xml:"ConnectionId"`
@@ -1545,6 +2115,15 @@ type UpdateConnectionRequest struct {
 
 type UpdateConnectionResponse struct {
 	Connection *Connection `json:"connection" xml:"Connection"`
+}
+
+type UpdateContextStoreRequest struct {
+	ContextStoreId string `json:"contextStoreId" xml:"ContextStoreId"`
+	Description    string `json:"description" xml:"Description"`
+}
+
+type UpdateContextStoreResponse struct {
+	ContextStore *ContextStore `json:"contextStore" xml:"ContextStore"`
 }
 
 type UpdateCoreNetworkRequest struct {
@@ -1615,6 +2194,16 @@ type UpdateNetworkResourceMetadataResponse struct {
 	ResourceArn string                     `json:"resourceArn" xml:"ResourceArn"`
 }
 
+type UpdateNetworkScopeRequest struct {
+	Name                string                 `json:"name" xml:"Name"`
+	NetworkScopeId      string                 `json:"networkScopeId" xml:"NetworkScopeId"`
+	NetworkScopeRegions NetworkScopeRegionList `json:"networkScopeRegions" xml:"NetworkScopeRegions"`
+}
+
+type UpdateNetworkScopeResponse struct {
+	NetworkScope *NetworkScope `json:"networkScope" xml:"NetworkScope"`
+}
+
 type UpdateSiteRequest struct {
 	Description     string    `json:"description" xml:"Description"`
 	GlobalNetworkId string    `json:"globalNetworkId" xml:"GlobalNetworkId"`
@@ -1624,6 +2213,17 @@ type UpdateSiteRequest struct {
 
 type UpdateSiteResponse struct {
 	Site *Site `json:"site" xml:"Site"`
+}
+
+type UpdateSseConnectRequest struct {
+	Description  string            `json:"description" xml:"Description"`
+	DryRun       bool              `json:"dryRun" xml:"DryRun"`
+	SseConnectId string            `json:"sseConnectId" xml:"SseConnectId"`
+	SseRegions   SseRegionNameList `json:"sseRegions" xml:"SseRegions"`
+}
+
+type UpdateSseConnectResponse struct {
+	SseConnect *SseConnect `json:"sseConnect" xml:"SseConnect"`
 }
 
 type UpdateVpcAttachmentRequest struct {
@@ -1670,6 +2270,8 @@ type AttachmentErrorList []*AttachmentError
 
 type AttachmentList []*Attachment
 
+type AttachmentNatConfigurationList []*AttachmentNatConfiguration
+
 type AttachmentRoutingPolicyAssociationsList []*AttachmentRoutingPolicyAssociationSummary
 
 type ConnectPeerAssociationList []*ConnectPeerAssociation
@@ -1687,6 +2289,14 @@ type ConnectionIdList []string
 type ConnectionList []*Connection
 
 type ConstrainedStringList []string
+
+type ContextChangeList []*ContextChange
+
+type ContextList []*ContextEntry
+
+type ContextStoreAssociationList []*ContextStoreAssociation
+
+type ContextStoreList []*ContextStore
 
 type CoreNetworkChangeEventList []*CoreNetworkChangeEvent
 
@@ -1714,6 +2324,16 @@ type DeviceIdList []string
 
 type DeviceList []*Device
 
+type DryRunFilterValues []string
+
+type DryRunRouteChangeStateList []string
+
+type DryRunRouteFilterList []string
+
+type DryRunRouteStateList []string
+
+type DryRunRouteTypeList []string
+
 type EdgeSet []string
 
 type EdgeSetList []EdgeSet
@@ -1732,6 +2352,10 @@ type LinkIdList []string
 
 type LinkList []*Link
 
+type NatRuleList []*NatRule
+
+type NatRuleRequestList []*NatRuleRequest
+
 type NetworkFunctionGroupList []*NetworkFunctionGroup
 
 type NetworkResourceCountList []*NetworkResourceCount
@@ -1742,6 +2366,12 @@ type NetworkRouteDestinationList []*NetworkRouteDestination
 
 type NetworkRouteList []*NetworkRoute
 
+type NetworkScopePrincipalList []*NetworkScopePrincipal
+
+type NetworkScopeRegionList []string
+
+type NetworkScopeSummaryList []*NetworkScopeSummary
+
 type NetworkTelemetryList []*NetworkTelemetry
 
 type PathComponentList []*PathComponent
@@ -1751,6 +2381,8 @@ type PeeringErrorList []*PeeringError
 type PeeringList []*Peering
 
 type PrefixListAssociationList []*PrefixListAssociation
+
+type PrincipalList []string
 
 type RelationshipList []*Relationship
 
@@ -1765,6 +2397,24 @@ type ServiceInsertionActionList []*ServiceInsertionAction
 type SiteIdList []string
 
 type SiteList []*Site
+
+type SseConnectAttachmentRegionList []*SseConnectAttachmentRegion
+
+type SseConnectList []*SseConnect
+
+type SseConnectRouteCidrMatchList []string
+
+type SseConnectRouteDestinationList []*SseConnectRouteDestination
+
+type SseConnectRouteFilterValues []string
+
+type SseConnectRouteList []*SseConnectRoute
+
+type SseConnectTransitGatewayAttachmentList []*SseConnectTransitGatewayAttachment
+
+type SseRegionList []*SseConnectSseRegion
+
+type SseRegionNameList []string
 
 type SubnetArnList []string
 
@@ -1786,6 +2436,8 @@ type WhenSentToSegmentsList []string
 
 type WithEdgeOverridesList []*EdgeOverride
 
+type DryRunFilterMap map[string]DryRunFilterValues
+
 type ExceptionContextMap map[string]string
 
 type FilterMap map[string]FilterValues
@@ -1793,3 +2445,5 @@ type FilterMap map[string]FilterValues
 type NetworkResourceMetadataMap map[string]string
 
 type ReasonContextMap map[string]string
+
+type SseConnectRouteDestinationFilterMap map[string]SseConnectRouteFilterValues

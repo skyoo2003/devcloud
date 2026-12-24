@@ -15,11 +15,12 @@ type AssumeRoleForPodIdentityRequest struct {
 }
 
 type AssumeRoleForPodIdentityResponse struct {
-	AssumedRoleUser        *AssumedRoleUser        `json:"assumedRoleUser" xml:"assumedRoleUser"`
-	Audience               string                  `json:"audience" xml:"audience"`
-	Credentials            *Credentials            `json:"credentials" xml:"credentials"`
-	PodIdentityAssociation *PodIdentityAssociation `json:"podIdentityAssociation" xml:"podIdentityAssociation"`
-	Subject                *Subject                `json:"subject" xml:"subject"`
+	AssumedRoleUser             *AssumedRoleUser        `json:"assumedRoleUser" xml:"assumedRoleUser"`
+	Audience                    string                  `json:"audience" xml:"audience"`
+	Credentials                 *Credentials            `json:"credentials" xml:"credentials"`
+	PodIdentityAssociation      *PodIdentityAssociation `json:"podIdentityAssociation" xml:"podIdentityAssociation"`
+	Subject                     *Subject                `json:"subject" xml:"subject"`
+	WorkloadIdentityProviderArn string                  `json:"workloadIdentityProviderArn" xml:"workloadIdentityProviderArn"`
 }
 
 type AssumedRoleUser struct {

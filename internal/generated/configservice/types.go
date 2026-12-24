@@ -119,6 +119,11 @@ type AssociateResourceTypesResponse struct {
 	ConfigurationRecorder *ConfigurationRecorder `json:"configurationRecorder" xml:"ConfigurationRecorder"`
 }
 
+type AzureConnectorConfiguration struct {
+	ClientIdentifier string `json:"clientIdentifier" xml:"clientIdentifier"`
+	TenantIdentifier string `json:"tenantIdentifier" xml:"tenantIdentifier"`
+}
+
 type BaseConfigurationItem struct {
 	AccountId                     string                     `json:"accountId" xml:"accountId"`
 	Arn                           string                     `json:"arn" xml:"arn"`
@@ -208,6 +213,7 @@ type ConfigRule struct {
 	EvaluationModes           EvaluationModes `json:"evaluationModes" xml:"EvaluationModes"`
 	InputParameters           string          `json:"inputParameters" xml:"InputParameters"`
 	MaximumExecutionFrequency string          `json:"maximumExecutionFrequency" xml:"MaximumExecutionFrequency"`
+	RuleEvaluationVisibility  string          `json:"ruleEvaluationVisibility" xml:"RuleEvaluationVisibility"`
 	Scope                     *Scope          `json:"scope" xml:"Scope"`
 	Source                    *Source         `json:"source" xml:"Source"`
 }
@@ -288,13 +294,15 @@ type ConfigurationItem struct {
 }
 
 type ConfigurationRecorder struct {
-	Arn              string          `json:"arn" xml:"arn"`
-	Name             string          `json:"name" xml:"name"`
-	RecordingGroup   *RecordingGroup `json:"recordingGroup" xml:"recordingGroup"`
-	RecordingMode    *RecordingMode  `json:"recordingMode" xml:"recordingMode"`
-	RecordingScope   string          `json:"recordingScope" xml:"recordingScope"`
-	RoleARN          string          `json:"roleARN" xml:"roleARN"`
-	ServicePrincipal string          `json:"servicePrincipal" xml:"servicePrincipal"`
+	Arn                string              `json:"arn" xml:"arn"`
+	ConnectorArn       string              `json:"connectorArn" xml:"connectorArn"`
+	Name               string              `json:"name" xml:"name"`
+	RecordingGroup     *RecordingGroup     `json:"recordingGroup" xml:"recordingGroup"`
+	RecordingMode      *RecordingMode      `json:"recordingMode" xml:"recordingMode"`
+	RecordingScope     string              `json:"recordingScope" xml:"recordingScope"`
+	RoleARN            string              `json:"roleARN" xml:"roleARN"`
+	ScopeConfiguration *ScopeConfiguration `json:"scopeConfiguration" xml:"scopeConfiguration"`
+	ServicePrincipal   string              `json:"servicePrincipal" xml:"servicePrincipal"`
 }
 
 type ConfigurationRecorderFilter struct {
@@ -318,6 +326,7 @@ type ConfigurationRecorderStatus struct {
 type ConfigurationRecorderSummary struct {
 	Arn              string `json:"arn" xml:"arn"`
 	Name             string `json:"name" xml:"name"`
+	Provider         string `json:"provider" xml:"provider"`
 	RecordingScope   string `json:"recordingScope" xml:"recordingScope"`
 	ServicePrincipal string `json:"servicePrincipal" xml:"servicePrincipal"`
 }
@@ -351,7 +360,10 @@ type ConformancePackDetail struct {
 	DeliveryS3Bucket               string                         `json:"deliveryS3Bucket" xml:"DeliveryS3Bucket"`
 	DeliveryS3KeyPrefix            string                         `json:"deliveryS3KeyPrefix" xml:"DeliveryS3KeyPrefix"`
 	LastUpdateRequestedTime        time.Time                      `json:"lastUpdateRequestedTime" xml:"LastUpdateRequestedTime"`
+	Scope                          *ConformancePackScope          `json:"scope" xml:"Scope"`
+	Source                         *ConformancePackSource         `json:"source" xml:"Source"`
 	TemplateSSMDocumentDetails     *TemplateSSMDocumentDetails    `json:"templateSSMDocumentDetails" xml:"TemplateSSMDocumentDetails"`
+	Type                           string                         `json:"type" xml:"Type"`
 }
 
 type ConformancePackEvaluationFilters struct {
@@ -380,6 +392,15 @@ type ConformancePackRuleCompliance struct {
 	Controls       ControlsList `json:"controls" xml:"Controls"`
 }
 
+type ConformancePackScope struct {
+	TagKey   string `json:"tagKey" xml:"TagKey"`
+	TagValue string `json:"tagValue" xml:"TagValue"`
+}
+
+type ConformancePackSource struct {
+	SourceIdentifier string `json:"sourceIdentifier" xml:"SourceIdentifier"`
+}
+
 type ConformancePackStatusDetail struct {
 	ConformancePackArn          string    `json:"conformancePackArn" xml:"ConformancePackArn"`
 	ConformancePackId           string    `json:"conformancePackId" xml:"ConformancePackId"`
@@ -389,6 +410,34 @@ type ConformancePackStatusDetail struct {
 	LastUpdateCompletedTime     time.Time `json:"lastUpdateCompletedTime" xml:"LastUpdateCompletedTime"`
 	LastUpdateRequestedTime     time.Time `json:"lastUpdateRequestedTime" xml:"LastUpdateRequestedTime"`
 	StackArn                    string    `json:"stackArn" xml:"StackArn"`
+	Type                        string    `json:"type" xml:"Type"`
+}
+
+type Connector struct {
+	Arn                    string                  `json:"arn" xml:"arn"`
+	ConnectorConfiguration *ConnectorConfiguration `json:"connectorConfiguration" xml:"connectorConfiguration"`
+	CreatedTime            time.Time               `json:"createdTime" xml:"createdTime"`
+	Name                   string                  `json:"name" xml:"name"`
+}
+
+type ConnectorConfiguration struct {
+	Azure *AzureConnectorConfiguration `json:"azure" xml:"azure"`
+	Gcp   *GcpConnectorConfiguration   `json:"gcp" xml:"gcp"`
+}
+
+type ConnectorFilter struct {
+	FilterName   string          `json:"filterName" xml:"filterName"`
+	FilterValues FilterValueList `json:"filterValues" xml:"filterValues"`
+}
+
+type ConnectorSummary struct {
+	Arn                 string    `json:"arn" xml:"arn"`
+	CreatedTime         time.Time `json:"createdTime" xml:"createdTime"`
+	GcpOrganizationId   string    `json:"gcpOrganizationId" xml:"gcpOrganizationId"`
+	Name                string    `json:"name" xml:"name"`
+	Provider            string    `json:"provider" xml:"provider"`
+	ServiceAccountEmail string    `json:"serviceAccountEmail" xml:"serviceAccountEmail"`
+	TenantIdentifier    string    `json:"tenantIdentifier" xml:"tenantIdentifier"`
 }
 
 type CustomPolicyDetails struct {
@@ -416,6 +465,10 @@ type DeleteConfigurationRecorderRequest struct {
 
 type DeleteConformancePackRequest struct {
 	ConformancePackName string `json:"conformancePackName" xml:"ConformancePackName"`
+}
+
+type DeleteConnectorRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
 }
 
 type DeleteDeliveryChannelRequest struct {
@@ -469,6 +522,7 @@ type DeleteRetentionConfigurationRequest struct {
 }
 
 type DeleteServiceLinkedConfigurationRecorderRequest struct {
+	Arn              string `json:"arn" xml:"Arn"`
 	ServicePrincipal string `json:"servicePrincipal" xml:"ServicePrincipal"`
 }
 
@@ -578,7 +632,8 @@ type DescribeConfigRuleEvaluationStatusResponse struct {
 }
 
 type DescribeConfigRulesFilters struct {
-	EvaluationMode string `json:"evaluationMode" xml:"EvaluationMode"`
+	EvaluationMode           string `json:"evaluationMode" xml:"EvaluationMode"`
+	RuleEvaluationVisibility string `json:"ruleEvaluationVisibility" xml:"RuleEvaluationVisibility"`
 }
 
 type DescribeConfigRulesRequest struct {
@@ -649,9 +704,10 @@ type DescribeConformancePackComplianceResponse struct {
 }
 
 type DescribeConformancePackStatusRequest struct {
-	ConformancePackNames ConformancePackNamesList `json:"conformancePackNames" xml:"ConformancePackNames"`
-	Limit                int32                    `json:"limit" xml:"Limit"`
-	NextToken            string                   `json:"nextToken" xml:"NextToken"`
+	ConformancePackNames ConformancePackNamesList         `json:"conformancePackNames" xml:"ConformancePackNames"`
+	Filters              *DescribeConformancePacksFilters `json:"filters" xml:"Filters"`
+	Limit                int32                            `json:"limit" xml:"Limit"`
+	NextToken            string                           `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeConformancePackStatusResponse struct {
@@ -659,10 +715,15 @@ type DescribeConformancePackStatusResponse struct {
 	NextToken                    string                           `json:"nextToken" xml:"NextToken"`
 }
 
+type DescribeConformancePacksFilters struct {
+	Types ConformancePackTypeList `json:"types" xml:"Types"`
+}
+
 type DescribeConformancePacksRequest struct {
-	ConformancePackNames ConformancePackNamesList `json:"conformancePackNames" xml:"ConformancePackNames"`
-	Limit                int32                    `json:"limit" xml:"Limit"`
-	NextToken            string                   `json:"nextToken" xml:"NextToken"`
+	ConformancePackNames ConformancePackNamesList         `json:"conformancePackNames" xml:"ConformancePackNames"`
+	Filters              *DescribeConformancePacksFilters `json:"filters" xml:"Filters"`
+	Limit                int32                            `json:"limit" xml:"Limit"`
+	NextToken            string                           `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeConformancePacksResponse struct {
@@ -869,6 +930,12 @@ type FieldInfo struct {
 	Name string `json:"name" xml:"Name"`
 }
 
+type GcpConnectorConfiguration struct {
+	GcpOrganizationId            string `json:"gcpOrganizationId" xml:"gcpOrganizationId"`
+	ServiceAccountEmail          string `json:"serviceAccountEmail" xml:"serviceAccountEmail"`
+	WorkloadIdentityPoolProvider string `json:"workloadIdentityPoolProvider" xml:"workloadIdentityPoolProvider"`
+}
+
 type GetAggregateComplianceDetailsByConfigRuleRequest struct {
 	AccountId                   string `json:"accountId" xml:"AccountId"`
 	AwsRegion                   string `json:"awsRegion" xml:"AwsRegion"`
@@ -995,6 +1062,14 @@ type GetConformancePackComplianceSummaryRequest struct {
 type GetConformancePackComplianceSummaryResponse struct {
 	ConformancePackComplianceSummaryList ConformancePackComplianceSummaryList `json:"conformancePackComplianceSummaryList" xml:"ConformancePackComplianceSummaryList"`
 	NextToken                            string                               `json:"nextToken" xml:"NextToken"`
+}
+
+type GetConnectorRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type GetConnectorResponse struct {
+	Connector *Connector `json:"connector" xml:"Connector"`
 }
 
 type GetCustomRulePolicyRequest struct {
@@ -1126,6 +1201,17 @@ type ListConformancePackComplianceScoresRequest struct {
 type ListConformancePackComplianceScoresResponse struct {
 	ConformancePackComplianceScores ConformancePackComplianceScores `json:"conformancePackComplianceScores" xml:"ConformancePackComplianceScores"`
 	NextToken                       string                          `json:"nextToken" xml:"NextToken"`
+}
+
+type ListConnectorsRequest struct {
+	Filters    ConnectorFilterList `json:"filters" xml:"Filters"`
+	MaxResults int32               `json:"maxResults" xml:"MaxResults"`
+	NextToken  string              `json:"nextToken" xml:"NextToken"`
+}
+
+type ListConnectorsResponse struct {
+	ConnectorSummaries ConnectorSummaries `json:"connectorSummaries" xml:"ConnectorSummaries"`
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
 }
 
 type ListDiscoveredResourcesRequest struct {
@@ -1331,6 +1417,8 @@ type PutConformancePackRequest struct {
 	ConformancePackName            string                         `json:"conformancePackName" xml:"ConformancePackName"`
 	DeliveryS3Bucket               string                         `json:"deliveryS3Bucket" xml:"DeliveryS3Bucket"`
 	DeliveryS3KeyPrefix            string                         `json:"deliveryS3KeyPrefix" xml:"DeliveryS3KeyPrefix"`
+	Scope                          *ConformancePackScope          `json:"scope" xml:"Scope"`
+	Source                         *ConformancePackSource         `json:"source" xml:"Source"`
 	Tags                           TagsList                       `json:"tags" xml:"Tags"`
 	TemplateBody                   string                         `json:"templateBody" xml:"TemplateBody"`
 	TemplateS3Uri                  string                         `json:"templateS3Uri" xml:"TemplateS3Uri"`
@@ -1339,6 +1427,15 @@ type PutConformancePackRequest struct {
 
 type PutConformancePackResponse struct {
 	ConformancePackArn string `json:"conformancePackArn" xml:"ConformancePackArn"`
+}
+
+type PutConnectorRequest struct {
+	ConnectorConfiguration *ConnectorConfiguration `json:"connectorConfiguration" xml:"ConnectorConfiguration"`
+	Tags                   TagsList                `json:"tags" xml:"Tags"`
+}
+
+type PutConnectorResponse struct {
+	Arn string `json:"arn" xml:"Arn"`
 }
 
 type PutDeliveryChannelRequest struct {
@@ -1369,6 +1466,7 @@ type PutOrganizationConfigRuleRequest struct {
 	OrganizationCustomPolicyRuleMetadata *OrganizationCustomPolicyRuleMetadata `json:"organizationCustomPolicyRuleMetadata" xml:"OrganizationCustomPolicyRuleMetadata"`
 	OrganizationCustomRuleMetadata       *OrganizationCustomRuleMetadata       `json:"organizationCustomRuleMetadata" xml:"OrganizationCustomRuleMetadata"`
 	OrganizationManagedRuleMetadata      *OrganizationManagedRuleMetadata      `json:"organizationManagedRuleMetadata" xml:"OrganizationManagedRuleMetadata"`
+	Tags                                 TagsList                              `json:"tags" xml:"Tags"`
 }
 
 type PutOrganizationConfigRuleResponse struct {
@@ -1381,6 +1479,7 @@ type PutOrganizationConformancePackRequest struct {
 	DeliveryS3KeyPrefix             string                         `json:"deliveryS3KeyPrefix" xml:"DeliveryS3KeyPrefix"`
 	ExcludedAccounts                ExcludedAccounts               `json:"excludedAccounts" xml:"ExcludedAccounts"`
 	OrganizationConformancePackName string                         `json:"organizationConformancePackName" xml:"OrganizationConformancePackName"`
+	Tags                            TagsList                       `json:"tags" xml:"Tags"`
 	TemplateBody                    string                         `json:"templateBody" xml:"TemplateBody"`
 	TemplateS3Uri                   string                         `json:"templateS3Uri" xml:"TemplateS3Uri"`
 }
@@ -1442,6 +1541,18 @@ type PutStoredQueryRequest struct {
 
 type PutStoredQueryResponse struct {
 	QueryArn string `json:"queryArn" xml:"QueryArn"`
+}
+
+type PutThirdPartyServiceLinkedConfigurationRecorderRequest struct {
+	ConnectorArn       string              `json:"connectorArn" xml:"ConnectorArn"`
+	ScopeConfiguration *ScopeConfiguration `json:"scopeConfiguration" xml:"ScopeConfiguration"`
+	ServicePrincipal   string              `json:"servicePrincipal" xml:"ServicePrincipal"`
+	Tags               TagsList            `json:"tags" xml:"Tags"`
+}
+
+type PutThirdPartyServiceLinkedConfigurationRecorderResponse struct {
+	Arn  string `json:"arn" xml:"Arn"`
+	Name string `json:"name" xml:"Name"`
 }
 
 type QueryInfo struct {
@@ -1588,8 +1699,16 @@ type RetentionConfiguration struct {
 type Scope struct {
 	ComplianceResourceId    string                  `json:"complianceResourceId" xml:"ComplianceResourceId"`
 	ComplianceResourceTypes ComplianceResourceTypes `json:"complianceResourceTypes" xml:"ComplianceResourceTypes"`
+	ServicePrincipals       ServicePrincipals       `json:"servicePrincipals" xml:"ServicePrincipals"`
 	TagKey                  string                  `json:"tagKey" xml:"TagKey"`
 	TagValue                string                  `json:"tagValue" xml:"TagValue"`
+}
+
+type ScopeConfiguration struct {
+	AllRegions      bool            `json:"allRegions" xml:"allRegions"`
+	IncludedRegions IncludedRegions `json:"includedRegions" xml:"includedRegions"`
+	ScopeType       string          `json:"scopeType" xml:"scopeType"`
+	ScopeValues     ScopeValues     `json:"scopeValues" xml:"scopeValues"`
 }
 
 type SelectAggregateResourceConfigRequest struct {
@@ -1807,6 +1926,12 @@ type ConformancePackRuleEvaluationResultsList []*ConformancePackEvaluationResult
 
 type ConformancePackStatusDetailsList []*ConformancePackStatusDetail
 
+type ConformancePackTypeList []string
+
+type ConnectorFilterList []*ConnectorFilter
+
+type ConnectorSummaries []*ConnectorSummary
+
 type ControlsList []string
 
 type DebugLogDeliveryAccounts []string
@@ -1835,7 +1960,11 @@ type FailedRemediationExceptionBatches []*FailedRemediationExceptionBatch
 
 type FieldInfoList []*FieldInfo
 
+type FilterValueList []string
+
 type GroupedResourceCountList []*GroupedResourceCount
+
+type IncludedRegions []string
 
 type OrganizationConfigRuleDetailedStatus []*MemberAccountStatus
 
@@ -1905,7 +2034,11 @@ type RetentionConfigurationList []*RetentionConfiguration
 
 type RetentionConfigurationNameList []string
 
+type ScopeValues []string
+
 type ServicePrincipalValueList []string
+
+type ServicePrincipals []string
 
 type SourceDetails []*SourceDetail
 

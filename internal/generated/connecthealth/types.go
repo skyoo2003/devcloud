@@ -15,10 +15,23 @@ type ActivateSubscriptionOutput struct {
 	Subscription *SubscriptionDescription `json:"subscription" xml:"subscription"`
 }
 
+type AllBaseSections struct {
+}
+
 type ArtifactDetails struct {
 	FailureReason  string `json:"failureReason" xml:"failureReason"`
 	OutputLocation string `json:"outputLocation" xml:"outputLocation"`
 	Status         string `json:"status" xml:"status"`
+}
+
+type Checklist struct {
+	ChecklistId string            `json:"checklistId" xml:"checklistId"`
+	Items       ChecklistItemList `json:"items" xml:"items"`
+}
+
+type ChecklistItem struct {
+	ItemKey string `json:"itemKey" xml:"itemKey"`
+	Status  string `json:"status" xml:"status"`
 }
 
 type ClinicalNoteGenerationResult struct {
@@ -33,6 +46,21 @@ type ClinicalNoteGenerationSettings struct {
 
 type ClinicalNoteGenerationSettingsResponse struct {
 	NoteTemplateSettings interface{} `json:"noteTemplateSettings" xml:"noteTemplateSettings"`
+}
+
+type CreateDatasetInput struct {
+	ClientToken string      `json:"clientToken" xml:"clientToken"`
+	Config      interface{} `json:"config" xml:"config"`
+	DomainId    string      `json:"domainId" xml:"domainId"`
+	Name        string      `json:"name" xml:"name"`
+}
+
+type CreateDatasetOutput struct {
+	Arn       string    `json:"arn" xml:"arn"`
+	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+	DatasetId string    `json:"datasetId" xml:"datasetId"`
+	Status    string    `json:"status" xml:"status"`
+	Type      string    `json:"type" xml:"type"`
 }
 
 type CreateDomainInput struct {
@@ -76,12 +104,24 @@ type CreateWebAppConfiguration struct {
 }
 
 type CustomTemplate struct {
-	TemplateInstructions TemplateInstructions `json:"templateInstructions" xml:"templateInstructions"`
-	TemplateType         string               `json:"templateType" xml:"templateType"`
+	BaseSectionsToInclude interface{}          `json:"baseSectionsToInclude" xml:"baseSectionsToInclude"`
+	TemplateInstructions  TemplateInstructions `json:"templateInstructions" xml:"templateInstructions"`
+	TemplateType          string               `json:"templateType" xml:"templateType"`
 }
 
 type CustomTemplateResponse struct {
 	TemplateType string `json:"templateType" xml:"templateType"`
+}
+
+type DatasetSummary struct {
+	Arn           string    `json:"arn" xml:"arn"`
+	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
+	DatasetId     string    `json:"datasetId" xml:"datasetId"`
+	Name          string    `json:"name" xml:"name"`
+	Status        string    `json:"status" xml:"status"`
+	StatusDetails string    `json:"statusDetails" xml:"statusDetails"`
+	Type          string    `json:"type" xml:"type"`
+	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type DeactivateSubscriptionInput struct {
@@ -91,6 +131,17 @@ type DeactivateSubscriptionInput struct {
 
 type DeactivateSubscriptionOutput struct {
 	Subscription *SubscriptionDescription `json:"subscription" xml:"subscription"`
+}
+
+type DeleteDatasetInput struct {
+	DatasetId string `json:"datasetId" xml:"datasetId"`
+	DomainId  string `json:"domainId" xml:"domainId"`
+}
+
+type DeleteDatasetOutput struct {
+	Arn       string `json:"arn" xml:"arn"`
+	DatasetId string `json:"datasetId" xml:"datasetId"`
+	Status    string `json:"status" xml:"status"`
 }
 
 type DeleteDomainInput struct {
@@ -112,7 +163,8 @@ type DomainSummary struct {
 }
 
 type EncounterContext struct {
-	UnstructuredContext string `json:"unstructuredContext" xml:"unstructuredContext"`
+	MedicalCodingContext *MedicalCodingContext `json:"medicalCodingContext" xml:"medicalCodingContext"`
+	UnstructuredContext  string                `json:"unstructuredContext" xml:"unstructuredContext"`
 }
 
 type EncryptionContext struct {
@@ -123,6 +175,24 @@ type EncryptionContext struct {
 type FHIRServer struct {
 	FhirEndpoint string `json:"fhirEndpoint" xml:"fhirEndpoint"`
 	OauthToken   string `json:"oauthToken" xml:"oauthToken"`
+}
+
+type GetDatasetInput struct {
+	DatasetId string `json:"datasetId" xml:"datasetId"`
+	DomainId  string `json:"domainId" xml:"domainId"`
+}
+
+type GetDatasetOutput struct {
+	Arn           string      `json:"arn" xml:"arn"`
+	Artifacts     interface{} `json:"artifacts" xml:"artifacts"`
+	Config        interface{} `json:"config" xml:"config"`
+	CreatedAt     time.Time   `json:"createdAt" xml:"createdAt"`
+	DatasetId     string      `json:"datasetId" xml:"datasetId"`
+	Name          string      `json:"name" xml:"name"`
+	Status        string      `json:"status" xml:"status"`
+	StatusDetails string      `json:"statusDetails" xml:"statusDetails"`
+	Type          string      `json:"type" xml:"type"`
+	UpdatedAt     time.Time   `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetDomainInput struct {
@@ -140,6 +210,26 @@ type GetDomainOutput struct {
 	Tags                TagMap               `json:"tags" xml:"tags"`
 	WebAppConfiguration *WebAppConfiguration `json:"webAppConfiguration" xml:"webAppConfiguration"`
 	WebAppUrl           string               `json:"webAppUrl" xml:"webAppUrl"`
+}
+
+type GetMedicalCodingJobRequest struct {
+	DomainId string `json:"domainId" xml:"domainId"`
+	JobId    string `json:"jobId" xml:"jobId"`
+}
+
+type GetMedicalCodingJobResponse struct {
+	CreationTime        time.Time                      `json:"creationTime" xml:"creationTime"`
+	DatasetId           string                         `json:"datasetId" xml:"datasetId"`
+	EncounterContext    *MedicalCodesEncounterContext  `json:"encounterContext" xml:"encounterContext"`
+	JobArn              string                         `json:"jobArn" xml:"jobArn"`
+	JobId               string                         `json:"jobId" xml:"jobId"`
+	JobStatus           string                         `json:"jobStatus" xml:"jobStatus"`
+	MedicalCodingOutput *MedicalCodingOutput           `json:"medicalCodingOutput" xml:"medicalCodingOutput"`
+	OutputDataConfig    *MedicalCodingOutputDataConfig `json:"outputDataConfig" xml:"outputDataConfig"`
+	PatientContext      *MedicalCodesPatientContext    `json:"patientContext" xml:"patientContext"`
+	StatusDetails       string                         `json:"statusDetails" xml:"statusDetails"`
+	Text                string                         `json:"text" xml:"text"`
+	UpdatedTime         time.Time                      `json:"updatedTime" xml:"updatedTime"`
 }
 
 type GetMedicalScribeListeningSessionInput struct {
@@ -195,6 +285,18 @@ type InsightsOutput struct {
 	Uri string `json:"uri" xml:"uri"`
 }
 
+type ListDatasetsInput struct {
+	DomainId   string `json:"domainId" xml:"domainId"`
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	Type       string `json:"type" xml:"type"`
+}
+
+type ListDatasetsOutput struct {
+	Items     DatasetSummaryList `json:"items" xml:"items"`
+	NextToken string             `json:"nextToken" xml:"nextToken"`
+}
+
 type ListDomainsInput struct {
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
 	NextToken  string `json:"nextToken" xml:"nextToken"`
@@ -233,6 +335,61 @@ type ManagedTemplateResponse struct {
 	TemplateType string `json:"templateType" xml:"templateType"`
 }
 
+type MedicalCodeGenerationResult struct {
+	JobId              string           `json:"jobId" xml:"jobId"`
+	MedicalCodesResult *ArtifactDetails `json:"medicalCodesResult" xml:"medicalCodesResult"`
+}
+
+type MedicalCodeGenerationSettings struct {
+	Enabled bool `json:"enabled" xml:"enabled"`
+}
+
+type MedicalCodeGenerationSettingsResponse struct {
+	Enabled bool `json:"enabled" xml:"enabled"`
+}
+
+type MedicalCodesEncounterContext struct {
+	AfterHours               bool   `json:"afterHours" xml:"afterHours"`
+	EncounterDate            string `json:"encounterDate" xml:"encounterDate"`
+	EncounterDurationMinutes int32  `json:"encounterDurationMinutes" xml:"encounterDurationMinutes"`
+	EncounterReason          string `json:"encounterReason" xml:"encounterReason"`
+	EncounterType            string `json:"encounterType" xml:"encounterType"`
+}
+
+type MedicalCodesPatientContext struct {
+	DateOfBirth string `json:"dateOfBirth" xml:"dateOfBirth"`
+	Insurance   string `json:"insurance" xml:"insurance"`
+	Sex         string `json:"sex" xml:"sex"`
+	Status      string `json:"status" xml:"status"`
+}
+
+type MedicalCodingContext struct {
+	AfterHours      bool   `json:"afterHours" xml:"afterHours"`
+	DateOfBirth     string `json:"dateOfBirth" xml:"dateOfBirth"`
+	EncounterDate   string `json:"encounterDate" xml:"encounterDate"`
+	EncounterReason string `json:"encounterReason" xml:"encounterReason"`
+	EncounterType   string `json:"encounterType" xml:"encounterType"`
+	Sex             string `json:"sex" xml:"sex"`
+	Status          string `json:"status" xml:"status"`
+}
+
+type MedicalCodingDatasetArtifacts struct {
+	EvaluationS3Uri string `json:"evaluationS3Uri" xml:"evaluationS3Uri"`
+}
+
+type MedicalCodingDatasetConfig struct {
+	S3InputPath  string `json:"s3InputPath" xml:"s3InputPath"`
+	S3OutputPath string `json:"s3OutputPath" xml:"s3OutputPath"`
+}
+
+type MedicalCodingOutput struct {
+	Uri string `json:"uri" xml:"uri"`
+}
+
+type MedicalCodingOutputDataConfig struct {
+	S3OutputPath string `json:"s3OutputPath" xml:"s3OutputPath"`
+}
+
 type MedicalScribeAudioEvent struct {
 	AudioChunk []byte `json:"audioChunk" xml:"audioChunk"`
 }
@@ -246,6 +403,11 @@ type MedicalScribeChannelDefinition struct {
 	ParticipantRole string `json:"participantRole" xml:"participantRole"`
 }
 
+type MedicalScribeChecklistEvent struct {
+	Checklists      ChecklistList `json:"checklists" xml:"checklists"`
+	SnapshotVersion int64         `json:"snapshotVersion" xml:"snapshotVersion"`
+}
+
 type MedicalScribeConfigurationEvent struct {
 	ChannelDefinitions       MedicalScribeChannelDefinitions        `json:"channelDefinitions" xml:"channelDefinitions"`
 	EncounterContext         *EncounterContext                      `json:"encounterContext" xml:"encounterContext"`
@@ -253,33 +415,43 @@ type MedicalScribeConfigurationEvent struct {
 }
 
 type MedicalScribeListeningSessionDetails struct {
-	ChannelDefinitions       MedicalScribeChannelDefinitions                `json:"channelDefinitions" xml:"channelDefinitions"`
-	DomainId                 string                                         `json:"domainId" xml:"domainId"`
-	EncounterContextProvided bool                                           `json:"encounterContextProvided" xml:"encounterContextProvided"`
-	LanguageCode             string                                         `json:"languageCode" xml:"languageCode"`
-	MediaEncoding            string                                         `json:"mediaEncoding" xml:"mediaEncoding"`
-	MediaSampleRateHertz     int32                                          `json:"mediaSampleRateHertz" xml:"mediaSampleRateHertz"`
-	PostStreamActionResult   *MedicalScribePostStreamActionsResult          `json:"postStreamActionResult" xml:"postStreamActionResult"`
-	PostStreamActionSettings *MedicalScribePostStreamActionSettingsResponse `json:"postStreamActionSettings" xml:"postStreamActionSettings"`
-	SessionId                string                                         `json:"sessionId" xml:"sessionId"`
-	StreamCreationTime       time.Time                                      `json:"streamCreationTime" xml:"streamCreationTime"`
-	StreamEndTime            time.Time                                      `json:"streamEndTime" xml:"streamEndTime"`
-	StreamStatus             string                                         `json:"streamStatus" xml:"streamStatus"`
-	SubscriptionId           string                                         `json:"subscriptionId" xml:"subscriptionId"`
+	ChannelDefinitions           MedicalScribeChannelDefinitions                `json:"channelDefinitions" xml:"channelDefinitions"`
+	DomainId                     string                                         `json:"domainId" xml:"domainId"`
+	EncounterContextProvided     bool                                           `json:"encounterContextProvided" xml:"encounterContextProvided"`
+	LanguageCode                 string                                         `json:"languageCode" xml:"languageCode"`
+	MediaEncoding                string                                         `json:"mediaEncoding" xml:"mediaEncoding"`
+	MediaSampleRateHertz         int32                                          `json:"mediaSampleRateHertz" xml:"mediaSampleRateHertz"`
+	MedicalCodingContextProvided bool                                           `json:"medicalCodingContextProvided" xml:"medicalCodingContextProvided"`
+	PostStreamActionResult       *MedicalScribePostStreamActionsResult          `json:"postStreamActionResult" xml:"postStreamActionResult"`
+	PostStreamActionSettings     *MedicalScribePostStreamActionSettingsResponse `json:"postStreamActionSettings" xml:"postStreamActionSettings"`
+	SessionId                    string                                         `json:"sessionId" xml:"sessionId"`
+	StreamCreationTime           time.Time                                      `json:"streamCreationTime" xml:"streamCreationTime"`
+	StreamEndTime                time.Time                                      `json:"streamEndTime" xml:"streamEndTime"`
+	StreamStatus                 string                                         `json:"streamStatus" xml:"streamStatus"`
+	SubscriptionId               string                                         `json:"subscriptionId" xml:"subscriptionId"`
+}
+
+type MedicalScribePeriodontalChartEvent struct {
+	ReviewItems     PeriodontalReviewList `json:"reviewItems" xml:"reviewItems"`
+	SnapshotVersion int64                 `json:"snapshotVersion" xml:"snapshotVersion"`
+	Teeth           PeriodontalToothList  `json:"teeth" xml:"teeth"`
 }
 
 type MedicalScribePostStreamActionSettings struct {
 	ClinicalNoteGenerationSettings *ClinicalNoteGenerationSettings `json:"clinicalNoteGenerationSettings" xml:"clinicalNoteGenerationSettings"`
+	MedicalCodeGenerationSettings  *MedicalCodeGenerationSettings  `json:"medicalCodeGenerationSettings" xml:"medicalCodeGenerationSettings"`
 	OutputS3Uri                    string                          `json:"outputS3Uri" xml:"outputS3Uri"`
 }
 
 type MedicalScribePostStreamActionSettingsResponse struct {
 	ClinicalNoteGenerationSettings *ClinicalNoteGenerationSettingsResponse `json:"clinicalNoteGenerationSettings" xml:"clinicalNoteGenerationSettings"`
+	MedicalCodeGenerationSettings  *MedicalCodeGenerationSettingsResponse  `json:"medicalCodeGenerationSettings" xml:"medicalCodeGenerationSettings"`
 	OutputS3Uri                    string                                  `json:"outputS3Uri" xml:"outputS3Uri"`
 }
 
 type MedicalScribePostStreamActionsResult struct {
 	ClinicalNoteGenerationResult *ClinicalNoteGenerationResult `json:"clinicalNoteGenerationResult" xml:"clinicalNoteGenerationResult"`
+	MedicalCodeGenerationResult  *MedicalCodeGenerationResult  `json:"medicalCodeGenerationResult" xml:"medicalCodeGenerationResult"`
 }
 
 type MedicalScribeSessionControlEvent struct {
@@ -313,11 +485,49 @@ type PatientInsightsPatientContext struct {
 	Pronouns    string `json:"pronouns" xml:"pronouns"`
 }
 
+type PeriodontalReview struct {
+	Reason      string                  `json:"reason" xml:"reason"`
+	Sites       PeriodontalSiteNameList `json:"sites" xml:"sites"`
+	ToothNumber int32                   `json:"toothNumber" xml:"toothNumber"`
+}
+
+type PeriodontalSite struct {
+	Bleeding     bool   `json:"bleeding" xml:"bleeding"`
+	ProbingDepth int32  `json:"probingDepth" xml:"probingDepth"`
+	Recession    int32  `json:"recession" xml:"recession"`
+	Site         string `json:"site" xml:"site"`
+	Suppuration  bool   `json:"suppuration" xml:"suppuration"`
+}
+
+type PeriodontalTooth struct {
+	Furcation   int32               `json:"furcation" xml:"furcation"`
+	Missing     bool                `json:"missing" xml:"missing"`
+	Mobility    int32               `json:"mobility" xml:"mobility"`
+	Sites       PeriodontalSiteList `json:"sites" xml:"sites"`
+	ToothNumber int32               `json:"toothNumber" xml:"toothNumber"`
+}
+
 type S3Source struct {
 	Uri string `json:"uri" xml:"uri"`
 }
 
 type SmithyUnit struct {
+}
+
+type StartMedicalCodingJobRequest struct {
+	ClientToken      string                         `json:"clientToken" xml:"clientToken"`
+	DatasetId        string                         `json:"datasetId" xml:"datasetId"`
+	DomainId         string                         `json:"domainId" xml:"domainId"`
+	EncounterContext *MedicalCodesEncounterContext  `json:"encounterContext" xml:"encounterContext"`
+	OutputDataConfig *MedicalCodingOutputDataConfig `json:"outputDataConfig" xml:"outputDataConfig"`
+	PatientContext   *MedicalCodesPatientContext    `json:"patientContext" xml:"patientContext"`
+	Text             string                         `json:"text" xml:"text"`
+}
+
+type StartMedicalCodingJobResponse struct {
+	CreationTime time.Time `json:"creationTime" xml:"creationTime"`
+	JobArn       string    `json:"jobArn" xml:"jobArn"`
+	JobId        string    `json:"jobId" xml:"jobId"`
 }
 
 type StartMedicalScribeListeningSessionInput struct {
@@ -358,6 +568,20 @@ type StartPatientInsightsJobResponse struct {
 	JobId        string    `json:"jobId" xml:"jobId"`
 }
 
+type SubmitFeedbackRequest struct {
+	ArtifactSourceId       string `json:"artifactSourceId" xml:"artifactSourceId"`
+	ArtifactType           string `json:"artifactType" xml:"artifactType"`
+	ClientToken            string `json:"clientToken" xml:"clientToken"`
+	Comments               string `json:"comments" xml:"comments"`
+	DomainId               string `json:"domainId" xml:"domainId"`
+	GeneratedArtifactS3Uri string `json:"generatedArtifactS3Uri" xml:"generatedArtifactS3Uri"`
+	SignedArtifactS3Uri    string `json:"signedArtifactS3Uri" xml:"signedArtifactS3Uri"`
+	SubscriptionId         string `json:"subscriptionId" xml:"subscriptionId"`
+}
+
+type SubmitFeedbackResponse struct {
+}
+
 type SubscriptionDescription struct {
 	ActivatedAt    time.Time `json:"activatedAt" xml:"activatedAt"`
 	Arn            string    `json:"arn" xml:"arn"`
@@ -396,11 +620,27 @@ type WebAppConfiguration struct {
 	IdcRegion        string `json:"idcRegion" xml:"idcRegion"`
 }
 
+type ChecklistItemList []*ChecklistItem
+
+type ChecklistList []*Checklist
+
+type DatasetSummaryList []*DatasetSummary
+
 type DomainSummaryList []*DomainSummary
 
 type MedicalScribeChannelDefinitions []*MedicalScribeChannelDefinition
 
+type PeriodontalReviewList []*PeriodontalReview
+
+type PeriodontalSiteList []*PeriodontalSite
+
+type PeriodontalSiteNameList []string
+
+type PeriodontalToothList []*PeriodontalTooth
+
 type S3Sources []*S3Source
+
+type SectionNameList []string
 
 type SubscriptionList []*SubscriptionDescription
 
@@ -409,6 +649,12 @@ type TagKeyList []string
 type TemplateInstructions []*TemplateSectionInstruction
 
 type TagMap map[string]string
+
+type BaseSectionSelection interface{}
+
+type DatasetArtifacts interface{}
+
+type DatasetConfig interface{}
 
 type MedicalScribeInputStream interface{}
 

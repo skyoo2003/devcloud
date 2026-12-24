@@ -64,6 +64,10 @@ type ApplicationSummary struct {
 	WorkspaceName string    `json:"workspaceName" xml:"workspaceName"`
 }
 
+type ArtifactsPersistenceConfiguration struct {
+	FailedExecutionRetentionInHours int32 `json:"failedExecutionRetentionInHours" xml:"failedExecutionRetentionInHours"`
+}
+
 type AssetBindingValueFilter struct {
 	AssetId string `json:"assetId" xml:"assetId"`
 }
@@ -664,6 +668,7 @@ type ComputeNode struct {
 }
 
 type ComputeNodeExecutionDetails struct {
+	AttemptNumber                 int32                            `json:"attemptNumber" xml:"attemptNumber"`
 	ComputeNodeName               string                           `json:"computeNodeName" xml:"computeNodeName"`
 	DependsOn                     ComputeNodeNameList              `json:"dependsOn" xml:"dependsOn"`
 	EndTime                       time.Time                        `json:"endTime" xml:"endTime"`
@@ -853,6 +858,7 @@ type CreateDatasetExportJobRequest struct {
 	DestinationS3Uri    string                     `json:"destinationS3Uri" xml:"destinationS3Uri"`
 	ErrorReportLocation *ExportErrorReportLocation `json:"errorReportLocation" xml:"errorReportLocation"`
 	Input               interface{}                `json:"input" xml:"input"`
+	JobName             string                     `json:"jobName" xml:"jobName"`
 	WorkspaceName       string                     `json:"workspaceName" xml:"workspaceName"`
 }
 
@@ -905,13 +911,14 @@ type CreateGatewayResponse struct {
 }
 
 type CreatePipelineRequest struct {
-	ClientToken          string                  `json:"clientToken" xml:"clientToken"`
-	Computations         ComputeNodeList         `json:"computations" xml:"computations"`
-	Description          string                  `json:"description" xml:"description"`
-	EnvironmentVariables EnvironmentVariablesMap `json:"environmentVariables" xml:"environmentVariables"`
-	PipelineName         string                  `json:"pipelineName" xml:"pipelineName"`
-	Tags                 TagMap                  `json:"tags" xml:"tags"`
-	WorkspaceName        string                  `json:"workspaceName" xml:"workspaceName"`
+	ArtifactsPersistenceConfiguration *ArtifactsPersistenceConfiguration `json:"artifactsPersistenceConfiguration" xml:"artifactsPersistenceConfiguration"`
+	ClientToken                       string                             `json:"clientToken" xml:"clientToken"`
+	Computations                      ComputeNodeList                    `json:"computations" xml:"computations"`
+	Description                       string                             `json:"description" xml:"description"`
+	EnvironmentVariables              EnvironmentVariablesMap            `json:"environmentVariables" xml:"environmentVariables"`
+	PipelineName                      string                             `json:"pipelineName" xml:"pipelineName"`
+	Tags                              TagMap                             `json:"tags" xml:"tags"`
+	WorkspaceName                     string                             `json:"workspaceName" xml:"workspaceName"`
 }
 
 type CreatePipelineResponse struct {
@@ -1195,6 +1202,16 @@ type DeleteDatasetResponse struct {
 
 type DeleteGatewayRequest struct {
 	GatewayId string `json:"gatewayId" xml:"gatewayId"`
+}
+
+type DeletePipelineExecutionArtifactsRequest struct {
+	PipelineExecutionId string `json:"pipelineExecutionId" xml:"pipelineExecutionId"`
+	PipelineName        string `json:"pipelineName" xml:"pipelineName"`
+	WorkspaceName       string `json:"workspaceName" xml:"workspaceName"`
+}
+
+type DeletePipelineExecutionArtifactsResponse struct {
+	ArtifactsPersistenceStatus string `json:"artifactsPersistenceStatus" xml:"artifactsPersistenceStatus"`
 }
 
 type DeletePipelineRequest struct {
@@ -1482,6 +1499,7 @@ type DescribeDatasetExportJobResponse struct {
 	ErrorReportLocation *ExportErrorReportLocation `json:"errorReportLocation" xml:"errorReportLocation"`
 	Input               interface{}                `json:"input" xml:"input"`
 	JobId               string                     `json:"jobId" xml:"jobId"`
+	JobName             string                     `json:"jobName" xml:"jobName"`
 	StartedAt           time.Time                  `json:"startedAt" xml:"startedAt"`
 	Status              string                     `json:"status" xml:"status"`
 	WorkspaceName       string                     `json:"workspaceName" xml:"workspaceName"`
@@ -1599,18 +1617,21 @@ type DescribePipelineExecutionRequest struct {
 }
 
 type DescribePipelineExecutionResponse struct {
-	ComputeNodeExecutionDetails ComputeNodeExecutionDetailsList `json:"computeNodeExecutionDetails" xml:"computeNodeExecutionDetails"`
-	EndTime                     time.Time                       `json:"endTime" xml:"endTime"`
-	ExecutionPriority           int32                           `json:"executionPriority" xml:"executionPriority"`
-	NextToken                   string                          `json:"nextToken" xml:"nextToken"`
-	PipelineExecutionId         string                          `json:"pipelineExecutionId" xml:"pipelineExecutionId"`
-	PipelineName                string                          `json:"pipelineName" xml:"pipelineName"`
-	PipelineVersion             string                          `json:"pipelineVersion" xml:"pipelineVersion"`
-	RequestEnvironmentVariables *ExecutionEnvironmentVariables  `json:"requestEnvironmentVariables" xml:"requestEnvironmentVariables"`
-	RequestMountOverrides       *MountOverrides                 `json:"requestMountOverrides" xml:"requestMountOverrides"`
-	StartTime                   time.Time                       `json:"startTime" xml:"startTime"`
-	Status                      *PipelineExecutionStatus        `json:"status" xml:"status"`
-	WorkspaceName               string                          `json:"workspaceName" xml:"workspaceName"`
+	ArtifactsPersistenceConfiguration *ArtifactsPersistenceConfiguration `json:"artifactsPersistenceConfiguration" xml:"artifactsPersistenceConfiguration"`
+	ArtifactsPersistenceExpiresAt     time.Time                          `json:"artifactsPersistenceExpiresAt" xml:"artifactsPersistenceExpiresAt"`
+	ArtifactsPersistenceStatus        string                             `json:"artifactsPersistenceStatus" xml:"artifactsPersistenceStatus"`
+	ComputeNodeExecutionDetails       ComputeNodeExecutionDetailsList    `json:"computeNodeExecutionDetails" xml:"computeNodeExecutionDetails"`
+	EndTime                           time.Time                          `json:"endTime" xml:"endTime"`
+	ExecutionPriority                 int32                              `json:"executionPriority" xml:"executionPriority"`
+	NextToken                         string                             `json:"nextToken" xml:"nextToken"`
+	PipelineExecutionId               string                             `json:"pipelineExecutionId" xml:"pipelineExecutionId"`
+	PipelineName                      string                             `json:"pipelineName" xml:"pipelineName"`
+	PipelineVersion                   string                             `json:"pipelineVersion" xml:"pipelineVersion"`
+	RequestEnvironmentVariables       *ExecutionEnvironmentVariables     `json:"requestEnvironmentVariables" xml:"requestEnvironmentVariables"`
+	RequestMountOverrides             *MountOverrides                    `json:"requestMountOverrides" xml:"requestMountOverrides"`
+	StartTime                         time.Time                          `json:"startTime" xml:"startTime"`
+	Status                            *PipelineExecutionStatus           `json:"status" xml:"status"`
+	WorkspaceName                     string                             `json:"workspaceName" xml:"workspaceName"`
 }
 
 type DescribePipelineRequest struct {
@@ -1620,16 +1641,17 @@ type DescribePipelineRequest struct {
 }
 
 type DescribePipelineResponse struct {
-	Computations         ComputeNodeList         `json:"computations" xml:"computations"`
-	CreatedAt            time.Time               `json:"createdAt" xml:"createdAt"`
-	Description          string                  `json:"description" xml:"description"`
-	EnvironmentVariables EnvironmentVariablesMap `json:"environmentVariables" xml:"environmentVariables"`
-	PipelineArn          string                  `json:"pipelineArn" xml:"pipelineArn"`
-	PipelineName         string                  `json:"pipelineName" xml:"pipelineName"`
-	Status               *ResourceStatus         `json:"status" xml:"status"`
-	UpdatedAt            time.Time               `json:"updatedAt" xml:"updatedAt"`
-	Version              string                  `json:"version" xml:"version"`
-	WorkspaceName        string                  `json:"workspaceName" xml:"workspaceName"`
+	ArtifactsPersistenceConfiguration *ArtifactsPersistenceConfiguration `json:"artifactsPersistenceConfiguration" xml:"artifactsPersistenceConfiguration"`
+	Computations                      ComputeNodeList                    `json:"computations" xml:"computations"`
+	CreatedAt                         time.Time                          `json:"createdAt" xml:"createdAt"`
+	Description                       string                             `json:"description" xml:"description"`
+	EnvironmentVariables              EnvironmentVariablesMap            `json:"environmentVariables" xml:"environmentVariables"`
+	PipelineArn                       string                             `json:"pipelineArn" xml:"pipelineArn"`
+	PipelineName                      string                             `json:"pipelineName" xml:"pipelineName"`
+	Status                            *ResourceStatus                    `json:"status" xml:"status"`
+	UpdatedAt                         time.Time                          `json:"updatedAt" xml:"updatedAt"`
+	Version                           string                             `json:"version" xml:"version"`
+	WorkspaceName                     string                             `json:"workspaceName" xml:"workspaceName"`
 }
 
 type DescribePortalRequest struct {
@@ -1892,6 +1914,7 @@ type ExportJobSummary struct {
 	CompletedAt      time.Time `json:"completedAt" xml:"completedAt"`
 	DestinationS3Uri string    `json:"destinationS3Uri" xml:"destinationS3Uri"`
 	JobId            string    `json:"jobId" xml:"jobId"`
+	JobName          string    `json:"jobName" xml:"jobName"`
 	StartedAt        time.Time `json:"startedAt" xml:"startedAt"`
 	Status           string    `json:"status" xml:"status"`
 }
@@ -2856,6 +2879,19 @@ type QuerySummary struct {
 	SubmittedAt time.Time `json:"submittedAt" xml:"submittedAt"`
 }
 
+type RedrivePipelineExecutionRequest struct {
+	ClientToken         string                     `json:"clientToken" xml:"clientToken"`
+	ComputeNodeNames    RedriveComputeNodeNameList `json:"computeNodeNames" xml:"computeNodeNames"`
+	PipelineExecutionId string                     `json:"pipelineExecutionId" xml:"pipelineExecutionId"`
+	PipelineName        string                     `json:"pipelineName" xml:"pipelineName"`
+	WorkspaceName       string                     `json:"workspaceName" xml:"workspaceName"`
+}
+
+type RedrivePipelineExecutionResponse struct {
+	ComputeNodeNames    RedriveComputeNodeNameList `json:"computeNodeNames" xml:"computeNodeNames"`
+	PipelineExecutionId string                     `json:"pipelineExecutionId" xml:"pipelineExecutionId"`
+}
+
 type Reference struct {
 	Dataset *DataSetReference `json:"dataset" xml:"dataset"`
 }
@@ -2943,12 +2979,13 @@ type SourceDetail struct {
 }
 
 type StartPipelineExecutionRequest struct {
-	ClientToken                           string                         `json:"clientToken" xml:"clientToken"`
-	ExecutionEnvironmentVariableOverrides *ExecutionEnvironmentVariables `json:"executionEnvironmentVariableOverrides" xml:"executionEnvironmentVariableOverrides"`
-	ExecutionMountOverrides               *MountOverrides                `json:"executionMountOverrides" xml:"executionMountOverrides"`
-	ExecutionPriority                     int32                          `json:"executionPriority" xml:"executionPriority"`
-	PipelineName                          string                         `json:"pipelineName" xml:"pipelineName"`
-	WorkspaceName                         string                         `json:"workspaceName" xml:"workspaceName"`
+	ClientToken                                         string                             `json:"clientToken" xml:"clientToken"`
+	ExecutionArtifactsPersistenceConfigurationOverrides *ArtifactsPersistenceConfiguration `json:"executionArtifactsPersistenceConfigurationOverrides" xml:"executionArtifactsPersistenceConfigurationOverrides"`
+	ExecutionEnvironmentVariableOverrides               *ExecutionEnvironmentVariables     `json:"executionEnvironmentVariableOverrides" xml:"executionEnvironmentVariableOverrides"`
+	ExecutionMountOverrides                             *MountOverrides                    `json:"executionMountOverrides" xml:"executionMountOverrides"`
+	ExecutionPriority                                   int32                              `json:"executionPriority" xml:"executionPriority"`
+	PipelineName                                        string                             `json:"pipelineName" xml:"pipelineName"`
+	WorkspaceName                                       string                             `json:"workspaceName" xml:"workspaceName"`
 }
 
 type StartPipelineExecutionResponse struct {
@@ -3196,11 +3233,12 @@ type UpdateGatewayRequest struct {
 }
 
 type UpdatePipelineRequest struct {
-	Computations         ComputeNodeList         `json:"computations" xml:"computations"`
-	Description          string                  `json:"description" xml:"description"`
-	EnvironmentVariables EnvironmentVariablesMap `json:"environmentVariables" xml:"environmentVariables"`
-	PipelineName         string                  `json:"pipelineName" xml:"pipelineName"`
-	WorkspaceName        string                  `json:"workspaceName" xml:"workspaceName"`
+	ArtifactsPersistenceConfiguration *ArtifactsPersistenceConfiguration `json:"artifactsPersistenceConfiguration" xml:"artifactsPersistenceConfiguration"`
+	Computations                      ComputeNodeList                    `json:"computations" xml:"computations"`
+	Description                       string                             `json:"description" xml:"description"`
+	EnvironmentVariables              EnvironmentVariablesMap            `json:"environmentVariables" xml:"environmentVariables"`
+	PipelineName                      string                             `json:"pipelineName" xml:"pipelineName"`
+	WorkspaceName                     string                             `json:"workspaceName" xml:"workspaceName"`
 }
 
 type UpdatePipelineResponse struct {
@@ -3513,6 +3551,8 @@ type PutAssetPropertyValueEntries []*PutAssetPropertyValueEntry
 type Qualities []string
 
 type QuerySummaryList []*QuerySummary
+
+type RedriveComputeNodeNameList []string
 
 type Result []string
 

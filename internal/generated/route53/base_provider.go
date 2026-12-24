@@ -39,6 +39,10 @@ func (b *BaseProvider) CreateHealthCheck(ctx context.Context, input *CreateHealt
 	return nil, fmt.Errorf("CreateHealthCheck: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateHealthCheckSource(ctx context.Context, input *CreateHealthCheckSourceRequest) (*CreateHealthCheckSourceResponse, error) {
+	return nil, fmt.Errorf("CreateHealthCheckSource: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateHostedZone(ctx context.Context, input *CreateHostedZoneRequest) (*CreateHostedZoneResponse, error) {
 	return nil, fmt.Errorf("CreateHostedZone: %w", ErrNotImplemented)
 }
@@ -49,6 +53,10 @@ func (b *BaseProvider) CreateKeySigningKey(ctx context.Context, input *CreateKey
 
 func (b *BaseProvider) CreateQueryLoggingConfig(ctx context.Context, input *CreateQueryLoggingConfigRequest) (*CreateQueryLoggingConfigResponse, error) {
 	return nil, fmt.Errorf("CreateQueryLoggingConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateResourceRecordSetProtections(ctx context.Context, input *CreateResourceRecordSetProtectionsRequest) (*CreateResourceRecordSetProtectionsResponse, error) {
+	return nil, fmt.Errorf("CreateResourceRecordSetProtections: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateReusableDelegationSet(ctx context.Context, input *CreateReusableDelegationSetRequest) (*CreateReusableDelegationSetResponse, error) {
@@ -83,6 +91,10 @@ func (b *BaseProvider) DeleteHealthCheck(ctx context.Context, input *DeleteHealt
 	return nil, fmt.Errorf("DeleteHealthCheck: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteHealthCheckSource(ctx context.Context, input *DeleteHealthCheckSourceRequest) (*DeleteHealthCheckSourceResponse, error) {
+	return nil, fmt.Errorf("DeleteHealthCheckSource: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteHostedZone(ctx context.Context, input *DeleteHostedZoneRequest) (*DeleteHostedZoneResponse, error) {
 	return nil, fmt.Errorf("DeleteHostedZone: %w", ErrNotImplemented)
 }
@@ -93,6 +105,10 @@ func (b *BaseProvider) DeleteKeySigningKey(ctx context.Context, input *DeleteKey
 
 func (b *BaseProvider) DeleteQueryLoggingConfig(ctx context.Context, input *DeleteQueryLoggingConfigRequest) (*DeleteQueryLoggingConfigResponse, error) {
 	return nil, fmt.Errorf("DeleteQueryLoggingConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteResourceRecordSetProtections(ctx context.Context, input *DeleteResourceRecordSetProtectionsRequest) (*DeleteResourceRecordSetProtectionsResponse, error) {
+	return nil, fmt.Errorf("DeleteResourceRecordSetProtections: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteReusableDelegationSet(ctx context.Context, input *DeleteReusableDelegationSetRequest) (*DeleteReusableDelegationSetResponse, error) {
@@ -155,12 +171,20 @@ func (b *BaseProvider) GetHealthCheckLastFailureReason(ctx context.Context, inpu
 	return nil, fmt.Errorf("GetHealthCheckLastFailureReason: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetHealthCheckSource(ctx context.Context, input *GetHealthCheckSourceRequest) (*GetHealthCheckSourceResponse, error) {
+	return nil, fmt.Errorf("GetHealthCheckSource: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetHealthCheckStatus(ctx context.Context, input *GetHealthCheckStatusRequest) (*GetHealthCheckStatusResponse, error) {
 	return nil, fmt.Errorf("GetHealthCheckStatus: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetHostedZone(ctx context.Context, input *GetHostedZoneRequest) (*GetHostedZoneResponse, error) {
 	return nil, fmt.Errorf("GetHostedZone: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetHostedZoneChangeBatch(ctx context.Context, input *GetHostedZoneChangeBatchRequest) (*GetHostedZoneChangeBatchResponse, error) {
+	return nil, fmt.Errorf("GetHostedZoneChangeBatch: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetHostedZoneCount(ctx context.Context, input *GetHostedZoneCountRequest) (*GetHostedZoneCountResponse, error) {
@@ -211,8 +235,20 @@ func (b *BaseProvider) ListGeoLocations(ctx context.Context, input *ListGeoLocat
 	return nil, fmt.Errorf("ListGeoLocations: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListHealthCheckSources(ctx context.Context, input *ListHealthCheckSourcesRequest) (*ListHealthCheckSourcesResponse, error) {
+	return nil, fmt.Errorf("ListHealthCheckSources: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListHealthChecks(ctx context.Context, input *ListHealthChecksRequest) (*ListHealthChecksResponse, error) {
 	return nil, fmt.Errorf("ListHealthChecks: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListHealthChecksBySource(ctx context.Context, input *ListHealthChecksBySourceRequest) (*ListHealthChecksBySourceResponse, error) {
+	return nil, fmt.Errorf("ListHealthChecksBySource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListHostedZoneChangeBatches(ctx context.Context, input *ListHostedZoneChangeBatchesRequest) (*ListHostedZoneChangeBatchesResponse, error) {
+	return nil, fmt.Errorf("ListHostedZoneChangeBatches: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListHostedZones(ctx context.Context, input *ListHostedZonesRequest) (*ListHostedZonesResponse, error) {
@@ -229,6 +265,14 @@ func (b *BaseProvider) ListHostedZonesByVPC(ctx context.Context, input *ListHost
 
 func (b *BaseProvider) ListQueryLoggingConfigs(ctx context.Context, input *ListQueryLoggingConfigsRequest) (*ListQueryLoggingConfigsResponse, error) {
 	return nil, fmt.Errorf("ListQueryLoggingConfigs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListResourceRecordSetChanges(ctx context.Context, input *ListResourceRecordSetChangesRequest) (*ListResourceRecordSetChangesResponse, error) {
+	return nil, fmt.Errorf("ListResourceRecordSetChanges: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListResourceRecordSetProtections(ctx context.Context, input *ListResourceRecordSetProtectionsRequest) (*ListResourceRecordSetProtectionsResponse, error) {
+	return nil, fmt.Errorf("ListResourceRecordSetProtections: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListResourceRecordSets(ctx context.Context, input *ListResourceRecordSetsRequest) (*ListResourceRecordSetsResponse, error) {
@@ -285,6 +329,10 @@ func (b *BaseProvider) UpdateHostedZoneComment(ctx context.Context, input *Updat
 
 func (b *BaseProvider) UpdateHostedZoneFeatures(ctx context.Context, input *UpdateHostedZoneFeaturesRequest) (*UpdateHostedZoneFeaturesResponse, error) {
 	return nil, fmt.Errorf("UpdateHostedZoneFeatures: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateHostedZoneTier(ctx context.Context, input *UpdateHostedZoneTierRequest) (*UpdateHostedZoneTierResponse, error) {
+	return nil, fmt.Errorf("UpdateHostedZoneTier: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateTrafficPolicyComment(ctx context.Context, input *UpdateTrafficPolicyCommentRequest) (*UpdateTrafficPolicyCommentResponse, error) {

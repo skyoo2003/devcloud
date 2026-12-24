@@ -3,8 +3,11 @@
 package inspectorscan
 
 type ScanSbomRequest struct {
-	OutputFormat string      `json:"outputFormat" xml:"outputFormat"`
-	Sbom         interface{} `json:"sbom" xml:"sbom"`
+	OutputFormat        string      `json:"outputFormat" xml:"outputFormat"`
+	Sbom                interface{} `json:"sbom" xml:"sbom"`
+	ScanDuplicates      bool        `json:"scanDuplicates" xml:"scanDuplicates"`
+	Truncated           bool        `json:"truncated" xml:"truncated"`
+	UseVendorAdvisories bool        `json:"useVendorAdvisories" xml:"useVendorAdvisories"`
 }
 
 type ScanSbomResponse struct {

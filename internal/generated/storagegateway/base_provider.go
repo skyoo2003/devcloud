@@ -379,6 +379,10 @@ func (b *BaseProvider) UpdateSMBFileShareVisibility(ctx context.Context, input *
 	return nil, fmt.Errorf("UpdateSMBFileShareVisibility: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateSMBLdapsSettings(ctx context.Context, input *UpdateSMBLdapsSettingsInput) (*UpdateSMBLdapsSettingsOutput, error) {
+	return nil, fmt.Errorf("UpdateSMBLdapsSettings: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateSMBLocalGroups(ctx context.Context, input *UpdateSMBLocalGroupsInput) (*UpdateSMBLocalGroupsOutput, error) {
 	return nil, fmt.Errorf("UpdateSMBLocalGroups: %w", ErrNotImplemented)
 }

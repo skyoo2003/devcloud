@@ -12,6 +12,37 @@ type APIKeyConnectionMetadata struct {
 	Email        string `json:"email" xml:"Email"`
 }
 
+type AccessControlApplication struct {
+	ApplicationId                    string                     `json:"applicationId" xml:"ApplicationId"`
+	Arn                              string                     `json:"arn" xml:"Arn"`
+	AuthenticationType               string                     `json:"authenticationType" xml:"AuthenticationType"`
+	CreatedTime                      time.Time                  `json:"createdTime" xml:"CreatedTime"`
+	Description                      string                     `json:"description" xml:"Description"`
+	IdcApplicationArn                string                     `json:"idcApplicationArn" xml:"IdcApplicationArn"`
+	IdpAuthorizingConfiguration      *IdpAuthorizingConfig      `json:"idpAuthorizingConfiguration" xml:"IdpAuthorizingConfiguration"`
+	LastUpdatedTime                  time.Time                  `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	Name                             string                     `json:"name" xml:"Name"`
+	Namespace                        string                     `json:"namespace" xml:"Namespace"`
+	QuickAuthenticationConfiguration *QuickAuthenticationConfig `json:"quickAuthenticationConfiguration" xml:"QuickAuthenticationConfiguration"`
+	Status                           string                     `json:"status" xml:"Status"`
+	TenantUrl                        string                     `json:"tenantUrl" xml:"TenantUrl"`
+}
+
+type AccessControlApplicationSummary struct {
+	ApplicationId                    string                       `json:"applicationId" xml:"ApplicationId"`
+	Arn                              string                       `json:"arn" xml:"Arn"`
+	AuthenticationType               string                       `json:"authenticationType" xml:"AuthenticationType"`
+	CreatedTime                      time.Time                    `json:"createdTime" xml:"CreatedTime"`
+	Description                      string                       `json:"description" xml:"Description"`
+	IdpAuthorizingConfiguration      *IdpAuthorizingConfigSummary `json:"idpAuthorizingConfiguration" xml:"IdpAuthorizingConfiguration"`
+	LastUpdatedTime                  time.Time                    `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	Name                             string                       `json:"name" xml:"Name"`
+	Namespace                        string                       `json:"namespace" xml:"Namespace"`
+	QuickAuthenticationConfiguration *QuickAuthenticationConfig   `json:"quickAuthenticationConfiguration" xml:"QuickAuthenticationConfiguration"`
+	Status                           string                       `json:"status" xml:"Status"`
+	TenantUrl                        string                       `json:"tenantUrl" xml:"TenantUrl"`
+}
+
 type AccessControlConfiguration struct {
 	IsACLEnabled bool `json:"isACLEnabled" xml:"isACLEnabled"`
 }
@@ -901,6 +932,28 @@ type BatchDeleteKnowledgeBaseSuccess struct {
 	KnowledgeBaseId  string `json:"knowledgeBaseId" xml:"KnowledgeBaseId"`
 }
 
+type BatchDeletePolicyAssignmentByPolicyRequest struct {
+	AccountId     string                                                      `json:"accountId" xml:"AccountId"`
+	PolicyArn     string                                                      `json:"policyArn" xml:"PolicyArn"`
+	PrincipalArns BatchDeletePolicyAssignmentByPolicyRequestPrincipalArnsList `json:"principalArns" xml:"PrincipalArns"`
+}
+
+type BatchDeletePolicyAssignmentByPolicyResponse struct {
+	Errors    BatchDeletePolicyAssignmentErrorList   `json:"errors" xml:"Errors"`
+	PolicyArn string                                 `json:"policyArn" xml:"PolicyArn"`
+	Success   BatchDeletePolicyAssignmentSuccessList `json:"success" xml:"Success"`
+}
+
+type BatchDeletePolicyAssignmentError struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+	PrincipalArn string `json:"principalArn" xml:"PrincipalArn"`
+}
+
+type BatchDeletePolicyAssignmentSuccess struct {
+	PrincipalArn string `json:"principalArn" xml:"PrincipalArn"`
+}
+
 type BatchDeleteTopicReviewedAnswerRequest struct {
 	AnswerIds    AnswerIds `json:"answerIds" xml:"AnswerIds"`
 	AwsAccountId string    `json:"awsAccountId" xml:"AwsAccountId"`
@@ -933,6 +986,30 @@ type BatchDescribeUserLimitsRequest struct {
 type BatchDescribeUserLimitsResponse struct {
 	Errors     BatchDescribeUserLimitsErrorList `json:"errors" xml:"errors"`
 	UserLimits UserLimitsList                   `json:"userLimits" xml:"userLimits"`
+}
+
+type BatchPutPolicyAssignmentByPolicyRequest struct {
+	AccountId   string                                                 `json:"accountId" xml:"AccountId"`
+	Assignments BatchPutPolicyAssignmentByPolicyRequestAssignmentsList `json:"assignments" xml:"Assignments"`
+	PolicyArn   string                                                 `json:"policyArn" xml:"PolicyArn"`
+}
+
+type BatchPutPolicyAssignmentByPolicyResponse struct {
+	Errors    BatchPutPolicyAssignmentErrorList   `json:"errors" xml:"Errors"`
+	PolicyArn string                              `json:"policyArn" xml:"PolicyArn"`
+	Success   BatchPutPolicyAssignmentSuccessList `json:"success" xml:"Success"`
+}
+
+type BatchPutPolicyAssignmentError struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+	PrincipalArn string `json:"principalArn" xml:"PrincipalArn"`
+}
+
+type BatchPutPolicyAssignmentSuccess struct {
+	PrincipalArn      string `json:"principalArn" xml:"PrincipalArn"`
+	ReplacedPolicyArn string `json:"replacedPolicyArn" xml:"ReplacedPolicyArn"`
+	Revision          int64  `json:"revision" xml:"Revision"`
 }
 
 type BigQueryParameters struct {
@@ -1130,285 +1207,665 @@ type CancelIngestionResponse struct {
 }
 
 type Capabilities struct {
-	AccessAppsNativeDataStore                  string `json:"accessAppsNativeDataStore" xml:"AccessAppsNativeDataStore"`
-	Action                                     string `json:"action" xml:"Action"`
-	AddOrRunAnomalyDetectionForAnalyses        string `json:"addOrRunAnomalyDetectionForAnalyses" xml:"AddOrRunAnomalyDetectionForAnalyses"`
-	AmazonBedrockARSAction                     string `json:"amazonBedrockARSAction" xml:"AmazonBedrockARSAction"`
-	AmazonBedrockFSAction                      string `json:"amazonBedrockFSAction" xml:"AmazonBedrockFSAction"`
-	AmazonBedrockKRSAction                     string `json:"amazonBedrockKRSAction" xml:"AmazonBedrockKRSAction"`
-	AmazonSThreeAction                         string `json:"amazonSThreeAction" xml:"AmazonSThreeAction"`
-	Analysis                                   string `json:"analysis" xml:"Analysis"`
-	ApproveFlowShareRequests                   string `json:"approveFlowShareRequests" xml:"ApproveFlowShareRequests"`
-	Apps                                       string `json:"apps" xml:"Apps"`
-	AsanaAction                                string `json:"asanaAction" xml:"AsanaAction"`
-	Automate                                   string `json:"automate" xml:"Automate"`
-	BambooHRAction                             string `json:"bambooHRAction" xml:"BambooHRAction"`
-	BedrockManagedKnowledgeBase                string `json:"bedrockManagedKnowledgeBase" xml:"BedrockManagedKnowledgeBase"`
-	BoxAgentAction                             string `json:"boxAgentAction" xml:"BoxAgentAction"`
-	BoxKnowledgeBase                           string `json:"boxKnowledgeBase" xml:"BoxKnowledgeBase"`
-	BuildCalculatedFieldWithQ                  string `json:"buildCalculatedFieldWithQ" xml:"BuildCalculatedFieldWithQ"`
-	CanvaAgentAction                           string `json:"canvaAgentAction" xml:"CanvaAgentAction"`
-	ChatAgent                                  string `json:"chatAgent" xml:"ChatAgent"`
-	ComprehendAction                           string `json:"comprehendAction" xml:"ComprehendAction"`
-	ComprehendMedicalAction                    string `json:"comprehendMedicalAction" xml:"ComprehendMedicalAction"`
-	ConfluenceAction                           string `json:"confluenceAction" xml:"ConfluenceAction"`
-	ConfluenceKnowledgeBase                    string `json:"confluenceKnowledgeBase" xml:"ConfluenceKnowledgeBase"`
-	CreateAndUpdateAmazonBedrockARSAction      string `json:"createAndUpdateAmazonBedrockARSAction" xml:"CreateAndUpdateAmazonBedrockARSAction"`
-	CreateAndUpdateAmazonBedrockFSAction       string `json:"createAndUpdateAmazonBedrockFSAction" xml:"CreateAndUpdateAmazonBedrockFSAction"`
-	CreateAndUpdateAmazonBedrockKRSAction      string `json:"createAndUpdateAmazonBedrockKRSAction" xml:"CreateAndUpdateAmazonBedrockKRSAction"`
-	CreateAndUpdateAmazonSThreeAction          string `json:"createAndUpdateAmazonSThreeAction" xml:"CreateAndUpdateAmazonSThreeAction"`
-	CreateAndUpdateApps                        string `json:"createAndUpdateApps" xml:"CreateAndUpdateApps"`
-	CreateAndUpdateAsanaAction                 string `json:"createAndUpdateAsanaAction" xml:"CreateAndUpdateAsanaAction"`
-	CreateAndUpdateBambooHRAction              string `json:"createAndUpdateBambooHRAction" xml:"CreateAndUpdateBambooHRAction"`
-	CreateAndUpdateBedrockManagedKnowledgeBase string `json:"createAndUpdateBedrockManagedKnowledgeBase" xml:"CreateAndUpdateBedrockManagedKnowledgeBase"`
-	CreateAndUpdateBoxAgentAction              string `json:"createAndUpdateBoxAgentAction" xml:"CreateAndUpdateBoxAgentAction"`
-	CreateAndUpdateBoxKnowledgeBase            string `json:"createAndUpdateBoxKnowledgeBase" xml:"CreateAndUpdateBoxKnowledgeBase"`
-	CreateAndUpdateCanvaAgentAction            string `json:"createAndUpdateCanvaAgentAction" xml:"CreateAndUpdateCanvaAgentAction"`
-	CreateAndUpdateComprehendAction            string `json:"createAndUpdateComprehendAction" xml:"CreateAndUpdateComprehendAction"`
-	CreateAndUpdateComprehendMedicalAction     string `json:"createAndUpdateComprehendMedicalAction" xml:"CreateAndUpdateComprehendMedicalAction"`
-	CreateAndUpdateConfluenceAction            string `json:"createAndUpdateConfluenceAction" xml:"CreateAndUpdateConfluenceAction"`
-	CreateAndUpdateConfluenceKnowledgeBase     string `json:"createAndUpdateConfluenceKnowledgeBase" xml:"CreateAndUpdateConfluenceKnowledgeBase"`
-	CreateAndUpdateDashboardEmailReports       string `json:"createAndUpdateDashboardEmailReports" xml:"CreateAndUpdateDashboardEmailReports"`
-	CreateAndUpdateDataSources                 string `json:"createAndUpdateDataSources" xml:"CreateAndUpdateDataSources"`
-	CreateAndUpdateDatasets                    string `json:"createAndUpdateDatasets" xml:"CreateAndUpdateDatasets"`
-	CreateAndUpdateFactSetAction               string `json:"createAndUpdateFactSetAction" xml:"CreateAndUpdateFactSetAction"`
-	CreateAndUpdateGenericHTTPAction           string `json:"createAndUpdateGenericHTTPAction" xml:"CreateAndUpdateGenericHTTPAction"`
-	CreateAndUpdateGithubAction                string `json:"createAndUpdateGithubAction" xml:"CreateAndUpdateGithubAction"`
-	CreateAndUpdateGoogleCalendarAction        string `json:"createAndUpdateGoogleCalendarAction" xml:"CreateAndUpdateGoogleCalendarAction"`
-	CreateAndUpdateGoogleDriveKnowledgeBase    string `json:"createAndUpdateGoogleDriveKnowledgeBase" xml:"CreateAndUpdateGoogleDriveKnowledgeBase"`
-	CreateAndUpdateHubspotAction               string `json:"createAndUpdateHubspotAction" xml:"CreateAndUpdateHubspotAction"`
-	CreateAndUpdateHuggingFaceAction           string `json:"createAndUpdateHuggingFaceAction" xml:"CreateAndUpdateHuggingFaceAction"`
-	CreateAndUpdateIDCKnowledgeBase            string `json:"createAndUpdateIDCKnowledgeBase" xml:"CreateAndUpdateIDCKnowledgeBase"`
-	CreateAndUpdateIntercomAction              string `json:"createAndUpdateIntercomAction" xml:"CreateAndUpdateIntercomAction"`
-	CreateAndUpdateJiraAction                  string `json:"createAndUpdateJiraAction" xml:"CreateAndUpdateJiraAction"`
-	CreateAndUpdateKnowledgeBases              string `json:"createAndUpdateKnowledgeBases" xml:"CreateAndUpdateKnowledgeBases"`
-	CreateAndUpdateLinearAction                string `json:"createAndUpdateLinearAction" xml:"CreateAndUpdateLinearAction"`
-	CreateAndUpdateMCPAction                   string `json:"createAndUpdateMCPAction" xml:"CreateAndUpdateMCPAction"`
-	CreateAndUpdateMSExchangeAction            string `json:"createAndUpdateMSExchangeAction" xml:"CreateAndUpdateMSExchangeAction"`
-	CreateAndUpdateMSTeamsAction               string `json:"createAndUpdateMSTeamsAction" xml:"CreateAndUpdateMSTeamsAction"`
-	CreateAndUpdateMondayAction                string `json:"createAndUpdateMondayAction" xml:"CreateAndUpdateMondayAction"`
-	CreateAndUpdateNewRelicAction              string `json:"createAndUpdateNewRelicAction" xml:"CreateAndUpdateNewRelicAction"`
-	CreateAndUpdateNotionAction                string `json:"createAndUpdateNotionAction" xml:"CreateAndUpdateNotionAction"`
-	CreateAndUpdateOneDriveAction              string `json:"createAndUpdateOneDriveAction" xml:"CreateAndUpdateOneDriveAction"`
-	CreateAndUpdateOneDriveKnowledgeBase       string `json:"createAndUpdateOneDriveKnowledgeBase" xml:"CreateAndUpdateOneDriveKnowledgeBase"`
-	CreateAndUpdateOpenAPIAction               string `json:"createAndUpdateOpenAPIAction" xml:"CreateAndUpdateOpenAPIAction"`
-	CreateAndUpdatePagerDutyAction             string `json:"createAndUpdatePagerDutyAction" xml:"CreateAndUpdatePagerDutyAction"`
-	CreateAndUpdateQBusinessKnowledgeBase      string `json:"createAndUpdateQBusinessKnowledgeBase" xml:"CreateAndUpdateQBusinessKnowledgeBase"`
-	CreateAndUpdateS3KnowledgeBase             string `json:"createAndUpdateS3KnowledgeBase" xml:"CreateAndUpdateS3KnowledgeBase"`
-	CreateAndUpdateSAPBillOfMaterialAction     string `json:"createAndUpdateSAPBillOfMaterialAction" xml:"CreateAndUpdateSAPBillOfMaterialAction"`
-	CreateAndUpdateSAPBusinessPartnerAction    string `json:"createAndUpdateSAPBusinessPartnerAction" xml:"CreateAndUpdateSAPBusinessPartnerAction"`
-	CreateAndUpdateSAPMaterialStockAction      string `json:"createAndUpdateSAPMaterialStockAction" xml:"CreateAndUpdateSAPMaterialStockAction"`
-	CreateAndUpdateSAPPhysicalInventoryAction  string `json:"createAndUpdateSAPPhysicalInventoryAction" xml:"CreateAndUpdateSAPPhysicalInventoryAction"`
-	CreateAndUpdateSAPProductMasterDataAction  string `json:"createAndUpdateSAPProductMasterDataAction" xml:"CreateAndUpdateSAPProductMasterDataAction"`
-	CreateAndUpdateSalesforceAction            string `json:"createAndUpdateSalesforceAction" xml:"CreateAndUpdateSalesforceAction"`
-	CreateAndUpdateSandPGMIAction              string `json:"createAndUpdateSandPGMIAction" xml:"CreateAndUpdateSandPGMIAction"`
-	CreateAndUpdateSandPGlobalEnergyAction     string `json:"createAndUpdateSandPGlobalEnergyAction" xml:"CreateAndUpdateSandPGlobalEnergyAction"`
-	CreateAndUpdateServiceNowAction            string `json:"createAndUpdateServiceNowAction" xml:"CreateAndUpdateServiceNowAction"`
-	CreateAndUpdateSharePointAction            string `json:"createAndUpdateSharePointAction" xml:"CreateAndUpdateSharePointAction"`
-	CreateAndUpdateSharePointKnowledgeBase     string `json:"createAndUpdateSharePointKnowledgeBase" xml:"CreateAndUpdateSharePointKnowledgeBase"`
-	CreateAndUpdateSlackAction                 string `json:"createAndUpdateSlackAction" xml:"CreateAndUpdateSlackAction"`
-	CreateAndUpdateSmartsheetAction            string `json:"createAndUpdateSmartsheetAction" xml:"CreateAndUpdateSmartsheetAction"`
-	CreateAndUpdateTextractAction              string `json:"createAndUpdateTextractAction" xml:"CreateAndUpdateTextractAction"`
-	CreateAndUpdateThemes                      string `json:"createAndUpdateThemes" xml:"CreateAndUpdateThemes"`
-	CreateAndUpdateThresholdAlerts             string `json:"createAndUpdateThresholdAlerts" xml:"CreateAndUpdateThresholdAlerts"`
-	CreateAndUpdateWebCrawlerKnowledgeBase     string `json:"createAndUpdateWebCrawlerKnowledgeBase" xml:"CreateAndUpdateWebCrawlerKnowledgeBase"`
-	CreateAndUpdateZendeskAction               string `json:"createAndUpdateZendeskAction" xml:"CreateAndUpdateZendeskAction"`
-	CreateChatAgents                           string `json:"createChatAgents" xml:"CreateChatAgents"`
-	CreateDashboardExecutiveSummaryWithQ       string `json:"createDashboardExecutiveSummaryWithQ" xml:"CreateDashboardExecutiveSummaryWithQ"`
-	CreateSPICEDataset                         string `json:"createSPICEDataset" xml:"CreateSPICEDataset"`
-	CreateSharedFolders                        string `json:"createSharedFolders" xml:"CreateSharedFolders"`
-	CreateSpaces                               string `json:"createSpaces" xml:"CreateSpaces"`
-	Dashboard                                  string `json:"dashboard" xml:"Dashboard"`
-	EditVisualWithQ                            string `json:"editVisualWithQ" xml:"EditVisualWithQ"`
-	ExportToCsv                                string `json:"exportToCsv" xml:"ExportToCsv"`
-	ExportToCsvInScheduledReports              string `json:"exportToCsvInScheduledReports" xml:"ExportToCsvInScheduledReports"`
-	ExportToExcel                              string `json:"exportToExcel" xml:"ExportToExcel"`
-	ExportToExcelInScheduledReports            string `json:"exportToExcelInScheduledReports" xml:"ExportToExcelInScheduledReports"`
-	ExportToPdf                                string `json:"exportToPdf" xml:"ExportToPdf"`
-	ExportToPdfInScheduledReports              string `json:"exportToPdfInScheduledReports" xml:"ExportToPdfInScheduledReports"`
-	Extension                                  string `json:"extension" xml:"Extension"`
-	FactSetAction                              string `json:"factSetAction" xml:"FactSetAction"`
-	Flow                                       string `json:"flow" xml:"Flow"`
-	GenerateAnalyses                           string `json:"generateAnalyses" xml:"GenerateAnalyses"`
-	GenericHTTPAction                          string `json:"genericHTTPAction" xml:"GenericHTTPAction"`
-	GithubAction                               string `json:"githubAction" xml:"GithubAction"`
-	GoogleCalendarAction                       string `json:"googleCalendarAction" xml:"GoogleCalendarAction"`
-	GoogleDriveKnowledgeBase                   string `json:"googleDriveKnowledgeBase" xml:"GoogleDriveKnowledgeBase"`
-	HubspotAction                              string `json:"hubspotAction" xml:"HubspotAction"`
-	HuggingFaceAction                          string `json:"huggingFaceAction" xml:"HuggingFaceAction"`
-	IDCKnowledgeBase                           string `json:"iDCKnowledgeBase" xml:"IDCKnowledgeBase"`
-	InboundEmailTrigger                        string `json:"inboundEmailTrigger" xml:"InboundEmailTrigger"`
-	IncludeContentInScheduledReportsEmail      string `json:"includeContentInScheduledReportsEmail" xml:"IncludeContentInScheduledReportsEmail"`
-	IntercomAction                             string `json:"intercomAction" xml:"IntercomAction"`
-	InvokeAppsAIInference                      string `json:"invokeAppsAIInference" xml:"InvokeAppsAIInference"`
-	JiraAction                                 string `json:"jiraAction" xml:"JiraAction"`
-	KnowledgeBase                              string `json:"knowledgeBase" xml:"KnowledgeBase"`
-	LinearAction                               string `json:"linearAction" xml:"LinearAction"`
-	MCPAction                                  string `json:"mCPAction" xml:"MCPAction"`
-	MSExchangeAction                           string `json:"mSExchangeAction" xml:"MSExchangeAction"`
-	MSTeamsAction                              string `json:"mSTeamsAction" xml:"MSTeamsAction"`
-	ManageSharedFolders                        string `json:"manageSharedFolders" xml:"ManageSharedFolders"`
-	MondayAction                               string `json:"mondayAction" xml:"MondayAction"`
-	NewRelicAction                             string `json:"newRelicAction" xml:"NewRelicAction"`
-	NotionAction                               string `json:"notionAction" xml:"NotionAction"`
-	OneDriveAction                             string `json:"oneDriveAction" xml:"OneDriveAction"`
-	OneDriveKnowledgeBase                      string `json:"oneDriveKnowledgeBase" xml:"OneDriveKnowledgeBase"`
-	OpenAPIAction                              string `json:"openAPIAction" xml:"OpenAPIAction"`
-	PagerDutyAction                            string `json:"pagerDutyAction" xml:"PagerDutyAction"`
-	PerformFlowUiTask                          string `json:"performFlowUiTask" xml:"PerformFlowUiTask"`
-	PrintReports                               string `json:"printReports" xml:"PrintReports"`
-	PublishWithoutApproval                     string `json:"publishWithoutApproval" xml:"PublishWithoutApproval"`
-	QBusinessKnowledgeBase                     string `json:"qBusinessKnowledgeBase" xml:"QBusinessKnowledgeBase"`
-	QuickEventTrigger                          string `json:"quickEventTrigger" xml:"QuickEventTrigger"`
-	RenameSharedFolders                        string `json:"renameSharedFolders" xml:"RenameSharedFolders"`
-	Research                                   string `json:"research" xml:"Research"`
-	S3KnowledgeBase                            string `json:"s3KnowledgeBase" xml:"S3KnowledgeBase"`
-	SAPBillOfMaterialAction                    string `json:"sAPBillOfMaterialAction" xml:"SAPBillOfMaterialAction"`
-	SAPBusinessPartnerAction                   string `json:"sAPBusinessPartnerAction" xml:"SAPBusinessPartnerAction"`
-	SAPMaterialStockAction                     string `json:"sAPMaterialStockAction" xml:"SAPMaterialStockAction"`
-	SAPPhysicalInventoryAction                 string `json:"sAPPhysicalInventoryAction" xml:"SAPPhysicalInventoryAction"`
-	SAPProductMasterDataAction                 string `json:"sAPProductMasterDataAction" xml:"SAPProductMasterDataAction"`
-	SalesforceAction                           string `json:"salesforceAction" xml:"SalesforceAction"`
-	SandPGMIAction                             string `json:"sandPGMIAction" xml:"SandPGMIAction"`
-	SandPGlobalEnergyAction                    string `json:"sandPGlobalEnergyAction" xml:"SandPGlobalEnergyAction"`
-	Scenario                                   string `json:"scenario" xml:"Scenario"`
-	ScheduleTrigger                            string `json:"scheduleTrigger" xml:"ScheduleTrigger"`
-	SelfUpgradeUserRole                        string `json:"selfUpgradeUserRole" xml:"SelfUpgradeUserRole"`
-	ServiceNowAction                           string `json:"serviceNowAction" xml:"ServiceNowAction"`
-	ShareAmazonBedrockARSAction                string `json:"shareAmazonBedrockARSAction" xml:"ShareAmazonBedrockARSAction"`
-	ShareAmazonBedrockFSAction                 string `json:"shareAmazonBedrockFSAction" xml:"ShareAmazonBedrockFSAction"`
-	ShareAmazonBedrockKRSAction                string `json:"shareAmazonBedrockKRSAction" xml:"ShareAmazonBedrockKRSAction"`
-	ShareAmazonSThreeAction                    string `json:"shareAmazonSThreeAction" xml:"ShareAmazonSThreeAction"`
-	ShareAnalyses                              string `json:"shareAnalyses" xml:"ShareAnalyses"`
-	ShareApps                                  string `json:"shareApps" xml:"ShareApps"`
-	ShareAsanaAction                           string `json:"shareAsanaAction" xml:"ShareAsanaAction"`
-	ShareBambooHRAction                        string `json:"shareBambooHRAction" xml:"ShareBambooHRAction"`
-	ShareBedrockManagedKnowledgeBase           string `json:"shareBedrockManagedKnowledgeBase" xml:"ShareBedrockManagedKnowledgeBase"`
-	ShareBoxAgentAction                        string `json:"shareBoxAgentAction" xml:"ShareBoxAgentAction"`
-	ShareBoxKnowledgeBase                      string `json:"shareBoxKnowledgeBase" xml:"ShareBoxKnowledgeBase"`
-	ShareCanvaAgentAction                      string `json:"shareCanvaAgentAction" xml:"ShareCanvaAgentAction"`
-	ShareChatAgents                            string `json:"shareChatAgents" xml:"ShareChatAgents"`
-	ShareComprehendAction                      string `json:"shareComprehendAction" xml:"ShareComprehendAction"`
-	ShareComprehendMedicalAction               string `json:"shareComprehendMedicalAction" xml:"ShareComprehendMedicalAction"`
-	ShareConfluenceAction                      string `json:"shareConfluenceAction" xml:"ShareConfluenceAction"`
-	ShareConfluenceKnowledgeBase               string `json:"shareConfluenceKnowledgeBase" xml:"ShareConfluenceKnowledgeBase"`
-	ShareDashboards                            string `json:"shareDashboards" xml:"ShareDashboards"`
-	ShareDataSources                           string `json:"shareDataSources" xml:"ShareDataSources"`
-	ShareDatasets                              string `json:"shareDatasets" xml:"ShareDatasets"`
-	ShareFactSetAction                         string `json:"shareFactSetAction" xml:"ShareFactSetAction"`
-	ShareGenericHTTPAction                     string `json:"shareGenericHTTPAction" xml:"ShareGenericHTTPAction"`
-	ShareGithubAction                          string `json:"shareGithubAction" xml:"ShareGithubAction"`
-	ShareGoogleCalendarAction                  string `json:"shareGoogleCalendarAction" xml:"ShareGoogleCalendarAction"`
-	ShareGoogleDriveKnowledgeBase              string `json:"shareGoogleDriveKnowledgeBase" xml:"ShareGoogleDriveKnowledgeBase"`
-	ShareHubspotAction                         string `json:"shareHubspotAction" xml:"ShareHubspotAction"`
-	ShareHuggingFaceAction                     string `json:"shareHuggingFaceAction" xml:"ShareHuggingFaceAction"`
-	ShareIDCKnowledgeBase                      string `json:"shareIDCKnowledgeBase" xml:"ShareIDCKnowledgeBase"`
-	ShareIntercomAction                        string `json:"shareIntercomAction" xml:"ShareIntercomAction"`
-	ShareJiraAction                            string `json:"shareJiraAction" xml:"ShareJiraAction"`
-	ShareKnowledgeBases                        string `json:"shareKnowledgeBases" xml:"ShareKnowledgeBases"`
-	ShareLinearAction                          string `json:"shareLinearAction" xml:"ShareLinearAction"`
-	ShareMCPAction                             string `json:"shareMCPAction" xml:"ShareMCPAction"`
-	ShareMSExchangeAction                      string `json:"shareMSExchangeAction" xml:"ShareMSExchangeAction"`
-	ShareMSTeamsAction                         string `json:"shareMSTeamsAction" xml:"ShareMSTeamsAction"`
-	ShareMondayAction                          string `json:"shareMondayAction" xml:"ShareMondayAction"`
-	ShareNewRelicAction                        string `json:"shareNewRelicAction" xml:"ShareNewRelicAction"`
-	ShareNotionAction                          string `json:"shareNotionAction" xml:"ShareNotionAction"`
-	ShareOneDriveAction                        string `json:"shareOneDriveAction" xml:"ShareOneDriveAction"`
-	ShareOneDriveKnowledgeBase                 string `json:"shareOneDriveKnowledgeBase" xml:"ShareOneDriveKnowledgeBase"`
-	ShareOpenAPIAction                         string `json:"shareOpenAPIAction" xml:"ShareOpenAPIAction"`
-	SharePagerDutyAction                       string `json:"sharePagerDutyAction" xml:"SharePagerDutyAction"`
-	SharePointAction                           string `json:"sharePointAction" xml:"SharePointAction"`
-	SharePointKnowledgeBase                    string `json:"sharePointKnowledgeBase" xml:"SharePointKnowledgeBase"`
-	ShareQBusinessKnowledgeBase                string `json:"shareQBusinessKnowledgeBase" xml:"ShareQBusinessKnowledgeBase"`
-	ShareS3KnowledgeBase                       string `json:"shareS3KnowledgeBase" xml:"ShareS3KnowledgeBase"`
-	ShareSAPBillOfMaterialAction               string `json:"shareSAPBillOfMaterialAction" xml:"ShareSAPBillOfMaterialAction"`
-	ShareSAPBusinessPartnerAction              string `json:"shareSAPBusinessPartnerAction" xml:"ShareSAPBusinessPartnerAction"`
-	ShareSAPMaterialStockAction                string `json:"shareSAPMaterialStockAction" xml:"ShareSAPMaterialStockAction"`
-	ShareSAPPhysicalInventoryAction            string `json:"shareSAPPhysicalInventoryAction" xml:"ShareSAPPhysicalInventoryAction"`
-	ShareSAPProductMasterDataAction            string `json:"shareSAPProductMasterDataAction" xml:"ShareSAPProductMasterDataAction"`
-	ShareSalesforceAction                      string `json:"shareSalesforceAction" xml:"ShareSalesforceAction"`
-	ShareSandPGMIAction                        string `json:"shareSandPGMIAction" xml:"ShareSandPGMIAction"`
-	ShareSandPGlobalEnergyAction               string `json:"shareSandPGlobalEnergyAction" xml:"ShareSandPGlobalEnergyAction"`
-	ShareServiceNowAction                      string `json:"shareServiceNowAction" xml:"ShareServiceNowAction"`
-	ShareSharePointAction                      string `json:"shareSharePointAction" xml:"ShareSharePointAction"`
-	ShareSharePointKnowledgeBase               string `json:"shareSharePointKnowledgeBase" xml:"ShareSharePointKnowledgeBase"`
-	ShareSlackAction                           string `json:"shareSlackAction" xml:"ShareSlackAction"`
-	ShareSmartsheetAction                      string `json:"shareSmartsheetAction" xml:"ShareSmartsheetAction"`
-	ShareSpaces                                string `json:"shareSpaces" xml:"ShareSpaces"`
-	ShareTextractAction                        string `json:"shareTextractAction" xml:"ShareTextractAction"`
-	ShareWebCrawlerKnowledgeBase               string `json:"shareWebCrawlerKnowledgeBase" xml:"ShareWebCrawlerKnowledgeBase"`
-	ShareZendeskAction                         string `json:"shareZendeskAction" xml:"ShareZendeskAction"`
-	SlackAction                                string `json:"slackAction" xml:"SlackAction"`
-	SmartsheetAction                           string `json:"smartsheetAction" xml:"SmartsheetAction"`
-	Space                                      string `json:"space" xml:"Space"`
-	Story                                      string `json:"story" xml:"Story"`
-	SubscribeDashboardEmailReports             string `json:"subscribeDashboardEmailReports" xml:"SubscribeDashboardEmailReports"`
-	TextractAction                             string `json:"textractAction" xml:"TextractAction"`
-	Topic                                      string `json:"topic" xml:"Topic"`
-	Trigger                                    string `json:"trigger" xml:"Trigger"`
-	UseAgentWebSearch                          string `json:"useAgentWebSearch" xml:"UseAgentWebSearch"`
-	UseAmazonBedrockARSAction                  string `json:"useAmazonBedrockARSAction" xml:"UseAmazonBedrockARSAction"`
-	UseAmazonBedrockFSAction                   string `json:"useAmazonBedrockFSAction" xml:"UseAmazonBedrockFSAction"`
-	UseAmazonBedrockKRSAction                  string `json:"useAmazonBedrockKRSAction" xml:"UseAmazonBedrockKRSAction"`
-	UseAmazonSThreeAction                      string `json:"useAmazonSThreeAction" xml:"UseAmazonSThreeAction"`
-	UseAsanaAction                             string `json:"useAsanaAction" xml:"UseAsanaAction"`
-	UseBambooHRAction                          string `json:"useBambooHRAction" xml:"UseBambooHRAction"`
-	UseBedrockManagedKnowledgeBase             string `json:"useBedrockManagedKnowledgeBase" xml:"UseBedrockManagedKnowledgeBase"`
-	UseBedrockModels                           string `json:"useBedrockModels" xml:"UseBedrockModels"`
-	UseBoxAgentAction                          string `json:"useBoxAgentAction" xml:"UseBoxAgentAction"`
-	UseBoxKnowledgeBase                        string `json:"useBoxKnowledgeBase" xml:"UseBoxKnowledgeBase"`
-	UseBrowserExtension                        string `json:"useBrowserExtension" xml:"UseBrowserExtension"`
-	UseCanvaAgentAction                        string `json:"useCanvaAgentAction" xml:"UseCanvaAgentAction"`
-	UseComprehendAction                        string `json:"useComprehendAction" xml:"UseComprehendAction"`
-	UseComprehendMedicalAction                 string `json:"useComprehendMedicalAction" xml:"UseComprehendMedicalAction"`
-	UseConfluenceAction                        string `json:"useConfluenceAction" xml:"UseConfluenceAction"`
-	UseConfluenceKnowledgeBase                 string `json:"useConfluenceKnowledgeBase" xml:"UseConfluenceKnowledgeBase"`
-	UseExcelAddInExtension                     string `json:"useExcelAddInExtension" xml:"UseExcelAddInExtension"`
-	UseFactSetAction                           string `json:"useFactSetAction" xml:"UseFactSetAction"`
-	UseGenericHTTPAction                       string `json:"useGenericHTTPAction" xml:"UseGenericHTTPAction"`
-	UseGithubAction                            string `json:"useGithubAction" xml:"UseGithubAction"`
-	UseGoogleCalendarAction                    string `json:"useGoogleCalendarAction" xml:"UseGoogleCalendarAction"`
-	UseGoogleDriveKnowledgeBase                string `json:"useGoogleDriveKnowledgeBase" xml:"UseGoogleDriveKnowledgeBase"`
-	UseHubspotAction                           string `json:"useHubspotAction" xml:"UseHubspotAction"`
-	UseHuggingFaceAction                       string `json:"useHuggingFaceAction" xml:"UseHuggingFaceAction"`
-	UseIDCKnowledgeBase                        string `json:"useIDCKnowledgeBase" xml:"UseIDCKnowledgeBase"`
-	UseIntercomAction                          string `json:"useIntercomAction" xml:"UseIntercomAction"`
-	UseJiraAction                              string `json:"useJiraAction" xml:"UseJiraAction"`
-	UseLinearAction                            string `json:"useLinearAction" xml:"UseLinearAction"`
-	UseMCPAction                               string `json:"useMCPAction" xml:"UseMCPAction"`
-	UseMSExchangeAction                        string `json:"useMSExchangeAction" xml:"UseMSExchangeAction"`
-	UseMSTeamsAction                           string `json:"useMSTeamsAction" xml:"UseMSTeamsAction"`
-	UseMondayAction                            string `json:"useMondayAction" xml:"UseMondayAction"`
-	UseNewRelicAction                          string `json:"useNewRelicAction" xml:"UseNewRelicAction"`
-	UseNotionAction                            string `json:"useNotionAction" xml:"UseNotionAction"`
-	UseOneDriveAction                          string `json:"useOneDriveAction" xml:"UseOneDriveAction"`
-	UseOneDriveKnowledgeBase                   string `json:"useOneDriveKnowledgeBase" xml:"UseOneDriveKnowledgeBase"`
-	UseOpenAPIAction                           string `json:"useOpenAPIAction" xml:"UseOpenAPIAction"`
-	UseOutlookAddInExtension                   string `json:"useOutlookAddInExtension" xml:"UseOutlookAddInExtension"`
-	UsePagerDutyAction                         string `json:"usePagerDutyAction" xml:"UsePagerDutyAction"`
-	UsePowerpointAddInExtension                string `json:"usePowerpointAddInExtension" xml:"UsePowerpointAddInExtension"`
-	UseQBusinessKnowledgeBase                  string `json:"useQBusinessKnowledgeBase" xml:"UseQBusinessKnowledgeBase"`
-	UseS3KnowledgeBase                         string `json:"useS3KnowledgeBase" xml:"UseS3KnowledgeBase"`
-	UseSAPBillOfMaterialAction                 string `json:"useSAPBillOfMaterialAction" xml:"UseSAPBillOfMaterialAction"`
-	UseSAPBusinessPartnerAction                string `json:"useSAPBusinessPartnerAction" xml:"UseSAPBusinessPartnerAction"`
-	UseSAPMaterialStockAction                  string `json:"useSAPMaterialStockAction" xml:"UseSAPMaterialStockAction"`
-	UseSAPPhysicalInventoryAction              string `json:"useSAPPhysicalInventoryAction" xml:"UseSAPPhysicalInventoryAction"`
-	UseSAPProductMasterDataAction              string `json:"useSAPProductMasterDataAction" xml:"UseSAPProductMasterDataAction"`
-	UseSalesforceAction                        string `json:"useSalesforceAction" xml:"UseSalesforceAction"`
-	UseSandPGMIAction                          string `json:"useSandPGMIAction" xml:"UseSandPGMIAction"`
-	UseSandPGlobalEnergyAction                 string `json:"useSandPGlobalEnergyAction" xml:"UseSandPGlobalEnergyAction"`
-	UseServiceNowAction                        string `json:"useServiceNowAction" xml:"UseServiceNowAction"`
-	UseSharePointAction                        string `json:"useSharePointAction" xml:"UseSharePointAction"`
-	UseSharePointKnowledgeBase                 string `json:"useSharePointKnowledgeBase" xml:"UseSharePointKnowledgeBase"`
-	UseSlackAction                             string `json:"useSlackAction" xml:"UseSlackAction"`
-	UseSmartsheetAction                        string `json:"useSmartsheetAction" xml:"UseSmartsheetAction"`
-	UseTextractAction                          string `json:"useTextractAction" xml:"UseTextractAction"`
-	UseWebCrawlerKnowledgeBase                 string `json:"useWebCrawlerKnowledgeBase" xml:"UseWebCrawlerKnowledgeBase"`
-	UseWordAddInExtension                      string `json:"useWordAddInExtension" xml:"UseWordAddInExtension"`
-	UseZendeskAction                           string `json:"useZendeskAction" xml:"UseZendeskAction"`
-	ViewAccountSPICECapacity                   string `json:"viewAccountSPICECapacity" xml:"ViewAccountSPICECapacity"`
-	WebCrawlerKnowledgeBase                    string `json:"webCrawlerKnowledgeBase" xml:"WebCrawlerKnowledgeBase"`
-	ZendeskAction                              string `json:"zendeskAction" xml:"ZendeskAction"`
+	ACPAgents                                        string `json:"aCPAgents" xml:"ACPAgents"`
+	AWSEventsCentralAction                           string `json:"aWSEventsCentralAction" xml:"AWSEventsCentralAction"`
+	AccessAppsNativeDataStore                        string `json:"accessAppsNativeDataStore" xml:"AccessAppsNativeDataStore"`
+	Action                                           string `json:"action" xml:"Action"`
+	AddOrRunAnomalyDetectionForAnalyses              string `json:"addOrRunAnomalyDetectionForAnalyses" xml:"AddOrRunAnomalyDetectionForAnalyses"`
+	AdobeAction                                      string `json:"adobeAction" xml:"AdobeAction"`
+	AdobeAnalyticsDataSource                         string `json:"adobeAnalyticsDataSource" xml:"AdobeAnalyticsDataSource"`
+	AirtableAction                                   string `json:"airtableAction" xml:"AirtableAction"`
+	AmazonBedrockARSAction                           string `json:"amazonBedrockARSAction" xml:"AmazonBedrockARSAction"`
+	AmazonBedrockFSAction                            string `json:"amazonBedrockFSAction" xml:"AmazonBedrockFSAction"`
+	AmazonBedrockKRSAction                           string `json:"amazonBedrockKRSAction" xml:"AmazonBedrockKRSAction"`
+	AmazonSThreeAction                               string `json:"amazonSThreeAction" xml:"AmazonSThreeAction"`
+	AmazonSellingPartnerAction                       string `json:"amazonSellingPartnerAction" xml:"AmazonSellingPartnerAction"`
+	AmplitudeAction                                  string `json:"amplitudeAction" xml:"AmplitudeAction"`
+	Analysis                                         string `json:"analysis" xml:"Analysis"`
+	ApproveFlowShareRequests                         string `json:"approveFlowShareRequests" xml:"ApproveFlowShareRequests"`
+	Apps                                             string `json:"apps" xml:"Apps"`
+	AsanaAction                                      string `json:"asanaAction" xml:"AsanaAction"`
+	AthenaDataSource                                 string `json:"athenaDataSource" xml:"AthenaDataSource"`
+	AuroraDataSource                                 string `json:"auroraDataSource" xml:"AuroraDataSource"`
+	Automate                                         string `json:"automate" xml:"Automate"`
+	BambooHRAction                                   string `json:"bambooHRAction" xml:"BambooHRAction"`
+	BedrockManagedKnowledgeBase                      string `json:"bedrockManagedKnowledgeBase" xml:"BedrockManagedKnowledgeBase"`
+	BeeAction                                        string `json:"beeAction" xml:"BeeAction"`
+	BoxAgentAction                                   string `json:"boxAgentAction" xml:"BoxAgentAction"`
+	BoxKnowledgeBase                                 string `json:"boxKnowledgeBase" xml:"BoxKnowledgeBase"`
+	Briefing                                         string `json:"briefing" xml:"Briefing"`
+	BrowserAutomation                                string `json:"browserAutomation" xml:"BrowserAutomation"`
+	BuildCalculatedFieldWithQ                        string `json:"buildCalculatedFieldWithQ" xml:"BuildCalculatedFieldWithQ"`
+	CanvaAgentAction                                 string `json:"canvaAgentAction" xml:"CanvaAgentAction"`
+	ChatAgent                                        string `json:"chatAgent" xml:"ChatAgent"`
+	ChatNotifications                                string `json:"chatNotifications" xml:"ChatNotifications"`
+	CiscoWebexMeetingsAction                         string `json:"ciscoWebexMeetingsAction" xml:"CiscoWebexMeetingsAction"`
+	CiscoWebexVidcastAction                          string `json:"ciscoWebexVidcastAction" xml:"CiscoWebexVidcastAction"`
+	ClioAction                                       string `json:"clioAction" xml:"ClioAction"`
+	CodeExecution                                    string `json:"codeExecution" xml:"CodeExecution"`
+	ComprehendAction                                 string `json:"comprehendAction" xml:"ComprehendAction"`
+	ComprehendMedicalAction                          string `json:"comprehendMedicalAction" xml:"ComprehendMedicalAction"`
+	ConfluenceAction                                 string `json:"confluenceAction" xml:"ConfluenceAction"`
+	ConfluenceKnowledgeBase                          string `json:"confluenceKnowledgeBase" xml:"ConfluenceKnowledgeBase"`
+	CreateAdobeAnalyticsDataSource                   string `json:"createAdobeAnalyticsDataSource" xml:"CreateAdobeAnalyticsDataSource"`
+	CreateAndUpdateAWSEventsCentralAction            string `json:"createAndUpdateAWSEventsCentralAction" xml:"CreateAndUpdateAWSEventsCentralAction"`
+	CreateAndUpdateAdobeAction                       string `json:"createAndUpdateAdobeAction" xml:"CreateAndUpdateAdobeAction"`
+	CreateAndUpdateAirtableAction                    string `json:"createAndUpdateAirtableAction" xml:"CreateAndUpdateAirtableAction"`
+	CreateAndUpdateAmazonBedrockARSAction            string `json:"createAndUpdateAmazonBedrockARSAction" xml:"CreateAndUpdateAmazonBedrockARSAction"`
+	CreateAndUpdateAmazonBedrockFSAction             string `json:"createAndUpdateAmazonBedrockFSAction" xml:"CreateAndUpdateAmazonBedrockFSAction"`
+	CreateAndUpdateAmazonBedrockKRSAction            string `json:"createAndUpdateAmazonBedrockKRSAction" xml:"CreateAndUpdateAmazonBedrockKRSAction"`
+	CreateAndUpdateAmazonSThreeAction                string `json:"createAndUpdateAmazonSThreeAction" xml:"CreateAndUpdateAmazonSThreeAction"`
+	CreateAndUpdateAmazonSellingPartnerAction        string `json:"createAndUpdateAmazonSellingPartnerAction" xml:"CreateAndUpdateAmazonSellingPartnerAction"`
+	CreateAndUpdateAmplitudeAction                   string `json:"createAndUpdateAmplitudeAction" xml:"CreateAndUpdateAmplitudeAction"`
+	CreateAndUpdateApps                              string `json:"createAndUpdateApps" xml:"CreateAndUpdateApps"`
+	CreateAndUpdateAsanaAction                       string `json:"createAndUpdateAsanaAction" xml:"CreateAndUpdateAsanaAction"`
+	CreateAndUpdateBambooHRAction                    string `json:"createAndUpdateBambooHRAction" xml:"CreateAndUpdateBambooHRAction"`
+	CreateAndUpdateBedrockManagedKnowledgeBase       string `json:"createAndUpdateBedrockManagedKnowledgeBase" xml:"CreateAndUpdateBedrockManagedKnowledgeBase"`
+	CreateAndUpdateBeeAction                         string `json:"createAndUpdateBeeAction" xml:"CreateAndUpdateBeeAction"`
+	CreateAndUpdateBoxAgentAction                    string `json:"createAndUpdateBoxAgentAction" xml:"CreateAndUpdateBoxAgentAction"`
+	CreateAndUpdateBoxKnowledgeBase                  string `json:"createAndUpdateBoxKnowledgeBase" xml:"CreateAndUpdateBoxKnowledgeBase"`
+	CreateAndUpdateBrandKit                          string `json:"createAndUpdateBrandKit" xml:"CreateAndUpdateBrandKit"`
+	CreateAndUpdateCanvaAgentAction                  string `json:"createAndUpdateCanvaAgentAction" xml:"CreateAndUpdateCanvaAgentAction"`
+	CreateAndUpdateCiscoWebexMeetingsAction          string `json:"createAndUpdateCiscoWebexMeetingsAction" xml:"CreateAndUpdateCiscoWebexMeetingsAction"`
+	CreateAndUpdateCiscoWebexVidcastAction           string `json:"createAndUpdateCiscoWebexVidcastAction" xml:"CreateAndUpdateCiscoWebexVidcastAction"`
+	CreateAndUpdateClioAction                        string `json:"createAndUpdateClioAction" xml:"CreateAndUpdateClioAction"`
+	CreateAndUpdateComprehendAction                  string `json:"createAndUpdateComprehendAction" xml:"CreateAndUpdateComprehendAction"`
+	CreateAndUpdateComprehendMedicalAction           string `json:"createAndUpdateComprehendMedicalAction" xml:"CreateAndUpdateComprehendMedicalAction"`
+	CreateAndUpdateConfluenceAction                  string `json:"createAndUpdateConfluenceAction" xml:"CreateAndUpdateConfluenceAction"`
+	CreateAndUpdateConfluenceKnowledgeBase           string `json:"createAndUpdateConfluenceKnowledgeBase" xml:"CreateAndUpdateConfluenceKnowledgeBase"`
+	CreateAndUpdateDashboardEmailReports             string `json:"createAndUpdateDashboardEmailReports" xml:"CreateAndUpdateDashboardEmailReports"`
+	CreateAndUpdateDataSources                       string `json:"createAndUpdateDataSources" xml:"CreateAndUpdateDataSources"`
+	CreateAndUpdateDatasets                          string `json:"createAndUpdateDatasets" xml:"CreateAndUpdateDatasets"`
+	CreateAndUpdateDocusignAction                    string `json:"createAndUpdateDocusignAction" xml:"CreateAndUpdateDocusignAction"`
+	CreateAndUpdateDropboxAction                     string `json:"createAndUpdateDropboxAction" xml:"CreateAndUpdateDropboxAction"`
+	CreateAndUpdateDunAndBradstreetAction            string `json:"createAndUpdateDunAndBradstreetAction" xml:"CreateAndUpdateDunAndBradstreetAction"`
+	CreateAndUpdateEpiqAIAction                      string `json:"createAndUpdateEpiqAIAction" xml:"CreateAndUpdateEpiqAIAction"`
+	CreateAndUpdateFactSetAction                     string `json:"createAndUpdateFactSetAction" xml:"CreateAndUpdateFactSetAction"`
+	CreateAndUpdateFigmaAction                       string `json:"createAndUpdateFigmaAction" xml:"CreateAndUpdateFigmaAction"`
+	CreateAndUpdateGenericHTTPAction                 string `json:"createAndUpdateGenericHTTPAction" xml:"CreateAndUpdateGenericHTTPAction"`
+	CreateAndUpdateGithubAction                      string `json:"createAndUpdateGithubAction" xml:"CreateAndUpdateGithubAction"`
+	CreateAndUpdateGmailAction                       string `json:"createAndUpdateGmailAction" xml:"CreateAndUpdateGmailAction"`
+	CreateAndUpdateGongAction                        string `json:"createAndUpdateGongAction" xml:"CreateAndUpdateGongAction"`
+	CreateAndUpdateGoogleAnalyticsAction             string `json:"createAndUpdateGoogleAnalyticsAction" xml:"CreateAndUpdateGoogleAnalyticsAction"`
+	CreateAndUpdateGoogleCalendarAction              string `json:"createAndUpdateGoogleCalendarAction" xml:"CreateAndUpdateGoogleCalendarAction"`
+	CreateAndUpdateGoogleChatAction                  string `json:"createAndUpdateGoogleChatAction" xml:"CreateAndUpdateGoogleChatAction"`
+	CreateAndUpdateGoogleDocsAction                  string `json:"createAndUpdateGoogleDocsAction" xml:"CreateAndUpdateGoogleDocsAction"`
+	CreateAndUpdateGoogleDriveAction                 string `json:"createAndUpdateGoogleDriveAction" xml:"CreateAndUpdateGoogleDriveAction"`
+	CreateAndUpdateGoogleDriveKnowledgeBase          string `json:"createAndUpdateGoogleDriveKnowledgeBase" xml:"CreateAndUpdateGoogleDriveKnowledgeBase"`
+	CreateAndUpdateGoogleMeetAction                  string `json:"createAndUpdateGoogleMeetAction" xml:"CreateAndUpdateGoogleMeetAction"`
+	CreateAndUpdateGoogleSheetsAction                string `json:"createAndUpdateGoogleSheetsAction" xml:"CreateAndUpdateGoogleSheetsAction"`
+	CreateAndUpdateGoogleSlidesAction                string `json:"createAndUpdateGoogleSlidesAction" xml:"CreateAndUpdateGoogleSlidesAction"`
+	CreateAndUpdateHGInsightsAction                  string `json:"createAndUpdateHGInsightsAction" xml:"CreateAndUpdateHGInsightsAction"`
+	CreateAndUpdateHarveyLegalAIAction               string `json:"createAndUpdateHarveyLegalAIAction" xml:"CreateAndUpdateHarveyLegalAIAction"`
+	CreateAndUpdateHubspotAction                     string `json:"createAndUpdateHubspotAction" xml:"CreateAndUpdateHubspotAction"`
+	CreateAndUpdateHuggingFaceAction                 string `json:"createAndUpdateHuggingFaceAction" xml:"CreateAndUpdateHuggingFaceAction"`
+	CreateAndUpdateIDCKnowledgeBase                  string `json:"createAndUpdateIDCKnowledgeBase" xml:"CreateAndUpdateIDCKnowledgeBase"`
+	CreateAndUpdateInformaticaCatalogDiscoveryAction string `json:"createAndUpdateInformaticaCatalogDiscoveryAction" xml:"CreateAndUpdateInformaticaCatalogDiscoveryAction"`
+	CreateAndUpdateInformaticaDataExplorerAction     string `json:"createAndUpdateInformaticaDataExplorerAction" xml:"CreateAndUpdateInformaticaDataExplorerAction"`
+	CreateAndUpdateIntercomAction                    string `json:"createAndUpdateIntercomAction" xml:"CreateAndUpdateIntercomAction"`
+	CreateAndUpdateJiraAction                        string `json:"createAndUpdateJiraAction" xml:"CreateAndUpdateJiraAction"`
+	CreateAndUpdateKnowledgeBases                    string `json:"createAndUpdateKnowledgeBases" xml:"CreateAndUpdateKnowledgeBases"`
+	CreateAndUpdateLegoraAction                      string `json:"createAndUpdateLegoraAction" xml:"CreateAndUpdateLegoraAction"`
+	CreateAndUpdateLinearAction                      string `json:"createAndUpdateLinearAction" xml:"CreateAndUpdateLinearAction"`
+	CreateAndUpdateLocalMCPAction                    string `json:"createAndUpdateLocalMCPAction" xml:"CreateAndUpdateLocalMCPAction"`
+	CreateAndUpdateMCPAction                         string `json:"createAndUpdateMCPAction" xml:"CreateAndUpdateMCPAction"`
+	CreateAndUpdateMSExchangeAction                  string `json:"createAndUpdateMSExchangeAction" xml:"CreateAndUpdateMSExchangeAction"`
+	CreateAndUpdateMSTeamsAction                     string `json:"createAndUpdateMSTeamsAction" xml:"CreateAndUpdateMSTeamsAction"`
+	CreateAndUpdateMetaAdsAction                     string `json:"createAndUpdateMetaAdsAction" xml:"CreateAndUpdateMetaAdsAction"`
+	CreateAndUpdateMondayAction                      string `json:"createAndUpdateMondayAction" xml:"CreateAndUpdateMondayAction"`
+	CreateAndUpdateMoodysAction                      string `json:"createAndUpdateMoodysAction" xml:"CreateAndUpdateMoodysAction"`
+	CreateAndUpdateNetDocumentsAction                string `json:"createAndUpdateNetDocumentsAction" xml:"CreateAndUpdateNetDocumentsAction"`
+	CreateAndUpdateNewRelicAction                    string `json:"createAndUpdateNewRelicAction" xml:"CreateAndUpdateNewRelicAction"`
+	CreateAndUpdateNotionAction                      string `json:"createAndUpdateNotionAction" xml:"CreateAndUpdateNotionAction"`
+	CreateAndUpdateOneDriveAction                    string `json:"createAndUpdateOneDriveAction" xml:"CreateAndUpdateOneDriveAction"`
+	CreateAndUpdateOneDriveKnowledgeBase             string `json:"createAndUpdateOneDriveKnowledgeBase" xml:"CreateAndUpdateOneDriveKnowledgeBase"`
+	CreateAndUpdateOneNoteAction                     string `json:"createAndUpdateOneNoteAction" xml:"CreateAndUpdateOneNoteAction"`
+	CreateAndUpdateOpenAPIAction                     string `json:"createAndUpdateOpenAPIAction" xml:"CreateAndUpdateOpenAPIAction"`
+	CreateAndUpdatePagerDutyAction                   string `json:"createAndUpdatePagerDutyAction" xml:"CreateAndUpdatePagerDutyAction"`
+	CreateAndUpdatePagerDutyAgentAction              string `json:"createAndUpdatePagerDutyAgentAction" xml:"CreateAndUpdatePagerDutyAgentAction"`
+	CreateAndUpdateQBusinessKnowledgeBase            string `json:"createAndUpdateQBusinessKnowledgeBase" xml:"CreateAndUpdateQBusinessKnowledgeBase"`
+	CreateAndUpdateQuickBooksAction                  string `json:"createAndUpdateQuickBooksAction" xml:"CreateAndUpdateQuickBooksAction"`
+	CreateAndUpdateS3KnowledgeBase                   string `json:"createAndUpdateS3KnowledgeBase" xml:"CreateAndUpdateS3KnowledgeBase"`
+	CreateAndUpdateSAPBillOfMaterialAction           string `json:"createAndUpdateSAPBillOfMaterialAction" xml:"CreateAndUpdateSAPBillOfMaterialAction"`
+	CreateAndUpdateSAPBusinessPartnerAction          string `json:"createAndUpdateSAPBusinessPartnerAction" xml:"CreateAndUpdateSAPBusinessPartnerAction"`
+	CreateAndUpdateSAPMaterialStockAction            string `json:"createAndUpdateSAPMaterialStockAction" xml:"CreateAndUpdateSAPMaterialStockAction"`
+	CreateAndUpdateSAPPhysicalInventoryAction        string `json:"createAndUpdateSAPPhysicalInventoryAction" xml:"CreateAndUpdateSAPPhysicalInventoryAction"`
+	CreateAndUpdateSAPProductMasterDataAction        string `json:"createAndUpdateSAPProductMasterDataAction" xml:"CreateAndUpdateSAPProductMasterDataAction"`
+	CreateAndUpdateSalesforceAction                  string `json:"createAndUpdateSalesforceAction" xml:"CreateAndUpdateSalesforceAction"`
+	CreateAndUpdateSandPGMIAction                    string `json:"createAndUpdateSandPGMIAction" xml:"CreateAndUpdateSandPGMIAction"`
+	CreateAndUpdateSandPGlobalEnergyAction           string `json:"createAndUpdateSandPGlobalEnergyAction" xml:"CreateAndUpdateSandPGlobalEnergyAction"`
+	CreateAndUpdateServiceNowAction                  string `json:"createAndUpdateServiceNowAction" xml:"CreateAndUpdateServiceNowAction"`
+	CreateAndUpdateSharePointAction                  string `json:"createAndUpdateSharePointAction" xml:"CreateAndUpdateSharePointAction"`
+	CreateAndUpdateSharePointKnowledgeBase           string `json:"createAndUpdateSharePointKnowledgeBase" xml:"CreateAndUpdateSharePointKnowledgeBase"`
+	CreateAndUpdateShopifyAction                     string `json:"createAndUpdateShopifyAction" xml:"CreateAndUpdateShopifyAction"`
+	CreateAndUpdateSlackAction                       string `json:"createAndUpdateSlackAction" xml:"CreateAndUpdateSlackAction"`
+	CreateAndUpdateSmartsheetAction                  string `json:"createAndUpdateSmartsheetAction" xml:"CreateAndUpdateSmartsheetAction"`
+	CreateAndUpdateSnowFlakeAction                   string `json:"createAndUpdateSnowFlakeAction" xml:"CreateAndUpdateSnowFlakeAction"`
+	CreateAndUpdateTableauAction                     string `json:"createAndUpdateTableauAction" xml:"CreateAndUpdateTableauAction"`
+	CreateAndUpdateTextractAction                    string `json:"createAndUpdateTextractAction" xml:"CreateAndUpdateTextractAction"`
+	CreateAndUpdateThemes                            string `json:"createAndUpdateThemes" xml:"CreateAndUpdateThemes"`
+	CreateAndUpdateThresholdAlerts                   string `json:"createAndUpdateThresholdAlerts" xml:"CreateAndUpdateThresholdAlerts"`
+	CreateAndUpdateVeriskAction                      string `json:"createAndUpdateVeriskAction" xml:"CreateAndUpdateVeriskAction"`
+	CreateAndUpdateVisierAgentAction                 string `json:"createAndUpdateVisierAgentAction" xml:"CreateAndUpdateVisierAgentAction"`
+	CreateAndUpdateWebCrawlerKnowledgeBase           string `json:"createAndUpdateWebCrawlerKnowledgeBase" xml:"CreateAndUpdateWebCrawlerKnowledgeBase"`
+	CreateAndUpdateWhatsAppAction                    string `json:"createAndUpdateWhatsAppAction" xml:"CreateAndUpdateWhatsAppAction"`
+	CreateAndUpdateZapierAction                      string `json:"createAndUpdateZapierAction" xml:"CreateAndUpdateZapierAction"`
+	CreateAndUpdateZendeskAction                     string `json:"createAndUpdateZendeskAction" xml:"CreateAndUpdateZendeskAction"`
+	CreateAndUpdateZoomAction                        string `json:"createAndUpdateZoomAction" xml:"CreateAndUpdateZoomAction"`
+	CreateAndUpdateZoomInfoAction                    string `json:"createAndUpdateZoomInfoAction" xml:"CreateAndUpdateZoomInfoAction"`
+	CreateAthenaDataSource                           string `json:"createAthenaDataSource" xml:"CreateAthenaDataSource"`
+	CreateAuroraDataSource                           string `json:"createAuroraDataSource" xml:"CreateAuroraDataSource"`
+	CreateChatAgents                                 string `json:"createChatAgents" xml:"CreateChatAgents"`
+	CreateDashboardExecutiveSummaryWithQ             string `json:"createDashboardExecutiveSummaryWithQ" xml:"CreateDashboardExecutiveSummaryWithQ"`
+	CreateDatabricksDataSource                       string `json:"createDatabricksDataSource" xml:"CreateDatabricksDataSource"`
+	CreateDb2DataSource                              string `json:"createDb2DataSource" xml:"CreateDb2DataSource"`
+	CreateDenodoDataSource                           string `json:"createDenodoDataSource" xml:"CreateDenodoDataSource"`
+	CreateDocumentDbDataSource                       string `json:"createDocumentDbDataSource" xml:"CreateDocumentDbDataSource"`
+	CreateDremioDataSource                           string `json:"createDremioDataSource" xml:"CreateDremioDataSource"`
+	CreateDynamoDbDataSource                         string `json:"createDynamoDbDataSource" xml:"CreateDynamoDbDataSource"`
+	CreateExasolDataSource                           string `json:"createExasolDataSource" xml:"CreateExasolDataSource"`
+	CreateFileDataSource                             string `json:"createFileDataSource" xml:"CreateFileDataSource"`
+	CreateGitHubDataSource                           string `json:"createGitHubDataSource" xml:"CreateGitHubDataSource"`
+	CreateGoogleAnalyticsDataSource                  string `json:"createGoogleAnalyticsDataSource" xml:"CreateGoogleAnalyticsDataSource"`
+	CreateGoogleBigQueryDataSource                   string `json:"createGoogleBigQueryDataSource" xml:"CreateGoogleBigQueryDataSource"`
+	CreateGoogleSheetsDataSource                     string `json:"createGoogleSheetsDataSource" xml:"CreateGoogleSheetsDataSource"`
+	CreateImpalaDataSource                           string `json:"createImpalaDataSource" xml:"CreateImpalaDataSource"`
+	CreateJiraDataSource                             string `json:"createJiraDataSource" xml:"CreateJiraDataSource"`
+	CreateMariaDbDataSource                          string `json:"createMariaDbDataSource" xml:"CreateMariaDbDataSource"`
+	CreateMongoAtlasDataSource                       string `json:"createMongoAtlasDataSource" xml:"CreateMongoAtlasDataSource"`
+	CreateMongoDbDataSource                          string `json:"createMongoDbDataSource" xml:"CreateMongoDbDataSource"`
+	CreateMySqlDataSource                            string `json:"createMySqlDataSource" xml:"CreateMySqlDataSource"`
+	CreateOpenSearchDataSource                       string `json:"createOpenSearchDataSource" xml:"CreateOpenSearchDataSource"`
+	CreateOracleDataSource                           string `json:"createOracleDataSource" xml:"CreateOracleDataSource"`
+	CreatePayPalDataSource                           string `json:"createPayPalDataSource" xml:"CreatePayPalDataSource"`
+	CreatePostgreSqlDataSource                       string `json:"createPostgreSqlDataSource" xml:"CreatePostgreSqlDataSource"`
+	CreatePrestoDataSource                           string `json:"createPrestoDataSource" xml:"CreatePrestoDataSource"`
+	CreateRadiantDataSource                          string `json:"createRadiantDataSource" xml:"CreateRadiantDataSource"`
+	CreateRdsDataSource                              string `json:"createRdsDataSource" xml:"CreateRdsDataSource"`
+	CreateRedshiftAutoDiscoveredDataSource           string `json:"createRedshiftAutoDiscoveredDataSource" xml:"CreateRedshiftAutoDiscoveredDataSource"`
+	CreateRedshiftManualDataSource                   string `json:"createRedshiftManualDataSource" xml:"CreateRedshiftManualDataSource"`
+	CreateS3AnalyticsDataSource                      string `json:"createS3AnalyticsDataSource" xml:"CreateS3AnalyticsDataSource"`
+	CreateS3DataSource                               string `json:"createS3DataSource" xml:"CreateS3DataSource"`
+	CreateS3TablesDataSource                         string `json:"createS3TablesDataSource" xml:"CreateS3TablesDataSource"`
+	CreateSPICEDataset                               string `json:"createSPICEDataset" xml:"CreateSPICEDataset"`
+	CreateSalesforceDataSource                       string `json:"createSalesforceDataSource" xml:"CreateSalesforceDataSource"`
+	CreateSapHanaDataSource                          string `json:"createSapHanaDataSource" xml:"CreateSapHanaDataSource"`
+	CreateServiceNowDataSource                       string `json:"createServiceNowDataSource" xml:"CreateServiceNowDataSource"`
+	CreateSharedFolders                              string `json:"createSharedFolders" xml:"CreateSharedFolders"`
+	CreateSnowflakeDataSource                        string `json:"createSnowflakeDataSource" xml:"CreateSnowflakeDataSource"`
+	CreateSpaces                                     string `json:"createSpaces" xml:"CreateSpaces"`
+	CreateSparkDataSource                            string `json:"createSparkDataSource" xml:"CreateSparkDataSource"`
+	CreateSqlServerDataSource                        string `json:"createSqlServerDataSource" xml:"CreateSqlServerDataSource"`
+	CreateSquareDataSource                           string `json:"createSquareDataSource" xml:"CreateSquareDataSource"`
+	CreateStarburstDataSource                        string `json:"createStarburstDataSource" xml:"CreateStarburstDataSource"`
+	CreateTeradataDataSource                         string `json:"createTeradataDataSource" xml:"CreateTeradataDataSource"`
+	CreateTimestreamDataSource                       string `json:"createTimestreamDataSource" xml:"CreateTimestreamDataSource"`
+	CreateTrinoDataSource                            string `json:"createTrinoDataSource" xml:"CreateTrinoDataSource"`
+	CreateTwitterDataSource                          string `json:"createTwitterDataSource" xml:"CreateTwitterDataSource"`
+	Dashboard                                        string `json:"dashboard" xml:"Dashboard"`
+	DatabricksDataSource                             string `json:"databricksDataSource" xml:"DatabricksDataSource"`
+	Db2DataSource                                    string `json:"db2DataSource" xml:"Db2DataSource"`
+	DenodoDataSource                                 string `json:"denodoDataSource" xml:"DenodoDataSource"`
+	DocumentDbDataSource                             string `json:"documentDbDataSource" xml:"DocumentDbDataSource"`
+	DocusignAction                                   string `json:"docusignAction" xml:"DocusignAction"`
+	DremioDataSource                                 string `json:"dremioDataSource" xml:"DremioDataSource"`
+	DropboxAction                                    string `json:"dropboxAction" xml:"DropboxAction"`
+	DunAndBradstreetAction                           string `json:"dunAndBradstreetAction" xml:"DunAndBradstreetAction"`
+	DynamoDbDataSource                               string `json:"dynamoDbDataSource" xml:"DynamoDbDataSource"`
+	EditVisualWithQ                                  string `json:"editVisualWithQ" xml:"EditVisualWithQ"`
+	EngramBuilder                                    string `json:"engramBuilder" xml:"EngramBuilder"`
+	EpiqAIAction                                     string `json:"epiqAIAction" xml:"EpiqAIAction"`
+	ExasolDataSource                                 string `json:"exasolDataSource" xml:"ExasolDataSource"`
+	ExportToCsv                                      string `json:"exportToCsv" xml:"ExportToCsv"`
+	ExportToCsvInScheduledReports                    string `json:"exportToCsvInScheduledReports" xml:"ExportToCsvInScheduledReports"`
+	ExportToExcel                                    string `json:"exportToExcel" xml:"ExportToExcel"`
+	ExportToExcelInScheduledReports                  string `json:"exportToExcelInScheduledReports" xml:"ExportToExcelInScheduledReports"`
+	ExportToPdf                                      string `json:"exportToPdf" xml:"ExportToPdf"`
+	ExportToPdfInScheduledReports                    string `json:"exportToPdfInScheduledReports" xml:"ExportToPdfInScheduledReports"`
+	Extension                                        string `json:"extension" xml:"Extension"`
+	FactSetAction                                    string `json:"factSetAction" xml:"FactSetAction"`
+	FigmaAction                                      string `json:"figmaAction" xml:"FigmaAction"`
+	FileDataSource                                   string `json:"fileDataSource" xml:"FileDataSource"`
+	Flow                                             string `json:"flow" xml:"Flow"`
+	GenerateAnalyses                                 string `json:"generateAnalyses" xml:"GenerateAnalyses"`
+	GenericHTTPAction                                string `json:"genericHTTPAction" xml:"GenericHTTPAction"`
+	GitHubDataSource                                 string `json:"gitHubDataSource" xml:"GitHubDataSource"`
+	GithubAction                                     string `json:"githubAction" xml:"GithubAction"`
+	GmailAction                                      string `json:"gmailAction" xml:"GmailAction"`
+	GongAction                                       string `json:"gongAction" xml:"GongAction"`
+	GoogleAnalyticsAction                            string `json:"googleAnalyticsAction" xml:"GoogleAnalyticsAction"`
+	GoogleAnalyticsDataSource                        string `json:"googleAnalyticsDataSource" xml:"GoogleAnalyticsDataSource"`
+	GoogleBigQueryDataSource                         string `json:"googleBigQueryDataSource" xml:"GoogleBigQueryDataSource"`
+	GoogleCalendarAction                             string `json:"googleCalendarAction" xml:"GoogleCalendarAction"`
+	GoogleChatAction                                 string `json:"googleChatAction" xml:"GoogleChatAction"`
+	GoogleDocsAction                                 string `json:"googleDocsAction" xml:"GoogleDocsAction"`
+	GoogleDriveAction                                string `json:"googleDriveAction" xml:"GoogleDriveAction"`
+	GoogleDriveKnowledgeBase                         string `json:"googleDriveKnowledgeBase" xml:"GoogleDriveKnowledgeBase"`
+	GoogleMeetAction                                 string `json:"googleMeetAction" xml:"GoogleMeetAction"`
+	GoogleSheetsAction                               string `json:"googleSheetsAction" xml:"GoogleSheetsAction"`
+	GoogleSheetsDataSource                           string `json:"googleSheetsDataSource" xml:"GoogleSheetsDataSource"`
+	GoogleSlidesAction                               string `json:"googleSlidesAction" xml:"GoogleSlidesAction"`
+	HGInsightsAction                                 string `json:"hGInsightsAction" xml:"HGInsightsAction"`
+	HarveyLegalAIAction                              string `json:"harveyLegalAIAction" xml:"HarveyLegalAIAction"`
+	HubspotAction                                    string `json:"hubspotAction" xml:"HubspotAction"`
+	HuggingFaceAction                                string `json:"huggingFaceAction" xml:"HuggingFaceAction"`
+	IDCKnowledgeBase                                 string `json:"iDCKnowledgeBase" xml:"IDCKnowledgeBase"`
+	ImageGeneration                                  string `json:"imageGeneration" xml:"ImageGeneration"`
+	ImpalaDataSource                                 string `json:"impalaDataSource" xml:"ImpalaDataSource"`
+	InboundEmailTrigger                              string `json:"inboundEmailTrigger" xml:"InboundEmailTrigger"`
+	IncludeContentInScheduledReportsEmail            string `json:"includeContentInScheduledReportsEmail" xml:"IncludeContentInScheduledReportsEmail"`
+	InformaticaCatalogDiscoveryAction                string `json:"informaticaCatalogDiscoveryAction" xml:"InformaticaCatalogDiscoveryAction"`
+	InformaticaDataExplorerAction                    string `json:"informaticaDataExplorerAction" xml:"InformaticaDataExplorerAction"`
+	IntercomAction                                   string `json:"intercomAction" xml:"IntercomAction"`
+	InvokeAppsAIInference                            string `json:"invokeAppsAIInference" xml:"InvokeAppsAIInference"`
+	JiraAction                                       string `json:"jiraAction" xml:"JiraAction"`
+	JiraDataSource                                   string `json:"jiraDataSource" xml:"JiraDataSource"`
+	KnowledgeBase                                    string `json:"knowledgeBase" xml:"KnowledgeBase"`
+	KnowledgeMemory                                  string `json:"knowledgeMemory" xml:"KnowledgeMemory"`
+	LegoraAction                                     string `json:"legoraAction" xml:"LegoraAction"`
+	LinearAction                                     string `json:"linearAction" xml:"LinearAction"`
+	LocalMCPAction                                   string `json:"localMCPAction" xml:"LocalMCPAction"`
+	MCPAction                                        string `json:"mCPAction" xml:"MCPAction"`
+	MSExchangeAction                                 string `json:"mSExchangeAction" xml:"MSExchangeAction"`
+	MSTeamsAction                                    string `json:"mSTeamsAction" xml:"MSTeamsAction"`
+	ManageSharedFolders                              string `json:"manageSharedFolders" xml:"ManageSharedFolders"`
+	ManageTriggers                                   string `json:"manageTriggers" xml:"ManageTriggers"`
+	MariaDbDataSource                                string `json:"mariaDbDataSource" xml:"MariaDbDataSource"`
+	MetaAdsAction                                    string `json:"metaAdsAction" xml:"MetaAdsAction"`
+	MondayAction                                     string `json:"mondayAction" xml:"MondayAction"`
+	MongoAtlasDataSource                             string `json:"mongoAtlasDataSource" xml:"MongoAtlasDataSource"`
+	MongoDbDataSource                                string `json:"mongoDbDataSource" xml:"MongoDbDataSource"`
+	MoodysAction                                     string `json:"moodysAction" xml:"MoodysAction"`
+	MySqlDataSource                                  string `json:"mySqlDataSource" xml:"MySqlDataSource"`
+	NetDocumentsAction                               string `json:"netDocumentsAction" xml:"NetDocumentsAction"`
+	NewRelicAction                                   string `json:"newRelicAction" xml:"NewRelicAction"`
+	NotionAction                                     string `json:"notionAction" xml:"NotionAction"`
+	OneDriveAction                                   string `json:"oneDriveAction" xml:"OneDriveAction"`
+	OneDriveKnowledgeBase                            string `json:"oneDriveKnowledgeBase" xml:"OneDriveKnowledgeBase"`
+	OneNoteAction                                    string `json:"oneNoteAction" xml:"OneNoteAction"`
+	OpenAPIAction                                    string `json:"openAPIAction" xml:"OpenAPIAction"`
+	OpenSearchDataSource                             string `json:"openSearchDataSource" xml:"OpenSearchDataSource"`
+	OracleDataSource                                 string `json:"oracleDataSource" xml:"OracleDataSource"`
+	PagerDutyAction                                  string `json:"pagerDutyAction" xml:"PagerDutyAction"`
+	PagerDutyAgentAction                             string `json:"pagerDutyAgentAction" xml:"PagerDutyAgentAction"`
+	PayPalDataSource                                 string `json:"payPalDataSource" xml:"PayPalDataSource"`
+	PerformFlowUiTask                                string `json:"performFlowUiTask" xml:"PerformFlowUiTask"`
+	Plugin                                           string `json:"plugin" xml:"Plugin"`
+	PostgreSqlDataSource                             string `json:"postgreSqlDataSource" xml:"PostgreSqlDataSource"`
+	PrestoDataSource                                 string `json:"prestoDataSource" xml:"PrestoDataSource"`
+	PrintReports                                     string `json:"printReports" xml:"PrintReports"`
+	PublishWithoutApproval                           string `json:"publishWithoutApproval" xml:"PublishWithoutApproval"`
+	QBusinessKnowledgeBase                           string `json:"qBusinessKnowledgeBase" xml:"QBusinessKnowledgeBase"`
+	QuickBooksAction                                 string `json:"quickBooksAction" xml:"QuickBooksAction"`
+	QuickDesktop                                     string `json:"quickDesktop" xml:"QuickDesktop"`
+	QuickEventTrigger                                string `json:"quickEventTrigger" xml:"QuickEventTrigger"`
+	RadiantDataSource                                string `json:"radiantDataSource" xml:"RadiantDataSource"`
+	RdsDataSource                                    string `json:"rdsDataSource" xml:"RdsDataSource"`
+	RedshiftAutoDiscoveredDataSource                 string `json:"redshiftAutoDiscoveredDataSource" xml:"RedshiftAutoDiscoveredDataSource"`
+	RedshiftManualDataSource                         string `json:"redshiftManualDataSource" xml:"RedshiftManualDataSource"`
+	RemoteManagedBrowserAutomation                   string `json:"remoteManagedBrowserAutomation" xml:"RemoteManagedBrowserAutomation"`
+	RenameSharedFolders                              string `json:"renameSharedFolders" xml:"RenameSharedFolders"`
+	Research                                         string `json:"research" xml:"Research"`
+	S3AnalyticsDataSource                            string `json:"s3AnalyticsDataSource" xml:"S3AnalyticsDataSource"`
+	S3DataSource                                     string `json:"s3DataSource" xml:"S3DataSource"`
+	S3KnowledgeBase                                  string `json:"s3KnowledgeBase" xml:"S3KnowledgeBase"`
+	S3TablesDataSource                               string `json:"s3TablesDataSource" xml:"S3TablesDataSource"`
+	SAPBillOfMaterialAction                          string `json:"sAPBillOfMaterialAction" xml:"SAPBillOfMaterialAction"`
+	SAPBusinessPartnerAction                         string `json:"sAPBusinessPartnerAction" xml:"SAPBusinessPartnerAction"`
+	SAPMaterialStockAction                           string `json:"sAPMaterialStockAction" xml:"SAPMaterialStockAction"`
+	SAPPhysicalInventoryAction                       string `json:"sAPPhysicalInventoryAction" xml:"SAPPhysicalInventoryAction"`
+	SAPProductMasterDataAction                       string `json:"sAPProductMasterDataAction" xml:"SAPProductMasterDataAction"`
+	SalesforceAction                                 string `json:"salesforceAction" xml:"SalesforceAction"`
+	SalesforceDataSource                             string `json:"salesforceDataSource" xml:"SalesforceDataSource"`
+	SandPGMIAction                                   string `json:"sandPGMIAction" xml:"SandPGMIAction"`
+	SandPGlobalEnergyAction                          string `json:"sandPGlobalEnergyAction" xml:"SandPGlobalEnergyAction"`
+	SapHanaDataSource                                string `json:"sapHanaDataSource" xml:"SapHanaDataSource"`
+	Scenario                                         string `json:"scenario" xml:"Scenario"`
+	ScheduleTrigger                                  string `json:"scheduleTrigger" xml:"ScheduleTrigger"`
+	SelfUpgradeUserRole                              string `json:"selfUpgradeUserRole" xml:"SelfUpgradeUserRole"`
+	ServiceNowAction                                 string `json:"serviceNowAction" xml:"ServiceNowAction"`
+	ServiceNowDataSource                             string `json:"serviceNowDataSource" xml:"ServiceNowDataSource"`
+	SetChatAgentDefaultInstall                       string `json:"setChatAgentDefaultInstall" xml:"SetChatAgentDefaultInstall"`
+	SetSkillDefaultInstall                           string `json:"setSkillDefaultInstall" xml:"SetSkillDefaultInstall"`
+	SetSkillDefaultInstallForNamespace               string `json:"setSkillDefaultInstallForNamespace" xml:"SetSkillDefaultInstallForNamespace"`
+	ShareAWSEventsCentralAction                      string `json:"shareAWSEventsCentralAction" xml:"ShareAWSEventsCentralAction"`
+	ShareAdobeAction                                 string `json:"shareAdobeAction" xml:"ShareAdobeAction"`
+	ShareAdobeAnalyticsDataSource                    string `json:"shareAdobeAnalyticsDataSource" xml:"ShareAdobeAnalyticsDataSource"`
+	ShareAirtableAction                              string `json:"shareAirtableAction" xml:"ShareAirtableAction"`
+	ShareAmazonBedrockARSAction                      string `json:"shareAmazonBedrockARSAction" xml:"ShareAmazonBedrockARSAction"`
+	ShareAmazonBedrockFSAction                       string `json:"shareAmazonBedrockFSAction" xml:"ShareAmazonBedrockFSAction"`
+	ShareAmazonBedrockKRSAction                      string `json:"shareAmazonBedrockKRSAction" xml:"ShareAmazonBedrockKRSAction"`
+	ShareAmazonSThreeAction                          string `json:"shareAmazonSThreeAction" xml:"ShareAmazonSThreeAction"`
+	ShareAmazonSellingPartnerAction                  string `json:"shareAmazonSellingPartnerAction" xml:"ShareAmazonSellingPartnerAction"`
+	ShareAmplitudeAction                             string `json:"shareAmplitudeAction" xml:"ShareAmplitudeAction"`
+	ShareAnalyses                                    string `json:"shareAnalyses" xml:"ShareAnalyses"`
+	ShareApps                                        string `json:"shareApps" xml:"ShareApps"`
+	ShareAsanaAction                                 string `json:"shareAsanaAction" xml:"ShareAsanaAction"`
+	ShareAthenaDataSource                            string `json:"shareAthenaDataSource" xml:"ShareAthenaDataSource"`
+	ShareAuroraDataSource                            string `json:"shareAuroraDataSource" xml:"ShareAuroraDataSource"`
+	ShareBambooHRAction                              string `json:"shareBambooHRAction" xml:"ShareBambooHRAction"`
+	ShareBedrockManagedKnowledgeBase                 string `json:"shareBedrockManagedKnowledgeBase" xml:"ShareBedrockManagedKnowledgeBase"`
+	ShareBeeAction                                   string `json:"shareBeeAction" xml:"ShareBeeAction"`
+	ShareBoxAgentAction                              string `json:"shareBoxAgentAction" xml:"ShareBoxAgentAction"`
+	ShareBoxKnowledgeBase                            string `json:"shareBoxKnowledgeBase" xml:"ShareBoxKnowledgeBase"`
+	ShareCanvaAgentAction                            string `json:"shareCanvaAgentAction" xml:"ShareCanvaAgentAction"`
+	ShareChatAgents                                  string `json:"shareChatAgents" xml:"ShareChatAgents"`
+	ShareCiscoWebexMeetingsAction                    string `json:"shareCiscoWebexMeetingsAction" xml:"ShareCiscoWebexMeetingsAction"`
+	ShareCiscoWebexVidcastAction                     string `json:"shareCiscoWebexVidcastAction" xml:"ShareCiscoWebexVidcastAction"`
+	ShareClioAction                                  string `json:"shareClioAction" xml:"ShareClioAction"`
+	ShareComprehendAction                            string `json:"shareComprehendAction" xml:"ShareComprehendAction"`
+	ShareComprehendMedicalAction                     string `json:"shareComprehendMedicalAction" xml:"ShareComprehendMedicalAction"`
+	ShareConfluenceAction                            string `json:"shareConfluenceAction" xml:"ShareConfluenceAction"`
+	ShareConfluenceKnowledgeBase                     string `json:"shareConfluenceKnowledgeBase" xml:"ShareConfluenceKnowledgeBase"`
+	ShareDashboards                                  string `json:"shareDashboards" xml:"ShareDashboards"`
+	ShareDataSources                                 string `json:"shareDataSources" xml:"ShareDataSources"`
+	ShareDatabricksDataSource                        string `json:"shareDatabricksDataSource" xml:"ShareDatabricksDataSource"`
+	ShareDatasets                                    string `json:"shareDatasets" xml:"ShareDatasets"`
+	ShareDb2DataSource                               string `json:"shareDb2DataSource" xml:"ShareDb2DataSource"`
+	ShareDenodoDataSource                            string `json:"shareDenodoDataSource" xml:"ShareDenodoDataSource"`
+	ShareDocumentDbDataSource                        string `json:"shareDocumentDbDataSource" xml:"ShareDocumentDbDataSource"`
+	ShareDocusignAction                              string `json:"shareDocusignAction" xml:"ShareDocusignAction"`
+	ShareDremioDataSource                            string `json:"shareDremioDataSource" xml:"ShareDremioDataSource"`
+	ShareDropboxAction                               string `json:"shareDropboxAction" xml:"ShareDropboxAction"`
+	ShareDunAndBradstreetAction                      string `json:"shareDunAndBradstreetAction" xml:"ShareDunAndBradstreetAction"`
+	ShareDynamoDbDataSource                          string `json:"shareDynamoDbDataSource" xml:"ShareDynamoDbDataSource"`
+	ShareEpiqAIAction                                string `json:"shareEpiqAIAction" xml:"ShareEpiqAIAction"`
+	ShareExasolDataSource                            string `json:"shareExasolDataSource" xml:"ShareExasolDataSource"`
+	ShareFactSetAction                               string `json:"shareFactSetAction" xml:"ShareFactSetAction"`
+	ShareFigmaAction                                 string `json:"shareFigmaAction" xml:"ShareFigmaAction"`
+	ShareFileDataSource                              string `json:"shareFileDataSource" xml:"ShareFileDataSource"`
+	ShareFlows                                       string `json:"shareFlows" xml:"ShareFlows"`
+	ShareFlowsWithNamespace                          string `json:"shareFlowsWithNamespace" xml:"ShareFlowsWithNamespace"`
+	ShareGenericHTTPAction                           string `json:"shareGenericHTTPAction" xml:"ShareGenericHTTPAction"`
+	ShareGitHubDataSource                            string `json:"shareGitHubDataSource" xml:"ShareGitHubDataSource"`
+	ShareGithubAction                                string `json:"shareGithubAction" xml:"ShareGithubAction"`
+	ShareGmailAction                                 string `json:"shareGmailAction" xml:"ShareGmailAction"`
+	ShareGongAction                                  string `json:"shareGongAction" xml:"ShareGongAction"`
+	ShareGoogleAnalyticsAction                       string `json:"shareGoogleAnalyticsAction" xml:"ShareGoogleAnalyticsAction"`
+	ShareGoogleAnalyticsDataSource                   string `json:"shareGoogleAnalyticsDataSource" xml:"ShareGoogleAnalyticsDataSource"`
+	ShareGoogleBigQueryDataSource                    string `json:"shareGoogleBigQueryDataSource" xml:"ShareGoogleBigQueryDataSource"`
+	ShareGoogleCalendarAction                        string `json:"shareGoogleCalendarAction" xml:"ShareGoogleCalendarAction"`
+	ShareGoogleChatAction                            string `json:"shareGoogleChatAction" xml:"ShareGoogleChatAction"`
+	ShareGoogleDocsAction                            string `json:"shareGoogleDocsAction" xml:"ShareGoogleDocsAction"`
+	ShareGoogleDriveAction                           string `json:"shareGoogleDriveAction" xml:"ShareGoogleDriveAction"`
+	ShareGoogleDriveKnowledgeBase                    string `json:"shareGoogleDriveKnowledgeBase" xml:"ShareGoogleDriveKnowledgeBase"`
+	ShareGoogleMeetAction                            string `json:"shareGoogleMeetAction" xml:"ShareGoogleMeetAction"`
+	ShareGoogleSheetsAction                          string `json:"shareGoogleSheetsAction" xml:"ShareGoogleSheetsAction"`
+	ShareGoogleSheetsDataSource                      string `json:"shareGoogleSheetsDataSource" xml:"ShareGoogleSheetsDataSource"`
+	ShareGoogleSlidesAction                          string `json:"shareGoogleSlidesAction" xml:"ShareGoogleSlidesAction"`
+	ShareHGInsightsAction                            string `json:"shareHGInsightsAction" xml:"ShareHGInsightsAction"`
+	ShareHarveyLegalAIAction                         string `json:"shareHarveyLegalAIAction" xml:"ShareHarveyLegalAIAction"`
+	ShareHubspotAction                               string `json:"shareHubspotAction" xml:"ShareHubspotAction"`
+	ShareHuggingFaceAction                           string `json:"shareHuggingFaceAction" xml:"ShareHuggingFaceAction"`
+	ShareIDCKnowledgeBase                            string `json:"shareIDCKnowledgeBase" xml:"ShareIDCKnowledgeBase"`
+	ShareImpalaDataSource                            string `json:"shareImpalaDataSource" xml:"ShareImpalaDataSource"`
+	ShareInformaticaCatalogDiscoveryAction           string `json:"shareInformaticaCatalogDiscoveryAction" xml:"ShareInformaticaCatalogDiscoveryAction"`
+	ShareInformaticaDataExplorerAction               string `json:"shareInformaticaDataExplorerAction" xml:"ShareInformaticaDataExplorerAction"`
+	ShareIntercomAction                              string `json:"shareIntercomAction" xml:"ShareIntercomAction"`
+	ShareJiraAction                                  string `json:"shareJiraAction" xml:"ShareJiraAction"`
+	ShareJiraDataSource                              string `json:"shareJiraDataSource" xml:"ShareJiraDataSource"`
+	ShareKnowledgeBases                              string `json:"shareKnowledgeBases" xml:"ShareKnowledgeBases"`
+	ShareLegoraAction                                string `json:"shareLegoraAction" xml:"ShareLegoraAction"`
+	ShareLinearAction                                string `json:"shareLinearAction" xml:"ShareLinearAction"`
+	ShareMCPAction                                   string `json:"shareMCPAction" xml:"ShareMCPAction"`
+	ShareMSExchangeAction                            string `json:"shareMSExchangeAction" xml:"ShareMSExchangeAction"`
+	ShareMSTeamsAction                               string `json:"shareMSTeamsAction" xml:"ShareMSTeamsAction"`
+	ShareMariaDbDataSource                           string `json:"shareMariaDbDataSource" xml:"ShareMariaDbDataSource"`
+	ShareMetaAdsAction                               string `json:"shareMetaAdsAction" xml:"ShareMetaAdsAction"`
+	ShareMondayAction                                string `json:"shareMondayAction" xml:"ShareMondayAction"`
+	ShareMongoAtlasDataSource                        string `json:"shareMongoAtlasDataSource" xml:"ShareMongoAtlasDataSource"`
+	ShareMongoDbDataSource                           string `json:"shareMongoDbDataSource" xml:"ShareMongoDbDataSource"`
+	ShareMoodysAction                                string `json:"shareMoodysAction" xml:"ShareMoodysAction"`
+	ShareMySqlDataSource                             string `json:"shareMySqlDataSource" xml:"ShareMySqlDataSource"`
+	ShareNetDocumentsAction                          string `json:"shareNetDocumentsAction" xml:"ShareNetDocumentsAction"`
+	ShareNewRelicAction                              string `json:"shareNewRelicAction" xml:"ShareNewRelicAction"`
+	ShareNotionAction                                string `json:"shareNotionAction" xml:"ShareNotionAction"`
+	ShareOneDriveAction                              string `json:"shareOneDriveAction" xml:"ShareOneDriveAction"`
+	ShareOneDriveKnowledgeBase                       string `json:"shareOneDriveKnowledgeBase" xml:"ShareOneDriveKnowledgeBase"`
+	ShareOneNoteAction                               string `json:"shareOneNoteAction" xml:"ShareOneNoteAction"`
+	ShareOpenAPIAction                               string `json:"shareOpenAPIAction" xml:"ShareOpenAPIAction"`
+	ShareOpenSearchDataSource                        string `json:"shareOpenSearchDataSource" xml:"ShareOpenSearchDataSource"`
+	ShareOracleDataSource                            string `json:"shareOracleDataSource" xml:"ShareOracleDataSource"`
+	SharePagerDutyAction                             string `json:"sharePagerDutyAction" xml:"SharePagerDutyAction"`
+	SharePagerDutyAgentAction                        string `json:"sharePagerDutyAgentAction" xml:"SharePagerDutyAgentAction"`
+	SharePayPalDataSource                            string `json:"sharePayPalDataSource" xml:"SharePayPalDataSource"`
+	SharePlugin                                      string `json:"sharePlugin" xml:"SharePlugin"`
+	SharePointAction                                 string `json:"sharePointAction" xml:"SharePointAction"`
+	SharePointKnowledgeBase                          string `json:"sharePointKnowledgeBase" xml:"SharePointKnowledgeBase"`
+	SharePostgreSqlDataSource                        string `json:"sharePostgreSqlDataSource" xml:"SharePostgreSqlDataSource"`
+	SharePrestoDataSource                            string `json:"sharePrestoDataSource" xml:"SharePrestoDataSource"`
+	ShareQBusinessKnowledgeBase                      string `json:"shareQBusinessKnowledgeBase" xml:"ShareQBusinessKnowledgeBase"`
+	ShareQuickBooksAction                            string `json:"shareQuickBooksAction" xml:"ShareQuickBooksAction"`
+	ShareRadiantDataSource                           string `json:"shareRadiantDataSource" xml:"ShareRadiantDataSource"`
+	ShareRdsDataSource                               string `json:"shareRdsDataSource" xml:"ShareRdsDataSource"`
+	ShareRedshiftAutoDiscoveredDataSource            string `json:"shareRedshiftAutoDiscoveredDataSource" xml:"ShareRedshiftAutoDiscoveredDataSource"`
+	ShareRedshiftManualDataSource                    string `json:"shareRedshiftManualDataSource" xml:"ShareRedshiftManualDataSource"`
+	ShareS3AnalyticsDataSource                       string `json:"shareS3AnalyticsDataSource" xml:"ShareS3AnalyticsDataSource"`
+	ShareS3DataSource                                string `json:"shareS3DataSource" xml:"ShareS3DataSource"`
+	ShareS3KnowledgeBase                             string `json:"shareS3KnowledgeBase" xml:"ShareS3KnowledgeBase"`
+	ShareS3TablesDataSource                          string `json:"shareS3TablesDataSource" xml:"ShareS3TablesDataSource"`
+	ShareSAPBillOfMaterialAction                     string `json:"shareSAPBillOfMaterialAction" xml:"ShareSAPBillOfMaterialAction"`
+	ShareSAPBusinessPartnerAction                    string `json:"shareSAPBusinessPartnerAction" xml:"ShareSAPBusinessPartnerAction"`
+	ShareSAPMaterialStockAction                      string `json:"shareSAPMaterialStockAction" xml:"ShareSAPMaterialStockAction"`
+	ShareSAPPhysicalInventoryAction                  string `json:"shareSAPPhysicalInventoryAction" xml:"ShareSAPPhysicalInventoryAction"`
+	ShareSAPProductMasterDataAction                  string `json:"shareSAPProductMasterDataAction" xml:"ShareSAPProductMasterDataAction"`
+	ShareSalesforceAction                            string `json:"shareSalesforceAction" xml:"ShareSalesforceAction"`
+	ShareSalesforceDataSource                        string `json:"shareSalesforceDataSource" xml:"ShareSalesforceDataSource"`
+	ShareSandPGMIAction                              string `json:"shareSandPGMIAction" xml:"ShareSandPGMIAction"`
+	ShareSandPGlobalEnergyAction                     string `json:"shareSandPGlobalEnergyAction" xml:"ShareSandPGlobalEnergyAction"`
+	ShareSapHanaDataSource                           string `json:"shareSapHanaDataSource" xml:"ShareSapHanaDataSource"`
+	ShareServiceNowAction                            string `json:"shareServiceNowAction" xml:"ShareServiceNowAction"`
+	ShareServiceNowDataSource                        string `json:"shareServiceNowDataSource" xml:"ShareServiceNowDataSource"`
+	ShareSharePointAction                            string `json:"shareSharePointAction" xml:"ShareSharePointAction"`
+	ShareSharePointKnowledgeBase                     string `json:"shareSharePointKnowledgeBase" xml:"ShareSharePointKnowledgeBase"`
+	ShareShopifyAction                               string `json:"shareShopifyAction" xml:"ShareShopifyAction"`
+	ShareSkill                                       string `json:"shareSkill" xml:"ShareSkill"`
+	ShareSkillWithNamespace                          string `json:"shareSkillWithNamespace" xml:"ShareSkillWithNamespace"`
+	ShareSlackAction                                 string `json:"shareSlackAction" xml:"ShareSlackAction"`
+	ShareSmartsheetAction                            string `json:"shareSmartsheetAction" xml:"ShareSmartsheetAction"`
+	ShareSnowFlakeAction                             string `json:"shareSnowFlakeAction" xml:"ShareSnowFlakeAction"`
+	ShareSnowflakeDataSource                         string `json:"shareSnowflakeDataSource" xml:"ShareSnowflakeDataSource"`
+	ShareSpaces                                      string `json:"shareSpaces" xml:"ShareSpaces"`
+	ShareSparkDataSource                             string `json:"shareSparkDataSource" xml:"ShareSparkDataSource"`
+	ShareSqlServerDataSource                         string `json:"shareSqlServerDataSource" xml:"ShareSqlServerDataSource"`
+	ShareSquareDataSource                            string `json:"shareSquareDataSource" xml:"ShareSquareDataSource"`
+	ShareStarburstDataSource                         string `json:"shareStarburstDataSource" xml:"ShareStarburstDataSource"`
+	ShareTableauAction                               string `json:"shareTableauAction" xml:"ShareTableauAction"`
+	ShareTeradataDataSource                          string `json:"shareTeradataDataSource" xml:"ShareTeradataDataSource"`
+	ShareTextractAction                              string `json:"shareTextractAction" xml:"ShareTextractAction"`
+	ShareTimestreamDataSource                        string `json:"shareTimestreamDataSource" xml:"ShareTimestreamDataSource"`
+	ShareTrinoDataSource                             string `json:"shareTrinoDataSource" xml:"ShareTrinoDataSource"`
+	ShareTwitterDataSource                           string `json:"shareTwitterDataSource" xml:"ShareTwitterDataSource"`
+	ShareVeriskAction                                string `json:"shareVeriskAction" xml:"ShareVeriskAction"`
+	ShareVisierAgentAction                           string `json:"shareVisierAgentAction" xml:"ShareVisierAgentAction"`
+	ShareWebCrawlerKnowledgeBase                     string `json:"shareWebCrawlerKnowledgeBase" xml:"ShareWebCrawlerKnowledgeBase"`
+	ShareWhatsAppAction                              string `json:"shareWhatsAppAction" xml:"ShareWhatsAppAction"`
+	ShareZapierAction                                string `json:"shareZapierAction" xml:"ShareZapierAction"`
+	ShareZendeskAction                               string `json:"shareZendeskAction" xml:"ShareZendeskAction"`
+	ShareZoomAction                                  string `json:"shareZoomAction" xml:"ShareZoomAction"`
+	ShareZoomInfoAction                              string `json:"shareZoomInfoAction" xml:"ShareZoomInfoAction"`
+	ShopifyAction                                    string `json:"shopifyAction" xml:"ShopifyAction"`
+	Skill                                            string `json:"skill" xml:"Skill"`
+	SlackAction                                      string `json:"slackAction" xml:"SlackAction"`
+	SmartsheetAction                                 string `json:"smartsheetAction" xml:"SmartsheetAction"`
+	SnowFlakeAction                                  string `json:"snowFlakeAction" xml:"SnowFlakeAction"`
+	SnowflakeDataSource                              string `json:"snowflakeDataSource" xml:"SnowflakeDataSource"`
+	Space                                            string `json:"space" xml:"Space"`
+	SparkDataSource                                  string `json:"sparkDataSource" xml:"SparkDataSource"`
+	SqlServerDataSource                              string `json:"sqlServerDataSource" xml:"SqlServerDataSource"`
+	SquareDataSource                                 string `json:"squareDataSource" xml:"SquareDataSource"`
+	StarburstDataSource                              string `json:"starburstDataSource" xml:"StarburstDataSource"`
+	Story                                            string `json:"story" xml:"Story"`
+	SubscribeDashboardEmailReports                   string `json:"subscribeDashboardEmailReports" xml:"SubscribeDashboardEmailReports"`
+	TableauAction                                    string `json:"tableauAction" xml:"TableauAction"`
+	TaskManagement                                   string `json:"taskManagement" xml:"TaskManagement"`
+	TeradataDataSource                               string `json:"teradataDataSource" xml:"TeradataDataSource"`
+	TextractAction                                   string `json:"textractAction" xml:"TextractAction"`
+	TimestreamDataSource                             string `json:"timestreamDataSource" xml:"TimestreamDataSource"`
+	Topic                                            string `json:"topic" xml:"Topic"`
+	Trigger                                          string `json:"trigger" xml:"Trigger"`
+	TrinoDataSource                                  string `json:"trinoDataSource" xml:"TrinoDataSource"`
+	TwitterDataSource                                string `json:"twitterDataSource" xml:"TwitterDataSource"`
+	UpdateAdobeAnalyticsDataSource                   string `json:"updateAdobeAnalyticsDataSource" xml:"UpdateAdobeAnalyticsDataSource"`
+	UpdateAthenaDataSource                           string `json:"updateAthenaDataSource" xml:"UpdateAthenaDataSource"`
+	UpdateAuroraDataSource                           string `json:"updateAuroraDataSource" xml:"UpdateAuroraDataSource"`
+	UpdateDatabricksDataSource                       string `json:"updateDatabricksDataSource" xml:"UpdateDatabricksDataSource"`
+	UpdateDb2DataSource                              string `json:"updateDb2DataSource" xml:"UpdateDb2DataSource"`
+	UpdateDenodoDataSource                           string `json:"updateDenodoDataSource" xml:"UpdateDenodoDataSource"`
+	UpdateDocumentDbDataSource                       string `json:"updateDocumentDbDataSource" xml:"UpdateDocumentDbDataSource"`
+	UpdateDremioDataSource                           string `json:"updateDremioDataSource" xml:"UpdateDremioDataSource"`
+	UpdateDynamoDbDataSource                         string `json:"updateDynamoDbDataSource" xml:"UpdateDynamoDbDataSource"`
+	UpdateExasolDataSource                           string `json:"updateExasolDataSource" xml:"UpdateExasolDataSource"`
+	UpdateFileDataSource                             string `json:"updateFileDataSource" xml:"UpdateFileDataSource"`
+	UpdateGitHubDataSource                           string `json:"updateGitHubDataSource" xml:"UpdateGitHubDataSource"`
+	UpdateGoogleAnalyticsDataSource                  string `json:"updateGoogleAnalyticsDataSource" xml:"UpdateGoogleAnalyticsDataSource"`
+	UpdateGoogleBigQueryDataSource                   string `json:"updateGoogleBigQueryDataSource" xml:"UpdateGoogleBigQueryDataSource"`
+	UpdateGoogleSheetsDataSource                     string `json:"updateGoogleSheetsDataSource" xml:"UpdateGoogleSheetsDataSource"`
+	UpdateImpalaDataSource                           string `json:"updateImpalaDataSource" xml:"UpdateImpalaDataSource"`
+	UpdateJiraDataSource                             string `json:"updateJiraDataSource" xml:"UpdateJiraDataSource"`
+	UpdateMariaDbDataSource                          string `json:"updateMariaDbDataSource" xml:"UpdateMariaDbDataSource"`
+	UpdateMongoAtlasDataSource                       string `json:"updateMongoAtlasDataSource" xml:"UpdateMongoAtlasDataSource"`
+	UpdateMongoDbDataSource                          string `json:"updateMongoDbDataSource" xml:"UpdateMongoDbDataSource"`
+	UpdateMySqlDataSource                            string `json:"updateMySqlDataSource" xml:"UpdateMySqlDataSource"`
+	UpdateOpenSearchDataSource                       string `json:"updateOpenSearchDataSource" xml:"UpdateOpenSearchDataSource"`
+	UpdateOracleDataSource                           string `json:"updateOracleDataSource" xml:"UpdateOracleDataSource"`
+	UpdatePayPalDataSource                           string `json:"updatePayPalDataSource" xml:"UpdatePayPalDataSource"`
+	UpdatePostgreSqlDataSource                       string `json:"updatePostgreSqlDataSource" xml:"UpdatePostgreSqlDataSource"`
+	UpdatePrestoDataSource                           string `json:"updatePrestoDataSource" xml:"UpdatePrestoDataSource"`
+	UpdateRadiantDataSource                          string `json:"updateRadiantDataSource" xml:"UpdateRadiantDataSource"`
+	UpdateRdsDataSource                              string `json:"updateRdsDataSource" xml:"UpdateRdsDataSource"`
+	UpdateRedshiftAutoDiscoveredDataSource           string `json:"updateRedshiftAutoDiscoveredDataSource" xml:"UpdateRedshiftAutoDiscoveredDataSource"`
+	UpdateRedshiftManualDataSource                   string `json:"updateRedshiftManualDataSource" xml:"UpdateRedshiftManualDataSource"`
+	UpdateS3AnalyticsDataSource                      string `json:"updateS3AnalyticsDataSource" xml:"UpdateS3AnalyticsDataSource"`
+	UpdateS3DataSource                               string `json:"updateS3DataSource" xml:"UpdateS3DataSource"`
+	UpdateS3TablesDataSource                         string `json:"updateS3TablesDataSource" xml:"UpdateS3TablesDataSource"`
+	UpdateSalesforceDataSource                       string `json:"updateSalesforceDataSource" xml:"UpdateSalesforceDataSource"`
+	UpdateSapHanaDataSource                          string `json:"updateSapHanaDataSource" xml:"UpdateSapHanaDataSource"`
+	UpdateServiceNowDataSource                       string `json:"updateServiceNowDataSource" xml:"UpdateServiceNowDataSource"`
+	UpdateSnowflakeDataSource                        string `json:"updateSnowflakeDataSource" xml:"UpdateSnowflakeDataSource"`
+	UpdateSparkDataSource                            string `json:"updateSparkDataSource" xml:"UpdateSparkDataSource"`
+	UpdateSqlServerDataSource                        string `json:"updateSqlServerDataSource" xml:"UpdateSqlServerDataSource"`
+	UpdateSquareDataSource                           string `json:"updateSquareDataSource" xml:"UpdateSquareDataSource"`
+	UpdateStarburstDataSource                        string `json:"updateStarburstDataSource" xml:"UpdateStarburstDataSource"`
+	UpdateTeradataDataSource                         string `json:"updateTeradataDataSource" xml:"UpdateTeradataDataSource"`
+	UpdateTimestreamDataSource                       string `json:"updateTimestreamDataSource" xml:"UpdateTimestreamDataSource"`
+	UpdateTrinoDataSource                            string `json:"updateTrinoDataSource" xml:"UpdateTrinoDataSource"`
+	UpdateTwitterDataSource                          string `json:"updateTwitterDataSource" xml:"UpdateTwitterDataSource"`
+	UseAWSEventsCentralAction                        string `json:"useAWSEventsCentralAction" xml:"UseAWSEventsCentralAction"`
+	UseAdobeAction                                   string `json:"useAdobeAction" xml:"UseAdobeAction"`
+	UseAgentWebSearch                                string `json:"useAgentWebSearch" xml:"UseAgentWebSearch"`
+	UseAirtableAction                                string `json:"useAirtableAction" xml:"UseAirtableAction"`
+	UseAmazonBedrockARSAction                        string `json:"useAmazonBedrockARSAction" xml:"UseAmazonBedrockARSAction"`
+	UseAmazonBedrockFSAction                         string `json:"useAmazonBedrockFSAction" xml:"UseAmazonBedrockFSAction"`
+	UseAmazonBedrockKRSAction                        string `json:"useAmazonBedrockKRSAction" xml:"UseAmazonBedrockKRSAction"`
+	UseAmazonSThreeAction                            string `json:"useAmazonSThreeAction" xml:"UseAmazonSThreeAction"`
+	UseAmazonSellingPartnerAction                    string `json:"useAmazonSellingPartnerAction" xml:"UseAmazonSellingPartnerAction"`
+	UseAmplitudeAction                               string `json:"useAmplitudeAction" xml:"UseAmplitudeAction"`
+	UseAsanaAction                                   string `json:"useAsanaAction" xml:"UseAsanaAction"`
+	UseBambooHRAction                                string `json:"useBambooHRAction" xml:"UseBambooHRAction"`
+	UseBedrockManagedKnowledgeBase                   string `json:"useBedrockManagedKnowledgeBase" xml:"UseBedrockManagedKnowledgeBase"`
+	UseBedrockModels                                 string `json:"useBedrockModels" xml:"UseBedrockModels"`
+	UseBeeAction                                     string `json:"useBeeAction" xml:"UseBeeAction"`
+	UseBoxAgentAction                                string `json:"useBoxAgentAction" xml:"UseBoxAgentAction"`
+	UseBoxKnowledgeBase                              string `json:"useBoxKnowledgeBase" xml:"UseBoxKnowledgeBase"`
+	UseBrowserExtension                              string `json:"useBrowserExtension" xml:"UseBrowserExtension"`
+	UseCanvaAgentAction                              string `json:"useCanvaAgentAction" xml:"UseCanvaAgentAction"`
+	UseCiscoWebexMeetingsAction                      string `json:"useCiscoWebexMeetingsAction" xml:"UseCiscoWebexMeetingsAction"`
+	UseCiscoWebexVidcastAction                       string `json:"useCiscoWebexVidcastAction" xml:"UseCiscoWebexVidcastAction"`
+	UseClioAction                                    string `json:"useClioAction" xml:"UseClioAction"`
+	UseComprehendAction                              string `json:"useComprehendAction" xml:"UseComprehendAction"`
+	UseComprehendMedicalAction                       string `json:"useComprehendMedicalAction" xml:"UseComprehendMedicalAction"`
+	UseConfluenceAction                              string `json:"useConfluenceAction" xml:"UseConfluenceAction"`
+	UseConfluenceKnowledgeBase                       string `json:"useConfluenceKnowledgeBase" xml:"UseConfluenceKnowledgeBase"`
+	UseDocusignAction                                string `json:"useDocusignAction" xml:"UseDocusignAction"`
+	UseDropboxAction                                 string `json:"useDropboxAction" xml:"UseDropboxAction"`
+	UseDunAndBradstreetAction                        string `json:"useDunAndBradstreetAction" xml:"UseDunAndBradstreetAction"`
+	UseEpiqAIAction                                  string `json:"useEpiqAIAction" xml:"UseEpiqAIAction"`
+	UseExcelAddInExtension                           string `json:"useExcelAddInExtension" xml:"UseExcelAddInExtension"`
+	UseFactSetAction                                 string `json:"useFactSetAction" xml:"UseFactSetAction"`
+	UseFigmaAction                                   string `json:"useFigmaAction" xml:"UseFigmaAction"`
+	UseGenericHTTPAction                             string `json:"useGenericHTTPAction" xml:"UseGenericHTTPAction"`
+	UseGithubAction                                  string `json:"useGithubAction" xml:"UseGithubAction"`
+	UseGmailAction                                   string `json:"useGmailAction" xml:"UseGmailAction"`
+	UseGongAction                                    string `json:"useGongAction" xml:"UseGongAction"`
+	UseGoogleAnalyticsAction                         string `json:"useGoogleAnalyticsAction" xml:"UseGoogleAnalyticsAction"`
+	UseGoogleCalendarAction                          string `json:"useGoogleCalendarAction" xml:"UseGoogleCalendarAction"`
+	UseGoogleChatAction                              string `json:"useGoogleChatAction" xml:"UseGoogleChatAction"`
+	UseGoogleDocsAction                              string `json:"useGoogleDocsAction" xml:"UseGoogleDocsAction"`
+	UseGoogleDriveAction                             string `json:"useGoogleDriveAction" xml:"UseGoogleDriveAction"`
+	UseGoogleDriveKnowledgeBase                      string `json:"useGoogleDriveKnowledgeBase" xml:"UseGoogleDriveKnowledgeBase"`
+	UseGoogleMeetAction                              string `json:"useGoogleMeetAction" xml:"UseGoogleMeetAction"`
+	UseGoogleSheetsAction                            string `json:"useGoogleSheetsAction" xml:"UseGoogleSheetsAction"`
+	UseGoogleSlidesAction                            string `json:"useGoogleSlidesAction" xml:"UseGoogleSlidesAction"`
+	UseHGInsightsAction                              string `json:"useHGInsightsAction" xml:"UseHGInsightsAction"`
+	UseHarveyLegalAIAction                           string `json:"useHarveyLegalAIAction" xml:"UseHarveyLegalAIAction"`
+	UseHubspotAction                                 string `json:"useHubspotAction" xml:"UseHubspotAction"`
+	UseHuggingFaceAction                             string `json:"useHuggingFaceAction" xml:"UseHuggingFaceAction"`
+	UseIDCKnowledgeBase                              string `json:"useIDCKnowledgeBase" xml:"UseIDCKnowledgeBase"`
+	UseInformaticaCatalogDiscoveryAction             string `json:"useInformaticaCatalogDiscoveryAction" xml:"UseInformaticaCatalogDiscoveryAction"`
+	UseInformaticaDataExplorerAction                 string `json:"useInformaticaDataExplorerAction" xml:"UseInformaticaDataExplorerAction"`
+	UseIntercomAction                                string `json:"useIntercomAction" xml:"UseIntercomAction"`
+	UseJiraAction                                    string `json:"useJiraAction" xml:"UseJiraAction"`
+	UseLegoraAction                                  string `json:"useLegoraAction" xml:"UseLegoraAction"`
+	UseLinearAction                                  string `json:"useLinearAction" xml:"UseLinearAction"`
+	UseLocalMCPAction                                string `json:"useLocalMCPAction" xml:"UseLocalMCPAction"`
+	UseMCPAction                                     string `json:"useMCPAction" xml:"UseMCPAction"`
+	UseMSExchangeAction                              string `json:"useMSExchangeAction" xml:"UseMSExchangeAction"`
+	UseMSTeamsAction                                 string `json:"useMSTeamsAction" xml:"UseMSTeamsAction"`
+	UseMetaAdsAction                                 string `json:"useMetaAdsAction" xml:"UseMetaAdsAction"`
+	UseMondayAction                                  string `json:"useMondayAction" xml:"UseMondayAction"`
+	UseMoodysAction                                  string `json:"useMoodysAction" xml:"UseMoodysAction"`
+	UseNetDocumentsAction                            string `json:"useNetDocumentsAction" xml:"UseNetDocumentsAction"`
+	UseNewRelicAction                                string `json:"useNewRelicAction" xml:"UseNewRelicAction"`
+	UseNotionAction                                  string `json:"useNotionAction" xml:"UseNotionAction"`
+	UseOneDriveAction                                string `json:"useOneDriveAction" xml:"UseOneDriveAction"`
+	UseOneDriveKnowledgeBase                         string `json:"useOneDriveKnowledgeBase" xml:"UseOneDriveKnowledgeBase"`
+	UseOneNoteAction                                 string `json:"useOneNoteAction" xml:"UseOneNoteAction"`
+	UseOpenAPIAction                                 string `json:"useOpenAPIAction" xml:"UseOpenAPIAction"`
+	UseOutlookAddInExtension                         string `json:"useOutlookAddInExtension" xml:"UseOutlookAddInExtension"`
+	UsePagerDutyAction                               string `json:"usePagerDutyAction" xml:"UsePagerDutyAction"`
+	UsePagerDutyAgentAction                          string `json:"usePagerDutyAgentAction" xml:"UsePagerDutyAgentAction"`
+	UsePowerpointAddInExtension                      string `json:"usePowerpointAddInExtension" xml:"UsePowerpointAddInExtension"`
+	UseQBusinessKnowledgeBase                        string `json:"useQBusinessKnowledgeBase" xml:"UseQBusinessKnowledgeBase"`
+	UseQuickBooksAction                              string `json:"useQuickBooksAction" xml:"UseQuickBooksAction"`
+	UseS3KnowledgeBase                               string `json:"useS3KnowledgeBase" xml:"UseS3KnowledgeBase"`
+	UseSAPBillOfMaterialAction                       string `json:"useSAPBillOfMaterialAction" xml:"UseSAPBillOfMaterialAction"`
+	UseSAPBusinessPartnerAction                      string `json:"useSAPBusinessPartnerAction" xml:"UseSAPBusinessPartnerAction"`
+	UseSAPMaterialStockAction                        string `json:"useSAPMaterialStockAction" xml:"UseSAPMaterialStockAction"`
+	UseSAPPhysicalInventoryAction                    string `json:"useSAPPhysicalInventoryAction" xml:"UseSAPPhysicalInventoryAction"`
+	UseSAPProductMasterDataAction                    string `json:"useSAPProductMasterDataAction" xml:"UseSAPProductMasterDataAction"`
+	UseSalesforceAction                              string `json:"useSalesforceAction" xml:"UseSalesforceAction"`
+	UseSandPGMIAction                                string `json:"useSandPGMIAction" xml:"UseSandPGMIAction"`
+	UseSandPGlobalEnergyAction                       string `json:"useSandPGlobalEnergyAction" xml:"UseSandPGlobalEnergyAction"`
+	UseServiceNowAction                              string `json:"useServiceNowAction" xml:"UseServiceNowAction"`
+	UseSharePointAction                              string `json:"useSharePointAction" xml:"UseSharePointAction"`
+	UseSharePointKnowledgeBase                       string `json:"useSharePointKnowledgeBase" xml:"UseSharePointKnowledgeBase"`
+	UseShopifyAction                                 string `json:"useShopifyAction" xml:"UseShopifyAction"`
+	UseSlackAction                                   string `json:"useSlackAction" xml:"UseSlackAction"`
+	UseSmartApprovals                                string `json:"useSmartApprovals" xml:"UseSmartApprovals"`
+	UseSmartsheetAction                              string `json:"useSmartsheetAction" xml:"UseSmartsheetAction"`
+	UseSnowFlakeAction                               string `json:"useSnowFlakeAction" xml:"UseSnowFlakeAction"`
+	UseTableauAction                                 string `json:"useTableauAction" xml:"UseTableauAction"`
+	UseTextractAction                                string `json:"useTextractAction" xml:"UseTextractAction"`
+	UseVeriskAction                                  string `json:"useVeriskAction" xml:"UseVeriskAction"`
+	UseVisierAgentAction                             string `json:"useVisierAgentAction" xml:"UseVisierAgentAction"`
+	UseVoiceMode                                     string `json:"useVoiceMode" xml:"UseVoiceMode"`
+	UseWebCrawlerKnowledgeBase                       string `json:"useWebCrawlerKnowledgeBase" xml:"UseWebCrawlerKnowledgeBase"`
+	UseWhatsAppAction                                string `json:"useWhatsAppAction" xml:"UseWhatsAppAction"`
+	UseWordAddInExtension                            string `json:"useWordAddInExtension" xml:"UseWordAddInExtension"`
+	UseZapierAction                                  string `json:"useZapierAction" xml:"UseZapierAction"`
+	UseZendeskAction                                 string `json:"useZendeskAction" xml:"UseZendeskAction"`
+	UseZoomAction                                    string `json:"useZoomAction" xml:"UseZoomAction"`
+	UseZoomInfoAction                                string `json:"useZoomInfoAction" xml:"UseZoomInfoAction"`
+	VeriskAction                                     string `json:"veriskAction" xml:"VeriskAction"`
+	ViewAccountSPICECapacity                         string `json:"viewAccountSPICECapacity" xml:"ViewAccountSPICECapacity"`
+	VisierAgentAction                                string `json:"visierAgentAction" xml:"VisierAgentAction"`
+	WebCrawlerKnowledgeBase                          string `json:"webCrawlerKnowledgeBase" xml:"WebCrawlerKnowledgeBase"`
+	WhatsAppAction                                   string `json:"whatsAppAction" xml:"WhatsAppAction"`
+	ZapierAction                                     string `json:"zapierAction" xml:"ZapierAction"`
+	ZendeskAction                                    string `json:"zendeskAction" xml:"ZendeskAction"`
+	ZoomAction                                       string `json:"zoomAction" xml:"ZoomAction"`
+	ZoomInfoAction                                   string `json:"zoomInfoAction" xml:"ZoomInfoAction"`
 }
 
 type CapacityBytesRangeFilter struct {
@@ -1497,6 +1954,11 @@ type ClientCredentialsGrantMetadata struct {
 	BaseEndpoint             string      `json:"baseEndpoint" xml:"BaseEndpoint"`
 	ClientCredentialsDetails interface{} `json:"clientCredentialsDetails" xml:"ClientCredentialsDetails"`
 	ClientCredentialsSource  string      `json:"clientCredentialsSource" xml:"ClientCredentialsSource"`
+}
+
+type ClientSecretConfiguration struct {
+	ClientSecretConfigurationDetail interface{} `json:"clientSecretConfigurationDetail" xml:"ClientSecretConfigurationDetail"`
+	ClientSecretSourceType          string      `json:"clientSecretSourceType" xml:"ClientSecretSourceType"`
 }
 
 type ClusterMarker struct {
@@ -1797,6 +2259,44 @@ type Coordinate struct {
 	Longitude float64 `json:"longitude" xml:"Longitude"`
 }
 
+type CreateAccessControlApplicationRequest struct {
+	ApplicationId                    string                          `json:"applicationId" xml:"ApplicationId"`
+	AuthenticationType               string                          `json:"authenticationType" xml:"AuthenticationType"`
+	AwsAccountId                     string                          `json:"awsAccountId" xml:"AwsAccountId"`
+	Description                      string                          `json:"description" xml:"Description"`
+	IdpAuthorizingConfiguration      *IdpAuthorizingConfigInput      `json:"idpAuthorizingConfiguration" xml:"IdpAuthorizingConfiguration"`
+	Name                             string                          `json:"name" xml:"Name"`
+	Namespace                        string                          `json:"namespace" xml:"Namespace"`
+	QuickAuthenticationConfiguration *QuickAuthenticationConfigInput `json:"quickAuthenticationConfiguration" xml:"QuickAuthenticationConfiguration"`
+	Tags                             TagList                         `json:"tags" xml:"Tags"`
+}
+
+type CreateAccessControlApplicationResponse struct {
+	AccessControlApplicationStatus   string                                 `json:"accessControlApplicationStatus" xml:"AccessControlApplicationStatus"`
+	ApplicationId                    string                                 `json:"applicationId" xml:"ApplicationId"`
+	Arn                              string                                 `json:"arn" xml:"Arn"`
+	CreatedTime                      time.Time                              `json:"createdTime" xml:"CreatedTime"`
+	IdcApplicationArn                string                                 `json:"idcApplicationArn" xml:"IdcApplicationArn"`
+	QuickAuthenticationConfiguration *QuickAuthenticationConfigCreateOutput `json:"quickAuthenticationConfiguration" xml:"QuickAuthenticationConfiguration"`
+	RequestId                        string                                 `json:"requestId" xml:"RequestId"`
+	Status                           int32                                  `json:"status" xml:"Status"`
+	TenantUrl                        string                                 `json:"tenantUrl" xml:"TenantUrl"`
+}
+
+type CreateAccessControlApplicationSecretRequest struct {
+	ApplicationId             string                     `json:"applicationId" xml:"ApplicationId"`
+	AwsAccountId              string                     `json:"awsAccountId" xml:"AwsAccountId"`
+	ClientSecretConfiguration *ClientSecretConfiguration `json:"clientSecretConfiguration" xml:"ClientSecretConfiguration"`
+	Description               string                     `json:"description" xml:"Description"`
+}
+
+type CreateAccessControlApplicationSecretResponse struct {
+	ClientSecretId string    `json:"clientSecretId" xml:"ClientSecretId"`
+	CreatedAt      time.Time `json:"createdAt" xml:"CreatedAt"`
+	RequestId      string    `json:"requestId" xml:"RequestId"`
+	Status         int32     `json:"status" xml:"Status"`
+}
+
 type CreateAccountCustomizationRequest struct {
 	AccountCustomization *AccountCustomization `json:"accountCustomization" xml:"AccountCustomization"`
 	AwsAccountId         string                `json:"awsAccountId" xml:"AwsAccountId"`
@@ -1999,6 +2499,7 @@ type CreateDataSetRequest struct {
 	RowLevelPermissionTagConfiguration *RowLevelPermissionTagConfiguration `json:"rowLevelPermissionTagConfiguration" xml:"RowLevelPermissionTagConfiguration"`
 	SemanticModelConfiguration         *SemanticModelConfiguration         `json:"semanticModelConfiguration" xml:"SemanticModelConfiguration"`
 	Tags                               TagList                             `json:"tags" xml:"Tags"`
+	UnmaterializedCalculatedColumns    UnmaterializedCalculatedColumnList  `json:"unmaterializedCalculatedColumns" xml:"UnmaterializedCalculatedColumns"`
 	UseAs                              string                              `json:"useAs" xml:"UseAs"`
 }
 
@@ -2142,6 +2643,25 @@ type CreateIAMPolicyAssignmentResponse struct {
 	Status           int32       `json:"status" xml:"Status"`
 }
 
+type CreateInboundConnectorRequest struct {
+	AwsAccountId                  string                  `json:"awsAccountId" xml:"AwsAccountId"`
+	Description                   string                  `json:"description" xml:"Description"`
+	InboundConnectorConfiguration *InboundConnectorConfig `json:"inboundConnectorConfiguration" xml:"InboundConnectorConfiguration"`
+	InboundConnectorId            string                  `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	Name                          string                  `json:"name" xml:"Name"`
+	Tags                          TagList                 `json:"tags" xml:"Tags"`
+}
+
+type CreateInboundConnectorResponse struct {
+	Arn                    string    `json:"arn" xml:"Arn"`
+	CreatedTime            time.Time `json:"createdTime" xml:"CreatedTime"`
+	InboundConnectorId     string    `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	InboundConnectorStatus string    `json:"inboundConnectorStatus" xml:"InboundConnectorStatus"`
+	RequestId              string    `json:"requestId" xml:"RequestId"`
+	Status                 int32     `json:"status" xml:"Status"`
+	TenantUrl              string    `json:"tenantUrl" xml:"TenantUrl"`
+}
+
 type CreateIngestionRequest struct {
 	AwsAccountId  string `json:"awsAccountId" xml:"AwsAccountId"`
 	DataSetId     string `json:"dataSetId" xml:"DataSetId"`
@@ -2155,6 +2675,22 @@ type CreateIngestionResponse struct {
 	IngestionStatus string `json:"ingestionStatus" xml:"IngestionStatus"`
 	RequestId       string `json:"requestId" xml:"RequestId"`
 	Status          int32  `json:"status" xml:"Status"`
+}
+
+type CreateKnowledgeBaseRefreshScheduleRequest struct {
+	AwsAccountId      string                         `json:"awsAccountId" xml:"AwsAccountId"`
+	KnowledgeBaseId   string                         `json:"knowledgeBaseId" xml:"KnowledgeBaseId"`
+	ScheduleFrequency *KnowledgeBaseRefreshFrequency `json:"scheduleFrequency" xml:"ScheduleFrequency"`
+	ScheduleId        string                         `json:"scheduleId" xml:"ScheduleId"`
+	StartTime         time.Time                      `json:"startTime" xml:"StartTime"`
+	State             string                         `json:"state" xml:"State"`
+}
+
+type CreateKnowledgeBaseRefreshScheduleResponse struct {
+	KnowledgeBaseArn string `json:"knowledgeBaseArn" xml:"KnowledgeBaseArn"`
+	RequestId        string `json:"requestId" xml:"RequestId"`
+	ScheduleId       string `json:"scheduleId" xml:"ScheduleId"`
+	Status           int32  `json:"status" xml:"Status"`
 }
 
 type CreateKnowledgeBaseRequest struct {
@@ -2836,6 +3372,7 @@ type DataSet struct {
 	RowLevelPermissionDataSet          *RowLevelPermissionDataSet          `json:"rowLevelPermissionDataSet" xml:"RowLevelPermissionDataSet"`
 	RowLevelPermissionTagConfiguration *RowLevelPermissionTagConfiguration `json:"rowLevelPermissionTagConfiguration" xml:"RowLevelPermissionTagConfiguration"`
 	SemanticModelConfiguration         *SemanticModelConfiguration         `json:"semanticModelConfiguration" xml:"SemanticModelConfiguration"`
+	UnmaterializedCalculatedColumns    UnmaterializedCalculatedColumnList  `json:"unmaterializedCalculatedColumns" xml:"UnmaterializedCalculatedColumns"`
 	UseAs                              string                              `json:"useAs" xml:"UseAs"`
 }
 
@@ -2990,12 +3527,15 @@ type DataSource struct {
 }
 
 type DataSourceCredentials struct {
-	CopySourceArn          string                  `json:"copySourceArn" xml:"CopySourceArn"`
-	CredentialPair         *CredentialPair         `json:"credentialPair" xml:"CredentialPair"`
-	KeyPairCredentials     *KeyPairCredentials     `json:"keyPairCredentials" xml:"KeyPairCredentials"`
-	OAuthClientCredentials *OAuthClientCredentials `json:"oAuthClientCredentials" xml:"OAuthClientCredentials"`
-	SecretArn              string                  `json:"secretArn" xml:"SecretArn"`
-	WebProxyCredentials    *WebProxyCredentials    `json:"webProxyCredentials" xml:"WebProxyCredentials"`
+	CopySourceArn               string                       `json:"copySourceArn" xml:"CopySourceArn"`
+	CredentialPair              *CredentialPair              `json:"credentialPair" xml:"CredentialPair"`
+	KeyPairCredentials          *KeyPairCredentials          `json:"keyPairCredentials" xml:"KeyPairCredentials"`
+	OAuthClientCredentials      *OAuthClientCredentials      `json:"oAuthClientCredentials" xml:"OAuthClientCredentials"`
+	OneDriveClientCredentials   *OneDriveClientCredentials   `json:"oneDriveClientCredentials" xml:"OneDriveClientCredentials"`
+	SecretArn                   string                       `json:"secretArn" xml:"SecretArn"`
+	ServiceAccountCredentials   *ServiceAccountCredentials   `json:"serviceAccountCredentials" xml:"ServiceAccountCredentials"`
+	SharePointClientCredentials *SharePointClientCredentials `json:"sharePointClientCredentials" xml:"SharePointClientCredentials"`
+	WebProxyCredentials         *WebProxyCredentials         `json:"webProxyCredentials" xml:"WebProxyCredentials"`
 }
 
 type DataSourceErrorInfo struct {
@@ -3027,9 +3567,11 @@ type DataStoriesSharingOption struct {
 }
 
 type DatabricksParameters struct {
-	Host            string `json:"host" xml:"Host"`
-	Port            int32  `json:"port" xml:"Port"`
-	SqlEndpointPath string `json:"sqlEndpointPath" xml:"SqlEndpointPath"`
+	AuthenticationType string           `json:"authenticationType" xml:"AuthenticationType"`
+	Host               string           `json:"host" xml:"Host"`
+	OAuthParameters    *OAuthParameters `json:"oAuthParameters" xml:"OAuthParameters"`
+	Port               int32            `json:"port" xml:"Port"`
+	SqlEndpointPath    string           `json:"sqlEndpointPath" xml:"SqlEndpointPath"`
 }
 
 type DatasetMetadata struct {
@@ -3187,13 +3729,15 @@ type DefaultFilterControlConfiguration struct {
 }
 
 type DefaultFilterControlOptions struct {
-	DefaultDateTimePickerOptions   *DefaultDateTimePickerControlOptions   `json:"defaultDateTimePickerOptions" xml:"DefaultDateTimePickerOptions"`
-	DefaultDropdownOptions         *DefaultFilterDropDownControlOptions   `json:"defaultDropdownOptions" xml:"DefaultDropdownOptions"`
-	DefaultListOptions             *DefaultFilterListControlOptions       `json:"defaultListOptions" xml:"DefaultListOptions"`
-	DefaultRelativeDateTimeOptions *DefaultRelativeDateTimeControlOptions `json:"defaultRelativeDateTimeOptions" xml:"DefaultRelativeDateTimeOptions"`
-	DefaultSliderOptions           *DefaultSliderControlOptions           `json:"defaultSliderOptions" xml:"DefaultSliderOptions"`
-	DefaultTextAreaOptions         *DefaultTextAreaControlOptions         `json:"defaultTextAreaOptions" xml:"DefaultTextAreaOptions"`
-	DefaultTextFieldOptions        *DefaultTextFieldControlOptions        `json:"defaultTextFieldOptions" xml:"DefaultTextFieldOptions"`
+	DefaultDateTimePickerOptions   *DefaultDateTimePickerControlOptions          `json:"defaultDateTimePickerOptions" xml:"DefaultDateTimePickerOptions"`
+	DefaultDropdownOptions         *DefaultFilterDropDownControlOptions          `json:"defaultDropdownOptions" xml:"DefaultDropdownOptions"`
+	DefaultHierarchyDropdown       *DefaultHierarchyFilterDropDownControlOptions `json:"defaultHierarchyDropdown" xml:"DefaultHierarchyDropdown"`
+	DefaultHierarchyList           *DefaultHierarchyFilterListControlOptions     `json:"defaultHierarchyList" xml:"DefaultHierarchyList"`
+	DefaultListOptions             *DefaultFilterListControlOptions              `json:"defaultListOptions" xml:"DefaultListOptions"`
+	DefaultRelativeDateTimeOptions *DefaultRelativeDateTimeControlOptions        `json:"defaultRelativeDateTimeOptions" xml:"DefaultRelativeDateTimeOptions"`
+	DefaultSliderOptions           *DefaultSliderControlOptions                  `json:"defaultSliderOptions" xml:"DefaultSliderOptions"`
+	DefaultTextAreaOptions         *DefaultTextAreaControlOptions                `json:"defaultTextAreaOptions" xml:"DefaultTextAreaOptions"`
+	DefaultTextFieldOptions        *DefaultTextFieldControlOptions               `json:"defaultTextFieldOptions" xml:"DefaultTextFieldOptions"`
 }
 
 type DefaultFilterDropDownControlOptions struct {
@@ -3222,6 +3766,22 @@ type DefaultFreeFormLayoutConfiguration struct {
 
 type DefaultGridLayoutConfiguration struct {
 	CanvasSizeOptions *GridLayoutCanvasSizeOptions `json:"canvasSizeOptions" xml:"CanvasSizeOptions"`
+}
+
+type DefaultHierarchyFilterDropDownControlOptions struct {
+	CommitMode                string                                        `json:"commitMode" xml:"CommitMode"`
+	ControlSortConfigurations ControlSortConfigurationList                  `json:"controlSortConfigurations" xml:"ControlSortConfigurations"`
+	ControlTitleFormatText    *ControlTitleFormatText                       `json:"controlTitleFormatText" xml:"ControlTitleFormatText"`
+	DisplayOptions            *HierarchyFilterDropDownControlDisplayOptions `json:"displayOptions" xml:"DisplayOptions"`
+	Type                      string                                        `json:"type" xml:"Type"`
+}
+
+type DefaultHierarchyFilterListControlOptions struct {
+	CommitMode                string                                    `json:"commitMode" xml:"CommitMode"`
+	ControlSortConfigurations ControlSortConfigurationList              `json:"controlSortConfigurations" xml:"ControlSortConfigurations"`
+	ControlTitleFormatText    *ControlTitleFormatText                   `json:"controlTitleFormatText" xml:"ControlTitleFormatText"`
+	DisplayOptions            *HierarchyFilterListControlDisplayOptions `json:"displayOptions" xml:"DisplayOptions"`
+	Type                      string                                    `json:"type" xml:"Type"`
 }
 
 type DefaultInteractiveLayoutConfiguration struct {
@@ -3263,6 +3823,29 @@ type DefaultTextAreaControlOptions struct {
 
 type DefaultTextFieldControlOptions struct {
 	DisplayOptions *TextFieldControlDisplayOptions `json:"displayOptions" xml:"DisplayOptions"`
+}
+
+type DeleteAccessControlApplicationRequest struct {
+	ApplicationId     string `json:"applicationId" xml:"ApplicationId"`
+	AwsAccountId      string `json:"awsAccountId" xml:"AwsAccountId"`
+	IdcApplicationArn string `json:"idcApplicationArn" xml:"IdcApplicationArn"`
+}
+
+type DeleteAccessControlApplicationResponse struct {
+	ApplicationId string `json:"applicationId" xml:"ApplicationId"`
+	RequestId     string `json:"requestId" xml:"RequestId"`
+	Status        int32  `json:"status" xml:"Status"`
+}
+
+type DeleteAccessControlApplicationSecretRequest struct {
+	ApplicationId  string `json:"applicationId" xml:"ApplicationId"`
+	AwsAccountId   string `json:"awsAccountId" xml:"AwsAccountId"`
+	ClientSecretId string `json:"clientSecretId" xml:"ClientSecretId"`
+}
+
+type DeleteAccessControlApplicationSecretResponse struct {
+	RequestId string `json:"requestId" xml:"RequestId"`
+	Status    int32  `json:"status" xml:"Status"`
 }
 
 type DeleteAccountCustomPermissionRequest struct {
@@ -3520,6 +4103,30 @@ type DeleteIdentityPropagationConfigResponse struct {
 	Status    int32  `json:"status" xml:"Status"`
 }
 
+type DeleteInboundConnectorRequest struct {
+	AwsAccountId       string `json:"awsAccountId" xml:"AwsAccountId"`
+	InboundConnectorId string `json:"inboundConnectorId" xml:"InboundConnectorId"`
+}
+
+type DeleteInboundConnectorResponse struct {
+	InboundConnectorId string `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	RequestId          string `json:"requestId" xml:"RequestId"`
+	Status             int32  `json:"status" xml:"Status"`
+}
+
+type DeleteKnowledgeBaseRefreshScheduleRequest struct {
+	AwsAccountId    string `json:"awsAccountId" xml:"AwsAccountId"`
+	KnowledgeBaseId string `json:"knowledgeBaseId" xml:"KnowledgeBaseId"`
+	ScheduleId      string `json:"scheduleId" xml:"ScheduleId"`
+}
+
+type DeleteKnowledgeBaseRefreshScheduleResponse struct {
+	KnowledgeBaseArn string `json:"knowledgeBaseArn" xml:"KnowledgeBaseArn"`
+	RequestId        string `json:"requestId" xml:"RequestId"`
+	ScheduleId       string `json:"scheduleId" xml:"ScheduleId"`
+	Status           int32  `json:"status" xml:"Status"`
+}
+
 type DeleteKnowledgeBaseRequest struct {
 	AwsAccountId    string `json:"awsAccountId" xml:"AwsAccountId"`
 	KnowledgeBaseId string `json:"knowledgeBaseId" xml:"KnowledgeBaseId"`
@@ -3561,6 +4168,16 @@ type DeleteOAuthClientApplicationResponse struct {
 	OAuthClientApplicationId string `json:"oAuthClientApplicationId" xml:"OAuthClientApplicationId"`
 	RequestId                string `json:"requestId" xml:"RequestId"`
 	Status                   int32  `json:"status" xml:"Status"`
+}
+
+type DeletePolicyAssignmentRequest struct {
+	AccountId    string `json:"accountId" xml:"AccountId"`
+	PolicyArn    string `json:"policyArn" xml:"PolicyArn"`
+	PrincipalArn string `json:"principalArn" xml:"PrincipalArn"`
+	Revision     int64  `json:"revision" xml:"Revision"`
+}
+
+type DeletePolicyAssignmentResponse struct {
 }
 
 type DeleteRefreshScheduleRequest struct {
@@ -3747,6 +4364,17 @@ type DeleteVPCConnectionResponse struct {
 	RequestId          string `json:"requestId" xml:"RequestId"`
 	Status             int32  `json:"status" xml:"Status"`
 	VPCConnectionId    string `json:"vPCConnectionId" xml:"VPCConnectionId"`
+}
+
+type DescribeAccessControlApplicationRequest struct {
+	ApplicationId string `json:"applicationId" xml:"ApplicationId"`
+	AwsAccountId  string `json:"awsAccountId" xml:"AwsAccountId"`
+}
+
+type DescribeAccessControlApplicationResponse struct {
+	AccessControlApplication *AccessControlApplication `json:"accessControlApplication" xml:"AccessControlApplication"`
+	RequestId                string                    `json:"requestId" xml:"RequestId"`
+	Status                   int32                     `json:"status" xml:"Status"`
 }
 
 type DescribeAccountCustomPermissionRequest struct {
@@ -4291,6 +4919,17 @@ type DescribeIAMPolicyAssignmentResponse struct {
 	Status              int32                `json:"status" xml:"Status"`
 }
 
+type DescribeInboundConnectorRequest struct {
+	AwsAccountId       string `json:"awsAccountId" xml:"AwsAccountId"`
+	InboundConnectorId string `json:"inboundConnectorId" xml:"InboundConnectorId"`
+}
+
+type DescribeInboundConnectorResponse struct {
+	InboundConnector *InboundConnector `json:"inboundConnector" xml:"InboundConnector"`
+	RequestId        string            `json:"requestId" xml:"RequestId"`
+	Status           int32             `json:"status" xml:"Status"`
+}
+
 type DescribeIngestionRequest struct {
 	AwsAccountId string `json:"awsAccountId" xml:"AwsAccountId"`
 	DataSetId    string `json:"dataSetId" xml:"DataSetId"`
@@ -4341,6 +4980,19 @@ type DescribeKnowledgeBasePermissionsResponse struct {
 	Permissions      ResourcePermissionList `json:"permissions" xml:"Permissions"`
 	RequestId        string                 `json:"requestId" xml:"RequestId"`
 	Status           int32                  `json:"status" xml:"Status"`
+}
+
+type DescribeKnowledgeBaseRefreshScheduleRequest struct {
+	AwsAccountId    string `json:"awsAccountId" xml:"AwsAccountId"`
+	KnowledgeBaseId string `json:"knowledgeBaseId" xml:"KnowledgeBaseId"`
+	ScheduleId      string `json:"scheduleId" xml:"ScheduleId"`
+}
+
+type DescribeKnowledgeBaseRefreshScheduleResponse struct {
+	KnowledgeBaseArn string                               `json:"knowledgeBaseArn" xml:"KnowledgeBaseArn"`
+	RequestId        string                               `json:"requestId" xml:"RequestId"`
+	Schedule         *KnowledgeBaseRefreshScheduleSummary `json:"schedule" xml:"Schedule"`
+	Status           int32                                `json:"status" xml:"Status"`
 }
 
 type DescribeKnowledgeBaseRequest struct {
@@ -4416,6 +5068,17 @@ type DescribeRefreshScheduleResponse struct {
 	RefreshSchedule *RefreshSchedule `json:"refreshSchedule" xml:"RefreshSchedule"`
 	RequestId       string           `json:"requestId" xml:"RequestId"`
 	Status          int32            `json:"status" xml:"Status"`
+}
+
+type DescribeResourcePermissionsRequest struct {
+	AwsAccountId string `json:"awsAccountId" xml:"AwsAccountId"`
+}
+
+type DescribeResourcePermissionsResponse struct {
+	CustomerManagedRoleArn string `json:"customerManagedRoleArn" xml:"CustomerManagedRoleArn"`
+	RequestId              string `json:"requestId" xml:"RequestId"`
+	RoleType               string `json:"roleType" xml:"RoleType"`
+	Status                 int32  `json:"status" xml:"Status"`
 }
 
 type DescribeRoleCustomPermissionRequest struct {
@@ -4813,6 +5476,41 @@ type ExportWithHiddenFieldsOption struct {
 	AvailabilityStatus string `json:"availabilityStatus" xml:"AvailabilityStatus"`
 }
 
+type ExternalIdpConfidentialAuthCodeAuthorizingConfig struct {
+	ClientId      string                                  `json:"clientId" xml:"ClientId"`
+	ClientSecrets ExternalIdpConfidentialClientSecretList `json:"clientSecrets" xml:"ClientSecrets"`
+	IssuerUrl     string                                  `json:"issuerUrl" xml:"IssuerUrl"`
+}
+
+type ExternalIdpConfidentialAuthCodeAuthorizingConfigInput struct {
+	ClientId     string                `json:"clientId" xml:"ClientId"`
+	ClientSecret *IdpClientSecretInput `json:"clientSecret" xml:"ClientSecret"`
+	IssuerUrl    string                `json:"issuerUrl" xml:"IssuerUrl"`
+}
+
+type ExternalIdpConfidentialAuthCodeAuthorizingConfigSummary struct {
+	ClientId  string `json:"clientId" xml:"ClientId"`
+	IssuerUrl string `json:"issuerUrl" xml:"IssuerUrl"`
+}
+
+type ExternalIdpConfidentialAuthCodeAuthorizingConfigUpdateInput struct {
+	ClientId  string `json:"clientId" xml:"ClientId"`
+	IssuerUrl string `json:"issuerUrl" xml:"IssuerUrl"`
+}
+
+type ExternalIdpConfidentialClientSecret struct {
+	ClientSecretId            string                      `json:"clientSecretId" xml:"ClientSecretId"`
+	CreatedAt                 time.Time                   `json:"createdAt" xml:"CreatedAt"`
+	Description               string                      `json:"description" xml:"Description"`
+	RegionalSecretManagerArns RegionalSecretManagerArnMap `json:"regionalSecretManagerArns" xml:"RegionalSecretManagerArns"`
+	UpdatedAt                 time.Time                   `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type ExternalIdpPublicAuthCodeAuthorizingConfig struct {
+	ClientId  string `json:"clientId" xml:"ClientId"`
+	IssuerUrl string `json:"issuerUrl" xml:"IssuerUrl"`
+}
+
 type FMKBParameters struct {
 	KnowledgeBaseArn    string              `json:"knowledgeBaseArn" xml:"KnowledgeBaseArn"`
 	LinkedDataSourceIds LinkedDataSourceIds `json:"linkedDataSourceIds" xml:"LinkedDataSourceIds"`
@@ -4943,6 +5641,7 @@ type FilledMapVisual struct {
 
 type Filter struct {
 	CategoryFilter        *CategoryFilter        `json:"categoryFilter" xml:"CategoryFilter"`
+	HierarchyFilter       *HierarchyFilter       `json:"hierarchyFilter" xml:"HierarchyFilter"`
 	NestedFilter          *NestedFilter          `json:"nestedFilter" xml:"NestedFilter"`
 	NumericEqualityFilter *NumericEqualityFilter `json:"numericEqualityFilter" xml:"NumericEqualityFilter"`
 	NumericRangeFilter    *NumericRangeFilter    `json:"numericRangeFilter" xml:"NumericRangeFilter"`
@@ -4959,14 +5658,16 @@ type FilterAggMetrics struct {
 }
 
 type FilterControl struct {
-	CrossSheet       *FilterCrossSheetControl       `json:"crossSheet" xml:"CrossSheet"`
-	DateTimePicker   *FilterDateTimePickerControl   `json:"dateTimePicker" xml:"DateTimePicker"`
-	Dropdown         *FilterDropDownControl         `json:"dropdown" xml:"Dropdown"`
-	List             *FilterListControl             `json:"list" xml:"List"`
-	RelativeDateTime *FilterRelativeDateTimeControl `json:"relativeDateTime" xml:"RelativeDateTime"`
-	Slider           *FilterSliderControl           `json:"slider" xml:"Slider"`
-	TextArea         *FilterTextAreaControl         `json:"textArea" xml:"TextArea"`
-	TextField        *FilterTextFieldControl        `json:"textField" xml:"TextField"`
+	CrossSheet        *FilterCrossSheetControl        `json:"crossSheet" xml:"CrossSheet"`
+	DateTimePicker    *FilterDateTimePickerControl    `json:"dateTimePicker" xml:"DateTimePicker"`
+	Dropdown          *FilterDropDownControl          `json:"dropdown" xml:"Dropdown"`
+	HierarchyDropdown *HierarchyFilterDropDownControl `json:"hierarchyDropdown" xml:"HierarchyDropdown"`
+	HierarchyList     *HierarchyFilterListControl     `json:"hierarchyList" xml:"HierarchyList"`
+	List              *FilterListControl              `json:"list" xml:"List"`
+	RelativeDateTime  *FilterRelativeDateTimeControl  `json:"relativeDateTime" xml:"RelativeDateTime"`
+	Slider            *FilterSliderControl            `json:"slider" xml:"Slider"`
+	TextArea          *FilterTextAreaControl          `json:"textArea" xml:"TextArea"`
+	TextField         *FilterTextFieldControl         `json:"textField" xml:"TextField"`
 }
 
 type FilterCrossSheetControl struct {
@@ -5716,6 +6417,19 @@ type GetIdentityContextResponse struct {
 	Status    int32  `json:"status" xml:"Status"`
 }
 
+type GetPolicyAssignmentRequest struct {
+	AccountId    string `json:"accountId" xml:"AccountId"`
+	PolicyType   string `json:"policyType" xml:"PolicyType"`
+	PrincipalArn string `json:"principalArn" xml:"PrincipalArn"`
+}
+
+type GetPolicyAssignmentResponse struct {
+	PolicyArn  string    `json:"policyArn" xml:"PolicyArn"`
+	PolicyName string    `json:"policyName" xml:"PolicyName"`
+	Revision   int64     `json:"revision" xml:"Revision"`
+	UpdatedAt  time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type GetSessionEmbedUrlRequest struct {
 	AwsAccountId             string `json:"awsAccountId" xml:"AwsAccountId"`
 	EntryPoint               string `json:"entryPoint" xml:"EntryPoint"`
@@ -5869,6 +6583,64 @@ type HeatMapVisual struct {
 	VisualId             string                      `json:"visualId" xml:"VisualId"`
 }
 
+type HierarchyFilter struct {
+	Column                            *ColumnIdentifier                  `json:"column" xml:"Column"`
+	DefaultFilterControlConfiguration *DefaultFilterControlConfiguration `json:"defaultFilterControlConfiguration" xml:"DefaultFilterControlConfiguration"`
+	FilterId                          string                             `json:"filterId" xml:"FilterId"`
+	HierarchyLevels                   HierarchyFilterLevelList           `json:"hierarchyLevels" xml:"HierarchyLevels"`
+	HierarchyTree                     *HierarchyFilterNode               `json:"hierarchyTree" xml:"HierarchyTree"`
+	MatchOperator                     string                             `json:"matchOperator" xml:"MatchOperator"`
+	NullOption                        string                             `json:"nullOption" xml:"NullOption"`
+}
+
+type HierarchyFilterDropDownControl struct {
+	CommitMode                string                                        `json:"commitMode" xml:"CommitMode"`
+	ControlSortConfigurations ControlSortConfigurationList                  `json:"controlSortConfigurations" xml:"ControlSortConfigurations"`
+	ControlTitleFormatText    *ControlTitleFormatText                       `json:"controlTitleFormatText" xml:"ControlTitleFormatText"`
+	DisplayOptions            *HierarchyFilterDropDownControlDisplayOptions `json:"displayOptions" xml:"DisplayOptions"`
+	FilterControlId           string                                        `json:"filterControlId" xml:"FilterControlId"`
+	SourceFilterId            string                                        `json:"sourceFilterId" xml:"SourceFilterId"`
+	Title                     string                                        `json:"title" xml:"Title"`
+	Type                      string                                        `json:"type" xml:"Type"`
+}
+
+type HierarchyFilterDropDownControlDisplayOptions struct {
+	InfoIconLabelOptions *SheetControlInfoIconLabelOptions `json:"infoIconLabelOptions" xml:"InfoIconLabelOptions"`
+	TitleOptions         *LabelOptions                     `json:"titleOptions" xml:"TitleOptions"`
+}
+
+type HierarchyFilterLevel struct {
+	Column *ColumnIdentifier `json:"column" xml:"Column"`
+}
+
+type HierarchyFilterListControl struct {
+	CommitMode                string                                    `json:"commitMode" xml:"CommitMode"`
+	ControlSortConfigurations ControlSortConfigurationList              `json:"controlSortConfigurations" xml:"ControlSortConfigurations"`
+	ControlTitleFormatText    *ControlTitleFormatText                   `json:"controlTitleFormatText" xml:"ControlTitleFormatText"`
+	DisplayOptions            *HierarchyFilterListControlDisplayOptions `json:"displayOptions" xml:"DisplayOptions"`
+	FilterControlId           string                                    `json:"filterControlId" xml:"FilterControlId"`
+	SourceFilterId            string                                    `json:"sourceFilterId" xml:"SourceFilterId"`
+	Title                     string                                    `json:"title" xml:"Title"`
+	Type                      string                                    `json:"type" xml:"Type"`
+}
+
+type HierarchyFilterListControlDisplayOptions struct {
+	InfoIconLabelOptions *SheetControlInfoIconLabelOptions        `json:"infoIconLabelOptions" xml:"InfoIconLabelOptions"`
+	SearchOptions        *HierarchyFilterListControlSearchOptions `json:"searchOptions" xml:"SearchOptions"`
+	TitleOptions         *LabelOptions                            `json:"titleOptions" xml:"TitleOptions"`
+}
+
+type HierarchyFilterListControlSearchOptions struct {
+	Visibility string `json:"visibility" xml:"Visibility"`
+}
+
+type HierarchyFilterNode struct {
+	Children        HierarchyFilterNodeList `json:"children" xml:"Children"`
+	Column          *ColumnIdentifier       `json:"column" xml:"Column"`
+	HierarchyValues HierarchyValuesList     `json:"hierarchyValues" xml:"HierarchyValues"`
+	ParentValue     string                  `json:"parentValue" xml:"ParentValue"`
+}
+
 type HistogramAggregatedFieldWells struct {
 	Values HistogramMeasureFieldList `json:"values" xml:"Values"`
 }
@@ -5923,12 +6695,44 @@ type IAMPolicyAssignmentSummary struct {
 	AssignmentStatus string `json:"assignmentStatus" xml:"AssignmentStatus"`
 }
 
+type IdcTrustedTokenIssuerConfig struct {
+	IdcTrustedTokenIssuerArn string `json:"idcTrustedTokenIssuerArn" xml:"IdcTrustedTokenIssuerArn"`
+}
+
 type Identifier struct {
 	Identity string `json:"identity" xml:"Identity"`
 }
 
 type IdentityCenterConfiguration struct {
 	EnableIdentityPropagation bool `json:"enableIdentityPropagation" xml:"EnableIdentityPropagation"`
+}
+
+type IdpAuthorizingConfig struct {
+	IdcTrustedTokenIssuerConfiguration *IdcTrustedTokenIssuerConfig `json:"idcTrustedTokenIssuerConfiguration" xml:"IdcTrustedTokenIssuerConfiguration"`
+	IdpAuthorizingConfigurationDetail  interface{}                  `json:"idpAuthorizingConfigurationDetail" xml:"IdpAuthorizingConfigurationDetail"`
+	IdpAuthorizingType                 string                       `json:"idpAuthorizingType" xml:"IdpAuthorizingType"`
+}
+
+type IdpAuthorizingConfigInput struct {
+	IdcTrustedTokenIssuerConfiguration     *IdcTrustedTokenIssuerConfig `json:"idcTrustedTokenIssuerConfiguration" xml:"IdcTrustedTokenIssuerConfiguration"`
+	IdpAuthorizingConfigurationDetailInput interface{}                  `json:"idpAuthorizingConfigurationDetailInput" xml:"IdpAuthorizingConfigurationDetailInput"`
+	IdpAuthorizingType                     string                       `json:"idpAuthorizingType" xml:"IdpAuthorizingType"`
+}
+
+type IdpAuthorizingConfigSummary struct {
+	IdcTrustedTokenIssuerConfiguration       *IdcTrustedTokenIssuerConfig `json:"idcTrustedTokenIssuerConfiguration" xml:"IdcTrustedTokenIssuerConfiguration"`
+	IdpAuthorizingConfigurationSummaryDetail interface{}                  `json:"idpAuthorizingConfigurationSummaryDetail" xml:"IdpAuthorizingConfigurationSummaryDetail"`
+	IdpAuthorizingType                       string                       `json:"idpAuthorizingType" xml:"IdpAuthorizingType"`
+}
+
+type IdpAuthorizingConfigUpdateInput struct {
+	IdcTrustedTokenIssuerConfiguration     *IdcTrustedTokenIssuerConfig `json:"idcTrustedTokenIssuerConfiguration" xml:"IdcTrustedTokenIssuerConfiguration"`
+	IdpAuthorizingConfigurationDetailInput interface{}                  `json:"idpAuthorizingConfigurationDetailInput" xml:"IdpAuthorizingConfigurationDetailInput"`
+	IdpAuthorizingType                     string                       `json:"idpAuthorizingType" xml:"IdpAuthorizingType"`
+}
+
+type IdpClientSecretInput struct {
+	RegionalSecretManagerArns RegionalSecretManagerArnMap `json:"regionalSecretManagerArns" xml:"RegionalSecretManagerArns"`
 }
 
 type Image struct {
@@ -5996,6 +6800,39 @@ type ImportTableOperation struct {
 type ImportTableOperationSource struct {
 	ColumnIdMappings DataSetColumnIdMappingList `json:"columnIdMappings" xml:"ColumnIdMappings"`
 	SourceTableId    string                     `json:"sourceTableId" xml:"SourceTableId"`
+}
+
+type InboundConnector struct {
+	Arn                           string                  `json:"arn" xml:"Arn"`
+	CreatedTime                   time.Time               `json:"createdTime" xml:"CreatedTime"`
+	Description                   string                  `json:"description" xml:"Description"`
+	InboundConnectorConfiguration *InboundConnectorConfig `json:"inboundConnectorConfiguration" xml:"InboundConnectorConfiguration"`
+	InboundConnectorId            string                  `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	LastUpdatedTime               time.Time               `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	Name                          string                  `json:"name" xml:"Name"`
+	Status                        string                  `json:"status" xml:"Status"`
+	TenantUrl                     string                  `json:"tenantUrl" xml:"TenantUrl"`
+}
+
+type InboundConnectorApplicationAssociationSummary struct {
+	AccessControlApplicationArn string    `json:"accessControlApplicationArn" xml:"AccessControlApplicationArn"`
+	CreatedTime                 time.Time `json:"createdTime" xml:"CreatedTime"`
+}
+
+type InboundConnectorConfig struct {
+	InboundConnectorType string `json:"inboundConnectorType" xml:"InboundConnectorType"`
+}
+
+type InboundConnectorSummary struct {
+	Arn                           string                  `json:"arn" xml:"Arn"`
+	CreatedTime                   time.Time               `json:"createdTime" xml:"CreatedTime"`
+	Description                   string                  `json:"description" xml:"Description"`
+	InboundConnectorConfiguration *InboundConnectorConfig `json:"inboundConnectorConfiguration" xml:"InboundConnectorConfiguration"`
+	InboundConnectorId            string                  `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	LastUpdatedTime               time.Time               `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	Name                          string                  `json:"name" xml:"Name"`
+	Status                        string                  `json:"status" xml:"Status"`
+	TenantUrl                     string                  `json:"tenantUrl" xml:"TenantUrl"`
 }
 
 type IncrementalRefresh struct {
@@ -6253,6 +7090,23 @@ type KnowledgeBaseIngestionSummary struct {
 	StartTime       time.Time `json:"startTime" xml:"StartTime"`
 }
 
+type KnowledgeBaseRefreshFrequency struct {
+	Interval     string                                `json:"interval" xml:"Interval"`
+	RefreshOnDay *KnowledgeBaseScheduleRefreshOnEntity `json:"refreshOnDay" xml:"RefreshOnDay"`
+}
+
+type KnowledgeBaseRefreshScheduleSummary struct {
+	ScheduleFrequency *KnowledgeBaseRefreshFrequency `json:"scheduleFrequency" xml:"ScheduleFrequency"`
+	ScheduleId        string                         `json:"scheduleId" xml:"ScheduleId"`
+	StartTime         time.Time                      `json:"startTime" xml:"StartTime"`
+	State             string                         `json:"state" xml:"State"`
+}
+
+type KnowledgeBaseScheduleRefreshOnEntity struct {
+	DayOfMonth string `json:"dayOfMonth" xml:"DayOfMonth"`
+	DayOfWeek  string `json:"dayOfWeek" xml:"DayOfWeek"`
+}
+
 type KnowledgeBaseSearchFilter struct {
 	Name     string `json:"name" xml:"name"`
 	Operator string `json:"operator" xml:"operator"`
@@ -6433,6 +7287,20 @@ type LineSeriesAxisDisplayOptions struct {
 
 type LinkSharingConfiguration struct {
 	Permissions ResourcePermissionList `json:"permissions" xml:"Permissions"`
+}
+
+type ListAccessControlApplicationsRequest struct {
+	AwsAccountId string `json:"awsAccountId" xml:"AwsAccountId"`
+	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
+	Namespace    string `json:"namespace" xml:"Namespace"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAccessControlApplicationsResponse struct {
+	AccessControlApplications AccessControlApplicationSummaryList `json:"accessControlApplications" xml:"AccessControlApplications"`
+	NextToken                 string                              `json:"nextToken" xml:"NextToken"`
+	RequestId                 string                              `json:"requestId" xml:"RequestId"`
+	Status                    int32                               `json:"status" xml:"Status"`
 }
 
 type ListActionConnectorsRequest struct {
@@ -6751,6 +7619,34 @@ type ListIdentityPropagationConfigsResponse struct {
 	Status    int32                       `json:"status" xml:"Status"`
 }
 
+type ListInboundConnectorApplicationAssociationsRequest struct {
+	AwsAccountId       string `json:"awsAccountId" xml:"AwsAccountId"`
+	InboundConnectorId string `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	MaxResults         int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken          string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListInboundConnectorApplicationAssociationsResponse struct {
+	ApplicationAssociations InboundConnectorApplicationAssociationSummaryList `json:"applicationAssociations" xml:"ApplicationAssociations"`
+	NextToken               string                                            `json:"nextToken" xml:"NextToken"`
+	RequestId               string                                            `json:"requestId" xml:"RequestId"`
+	Status                  int32                                             `json:"status" xml:"Status"`
+}
+
+type ListInboundConnectorsRequest struct {
+	AwsAccountId string                         `json:"awsAccountId" xml:"AwsAccountId"`
+	MaxResults   int32                          `json:"maxResults" xml:"MaxResults"`
+	NextToken    string                         `json:"nextToken" xml:"NextToken"`
+	Type         InboundConnectorTypeFilterList `json:"type" xml:"Type"`
+}
+
+type ListInboundConnectorsResponse struct {
+	InboundConnectorSummaries InboundConnectorSummaryList `json:"inboundConnectorSummaries" xml:"InboundConnectorSummaries"`
+	NextToken                 string                      `json:"nextToken" xml:"NextToken"`
+	RequestId                 string                      `json:"requestId" xml:"RequestId"`
+	Status                    int32                       `json:"status" xml:"Status"`
+}
+
 type ListIngestionsRequest struct {
 	AwsAccountId string `json:"awsAccountId" xml:"AwsAccountId"`
 	DataSetId    string `json:"dataSetId" xml:"DataSetId"`
@@ -6763,6 +7659,21 @@ type ListIngestionsResponse struct {
 	NextToken  string     `json:"nextToken" xml:"NextToken"`
 	RequestId  string     `json:"requestId" xml:"RequestId"`
 	Status     int32      `json:"status" xml:"Status"`
+}
+
+type ListKnowledgeBaseRefreshSchedulesRequest struct {
+	AwsAccountId    string `json:"awsAccountId" xml:"AwsAccountId"`
+	KnowledgeBaseId string `json:"knowledgeBaseId" xml:"KnowledgeBaseId"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListKnowledgeBaseRefreshSchedulesResponse struct {
+	KnowledgeBaseArn  string                           `json:"knowledgeBaseArn" xml:"KnowledgeBaseArn"`
+	NextToken         string                           `json:"nextToken" xml:"NextToken"`
+	RequestId         string                           `json:"requestId" xml:"RequestId"`
+	ScheduleSummaries KnowledgeBaseRefreshScheduleList `json:"scheduleSummaries" xml:"ScheduleSummaries"`
+	Status            int32                            `json:"status" xml:"Status"`
 }
 
 type ListKnowledgeBasesRequest struct {
@@ -6814,6 +7725,19 @@ type ListOAuthClientApplicationsResponse struct {
 	OAuthClientApplications OAuthClientApplicationSummaryList `json:"oAuthClientApplications" xml:"OAuthClientApplications"`
 	RequestId               string                            `json:"requestId" xml:"RequestId"`
 	Status                  int32                             `json:"status" xml:"Status"`
+}
+
+type ListPrincipalsForPolicyRequest struct {
+	AccountId     string `json:"accountId" xml:"AccountId"`
+	MaxResults    int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken     string `json:"nextToken" xml:"NextToken"`
+	PolicyArn     string `json:"policyArn" xml:"PolicyArn"`
+	PrincipalType string `json:"principalType" xml:"PrincipalType"`
+}
+
+type ListPrincipalsForPolicyResponse struct {
+	NextToken  string              `json:"nextToken" xml:"NextToken"`
+	Principals PolicyPrincipalList `json:"principals" xml:"Principals"`
 }
 
 type ListRefreshSchedulesRequest struct {
@@ -7426,6 +8350,11 @@ type OAuthParameters struct {
 	TokenProviderUrl                          string                   `json:"tokenProviderUrl" xml:"TokenProviderUrl"`
 }
 
+type OneDriveClientCredentials struct {
+	CertThumbprint string `json:"certThumbprint" xml:"CertThumbprint"`
+	KmsKeyArn      string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+}
+
 type OneDriveParameters struct {
 	AuthType string `json:"authType" xml:"AuthType"`
 	ClientId string `json:"clientId" xml:"ClientId"`
@@ -7869,6 +8798,13 @@ type PluginVisualTableQuerySort struct {
 	RowSort                 RowSortList                          `json:"rowSort" xml:"RowSort"`
 }
 
+type PolicyPrincipal struct {
+	PrincipalArn  string    `json:"principalArn" xml:"PrincipalArn"`
+	PrincipalType string    `json:"principalType" xml:"PrincipalType"`
+	Revision      int64     `json:"revision" xml:"Revision"`
+	UpdatedAt     time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type PostgreSqlParameters struct {
 	Database string `json:"database" xml:"Database"`
 	Host     string `json:"host" xml:"Host"`
@@ -7917,6 +8853,12 @@ type ProjectOperation struct {
 	Source           *TransformOperationSource `json:"source" xml:"Source"`
 }
 
+type PutAssignmentEntry struct {
+	ExistingPolicyArn string `json:"existingPolicyArn" xml:"ExistingPolicyArn"`
+	PrincipalArn      string `json:"principalArn" xml:"PrincipalArn"`
+	Revision          int64  `json:"revision" xml:"Revision"`
+}
+
 type PutDataSetRefreshPropertiesRequest struct {
 	AwsAccountId             string                    `json:"awsAccountId" xml:"AwsAccountId"`
 	DataSetId                string                    `json:"dataSetId" xml:"DataSetId"`
@@ -7926,6 +8868,20 @@ type PutDataSetRefreshPropertiesRequest struct {
 type PutDataSetRefreshPropertiesResponse struct {
 	RequestId string `json:"requestId" xml:"RequestId"`
 	Status    int32  `json:"status" xml:"Status"`
+}
+
+type PutPolicyAssignmentRequest struct {
+	AccountId         string `json:"accountId" xml:"AccountId"`
+	ExistingPolicyArn string `json:"existingPolicyArn" xml:"ExistingPolicyArn"`
+	PolicyArn         string `json:"policyArn" xml:"PolicyArn"`
+	PrincipalArn      string `json:"principalArn" xml:"PrincipalArn"`
+	Revision          int64  `json:"revision" xml:"Revision"`
+}
+
+type PutPolicyAssignmentResponse struct {
+	PolicyArn         string `json:"policyArn" xml:"PolicyArn"`
+	ReplacedPolicyArn string `json:"replacedPolicyArn" xml:"ReplacedPolicyArn"`
+	Revision          int64  `json:"revision" xml:"Revision"`
 }
 
 type QAResult struct {
@@ -7950,6 +8906,30 @@ type QueryExecutionOptions struct {
 type QueueInfo struct {
 	QueuedIngestion    string `json:"queuedIngestion" xml:"QueuedIngestion"`
 	WaitingOnIngestion string `json:"waitingOnIngestion" xml:"WaitingOnIngestion"`
+}
+
+type QuickAuthenticationConfig struct {
+	QuickAuthenticationConfigurationDetail interface{} `json:"quickAuthenticationConfigurationDetail" xml:"QuickAuthenticationConfigurationDetail"`
+	QuickAuthenticationType                string      `json:"quickAuthenticationType" xml:"QuickAuthenticationType"`
+}
+
+type QuickAuthenticationConfigCreateOutput struct {
+	QuickAuthenticationConfigurationDetailCreateOutput interface{} `json:"quickAuthenticationConfigurationDetailCreateOutput" xml:"QuickAuthenticationConfigurationDetailCreateOutput"`
+	QuickAuthenticationType                            string      `json:"quickAuthenticationType" xml:"QuickAuthenticationType"`
+}
+
+type QuickAuthenticationConfigInput struct {
+	QuickAuthenticationConfigurationDetailInput interface{} `json:"quickAuthenticationConfigurationDetailInput" xml:"QuickAuthenticationConfigurationDetailInput"`
+	QuickAuthenticationType                     string      `json:"quickAuthenticationType" xml:"QuickAuthenticationType"`
+}
+
+type QuickManagedAuthCodeQuickAuthenticationConfigInput struct {
+	RedirectUris RedirectUriList `json:"redirectUris" xml:"RedirectUris"`
+}
+
+type QuickManagedPublicAuthCodeQuickAuthenticationConfig struct {
+	ClientId     string          `json:"clientId" xml:"ClientId"`
+	RedirectUris RedirectUriList `json:"redirectUris" xml:"RedirectUris"`
 }
 
 type QuickSuiteActionsOption struct {
@@ -8086,6 +9066,7 @@ type RedshiftIAMParameters struct {
 type RedshiftParameters struct {
 	ClusterId                   string                       `json:"clusterId" xml:"ClusterId"`
 	Database                    string                       `json:"database" xml:"Database"`
+	FederatedCatalog            string                       `json:"federatedCatalog" xml:"FederatedCatalog"`
 	Host                        string                       `json:"host" xml:"Host"`
 	IAMParameters               *RedshiftIAMParameters       `json:"iAMParameters" xml:"IAMParameters"`
 	IdentityCenterConfiguration *IdentityCenterConfiguration `json:"identityCenterConfiguration" xml:"IdentityCenterConfiguration"`
@@ -8791,6 +9772,12 @@ type SeriesItem struct {
 	FieldSeriesItem     *FieldSeriesItem     `json:"fieldSeriesItem" xml:"FieldSeriesItem"`
 }
 
+type ServiceAccountCredentials struct {
+	AdminAccountEmail        string `json:"adminAccountEmail" xml:"AdminAccountEmail"`
+	ClientEmail              string `json:"clientEmail" xml:"ClientEmail"`
+	ServiceAccountPrivateKey string `json:"serviceAccountPrivateKey" xml:"ServiceAccountPrivateKey"`
+}
+
 type ServiceNowParameters struct {
 	SiteBaseUrl string `json:"siteBaseUrl" xml:"SiteBaseUrl"`
 }
@@ -8807,6 +9794,11 @@ type SetParameterValueConfiguration struct {
 
 type ShapeConditionalFormat struct {
 	BackgroundColor *ConditionalFormattingColor `json:"backgroundColor" xml:"BackgroundColor"`
+}
+
+type SharePointClientCredentials struct {
+	CertThumbprint string `json:"certThumbprint" xml:"CertThumbprint"`
+	KmsKeyArn      string `json:"kmsKeyArn" xml:"KmsKeyArn"`
 }
 
 type SharePointParameters struct {
@@ -10286,6 +11278,14 @@ type UniqueValuesComputation struct {
 	Name          string          `json:"name" xml:"Name"`
 }
 
+type UnmaterializedCalculatedColumn struct {
+	ColumnId   string `json:"columnId" xml:"ColumnId"`
+	ColumnName string `json:"columnName" xml:"ColumnName"`
+	Expression string `json:"expression" xml:"Expression"`
+	SubType    string `json:"subType" xml:"SubType"`
+	Type       string `json:"type" xml:"Type"`
+}
+
 type UnpivotOperation struct {
 	Alias                    string                    `json:"alias" xml:"Alias"`
 	ColumnsToUnpivot         ColumnToUnpivotList       `json:"columnsToUnpivot" xml:"ColumnsToUnpivot"`
@@ -10309,6 +11309,41 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 	RequestId string `json:"requestId" xml:"RequestId"`
 	Status    int32  `json:"status" xml:"Status"`
+}
+
+type UpdateAccessControlApplicationRequest struct {
+	ApplicationId                    string                           `json:"applicationId" xml:"ApplicationId"`
+	AwsAccountId                     string                           `json:"awsAccountId" xml:"AwsAccountId"`
+	Description                      string                           `json:"description" xml:"Description"`
+	IdpAuthorizingConfiguration      *IdpAuthorizingConfigUpdateInput `json:"idpAuthorizingConfiguration" xml:"IdpAuthorizingConfiguration"`
+	Name                             string                           `json:"name" xml:"Name"`
+	QuickAuthenticationConfiguration *QuickAuthenticationConfigInput  `json:"quickAuthenticationConfiguration" xml:"QuickAuthenticationConfiguration"`
+	Status                           string                           `json:"status" xml:"Status"`
+}
+
+type UpdateAccessControlApplicationResponse struct {
+	AccessControlApplicationStatus string    `json:"accessControlApplicationStatus" xml:"AccessControlApplicationStatus"`
+	ApplicationId                  string    `json:"applicationId" xml:"ApplicationId"`
+	Arn                            string    `json:"arn" xml:"Arn"`
+	LastUpdatedTime                time.Time `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	RequestId                      string    `json:"requestId" xml:"RequestId"`
+	Status                         int32     `json:"status" xml:"Status"`
+}
+
+type UpdateAccessControlApplicationSecretRequest struct {
+	ApplicationId                   string                      `json:"applicationId" xml:"ApplicationId"`
+	AwsAccountId                    string                      `json:"awsAccountId" xml:"AwsAccountId"`
+	ClientSecretId                  string                      `json:"clientSecretId" xml:"ClientSecretId"`
+	RemoveRegionalSecretManagerArns AwsRegionList               `json:"removeRegionalSecretManagerArns" xml:"RemoveRegionalSecretManagerArns"`
+	UpdateRegionalSecretManagerArns RegionalSecretManagerArnMap `json:"updateRegionalSecretManagerArns" xml:"UpdateRegionalSecretManagerArns"`
+}
+
+type UpdateAccessControlApplicationSecretResponse struct {
+	ClientSecretId            string                      `json:"clientSecretId" xml:"ClientSecretId"`
+	RegionalSecretManagerArns RegionalSecretManagerArnMap `json:"regionalSecretManagerArns" xml:"RegionalSecretManagerArns"`
+	RequestId                 string                      `json:"requestId" xml:"RequestId"`
+	Status                    int32                       `json:"status" xml:"Status"`
+	UpdatedAt                 time.Time                   `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type UpdateAccountCustomPermissionRequest struct {
@@ -10648,6 +11683,7 @@ type UpdateDataSetRequest struct {
 	RowLevelPermissionDataSet          *RowLevelPermissionDataSet          `json:"rowLevelPermissionDataSet" xml:"RowLevelPermissionDataSet"`
 	RowLevelPermissionTagConfiguration *RowLevelPermissionTagConfiguration `json:"rowLevelPermissionTagConfiguration" xml:"RowLevelPermissionTagConfiguration"`
 	SemanticModelConfiguration         *SemanticModelConfiguration         `json:"semanticModelConfiguration" xml:"SemanticModelConfiguration"`
+	UnmaterializedCalculatedColumns    UnmaterializedCalculatedColumnList  `json:"unmaterializedCalculatedColumns" xml:"UnmaterializedCalculatedColumns"`
 }
 
 type UpdateDataSetResponse struct {
@@ -10820,6 +11856,36 @@ type UpdateIdentityPropagationConfigResponse struct {
 	Status    int32  `json:"status" xml:"Status"`
 }
 
+type UpdateInboundConnectorApplicationAssociationsRequest struct {
+	AssociateAccessControlApplications    InboundConnectorAssociationArnList `json:"associateAccessControlApplications" xml:"AssociateAccessControlApplications"`
+	AwsAccountId                          string                             `json:"awsAccountId" xml:"AwsAccountId"`
+	DisassociateAccessControlApplications InboundConnectorAssociationArnList `json:"disassociateAccessControlApplications" xml:"DisassociateAccessControlApplications"`
+	InboundConnectorId                    string                             `json:"inboundConnectorId" xml:"InboundConnectorId"`
+}
+
+type UpdateInboundConnectorApplicationAssociationsResponse struct {
+	RequestId string `json:"requestId" xml:"RequestId"`
+	Status    int32  `json:"status" xml:"Status"`
+}
+
+type UpdateInboundConnectorRequest struct {
+	AwsAccountId                  string                  `json:"awsAccountId" xml:"AwsAccountId"`
+	Description                   string                  `json:"description" xml:"Description"`
+	InboundConnectorConfiguration *InboundConnectorConfig `json:"inboundConnectorConfiguration" xml:"InboundConnectorConfiguration"`
+	InboundConnectorId            string                  `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	InboundConnectorStatus        string                  `json:"inboundConnectorStatus" xml:"InboundConnectorStatus"`
+	Name                          string                  `json:"name" xml:"Name"`
+}
+
+type UpdateInboundConnectorResponse struct {
+	Arn                    string    `json:"arn" xml:"Arn"`
+	InboundConnectorId     string    `json:"inboundConnectorId" xml:"InboundConnectorId"`
+	InboundConnectorStatus string    `json:"inboundConnectorStatus" xml:"InboundConnectorStatus"`
+	LastUpdatedTime        time.Time `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	RequestId              string    `json:"requestId" xml:"RequestId"`
+	Status                 int32     `json:"status" xml:"Status"`
+}
+
 type UpdateIpRestrictionRequest struct {
 	AwsAccountId                    string                          `json:"awsAccountId" xml:"AwsAccountId"`
 	Enabled                         bool                            `json:"enabled" xml:"Enabled"`
@@ -10858,6 +11924,22 @@ type UpdateKnowledgeBasePermissionsResponse struct {
 	Permissions      ResourcePermissionList `json:"permissions" xml:"Permissions"`
 	RequestId        string                 `json:"requestId" xml:"RequestId"`
 	Status           int32                  `json:"status" xml:"Status"`
+}
+
+type UpdateKnowledgeBaseRefreshScheduleRequest struct {
+	AwsAccountId      string                         `json:"awsAccountId" xml:"AwsAccountId"`
+	KnowledgeBaseId   string                         `json:"knowledgeBaseId" xml:"KnowledgeBaseId"`
+	ScheduleFrequency *KnowledgeBaseRefreshFrequency `json:"scheduleFrequency" xml:"ScheduleFrequency"`
+	ScheduleId        string                         `json:"scheduleId" xml:"ScheduleId"`
+	StartTime         time.Time                      `json:"startTime" xml:"StartTime"`
+	State             string                         `json:"state" xml:"State"`
+}
+
+type UpdateKnowledgeBaseRefreshScheduleResponse struct {
+	KnowledgeBaseArn string `json:"knowledgeBaseArn" xml:"KnowledgeBaseArn"`
+	RequestId        string `json:"requestId" xml:"RequestId"`
+	ScheduleId       string `json:"scheduleId" xml:"ScheduleId"`
+	Status           int32  `json:"status" xml:"Status"`
 }
 
 type UpdateKnowledgeBaseRequest struct {
@@ -10954,6 +12036,19 @@ type UpdateRefreshScheduleResponse struct {
 	RequestId  string `json:"requestId" xml:"RequestId"`
 	ScheduleId string `json:"scheduleId" xml:"ScheduleId"`
 	Status     int32  `json:"status" xml:"Status"`
+}
+
+type UpdateResourcePermissionsRequest struct {
+	AwsAccountId           string `json:"awsAccountId" xml:"AwsAccountId"`
+	CustomerManagedRoleArn string `json:"customerManagedRoleArn" xml:"CustomerManagedRoleArn"`
+	RoleType               string `json:"roleType" xml:"RoleType"`
+}
+
+type UpdateResourcePermissionsResponse struct {
+	CustomerManagedRoleArn string `json:"customerManagedRoleArn" xml:"CustomerManagedRoleArn"`
+	RequestId              string `json:"requestId" xml:"RequestId"`
+	RoleType               string `json:"roleType" xml:"RoleType"`
+	Status                 int32  `json:"status" xml:"Status"`
 }
 
 type UpdateRoleCustomPermissionRequest struct {
@@ -11345,6 +12440,11 @@ type VPCConnectionSummary struct {
 	VPCId              string               `json:"vPCId" xml:"VPCId"`
 }
 
+type ValidationExceptionField struct {
+	Message string `json:"message" xml:"Message"`
+	Name    string `json:"name" xml:"Name"`
+}
+
 type ValidationStrategy struct {
 	Mode string `json:"mode" xml:"Mode"`
 }
@@ -11607,6 +12707,8 @@ type YAxisOptions struct {
 	YAxis string `json:"yAxis" xml:"YAxis"`
 }
 
+type AccessControlApplicationSummaryList []*AccessControlApplicationSummary
+
 type ActionConnectorSearchFilterList []*ActionConnectorSearchFilter
 
 type ActionConnectorSummaryList []*ActionConnectorSummary
@@ -11771,6 +12873,8 @@ type AuthorizedTargetsByServices []*AuthorizedTargetsByService
 
 type AuthorizedTargetsList []string
 
+type AwsRegionList []string
+
 type AxisLabelOptionsList []*AxisLabelOptions
 
 type BarSeriesItemList []*BarSeriesItem
@@ -11781,9 +12885,21 @@ type BatchDeleteKnowledgeBaseRequestKnowledgeBaseIdsList []string
 
 type BatchDeleteKnowledgeBaseSuccessList []*BatchDeleteKnowledgeBaseSuccess
 
+type BatchDeletePolicyAssignmentByPolicyRequestPrincipalArnsList []string
+
+type BatchDeletePolicyAssignmentErrorList []*BatchDeletePolicyAssignmentError
+
+type BatchDeletePolicyAssignmentSuccessList []*BatchDeletePolicyAssignmentSuccess
+
 type BatchDescribeUserLimitsErrorList []*BatchDescribeUserLimitsError
 
 type BatchDescribeUserLimitsRequestUsersList []*UserLimitsEntry
+
+type BatchPutPolicyAssignmentByPolicyRequestAssignmentsList []*PutAssignmentEntry
+
+type BatchPutPolicyAssignmentErrorList []*BatchPutPolicyAssignmentError
+
+type BatchPutPolicyAssignmentSuccessList []*BatchPutPolicyAssignmentSuccess
 
 type BodySectionConfigurationList []*BodySectionConfiguration
 
@@ -11947,6 +13063,8 @@ type ErrorList []string
 
 type ExplicitHierarchyColumnList []*ColumnIdentifier
 
+type ExternalIdpConfidentialClientSecretList []*ExternalIdpConfidentialClientSecret
+
 type FailedKeyRegistrationEntries []*FailedKeyRegistrationEntry
 
 type FailedSpaceResourceOperations []*FailedSpaceResourceOperation
@@ -12039,6 +13157,12 @@ type HeatMapDimensionFieldList []*DimensionField
 
 type HeatMapMeasureFieldList []*MeasureField
 
+type HierarchyFilterLevelList []*HierarchyFilterLevel
+
+type HierarchyFilterNodeList []*HierarchyFilterNode
+
+type HierarchyValuesList []string
+
 type HistogramMeasureFieldList []*MeasureField
 
 type IAMPolicyAssignmentSummaryList []*IAMPolicyAssignmentSummary
@@ -12048,6 +13172,14 @@ type IdentityNameList []string
 type ImageCustomActionList []*ImageCustomAction
 
 type ImageCustomActionOperationList []*ImageCustomActionOperation
+
+type InboundConnectorApplicationAssociationSummaryList []*InboundConnectorApplicationAssociationSummary
+
+type InboundConnectorAssociationArnList []string
+
+type InboundConnectorSummaryList []*InboundConnectorSummary
+
+type InboundConnectorTypeFilterList []string
 
 type Ingestions []*Ingestion
 
@@ -12064,6 +13196,8 @@ type InvalidTopicReviewedAnswers []*InvalidTopicReviewedAnswer
 type KPIConditionalFormattingOptionList []*KPIConditionalFormattingOption
 
 type KeyRegistration []*RegisteredCustomerManagedKey
+
+type KnowledgeBaseRefreshScheduleList []*KnowledgeBaseRefreshScheduleSummary
 
 type KnowledgeBaseSearchFilters []*KnowledgeBaseSearchFilter
 
@@ -12143,6 +13277,8 @@ type PluginVisualFieldWells []*PluginVisualFieldWell
 
 type PluginVisualPropertiesList []*PluginVisualProperty
 
+type PolicyPrincipalList []*PolicyPrincipal
+
 type PredefinedHierarchyColumnList []*ColumnIdentifier
 
 type PrincipalList []string
@@ -12156,6 +13292,8 @@ type RadarChartCategoryFieldList []*DimensionField
 type RadarChartColorFieldList []*DimensionField
 
 type RadarChartValuesFieldList []*MeasureField
+
+type RedirectUriList []string
 
 type ReferenceLineList []*ReferenceLine
 
@@ -12387,6 +13525,8 @@ type UniqueKeyColumnNameList []string
 
 type UniqueKeyList []*UniqueKey
 
+type UnmaterializedCalculatedColumnList []*UnmaterializedCalculatedColumn
+
 type UpdateAgentPermissionsRequestGrantPermissionsList []*ResourcePermission
 
 type UpdateAgentPermissionsRequestRevokePermissionsList []*ResourcePermission
@@ -12416,6 +13556,8 @@ type UserLimitsList []*UserLimits
 type UserList []*User
 
 type VPCConnectionSummaryList []*VPCConnectionSummary
+
+type ValidationExceptionFieldList []*ValidationExceptionField
 
 type VisualCustomActionList []*VisualCustomAction
 
@@ -12449,6 +13591,8 @@ type LogicalTableMap map[string]*LogicalTable
 
 type PhysicalTableMap map[string]interface{}
 
+type RegionalSecretManagerArnMap map[string]string
+
 type ResourceLimitsMap map[string]*ProfileLimitValue
 
 type RowLevelPermissionDataSetMap map[string]*RowLevelPermissionDataSet
@@ -12471,11 +13615,21 @@ type AuthorizationCodeGrantCredentialsDetails interface{}
 
 type ClientCredentialsDetails interface{}
 
+type ClientSecretConfigurationDetail interface{}
+
 type CustomPromptInput interface{}
 
 type DataSourceParameters interface{}
 
 type GeocodePreferenceValue interface{}
+
+type IdpAuthorizingConfigurationDetail interface{}
+
+type IdpAuthorizingConfigurationDetailInput interface{}
+
+type IdpAuthorizingConfigurationDetailUpdateInput interface{}
+
+type IdpAuthorizingConfigurationSummaryDetail interface{}
 
 type ImageSource interface{}
 
@@ -12484,6 +13638,12 @@ type KbTemplate interface{}
 type PhysicalTable interface{}
 
 type ProviderConfig interface{}
+
+type QuickAuthenticationConfigurationDetail interface{}
+
+type QuickAuthenticationConfigurationDetailCreateOutput interface{}
+
+type QuickAuthenticationConfigurationDetailInput interface{}
 
 type ReadAuthenticationMetadata interface{}
 

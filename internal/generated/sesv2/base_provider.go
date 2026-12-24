@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AssociateEmailIdentityCertificate(ctx context.Context, input *AssociateEmailIdentityCertificateRequest) (*AssociateEmailIdentityCertificateResponse, error) {
+	return nil, fmt.Errorf("AssociateEmailIdentityCertificate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchGetMetricData(ctx context.Context, input *BatchGetMetricDataRequest) (*BatchGetMetricDataResponse, error) {
 	return nil, fmt.Errorf("BatchGetMetricData: %w", ErrNotImplemented)
 }
@@ -45,6 +49,10 @@ func (b *BaseProvider) CreateDedicatedIpPool(ctx context.Context, input *CreateD
 
 func (b *BaseProvider) CreateDeliverabilityTestReport(ctx context.Context, input *CreateDeliverabilityTestReportRequest) (*CreateDeliverabilityTestReportResponse, error) {
 	return nil, fmt.Errorf("CreateDeliverabilityTestReport: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateDnsSetupUrl(ctx context.Context, input *CreateDnsSetupUrlRequest) (*CreateDnsSetupUrlResponse, error) {
+	return nil, fmt.Errorf("CreateDnsSetupUrl: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateEmailIdentity(ctx context.Context, input *CreateEmailIdentityRequest) (*CreateEmailIdentityResponse, error) {
@@ -131,6 +139,10 @@ func (b *BaseProvider) DeleteTenantResourceAssociation(ctx context.Context, inpu
 	return nil, fmt.Errorf("DeleteTenantResourceAssociation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateEmailIdentityCertificate(ctx context.Context, input *DisassociateEmailIdentityCertificateRequest) (*DisassociateEmailIdentityCertificateResponse, error) {
+	return nil, fmt.Errorf("DisassociateEmailIdentityCertificate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAccount(ctx context.Context, input *GetAccountRequest) (*GetAccountResponse, error) {
 	return nil, fmt.Errorf("GetAccount: %w", ErrNotImplemented)
 }
@@ -207,6 +219,10 @@ func (b *BaseProvider) GetExportJob(ctx context.Context, input *GetExportJobRequ
 	return nil, fmt.Errorf("GetExportJob: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetHealth(ctx context.Context, input *GetHealthRequest) (*GetHealthResponse, error) {
+	return nil, fmt.Errorf("GetHealth: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetImportJob(ctx context.Context, input *GetImportJobRequest) (*GetImportJobResponse, error) {
 	return nil, fmt.Errorf("GetImportJob: %w", ErrNotImplemented)
 }
@@ -217,6 +233,10 @@ func (b *BaseProvider) GetMessageInsights(ctx context.Context, input *GetMessage
 
 func (b *BaseProvider) GetMultiRegionEndpoint(ctx context.Context, input *GetMultiRegionEndpointRequest) (*GetMultiRegionEndpointResponse, error) {
 	return nil, fmt.Errorf("GetMultiRegionEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetRecommendation(ctx context.Context, input *GetRecommendationRequest) (*GetRecommendationResponse, error) {
+	return nil, fmt.Errorf("GetRecommendation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetReputationEntity(ctx context.Context, input *GetReputationEntityRequest) (*GetReputationEntityResponse, error) {
@@ -263,6 +283,10 @@ func (b *BaseProvider) ListEmailIdentities(ctx context.Context, input *ListEmail
 	return nil, fmt.Errorf("ListEmailIdentities: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListEmailIdentityCertificates(ctx context.Context, input *ListEmailIdentityCertificatesRequest) (*ListEmailIdentityCertificatesResponse, error) {
+	return nil, fmt.Errorf("ListEmailIdentityCertificates: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListEmailTemplates(ctx context.Context, input *ListEmailTemplatesRequest) (*ListEmailTemplatesResponse, error) {
 	return nil, fmt.Errorf("ListEmailTemplates: %w", ErrNotImplemented)
 }
@@ -277,6 +301,10 @@ func (b *BaseProvider) ListImportJobs(ctx context.Context, input *ListImportJobs
 
 func (b *BaseProvider) ListMultiRegionEndpoints(ctx context.Context, input *ListMultiRegionEndpointsRequest) (*ListMultiRegionEndpointsResponse, error) {
 	return nil, fmt.Errorf("ListMultiRegionEndpoints: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRecommendationEvents(ctx context.Context, input *ListRecommendationEventsRequest) (*ListRecommendationEventsResponse, error) {
+	return nil, fmt.Errorf("ListRecommendationEvents: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListRecommendations(ctx context.Context, input *ListRecommendationsRequest) (*ListRecommendationsResponse, error) {
@@ -311,8 +339,16 @@ func (b *BaseProvider) PutAccountDedicatedIpWarmupAttributes(ctx context.Context
 	return nil, fmt.Errorf("PutAccountDedicatedIpWarmupAttributes: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutAccountDeliveryAttributes(ctx context.Context, input *PutAccountDeliveryAttributesRequest) (*PutAccountDeliveryAttributesResponse, error) {
+	return nil, fmt.Errorf("PutAccountDeliveryAttributes: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutAccountDetails(ctx context.Context, input *PutAccountDetailsRequest) (*PutAccountDetailsResponse, error) {
 	return nil, fmt.Errorf("PutAccountDetails: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAccountPricingAttributes(ctx context.Context, input *PutAccountPricingAttributesRequest) (*PutAccountPricingAttributesResponse, error) {
+	return nil, fmt.Errorf("PutAccountPricingAttributes: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutAccountSendingAttributes(ctx context.Context, input *PutAccountSendingAttributesRequest) (*PutAccountSendingAttributesResponse, error) {
@@ -395,6 +431,10 @@ func (b *BaseProvider) PutSuppressedDestination(ctx context.Context, input *PutS
 	return nil, fmt.Errorf("PutSuppressedDestination: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutTenantSuppressionAttributes(ctx context.Context, input *PutTenantSuppressionAttributesRequest) (*PutTenantSuppressionAttributesResponse, error) {
+	return nil, fmt.Errorf("PutTenantSuppressionAttributes: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) SendBulkEmail(ctx context.Context, input *SendBulkEmailRequest) (*SendBulkEmailResponse, error) {
 	return nil, fmt.Errorf("SendBulkEmail: %w", ErrNotImplemented)
 }
@@ -419,6 +459,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRe
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateConfigurationSet(ctx context.Context, input *UpdateConfigurationSetRequest) (*UpdateConfigurationSetResponse, error) {
+	return nil, fmt.Errorf("UpdateConfigurationSet: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateConfigurationSetEventDestination(ctx context.Context, input *UpdateConfigurationSetEventDestinationRequest) (*UpdateConfigurationSetEventDestinationResponse, error) {
 	return nil, fmt.Errorf("UpdateConfigurationSetEventDestination: %w", ErrNotImplemented)
 }
@@ -441,6 +485,10 @@ func (b *BaseProvider) UpdateEmailIdentityPolicy(ctx context.Context, input *Upd
 
 func (b *BaseProvider) UpdateEmailTemplate(ctx context.Context, input *UpdateEmailTemplateRequest) (*UpdateEmailTemplateResponse, error) {
 	return nil, fmt.Errorf("UpdateEmailTemplate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateRecommendation(ctx context.Context, input *UpdateRecommendationRequest) (*UpdateRecommendationResponse, error) {
+	return nil, fmt.Errorf("UpdateRecommendation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateReputationEntityCustomerManagedStatus(ctx context.Context, input *UpdateReputationEntityCustomerManagedStatusRequest) (*UpdateReputationEntityCustomerManagedStatusResponse, error) {

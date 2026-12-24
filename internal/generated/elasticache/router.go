@@ -78,6 +78,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "ModifyServerlessCache"},
 	{Method: "", Pattern: "", Operation: "ModifyUser"},
 	{Method: "", Pattern: "", Operation: "ModifyUserGroup"},
+	{Method: "", Pattern: "", Operation: "PrepareMigration"},
 	{Method: "", Pattern: "", Operation: "PurchaseReservedCacheNodesOffering"},
 	{Method: "", Pattern: "", Operation: "RebalanceSlotsInGlobalReplicationGroup"},
 	{Method: "", Pattern: "", Operation: "RebootCacheCluster"},
@@ -85,6 +86,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "ResetCacheParameterGroup"},
 	{Method: "", Pattern: "", Operation: "RevokeCacheSecurityGroupIngress"},
 	{Method: "", Pattern: "", Operation: "StartMigration"},
+	{Method: "", Pattern: "", Operation: "StopMigration"},
 	{Method: "", Pattern: "", Operation: "TestFailover"},
 	{Method: "", Pattern: "", Operation: "TestMigration"},
 }

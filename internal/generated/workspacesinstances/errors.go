@@ -122,3 +122,20 @@ func (e *ValidationException) ErrorCode() string {
 func (e *ValidationException) HTTPStatus() int {
 	return 400
 }
+
+// VolumeModificationRateExceededException is returned with HTTP status 429.
+type VolumeModificationRateExceededException struct {
+	Message string
+}
+
+func (e *VolumeModificationRateExceededException) Error() string {
+	return fmt.Sprintf("VolumeModificationRateExceededException: %s", e.Message)
+}
+
+func (e *VolumeModificationRateExceededException) ErrorCode() string {
+	return "VolumeModificationRateExceededException"
+}
+
+func (e *VolumeModificationRateExceededException) HTTPStatus() int {
+	return 429
+}

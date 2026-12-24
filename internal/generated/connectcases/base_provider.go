@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) BatchCreateRelatedItem(ctx context.Context, input *BatchCreateRelatedItemRequest) (*BatchCreateRelatedItemResponse, error) {
+	return nil, fmt.Errorf("BatchCreateRelatedItem: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchGetCaseRule(ctx context.Context, input *BatchGetCaseRuleRequest) (*BatchGetCaseRuleResponse, error) {
 	return nil, fmt.Errorf("BatchGetCaseRule: %w", ErrNotImplemented)
 }
@@ -21,6 +25,10 @@ func (b *BaseProvider) BatchGetField(ctx context.Context, input *BatchGetFieldRe
 
 func (b *BaseProvider) BatchPutFieldOptions(ctx context.Context, input *BatchPutFieldOptionsRequest) (*BatchPutFieldOptionsResponse, error) {
 	return nil, fmt.Errorf("BatchPutFieldOptions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchUpdateCase(ctx context.Context, input *BatchUpdateCaseRequest) (*BatchUpdateCaseResponse, error) {
+	return nil, fmt.Errorf("BatchUpdateCase: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateCase(ctx context.Context, input *CreateCaseRequest) (*CreateCaseResponse, error) {
@@ -99,6 +107,10 @@ func (b *BaseProvider) GetLayout(ctx context.Context, input *GetLayoutRequest) (
 	return nil, fmt.Errorf("GetLayout: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetMergeCasesStatus(ctx context.Context, input *GetMergeCasesStatusRequest) (*GetMergeCasesStatusResponse, error) {
+	return nil, fmt.Errorf("GetMergeCasesStatus: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetTemplate(ctx context.Context, input *GetTemplateRequest) (*GetTemplateResponse, error) {
 	return nil, fmt.Errorf("GetTemplate: %w", ErrNotImplemented)
 }
@@ -149,6 +161,10 @@ func (b *BaseProvider) SearchCases(ctx context.Context, input *SearchCasesReques
 
 func (b *BaseProvider) SearchRelatedItems(ctx context.Context, input *SearchRelatedItemsRequest) (*SearchRelatedItemsResponse, error) {
 	return nil, fmt.Errorf("SearchRelatedItems: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartMergeCases(ctx context.Context, input *StartMergeCasesRequest) (*StartMergeCasesResponse, error) {
+	return nil, fmt.Errorf("StartMergeCases: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*SmithyUnit, error) {

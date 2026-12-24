@@ -346,15 +346,16 @@ type CreateGameSessionOutput struct {
 }
 
 type CreateGameSessionQueueInput struct {
-	CustomEventData       string                          `json:"customEventData" xml:"CustomEventData"`
-	Destinations          GameSessionQueueDestinationList `json:"destinations" xml:"Destinations"`
-	FilterConfiguration   *FilterConfiguration            `json:"filterConfiguration" xml:"FilterConfiguration"`
-	Name                  string                          `json:"name" xml:"Name"`
-	NotificationTarget    string                          `json:"notificationTarget" xml:"NotificationTarget"`
-	PlayerLatencyPolicies PlayerLatencyPolicyList         `json:"playerLatencyPolicies" xml:"PlayerLatencyPolicies"`
-	PriorityConfiguration *PriorityConfiguration          `json:"priorityConfiguration" xml:"PriorityConfiguration"`
-	Tags                  TagList                         `json:"tags" xml:"Tags"`
-	TimeoutInSeconds      int32                           `json:"timeoutInSeconds" xml:"TimeoutInSeconds"`
+	CustomEventData       string                            `json:"customEventData" xml:"CustomEventData"`
+	Destinations          GameSessionQueueDestinationList   `json:"destinations" xml:"Destinations"`
+	FilterConfiguration   *FilterConfiguration              `json:"filterConfiguration" xml:"FilterConfiguration"`
+	LogConfiguration      *GameSessionQueueLogConfiguration `json:"logConfiguration" xml:"LogConfiguration"`
+	Name                  string                            `json:"name" xml:"Name"`
+	NotificationTarget    string                            `json:"notificationTarget" xml:"NotificationTarget"`
+	PlayerLatencyPolicies PlayerLatencyPolicyList           `json:"playerLatencyPolicies" xml:"PlayerLatencyPolicies"`
+	PriorityConfiguration *PriorityConfiguration            `json:"priorityConfiguration" xml:"PriorityConfiguration"`
+	Tags                  TagList                           `json:"tags" xml:"Tags"`
+	TimeoutInSeconds      int32                             `json:"timeoutInSeconds" xml:"TimeoutInSeconds"`
 }
 
 type CreateGameSessionQueueOutput struct {
@@ -1056,6 +1057,7 @@ type GameServerContainerDefinition struct {
 	PortConfiguration   *ContainerPortConfiguration `json:"portConfiguration" xml:"PortConfiguration"`
 	ResolvedImageDigest string                      `json:"resolvedImageDigest" xml:"ResolvedImageDigest"`
 	ServerSdkVersion    string                      `json:"serverSdkVersion" xml:"ServerSdkVersion"`
+	Vcpu                float64                     `json:"vcpu" xml:"Vcpu"`
 }
 
 type GameServerContainerDefinitionInput struct {
@@ -1067,6 +1069,7 @@ type GameServerContainerDefinitionInput struct {
 	MountPoints         ContainerMountPointList     `json:"mountPoints" xml:"MountPoints"`
 	PortConfiguration   *ContainerPortConfiguration `json:"portConfiguration" xml:"PortConfiguration"`
 	ServerSdkVersion    string                      `json:"serverSdkVersion" xml:"ServerSdkVersion"`
+	Vcpu                float64                     `json:"vcpu" xml:"Vcpu"`
 }
 
 type GameServerContainerGroupCounts struct {
@@ -1170,19 +1173,24 @@ type GameSessionPlacement struct {
 }
 
 type GameSessionQueue struct {
-	CustomEventData       string                          `json:"customEventData" xml:"CustomEventData"`
-	Destinations          GameSessionQueueDestinationList `json:"destinations" xml:"Destinations"`
-	FilterConfiguration   *FilterConfiguration            `json:"filterConfiguration" xml:"FilterConfiguration"`
-	GameSessionQueueArn   string                          `json:"gameSessionQueueArn" xml:"GameSessionQueueArn"`
-	Name                  string                          `json:"name" xml:"Name"`
-	NotificationTarget    string                          `json:"notificationTarget" xml:"NotificationTarget"`
-	PlayerLatencyPolicies PlayerLatencyPolicyList         `json:"playerLatencyPolicies" xml:"PlayerLatencyPolicies"`
-	PriorityConfiguration *PriorityConfiguration          `json:"priorityConfiguration" xml:"PriorityConfiguration"`
-	TimeoutInSeconds      int32                           `json:"timeoutInSeconds" xml:"TimeoutInSeconds"`
+	CustomEventData       string                            `json:"customEventData" xml:"CustomEventData"`
+	Destinations          GameSessionQueueDestinationList   `json:"destinations" xml:"Destinations"`
+	FilterConfiguration   *FilterConfiguration              `json:"filterConfiguration" xml:"FilterConfiguration"`
+	GameSessionQueueArn   string                            `json:"gameSessionQueueArn" xml:"GameSessionQueueArn"`
+	LogConfiguration      *GameSessionQueueLogConfiguration `json:"logConfiguration" xml:"LogConfiguration"`
+	Name                  string                            `json:"name" xml:"Name"`
+	NotificationTarget    string                            `json:"notificationTarget" xml:"NotificationTarget"`
+	PlayerLatencyPolicies PlayerLatencyPolicyList           `json:"playerLatencyPolicies" xml:"PlayerLatencyPolicies"`
+	PriorityConfiguration *PriorityConfiguration            `json:"priorityConfiguration" xml:"PriorityConfiguration"`
+	TimeoutInSeconds      int32                             `json:"timeoutInSeconds" xml:"TimeoutInSeconds"`
 }
 
 type GameSessionQueueDestination struct {
 	DestinationArn string `json:"destinationArn" xml:"DestinationArn"`
+}
+
+type GameSessionQueueLogConfiguration struct {
+	DeliveryDestinations LogDeliveryDestinationList `json:"deliveryDestinations" xml:"DeliveryDestinations"`
 }
 
 type GetComputeAccessInput struct {
@@ -1463,6 +1471,11 @@ type LogConfiguration struct {
 	LogDestination string `json:"logDestination" xml:"LogDestination"`
 	LogGroupArn    string `json:"logGroupArn" xml:"LogGroupArn"`
 	S3BucketName   string `json:"s3BucketName" xml:"S3BucketName"`
+}
+
+type LogDeliveryDestination struct {
+	DestinationArn string `json:"destinationArn" xml:"DestinationArn"`
+	LogDestination string `json:"logDestination" xml:"LogDestination"`
 }
 
 type ManagedCapacityConfiguration struct {
@@ -1927,14 +1940,15 @@ type UpdateContainerFleetOutput struct {
 }
 
 type UpdateContainerGroupDefinitionInput struct {
-	GameServerContainerDefinition *GameServerContainerDefinitionInput `json:"gameServerContainerDefinition" xml:"GameServerContainerDefinition"`
-	Name                          string                              `json:"name" xml:"Name"`
-	OperatingSystem               string                              `json:"operatingSystem" xml:"OperatingSystem"`
-	SourceVersionNumber           int32                               `json:"sourceVersionNumber" xml:"SourceVersionNumber"`
-	SupportContainerDefinitions   SupportContainerDefinitionInputList `json:"supportContainerDefinitions" xml:"SupportContainerDefinitions"`
-	TotalMemoryLimitMebibytes     int32                               `json:"totalMemoryLimitMebibytes" xml:"TotalMemoryLimitMebibytes"`
-	TotalVcpuLimit                float64                             `json:"totalVcpuLimit" xml:"TotalVcpuLimit"`
-	VersionDescription            string                              `json:"versionDescription" xml:"VersionDescription"`
+	GameServerContainerDefinition *GameServerContainerDefinitionInput         `json:"gameServerContainerDefinition" xml:"GameServerContainerDefinition"`
+	Name                          string                                      `json:"name" xml:"Name"`
+	OperatingSystem               string                                      `json:"operatingSystem" xml:"OperatingSystem"`
+	RemoveAttributes              ContainerGroupDefinitionRemoveAttributeList `json:"removeAttributes" xml:"RemoveAttributes"`
+	SourceVersionNumber           int32                                       `json:"sourceVersionNumber" xml:"SourceVersionNumber"`
+	SupportContainerDefinitions   SupportContainerDefinitionInputList         `json:"supportContainerDefinitions" xml:"SupportContainerDefinitions"`
+	TotalMemoryLimitMebibytes     int32                                       `json:"totalMemoryLimitMebibytes" xml:"TotalMemoryLimitMebibytes"`
+	TotalVcpuLimit                float64                                     `json:"totalVcpuLimit" xml:"TotalVcpuLimit"`
+	VersionDescription            string                                      `json:"versionDescription" xml:"VersionDescription"`
 }
 
 type UpdateContainerGroupDefinitionOutput struct {
@@ -2021,14 +2035,16 @@ type UpdateGameSessionOutput struct {
 }
 
 type UpdateGameSessionQueueInput struct {
-	CustomEventData       string                          `json:"customEventData" xml:"CustomEventData"`
-	Destinations          GameSessionQueueDestinationList `json:"destinations" xml:"Destinations"`
-	FilterConfiguration   *FilterConfiguration            `json:"filterConfiguration" xml:"FilterConfiguration"`
-	Name                  string                          `json:"name" xml:"Name"`
-	NotificationTarget    string                          `json:"notificationTarget" xml:"NotificationTarget"`
-	PlayerLatencyPolicies PlayerLatencyPolicyList         `json:"playerLatencyPolicies" xml:"PlayerLatencyPolicies"`
-	PriorityConfiguration *PriorityConfiguration          `json:"priorityConfiguration" xml:"PriorityConfiguration"`
-	TimeoutInSeconds      int32                           `json:"timeoutInSeconds" xml:"TimeoutInSeconds"`
+	AddLogDeliveryDestinations    LogDeliveryDestinationList      `json:"addLogDeliveryDestinations" xml:"AddLogDeliveryDestinations"`
+	CustomEventData               string                          `json:"customEventData" xml:"CustomEventData"`
+	Destinations                  GameSessionQueueDestinationList `json:"destinations" xml:"Destinations"`
+	FilterConfiguration           *FilterConfiguration            `json:"filterConfiguration" xml:"FilterConfiguration"`
+	Name                          string                          `json:"name" xml:"Name"`
+	NotificationTarget            string                          `json:"notificationTarget" xml:"NotificationTarget"`
+	PlayerLatencyPolicies         PlayerLatencyPolicyList         `json:"playerLatencyPolicies" xml:"PlayerLatencyPolicies"`
+	PriorityConfiguration         *PriorityConfiguration          `json:"priorityConfiguration" xml:"PriorityConfiguration"`
+	RemoveLogDeliveryDestinations LogDeliveryDestinationList      `json:"removeLogDeliveryDestinations" xml:"RemoveLogDeliveryDestinations"`
+	TimeoutInSeconds              int32                           `json:"timeoutInSeconds" xml:"TimeoutInSeconds"`
 }
 
 type UpdateGameSessionQueueOutput struct {
@@ -2130,6 +2146,8 @@ type ContainerFleetRemoveAttributeList []string
 
 type ContainerGroupDefinitionList []*ContainerGroupDefinition
 
+type ContainerGroupDefinitionRemoveAttributeList []string
+
 type ContainerGroupPortMappingList []*ContainerGroupPortMapping
 
 type ContainerIdentifierList []*ContainerIdentifier
@@ -2205,6 +2223,8 @@ type LocationModelList []*LocationModel
 type LocationOrderOverrideList []string
 
 type LocationStateList []*LocationState
+
+type LogDeliveryDestinationList []*LogDeliveryDestination
 
 type MatchedPlayerSessionList []*MatchedPlayerSession
 

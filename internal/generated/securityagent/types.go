@@ -24,6 +24,13 @@ type Actor struct {
 	Uris                 UriList         `json:"uris" xml:"uris"`
 }
 
+type ActorMessage struct {
+	Body       string    `json:"body" xml:"body"`
+	ReceivedAt time.Time `json:"receivedAt" xml:"receivedAt"`
+	Sender     string    `json:"sender" xml:"sender"`
+	Subject    string    `json:"subject" xml:"subject"`
+}
+
 type AddArtifactInput struct {
 	AgentSpaceId    string `json:"agentSpaceId" xml:"agentSpaceId"`
 	ArtifactContent []byte `json:"artifactContent" xml:"artifactContent"`
@@ -81,6 +88,7 @@ type ArtifactSummary struct {
 
 type Assets struct {
 	Actors                 ActorList                `json:"actors" xml:"actors"`
+	ClientCertificates     ClientCertificateList    `json:"clientCertificates" xml:"clientCertificates"`
 	Documents              DocumentList             `json:"documents" xml:"documents"`
 	Endpoints              EndpointList             `json:"endpoints" xml:"endpoints"`
 	IntegratedRepositories IntegratedRepositoryList `json:"integratedRepositories" xml:"integratedRepositories"`
@@ -91,6 +99,33 @@ type Assets struct {
 type Authentication struct {
 	ProviderType string `json:"providerType" xml:"providerType"`
 	Value        string `json:"value" xml:"value"`
+}
+
+type AzureDevOpsIntegrationInput struct {
+	Code             string `json:"code" xml:"code"`
+	OrganizationName string `json:"organizationName" xml:"organizationName"`
+	State            string `json:"state" xml:"state"`
+}
+
+type AzureDevOpsRepositoryMetadata struct {
+	AccessType         string `json:"accessType" xml:"accessType"`
+	Name               string `json:"name" xml:"name"`
+	Organization       string `json:"organization" xml:"organization"`
+	Project            string `json:"project" xml:"project"`
+	ProjectId          string `json:"projectId" xml:"projectId"`
+	ProviderResourceId string `json:"providerResourceId" xml:"providerResourceId"`
+}
+
+type AzureDevOpsRepositoryResource struct {
+	Name         string `json:"name" xml:"name"`
+	Organization string `json:"organization" xml:"organization"`
+	Project      string `json:"project" xml:"project"`
+}
+
+type AzureDevOpsResourceCapabilities struct {
+	LeaveComments       bool                `json:"leaveComments" xml:"leaveComments"`
+	RemediateCode       bool                `json:"remediateCode" xml:"remediateCode"`
+	TriggerFilterGroups TriggerFilterGroups `json:"triggerFilterGroups" xml:"triggerFilterGroups"`
 }
 
 type BatchCreateSecurityRequirementResult struct {
@@ -152,6 +187,47 @@ type BatchDeleteThreatModelsInput struct {
 type BatchDeleteThreatModelsOutput struct {
 	Deleted ThreatModelIdList            `json:"deleted" xml:"deleted"`
 	Failed  DeleteThreatModelFailureList `json:"failed" xml:"failed"`
+}
+
+type BatchDisassociateFindingIssueError struct {
+	Code      string `json:"code" xml:"code"`
+	FindingId string `json:"findingId" xml:"findingId"`
+	Message   string `json:"message" xml:"message"`
+}
+
+type BatchDisassociateFindingIssueInput struct {
+	AgentSpaceId    string        `json:"agentSpaceId" xml:"agentSpaceId"`
+	CodeReviewJobId string        `json:"codeReviewJobId" xml:"codeReviewJobId"`
+	FindingIds      FindingIdList `json:"findingIds" xml:"findingIds"`
+	PentestJobId    string        `json:"pentestJobId" xml:"pentestJobId"`
+}
+
+type BatchDisassociateFindingIssueOutput struct {
+	Errors BatchDisassociateFindingIssueErrors `json:"errors" xml:"errors"`
+}
+
+type BatchExportFindingError struct {
+	Code      string `json:"code" xml:"code"`
+	FindingId string `json:"findingId" xml:"findingId"`
+	Message   string `json:"message" xml:"message"`
+}
+
+type BatchExportFindingResult struct {
+	FindingId   string       `json:"findingId" xml:"findingId"`
+	LinkedIssue *LinkedIssue `json:"linkedIssue" xml:"linkedIssue"`
+}
+
+type BatchExportFindingsInput struct {
+	AgentSpaceId     string            `json:"agentSpaceId" xml:"agentSpaceId"`
+	CodeReviewJobId  string            `json:"codeReviewJobId" xml:"codeReviewJobId"`
+	FindingIds       FindingIdList     `json:"findingIds" xml:"findingIds"`
+	IssueDestination *IssueDestination `json:"issueDestination" xml:"issueDestination"`
+	PentestJobId     string            `json:"pentestJobId" xml:"pentestJobId"`
+}
+
+type BatchExportFindingsOutput struct {
+	Errors  BatchExportFindingErrorList  `json:"errors" xml:"errors"`
+	Results BatchExportFindingResultList `json:"results" xml:"results"`
 }
 
 type BatchGetAgentSpacesInput struct {
@@ -328,6 +404,12 @@ type BatchUpdateSecurityRequirementsOutput struct {
 	UpdatedSecurityRequirementNames SecurityRequirementNameList    `json:"updatedSecurityRequirementNames" xml:"updatedSecurityRequirementNames"`
 }
 
+type BitbucketDataCenterIntegrationInput struct {
+	Code      string `json:"code" xml:"code"`
+	State     string `json:"state" xml:"state"`
+	TargetUrl string `json:"targetUrl" xml:"targetUrl"`
+}
+
 type BitbucketIntegrationInput struct {
 	Code           string `json:"code" xml:"code"`
 	InstallationId string `json:"installationId" xml:"installationId"`
@@ -348,13 +430,24 @@ type BitbucketRepositoryResource struct {
 }
 
 type BitbucketResourceCapabilities struct {
-	LeaveComments bool `json:"leaveComments" xml:"leaveComments"`
-	RemediateCode bool `json:"remediateCode" xml:"remediateCode"`
+	LeaveComments       bool                `json:"leaveComments" xml:"leaveComments"`
+	RemediateCode       bool                `json:"remediateCode" xml:"remediateCode"`
+	TriggerFilterGroups TriggerFilterGroups `json:"triggerFilterGroups" xml:"triggerFilterGroups"`
 }
 
 type Category struct {
 	IsPrimary bool   `json:"isPrimary" xml:"isPrimary"`
 	Name      string `json:"name" xml:"name"`
+}
+
+type CiCdConfiguration struct {
+	Enabled bool `json:"enabled" xml:"enabled"`
+}
+
+type ClientCertificate struct {
+	Name      string                      `json:"name" xml:"name"`
+	Origins   ClientCertificateOriginList `json:"origins" xml:"origins"`
+	SecretArn string                      `json:"secretArn" xml:"secretArn"`
 }
 
 type CloudWatchLog struct {
@@ -379,20 +472,25 @@ type CodeRemediationTaskDetails struct {
 	CodeDiffLink    string `json:"codeDiffLink" xml:"codeDiffLink"`
 	PullRequestLink string `json:"pullRequestLink" xml:"pullRequestLink"`
 	RepoName        string `json:"repoName" xml:"repoName"`
+	Status          string `json:"status" xml:"status"`
+	StatusCode      string `json:"statusCode" xml:"statusCode"`
+	StatusReason    string `json:"statusReason" xml:"statusReason"`
 }
 
 type CodeReview struct {
-	AgentSpaceId            string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets                  *Assets        `json:"assets" xml:"assets"`
-	CodeRemediationStrategy string         `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
-	CodeReviewId            string         `json:"codeReviewId" xml:"codeReviewId"`
-	CreatedAt               time.Time      `json:"createdAt" xml:"createdAt"`
-	LogConfig               *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	MaxTaskHours            float64        `json:"maxTaskHours" xml:"maxTaskHours"`
-	ServiceRole             string         `json:"serviceRole" xml:"serviceRole"`
-	Title                   string         `json:"title" xml:"title"`
-	UpdatedAt               time.Time      `json:"updatedAt" xml:"updatedAt"`
-	ValidationMode          string         `json:"validationMode" xml:"validationMode"`
+	AgentSpaceId            string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets                  *Assets            `json:"assets" xml:"assets"`
+	CodeRemediationStrategy string             `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
+	CodeReviewId            string             `json:"codeReviewId" xml:"codeReviewId"`
+	CreatedAt               time.Time          `json:"createdAt" xml:"createdAt"`
+	LogConfig               *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	MaxTaskHours            float64            `json:"maxTaskHours" xml:"maxTaskHours"`
+	ReportDestination       *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters     `json:"reportFilters" xml:"reportFilters"`
+	ServiceRole             string             `json:"serviceRole" xml:"serviceRole"`
+	Title                   string             `json:"title" xml:"title"`
+	UpdatedAt               time.Time          `json:"updatedAt" xml:"updatedAt"`
+	ValidationMode          string             `json:"validationMode" xml:"validationMode"`
 }
 
 type CodeReviewJob struct {
@@ -407,6 +505,7 @@ type CodeReviewJob struct {
 	LogConfig               *CloudWatchLog           `json:"logConfig" xml:"logConfig"`
 	MaxTaskHours            float64                  `json:"maxTaskHours" xml:"maxTaskHours"`
 	Overview                string                   `json:"overview" xml:"overview"`
+	ReportDestination       *ReportDestination       `json:"reportDestination" xml:"reportDestination"`
 	ServiceRole             string                   `json:"serviceRole" xml:"serviceRole"`
 	SourceCode              SourceCodeRepositoryList `json:"sourceCode" xml:"sourceCode"`
 	Status                  string                   `json:"status" xml:"status"`
@@ -528,28 +627,32 @@ type CreateApplicationResponse struct {
 }
 
 type CreateCodeReviewInput struct {
-	AgentSpaceId            string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets                  *Assets        `json:"assets" xml:"assets"`
-	CodeRemediationStrategy string         `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
-	LogConfig               *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	MaxTaskHours            float64        `json:"maxTaskHours" xml:"maxTaskHours"`
-	ServiceRole             string         `json:"serviceRole" xml:"serviceRole"`
-	Title                   string         `json:"title" xml:"title"`
-	ValidationMode          string         `json:"validationMode" xml:"validationMode"`
+	AgentSpaceId            string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets                  *Assets            `json:"assets" xml:"assets"`
+	CodeRemediationStrategy string             `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
+	LogConfig               *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	MaxTaskHours            float64            `json:"maxTaskHours" xml:"maxTaskHours"`
+	ReportDestination       *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters     `json:"reportFilters" xml:"reportFilters"`
+	ServiceRole             string             `json:"serviceRole" xml:"serviceRole"`
+	Title                   string             `json:"title" xml:"title"`
+	ValidationMode          string             `json:"validationMode" xml:"validationMode"`
 }
 
 type CreateCodeReviewOutput struct {
-	AgentSpaceId            string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets                  *Assets        `json:"assets" xml:"assets"`
-	CodeRemediationStrategy string         `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
-	CodeReviewId            string         `json:"codeReviewId" xml:"codeReviewId"`
-	CreatedAt               time.Time      `json:"createdAt" xml:"createdAt"`
-	LogConfig               *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	MaxTaskHours            float64        `json:"maxTaskHours" xml:"maxTaskHours"`
-	ServiceRole             string         `json:"serviceRole" xml:"serviceRole"`
-	Title                   string         `json:"title" xml:"title"`
-	UpdatedAt               time.Time      `json:"updatedAt" xml:"updatedAt"`
-	ValidationMode          string         `json:"validationMode" xml:"validationMode"`
+	AgentSpaceId            string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets                  *Assets            `json:"assets" xml:"assets"`
+	CodeRemediationStrategy string             `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
+	CodeReviewId            string             `json:"codeReviewId" xml:"codeReviewId"`
+	CreatedAt               time.Time          `json:"createdAt" xml:"createdAt"`
+	LogConfig               *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	MaxTaskHours            float64            `json:"maxTaskHours" xml:"maxTaskHours"`
+	ReportDestination       *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters     `json:"reportFilters" xml:"reportFilters"`
+	ServiceRole             string             `json:"serviceRole" xml:"serviceRole"`
+	Title                   string             `json:"title" xml:"title"`
+	UpdatedAt               time.Time          `json:"updatedAt" xml:"updatedAt"`
+	ValidationMode          string             `json:"validationMode" xml:"validationMode"`
 }
 
 type CreateIntegrationInput struct {
@@ -579,27 +682,36 @@ type CreateMembershipResponse struct {
 type CreatePentestInput struct {
 	AgentSpaceId            string                `json:"agentSpaceId" xml:"agentSpaceId"`
 	Assets                  *Assets               `json:"assets" xml:"assets"`
+	CicdConfiguration       *CiCdConfiguration    `json:"cicdConfiguration" xml:"cicdConfiguration"`
+	CleanUpStrategy         string                `json:"cleanUpStrategy" xml:"cleanUpStrategy"`
 	CodeRemediationStrategy string                `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
 	DisableManagedSkills    SkillTypeList         `json:"disableManagedSkills" xml:"disableManagedSkills"`
 	ExcludeRiskTypes        RiskTypeList          `json:"excludeRiskTypes" xml:"excludeRiskTypes"`
 	LogConfig               *CloudWatchLog        `json:"logConfig" xml:"logConfig"`
 	MaxTaskHours            float64               `json:"maxTaskHours" xml:"maxTaskHours"`
 	NetworkTrafficConfig    *NetworkTrafficConfig `json:"networkTrafficConfig" xml:"networkTrafficConfig"`
+	ReportDestination       *ReportDestination    `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters        `json:"reportFilters" xml:"reportFilters"`
 	ServiceRole             string                `json:"serviceRole" xml:"serviceRole"`
+	TestScope               *TestScope            `json:"testScope" xml:"testScope"`
 	Title                   string                `json:"title" xml:"title"`
 	VpcConfig               *VpcConfig            `json:"vpcConfig" xml:"vpcConfig"`
 }
 
 type CreatePentestOutput struct {
-	AgentSpaceId     string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets           *Assets        `json:"assets" xml:"assets"`
-	CreatedAt        time.Time      `json:"createdAt" xml:"createdAt"`
-	ExcludeRiskTypes RiskTypeList   `json:"excludeRiskTypes" xml:"excludeRiskTypes"`
-	LogConfig        *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	PentestId        string         `json:"pentestId" xml:"pentestId"`
-	ServiceRole      string         `json:"serviceRole" xml:"serviceRole"`
-	Title            string         `json:"title" xml:"title"`
-	UpdatedAt        time.Time      `json:"updatedAt" xml:"updatedAt"`
+	AgentSpaceId      string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets            *Assets            `json:"assets" xml:"assets"`
+	CicdConfiguration *CiCdConfiguration `json:"cicdConfiguration" xml:"cicdConfiguration"`
+	CreatedAt         time.Time          `json:"createdAt" xml:"createdAt"`
+	ExcludeRiskTypes  RiskTypeList       `json:"excludeRiskTypes" xml:"excludeRiskTypes"`
+	LogConfig         *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	PentestId         string             `json:"pentestId" xml:"pentestId"`
+	ReportDestination *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters     *ReportFilters     `json:"reportFilters" xml:"reportFilters"`
+	ServiceRole       string             `json:"serviceRole" xml:"serviceRole"`
+	TestScope         *TestScope         `json:"testScope" xml:"testScope"`
+	Title             string             `json:"title" xml:"title"`
+	UpdatedAt         time.Time          `json:"updatedAt" xml:"updatedAt"`
 }
 
 type CreatePrivateConnectionInput struct {
@@ -691,16 +803,17 @@ type CreateThreatModelInput struct {
 }
 
 type CreateThreatModelOutput struct {
-	AgentSpaceId  string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets        *Assets        `json:"assets" xml:"assets"`
-	CreatedAt     time.Time      `json:"createdAt" xml:"createdAt"`
-	Description   string         `json:"description" xml:"description"`
-	LogConfig     *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	ScopeDocs     DocumentList   `json:"scopeDocs" xml:"scopeDocs"`
-	ServiceRole   string         `json:"serviceRole" xml:"serviceRole"`
-	ThreatModelId string         `json:"threatModelId" xml:"threatModelId"`
-	Title         string         `json:"title" xml:"title"`
-	UpdatedAt     time.Time      `json:"updatedAt" xml:"updatedAt"`
+	AgentSpaceId      string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets            *Assets            `json:"assets" xml:"assets"`
+	CreatedAt         time.Time          `json:"createdAt" xml:"createdAt"`
+	Description       string             `json:"description" xml:"description"`
+	LogConfig         *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	ReportDestination *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ScopeDocs         DocumentList       `json:"scopeDocs" xml:"scopeDocs"`
+	ServiceRole       string             `json:"serviceRole" xml:"serviceRole"`
+	ThreatModelId     string             `json:"threatModelId" xml:"threatModelId"`
+	Title             string             `json:"title" xml:"title"`
+	UpdatedAt         time.Time          `json:"updatedAt" xml:"updatedAt"`
 }
 
 type CreateThreatOutput struct {
@@ -886,11 +999,13 @@ type Finding struct {
 	Description         string               `json:"description" xml:"description"`
 	FindingId           string               `json:"findingId" xml:"findingId"`
 	LastUpdatedBy       string               `json:"lastUpdatedBy" xml:"lastUpdatedBy"`
+	LinkedIssue         *LinkedIssue         `json:"linkedIssue" xml:"linkedIssue"`
 	Name                string               `json:"name" xml:"name"`
 	OriginalFindingId   string               `json:"originalFindingId" xml:"originalFindingId"`
 	PentestId           string               `json:"pentestId" xml:"pentestId"`
 	PentestJobId        string               `json:"pentestJobId" xml:"pentestJobId"`
 	Reasoning           string               `json:"reasoning" xml:"reasoning"`
+	RemediationCode     string               `json:"remediationCode" xml:"remediationCode"`
 	RevalidationJobIds  StringList           `json:"revalidationJobIds" xml:"revalidationJobIds"`
 	RiskLevel           string               `json:"riskLevel" xml:"riskLevel"`
 	RiskScore           string               `json:"riskScore" xml:"riskScore"`
@@ -957,7 +1072,9 @@ type GetIntegrationOutput struct {
 	PrivateConnectionName string `json:"privateConnectionName" xml:"privateConnectionName"`
 	Provider              string `json:"provider" xml:"provider"`
 	ProviderType          string `json:"providerType" xml:"providerType"`
+	SiteUrl               string `json:"siteUrl" xml:"siteUrl"`
 	TargetUrl             string `json:"targetUrl" xml:"targetUrl"`
+	WebhookUrl            string `json:"webhookUrl" xml:"webhookUrl"`
 }
 
 type GetSecurityRequirementPackInput struct {
@@ -998,8 +1115,9 @@ type GitHubRepositoryResource struct {
 }
 
 type GitHubResourceCapabilities struct {
-	LeaveComments bool `json:"leaveComments" xml:"leaveComments"`
-	RemediateCode bool `json:"remediateCode" xml:"remediateCode"`
+	LeaveComments       bool                `json:"leaveComments" xml:"leaveComments"`
+	RemediateCode       bool                `json:"remediateCode" xml:"remediateCode"`
+	TriggerFilterGroups TriggerFilterGroups `json:"triggerFilterGroups" xml:"triggerFilterGroups"`
 }
 
 type GitLabIntegrationInput struct {
@@ -1022,8 +1140,14 @@ type GitLabRepositoryResource struct {
 }
 
 type GitLabResourceCapabilities struct {
-	LeaveComments bool `json:"leaveComments" xml:"leaveComments"`
-	RemediateCode bool `json:"remediateCode" xml:"remediateCode"`
+	LeaveComments       bool                `json:"leaveComments" xml:"leaveComments"`
+	RemediateCode       bool                `json:"remediateCode" xml:"remediateCode"`
+	TriggerFilterGroups TriggerFilterGroups `json:"triggerFilterGroups" xml:"triggerFilterGroups"`
+}
+
+type GroupMetadata struct {
+	Description string `json:"description" xml:"description"`
+	DisplayName string `json:"displayName" xml:"displayName"`
 }
 
 type HttpVerification struct {
@@ -1047,7 +1171,11 @@ type ImportSecurityRequirementsOutput struct {
 }
 
 type InitiateProviderRegistrationInput struct {
-	Provider string `json:"provider" xml:"provider"`
+	ClientId         string `json:"clientId" xml:"clientId"`
+	ClientSecret     string `json:"clientSecret" xml:"clientSecret"`
+	OrganizationName string `json:"organizationName" xml:"organizationName"`
+	Provider         string `json:"provider" xml:"provider"`
+	TargetUrl        string `json:"targetUrl" xml:"targetUrl"`
 }
 
 type InitiateProviderRegistrationOutput struct {
@@ -1085,6 +1213,62 @@ type IntegrationSummary struct {
 	Provider              string `json:"provider" xml:"provider"`
 	ProviderType          string `json:"providerType" xml:"providerType"`
 	TargetUrl             string `json:"targetUrl" xml:"targetUrl"`
+	WebhookUrl            string `json:"webhookUrl" xml:"webhookUrl"`
+}
+
+type IssueDestination struct {
+	IntegrationId string `json:"integrationId" xml:"integrationId"`
+	ProjectKey    string `json:"projectKey" xml:"projectKey"`
+}
+
+type JiraIntegrationInput struct {
+	Code           string `json:"code" xml:"code"`
+	InstallationId string `json:"installationId" xml:"installationId"`
+	SiteUrl        string `json:"siteUrl" xml:"siteUrl"`
+	State          string `json:"state" xml:"state"`
+}
+
+type JiraProjectMetadata struct {
+	Name               string `json:"name" xml:"name"`
+	ProjectId          string `json:"projectId" xml:"projectId"`
+	ProjectKey         string `json:"projectKey" xml:"projectKey"`
+	ProjectName        string `json:"projectName" xml:"projectName"`
+	ProviderResourceId string `json:"providerResourceId" xml:"providerResourceId"`
+}
+
+type JiraProjectResource struct {
+	Name        string `json:"name" xml:"name"`
+	ProjectId   string `json:"projectId" xml:"projectId"`
+	ProjectKey  string `json:"projectKey" xml:"projectKey"`
+	ProjectName string `json:"projectName" xml:"projectName"`
+}
+
+type JiraResourceCapabilities struct {
+	CommentIssue bool `json:"commentIssue" xml:"commentIssue"`
+	CreateIssue  bool `json:"createIssue" xml:"createIssue"`
+}
+
+type LinkedIssue struct {
+	IntegrationId string `json:"integrationId" xml:"integrationId"`
+	IssueId       string `json:"issueId" xml:"issueId"`
+	IssueKey      string `json:"issueKey" xml:"issueKey"`
+	IssueUrl      string `json:"issueUrl" xml:"issueUrl"`
+	ProjectKey    string `json:"projectKey" xml:"projectKey"`
+	Provider      string `json:"provider" xml:"provider"`
+	SiteUrl       string `json:"siteUrl" xml:"siteUrl"`
+}
+
+type ListActorMessagesInput struct {
+	ActorIdentifier string `json:"actorIdentifier" xml:"actorIdentifier"`
+	AgentSpaceId    string `json:"agentSpaceId" xml:"agentSpaceId"`
+	MaxResults      int32  `json:"maxResults" xml:"maxResults"`
+	NextToken       string `json:"nextToken" xml:"nextToken"`
+	PentestId       string `json:"pentestId" xml:"pentestId"`
+}
+
+type ListActorMessagesOutput struct {
+	Messages  ActorMessageList `json:"messages" xml:"messages"`
+	NextToken string           `json:"nextToken" xml:"nextToken"`
 }
 
 type ListAgentSpacesInput struct {
@@ -1239,6 +1423,7 @@ type ListPentestJobTasksOutput struct {
 
 type ListPentestJobsForPentestInput struct {
 	AgentSpaceId string `json:"agentSpaceId" xml:"agentSpaceId"`
+	JobType      string `json:"jobType" xml:"jobType"`
 	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
 	NextToken    string `json:"nextToken" xml:"nextToken"`
 	PentestId    string `json:"pentestId" xml:"pentestId"`
@@ -1394,6 +1579,7 @@ type NetworkTrafficRule struct {
 type Pentest struct {
 	AgentSpaceId            string                `json:"agentSpaceId" xml:"agentSpaceId"`
 	Assets                  *Assets               `json:"assets" xml:"assets"`
+	CicdConfiguration       *CiCdConfiguration    `json:"cicdConfiguration" xml:"cicdConfiguration"`
 	CleanUpStrategy         string                `json:"cleanUpStrategy" xml:"cleanUpStrategy"`
 	CodeRemediationStrategy string                `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
 	CreatedAt               time.Time             `json:"createdAt" xml:"createdAt"`
@@ -1403,7 +1589,10 @@ type Pentest struct {
 	MaxTaskHours            float64               `json:"maxTaskHours" xml:"maxTaskHours"`
 	NetworkTrafficConfig    *NetworkTrafficConfig `json:"networkTrafficConfig" xml:"networkTrafficConfig"`
 	PentestId               string                `json:"pentestId" xml:"pentestId"`
+	ReportDestination       *ReportDestination    `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters        `json:"reportFilters" xml:"reportFilters"`
 	ServiceRole             string                `json:"serviceRole" xml:"serviceRole"`
+	TestScope               *TestScope            `json:"testScope" xml:"testScope"`
 	Title                   string                `json:"title" xml:"title"`
 	UpdatedAt               time.Time             `json:"updatedAt" xml:"updatedAt"`
 	VpcConfig               *VpcConfig            `json:"vpcConfig" xml:"vpcConfig"`
@@ -1412,7 +1601,9 @@ type Pentest struct {
 type PentestJob struct {
 	Actors                  ActorList                `json:"actors" xml:"actors"`
 	AllowedDomains          EndpointList             `json:"allowedDomains" xml:"allowedDomains"`
+	CicdConfiguration       *CiCdConfiguration       `json:"cicdConfiguration" xml:"cicdConfiguration"`
 	CleanUpStrategy         string                   `json:"cleanUpStrategy" xml:"cleanUpStrategy"`
+	ClientCertificates      ClientCertificateList    `json:"clientCertificates" xml:"clientCertificates"`
 	CodeRemediationStrategy string                   `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
 	CreatedAt               time.Time                `json:"createdAt" xml:"createdAt"`
 	DisableManagedSkills    SkillTypeList            `json:"disableManagedSkills" xml:"disableManagedSkills"`
@@ -1430,24 +1621,33 @@ type PentestJob struct {
 	Overview                string                   `json:"overview" xml:"overview"`
 	PentestId               string                   `json:"pentestId" xml:"pentestId"`
 	PentestJobId            string                   `json:"pentestJobId" xml:"pentestJobId"`
+	ReportDestination       *ReportDestination       `json:"reportDestination" xml:"reportDestination"`
+	ReportUrl               string                   `json:"reportUrl" xml:"reportUrl"`
+	ScopeChanges            ScopeChangeList          `json:"scopeChanges" xml:"scopeChanges"`
+	ScopeResult             *ScopeResult             `json:"scopeResult" xml:"scopeResult"`
 	SelectedFindingIds      StringList               `json:"selectedFindingIds" xml:"selectedFindingIds"`
 	ServiceRole             string                   `json:"serviceRole" xml:"serviceRole"`
 	SourceCode              SourceCodeRepositoryList `json:"sourceCode" xml:"sourceCode"`
 	Status                  string                   `json:"status" xml:"status"`
 	Steps                   StepList                 `json:"steps" xml:"steps"`
+	TestScope               *TestScope               `json:"testScope" xml:"testScope"`
 	Title                   string                   `json:"title" xml:"title"`
 	TrustedCaCertificates   TrustedCaCertificateList `json:"trustedCaCertificates" xml:"trustedCaCertificates"`
 	UpdatedAt               time.Time                `json:"updatedAt" xml:"updatedAt"`
+	Version                 string                   `json:"version" xml:"version"`
 	VpcConfig               *VpcConfig               `json:"vpcConfig" xml:"vpcConfig"`
 }
 
 type PentestJobSummary struct {
 	CreatedAt    time.Time `json:"createdAt" xml:"createdAt"`
+	JobType      string    `json:"jobType" xml:"jobType"`
 	PentestId    string    `json:"pentestId" xml:"pentestId"`
 	PentestJobId string    `json:"pentestJobId" xml:"pentestJobId"`
+	ReportUrl    string    `json:"reportUrl" xml:"reportUrl"`
 	Status       string    `json:"status" xml:"status"`
 	Title        string    `json:"title" xml:"title"`
 	UpdatedAt    time.Time `json:"updatedAt" xml:"updatedAt"`
+	Version      string    `json:"version" xml:"version"`
 }
 
 type PentestSummary struct {
@@ -1477,6 +1677,50 @@ type ReportDestination struct {
 	DocumentId    string `json:"documentId" xml:"documentId"`
 	IntegrationId string `json:"integrationId" xml:"integrationId"`
 	ParentId      string `json:"parentId" xml:"parentId"`
+}
+
+type ReportFilters struct {
+	AnnotationNotes  bool                          `json:"annotationNotes" xml:"annotationNotes"`
+	ComplianceReport bool                          `json:"complianceReport" xml:"complianceReport"`
+	ConfidenceLevels ConfidenceLevelFilterList     `json:"confidenceLevels" xml:"confidenceLevels"`
+	FindingTypes     ReportFilterList              `json:"findingTypes" xml:"findingTypes"`
+	RiskLevels       RiskLevelFilterList           `json:"riskLevels" xml:"riskLevels"`
+	RiskTypes        RiskTypeFilterList            `json:"riskTypes" xml:"riskTypes"`
+	Statuses         FindingStatusFilterList       `json:"statuses" xml:"statuses"`
+	TaskStatuses     TaskExecutionStatusFilterList `json:"taskStatuses" xml:"taskStatuses"`
+}
+
+type ResumePentestJobInput struct {
+	Actors                ActorList             `json:"actors" xml:"actors"`
+	AgentSpaceId          string                `json:"agentSpaceId" xml:"agentSpaceId"`
+	CopyConfigFromPentest bool                  `json:"copyConfigFromPentest" xml:"copyConfigFromPentest"`
+	MaxTaskHours          float64               `json:"maxTaskHours" xml:"maxTaskHours"`
+	NetworkTrafficConfig  *NetworkTrafficConfig `json:"networkTrafficConfig" xml:"networkTrafficConfig"`
+	PentestJobId          string                `json:"pentestJobId" xml:"pentestJobId"`
+	VpcConfig             *VpcConfig            `json:"vpcConfig" xml:"vpcConfig"`
+}
+
+type ResumePentestJobOutput struct {
+	CreatedAt    time.Time `json:"createdAt" xml:"createdAt"`
+	PentestId    string    `json:"pentestId" xml:"pentestId"`
+	PentestJobId string    `json:"pentestJobId" xml:"pentestJobId"`
+	Status       string    `json:"status" xml:"status"`
+	Title        string    `json:"title" xml:"title"`
+	UpdatedAt    time.Time `json:"updatedAt" xml:"updatedAt"`
+	Version      string    `json:"version" xml:"version"`
+}
+
+type ScopeChange struct {
+	BaseCommitSha      string `json:"baseCommitSha" xml:"baseCommitSha"`
+	HeadCommitSha      string `json:"headCommitSha" xml:"headCommitSha"`
+	IntegrationId      string `json:"integrationId" xml:"integrationId"`
+	ProviderResourceId string `json:"providerResourceId" xml:"providerResourceId"`
+	TriggerRunId       string `json:"triggerRunId" xml:"triggerRunId"`
+}
+
+type ScopeResult struct {
+	Decision string `json:"decision" xml:"decision"`
+	Reason   string `json:"reason" xml:"reason"`
 }
 
 type SecurityRequirementArtifact struct {
@@ -1555,10 +1799,11 @@ type StartCodeReviewJobOutput struct {
 }
 
 type StartPentestJobInput struct {
-	AgentSpaceId       string     `json:"agentSpaceId" xml:"agentSpaceId"`
-	JobType            string     `json:"jobType" xml:"jobType"`
-	PentestId          string     `json:"pentestId" xml:"pentestId"`
-	SelectedFindingIds StringList `json:"selectedFindingIds" xml:"selectedFindingIds"`
+	AgentSpaceId       string          `json:"agentSpaceId" xml:"agentSpaceId"`
+	JobType            string          `json:"jobType" xml:"jobType"`
+	PentestId          string          `json:"pentestId" xml:"pentestId"`
+	ScopeChanges       ScopeChangeList `json:"scopeChanges" xml:"scopeChanges"`
+	SelectedFindingIds StringList      `json:"selectedFindingIds" xml:"selectedFindingIds"`
 }
 
 type StartPentestJobOutput struct {
@@ -1603,6 +1848,7 @@ type StopCodeReviewJobOutput struct {
 
 type StopPentestJobInput struct {
 	AgentSpaceId string `json:"agentSpaceId" xml:"agentSpaceId"`
+	Pause        bool   `json:"pause" xml:"pause"`
 	PentestJobId string `json:"pentestJobId" xml:"pentestJobId"`
 }
 
@@ -1671,6 +1917,10 @@ type TaskSummary struct {
 	UpdatedAt       time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type TestScope struct {
+	Type string `json:"type" xml:"type"`
+}
+
 type Threat struct {
 	Anchor         *ThreatAnchorShape `json:"anchor" xml:"anchor"`
 	Comments       string             `json:"comments" xml:"comments"`
@@ -1707,16 +1957,17 @@ type ThreatEvidenceShape struct {
 }
 
 type ThreatModel struct {
-	AgentSpaceId  string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets        *Assets        `json:"assets" xml:"assets"`
-	CreatedAt     time.Time      `json:"createdAt" xml:"createdAt"`
-	Description   string         `json:"description" xml:"description"`
-	LogConfig     *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	ScopeDocs     DocumentList   `json:"scopeDocs" xml:"scopeDocs"`
-	ServiceRole   string         `json:"serviceRole" xml:"serviceRole"`
-	ThreatModelId string         `json:"threatModelId" xml:"threatModelId"`
-	Title         string         `json:"title" xml:"title"`
-	UpdatedAt     time.Time      `json:"updatedAt" xml:"updatedAt"`
+	AgentSpaceId      string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets            *Assets            `json:"assets" xml:"assets"`
+	CreatedAt         time.Time          `json:"createdAt" xml:"createdAt"`
+	Description       string             `json:"description" xml:"description"`
+	LogConfig         *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	ReportDestination *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ScopeDocs         DocumentList       `json:"scopeDocs" xml:"scopeDocs"`
+	ServiceRole       string             `json:"serviceRole" xml:"serviceRole"`
+	ThreatModelId     string             `json:"threatModelId" xml:"threatModelId"`
+	Title             string             `json:"title" xml:"title"`
+	UpdatedAt         time.Time          `json:"updatedAt" xml:"updatedAt"`
 }
 
 type ThreatModelJob struct {
@@ -1727,6 +1978,7 @@ type ThreatModelJob struct {
 	ExecutionEndTime       time.Time                `json:"executionEndTime" xml:"executionEndTime"`
 	ExecutionStartTime     time.Time                `json:"executionStartTime" xml:"executionStartTime"`
 	IntegratedRepositories IntegratedRepositoryList `json:"integratedRepositories" xml:"integratedRepositories"`
+	ReportDestination      *ReportDestination       `json:"reportDestination" xml:"reportDestination"`
 	ScopeDocs              DocumentList             `json:"scopeDocs" xml:"scopeDocs"`
 	SourceCode             SourceCodeRepositoryList `json:"sourceCode" xml:"sourceCode"`
 	Status                 string                   `json:"status" xml:"status"`
@@ -1793,6 +2045,17 @@ type ThreatSummary struct {
 	UpdatedBy   string             `json:"updatedBy" xml:"updatedBy"`
 }
 
+type TriggerFilter struct {
+	MatchMode string                  `json:"matchMode" xml:"matchMode"`
+	Patterns  TriggerRegexPatternList `json:"patterns" xml:"patterns"`
+	Type      string                  `json:"type" xml:"type"`
+}
+
+type TriggerFilterGroup struct {
+	Events  TriggerEventList  `json:"events" xml:"events"`
+	Filters TriggerFilterList `json:"filters" xml:"filters"`
+}
+
 type TrustedCaCertificate struct {
 	Source interface{} `json:"source" xml:"source"`
 }
@@ -1836,29 +2099,33 @@ type UpdateApplicationResponse struct {
 }
 
 type UpdateCodeReviewInput struct {
-	AgentSpaceId            string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets                  *Assets        `json:"assets" xml:"assets"`
-	CodeRemediationStrategy string         `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
-	CodeReviewId            string         `json:"codeReviewId" xml:"codeReviewId"`
-	LogConfig               *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	MaxTaskHours            float64        `json:"maxTaskHours" xml:"maxTaskHours"`
-	ServiceRole             string         `json:"serviceRole" xml:"serviceRole"`
-	Title                   string         `json:"title" xml:"title"`
-	ValidationMode          string         `json:"validationMode" xml:"validationMode"`
+	AgentSpaceId            string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets                  *Assets            `json:"assets" xml:"assets"`
+	CodeRemediationStrategy string             `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
+	CodeReviewId            string             `json:"codeReviewId" xml:"codeReviewId"`
+	LogConfig               *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	MaxTaskHours            float64            `json:"maxTaskHours" xml:"maxTaskHours"`
+	ReportDestination       *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters     `json:"reportFilters" xml:"reportFilters"`
+	ServiceRole             string             `json:"serviceRole" xml:"serviceRole"`
+	Title                   string             `json:"title" xml:"title"`
+	ValidationMode          string             `json:"validationMode" xml:"validationMode"`
 }
 
 type UpdateCodeReviewOutput struct {
-	AgentSpaceId            string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets                  *Assets        `json:"assets" xml:"assets"`
-	CodeRemediationStrategy string         `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
-	CodeReviewId            string         `json:"codeReviewId" xml:"codeReviewId"`
-	CreatedAt               time.Time      `json:"createdAt" xml:"createdAt"`
-	LogConfig               *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	MaxTaskHours            float64        `json:"maxTaskHours" xml:"maxTaskHours"`
-	ServiceRole             string         `json:"serviceRole" xml:"serviceRole"`
-	Title                   string         `json:"title" xml:"title"`
-	UpdatedAt               time.Time      `json:"updatedAt" xml:"updatedAt"`
-	ValidationMode          string         `json:"validationMode" xml:"validationMode"`
+	AgentSpaceId            string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets                  *Assets            `json:"assets" xml:"assets"`
+	CodeRemediationStrategy string             `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
+	CodeReviewId            string             `json:"codeReviewId" xml:"codeReviewId"`
+	CreatedAt               time.Time          `json:"createdAt" xml:"createdAt"`
+	LogConfig               *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	MaxTaskHours            float64            `json:"maxTaskHours" xml:"maxTaskHours"`
+	ReportDestination       *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters     `json:"reportFilters" xml:"reportFilters"`
+	ServiceRole             string             `json:"serviceRole" xml:"serviceRole"`
+	Title                   string             `json:"title" xml:"title"`
+	UpdatedAt               time.Time          `json:"updatedAt" xml:"updatedAt"`
+	ValidationMode          string             `json:"validationMode" xml:"validationMode"`
 }
 
 type UpdateFindingInput struct {
@@ -1887,9 +2154,22 @@ type UpdateIntegratedResourcesInput struct {
 type UpdateIntegratedResourcesOutput struct {
 }
 
+type UpdateIntegrationInput struct {
+	IntegrationId string `json:"integrationId" xml:"integrationId"`
+	WebhookAction string `json:"webhookAction" xml:"webhookAction"`
+}
+
+type UpdateIntegrationOutput struct {
+	IntegrationId string `json:"integrationId" xml:"integrationId"`
+	Secret        string `json:"secret" xml:"secret"`
+	WebhookUrl    string `json:"webhookUrl" xml:"webhookUrl"`
+}
+
 type UpdatePentestInput struct {
 	AgentSpaceId            string                `json:"agentSpaceId" xml:"agentSpaceId"`
 	Assets                  *Assets               `json:"assets" xml:"assets"`
+	CicdConfiguration       *CiCdConfiguration    `json:"cicdConfiguration" xml:"cicdConfiguration"`
+	CleanUpStrategy         string                `json:"cleanUpStrategy" xml:"cleanUpStrategy"`
 	CodeRemediationStrategy string                `json:"codeRemediationStrategy" xml:"codeRemediationStrategy"`
 	DisableManagedSkills    SkillTypeList         `json:"disableManagedSkills" xml:"disableManagedSkills"`
 	ExcludeRiskTypes        RiskTypeList          `json:"excludeRiskTypes" xml:"excludeRiskTypes"`
@@ -1897,21 +2177,28 @@ type UpdatePentestInput struct {
 	MaxTaskHours            float64               `json:"maxTaskHours" xml:"maxTaskHours"`
 	NetworkTrafficConfig    *NetworkTrafficConfig `json:"networkTrafficConfig" xml:"networkTrafficConfig"`
 	PentestId               string                `json:"pentestId" xml:"pentestId"`
+	ReportDestination       *ReportDestination    `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters           *ReportFilters        `json:"reportFilters" xml:"reportFilters"`
 	ServiceRole             string                `json:"serviceRole" xml:"serviceRole"`
+	TestScope               *TestScope            `json:"testScope" xml:"testScope"`
 	Title                   string                `json:"title" xml:"title"`
 	VpcConfig               *VpcConfig            `json:"vpcConfig" xml:"vpcConfig"`
 }
 
 type UpdatePentestOutput struct {
-	AgentSpaceId     string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets           *Assets        `json:"assets" xml:"assets"`
-	CreatedAt        time.Time      `json:"createdAt" xml:"createdAt"`
-	ExcludeRiskTypes RiskTypeList   `json:"excludeRiskTypes" xml:"excludeRiskTypes"`
-	LogConfig        *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	PentestId        string         `json:"pentestId" xml:"pentestId"`
-	ServiceRole      string         `json:"serviceRole" xml:"serviceRole"`
-	Title            string         `json:"title" xml:"title"`
-	UpdatedAt        time.Time      `json:"updatedAt" xml:"updatedAt"`
+	AgentSpaceId      string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets            *Assets            `json:"assets" xml:"assets"`
+	CicdConfiguration *CiCdConfiguration `json:"cicdConfiguration" xml:"cicdConfiguration"`
+	CreatedAt         time.Time          `json:"createdAt" xml:"createdAt"`
+	ExcludeRiskTypes  RiskTypeList       `json:"excludeRiskTypes" xml:"excludeRiskTypes"`
+	LogConfig         *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	PentestId         string             `json:"pentestId" xml:"pentestId"`
+	ReportDestination *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ReportFilters     *ReportFilters     `json:"reportFilters" xml:"reportFilters"`
+	ServiceRole       string             `json:"serviceRole" xml:"serviceRole"`
+	TestScope         *TestScope         `json:"testScope" xml:"testScope"`
+	Title             string             `json:"title" xml:"title"`
+	UpdatedAt         time.Time          `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdatePrivateConnectionCertificateInput struct {
@@ -1990,27 +2277,29 @@ type UpdateThreatInput struct {
 }
 
 type UpdateThreatModelInput struct {
-	AgentSpaceId  string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets        *Assets        `json:"assets" xml:"assets"`
-	Description   string         `json:"description" xml:"description"`
-	LogConfig     *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	ScopeDocs     DocumentList   `json:"scopeDocs" xml:"scopeDocs"`
-	ServiceRole   string         `json:"serviceRole" xml:"serviceRole"`
-	ThreatModelId string         `json:"threatModelId" xml:"threatModelId"`
-	Title         string         `json:"title" xml:"title"`
+	AgentSpaceId      string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets            *Assets            `json:"assets" xml:"assets"`
+	Description       string             `json:"description" xml:"description"`
+	LogConfig         *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	ReportDestination *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ScopeDocs         DocumentList       `json:"scopeDocs" xml:"scopeDocs"`
+	ServiceRole       string             `json:"serviceRole" xml:"serviceRole"`
+	ThreatModelId     string             `json:"threatModelId" xml:"threatModelId"`
+	Title             string             `json:"title" xml:"title"`
 }
 
 type UpdateThreatModelOutput struct {
-	AgentSpaceId  string         `json:"agentSpaceId" xml:"agentSpaceId"`
-	Assets        *Assets        `json:"assets" xml:"assets"`
-	CreatedAt     time.Time      `json:"createdAt" xml:"createdAt"`
-	Description   string         `json:"description" xml:"description"`
-	LogConfig     *CloudWatchLog `json:"logConfig" xml:"logConfig"`
-	ScopeDocs     DocumentList   `json:"scopeDocs" xml:"scopeDocs"`
-	ServiceRole   string         `json:"serviceRole" xml:"serviceRole"`
-	ThreatModelId string         `json:"threatModelId" xml:"threatModelId"`
-	Title         string         `json:"title" xml:"title"`
-	UpdatedAt     time.Time      `json:"updatedAt" xml:"updatedAt"`
+	AgentSpaceId      string             `json:"agentSpaceId" xml:"agentSpaceId"`
+	Assets            *Assets            `json:"assets" xml:"assets"`
+	CreatedAt         time.Time          `json:"createdAt" xml:"createdAt"`
+	Description       string             `json:"description" xml:"description"`
+	LogConfig         *CloudWatchLog     `json:"logConfig" xml:"logConfig"`
+	ReportDestination *ReportDestination `json:"reportDestination" xml:"reportDestination"`
+	ScopeDocs         DocumentList       `json:"scopeDocs" xml:"scopeDocs"`
+	ServiceRole       string             `json:"serviceRole" xml:"serviceRole"`
+	ThreatModelId     string             `json:"threatModelId" xml:"threatModelId"`
+	Title             string             `json:"title" xml:"title"`
+	UpdatedAt         time.Time          `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdateThreatOutput struct {
@@ -2091,6 +2380,8 @@ type VpcConfig struct {
 
 type ActorList []*Actor
 
+type ActorMessageList []*ActorMessage
+
 type AgentSpaceIdList []string
 
 type AgentSpaceList []*AgentSpace
@@ -2107,11 +2398,21 @@ type ArtifactSummaryList []*ArtifactSummary
 
 type BatchCreateSecurityRequirementResultList []*BatchCreateSecurityRequirementResult
 
+type BatchDisassociateFindingIssueErrors []*BatchDisassociateFindingIssueError
+
+type BatchExportFindingErrorList []*BatchExportFindingError
+
+type BatchExportFindingResultList []*BatchExportFindingResult
+
 type BatchGetSecurityRequirementResultList []*BatchGetSecurityRequirementResult
 
 type BatchSecurityRequirementErrors []*BatchSecurityRequirementError
 
 type CategoryList []*Category
+
+type ClientCertificateList []*ClientCertificate
+
+type ClientCertificateOriginList []string
 
 type CodeLocationList []*CodeLocation
 
@@ -2132,6 +2433,8 @@ type CodeReviewJobTaskSummaryList []*CodeReviewJobTaskSummary
 type CodeReviewList []*CodeReview
 
 type CodeReviewSummaryList []*CodeReviewSummary
+
+type ConfidenceLevelFilterList []string
 
 type CreateSecurityRequirementEntryList []*CreateSecurityRequirementEntry
 
@@ -2154,6 +2457,8 @@ type ExecutionContextList []*ExecutionContext
 type FindingIdList []string
 
 type FindingList []*Finding
+
+type FindingStatusFilterList []string
 
 type FindingSummaryList []*FindingSummary
 
@@ -2195,9 +2500,17 @@ type PrivateConnectionSecurityGroupIds []string
 
 type PrivateConnectionSubnetIds []string
 
+type ReportFilterList []string
+
+type RiskLevelFilterList []string
+
+type RiskTypeFilterList []string
+
 type RiskTypeList []string
 
 type S3BucketArns []string
+
+type ScopeChangeList []*ScopeChange
 
 type SecretArns []string
 
@@ -2231,6 +2544,8 @@ type TargetDomainList []*TargetDomain
 
 type TargetDomainSummaryList []*TargetDomainSummary
 
+type TaskExecutionStatusFilterList []string
+
 type TaskIdList []string
 
 type TaskList []*Task
@@ -2260,6 +2575,14 @@ type ThreatModelList []*ThreatModel
 type ThreatModelSummaryList []*ThreatModelSummary
 
 type ThreatSummaryList []*ThreatSummary
+
+type TriggerEventList []string
+
+type TriggerFilterGroups []*TriggerFilterGroup
+
+type TriggerFilterList []*TriggerFilter
+
+type TriggerRegexPatternList []string
 
 type TrustedCaCertificateList []*TrustedCaCertificate
 

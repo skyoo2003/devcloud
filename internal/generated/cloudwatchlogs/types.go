@@ -62,6 +62,11 @@ type AnomalyDetector struct {
 	LogGroupArnList       LogGroupArnList `json:"logGroupArnList" xml:"logGroupArnList"`
 }
 
+type ApiKeyAuthentication struct {
+	HeaderName string `json:"headerName" xml:"headerName"`
+	SecretArn  string `json:"secretArn" xml:"secretArn"`
+}
+
 type AssociateKmsKeyRequest struct {
 	KmsKeyId           string `json:"kmsKeyId" xml:"kmsKeyId"`
 	LogGroupName       string `json:"logGroupName" xml:"logGroupName"`
@@ -75,6 +80,10 @@ type AssociateSourceToS3TableIntegrationRequest struct {
 
 type AssociateSourceToS3TableIntegrationResponse struct {
 	Identifier string `json:"identifier" xml:"identifier"`
+}
+
+type BearerTokenAuthentication struct {
+	SecretArn string `json:"secretArn" xml:"secretArn"`
 }
 
 type CSV struct {
@@ -109,8 +118,10 @@ type ConfigurationTemplate struct {
 	AllowedSuffixPathFields                            RecordFields                               `json:"allowedSuffixPathFields" xml:"allowedSuffixPathFields"`
 	DefaultDeliveryConfigValues                        *ConfigurationTemplateDeliveryConfigValues `json:"defaultDeliveryConfigValues" xml:"defaultDeliveryConfigValues"`
 	DeliveryDestinationType                            string                                     `json:"deliveryDestinationType" xml:"deliveryDestinationType"`
+	DeliverySourceConfiguration                        DeliverySourceConfigurationSchemas         `json:"deliverySourceConfiguration" xml:"deliverySourceConfiguration"`
 	LogType                                            string                                     `json:"logType" xml:"logType"`
 	ResourceType                                       string                                     `json:"resourceType" xml:"resourceType"`
+	S3TablesIntegration                                *S3TablesIntegration                       `json:"s3TablesIntegration" xml:"s3TablesIntegration"`
 	Service                                            string                                     `json:"service" xml:"service"`
 }
 
@@ -200,6 +211,7 @@ type CreateLookupTableRequest struct {
 	Description     string `json:"description" xml:"description"`
 	KmsKeyId        string `json:"kmsKeyId" xml:"kmsKeyId"`
 	LookupTableName string `json:"lookupTableName" xml:"lookupTableName"`
+	QueryId         string `json:"queryId" xml:"queryId"`
 	TableBody       string `json:"tableBody" xml:"tableBody"`
 	Tags            Tags   `json:"tags" xml:"tags"`
 }
@@ -212,6 +224,7 @@ type CreateLookupTableResponse struct {
 type CreateScheduledQueryRequest struct {
 	Description              string                            `json:"description" xml:"description"`
 	DestinationConfiguration *DestinationConfiguration         `json:"destinationConfiguration" xml:"destinationConfiguration"`
+	EndTimeOffset            int64                             `json:"endTimeOffset" xml:"endTimeOffset"`
 	ExecutionRoleArn         string                            `json:"executionRoleArn" xml:"executionRoleArn"`
 	LogGroupIdentifiers      ScheduledQueryLogGroupIdentifiers `json:"logGroupIdentifiers" xml:"logGroupIdentifiers"`
 	Name                     string                            `json:"name" xml:"name"`
@@ -252,8 +265,13 @@ type DateTimeConverter struct {
 }
 
 type DeleteAccountPolicyRequest struct {
+	DryRun     bool   `json:"dryRun" xml:"dryRun"`
 	PolicyName string `json:"policyName" xml:"policyName"`
 	PolicyType string `json:"policyType" xml:"policyType"`
+}
+
+type DeleteAccountPolicyResponse struct {
+	DryRunResult *DryRunResult `json:"dryRunResult" xml:"dryRunResult"`
 }
 
 type DeleteDataProtectionPolicyRequest struct {
@@ -351,6 +369,11 @@ type DeleteSubscriptionFilterRequest struct {
 	LogGroupName string `json:"logGroupName" xml:"logGroupName"`
 }
 
+type DeleteSyslogConfigurationRequest struct {
+	LogGroupIdentifier string `json:"logGroupIdentifier" xml:"logGroupIdentifier"`
+	VpcEndpointId      string `json:"vpcEndpointId" xml:"vpcEndpointId"`
+}
+
 type DeleteTransformerRequest struct {
 	LogGroupIdentifier string `json:"logGroupIdentifier" xml:"logGroupIdentifier"`
 }
@@ -373,6 +396,7 @@ type DeliveryDestination struct {
 	DeliveryDestinationType          string                            `json:"deliveryDestinationType" xml:"deliveryDestinationType"`
 	Name                             string                            `json:"name" xml:"name"`
 	OutputFormat                     string                            `json:"outputFormat" xml:"outputFormat"`
+	RoleArn                          string                            `json:"roleArn" xml:"roleArn"`
 	Tags                             Tags                              `json:"tags" xml:"tags"`
 }
 
@@ -381,12 +405,24 @@ type DeliveryDestinationConfiguration struct {
 }
 
 type DeliverySource struct {
-	Arn          string       `json:"arn" xml:"arn"`
-	LogType      string       `json:"logType" xml:"logType"`
-	Name         string       `json:"name" xml:"name"`
-	ResourceArns ResourceArns `json:"resourceArns" xml:"resourceArns"`
-	Service      string       `json:"service" xml:"service"`
-	Tags         Tags         `json:"tags" xml:"tags"`
+	Arn                         string                      `json:"arn" xml:"arn"`
+	DeliverySourceConfiguration DeliverySourceConfiguration `json:"deliverySourceConfiguration" xml:"deliverySourceConfiguration"`
+	LogType                     string                      `json:"logType" xml:"logType"`
+	Name                        string                      `json:"name" xml:"name"`
+	ResourceArns                ResourceArns                `json:"resourceArns" xml:"resourceArns"`
+	Service                     string                      `json:"service" xml:"service"`
+	Status                      string                      `json:"status" xml:"status"`
+	StatusReason                string                      `json:"statusReason" xml:"statusReason"`
+	Tags                        Tags                        `json:"tags" xml:"tags"`
+}
+
+type DeliverySourceConfigurationSchema struct {
+	DefaultValue    string                                     `json:"defaultValue" xml:"defaultValue"`
+	KeyName         string                                     `json:"keyName" xml:"keyName"`
+	MaxValue        float64                                    `json:"maxValue" xml:"maxValue"`
+	MinValue        float64                                    `json:"minValue" xml:"minValue"`
+	SupportedValues DeliverySourceConfigurationSupportedValues `json:"supportedValues" xml:"supportedValues"`
+	ValueType       string                                     `json:"valueType" xml:"valueType"`
 }
 
 type DescribeAccountPoliciesRequest struct {
@@ -416,8 +452,9 @@ type DescribeConfigurationTemplatesResponse struct {
 }
 
 type DescribeDeliveriesRequest struct {
-	Limit     int32  `json:"limit" xml:"limit"`
-	NextToken string `json:"nextToken" xml:"nextToken"`
+	DeliverySourceNames DeliverySourceNames `json:"deliverySourceNames" xml:"deliverySourceNames"`
+	Limit               int32               `json:"limit" xml:"limit"`
+	NextToken           string              `json:"nextToken" xml:"nextToken"`
 }
 
 type DescribeDeliveriesResponse struct {
@@ -426,8 +463,9 @@ type DescribeDeliveriesResponse struct {
 }
 
 type DescribeDeliveryDestinationsRequest struct {
-	Limit     int32  `json:"limit" xml:"limit"`
-	NextToken string `json:"nextToken" xml:"nextToken"`
+	Limit     int32                    `json:"limit" xml:"limit"`
+	Names     DeliveryDestinationNames `json:"names" xml:"names"`
+	NextToken string                   `json:"nextToken" xml:"nextToken"`
 }
 
 type DescribeDeliveryDestinationsResponse struct {
@@ -436,8 +474,9 @@ type DescribeDeliveryDestinationsResponse struct {
 }
 
 type DescribeDeliverySourcesRequest struct {
-	Limit     int32  `json:"limit" xml:"limit"`
-	NextToken string `json:"nextToken" xml:"nextToken"`
+	Limit        int32              `json:"limit" xml:"limit"`
+	NextToken    string             `json:"nextToken" xml:"nextToken"`
+	ResourceArns FilterResourceArns `json:"resourceArns" xml:"resourceArns"`
 }
 
 type DescribeDeliverySourcesResponse struct {
@@ -469,6 +508,7 @@ type DescribeExportTasksResponse struct {
 }
 
 type DescribeFieldIndexesRequest struct {
+	IndexCategories     IndexCategories                         `json:"indexCategories" xml:"indexCategories"`
 	LogGroupIdentifiers DescribeFieldIndexesLogGroupIdentifiers `json:"logGroupIdentifiers" xml:"logGroupIdentifiers"`
 	NextToken           string                                  `json:"nextToken" xml:"nextToken"`
 }
@@ -630,7 +670,8 @@ type Destination struct {
 }
 
 type DestinationConfiguration struct {
-	S3Configuration *S3Configuration `json:"s3Configuration" xml:"s3Configuration"`
+	LookupTableConfiguration *LookupTableConfiguration `json:"lookupTableConfiguration" xml:"lookupTableConfiguration"`
+	S3Configuration          *S3Configuration          `json:"s3Configuration" xml:"s3Configuration"`
 }
 
 type DisassociateKmsKeyRequest struct {
@@ -644,6 +685,15 @@ type DisassociateSourceFromS3TableIntegrationRequest struct {
 
 type DisassociateSourceFromS3TableIntegrationResponse struct {
 	Identifier string `json:"identifier" xml:"identifier"`
+}
+
+type DryRunResult struct {
+	DecreasedRetentionLogGroupCount int32           `json:"decreasedRetentionLogGroupCount" xml:"decreasedRetentionLogGroupCount"`
+	FailedAnalysisCount             int32           `json:"failedAnalysisCount" xml:"failedAnalysisCount"`
+	IncreasedRetentionLogGroupCount int32           `json:"increasedRetentionLogGroupCount" xml:"increasedRetentionLogGroupCount"`
+	TopLogGroupsImpacted            LogGroupImpacts `json:"topLogGroupsImpacted" xml:"topLogGroupsImpacted"`
+	TotalMatchedLogGroups           int32           `json:"totalMatchedLogGroups" xml:"totalMatchedLogGroups"`
+	UnchangedRetentionLogGroupCount int32           `json:"unchangedRetentionLogGroupCount" xml:"unchangedRetentionLogGroupCount"`
 }
 
 type Entity struct {
@@ -676,6 +726,7 @@ type ExportTaskStatus struct {
 type FieldIndex struct {
 	FieldIndexName     string `json:"fieldIndexName" xml:"fieldIndexName"`
 	FirstEventTime     int64  `json:"firstEventTime" xml:"firstEventTime"`
+	IndexCategory      string `json:"indexCategory" xml:"indexCategory"`
 	LastEventTime      int64  `json:"lastEventTime" xml:"lastEventTime"`
 	LastScanTime       int64  `json:"lastScanTime" xml:"lastScanTime"`
 	LogGroupIdentifier string `json:"logGroupIdentifier" xml:"logGroupIdentifier"`
@@ -696,6 +747,7 @@ type FilterLogEventsRequest struct {
 	LogStreamNamePrefix string              `json:"logStreamNamePrefix" xml:"logStreamNamePrefix"`
 	LogStreamNames      InputLogStreamNames `json:"logStreamNames" xml:"logStreamNames"`
 	NextToken           string              `json:"nextToken" xml:"nextToken"`
+	StartFromHead       bool                `json:"startFromHead" xml:"startFromHead"`
 	StartTime           int64               `json:"startTime" xml:"startTime"`
 	Unmask              bool                `json:"unmask" xml:"unmask"`
 }
@@ -853,11 +905,14 @@ type GetLookupTableResponse struct {
 }
 
 type GetQueryResultsRequest struct {
-	QueryId string `json:"queryId" xml:"queryId"`
+	MaxItems  int32  `json:"maxItems" xml:"maxItems"`
+	NextToken string `json:"nextToken" xml:"nextToken"`
+	QueryId   string `json:"queryId" xml:"queryId"`
 }
 
 type GetQueryResultsResponse struct {
 	EncryptionKey string           `json:"encryptionKey" xml:"encryptionKey"`
+	NextToken     string           `json:"nextToken" xml:"nextToken"`
 	QueryLanguage string           `json:"queryLanguage" xml:"queryLanguage"`
 	Results       QueryResults     `json:"results" xml:"results"`
 	Statistics    *QueryStatistics `json:"statistics" xml:"statistics"`
@@ -888,6 +943,7 @@ type GetScheduledQueryResponse struct {
 	CreationTime             int64                             `json:"creationTime" xml:"creationTime"`
 	Description              string                            `json:"description" xml:"description"`
 	DestinationConfiguration *DestinationConfiguration         `json:"destinationConfiguration" xml:"destinationConfiguration"`
+	EndTimeOffset            int64                             `json:"endTimeOffset" xml:"endTimeOffset"`
 	ExecutionRoleArn         string                            `json:"executionRoleArn" xml:"executionRoleArn"`
 	LastExecutionStatus      string                            `json:"lastExecutionStatus" xml:"lastExecutionStatus"`
 	LastTriggeredTime        int64                             `json:"lastTriggeredTime" xml:"lastTriggeredTime"`
@@ -899,10 +955,19 @@ type GetScheduledQueryResponse struct {
 	ScheduleEndTime          int64                             `json:"scheduleEndTime" xml:"scheduleEndTime"`
 	ScheduleExpression       string                            `json:"scheduleExpression" xml:"scheduleExpression"`
 	ScheduleStartTime        int64                             `json:"scheduleStartTime" xml:"scheduleStartTime"`
+	ScheduleType             string                            `json:"scheduleType" xml:"scheduleType"`
 	ScheduledQueryArn        string                            `json:"scheduledQueryArn" xml:"scheduledQueryArn"`
 	StartTimeOffset          int64                             `json:"startTimeOffset" xml:"startTimeOffset"`
 	State                    string                            `json:"state" xml:"state"`
 	Timezone                 string                            `json:"timezone" xml:"timezone"`
+}
+
+type GetStorageTierPolicyRequest struct {
+}
+
+type GetStorageTierPolicyResponse struct {
+	LastUpdatedTime int64  `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	StorageTier     string `json:"storageTier" xml:"storageTier"`
 }
 
 type GetTransformerRequest struct {
@@ -924,6 +989,11 @@ type Grok struct {
 type GroupingIdentifier struct {
 	Key   string `json:"key" xml:"key"`
 	Value string `json:"value" xml:"value"`
+}
+
+type HttpBasicAuthentication struct {
+	SecretArn string `json:"secretArn" xml:"secretArn"`
+	Username  string `json:"username" xml:"username"`
 }
 
 type Import struct {
@@ -1040,6 +1110,7 @@ type ListLogGroupsRequest struct {
 	Limit                 int32             `json:"limit" xml:"limit"`
 	LogGroupClass         string            `json:"logGroupClass" xml:"logGroupClass"`
 	LogGroupNamePattern   string            `json:"logGroupNamePattern" xml:"logGroupNamePattern"`
+	LogGroupTags          TagFilters        `json:"logGroupTags" xml:"logGroupTags"`
 	NextToken             string            `json:"nextToken" xml:"nextToken"`
 }
 
@@ -1049,9 +1120,10 @@ type ListLogGroupsResponse struct {
 }
 
 type ListScheduledQueriesRequest struct {
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
-	State      string `json:"state" xml:"state"`
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+	ScheduleType string `json:"scheduleType" xml:"scheduleType"`
+	State        string `json:"state" xml:"state"`
 }
 
 type ListScheduledQueriesResponse struct {
@@ -1068,6 +1140,18 @@ type ListSourcesForS3TableIntegrationRequest struct {
 type ListSourcesForS3TableIntegrationResponse struct {
 	NextToken string                    `json:"nextToken" xml:"nextToken"`
 	Sources   S3TableIntegrationSources `json:"sources" xml:"sources"`
+}
+
+type ListSyslogConfigurationsRequest struct {
+	LogGroupIdentifier string `json:"logGroupIdentifier" xml:"logGroupIdentifier"`
+	MaxResults         int32  `json:"maxResults" xml:"maxResults"`
+	NextToken          string `json:"nextToken" xml:"nextToken"`
+	VpcEndpointId      string `json:"vpcEndpointId" xml:"vpcEndpointId"`
+}
+
+type ListSyslogConfigurationsResponse struct {
+	NextToken            string               `json:"nextToken" xml:"nextToken"`
+	SyslogConfigurations SyslogConfigurations `json:"syslogConfigurations" xml:"syslogConfigurations"`
 }
 
 type ListTagsForResourceRequest struct {
@@ -1150,12 +1234,20 @@ type LogGroup struct {
 	LogGroupName                     string              `json:"logGroupName" xml:"logGroupName"`
 	MetricFilterCount                int32               `json:"metricFilterCount" xml:"metricFilterCount"`
 	RetentionInDays                  int32               `json:"retentionInDays" xml:"retentionInDays"`
+	RetentionPolicyName              string              `json:"retentionPolicyName" xml:"retentionPolicyName"`
 	StoredBytes                      int64               `json:"storedBytes" xml:"storedBytes"`
 }
 
 type LogGroupField struct {
 	Name    string `json:"name" xml:"name"`
 	Percent int32  `json:"percent" xml:"percent"`
+}
+
+type LogGroupImpact struct {
+	CurrentRetention  string `json:"currentRetention" xml:"currentRetention"`
+	LogGroupName      string `json:"logGroupName" xml:"logGroupName"`
+	ProposedRetention string `json:"proposedRetention" xml:"proposedRetention"`
+	StoredBytes       int64  `json:"storedBytes" xml:"storedBytes"`
 }
 
 type LogGroupSummary struct {
@@ -1184,6 +1276,14 @@ type LookupTable struct {
 	RecordsCount    int64       `json:"recordsCount" xml:"recordsCount"`
 	SizeBytes       int64       `json:"sizeBytes" xml:"sizeBytes"`
 	TableFields     TableFields `json:"tableFields" xml:"tableFields"`
+}
+
+type LookupTableConfiguration struct {
+	Description string `json:"description" xml:"description"`
+	KmsKeyId    string `json:"kmsKeyId" xml:"kmsKeyId"`
+	RoleArn     string `json:"roleArn" xml:"roleArn"`
+	TableName   string `json:"tableName" xml:"tableName"`
+	Tags        Tags   `json:"tags" xml:"tags"`
 }
 
 type LowerCaseString struct {
@@ -1293,6 +1393,15 @@ type OpenSearchWorkspace struct {
 	WorkspaceId string                    `json:"workspaceId" xml:"workspaceId"`
 }
 
+type OtlpDestinationConfiguration struct {
+	Authentication        interface{} `json:"authentication" xml:"authentication"`
+	Endpoint              string      `json:"endpoint" xml:"endpoint"`
+	Headers               HttpHeaders `json:"headers" xml:"headers"`
+	LogsEndpoint          string      `json:"logsEndpoint" xml:"logsEndpoint"`
+	MaxPayloadSizeInBytes int32       `json:"maxPayloadSizeInBytes" xml:"maxPayloadSizeInBytes"`
+	TracesEndpoint        string      `json:"tracesEndpoint" xml:"tracesEndpoint"`
+}
+
 type OutputLogEvent struct {
 	IngestionTime int64  `json:"ingestionTime" xml:"ingestionTime"`
 	Message       string `json:"message" xml:"message"`
@@ -1380,6 +1489,7 @@ type Processor struct {
 }
 
 type PutAccountPolicyRequest struct {
+	DryRun            bool   `json:"dryRun" xml:"dryRun"`
 	PolicyDocument    string `json:"policyDocument" xml:"policyDocument"`
 	PolicyName        string `json:"policyName" xml:"policyName"`
 	PolicyType        string `json:"policyType" xml:"policyType"`
@@ -1389,6 +1499,7 @@ type PutAccountPolicyRequest struct {
 
 type PutAccountPolicyResponse struct {
 	AccountPolicy *AccountPolicy `json:"accountPolicy" xml:"accountPolicy"`
+	DryRunResult  *DryRunResult  `json:"dryRunResult" xml:"dryRunResult"`
 }
 
 type PutBearerTokenAuthenticationRequest struct {
@@ -1421,6 +1532,7 @@ type PutDeliveryDestinationRequest struct {
 	DeliveryDestinationType          string                            `json:"deliveryDestinationType" xml:"deliveryDestinationType"`
 	Name                             string                            `json:"name" xml:"name"`
 	OutputFormat                     string                            `json:"outputFormat" xml:"outputFormat"`
+	RoleArn                          string                            `json:"roleArn" xml:"roleArn"`
 	Tags                             Tags                              `json:"tags" xml:"tags"`
 }
 
@@ -1429,10 +1541,11 @@ type PutDeliveryDestinationResponse struct {
 }
 
 type PutDeliverySourceRequest struct {
-	LogType     string `json:"logType" xml:"logType"`
-	Name        string `json:"name" xml:"name"`
-	ResourceArn string `json:"resourceArn" xml:"resourceArn"`
-	Tags        Tags   `json:"tags" xml:"tags"`
+	DeliverySourceConfiguration DeliverySourceConfiguration `json:"deliverySourceConfiguration" xml:"deliverySourceConfiguration"`
+	LogType                     string                      `json:"logType" xml:"logType"`
+	Name                        string                      `json:"name" xml:"name"`
+	ResourceArn                 string                      `json:"resourceArn" xml:"resourceArn"`
+	Tags                        Tags                        `json:"tags" xml:"tags"`
 }
 
 type PutDeliverySourceResponse struct {
@@ -1536,16 +1649,31 @@ type PutRetentionPolicyRequest struct {
 	RetentionInDays int32  `json:"retentionInDays" xml:"retentionInDays"`
 }
 
+type PutStorageTierPolicyRequest struct {
+	StorageTier string `json:"storageTier" xml:"storageTier"`
+}
+
+type PutStorageTierPolicyResponse struct {
+	LastUpdatedTime int64  `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
+	StorageTier     string `json:"storageTier" xml:"storageTier"`
+}
+
 type PutSubscriptionFilterRequest struct {
-	ApplyOnTransformedLogs bool             `json:"applyOnTransformedLogs" xml:"applyOnTransformedLogs"`
-	DestinationArn         string           `json:"destinationArn" xml:"destinationArn"`
-	Distribution           string           `json:"distribution" xml:"distribution"`
-	EmitSystemFields       EmitSystemFields `json:"emitSystemFields" xml:"emitSystemFields"`
-	FieldSelectionCriteria string           `json:"fieldSelectionCriteria" xml:"fieldSelectionCriteria"`
-	FilterName             string           `json:"filterName" xml:"filterName"`
-	FilterPattern          string           `json:"filterPattern" xml:"filterPattern"`
-	LogGroupName           string           `json:"logGroupName" xml:"logGroupName"`
-	RoleArn                string           `json:"roleArn" xml:"roleArn"`
+	ApplyOnTransformedLogs bool                          `json:"applyOnTransformedLogs" xml:"applyOnTransformedLogs"`
+	DestinationArn         string                        `json:"destinationArn" xml:"destinationArn"`
+	Distribution           string                        `json:"distribution" xml:"distribution"`
+	EmitSystemFields       EmitSystemFields              `json:"emitSystemFields" xml:"emitSystemFields"`
+	FieldSelectionCriteria string                        `json:"fieldSelectionCriteria" xml:"fieldSelectionCriteria"`
+	FilterName             string                        `json:"filterName" xml:"filterName"`
+	FilterPattern          string                        `json:"filterPattern" xml:"filterPattern"`
+	LogGroupName           string                        `json:"logGroupName" xml:"logGroupName"`
+	OtlpDestination        *OtlpDestinationConfiguration `json:"otlpDestination" xml:"otlpDestination"`
+	RoleArn                string                        `json:"roleArn" xml:"roleArn"`
+}
+
+type PutSyslogConfigurationRequest struct {
+	LogGroupIdentifier string `json:"logGroupIdentifier" xml:"logGroupIdentifier"`
+	VpcEndpointId      string `json:"vpcEndpointId" xml:"vpcEndpointId"`
 }
 
 type PutTransformerRequest struct {
@@ -1598,6 +1726,7 @@ type QueryStatistics struct {
 	LogGroupsScanned        float64 `json:"logGroupsScanned" xml:"logGroupsScanned"`
 	RecordsMatched          float64 `json:"recordsMatched" xml:"recordsMatched"`
 	RecordsScanned          float64 `json:"recordsScanned" xml:"recordsScanned"`
+	ResultCount             float64 `json:"resultCount" xml:"resultCount"`
 }
 
 type RecordField struct {
@@ -1652,11 +1781,17 @@ type S3DeliveryConfiguration struct {
 }
 
 type S3TableIntegrationSource struct {
-	CreatedTimeStamp int64       `json:"createdTimeStamp" xml:"createdTimeStamp"`
-	DataSource       *DataSource `json:"dataSource" xml:"dataSource"`
-	Identifier       string      `json:"identifier" xml:"identifier"`
-	Status           string      `json:"status" xml:"status"`
-	StatusReason     string      `json:"statusReason" xml:"statusReason"`
+	CreatedTimeStamp       int64       `json:"createdTimeStamp" xml:"createdTimeStamp"`
+	DataSource             *DataSource `json:"dataSource" xml:"dataSource"`
+	Identifier             string      `json:"identifier" xml:"identifier"`
+	ParentSourceIdentifier string      `json:"parentSourceIdentifier" xml:"parentSourceIdentifier"`
+	Status                 string      `json:"status" xml:"status"`
+	StatusReason           string      `json:"statusReason" xml:"statusReason"`
+}
+
+type S3TablesIntegration struct {
+	DatasourceName string `json:"datasourceName" xml:"datasourceName"`
+	DatasourceType string `json:"datasourceType" xml:"datasourceType"`
 }
 
 type ScheduledQueryDestination struct {
@@ -1675,6 +1810,7 @@ type ScheduledQuerySummary struct {
 	LastUpdatedTime          int64                     `json:"lastUpdatedTime" xml:"lastUpdatedTime"`
 	Name                     string                    `json:"name" xml:"name"`
 	ScheduleExpression       string                    `json:"scheduleExpression" xml:"scheduleExpression"`
+	ScheduleType             string                    `json:"scheduleType" xml:"scheduleType"`
 	ScheduledQueryArn        string                    `json:"scheduledQueryArn" xml:"scheduledQueryArn"`
 	State                    string                    `json:"state" xml:"state"`
 	Timezone                 string                    `json:"timezone" xml:"timezone"`
@@ -1732,16 +1868,17 @@ type StopQueryResponse struct {
 }
 
 type SubscriptionFilter struct {
-	ApplyOnTransformedLogs bool             `json:"applyOnTransformedLogs" xml:"applyOnTransformedLogs"`
-	CreationTime           int64            `json:"creationTime" xml:"creationTime"`
-	DestinationArn         string           `json:"destinationArn" xml:"destinationArn"`
-	Distribution           string           `json:"distribution" xml:"distribution"`
-	EmitSystemFields       EmitSystemFields `json:"emitSystemFields" xml:"emitSystemFields"`
-	FieldSelectionCriteria string           `json:"fieldSelectionCriteria" xml:"fieldSelectionCriteria"`
-	FilterName             string           `json:"filterName" xml:"filterName"`
-	FilterPattern          string           `json:"filterPattern" xml:"filterPattern"`
-	LogGroupName           string           `json:"logGroupName" xml:"logGroupName"`
-	RoleArn                string           `json:"roleArn" xml:"roleArn"`
+	ApplyOnTransformedLogs bool                          `json:"applyOnTransformedLogs" xml:"applyOnTransformedLogs"`
+	CreationTime           int64                         `json:"creationTime" xml:"creationTime"`
+	DestinationArn         string                        `json:"destinationArn" xml:"destinationArn"`
+	Distribution           string                        `json:"distribution" xml:"distribution"`
+	EmitSystemFields       EmitSystemFields              `json:"emitSystemFields" xml:"emitSystemFields"`
+	FieldSelectionCriteria string                        `json:"fieldSelectionCriteria" xml:"fieldSelectionCriteria"`
+	FilterName             string                        `json:"filterName" xml:"filterName"`
+	FilterPattern          string                        `json:"filterPattern" xml:"filterPattern"`
+	LogGroupName           string                        `json:"logGroupName" xml:"logGroupName"`
+	OtlpDestination        *OtlpDestinationConfiguration `json:"otlpDestination" xml:"otlpDestination"`
+	RoleArn                string                        `json:"roleArn" xml:"roleArn"`
 }
 
 type SubstituteString struct {
@@ -1757,6 +1894,18 @@ type SubstituteStringEntry struct {
 type SuppressionPeriod struct {
 	SuppressionUnit string `json:"suppressionUnit" xml:"suppressionUnit"`
 	Value           int32  `json:"value" xml:"value"`
+}
+
+type SyslogConfiguration struct {
+	CreatedAt     int64  `json:"createdAt" xml:"createdAt"`
+	LogGroupArn   string `json:"logGroupArn" xml:"logGroupArn"`
+	SourceType    string `json:"sourceType" xml:"sourceType"`
+	VpcEndpointId string `json:"vpcEndpointId" xml:"vpcEndpointId"`
+}
+
+type TagFilter struct {
+	Key    string          `json:"key" xml:"key"`
+	Values TagFilterValues `json:"values" xml:"values"`
 }
 
 type TagLogGroupRequest struct {
@@ -1855,6 +2004,7 @@ type UpdateLookupTableRequest struct {
 	Description    string `json:"description" xml:"description"`
 	KmsKeyId       string `json:"kmsKeyId" xml:"kmsKeyId"`
 	LookupTableArn string `json:"lookupTableArn" xml:"lookupTableArn"`
+	QueryId        string `json:"queryId" xml:"queryId"`
 	TableBody      string `json:"tableBody" xml:"tableBody"`
 }
 
@@ -1866,6 +2016,7 @@ type UpdateLookupTableResponse struct {
 type UpdateScheduledQueryRequest struct {
 	Description              string                            `json:"description" xml:"description"`
 	DestinationConfiguration *DestinationConfiguration         `json:"destinationConfiguration" xml:"destinationConfiguration"`
+	EndTimeOffset            int64                             `json:"endTimeOffset" xml:"endTimeOffset"`
 	ExecutionRoleArn         string                            `json:"executionRoleArn" xml:"executionRoleArn"`
 	Identifier               string                            `json:"identifier" xml:"identifier"`
 	LogGroupIdentifiers      ScheduledQueryLogGroupIdentifiers `json:"logGroupIdentifiers" xml:"logGroupIdentifiers"`
@@ -1883,6 +2034,7 @@ type UpdateScheduledQueryResponse struct {
 	CreationTime             int64                             `json:"creationTime" xml:"creationTime"`
 	Description              string                            `json:"description" xml:"description"`
 	DestinationConfiguration *DestinationConfiguration         `json:"destinationConfiguration" xml:"destinationConfiguration"`
+	EndTimeOffset            int64                             `json:"endTimeOffset" xml:"endTimeOffset"`
 	ExecutionRoleArn         string                            `json:"executionRoleArn" xml:"executionRoleArn"`
 	LastExecutionStatus      string                            `json:"lastExecutionStatus" xml:"lastExecutionStatus"`
 	LastTriggeredTime        int64                             `json:"lastTriggeredTime" xml:"lastTriggeredTime"`
@@ -1894,6 +2046,7 @@ type UpdateScheduledQueryResponse struct {
 	ScheduleEndTime          int64                             `json:"scheduleEndTime" xml:"scheduleEndTime"`
 	ScheduleExpression       string                            `json:"scheduleExpression" xml:"scheduleExpression"`
 	ScheduleStartTime        int64                             `json:"scheduleStartTime" xml:"scheduleStartTime"`
+	ScheduleType             string                            `json:"scheduleType" xml:"scheduleType"`
 	ScheduledQueryArn        string                            `json:"scheduledQueryArn" xml:"scheduledQueryArn"`
 	StartTimeOffset          int64                             `json:"startTimeOffset" xml:"startTimeOffset"`
 	State                    string                            `json:"state" xml:"state"`
@@ -1934,9 +2087,17 @@ type DeleteWithKeys []string
 
 type Deliveries []*Delivery
 
+type DeliveryDestinationNames []string
+
 type DeliveryDestinationTypes []string
 
 type DeliveryDestinations []*DeliveryDestination
+
+type DeliverySourceConfigurationSchemas []*DeliverySourceConfigurationSchema
+
+type DeliverySourceConfigurationSupportedValues []string
+
+type DeliverySourceNames []string
 
 type DeliverySources []*DeliverySource
 
@@ -1958,6 +2119,8 @@ type FieldIndexNames []string
 
 type FieldIndexes []*FieldIndex
 
+type FilterResourceArns []string
+
 type FilteredLogEvents []*FilteredLogEvent
 
 type GroupingIdentifiers []*GroupingIdentifier
@@ -1967,6 +2130,8 @@ type ImportBatchList []*ImportBatch
 type ImportList []*Import
 
 type ImportStatusList []string
+
+type IndexCategories []string
 
 type IndexPolicies []*IndexPolicy
 
@@ -1987,6 +2152,8 @@ type LogGroupArnList []string
 type LogGroupFieldList []*LogGroupField
 
 type LogGroupIdentifiers []string
+
+type LogGroupImpacts []*LogGroupImpact
 
 type LogGroupNames []string
 
@@ -2060,7 +2227,13 @@ type SubscriptionFilters []*SubscriptionFilter
 
 type SubstituteStringEntries []*SubstituteStringEntry
 
+type SyslogConfigurations []*SyslogConfiguration
+
 type TableFields []string
+
+type TagFilterValues []string
+
+type TagFilters []*TagFilter
 
 type TagKeyList []string
 
@@ -2078,6 +2251,8 @@ type TypeConverterEntries []*TypeConverterEntry
 
 type UpperCaseStringWithKeys []string
 
+type DeliverySourceConfiguration map[string]string
+
 type Dimensions map[string]string
 
 type EntityAttributes map[string]string
@@ -2090,11 +2265,15 @@ type ExtractedValues map[string]string
 
 type Histogram map[string]int64
 
+type HttpHeaders map[string]string
+
 type LogRecord map[string]string
 
 type Tags map[string]string
 
 type GetLogObjectResponseStream interface{}
+
+type HttpAuthentication interface{}
 
 type IntegrationDetails interface{}
 

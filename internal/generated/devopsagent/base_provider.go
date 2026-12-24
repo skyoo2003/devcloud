@@ -111,6 +111,10 @@ func (b *BaseProvider) GetBacklogTask(ctx context.Context, input *GetBacklogTask
 	return nil, fmt.Errorf("GetBacklogTask: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetChat(ctx context.Context, input *GetChatRequest) (*GetChatResponse, error) {
+	return nil, fmt.Errorf("GetChat: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetOperatorApp(ctx context.Context, input *GetOperatorAppInput) (*GetOperatorAppOutput, error) {
 	return nil, fmt.Errorf("GetOperatorApp: %w", ErrNotImplemented)
 }
@@ -237,6 +241,10 @@ func (b *BaseProvider) UpdateAssociation(ctx context.Context, input *UpdateAssoc
 
 func (b *BaseProvider) UpdateBacklogTask(ctx context.Context, input *UpdateBacklogTaskRequest) (*UpdateBacklogTaskResponse, error) {
 	return nil, fmt.Errorf("UpdateBacklogTask: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateChat(ctx context.Context, input *UpdateChatRequest) (*UpdateChatResponse, error) {
+	return nil, fmt.Errorf("UpdateChat: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateGoal(ctx context.Context, input *UpdateGoalRequest) (*UpdateGoalResponse, error) {

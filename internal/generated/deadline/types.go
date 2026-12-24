@@ -42,6 +42,7 @@ type AssignedEnvironmentExitSessionActionDefinition struct {
 type AssignedSession struct {
 	JobId            string                 `json:"jobId" xml:"jobId"`
 	LogConfiguration *LogConfiguration      `json:"logConfiguration" xml:"logConfiguration"`
+	Metadata         SessionMetadata        `json:"metadata" xml:"metadata"`
 	QueueId          string                 `json:"queueId" xml:"queueId"`
 	SessionActions   AssignedSessionActions `json:"sessionActions" xml:"sessionActions"`
 }
@@ -933,10 +934,12 @@ type Ec2EbsVolume struct {
 }
 
 type EnvironmentDetailsEntity struct {
-	EnvironmentId string      `json:"environmentId" xml:"environmentId"`
-	JobId         string      `json:"jobId" xml:"jobId"`
-	SchemaVersion string      `json:"schemaVersion" xml:"schemaVersion"`
-	Template      interface{} `json:"template" xml:"template"`
+	EnvironmentId       string                  `json:"environmentId" xml:"environmentId"`
+	Extensions          OpenjdExtensionNameList `json:"extensions" xml:"extensions"`
+	JobId               string                  `json:"jobId" xml:"jobId"`
+	ResolvedSymbolTable string                  `json:"resolvedSymbolTable" xml:"resolvedSymbolTable"`
+	SchemaVersion       string                  `json:"schemaVersion" xml:"schemaVersion"`
+	Template            interface{}             `json:"template" xml:"template"`
 }
 
 type EnvironmentDetailsError struct {
@@ -1024,6 +1027,10 @@ type FleetMember struct {
 	MembershipLevel string `json:"membershipLevel" xml:"membershipLevel"`
 	PrincipalId     string `json:"principalId" xml:"principalId"`
 	PrincipalType   string `json:"principalType" xml:"principalType"`
+}
+
+type FleetSoftwareAddOn struct {
+	Name string `json:"name" xml:"name"`
 }
 
 type FleetSummary struct {
@@ -1471,6 +1478,7 @@ type HostPropertiesResponse struct {
 	Ec2InstanceType string       `json:"ec2InstanceType" xml:"ec2InstanceType"`
 	HostName        string       `json:"hostName" xml:"hostName"`
 	IpAddresses     *IpAddresses `json:"ipAddresses" xml:"ipAddresses"`
+	Region          string       `json:"region" xml:"region"`
 }
 
 type IpAddresses struct {
@@ -1494,11 +1502,13 @@ type JobAttachmentDetailsIdentifiers struct {
 }
 
 type JobAttachmentSettings struct {
-	RootPrefix   string `json:"rootPrefix" xml:"rootPrefix"`
-	S3BucketName string `json:"s3BucketName" xml:"s3BucketName"`
+	MultiRegionSettings *MultiRegionJobAttachmentSettings `json:"multiRegionSettings" xml:"multiRegionSettings"`
+	RootPrefix          string                            `json:"rootPrefix" xml:"rootPrefix"`
+	S3BucketName        string                            `json:"s3BucketName" xml:"s3BucketName"`
 }
 
 type JobDetailsEntity struct {
+	Extensions            OpenjdExtensionNameList          `json:"extensions" xml:"extensions"`
 	JobAttachmentSettings *JobDetailsJobAttachmentSettings `json:"jobAttachmentSettings" xml:"jobAttachmentSettings"`
 	JobId                 string                           `json:"jobId" xml:"jobId"`
 	JobRunAsUser          *JobRunAsUser                    `json:"jobRunAsUser" xml:"jobRunAsUser"`
@@ -1734,6 +1744,20 @@ type ListLimitsRequest struct {
 type ListLimitsResponse struct {
 	Limits    LimitSummaries `json:"limits" xml:"limits"`
 	NextToken string         `json:"nextToken" xml:"nextToken"`
+}
+
+type ListMembershipsRequest struct {
+	IdentityCenterRegion string                  `json:"identityCenterRegion" xml:"identityCenterRegion"`
+	IdentityStoreId      string                  `json:"identityStoreId" xml:"identityStoreId"`
+	MaxResults           int32                   `json:"maxResults" xml:"maxResults"`
+	NextToken            string                  `json:"nextToken" xml:"nextToken"`
+	PrincipalId          string                  `json:"principalId" xml:"principalId"`
+	ResourceTypes        MembershipResourceTypes `json:"resourceTypes" xml:"resourceTypes"`
+}
+
+type ListMembershipsResponse struct {
+	Memberships MembershipSummaries `json:"memberships" xml:"memberships"`
+	NextToken   string              `json:"nextToken" xml:"nextToken"`
 }
 
 type ListMeteredProductsRequest struct {
@@ -2014,6 +2038,10 @@ type MonitorSummary struct {
 	Url                          string    `json:"url" xml:"url"`
 }
 
+type MultiRegionJobAttachmentSettings struct {
+	Regions RegionalJobAttachmentSettings `json:"regions" xml:"regions"`
+}
+
 type ParameterFilterExpression struct {
 	Name     string `json:"name" xml:"name"`
 	Operator string `json:"operator" xml:"operator"`
@@ -2110,6 +2138,20 @@ type QueueSummary struct {
 	Status              string    `json:"status" xml:"status"`
 	UpdatedAt           time.Time `json:"updatedAt" xml:"updatedAt"`
 	UpdatedBy           string    `json:"updatedBy" xml:"updatedBy"`
+}
+
+type RegionConfiguration struct {
+	Region string `json:"region" xml:"region"`
+}
+
+type RegionSelectionConfiguration struct {
+	Regions AdditionalFleetRegions `json:"regions" xml:"regions"`
+}
+
+type RegionalJobAttachmentSetting struct {
+	Region       string `json:"region" xml:"region"`
+	RootPrefix   string `json:"rootPrefix" xml:"rootPrefix"`
+	S3BucketName string `json:"s3BucketName" xml:"s3BucketName"`
 }
 
 type ResponseBudgetAction struct {
@@ -2211,6 +2253,7 @@ type ServiceManagedEc2FleetConfiguration struct {
 	AutoScalingConfiguration      *ServiceManagedEc2AutoScalingConfiguration `json:"autoScalingConfiguration" xml:"autoScalingConfiguration"`
 	InstanceCapabilities          *ServiceManagedEc2InstanceCapabilities     `json:"instanceCapabilities" xml:"instanceCapabilities"`
 	InstanceMarketOptions         *ServiceManagedEc2InstanceMarketOptions    `json:"instanceMarketOptions" xml:"instanceMarketOptions"`
+	MultiRegionConfiguration      interface{}                                `json:"multiRegionConfiguration" xml:"multiRegionConfiguration"`
 	PersistentVolumeConfiguration *PersistentVolumeConfiguration             `json:"persistentVolumeConfiguration" xml:"persistentVolumeConfiguration"`
 	StorageProfileId              string                                     `json:"storageProfileId" xml:"storageProfileId"`
 	VpcConfiguration              *VpcConfiguration                          `json:"vpcConfiguration" xml:"vpcConfiguration"`
@@ -2226,6 +2269,7 @@ type ServiceManagedEc2InstanceCapabilities struct {
 	MemoryMiB               *MemoryMiBRange                  `json:"memoryMiB" xml:"memoryMiB"`
 	OsFamily                string                           `json:"osFamily" xml:"osFamily"`
 	RootEbsVolume           *Ec2EbsVolume                    `json:"rootEbsVolume" xml:"rootEbsVolume"`
+	SoftwareAddOns          FleetSoftwareAddOns              `json:"softwareAddOns" xml:"softwareAddOns"`
 	VCpuCount               *VCpuCountRange                  `json:"vCpuCount" xml:"vCpuCount"`
 }
 
@@ -2282,6 +2326,7 @@ type Statistics struct {
 	JobName              string    `json:"jobName" xml:"jobName"`
 	LicenseProduct       string    `json:"licenseProduct" xml:"licenseProduct"`
 	QueueId              string    `json:"queueId" xml:"queueId"`
+	Region               string    `json:"region" xml:"region"`
 	RuntimeInSeconds     *Stats    `json:"runtimeInSeconds" xml:"runtimeInSeconds"`
 	UsageType            string    `json:"usageType" xml:"usageType"`
 	UserId               string    `json:"userId" xml:"userId"`
@@ -2318,11 +2363,13 @@ type StepDependency struct {
 }
 
 type StepDetailsEntity struct {
-	Dependencies  DependenciesList `json:"dependencies" xml:"dependencies"`
-	JobId         string           `json:"jobId" xml:"jobId"`
-	SchemaVersion string           `json:"schemaVersion" xml:"schemaVersion"`
-	StepId        string           `json:"stepId" xml:"stepId"`
-	Template      interface{}      `json:"template" xml:"template"`
+	Dependencies        DependenciesList        `json:"dependencies" xml:"dependencies"`
+	Extensions          OpenjdExtensionNameList `json:"extensions" xml:"extensions"`
+	JobId               string                  `json:"jobId" xml:"jobId"`
+	ResolvedSymbolTable string                  `json:"resolvedSymbolTable" xml:"resolvedSymbolTable"`
+	SchemaVersion       string                  `json:"schemaVersion" xml:"schemaVersion"`
+	StepId              string                  `json:"stepId" xml:"stepId"`
+	Template            interface{}             `json:"template" xml:"template"`
 }
 
 type StepDetailsError struct {
@@ -2816,6 +2863,8 @@ type AcceleratorTypes []string
 
 type AcquiredLimits []*AcquiredLimit
 
+type AdditionalFleetRegions []*RegionConfiguration
+
 type AllowedStorageProfileIds []string
 
 type AssignedSessionActions []*AssignedSessionAction
@@ -2870,6 +2919,8 @@ type BatchUpdateTaskErrors []*BatchUpdateTaskError
 
 type BatchUpdateTaskItems []*BatchUpdateTaskItem
 
+type BooleanStringList []string
+
 type BudgetActionsToAdd []*BudgetActionToAdd
 
 type BudgetActionsToRemove []*BudgetActionToRemove
@@ -2896,9 +2947,17 @@ type FleetIds []string
 
 type FleetMembers []*FleetMember
 
+type FleetSoftwareAddOns []*FleetSoftwareAddOn
+
 type FleetSummaries []*FleetSummary
 
+type FloatStringList []string
+
 type InstanceTypes []string
+
+type IntStringList []string
+
+type IntStringListList []NestedIntStringList
 
 type IpV4Addresses []string
 
@@ -2924,13 +2983,25 @@ type ListSessionsForWorkerSummaries []*WorkerSessionSummary
 
 type ManifestPropertiesList []*ManifestProperties
 
+type MembershipResourceTypes []string
+
+type MembershipSummaries []interface{}
+
 type MeteredProductSummaryList []*MeteredProductSummary
 
 type MonitorSummaries []*MonitorSummary
 
+type NestedIntStringList []string
+
+type OpenjdExtensionNameList []string
+
 type OutputRelativeDirectoriesList []string
 
+type ParameterStringList []string
+
 type PathMappingRules []*PathMappingRule
+
+type PathStringList []string
 
 type QueueEnvironmentSummaries []*QueueEnvironmentSummary
 
@@ -2943,6 +3014,8 @@ type QueueLimitAssociationSummaries []*QueueLimitAssociationSummary
 type QueueMemberList []*QueueMember
 
 type QueueSummaries []*QueueSummary
+
+type RegionalJobAttachmentSettings []*RegionalJobAttachmentSetting
 
 type RequiredFileSystemLocationNames []string
 
@@ -3024,6 +3097,8 @@ type LogOptions map[string]string
 
 type LogParameters map[string]string
 
+type SessionMetadata map[string]string
+
 type SettingsMap map[string]string
 
 type Tags map[string]string
@@ -3051,6 +3126,10 @@ type JobEntityIdentifiersUnion interface{}
 type JobParameter interface{}
 
 type JobParameterDefinition interface{}
+
+type MembershipSummary interface{}
+
+type MultiRegionConfiguration interface{}
 
 type SchedulingConfiguration interface{}
 

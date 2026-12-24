@@ -174,6 +174,23 @@ func (e *ServiceQuotaExceededException) HTTPStatus() int {
 	return 402
 }
 
+// ServiceUnavailableException is returned with HTTP status 503.
+type ServiceUnavailableException struct {
+	Message string
+}
+
+func (e *ServiceUnavailableException) Error() string {
+	return fmt.Sprintf("ServiceUnavailableException: %s", e.Message)
+}
+
+func (e *ServiceUnavailableException) ErrorCode() string {
+	return "ServiceUnavailableException"
+}
+
+func (e *ServiceUnavailableException) HTTPStatus() int {
+	return 503
+}
+
 // SubscriptionRequiredException is returned with HTTP status 403.
 type SubscriptionRequiredException struct {
 	Message string

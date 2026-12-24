@@ -12,9 +12,11 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "POST", Pattern: "/cases:batchCreateRelatedItem", Operation: "BatchCreateRelatedItem"},
 	{Method: "POST", Pattern: "/domains/{domainId}/rules-batch", Operation: "BatchGetCaseRule"},
 	{Method: "POST", Pattern: "/domains/{domainId}/fields-batch", Operation: "BatchGetField"},
 	{Method: "PUT", Pattern: "/domains/{domainId}/fields/{fieldId}/options", Operation: "BatchPutFieldOptions"},
+	{Method: "PUT", Pattern: "/cases:batchUpdateCase", Operation: "BatchUpdateCase"},
 	{Method: "POST", Pattern: "/domains/{domainId}/cases", Operation: "CreateCase"},
 	{Method: "POST", Pattern: "/domains/{domainId}/case-rules", Operation: "CreateCaseRule"},
 	{Method: "POST", Pattern: "/domains", Operation: "CreateDomain"},
@@ -34,6 +36,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/domains/{domainId}/case-event-configuration", Operation: "GetCaseEventConfiguration"},
 	{Method: "POST", Pattern: "/domains/{domainId}", Operation: "GetDomain"},
 	{Method: "POST", Pattern: "/domains/{domainId}/layouts/{layoutId}", Operation: "GetLayout"},
+	{Method: "POST", Pattern: "/domains/{domainId}/cases/{caseId}/merge-status", Operation: "GetMergeCasesStatus"},
 	{Method: "POST", Pattern: "/domains/{domainId}/templates/{templateId}", Operation: "GetTemplate"},
 	{Method: "POST", Pattern: "/domains/{domainId}/rules-list/", Operation: "ListCaseRules"},
 	{Method: "POST", Pattern: "/domains/{domainId}/list-cases-for-contact", Operation: "ListCasesForContact"},
@@ -47,6 +50,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/domains/{domainId}/related-items-search", Operation: "SearchAllRelatedItems"},
 	{Method: "POST", Pattern: "/domains/{domainId}/cases-search", Operation: "SearchCases"},
 	{Method: "POST", Pattern: "/domains/{domainId}/cases/{caseId}/related-items-search", Operation: "SearchRelatedItems"},
+	{Method: "POST", Pattern: "/domains/{domainId}/cases/{caseId}/merge", Operation: "StartMergeCases"},
 	{Method: "POST", Pattern: "/tags/{arn}", Operation: "TagResource"},
 	{Method: "DELETE", Pattern: "/tags/{arn}", Operation: "UntagResource"},
 	{Method: "PUT", Pattern: "/domains/{domainId}/cases/{caseId}", Operation: "UpdateCase"},

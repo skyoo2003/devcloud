@@ -67,6 +67,10 @@ func (b *BaseProvider) GetDomainDetail(ctx context.Context, input *GetDomainDeta
 	return nil, fmt.Errorf("GetDomainDetail: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetDomainPrices(ctx context.Context, input *GetDomainPricesRequest) (*GetDomainPricesResponse, error) {
+	return nil, fmt.Errorf("GetDomainPrices: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetDomainSuggestions(ctx context.Context, input *GetDomainSuggestionsRequest) (*GetDomainSuggestionsResponse, error) {
 	return nil, fmt.Errorf("GetDomainSuggestions: %w", ErrNotImplemented)
 }
@@ -113,6 +117,10 @@ func (b *BaseProvider) ResendContactReachabilityEmail(ctx context.Context, input
 
 func (b *BaseProvider) ResendOperationAuthorization(ctx context.Context, input *ResendOperationAuthorizationRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("ResendOperationAuthorization: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RestoreDomain(ctx context.Context, input *RestoreDomainRequest) (*RestoreDomainResponse, error) {
+	return nil, fmt.Errorf("RestoreDomain: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RetrieveDomainAuthCode(ctx context.Context, input *RetrieveDomainAuthCodeRequest) (*RetrieveDomainAuthCodeResponse, error) {

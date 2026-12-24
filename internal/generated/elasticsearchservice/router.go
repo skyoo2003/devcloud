@@ -59,6 +59,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/2015-01-01/tags-removal", Operation: "RemoveTags"},
 	{Method: "POST", Pattern: "/2015-01-01/es/domain/{DomainName}/revokeVpcEndpointAccess", Operation: "RevokeVpcEndpointAccess"},
 	{Method: "POST", Pattern: "/2015-01-01/es/serviceSoftwareUpdate/start", Operation: "StartElasticsearchServiceSoftwareUpdate"},
+	{Method: "POST", Pattern: "/2015-01-01/es/domain/{DomainName}/clone", Operation: "UpdateClone"},
 	{Method: "POST", Pattern: "/2015-01-01/es/domain/{DomainName}/config", Operation: "UpdateElasticsearchDomainConfig"},
 	{Method: "POST", Pattern: "/2015-01-01/packages/update", Operation: "UpdatePackage"},
 	{Method: "POST", Pattern: "/2015-01-01/es/vpcEndpoints/update", Operation: "UpdateVpcEndpoint"},

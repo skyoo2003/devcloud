@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AssociateCrossAccountReplica(ctx context.Context, input *AssociateCrossAccountReplicaRequest) (*AssociateCrossAccountReplicaResponse, error) {
+	return nil, fmt.Errorf("AssociateCrossAccountReplica: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchGetSecretValue(ctx context.Context, input *BatchGetSecretValueRequest) (*BatchGetSecretValueResponse, error) {
 	return nil, fmt.Errorf("BatchGetSecretValue: %w", ErrNotImplemented)
 }
@@ -35,6 +39,10 @@ func (b *BaseProvider) DescribeSecret(ctx context.Context, input *DescribeSecret
 	return nil, fmt.Errorf("DescribeSecret: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateCrossAccountReplica(ctx context.Context, input *DisassociateCrossAccountReplicaRequest) (*DisassociateCrossAccountReplicaResponse, error) {
+	return nil, fmt.Errorf("DisassociateCrossAccountReplica: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetRandomPassword(ctx context.Context, input *GetRandomPasswordRequest) (*GetRandomPasswordResponse, error) {
 	return nil, fmt.Errorf("GetRandomPassword: %w", ErrNotImplemented)
 }
@@ -45,6 +53,10 @@ func (b *BaseProvider) GetResourcePolicy(ctx context.Context, input *GetResource
 
 func (b *BaseProvider) GetSecretValue(ctx context.Context, input *GetSecretValueRequest) (*GetSecretValueResponse, error) {
 	return nil, fmt.Errorf("GetSecretValue: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListResourcePolicies(ctx context.Context, input *ListResourcePoliciesRequest) (*ListResourcePoliciesResponse, error) {
+	return nil, fmt.Errorf("ListResourcePolicies: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListSecretVersionIds(ctx context.Context, input *ListSecretVersionIdsRequest) (*ListSecretVersionIdsResponse, error) {

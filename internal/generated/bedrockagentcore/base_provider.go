@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AuthorizePaymentIntent(ctx context.Context, input *AuthorizePaymentIntentRequest) (*AuthorizePaymentIntentResponse, error) {
+	return nil, fmt.Errorf("AuthorizePaymentIntent: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchCreateMemoryRecords(ctx context.Context, input *BatchCreateMemoryRecordsInput) (*BatchCreateMemoryRecordsOutput, error) {
 	return nil, fmt.Errorf("BatchCreateMemoryRecords: %w", ErrNotImplemented)
 }
@@ -23,6 +27,14 @@ func (b *BaseProvider) BatchUpdateMemoryRecords(ctx context.Context, input *Batc
 	return nil, fmt.Errorf("BatchUpdateMemoryRecords: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelPaymentIntent(ctx context.Context, input *CancelPaymentIntentRequest) (*CancelPaymentIntentResponse, error) {
+	return nil, fmt.Errorf("CancelPaymentIntent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CapturePaymentIntent(ctx context.Context, input *CapturePaymentIntentRequest) (*CapturePaymentIntentResponse, error) {
+	return nil, fmt.Errorf("CapturePaymentIntent: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CompleteResourceTokenAuth(ctx context.Context, input *CompleteResourceTokenAuthRequest) (*CompleteResourceTokenAuthResponse, error) {
 	return nil, fmt.Errorf("CompleteResourceTokenAuth: %w", ErrNotImplemented)
 }
@@ -31,12 +43,20 @@ func (b *BaseProvider) CreateABTest(ctx context.Context, input *CreateABTestRequ
 	return nil, fmt.Errorf("CreateABTest: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateBuyerApprovalUrl(ctx context.Context, input *CreateBuyerApprovalUrlRequest) (*CreateBuyerApprovalUrlResponse, error) {
+	return nil, fmt.Errorf("CreateBuyerApprovalUrl: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateEvent(ctx context.Context, input *CreateEventInput) (*CreateEventOutput, error) {
 	return nil, fmt.Errorf("CreateEvent: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreatePaymentInstrument(ctx context.Context, input *CreatePaymentInstrumentRequest) (*CreatePaymentInstrumentResponse, error) {
 	return nil, fmt.Errorf("CreatePaymentInstrument: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreatePaymentIntent(ctx context.Context, input *CreatePaymentIntentRequest) (*CreatePaymentIntentResponse, error) {
+	return nil, fmt.Errorf("CreatePaymentIntent: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreatePaymentSession(ctx context.Context, input *CreatePaymentSessionRequest) (*CreatePaymentSessionResponse, error) {
@@ -53,6 +73,10 @@ func (b *BaseProvider) DeleteBatchEvaluation(ctx context.Context, input *DeleteB
 
 func (b *BaseProvider) DeleteCapacityProviderSession(ctx context.Context, input *DeleteCapacityProviderSessionRequest) (*DeleteCapacityProviderSessionResponse, error) {
 	return nil, fmt.Errorf("DeleteCapacityProviderSession: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDatasetGeneration(ctx context.Context, input *DeleteDatasetGenerationRequest) (*DeleteDatasetGenerationResponse, error) {
+	return nil, fmt.Errorf("DeleteDatasetGeneration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteEvent(ctx context.Context, input *DeleteEventInput) (*DeleteEventOutput, error) {
@@ -87,6 +111,10 @@ func (b *BaseProvider) GetAgentCard(ctx context.Context, input *GetAgentCardRequ
 	return nil, fmt.Errorf("GetAgentCard: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAgentInsight(ctx context.Context, input *GetAgentInsightRequest) (*GetAgentInsightResponse, error) {
+	return nil, fmt.Errorf("GetAgentInsight: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetBatchEvaluation(ctx context.Context, input *GetBatchEvaluationRequest) (*GetBatchEvaluationResponse, error) {
 	return nil, fmt.Errorf("GetBatchEvaluation: %w", ErrNotImplemented)
 }
@@ -97,6 +125,10 @@ func (b *BaseProvider) GetBrowserSession(ctx context.Context, input *GetBrowserS
 
 func (b *BaseProvider) GetCodeInterpreterSession(ctx context.Context, input *GetCodeInterpreterSessionRequest) (*GetCodeInterpreterSessionResponse, error) {
 	return nil, fmt.Errorf("GetCodeInterpreterSession: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDatasetGeneration(ctx context.Context, input *GetDatasetGenerationRequest) (*GetDatasetGenerationResponse, error) {
+	return nil, fmt.Errorf("GetDatasetGeneration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetEvent(ctx context.Context, input *GetEventInput) (*GetEventOutput, error) {
@@ -113,6 +145,10 @@ func (b *BaseProvider) GetPaymentInstrument(ctx context.Context, input *GetPayme
 
 func (b *BaseProvider) GetPaymentInstrumentBalance(ctx context.Context, input *GetPaymentInstrumentBalanceRequest) (*GetPaymentInstrumentBalanceResponse, error) {
 	return nil, fmt.Errorf("GetPaymentInstrumentBalance: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetPaymentIntent(ctx context.Context, input *GetPaymentIntentRequest) (*GetPaymentIntentResponse, error) {
+	return nil, fmt.Errorf("GetPaymentIntent: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetPaymentSession(ctx context.Context, input *GetPaymentSessionRequest) (*GetPaymentSessionResponse, error) {
@@ -151,6 +187,10 @@ func (b *BaseProvider) IngestData(ctx context.Context, input *IngestDataInput) (
 	return nil, fmt.Errorf("IngestData: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) InitiatePaymentIntent(ctx context.Context, input *InitiatePaymentIntentRequest) (*InitiatePaymentIntentResponse, error) {
+	return nil, fmt.Errorf("InitiatePaymentIntent: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) InvokeAgentRuntime(ctx context.Context, input *InvokeAgentRuntimeRequest) (*InvokeAgentRuntimeResponse, error) {
 	return nil, fmt.Errorf("InvokeAgentRuntime: %w", ErrNotImplemented)
 }
@@ -171,12 +211,20 @@ func (b *BaseProvider) InvokeHarness(ctx context.Context, input *InvokeHarnessRe
 	return nil, fmt.Errorf("InvokeHarness: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) InvokeWebSearch(ctx context.Context, input *InvokeWebSearchInput) (*InvokeWebSearchOutput, error) {
+	return nil, fmt.Errorf("InvokeWebSearch: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListABTests(ctx context.Context, input *ListABTestsRequest) (*ListABTestsResponse, error) {
 	return nil, fmt.Errorf("ListABTests: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListActors(ctx context.Context, input *ListActorsInput) (*ListActorsOutput, error) {
 	return nil, fmt.Errorf("ListActors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgentInsights(ctx context.Context, input *ListAgentInsightsRequest) (*ListAgentInsightsResponse, error) {
+	return nil, fmt.Errorf("ListAgentInsights: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListBatchEvaluations(ctx context.Context, input *ListBatchEvaluationsRequest) (*ListBatchEvaluationsResponse, error) {
@@ -189,6 +237,10 @@ func (b *BaseProvider) ListBrowserSessions(ctx context.Context, input *ListBrows
 
 func (b *BaseProvider) ListCodeInterpreterSessions(ctx context.Context, input *ListCodeInterpreterSessionsRequest) (*ListCodeInterpreterSessionsResponse, error) {
 	return nil, fmt.Errorf("ListCodeInterpreterSessions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDatasetGenerations(ctx context.Context, input *ListDatasetGenerationsRequest) (*ListDatasetGenerationsResponse, error) {
+	return nil, fmt.Errorf("ListDatasetGenerations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListEvents(ctx context.Context, input *ListEventsInput) (*ListEventsOutput, error) {
@@ -247,6 +299,10 @@ func (b *BaseProvider) StartCodeInterpreterSession(ctx context.Context, input *S
 	return nil, fmt.Errorf("StartCodeInterpreterSession: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartDatasetGeneration(ctx context.Context, input *StartDatasetGenerationRequest) (*StartDatasetGenerationResponse, error) {
+	return nil, fmt.Errorf("StartDatasetGeneration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartMemoryExtractionJob(ctx context.Context, input *StartMemoryExtractionJobInput) (*StartMemoryExtractionJobOutput, error) {
 	return nil, fmt.Errorf("StartMemoryExtractionJob: %w", ErrNotImplemented)
 }
@@ -273,6 +329,10 @@ func (b *BaseProvider) StopRuntimeSession(ctx context.Context, input *StopRuntim
 
 func (b *BaseProvider) UpdateABTest(ctx context.Context, input *UpdateABTestRequest) (*UpdateABTestResponse, error) {
 	return nil, fmt.Errorf("UpdateABTest: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAgentInsight(ctx context.Context, input *UpdateAgentInsightRequest) (*UpdateAgentInsightResponse, error) {
+	return nil, fmt.Errorf("UpdateAgentInsight: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateBrowserStream(ctx context.Context, input *UpdateBrowserStreamRequest) (*UpdateBrowserStreamResponse, error) {

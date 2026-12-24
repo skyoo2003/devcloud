@@ -21,6 +21,33 @@ type AcceptChannelHandshakeResponse struct {
 	ChannelHandshakeDetail *AcceptChannelHandshakeDetail `json:"channelHandshakeDetail" xml:"channelHandshakeDetail"`
 }
 
+type Address struct {
+	AddressLine   string `json:"addressLine" xml:"addressLine"`
+	AddressLine2  string `json:"addressLine2" xml:"addressLine2"`
+	City          string `json:"city" xml:"city"`
+	CountryCode   string `json:"countryCode" xml:"countryCode"`
+	PostalCode    string `json:"postalCode" xml:"postalCode"`
+	StateOrRegion string `json:"stateOrRegion" xml:"stateOrRegion"`
+}
+
+type CancelChannelContractDetail struct {
+	Arn                string `json:"arn" xml:"arn"`
+	CancellationReason string `json:"cancellationReason" xml:"cancellationReason"`
+	Id                 string `json:"id" xml:"id"`
+	Status             string `json:"status" xml:"status"`
+}
+
+type CancelChannelContractRequest struct {
+	Catalog     string `json:"catalog" xml:"catalog"`
+	ClientToken string `json:"clientToken" xml:"clientToken"`
+	Identifier  string `json:"identifier" xml:"identifier"`
+	Reason      string `json:"reason" xml:"reason"`
+}
+
+type CancelChannelContractResponse struct {
+	ChannelContractDetail *CancelChannelContractDetail `json:"channelContractDetail" xml:"channelContractDetail"`
+}
+
 type CancelChannelHandshakeDetail struct {
 	Arn    string `json:"arn" xml:"arn"`
 	Id     string `json:"id" xml:"id"`
@@ -34,6 +61,31 @@ type CancelChannelHandshakeRequest struct {
 
 type CancelChannelHandshakeResponse struct {
 	ChannelHandshakeDetail *CancelChannelHandshakeDetail `json:"channelHandshakeDetail" xml:"channelHandshakeDetail"`
+}
+
+type ChannelContractDetail struct {
+	Arn                string      `json:"arn" xml:"arn"`
+	CancellationReason string      `json:"cancellationReason" xml:"cancellationReason"`
+	Catalog            string      `json:"catalog" xml:"catalog"`
+	ContractType       string      `json:"contractType" xml:"contractType"`
+	CreatedAt          time.Time   `json:"createdAt" xml:"createdAt"`
+	Details            interface{} `json:"details" xml:"details"`
+	Id                 string      `json:"id" xml:"id"`
+	RespondedAt        time.Time   `json:"respondedAt" xml:"respondedAt"`
+	Status             string      `json:"status" xml:"status"`
+	UpdatedAt          time.Time   `json:"updatedAt" xml:"updatedAt"`
+}
+
+type ChannelContractSummary struct {
+	Arn          string      `json:"arn" xml:"arn"`
+	Catalog      string      `json:"catalog" xml:"catalog"`
+	ContractType string      `json:"contractType" xml:"contractType"`
+	CreatedAt    time.Time   `json:"createdAt" xml:"createdAt"`
+	Details      interface{} `json:"details" xml:"details"`
+	Id           string      `json:"id" xml:"id"`
+	RespondedAt  time.Time   `json:"respondedAt" xml:"respondedAt"`
+	Status       string      `json:"status" xml:"status"`
+	UpdatedAt    time.Time   `json:"updatedAt" xml:"updatedAt"`
 }
 
 type ChannelHandshakeSummary struct {
@@ -50,6 +102,23 @@ type ChannelHandshakeSummary struct {
 	SenderDisplayName    string      `json:"senderDisplayName" xml:"senderDisplayName"`
 	Status               string      `json:"status" xml:"status"`
 	UpdatedAt            time.Time   `json:"updatedAt" xml:"updatedAt"`
+}
+
+type CreateChannelContractDetail struct {
+	Arn string `json:"arn" xml:"arn"`
+	Id  string `json:"id" xml:"id"`
+}
+
+type CreateChannelContractRequest struct {
+	Catalog      string      `json:"catalog" xml:"catalog"`
+	ClientToken  string      `json:"clientToken" xml:"clientToken"`
+	ContractType string      `json:"contractType" xml:"contractType"`
+	Payload      interface{} `json:"payload" xml:"payload"`
+	Tags         TagList     `json:"tags" xml:"tags"`
+}
+
+type CreateChannelContractResponse struct {
+	ChannelContractDetail *CreateChannelContractDetail `json:"channelContractDetail" xml:"channelContractDetail"`
 }
 
 type CreateChannelHandshakeDetail struct {
@@ -82,6 +151,7 @@ type CreateProgramManagementAccountRequest struct {
 	DisplayName string  `json:"displayName" xml:"displayName"`
 	Program     string  `json:"program" xml:"program"`
 	Tags        TagList `json:"tags" xml:"tags"`
+	Type        string  `json:"type" xml:"type"`
 }
 
 type CreateProgramManagementAccountResponse struct {
@@ -94,6 +164,7 @@ type CreateRelationshipDetail struct {
 }
 
 type CreateRelationshipRequest struct {
+	AccountScope                       string      `json:"accountScope" xml:"accountScope"`
 	AssociatedAccountId                string      `json:"associatedAccountId" xml:"associatedAccountId"`
 	AssociationType                    string      `json:"associationType" xml:"associationType"`
 	Catalog                            string      `json:"catalog" xml:"catalog"`
@@ -103,6 +174,7 @@ type CreateRelationshipRequest struct {
 	RequestedSupportPlan               interface{} `json:"requestedSupportPlan" xml:"requestedSupportPlan"`
 	ResaleAccountModel                 string      `json:"resaleAccountModel" xml:"resaleAccountModel"`
 	Sector                             string      `json:"sector" xml:"sector"`
+	StartDate                          time.Time   `json:"startDate" xml:"startDate"`
 	Tags                               TagList     `json:"tags" xml:"tags"`
 }
 
@@ -129,6 +201,15 @@ type DeleteRelationshipRequest struct {
 type DeleteRelationshipResponse struct {
 }
 
+type GetChannelContractRequest struct {
+	Catalog    string `json:"catalog" xml:"catalog"`
+	Identifier string `json:"identifier" xml:"identifier"`
+}
+
+type GetChannelContractResponse struct {
+	ChannelContractDetail *ChannelContractDetail `json:"channelContractDetail" xml:"channelContractDetail"`
+}
+
 type GetRelationshipRequest struct {
 	Catalog                            string `json:"catalog" xml:"catalog"`
 	Identifier                         string `json:"identifier" xml:"identifier"`
@@ -137,6 +218,21 @@ type GetRelationshipRequest struct {
 
 type GetRelationshipResponse struct {
 	RelationshipDetail *RelationshipDetail `json:"relationshipDetail" xml:"relationshipDetail"`
+}
+
+type ListChannelContractsRequest struct {
+	Catalog             string                          `json:"catalog" xml:"catalog"`
+	ContractType        string                          `json:"contractType" xml:"contractType"`
+	ContractTypeFilters interface{}                     `json:"contractTypeFilters" xml:"contractTypeFilters"`
+	ContractTypeSort    interface{}                     `json:"contractTypeSort" xml:"contractTypeSort"`
+	MaxResults          int32                           `json:"maxResults" xml:"maxResults"`
+	NextToken           string                          `json:"nextToken" xml:"nextToken"`
+	Statuses            ChannelContractStatusFilterList `json:"statuses" xml:"statuses"`
+}
+
+type ListChannelContractsResponse struct {
+	Items     ChannelContractSummaries `json:"items" xml:"items"`
+	NextToken string                   `json:"nextToken" xml:"nextToken"`
 }
 
 type ListChannelHandshakesRequest struct {
@@ -165,6 +261,7 @@ type ListProgramManagementAccountsRequest struct {
 	Programs     ProgramList                             `json:"programs" xml:"programs"`
 	Sort         *ListProgramManagementAccountsSortBase  `json:"sort" xml:"sort"`
 	Statuses     ProgramManagementAccountStatusList      `json:"statuses" xml:"statuses"`
+	Type         string                                  `json:"type" xml:"type"`
 }
 
 type ListProgramManagementAccountsResponse struct {
@@ -206,6 +303,49 @@ type ListTagsForResourceResponse struct {
 	Tags TagList `json:"tags" xml:"tags"`
 }
 
+type ManagedServicesAttestationDetails struct {
+	EndDate                            time.Time                           `json:"endDate" xml:"endDate"`
+	LegalEntityAddress                 *Address                            `json:"legalEntityAddress" xml:"legalEntityAddress"`
+	LegalEntityName                    string                              `json:"legalEntityName" xml:"legalEntityName"`
+	MemberAccountIds                   MemberAccountIdList                 `json:"memberAccountIds" xml:"memberAccountIds"`
+	ProgramManagementAccountIdentifier string                              `json:"programManagementAccountIdentifier" xml:"programManagementAccountIdentifier"`
+	RelationshipIdentifier             string                              `json:"relationshipIdentifier" xml:"relationshipIdentifier"`
+	SignatoryEmail                     string                              `json:"signatoryEmail" xml:"signatoryEmail"`
+	SignatoryName                      string                              `json:"signatoryName" xml:"signatoryName"`
+	SupportedServices                  ManagedServicesSupportedServiceList `json:"supportedServices" xml:"supportedServices"`
+}
+
+type ManagedServicesAttestationPayload struct {
+	EndDate                            time.Time                           `json:"endDate" xml:"endDate"`
+	LegalEntityAddress                 *Address                            `json:"legalEntityAddress" xml:"legalEntityAddress"`
+	LegalEntityName                    string                              `json:"legalEntityName" xml:"legalEntityName"`
+	MemberAccountIds                   MemberAccountIdList                 `json:"memberAccountIds" xml:"memberAccountIds"`
+	ProgramManagementAccountIdentifier string                              `json:"programManagementAccountIdentifier" xml:"programManagementAccountIdentifier"`
+	RelationshipIdentifier             string                              `json:"relationshipIdentifier" xml:"relationshipIdentifier"`
+	SignatoryEmail                     string                              `json:"signatoryEmail" xml:"signatoryEmail"`
+	SignatoryName                      string                              `json:"signatoryName" xml:"signatoryName"`
+	SupportedServices                  ManagedServicesSupportedServiceList `json:"supportedServices" xml:"supportedServices"`
+}
+
+type ManagedServicesAttestationSummaryDetails struct {
+	EndDate                            time.Time                           `json:"endDate" xml:"endDate"`
+	LegalEntityName                    string                              `json:"legalEntityName" xml:"legalEntityName"`
+	MemberAccountIds                   MemberAccountIdList                 `json:"memberAccountIds" xml:"memberAccountIds"`
+	ProgramManagementAccountIdentifier string                              `json:"programManagementAccountIdentifier" xml:"programManagementAccountIdentifier"`
+	RelationshipIdentifier             string                              `json:"relationshipIdentifier" xml:"relationshipIdentifier"`
+	SupportedServices                  ManagedServicesSupportedServiceList `json:"supportedServices" xml:"supportedServices"`
+}
+
+type ManagedServicesAttestationTypeFilters struct {
+	LegalEntityNames        ChannelContractLegalEntityNameFilterList `json:"legalEntityNames" xml:"legalEntityNames"`
+	RelationshipIdentifiers RelationshipIdentifierFilterList         `json:"relationshipIdentifiers" xml:"relationshipIdentifiers"`
+}
+
+type ManagedServicesAttestationTypeSort struct {
+	SortBy    string `json:"sortBy" xml:"sortBy"`
+	SortOrder string `json:"sortOrder" xml:"sortOrder"`
+}
+
 type PartnerLedSupport struct {
 	Coverage    string `json:"coverage" xml:"coverage"`
 	Provider    string `json:"provider" xml:"provider"`
@@ -227,6 +367,7 @@ type ProgramManagementAccountSummary struct {
 	Revision    string    `json:"revision" xml:"revision"`
 	StartDate   time.Time `json:"startDate" xml:"startDate"`
 	Status      string    `json:"status" xml:"status"`
+	Type        string    `json:"type" xml:"type"`
 	UpdatedAt   time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
@@ -255,12 +396,15 @@ type RejectChannelHandshakeResponse struct {
 }
 
 type RelationshipDetail struct {
+	AccountScope               string    `json:"accountScope" xml:"accountScope"`
 	Arn                        string    `json:"arn" xml:"arn"`
 	AssociatedAccountId        string    `json:"associatedAccountId" xml:"associatedAccountId"`
 	AssociationType            string    `json:"associationType" xml:"associationType"`
 	Catalog                    string    `json:"catalog" xml:"catalog"`
+	ChannelContractId          string    `json:"channelContractId" xml:"channelContractId"`
 	CreatedAt                  time.Time `json:"createdAt" xml:"createdAt"`
 	DisplayName                string    `json:"displayName" xml:"displayName"`
+	EndDate                    time.Time `json:"endDate" xml:"endDate"`
 	Id                         string    `json:"id" xml:"id"`
 	ProgramManagementAccountId string    `json:"programManagementAccountId" xml:"programManagementAccountId"`
 	ResaleAccountModel         string    `json:"resaleAccountModel" xml:"resaleAccountModel"`
@@ -415,9 +559,19 @@ type AssociatedResourceIdentifierList []string
 
 type AssociationTypeList []string
 
+type ChannelContractLegalEntityNameFilterList []string
+
+type ChannelContractStatusFilterList []string
+
+type ChannelContractSummaries []*ChannelContractSummary
+
 type ChannelHandshakeSummaries []*ChannelHandshakeSummary
 
 type HandshakeStatusList []string
+
+type ManagedServicesSupportedServiceList []string
+
+type MemberAccountIdList []string
 
 type ProgramList []string
 
@@ -431,6 +585,8 @@ type ProgramManagementAccountSummaries []*ProgramManagementAccountSummary
 
 type RelationshipDisplayNameList []string
 
+type RelationshipIdentifierFilterList []string
+
 type RelationshipSummaries []*RelationshipSummary
 
 type ServicePeriodTypeList []string
@@ -441,9 +597,19 @@ type TagList []*Tag
 
 type ValidationExceptionFieldList []*ValidationExceptionField
 
+type ChannelContractDetails interface{}
+
+type ChannelContractPayload interface{}
+
+type ChannelContractSummaryDetails interface{}
+
 type ChannelHandshakePayload interface{}
 
 type HandshakeDetail interface{}
+
+type ListChannelContractsTypeFilters interface{}
+
+type ListChannelContractsTypeSort interface{}
 
 type ListChannelHandshakesTypeFilters interface{}
 

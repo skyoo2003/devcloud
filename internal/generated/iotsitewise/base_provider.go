@@ -179,6 +179,10 @@ func (b *BaseProvider) DeletePipeline(ctx context.Context, input *DeletePipeline
 	return nil, fmt.Errorf("DeletePipeline: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeletePipelineExecutionArtifacts(ctx context.Context, input *DeletePipelineExecutionArtifactsRequest) (*DeletePipelineExecutionArtifactsResponse, error) {
+	return nil, fmt.Errorf("DeletePipelineExecutionArtifacts: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeletePortal(ctx context.Context, input *DeletePortalRequest) (*DeletePortalResponse, error) {
 	return nil, fmt.Errorf("DeletePortal: %w", ErrNotImplemented)
 }
@@ -525,6 +529,10 @@ func (b *BaseProvider) PutLoggingOptions(ctx context.Context, input *PutLoggingO
 
 func (b *BaseProvider) PutStorageConfiguration(ctx context.Context, input *PutStorageConfigurationRequest) (*PutStorageConfigurationResponse, error) {
 	return nil, fmt.Errorf("PutStorageConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RedrivePipelineExecution(ctx context.Context, input *RedrivePipelineExecutionRequest) (*RedrivePipelineExecutionResponse, error) {
+	return nil, fmt.Errorf("RedrivePipelineExecution: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartPipelineExecution(ctx context.Context, input *StartPipelineExecutionRequest) (*StartPipelineExecutionResponse, error) {

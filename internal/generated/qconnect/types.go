@@ -8,38 +8,43 @@ import (
 
 type AIAgentConfigurationData struct {
 	AiAgentId string `json:"aiAgentId" xml:"aiAgentId"`
+	Enabled   bool   `json:"enabled" xml:"enabled"`
 }
 
 type AIAgentData struct {
-	AiAgentArn       string      `json:"aiAgentArn" xml:"aiAgentArn"`
-	AiAgentId        string      `json:"aiAgentId" xml:"aiAgentId"`
-	AssistantArn     string      `json:"assistantArn" xml:"assistantArn"`
-	AssistantId      string      `json:"assistantId" xml:"assistantId"`
-	Configuration    interface{} `json:"configuration" xml:"configuration"`
-	Description      string      `json:"description" xml:"description"`
-	ModifiedTime     time.Time   `json:"modifiedTime" xml:"modifiedTime"`
-	Name             string      `json:"name" xml:"name"`
-	Origin           string      `json:"origin" xml:"origin"`
-	Status           string      `json:"status" xml:"status"`
-	Tags             Tags        `json:"tags" xml:"tags"`
-	Type             string      `json:"type" xml:"type"`
-	VisibilityStatus string      `json:"visibilityStatus" xml:"visibilityStatus"`
+	AiAgentArn         string      `json:"aiAgentArn" xml:"aiAgentArn"`
+	AiAgentId          string      `json:"aiAgentId" xml:"aiAgentId"`
+	AssistantArn       string      `json:"assistantArn" xml:"assistantArn"`
+	AssistantId        string      `json:"assistantId" xml:"assistantId"`
+	Configuration      interface{} `json:"configuration" xml:"configuration"`
+	Description        string      `json:"description" xml:"description"`
+	LastModifiedRegion string      `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime   time.Time   `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	ModifiedTime       time.Time   `json:"modifiedTime" xml:"modifiedTime"`
+	Name               string      `json:"name" xml:"name"`
+	Origin             string      `json:"origin" xml:"origin"`
+	Status             string      `json:"status" xml:"status"`
+	Tags               Tags        `json:"tags" xml:"tags"`
+	Type               string      `json:"type" xml:"type"`
+	VisibilityStatus   string      `json:"visibilityStatus" xml:"visibilityStatus"`
 }
 
 type AIAgentSummary struct {
-	AiAgentArn       string      `json:"aiAgentArn" xml:"aiAgentArn"`
-	AiAgentId        string      `json:"aiAgentId" xml:"aiAgentId"`
-	AssistantArn     string      `json:"assistantArn" xml:"assistantArn"`
-	AssistantId      string      `json:"assistantId" xml:"assistantId"`
-	Configuration    interface{} `json:"configuration" xml:"configuration"`
-	Description      string      `json:"description" xml:"description"`
-	ModifiedTime     time.Time   `json:"modifiedTime" xml:"modifiedTime"`
-	Name             string      `json:"name" xml:"name"`
-	Origin           string      `json:"origin" xml:"origin"`
-	Status           string      `json:"status" xml:"status"`
-	Tags             Tags        `json:"tags" xml:"tags"`
-	Type             string      `json:"type" xml:"type"`
-	VisibilityStatus string      `json:"visibilityStatus" xml:"visibilityStatus"`
+	AiAgentArn         string      `json:"aiAgentArn" xml:"aiAgentArn"`
+	AiAgentId          string      `json:"aiAgentId" xml:"aiAgentId"`
+	AssistantArn       string      `json:"assistantArn" xml:"assistantArn"`
+	AssistantId        string      `json:"assistantId" xml:"assistantId"`
+	Configuration      interface{} `json:"configuration" xml:"configuration"`
+	Description        string      `json:"description" xml:"description"`
+	LastModifiedRegion string      `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime   time.Time   `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	ModifiedTime       time.Time   `json:"modifiedTime" xml:"modifiedTime"`
+	Name               string      `json:"name" xml:"name"`
+	Origin             string      `json:"origin" xml:"origin"`
+	Status             string      `json:"status" xml:"status"`
+	Tags               Tags        `json:"tags" xml:"tags"`
+	Type               string      `json:"type" xml:"type"`
+	VisibilityStatus   string      `json:"visibilityStatus" xml:"visibilityStatus"`
 }
 
 type AIAgentVersionSummary struct {
@@ -69,6 +74,8 @@ type AIGuardrailData struct {
 	ContentPolicyConfig              *AIGuardrailContentPolicyConfig              `json:"contentPolicyConfig" xml:"contentPolicyConfig"`
 	ContextualGroundingPolicyConfig  *AIGuardrailContextualGroundingPolicyConfig  `json:"contextualGroundingPolicyConfig" xml:"contextualGroundingPolicyConfig"`
 	Description                      string                                       `json:"description" xml:"description"`
+	LastModifiedRegion               string                                       `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime                 time.Time                                    `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	ModifiedTime                     time.Time                                    `json:"modifiedTime" xml:"modifiedTime"`
 	Name                             string                                       `json:"name" xml:"name"`
 	SensitiveInformationPolicyConfig *AIGuardrailSensitiveInformationPolicyConfig `json:"sensitiveInformationPolicyConfig" xml:"sensitiveInformationPolicyConfig"`
@@ -85,16 +92,18 @@ type AIGuardrailSensitiveInformationPolicyConfig struct {
 }
 
 type AIGuardrailSummary struct {
-	AiGuardrailArn   string    `json:"aiGuardrailArn" xml:"aiGuardrailArn"`
-	AiGuardrailId    string    `json:"aiGuardrailId" xml:"aiGuardrailId"`
-	AssistantArn     string    `json:"assistantArn" xml:"assistantArn"`
-	AssistantId      string    `json:"assistantId" xml:"assistantId"`
-	Description      string    `json:"description" xml:"description"`
-	ModifiedTime     time.Time `json:"modifiedTime" xml:"modifiedTime"`
-	Name             string    `json:"name" xml:"name"`
-	Status           string    `json:"status" xml:"status"`
-	Tags             Tags      `json:"tags" xml:"tags"`
-	VisibilityStatus string    `json:"visibilityStatus" xml:"visibilityStatus"`
+	AiGuardrailArn     string    `json:"aiGuardrailArn" xml:"aiGuardrailArn"`
+	AiGuardrailId      string    `json:"aiGuardrailId" xml:"aiGuardrailId"`
+	AssistantArn       string    `json:"assistantArn" xml:"assistantArn"`
+	AssistantId        string    `json:"assistantId" xml:"assistantId"`
+	Description        string    `json:"description" xml:"description"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	ModifiedTime       time.Time `json:"modifiedTime" xml:"modifiedTime"`
+	Name               string    `json:"name" xml:"name"`
+	Status             string    `json:"status" xml:"status"`
+	Tags               Tags      `json:"tags" xml:"tags"`
+	VisibilityStatus   string    `json:"visibilityStatus" xml:"visibilityStatus"`
 }
 
 type AIGuardrailTopicPolicyConfig struct {
@@ -119,6 +128,8 @@ type AIPromptData struct {
 	AssistantId            string                          `json:"assistantId" xml:"assistantId"`
 	Description            string                          `json:"description" xml:"description"`
 	InferenceConfiguration *AIPromptInferenceConfiguration `json:"inferenceConfiguration" xml:"inferenceConfiguration"`
+	LastModifiedRegion     string                          `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime       time.Time                       `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	ModelId                string                          `json:"modelId" xml:"modelId"`
 	ModifiedTime           time.Time                       `json:"modifiedTime" xml:"modifiedTime"`
 	Name                   string                          `json:"name" xml:"name"`
@@ -139,21 +150,23 @@ type AIPromptInferenceConfiguration struct {
 }
 
 type AIPromptSummary struct {
-	AiPromptArn      string    `json:"aiPromptArn" xml:"aiPromptArn"`
-	AiPromptId       string    `json:"aiPromptId" xml:"aiPromptId"`
-	ApiFormat        string    `json:"apiFormat" xml:"apiFormat"`
-	AssistantArn     string    `json:"assistantArn" xml:"assistantArn"`
-	AssistantId      string    `json:"assistantId" xml:"assistantId"`
-	Description      string    `json:"description" xml:"description"`
-	ModelId          string    `json:"modelId" xml:"modelId"`
-	ModifiedTime     time.Time `json:"modifiedTime" xml:"modifiedTime"`
-	Name             string    `json:"name" xml:"name"`
-	Origin           string    `json:"origin" xml:"origin"`
-	Status           string    `json:"status" xml:"status"`
-	Tags             Tags      `json:"tags" xml:"tags"`
-	TemplateType     string    `json:"templateType" xml:"templateType"`
-	Type             string    `json:"type" xml:"type"`
-	VisibilityStatus string    `json:"visibilityStatus" xml:"visibilityStatus"`
+	AiPromptArn        string    `json:"aiPromptArn" xml:"aiPromptArn"`
+	AiPromptId         string    `json:"aiPromptId" xml:"aiPromptId"`
+	ApiFormat          string    `json:"apiFormat" xml:"apiFormat"`
+	AssistantArn       string    `json:"assistantArn" xml:"assistantArn"`
+	AssistantId        string    `json:"assistantId" xml:"assistantId"`
+	Description        string    `json:"description" xml:"description"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	ModelId            string    `json:"modelId" xml:"modelId"`
+	ModifiedTime       time.Time `json:"modifiedTime" xml:"modifiedTime"`
+	Name               string    `json:"name" xml:"name"`
+	Origin             string    `json:"origin" xml:"origin"`
+	Status             string    `json:"status" xml:"status"`
+	Tags               Tags      `json:"tags" xml:"tags"`
+	TemplateType       string    `json:"templateType" xml:"templateType"`
+	Type               string    `json:"type" xml:"type"`
+	VisibilityStatus   string    `json:"visibilityStatus" xml:"visibilityStatus"`
 }
 
 type AIPromptVersionSummary struct {
@@ -209,6 +222,8 @@ type AssistantAssociationData struct {
 	AssistantId             string      `json:"assistantId" xml:"assistantId"`
 	AssociationData         interface{} `json:"associationData" xml:"associationData"`
 	AssociationType         string      `json:"associationType" xml:"associationType"`
+	LastModifiedRegion      string      `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime        time.Time   `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Tags                    Tags        `json:"tags" xml:"tags"`
 }
 
@@ -219,6 +234,8 @@ type AssistantAssociationSummary struct {
 	AssistantId             string      `json:"assistantId" xml:"assistantId"`
 	AssociationData         interface{} `json:"associationData" xml:"associationData"`
 	AssociationType         string      `json:"associationType" xml:"associationType"`
+	LastModifiedRegion      string      `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime        time.Time   `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Tags                    Tags        `json:"tags" xml:"tags"`
 }
 
@@ -229,10 +246,13 @@ type AssistantCapabilityConfiguration struct {
 type AssistantData struct {
 	AiAgentConfiguration              AIAgentConfigurationMap            `json:"aiAgentConfiguration" xml:"aiAgentConfiguration"`
 	AssistantArn                      string                             `json:"assistantArn" xml:"assistantArn"`
+	AssistantGlobalResiliencyStatus   string                             `json:"assistantGlobalResiliencyStatus" xml:"assistantGlobalResiliencyStatus"`
 	AssistantId                       string                             `json:"assistantId" xml:"assistantId"`
 	CapabilityConfiguration           *AssistantCapabilityConfiguration  `json:"capabilityConfiguration" xml:"capabilityConfiguration"`
 	Description                       string                             `json:"description" xml:"description"`
 	IntegrationConfiguration          *AssistantIntegrationConfiguration `json:"integrationConfiguration" xml:"integrationConfiguration"`
+	LastModifiedRegion                string                             `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime                  time.Time                          `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                              string                             `json:"name" xml:"name"`
 	OrchestratorConfigurationList     OrchestratorConfigurationList      `json:"orchestratorConfigurationList" xml:"orchestratorConfigurationList"`
 	ServerSideEncryptionConfiguration *ServerSideEncryptionConfiguration `json:"serverSideEncryptionConfiguration" xml:"serverSideEncryptionConfiguration"`
@@ -252,6 +272,8 @@ type AssistantSummary struct {
 	CapabilityConfiguration           *AssistantCapabilityConfiguration  `json:"capabilityConfiguration" xml:"capabilityConfiguration"`
 	Description                       string                             `json:"description" xml:"description"`
 	IntegrationConfiguration          *AssistantIntegrationConfiguration `json:"integrationConfiguration" xml:"integrationConfiguration"`
+	LastModifiedRegion                string                             `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime                  time.Time                          `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                              string                             `json:"name" xml:"name"`
 	OrchestratorConfigurationList     OrchestratorConfigurationList      `json:"orchestratorConfigurationList" xml:"orchestratorConfigurationList"`
 	ServerSideEncryptionConfiguration *ServerSideEncryptionConfiguration `json:"serverSideEncryptionConfiguration" xml:"serverSideEncryptionConfiguration"`
@@ -336,20 +358,23 @@ type ContentAssociationSummary struct {
 }
 
 type ContentData struct {
-	ContentArn       string          `json:"contentArn" xml:"contentArn"`
-	ContentId        string          `json:"contentId" xml:"contentId"`
-	ContentType      string          `json:"contentType" xml:"contentType"`
-	KnowledgeBaseArn string          `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
-	KnowledgeBaseId  string          `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
-	LinkOutUri       string          `json:"linkOutUri" xml:"linkOutUri"`
-	Metadata         ContentMetadata `json:"metadata" xml:"metadata"`
-	Name             string          `json:"name" xml:"name"`
-	RevisionId       string          `json:"revisionId" xml:"revisionId"`
-	Status           string          `json:"status" xml:"status"`
-	Tags             Tags            `json:"tags" xml:"tags"`
-	Title            string          `json:"title" xml:"title"`
-	Url              string          `json:"url" xml:"url"`
-	UrlExpiry        time.Time       `json:"urlExpiry" xml:"urlExpiry"`
+	ContentArn         string          `json:"contentArn" xml:"contentArn"`
+	ContentId          string          `json:"contentId" xml:"contentId"`
+	ContentType        string          `json:"contentType" xml:"contentType"`
+	FileHash           string          `json:"fileHash" xml:"fileHash"`
+	KnowledgeBaseArn   string          `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
+	KnowledgeBaseId    string          `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	LastModifiedRegion string          `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime   time.Time       `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	LinkOutUri         string          `json:"linkOutUri" xml:"linkOutUri"`
+	Metadata           ContentMetadata `json:"metadata" xml:"metadata"`
+	Name               string          `json:"name" xml:"name"`
+	RevisionId         string          `json:"revisionId" xml:"revisionId"`
+	Status             string          `json:"status" xml:"status"`
+	Tags               Tags            `json:"tags" xml:"tags"`
+	Title              string          `json:"title" xml:"title"`
+	Url                string          `json:"url" xml:"url"`
+	UrlExpiry          time.Time       `json:"urlExpiry" xml:"urlExpiry"`
 }
 
 type ContentDataDetails struct {
@@ -367,17 +392,34 @@ type ContentReference struct {
 }
 
 type ContentSummary struct {
-	ContentArn       string          `json:"contentArn" xml:"contentArn"`
-	ContentId        string          `json:"contentId" xml:"contentId"`
-	ContentType      string          `json:"contentType" xml:"contentType"`
-	KnowledgeBaseArn string          `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
-	KnowledgeBaseId  string          `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
-	Metadata         ContentMetadata `json:"metadata" xml:"metadata"`
-	Name             string          `json:"name" xml:"name"`
-	RevisionId       string          `json:"revisionId" xml:"revisionId"`
-	Status           string          `json:"status" xml:"status"`
-	Tags             Tags            `json:"tags" xml:"tags"`
-	Title            string          `json:"title" xml:"title"`
+	ContentArn         string          `json:"contentArn" xml:"contentArn"`
+	ContentId          string          `json:"contentId" xml:"contentId"`
+	ContentType        string          `json:"contentType" xml:"contentType"`
+	FileHash           string          `json:"fileHash" xml:"fileHash"`
+	KnowledgeBaseArn   string          `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
+	KnowledgeBaseId    string          `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	LastModifiedRegion string          `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime   time.Time       `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	Metadata           ContentMetadata `json:"metadata" xml:"metadata"`
+	Name               string          `json:"name" xml:"name"`
+	RevisionId         string          `json:"revisionId" xml:"revisionId"`
+	Status             string          `json:"status" xml:"status"`
+	Tags               Tags            `json:"tags" xml:"tags"`
+	Title              string          `json:"title" xml:"title"`
+}
+
+type ContextConfiguration struct {
+	Entries                    ContextConfigurationList `json:"entries" xml:"entries"`
+	MaxMergedContextCharacters int32                    `json:"maxMergedContextCharacters" xml:"maxMergedContextCharacters"`
+}
+
+type ContextConfigurationEntry struct {
+	DataConfiguration        *DataConfiguration        `json:"dataConfiguration" xml:"dataConfiguration"`
+	DestinationConfiguration *DestinationConfiguration `json:"destinationConfiguration" xml:"destinationConfiguration"`
+}
+
+type ContextDataDestinationConfiguration struct {
+	Key string `json:"key" xml:"key"`
 }
 
 type ConversationContext struct {
@@ -626,64 +668,76 @@ type CreateSessionResponse struct {
 }
 
 type CustomerProfileAttributes struct {
-	AccountNumber         string           `json:"accountNumber" xml:"accountNumber"`
-	AdditionalInformation string           `json:"additionalInformation" xml:"additionalInformation"`
-	Address1              string           `json:"address1" xml:"address1"`
-	Address2              string           `json:"address2" xml:"address2"`
-	Address3              string           `json:"address3" xml:"address3"`
-	Address4              string           `json:"address4" xml:"address4"`
-	BillingAddress1       string           `json:"billingAddress1" xml:"billingAddress1"`
-	BillingAddress2       string           `json:"billingAddress2" xml:"billingAddress2"`
-	BillingAddress3       string           `json:"billingAddress3" xml:"billingAddress3"`
-	BillingAddress4       string           `json:"billingAddress4" xml:"billingAddress4"`
-	BillingCity           string           `json:"billingCity" xml:"billingCity"`
-	BillingCountry        string           `json:"billingCountry" xml:"billingCountry"`
-	BillingCounty         string           `json:"billingCounty" xml:"billingCounty"`
-	BillingPostalCode     string           `json:"billingPostalCode" xml:"billingPostalCode"`
-	BillingProvince       string           `json:"billingProvince" xml:"billingProvince"`
-	BillingState          string           `json:"billingState" xml:"billingState"`
-	BirthDate             string           `json:"birthDate" xml:"birthDate"`
-	BusinessEmailAddress  string           `json:"businessEmailAddress" xml:"businessEmailAddress"`
-	BusinessName          string           `json:"businessName" xml:"businessName"`
-	BusinessPhoneNumber   string           `json:"businessPhoneNumber" xml:"businessPhoneNumber"`
-	City                  string           `json:"city" xml:"city"`
-	Country               string           `json:"country" xml:"country"`
-	County                string           `json:"county" xml:"county"`
-	Custom                CustomAttributes `json:"custom" xml:"custom"`
-	EmailAddress          string           `json:"emailAddress" xml:"emailAddress"`
-	FirstName             string           `json:"firstName" xml:"firstName"`
-	Gender                string           `json:"gender" xml:"gender"`
-	HomePhoneNumber       string           `json:"homePhoneNumber" xml:"homePhoneNumber"`
-	LastName              string           `json:"lastName" xml:"lastName"`
-	MailingAddress1       string           `json:"mailingAddress1" xml:"mailingAddress1"`
-	MailingAddress2       string           `json:"mailingAddress2" xml:"mailingAddress2"`
-	MailingAddress3       string           `json:"mailingAddress3" xml:"mailingAddress3"`
-	MailingAddress4       string           `json:"mailingAddress4" xml:"mailingAddress4"`
-	MailingCity           string           `json:"mailingCity" xml:"mailingCity"`
-	MailingCountry        string           `json:"mailingCountry" xml:"mailingCountry"`
-	MailingCounty         string           `json:"mailingCounty" xml:"mailingCounty"`
-	MailingPostalCode     string           `json:"mailingPostalCode" xml:"mailingPostalCode"`
-	MailingProvince       string           `json:"mailingProvince" xml:"mailingProvince"`
-	MailingState          string           `json:"mailingState" xml:"mailingState"`
-	MiddleName            string           `json:"middleName" xml:"middleName"`
-	MobilePhoneNumber     string           `json:"mobilePhoneNumber" xml:"mobilePhoneNumber"`
-	PartyType             string           `json:"partyType" xml:"partyType"`
-	PhoneNumber           string           `json:"phoneNumber" xml:"phoneNumber"`
-	PostalCode            string           `json:"postalCode" xml:"postalCode"`
-	ProfileARN            string           `json:"profileARN" xml:"profileARN"`
-	ProfileId             string           `json:"profileId" xml:"profileId"`
-	Province              string           `json:"province" xml:"province"`
-	ShippingAddress1      string           `json:"shippingAddress1" xml:"shippingAddress1"`
-	ShippingAddress2      string           `json:"shippingAddress2" xml:"shippingAddress2"`
-	ShippingAddress3      string           `json:"shippingAddress3" xml:"shippingAddress3"`
-	ShippingAddress4      string           `json:"shippingAddress4" xml:"shippingAddress4"`
-	ShippingCity          string           `json:"shippingCity" xml:"shippingCity"`
-	ShippingCountry       string           `json:"shippingCountry" xml:"shippingCountry"`
-	ShippingCounty        string           `json:"shippingCounty" xml:"shippingCounty"`
-	ShippingPostalCode    string           `json:"shippingPostalCode" xml:"shippingPostalCode"`
-	ShippingProvince      string           `json:"shippingProvince" xml:"shippingProvince"`
-	ShippingState         string           `json:"shippingState" xml:"shippingState"`
-	State                 string           `json:"state" xml:"state"`
+	AccountNumber         string                 `json:"accountNumber" xml:"accountNumber"`
+	AdditionalInformation string                 `json:"additionalInformation" xml:"additionalInformation"`
+	Address1              string                 `json:"address1" xml:"address1"`
+	Address2              string                 `json:"address2" xml:"address2"`
+	Address3              string                 `json:"address3" xml:"address3"`
+	Address4              string                 `json:"address4" xml:"address4"`
+	BillingAddress1       string                 `json:"billingAddress1" xml:"billingAddress1"`
+	BillingAddress2       string                 `json:"billingAddress2" xml:"billingAddress2"`
+	BillingAddress3       string                 `json:"billingAddress3" xml:"billingAddress3"`
+	BillingAddress4       string                 `json:"billingAddress4" xml:"billingAddress4"`
+	BillingCity           string                 `json:"billingCity" xml:"billingCity"`
+	BillingCountry        string                 `json:"billingCountry" xml:"billingCountry"`
+	BillingCounty         string                 `json:"billingCounty" xml:"billingCounty"`
+	BillingPostalCode     string                 `json:"billingPostalCode" xml:"billingPostalCode"`
+	BillingProvince       string                 `json:"billingProvince" xml:"billingProvince"`
+	BillingState          string                 `json:"billingState" xml:"billingState"`
+	BirthDate             string                 `json:"birthDate" xml:"birthDate"`
+	BusinessEmailAddress  string                 `json:"businessEmailAddress" xml:"businessEmailAddress"`
+	BusinessName          string                 `json:"businessName" xml:"businessName"`
+	BusinessPhoneNumber   string                 `json:"businessPhoneNumber" xml:"businessPhoneNumber"`
+	CalculatedAttributes  CalculatedAttributes   `json:"calculatedAttributes" xml:"calculatedAttributes"`
+	City                  string                 `json:"city" xml:"city"`
+	Country               string                 `json:"country" xml:"country"`
+	County                string                 `json:"county" xml:"county"`
+	Custom                CustomAttributes       `json:"custom" xml:"custom"`
+	EmailAddress          string                 `json:"emailAddress" xml:"emailAddress"`
+	FirstName             string                 `json:"firstName" xml:"firstName"`
+	Gender                string                 `json:"gender" xml:"gender"`
+	HomePhoneNumber       string                 `json:"homePhoneNumber" xml:"homePhoneNumber"`
+	LastName              string                 `json:"lastName" xml:"lastName"`
+	MailingAddress1       string                 `json:"mailingAddress1" xml:"mailingAddress1"`
+	MailingAddress2       string                 `json:"mailingAddress2" xml:"mailingAddress2"`
+	MailingAddress3       string                 `json:"mailingAddress3" xml:"mailingAddress3"`
+	MailingAddress4       string                 `json:"mailingAddress4" xml:"mailingAddress4"`
+	MailingCity           string                 `json:"mailingCity" xml:"mailingCity"`
+	MailingCountry        string                 `json:"mailingCountry" xml:"mailingCountry"`
+	MailingCounty         string                 `json:"mailingCounty" xml:"mailingCounty"`
+	MailingPostalCode     string                 `json:"mailingPostalCode" xml:"mailingPostalCode"`
+	MailingProvince       string                 `json:"mailingProvince" xml:"mailingProvince"`
+	MailingState          string                 `json:"mailingState" xml:"mailingState"`
+	MiddleName            string                 `json:"middleName" xml:"middleName"`
+	MobilePhoneNumber     string                 `json:"mobilePhoneNumber" xml:"mobilePhoneNumber"`
+	PartyType             string                 `json:"partyType" xml:"partyType"`
+	PhoneNumber           string                 `json:"phoneNumber" xml:"phoneNumber"`
+	PostalCode            string                 `json:"postalCode" xml:"postalCode"`
+	ProfileARN            string                 `json:"profileARN" xml:"profileARN"`
+	ProfileId             string                 `json:"profileId" xml:"profileId"`
+	Province              string                 `json:"province" xml:"province"`
+	Recommendations       ProfileRecommendations `json:"recommendations" xml:"recommendations"`
+	ShippingAddress1      string                 `json:"shippingAddress1" xml:"shippingAddress1"`
+	ShippingAddress2      string                 `json:"shippingAddress2" xml:"shippingAddress2"`
+	ShippingAddress3      string                 `json:"shippingAddress3" xml:"shippingAddress3"`
+	ShippingAddress4      string                 `json:"shippingAddress4" xml:"shippingAddress4"`
+	ShippingCity          string                 `json:"shippingCity" xml:"shippingCity"`
+	ShippingCountry       string                 `json:"shippingCountry" xml:"shippingCountry"`
+	ShippingCounty        string                 `json:"shippingCounty" xml:"shippingCounty"`
+	ShippingPostalCode    string                 `json:"shippingPostalCode" xml:"shippingPostalCode"`
+	ShippingProvince      string                 `json:"shippingProvince" xml:"shippingProvince"`
+	ShippingState         string                 `json:"shippingState" xml:"shippingState"`
+	State                 string                 `json:"state" xml:"state"`
+}
+
+type DataConfiguration struct {
+	ContextFulfillmentConfiguration interface{} `json:"contextFulfillmentConfiguration" xml:"contextFulfillmentConfiguration"`
+	ContextFulfillmentTiming        string      `json:"contextFulfillmentTiming" xml:"contextFulfillmentTiming"`
+}
+
+type DataRequestFulfillmentConfiguration struct {
+	DataRequestType            string `json:"dataRequestType" xml:"dataRequestType"`
+	MaxSingleContextCharacters int32  `json:"maxSingleContextCharacters" xml:"maxSingleContextCharacters"`
 }
 
 type DataSummary struct {
@@ -701,6 +755,11 @@ type DeactivateMessageTemplateResponse struct {
 	MessageTemplateArn string `json:"messageTemplateArn" xml:"messageTemplateArn"`
 	MessageTemplateId  string `json:"messageTemplateId" xml:"messageTemplateId"`
 	VersionNumber      int64  `json:"versionNumber" xml:"versionNumber"`
+}
+
+type DelegateAgentConfiguration struct {
+	AgentTarget interface{}            `json:"agentTarget" xml:"agentTarget"`
+	Instruction *MultiAgentInstruction `json:"instruction" xml:"instruction"`
 }
 
 type DeleteAIAgentRequest struct {
@@ -824,6 +883,11 @@ type DeleteQuickResponseRequest struct {
 }
 
 type DeleteQuickResponseResponse struct {
+}
+
+type DestinationConfiguration struct {
+	Destination     interface{} `json:"destination" xml:"destination"`
+	DestinationType string      `json:"destinationType" xml:"destinationType"`
 }
 
 type Document struct {
@@ -1158,6 +1222,13 @@ type GuardrailWordConfig struct {
 	Text string `json:"text" xml:"text"`
 }
 
+type HandoffAgentConfiguration struct {
+	AgentTarget           interface{}            `json:"agentTarget" xml:"agentTarget"`
+	AudioStreamingEnabled bool                   `json:"audioStreamingEnabled" xml:"audioStreamingEnabled"`
+	ImmediateHandoff      bool                   `json:"immediateHandoff" xml:"immediateHandoff"`
+	Instruction           *MultiAgentInstruction `json:"instruction" xml:"instruction"`
+}
+
 type HierarchicalChunkingConfiguration struct {
 	LevelConfigurations HierarchicalChunkingLevelConfigurations `json:"levelConfigurations" xml:"levelConfigurations"`
 	OverlapTokens       int32                                   `json:"overlapTokens" xml:"overlapTokens"`
@@ -1230,6 +1301,8 @@ type KnowledgeBaseData struct {
 	KnowledgeBaseId                   string                             `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
 	KnowledgeBaseType                 string                             `json:"knowledgeBaseType" xml:"knowledgeBaseType"`
 	LastContentModificationTime       time.Time                          `json:"lastContentModificationTime" xml:"lastContentModificationTime"`
+	LastModifiedRegion                string                             `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime                  time.Time                          `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                              string                             `json:"name" xml:"name"`
 	RenderingConfiguration            *RenderingConfiguration            `json:"renderingConfiguration" xml:"renderingConfiguration"`
 	ServerSideEncryptionConfiguration *ServerSideEncryptionConfiguration `json:"serverSideEncryptionConfiguration" xml:"serverSideEncryptionConfiguration"`
@@ -1244,6 +1317,8 @@ type KnowledgeBaseSummary struct {
 	KnowledgeBaseArn                  string                             `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
 	KnowledgeBaseId                   string                             `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
 	KnowledgeBaseType                 string                             `json:"knowledgeBaseType" xml:"knowledgeBaseType"`
+	LastModifiedRegion                string                             `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime                  time.Time                          `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                              string                             `json:"name" xml:"name"`
 	RenderingConfiguration            *RenderingConfiguration            `json:"renderingConfiguration" xml:"renderingConfiguration"`
 	ServerSideEncryptionConfiguration *ServerSideEncryptionConfiguration `json:"serverSideEncryptionConfiguration" xml:"serverSideEncryptionConfiguration"`
@@ -1505,6 +1580,7 @@ type MessageTemplateAttachment struct {
 
 type MessageTemplateAttributes struct {
 	AgentAttributes           *AgentAttributes           `json:"agentAttributes" xml:"agentAttributes"`
+	CaseAttributes            CaseAttributes             `json:"caseAttributes" xml:"caseAttributes"`
 	CustomAttributes          CustomAttributes           `json:"customAttributes" xml:"customAttributes"`
 	CustomerProfileAttributes *CustomerProfileAttributes `json:"customerProfileAttributes" xml:"customerProfileAttributes"`
 	SystemAttributes          *SystemAttributes          `json:"systemAttributes" xml:"systemAttributes"`
@@ -1611,11 +1687,17 @@ type ModelSummary struct {
 	CrossRegionStatus      string           `json:"crossRegionStatus" xml:"crossRegionStatus"`
 	DisplayName            string           `json:"displayName" xml:"displayName"`
 	EndOfLifeTimestamp     time.Time        `json:"endOfLifeTimestamp" xml:"endOfLifeTimestamp"`
+	GlobalResiliencyStatus string           `json:"globalResiliencyStatus" xml:"globalResiliencyStatus"`
 	LegacyTimestamp        time.Time        `json:"legacyTimestamp" xml:"legacyTimestamp"`
 	ModelId                string           `json:"modelId" xml:"modelId"`
 	ModelLifecycle         string           `json:"modelLifecycle" xml:"modelLifecycle"`
 	SupportedAIPromptTypes AIPromptTypeList `json:"supportedAIPromptTypes" xml:"supportedAIPromptTypes"`
 	SupportsPromptCaching  bool             `json:"supportsPromptCaching" xml:"supportsPromptCaching"`
+}
+
+type MultiAgentInstruction struct {
+	Examples    MultiAgentExampleList `json:"examples" xml:"examples"`
+	Instruction string                `json:"instruction" xml:"instruction"`
 }
 
 type NoteTakingAIAgentConfiguration struct {
@@ -1650,11 +1732,15 @@ type NotifyRecommendationsReceivedResponse struct {
 }
 
 type OrchestrationAIAgentConfiguration struct {
-	ConnectInstanceArn         string                `json:"connectInstanceArn" xml:"connectInstanceArn"`
-	Locale                     string                `json:"locale" xml:"locale"`
-	OrchestrationAIGuardrailId string                `json:"orchestrationAIGuardrailId" xml:"orchestrationAIGuardrailId"`
-	OrchestrationAIPromptId    string                `json:"orchestrationAIPromptId" xml:"orchestrationAIPromptId"`
-	ToolConfigurations         ToolConfigurationList `json:"toolConfigurations" xml:"toolConfigurations"`
+	ConnectInstanceArn         string                      `json:"connectInstanceArn" xml:"connectInstanceArn"`
+	ContextConfiguration       *ContextConfiguration       `json:"contextConfiguration" xml:"contextConfiguration"`
+	InputSchemas               JSONDocumentList            `json:"inputSchemas" xml:"inputSchemas"`
+	Locale                     string                      `json:"locale" xml:"locale"`
+	MultiAgentConfigurations   MultiAgentConfigurationList `json:"multiAgentConfigurations" xml:"multiAgentConfigurations"`
+	OrchestrationAIGuardrailId string                      `json:"orchestrationAIGuardrailId" xml:"orchestrationAIGuardrailId"`
+	OrchestrationAIPromptId    string                      `json:"orchestrationAIPromptId" xml:"orchestrationAIPromptId"`
+	OutputSchemas              JSONDocumentList            `json:"outputSchemas" xml:"outputSchemas"`
+	ToolConfigurations         ToolConfigurationList       `json:"toolConfigurations" xml:"toolConfigurations"`
 }
 
 type OrchestratorConfigurationEntry struct {
@@ -1669,6 +1755,31 @@ type ParsingConfiguration struct {
 
 type ParsingPrompt struct {
 	ParsingPromptText string `json:"parsingPromptText" xml:"parsingPromptText"`
+}
+
+type ProactiveRecommendationDataDetails struct {
+	NextMessageToken string `json:"nextMessageToken" xml:"nextMessageToken"`
+}
+
+type ProfileCatalogItem struct {
+	AdditionalInformation string                       `json:"additionalInformation" xml:"additionalInformation"`
+	Attributes            ProfileCatalogItemAttributes `json:"attributes" xml:"attributes"`
+	Category              string                       `json:"category" xml:"category"`
+	Code                  string                       `json:"code" xml:"code"`
+	CreatedAt             string                       `json:"createdAt" xml:"createdAt"`
+	Description           string                       `json:"description" xml:"description"`
+	Id                    string                       `json:"id" xml:"id"`
+	ImageLink             string                       `json:"imageLink" xml:"imageLink"`
+	Link                  string                       `json:"link" xml:"link"`
+	Name                  string                       `json:"name" xml:"name"`
+	Price                 string                       `json:"price" xml:"price"`
+	Type                  string                       `json:"type" xml:"type"`
+	UpdatedAt             string                       `json:"updatedAt" xml:"updatedAt"`
+}
+
+type ProfileRecommendation struct {
+	CatalogItem *ProfileCatalogItem `json:"catalogItem" xml:"catalogItem"`
+	Score       float64             `json:"score" xml:"score"`
 }
 
 type PushADMMessageTemplateContent struct {
@@ -1786,6 +1897,7 @@ type QuickResponseData struct {
 	KnowledgeBaseId       string                 `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
 	Language              string                 `json:"language" xml:"language"`
 	LastModifiedBy        string                 `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	LastModifiedRegion    string                 `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
 	LastModifiedTime      time.Time              `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                  string                 `json:"name" xml:"name"`
 	QuickResponseArn      string                 `json:"quickResponseArn" xml:"quickResponseArn"`
@@ -1835,6 +1947,7 @@ type QuickResponseSearchResultData struct {
 	KnowledgeBaseId           string                 `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
 	Language                  string                 `json:"language" xml:"language"`
 	LastModifiedBy            string                 `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	LastModifiedRegion        string                 `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
 	LastModifiedTime          time.Time              `json:"lastModifiedTime" xml:"lastModifiedTime"`
 	Name                      string                 `json:"name" xml:"name"`
 	QuickResponseArn          string                 `json:"quickResponseArn" xml:"quickResponseArn"`
@@ -1845,20 +1958,21 @@ type QuickResponseSearchResultData struct {
 }
 
 type QuickResponseSummary struct {
-	Channels         Channels  `json:"channels" xml:"channels"`
-	ContentType      string    `json:"contentType" xml:"contentType"`
-	CreatedTime      time.Time `json:"createdTime" xml:"createdTime"`
-	Description      string    `json:"description" xml:"description"`
-	IsActive         bool      `json:"isActive" xml:"isActive"`
-	KnowledgeBaseArn string    `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
-	KnowledgeBaseId  string    `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
-	LastModifiedBy   string    `json:"lastModifiedBy" xml:"lastModifiedBy"`
-	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"lastModifiedTime"`
-	Name             string    `json:"name" xml:"name"`
-	QuickResponseArn string    `json:"quickResponseArn" xml:"quickResponseArn"`
-	QuickResponseId  string    `json:"quickResponseId" xml:"quickResponseId"`
-	Status           string    `json:"status" xml:"status"`
-	Tags             Tags      `json:"tags" xml:"tags"`
+	Channels           Channels  `json:"channels" xml:"channels"`
+	ContentType        string    `json:"contentType" xml:"contentType"`
+	CreatedTime        time.Time `json:"createdTime" xml:"createdTime"`
+	Description        string    `json:"description" xml:"description"`
+	IsActive           bool      `json:"isActive" xml:"isActive"`
+	KnowledgeBaseArn   string    `json:"knowledgeBaseArn" xml:"knowledgeBaseArn"`
+	KnowledgeBaseId    string    `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	LastModifiedBy     string    `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"lastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"lastModifiedTime"`
+	Name               string    `json:"name" xml:"name"`
+	QuickResponseArn   string    `json:"quickResponseArn" xml:"quickResponseArn"`
+	QuickResponseId    string    `json:"quickResponseId" xml:"quickResponseId"`
+	Status             string    `json:"status" xml:"status"`
+	Tags               Tags      `json:"tags" xml:"tags"`
 }
 
 type RankingData struct {
@@ -1881,6 +1995,26 @@ type RecommendationTrigger struct {
 	RecommendationIds RecommendationIdList `json:"recommendationIds" xml:"recommendationIds"`
 	Source            string               `json:"source" xml:"source"`
 	Type              string               `json:"type" xml:"type"`
+}
+
+type RegisterAssistantReplicaKeyRequest struct {
+	AssistantId   string         `json:"assistantId" xml:"assistantId"`
+	ClientToken   string         `json:"clientToken" xml:"clientToken"`
+	ReplicaKmsKey *ReplicaKmsKey `json:"replicaKmsKey" xml:"replicaKmsKey"`
+}
+
+type RegisterAssistantReplicaKeyResponse struct {
+	Assistant *AssistantData `json:"assistant" xml:"assistant"`
+}
+
+type RegisterKnowledgeBaseReplicaKeyRequest struct {
+	ClientToken     string         `json:"clientToken" xml:"clientToken"`
+	KnowledgeBaseId string         `json:"knowledgeBaseId" xml:"knowledgeBaseId"`
+	ReplicaKmsKey   *ReplicaKmsKey `json:"replicaKmsKey" xml:"replicaKmsKey"`
+}
+
+type RegisterKnowledgeBaseReplicaKeyResponse struct {
+	KnowledgeBase *KnowledgeBaseData `json:"knowledgeBase" xml:"knowledgeBase"`
 }
 
 type RemoveAssistantAIAgentRequest struct {
@@ -1916,6 +2050,10 @@ type RenderingConfiguration struct {
 	TemplateUri string `json:"templateUri" xml:"templateUri"`
 }
 
+type ReplicaKmsKey struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
 type ResultData struct {
 	Data           *DataSummary `json:"data" xml:"data"`
 	Document       *Document    `json:"document" xml:"document"`
@@ -1931,6 +2069,12 @@ type RetrievalConfiguration struct {
 	OverrideKnowledgeBaseSearchType string      `json:"overrideKnowledgeBaseSearchType" xml:"overrideKnowledgeBaseSearchType"`
 }
 
+type RetrieveError struct {
+	AssociationId string `json:"associationId" xml:"associationId"`
+	Code          string `json:"code" xml:"code"`
+	Message       string `json:"message" xml:"message"`
+}
+
 type RetrieveRequest struct {
 	AssistantId            string                  `json:"assistantId" xml:"assistantId"`
 	RetrievalConfiguration *RetrievalConfiguration `json:"retrievalConfiguration" xml:"retrievalConfiguration"`
@@ -1938,6 +2082,7 @@ type RetrieveRequest struct {
 }
 
 type RetrieveResponse struct {
+	Errors  RetrieveErrorList  `json:"errors" xml:"errors"`
 	Results RetrieveResultList `json:"results" xml:"results"`
 }
 
@@ -2059,7 +2204,8 @@ type SendMessageResponse struct {
 }
 
 type ServerSideEncryptionConfiguration struct {
-	KmsKeyId string `json:"kmsKeyId" xml:"kmsKeyId"`
+	KmsKeyId       string            `json:"kmsKeyId" xml:"kmsKeyId"`
+	ReplicaKmsKeys ReplicaKmsKeyList `json:"replicaKmsKeys" xml:"replicaKmsKeys"`
 }
 
 type SessionData struct {
@@ -2127,6 +2273,7 @@ type SpanAttributes struct {
 	InitialContactId           string                      `json:"initialContactId" xml:"initialContactId"`
 	InputMessages              SpanMessageList             `json:"inputMessages" xml:"inputMessages"`
 	InstanceArn                string                      `json:"instanceArn" xml:"instanceArn"`
+	InteractionMode            string                      `json:"interactionMode" xml:"interactionMode"`
 	OperationName              string                      `json:"operationName" xml:"operationName"`
 	OutputMessages             SpanMessageList             `json:"outputMessages" xml:"outputMessages"`
 	PromptArn                  string                      `json:"promptArn" xml:"promptArn"`
@@ -2139,8 +2286,10 @@ type SpanAttributes struct {
 	RequestModel               string                      `json:"requestModel" xml:"requestModel"`
 	ResponseFinishReasons      SpanFinishReasonList        `json:"responseFinishReasons" xml:"responseFinishReasons"`
 	ResponseModel              string                      `json:"responseModel" xml:"responseModel"`
+	ReturnReason               string                      `json:"returnReason" xml:"returnReason"`
 	SessionName                string                      `json:"sessionName" xml:"sessionName"`
 	SystemInstructions         SpanMessageValueList        `json:"systemInstructions" xml:"systemInstructions"`
+	TargetAgentId              string                      `json:"targetAgentId" xml:"targetAgentId"`
 	Temperature                float32                     `json:"temperature" xml:"temperature"`
 	TimeToFirstTokenMs         int32                       `json:"timeToFirstTokenMs" xml:"timeToFirstTokenMs"`
 	TopP                       float32                     `json:"topP" xml:"topP"`
@@ -2556,6 +2705,8 @@ type ContentAssociationSummaryList []*ContentAssociationSummary
 
 type ContentSummaryList []*ContentSummary
 
+type ContextConfigurationList []*ContextConfigurationEntry
+
 type DataSummaryList []*DataSummary
 
 type EmailHeaders []*EmailHeader
@@ -2590,6 +2741,8 @@ type Highlights []*Highlight
 
 type ImportJobList []*ImportJobSummary
 
+type JSONDocumentList []interface{}
+
 type KnowledgeBaseList []*KnowledgeBaseSummary
 
 type MessageList []*MessageOutput
@@ -2616,6 +2769,10 @@ type MessageTemplateVersionSummaryList []*MessageTemplateVersionSummary
 
 type ModelSummaryList []*ModelSummary
 
+type MultiAgentConfigurationList []interface{}
+
+type MultiAgentExampleList []string
+
 type NotifyRecommendationsReceivedErrorList []*NotifyRecommendationsReceivedError
 
 type ObjectFieldsList []string
@@ -2623,6 +2780,8 @@ type ObjectFieldsList []string
 type OrConditions []interface{}
 
 type OrchestratorConfigurationList []*OrchestratorConfigurationEntry
+
+type ProfileRecommendations []*ProfileRecommendation
 
 type QueryConditionExpression []interface{}
 
@@ -2646,7 +2805,11 @@ type RecommendationList []*RecommendationData
 
 type RecommendationTriggerList []*RecommendationTrigger
 
+type ReplicaKmsKeyList []*ReplicaKmsKey
+
 type RetrievalFilterList []interface{}
+
+type RetrieveErrorList []*RetrieveError
 
 type RetrieveResultList []*RetrieveResult
 
@@ -2688,6 +2851,10 @@ type WhatsAppMessageTemplateComponents []string
 
 type AIAgentConfigurationMap map[string]*AIAgentConfigurationData
 
+type CalculatedAttributes map[string]string
+
+type CaseAttributes map[string]string
+
 type ContactAttributes map[string]string
 
 type ContentMetadata map[string]string
@@ -2698,11 +2865,15 @@ type Headers map[string]string
 
 type MessageMetadata map[string]string
 
+type ProfileCatalogItemAttributes map[string]string
+
 type Tags map[string]string
 
 type AIAgentConfiguration interface{}
 
 type AIPromptTemplateConfiguration interface{}
+
+type AgentTarget interface{}
 
 type AssistantAssociationInputData interface{}
 
@@ -2716,9 +2887,13 @@ type ContentAssociationContents interface{}
 
 type ContentFeedbackData interface{}
 
+type ContextFulfillmentConfiguration interface{}
+
 type DataDetails interface{}
 
 type DataReference interface{}
+
+type DestinationTypeConfiguration interface{}
 
 type JSONDocument interface{}
 
@@ -2735,6 +2910,8 @@ type MessageTemplateContentProvider interface{}
 type MessageTemplateSourceConfiguration interface{}
 
 type MessageTemplateSourceConfigurationSummary interface{}
+
+type MultiAgentConfiguration interface{}
 
 type OrCondition interface{}
 

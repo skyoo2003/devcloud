@@ -6,6 +6,54 @@ import (
 	"time"
 )
 
+type AcknowledgeDeadLetterQueueRecordsErrorEntry struct {
+	ErrorCode     string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage  string `json:"errorMessage" xml:"ErrorMessage"`
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type AcknowledgeDeadLetterQueueRecordsInput struct {
+	Entries  AcknowledgeDeadLetterQueueRecordsRequestEntryList `json:"entries" xml:"Entries"`
+	QueueARN string                                            `json:"queueARN" xml:"QueueARN"`
+}
+
+type AcknowledgeDeadLetterQueueRecordsOutput struct {
+	Failed     AcknowledgeDeadLetterQueueRecordsErrorEntryList  `json:"failed" xml:"Failed"`
+	Successful AcknowledgeDeadLetterQueueRecordsResultEntryList `json:"successful" xml:"Successful"`
+}
+
+type AcknowledgeDeadLetterQueueRecordsRequestEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type AcknowledgeDeadLetterQueueRecordsResultEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type AcknowledgeQueueRecordsErrorEntry struct {
+	ErrorCode     string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage  string `json:"errorMessage" xml:"ErrorMessage"`
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type AcknowledgeQueueRecordsInput struct {
+	Entries  AcknowledgeQueueRecordsRequestEntryList `json:"entries" xml:"Entries"`
+	QueueARN string                                  `json:"queueARN" xml:"QueueARN"`
+}
+
+type AcknowledgeQueueRecordsOutput struct {
+	Failed     AcknowledgeQueueRecordsErrorEntryList  `json:"failed" xml:"Failed"`
+	Successful AcknowledgeQueueRecordsResultEntryList `json:"successful" xml:"Successful"`
+}
+
+type AcknowledgeQueueRecordsRequestEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type AcknowledgeQueueRecordsResultEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
 type AddTagsToStreamInput struct {
 	StreamARN  string `json:"streamARN" xml:"StreamARN"`
 	StreamId   string `json:"streamId" xml:"StreamId"`
@@ -13,10 +61,77 @@ type AddTagsToStreamInput struct {
 	Tags       TagMap `json:"tags" xml:"Tags"`
 }
 
+type ChannelDescription struct {
+	ChannelARN                       string                          `json:"channelARN" xml:"ChannelARN"`
+	ChannelCreationTimestamp         time.Time                       `json:"channelCreationTimestamp" xml:"ChannelCreationTimestamp"`
+	ChannelId                        string                          `json:"channelId" xml:"ChannelId"`
+	ChannelName                      string                          `json:"channelName" xml:"ChannelName"`
+	ChannelStatus                    string                          `json:"channelStatus" xml:"ChannelStatus"`
+	ChannelStatusReason              string                          `json:"channelStatusReason" xml:"ChannelStatusReason"`
+	EncryptionConfiguration          *ChannelEncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	LoggingConfiguration             *ChannelLoggingConfiguration    `json:"loggingConfiguration" xml:"LoggingConfiguration"`
+	S3DestinationConfiguration       *S3DestinationDescription       `json:"s3DestinationConfiguration" xml:"S3DestinationConfiguration"`
+	S3TablesDestinationConfiguration *S3TablesDestinationDescription `json:"s3TablesDestinationConfiguration" xml:"S3TablesDestinationConfiguration"`
+	ServiceExecutionRoleARN          string                          `json:"serviceExecutionRoleARN" xml:"ServiceExecutionRoleARN"`
+	StreamConfigurationList          ChannelStreamDescriptionList    `json:"streamConfigurationList" xml:"StreamConfigurationList"`
+}
+
+type ChannelEncryptionConfiguration struct {
+	EncryptionType string `json:"encryptionType" xml:"EncryptionType"`
+	KeyId          string `json:"keyId" xml:"KeyId"`
+}
+
+type ChannelLoggingConfiguration struct {
+	CloudWatchLogs *CloudWatchLogs `json:"cloudWatchLogs" xml:"CloudWatchLogs"`
+}
+
+type ChannelLoggingUpdateInput struct {
+	CloudWatchLogs *CloudWatchLogsUpdateInput `json:"cloudWatchLogs" xml:"CloudWatchLogs"`
+}
+
+type ChannelStreamConfiguration struct {
+	RecordConfiguration *RecordConfiguration `json:"recordConfiguration" xml:"RecordConfiguration"`
+	StreamARN           string               `json:"streamARN" xml:"StreamARN"`
+}
+
+type ChannelStreamDescription struct {
+	RecordConfiguration     *RecordConfiguration `json:"recordConfiguration" xml:"RecordConfiguration"`
+	StreamARN               string               `json:"streamARN" xml:"StreamARN"`
+	StreamCreationTimestamp time.Time            `json:"streamCreationTimestamp" xml:"StreamCreationTimestamp"`
+}
+
+type ChannelStreamIdentifier struct {
+	StreamARN               string    `json:"streamARN" xml:"StreamARN"`
+	StreamCreationTimestamp time.Time `json:"streamCreationTimestamp" xml:"StreamCreationTimestamp"`
+}
+
+type ChannelSummary struct {
+	ChannelARN               string                      `json:"channelARN" xml:"ChannelARN"`
+	ChannelCreationTimestamp time.Time                   `json:"channelCreationTimestamp" xml:"ChannelCreationTimestamp"`
+	ChannelDestinationType   string                      `json:"channelDestinationType" xml:"ChannelDestinationType"`
+	ChannelId                string                      `json:"channelId" xml:"ChannelId"`
+	ChannelName              string                      `json:"channelName" xml:"ChannelName"`
+	ChannelStatus            string                      `json:"channelStatus" xml:"ChannelStatus"`
+	ChannelStatusReason      string                      `json:"channelStatusReason" xml:"ChannelStatusReason"`
+	Streams                  ChannelStreamIdentifierList `json:"streams" xml:"Streams"`
+}
+
 type ChildShard struct {
 	HashKeyRange *HashKeyRange `json:"hashKeyRange" xml:"HashKeyRange"`
 	ParentShards ShardIdList   `json:"parentShards" xml:"ParentShards"`
 	ShardId      string        `json:"shardId" xml:"ShardId"`
+}
+
+type CloudWatchLogs struct {
+	Enabled       bool   `json:"enabled" xml:"Enabled"`
+	LogGroupName  string `json:"logGroupName" xml:"LogGroupName"`
+	LogStreamName string `json:"logStreamName" xml:"LogStreamName"`
+}
+
+type CloudWatchLogsUpdateInput struct {
+	Enabled       bool   `json:"enabled" xml:"Enabled"`
+	LogGroupName  string `json:"logGroupName" xml:"LogGroupName"`
+	LogStreamName string `json:"logStreamName" xml:"LogStreamName"`
 }
 
 type Consumer struct {
@@ -34,13 +149,51 @@ type ConsumerDescription struct {
 	StreamARN                 string    `json:"streamARN" xml:"StreamARN"`
 }
 
+type CreateChannelInput struct {
+	ChannelName                      string                            `json:"channelName" xml:"ChannelName"`
+	EncryptionConfiguration          *ChannelEncryptionConfiguration   `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	LoggingConfiguration             *ChannelLoggingConfiguration      `json:"loggingConfiguration" xml:"LoggingConfiguration"`
+	S3DestinationConfiguration       *S3DestinationConfiguration       `json:"s3DestinationConfiguration" xml:"S3DestinationConfiguration"`
+	S3TablesDestinationConfiguration *S3TablesDestinationConfiguration `json:"s3TablesDestinationConfiguration" xml:"S3TablesDestinationConfiguration"`
+	ServiceExecutionRoleARN          string                            `json:"serviceExecutionRoleARN" xml:"ServiceExecutionRoleARN"`
+	StreamConfigurationList          ChannelStreamConfigurationList    `json:"streamConfigurationList" xml:"StreamConfigurationList"`
+	Tags                             TagMap                            `json:"tags" xml:"Tags"`
+}
+
+type CreateChannelOutput struct {
+	ChannelDescription *ChannelDescription `json:"channelDescription" xml:"ChannelDescription"`
+}
+
+type CreateQueueInput struct {
+	QueueAttributes         *QueueAttributes             `json:"queueAttributes" xml:"QueueAttributes"`
+	QueueName               string                       `json:"queueName" xml:"QueueName"`
+	StreamConfigurationList QueueStreamConfigurationList `json:"streamConfigurationList" xml:"StreamConfigurationList"`
+	Tags                    TagMap                       `json:"tags" xml:"Tags"`
+}
+
+type CreateQueueOutput struct {
+	QueueDescription *QueueDescription `json:"queueDescription" xml:"QueueDescription"`
+}
+
 type CreateStreamInput struct {
-	MaxRecordSizeInKiB  int32              `json:"maxRecordSizeInKiB" xml:"MaxRecordSizeInKiB"`
-	ShardCount          int32              `json:"shardCount" xml:"ShardCount"`
-	StreamModeDetails   *StreamModeDetails `json:"streamModeDetails" xml:"StreamModeDetails"`
-	StreamName          string             `json:"streamName" xml:"StreamName"`
-	Tags                TagMap             `json:"tags" xml:"Tags"`
-	WarmThroughputMiBps int32              `json:"warmThroughputMiBps" xml:"WarmThroughputMiBps"`
+	MaxRecordSizeInKiB         int32              `json:"maxRecordSizeInKiB" xml:"MaxRecordSizeInKiB"`
+	RecordDistributionStrategy string             `json:"recordDistributionStrategy" xml:"RecordDistributionStrategy"`
+	ShardCount                 int32              `json:"shardCount" xml:"ShardCount"`
+	StreamModeDetails          *StreamModeDetails `json:"streamModeDetails" xml:"StreamModeDetails"`
+	StreamName                 string             `json:"streamName" xml:"StreamName"`
+	Tags                       TagMap             `json:"tags" xml:"Tags"`
+	WarmThroughputMiBps        int32              `json:"warmThroughputMiBps" xml:"WarmThroughputMiBps"`
+}
+
+type DeadLetterConfiguration struct {
+	MaxReceiveCount int32  `json:"maxReceiveCount" xml:"MaxReceiveCount"`
+	TargetType      string `json:"targetType" xml:"TargetType"`
+}
+
+type DeadLetterQueueS3Configuration struct {
+	BucketARN           string `json:"bucketARN" xml:"BucketARN"`
+	ErrorOutputPrefix   string `json:"errorOutputPrefix" xml:"ErrorOutputPrefix"`
+	ExpectedBucketOwner string `json:"expectedBucketOwner" xml:"ExpectedBucketOwner"`
 }
 
 type DecreaseStreamRetentionPeriodInput struct {
@@ -48,6 +201,14 @@ type DecreaseStreamRetentionPeriodInput struct {
 	StreamARN            string `json:"streamARN" xml:"StreamARN"`
 	StreamId             string `json:"streamId" xml:"StreamId"`
 	StreamName           string `json:"streamName" xml:"StreamName"`
+}
+
+type DeleteChannelInput struct {
+	ChannelARN string `json:"channelARN" xml:"ChannelARN"`
+}
+
+type DeleteQueueInput struct {
+	QueueARN string `json:"queueARN" xml:"QueueARN"`
 }
 
 type DeleteResourcePolicyInput struct {
@@ -76,14 +237,32 @@ type DescribeAccountSettingsOutput struct {
 	MinimumThroughputBillingCommitment *MinimumThroughputBillingCommitmentOutput `json:"minimumThroughputBillingCommitment" xml:"MinimumThroughputBillingCommitment"`
 }
 
+type DescribeChannelInput struct {
+	ChannelARN string `json:"channelARN" xml:"ChannelARN"`
+}
+
+type DescribeChannelOutput struct {
+	ChannelDescription *ChannelDescription `json:"channelDescription" xml:"ChannelDescription"`
+}
+
 type DescribeLimitsInput struct {
 }
 
 type DescribeLimitsOutput struct {
+	ChannelCount             int32 `json:"channelCount" xml:"ChannelCount"`
+	ChannelCountLimit        int32 `json:"channelCountLimit" xml:"ChannelCountLimit"`
 	OnDemandStreamCount      int32 `json:"onDemandStreamCount" xml:"OnDemandStreamCount"`
 	OnDemandStreamCountLimit int32 `json:"onDemandStreamCountLimit" xml:"OnDemandStreamCountLimit"`
 	OpenShardCount           int32 `json:"openShardCount" xml:"OpenShardCount"`
 	ShardLimit               int32 `json:"shardLimit" xml:"ShardLimit"`
+}
+
+type DescribeQueueInput struct {
+	QueueARN string `json:"queueARN" xml:"QueueARN"`
+}
+
+type DescribeQueueOutput struct {
+	QueueDescription *QueueDescription `json:"queueDescription" xml:"QueueDescription"`
 }
 
 type DescribeStreamConsumerInput struct {
@@ -145,6 +324,7 @@ type EnhancedMonitoringOutput struct {
 }
 
 type GetRecordsInput struct {
+	DryRun        bool   `json:"dryRun" xml:"DryRun"`
 	Limit         int32  `json:"limit" xml:"Limit"`
 	ShardIterator string `json:"shardIterator" xml:"ShardIterator"`
 	StreamARN     string `json:"streamARN" xml:"StreamARN"`
@@ -168,6 +348,7 @@ type GetResourcePolicyOutput struct {
 }
 
 type GetShardIteratorInput struct {
+	DryRun                 bool      `json:"dryRun" xml:"DryRun"`
 	ShardId                string    `json:"shardId" xml:"ShardId"`
 	ShardIteratorType      string    `json:"shardIteratorType" xml:"ShardIteratorType"`
 	StartingSequenceNumber string    `json:"startingSequenceNumber" xml:"StartingSequenceNumber"`
@@ -191,6 +372,28 @@ type IncreaseStreamRetentionPeriodInput struct {
 	StreamARN            string `json:"streamARN" xml:"StreamARN"`
 	StreamId             string `json:"streamId" xml:"StreamId"`
 	StreamName           string `json:"streamName" xml:"StreamName"`
+}
+
+type ListChannelsInput struct {
+	MaxResults   int32            `json:"maxResults" xml:"MaxResults"`
+	NextToken    string           `json:"nextToken" xml:"NextToken"`
+	StreamFilter StreamFilterList `json:"streamFilter" xml:"StreamFilter"`
+}
+
+type ListChannelsOutput struct {
+	ChannelSummaries ChannelSummaryList `json:"channelSummaries" xml:"ChannelSummaries"`
+	NextToken        string             `json:"nextToken" xml:"NextToken"`
+}
+
+type ListQueuesInput struct {
+	MaxResults   int32                 `json:"maxResults" xml:"MaxResults"`
+	NextToken    string                `json:"nextToken" xml:"NextToken"`
+	StreamFilter QueueStreamFilterList `json:"streamFilter" xml:"StreamFilter"`
+}
+
+type ListQueuesOutput struct {
+	NextToken      string           `json:"nextToken" xml:"NextToken"`
+	QueueSummaries QueueSummaryList `json:"queueSummaries" xml:"QueueSummaries"`
 }
 
 type ListShardsInput struct {
@@ -276,8 +479,18 @@ type MinimumThroughputBillingCommitmentOutput struct {
 	Status               string    `json:"status" xml:"Status"`
 }
 
+type PartitionField struct {
+	SourceName string `json:"sourceName" xml:"SourceName"`
+	Transform  string `json:"transform" xml:"Transform"`
+}
+
+type PartitionSpec struct {
+	PartitionFields PartitionFieldList `json:"partitionFields" xml:"PartitionFields"`
+}
+
 type PutRecordInput struct {
 	Data                      []byte `json:"data" xml:"Data"`
+	DryRun                    bool   `json:"dryRun" xml:"DryRun"`
 	ExplicitHashKey           string `json:"explicitHashKey" xml:"ExplicitHashKey"`
 	PartitionKey              string `json:"partitionKey" xml:"PartitionKey"`
 	SequenceNumberForOrdering string `json:"sequenceNumberForOrdering" xml:"SequenceNumberForOrdering"`
@@ -293,6 +506,7 @@ type PutRecordOutput struct {
 }
 
 type PutRecordsInput struct {
+	DryRun     bool                       `json:"dryRun" xml:"DryRun"`
 	Records    PutRecordsRequestEntryList `json:"records" xml:"Records"`
 	StreamARN  string                     `json:"streamARN" xml:"StreamARN"`
 	StreamId   string                     `json:"streamId" xml:"StreamId"`
@@ -324,12 +538,91 @@ type PutResourcePolicyInput struct {
 	StreamId    string `json:"streamId" xml:"StreamId"`
 }
 
+type QueueAttributes struct {
+	DeadLetterConfiguration  *DeadLetterConfiguration `json:"deadLetterConfiguration" xml:"DeadLetterConfiguration"`
+	VisibilityTimeoutSeconds int32                    `json:"visibilityTimeoutSeconds" xml:"VisibilityTimeoutSeconds"`
+}
+
+type QueueDescription struct {
+	QueueARN                string                       `json:"queueARN" xml:"QueueARN"`
+	QueueAttributes         *QueueAttributes             `json:"queueAttributes" xml:"QueueAttributes"`
+	QueueCreationTimestamp  time.Time                    `json:"queueCreationTimestamp" xml:"QueueCreationTimestamp"`
+	QueueName               string                       `json:"queueName" xml:"QueueName"`
+	QueueStatus             string                       `json:"queueStatus" xml:"QueueStatus"`
+	StreamConfigurationList QueueStreamConfigurationList `json:"streamConfigurationList" xml:"StreamConfigurationList"`
+}
+
+type QueueRecord struct {
+	ApproximateArrivalTimestamp time.Time `json:"approximateArrivalTimestamp" xml:"ApproximateArrivalTimestamp"`
+	Data                        []byte    `json:"data" xml:"Data"`
+	FirstReceiveTimestamp       time.Time `json:"firstReceiveTimestamp" xml:"FirstReceiveTimestamp"`
+	PartitionKey                string    `json:"partitionKey" xml:"PartitionKey"`
+	ReceiptHandle               string    `json:"receiptHandle" xml:"ReceiptHandle"`
+	ReceiveCount                int32     `json:"receiveCount" xml:"ReceiveCount"`
+	RecordId                    string    `json:"recordId" xml:"RecordId"`
+}
+
+type QueueStartingPosition struct {
+	Timestamp time.Time `json:"timestamp" xml:"Timestamp"`
+	Type      string    `json:"type" xml:"Type"`
+}
+
+type QueueStreamConfiguration struct {
+	StartingPosition *QueueStartingPosition `json:"startingPosition" xml:"StartingPosition"`
+	StreamARN        string                 `json:"streamARN" xml:"StreamARN"`
+}
+
+type QueueStreamFilter struct {
+	StreamARN               string    `json:"streamARN" xml:"StreamARN"`
+	StreamCreationTimestamp time.Time `json:"streamCreationTimestamp" xml:"StreamCreationTimestamp"`
+}
+
+type QueueStreamIdentifier struct {
+	StreamARN               string    `json:"streamARN" xml:"StreamARN"`
+	StreamCreationTimestamp time.Time `json:"streamCreationTimestamp" xml:"StreamCreationTimestamp"`
+}
+
+type QueueSummary struct {
+	QueueARN               string                    `json:"queueARN" xml:"QueueARN"`
+	QueueCreationTimestamp time.Time                 `json:"queueCreationTimestamp" xml:"QueueCreationTimestamp"`
+	QueueName              string                    `json:"queueName" xml:"QueueName"`
+	QueueStatus            string                    `json:"queueStatus" xml:"QueueStatus"`
+	Streams                QueueStreamIdentifierList `json:"streams" xml:"Streams"`
+}
+
+type ReceiveDeadLetterQueueRecordsInput struct {
+	Limit                    int32  `json:"limit" xml:"Limit"`
+	QueueARN                 string `json:"queueARN" xml:"QueueARN"`
+	VisibilityTimeoutSeconds int32  `json:"visibilityTimeoutSeconds" xml:"VisibilityTimeoutSeconds"`
+	WaitTimeSeconds          int32  `json:"waitTimeSeconds" xml:"WaitTimeSeconds"`
+}
+
+type ReceiveDeadLetterQueueRecordsOutput struct {
+	QueueRecords QueueRecordList `json:"queueRecords" xml:"QueueRecords"`
+}
+
+type ReceiveQueueRecordsInput struct {
+	Limit                    int32  `json:"limit" xml:"Limit"`
+	QueueARN                 string `json:"queueARN" xml:"QueueARN"`
+	VisibilityTimeoutSeconds int32  `json:"visibilityTimeoutSeconds" xml:"VisibilityTimeoutSeconds"`
+	WaitTimeSeconds          int32  `json:"waitTimeSeconds" xml:"WaitTimeSeconds"`
+}
+
+type ReceiveQueueRecordsOutput struct {
+	QueueRecords QueueRecordList `json:"queueRecords" xml:"QueueRecords"`
+}
+
 type Record struct {
 	ApproximateArrivalTimestamp time.Time `json:"approximateArrivalTimestamp" xml:"ApproximateArrivalTimestamp"`
 	Data                        []byte    `json:"data" xml:"Data"`
 	EncryptionType              string    `json:"encryptionType" xml:"EncryptionType"`
 	PartitionKey                string    `json:"partitionKey" xml:"PartitionKey"`
 	SequenceNumber              string    `json:"sequenceNumber" xml:"SequenceNumber"`
+}
+
+type RecordConfiguration struct {
+	GSRSchemaARN     string `json:"gSRSchemaARN" xml:"GSRSchemaARN"`
+	RecordFormatType string `json:"recordFormatType" xml:"RecordFormatType"`
 }
 
 type RegisterStreamConsumerInput struct {
@@ -348,6 +641,78 @@ type RemoveTagsFromStreamInput struct {
 	StreamId   string     `json:"streamId" xml:"StreamId"`
 	StreamName string     `json:"streamName" xml:"StreamName"`
 	TagKeys    TagKeyList `json:"tagKeys" xml:"TagKeys"`
+}
+
+type RestoreDeadLetterQueueRecordsErrorEntry struct {
+	ErrorCode     string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage  string `json:"errorMessage" xml:"ErrorMessage"`
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type RestoreDeadLetterQueueRecordsInput struct {
+	Entries  RestoreDeadLetterQueueRecordsRequestEntryList `json:"entries" xml:"Entries"`
+	QueueARN string                                        `json:"queueARN" xml:"QueueARN"`
+}
+
+type RestoreDeadLetterQueueRecordsOutput struct {
+	Failed     RestoreDeadLetterQueueRecordsErrorEntryList  `json:"failed" xml:"Failed"`
+	Successful RestoreDeadLetterQueueRecordsResultEntryList `json:"successful" xml:"Successful"`
+}
+
+type RestoreDeadLetterQueueRecordsRequestEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type RestoreDeadLetterQueueRecordsResultEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type S3DestinationConfiguration struct {
+	DataFreshnessInSeconds         int32                           `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+	DeadLetterQueueS3Configuration *DeadLetterQueueS3Configuration `json:"deadLetterQueueS3Configuration" xml:"DeadLetterQueueS3Configuration"`
+	StorageConfiguration           *S3StorageConfiguration         `json:"storageConfiguration" xml:"StorageConfiguration"`
+}
+
+type S3DestinationDescription struct {
+	DataFreshnessInSeconds         int32                           `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+	DeadLetterQueueS3Configuration *DeadLetterQueueS3Configuration `json:"deadLetterQueueS3Configuration" xml:"DeadLetterQueueS3Configuration"`
+	StorageConfiguration           *S3StorageConfiguration         `json:"storageConfiguration" xml:"StorageConfiguration"`
+}
+
+type S3DestinationUpdateInput struct {
+	DataFreshnessInSeconds int32 `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+}
+
+type S3StorageConfiguration struct {
+	BucketARN           string `json:"bucketARN" xml:"BucketARN"`
+	CompressionType     string `json:"compressionType" xml:"CompressionType"`
+	ExpectedBucketOwner string `json:"expectedBucketOwner" xml:"ExpectedBucketOwner"`
+	OutputKeyTemplate   string `json:"outputKeyTemplate" xml:"OutputKeyTemplate"`
+	StorageClass        string `json:"storageClass" xml:"StorageClass"`
+}
+
+type S3TablesConfiguration struct {
+	CompressionType string         `json:"compressionType" xml:"CompressionType"`
+	Namespace       string         `json:"namespace" xml:"Namespace"`
+	PartitionSpec   *PartitionSpec `json:"partitionSpec" xml:"PartitionSpec"`
+	TableBucketARN  string         `json:"tableBucketARN" xml:"TableBucketARN"`
+	TableName       string         `json:"tableName" xml:"TableName"`
+}
+
+type S3TablesDestinationConfiguration struct {
+	DataFreshnessInSeconds         int32                           `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+	DeadLetterQueueS3Configuration *DeadLetterQueueS3Configuration `json:"deadLetterQueueS3Configuration" xml:"DeadLetterQueueS3Configuration"`
+	S3TablesConfigurationList      S3TablesConfigurationList       `json:"s3TablesConfigurationList" xml:"S3TablesConfigurationList"`
+}
+
+type S3TablesDestinationDescription struct {
+	DataFreshnessInSeconds         int32                           `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
+	DeadLetterQueueS3Configuration *DeadLetterQueueS3Configuration `json:"deadLetterQueueS3Configuration" xml:"DeadLetterQueueS3Configuration"`
+	S3TablesConfigurationList      S3TablesConfigurationList       `json:"s3TablesConfigurationList" xml:"S3TablesConfigurationList"`
+}
+
+type S3TablesDestinationUpdateInput struct {
+	DataFreshnessInSeconds int32 `json:"dataFreshnessInSeconds" xml:"DataFreshnessInSeconds"`
 }
 
 type SequenceNumberRange struct {
@@ -417,20 +782,28 @@ type StreamDescription struct {
 }
 
 type StreamDescriptionSummary struct {
-	ConsumerCount           int32                  `json:"consumerCount" xml:"ConsumerCount"`
-	EncryptionType          string                 `json:"encryptionType" xml:"EncryptionType"`
-	EnhancedMonitoring      EnhancedMonitoringList `json:"enhancedMonitoring" xml:"EnhancedMonitoring"`
-	KeyId                   string                 `json:"keyId" xml:"KeyId"`
-	MaxRecordSizeInKiB      int32                  `json:"maxRecordSizeInKiB" xml:"MaxRecordSizeInKiB"`
-	OpenShardCount          int32                  `json:"openShardCount" xml:"OpenShardCount"`
-	RetentionPeriodHours    int32                  `json:"retentionPeriodHours" xml:"RetentionPeriodHours"`
-	StreamARN               string                 `json:"streamARN" xml:"StreamARN"`
-	StreamCreationTimestamp time.Time              `json:"streamCreationTimestamp" xml:"StreamCreationTimestamp"`
-	StreamId                string                 `json:"streamId" xml:"StreamId"`
-	StreamModeDetails       *StreamModeDetails     `json:"streamModeDetails" xml:"StreamModeDetails"`
-	StreamName              string                 `json:"streamName" xml:"StreamName"`
-	StreamStatus            string                 `json:"streamStatus" xml:"StreamStatus"`
-	WarmThroughput          *WarmThroughputObject  `json:"warmThroughput" xml:"WarmThroughput"`
+	ChannelCount               int32                  `json:"channelCount" xml:"ChannelCount"`
+	ConsumerCount              int32                  `json:"consumerCount" xml:"ConsumerCount"`
+	EncryptionType             string                 `json:"encryptionType" xml:"EncryptionType"`
+	EnhancedMonitoring         EnhancedMonitoringList `json:"enhancedMonitoring" xml:"EnhancedMonitoring"`
+	KeyId                      string                 `json:"keyId" xml:"KeyId"`
+	MaxRecordSizeInKiB         int32                  `json:"maxRecordSizeInKiB" xml:"MaxRecordSizeInKiB"`
+	OpenShardCount             int32                  `json:"openShardCount" xml:"OpenShardCount"`
+	QueueCount                 int32                  `json:"queueCount" xml:"QueueCount"`
+	RecordDistributionStrategy string                 `json:"recordDistributionStrategy" xml:"RecordDistributionStrategy"`
+	RetentionPeriodHours       int32                  `json:"retentionPeriodHours" xml:"RetentionPeriodHours"`
+	StreamARN                  string                 `json:"streamARN" xml:"StreamARN"`
+	StreamCreationTimestamp    time.Time              `json:"streamCreationTimestamp" xml:"StreamCreationTimestamp"`
+	StreamId                   string                 `json:"streamId" xml:"StreamId"`
+	StreamModeDetails          *StreamModeDetails     `json:"streamModeDetails" xml:"StreamModeDetails"`
+	StreamName                 string                 `json:"streamName" xml:"StreamName"`
+	StreamStatus               string                 `json:"streamStatus" xml:"StreamStatus"`
+	WarmThroughput             *WarmThroughputObject  `json:"warmThroughput" xml:"WarmThroughput"`
+}
+
+type StreamFilter struct {
+	StreamARN               string    `json:"streamARN" xml:"StreamARN"`
+	StreamCreationTimestamp time.Time `json:"streamCreationTimestamp" xml:"StreamCreationTimestamp"`
 }
 
 type StreamModeDetails struct {
@@ -454,6 +827,7 @@ type SubscribeToShardEvent struct {
 
 type SubscribeToShardInput struct {
 	ConsumerARN      string            `json:"consumerARN" xml:"ConsumerARN"`
+	DryRun           bool              `json:"dryRun" xml:"DryRun"`
 	ShardId          string            `json:"shardId" xml:"ShardId"`
 	StartingPosition *StartingPosition `json:"startingPosition" xml:"StartingPosition"`
 	StreamId         string            `json:"streamId" xml:"StreamId"`
@@ -488,10 +862,80 @@ type UpdateAccountSettingsOutput struct {
 	MinimumThroughputBillingCommitment *MinimumThroughputBillingCommitmentOutput `json:"minimumThroughputBillingCommitment" xml:"MinimumThroughputBillingCommitment"`
 }
 
+type UpdateChannelInput struct {
+	ChannelARN                       string                          `json:"channelARN" xml:"ChannelARN"`
+	LoggingConfiguration             *ChannelLoggingUpdateInput      `json:"loggingConfiguration" xml:"LoggingConfiguration"`
+	S3DestinationConfiguration       *S3DestinationUpdateInput       `json:"s3DestinationConfiguration" xml:"S3DestinationConfiguration"`
+	S3TablesDestinationConfiguration *S3TablesDestinationUpdateInput `json:"s3TablesDestinationConfiguration" xml:"S3TablesDestinationConfiguration"`
+}
+
+type UpdateChannelOutput struct {
+	ChannelDescription *ChannelDescription `json:"channelDescription" xml:"ChannelDescription"`
+}
+
+type UpdateDeadLetterQueueRecordsVisibilityErrorEntry struct {
+	ErrorCode     string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage  string `json:"errorMessage" xml:"ErrorMessage"`
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type UpdateDeadLetterQueueRecordsVisibilityInput struct {
+	Entries  UpdateDeadLetterQueueRecordsVisibilityRequestEntryList `json:"entries" xml:"Entries"`
+	QueueARN string                                                 `json:"queueARN" xml:"QueueARN"`
+}
+
+type UpdateDeadLetterQueueRecordsVisibilityOutput struct {
+	Failed     UpdateDeadLetterQueueRecordsVisibilityErrorEntryList  `json:"failed" xml:"Failed"`
+	Successful UpdateDeadLetterQueueRecordsVisibilityResultEntryList `json:"successful" xml:"Successful"`
+}
+
+type UpdateDeadLetterQueueRecordsVisibilityRequestEntry struct {
+	ReceiptHandle            string `json:"receiptHandle" xml:"ReceiptHandle"`
+	VisibilityTimeoutSeconds int32  `json:"visibilityTimeoutSeconds" xml:"VisibilityTimeoutSeconds"`
+}
+
+type UpdateDeadLetterQueueRecordsVisibilityResultEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
 type UpdateMaxRecordSizeInput struct {
 	MaxRecordSizeInKiB int32  `json:"maxRecordSizeInKiB" xml:"MaxRecordSizeInKiB"`
 	StreamARN          string `json:"streamARN" xml:"StreamARN"`
 	StreamId           string `json:"streamId" xml:"StreamId"`
+}
+
+type UpdateQueueInput struct {
+	QueueARN        string           `json:"queueARN" xml:"QueueARN"`
+	QueueAttributes *QueueAttributes `json:"queueAttributes" xml:"QueueAttributes"`
+}
+
+type UpdateQueueOutput struct {
+	QueueDescription *QueueDescription `json:"queueDescription" xml:"QueueDescription"`
+}
+
+type UpdateQueueRecordsVisibilityErrorEntry struct {
+	ErrorCode     string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage  string `json:"errorMessage" xml:"ErrorMessage"`
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
+}
+
+type UpdateQueueRecordsVisibilityInput struct {
+	Entries  UpdateQueueRecordsVisibilityRequestEntryList `json:"entries" xml:"Entries"`
+	QueueARN string                                       `json:"queueARN" xml:"QueueARN"`
+}
+
+type UpdateQueueRecordsVisibilityOutput struct {
+	Failed     UpdateQueueRecordsVisibilityErrorEntryList  `json:"failed" xml:"Failed"`
+	Successful UpdateQueueRecordsVisibilityResultEntryList `json:"successful" xml:"Successful"`
+}
+
+type UpdateQueueRecordsVisibilityRequestEntry struct {
+	ReceiptHandle            string `json:"receiptHandle" xml:"ReceiptHandle"`
+	VisibilityTimeoutSeconds int32  `json:"visibilityTimeoutSeconds" xml:"VisibilityTimeoutSeconds"`
+}
+
+type UpdateQueueRecordsVisibilityResultEntry struct {
+	ReceiptHandle string `json:"receiptHandle" xml:"ReceiptHandle"`
 }
 
 type UpdateShardCountInput struct {
@@ -516,6 +960,12 @@ type UpdateStreamModeInput struct {
 	WarmThroughputMiBps int32              `json:"warmThroughputMiBps" xml:"WarmThroughputMiBps"`
 }
 
+type UpdateStreamRecordDistributionStrategyInput struct {
+	RecordDistributionStrategy string `json:"recordDistributionStrategy" xml:"RecordDistributionStrategy"`
+	StreamARN                  string `json:"streamARN" xml:"StreamARN"`
+	StreamId                   string `json:"streamId" xml:"StreamId"`
+}
+
 type UpdateStreamWarmThroughputInput struct {
 	StreamARN           string `json:"streamARN" xml:"StreamARN"`
 	StreamId            string `json:"streamId" xml:"StreamId"`
@@ -534,6 +984,26 @@ type WarmThroughputObject struct {
 	TargetMiBps  int32 `json:"targetMiBps" xml:"TargetMiBps"`
 }
 
+type AcknowledgeDeadLetterQueueRecordsErrorEntryList []*AcknowledgeDeadLetterQueueRecordsErrorEntry
+
+type AcknowledgeDeadLetterQueueRecordsRequestEntryList []*AcknowledgeDeadLetterQueueRecordsRequestEntry
+
+type AcknowledgeDeadLetterQueueRecordsResultEntryList []*AcknowledgeDeadLetterQueueRecordsResultEntry
+
+type AcknowledgeQueueRecordsErrorEntryList []*AcknowledgeQueueRecordsErrorEntry
+
+type AcknowledgeQueueRecordsRequestEntryList []*AcknowledgeQueueRecordsRequestEntry
+
+type AcknowledgeQueueRecordsResultEntryList []*AcknowledgeQueueRecordsResultEntry
+
+type ChannelStreamConfigurationList []*ChannelStreamConfiguration
+
+type ChannelStreamDescriptionList []*ChannelStreamDescription
+
+type ChannelStreamIdentifierList []*ChannelStreamIdentifier
+
+type ChannelSummaryList []*ChannelSummary
+
 type ChildShardList []*ChildShard
 
 type ConsumerList []*Consumer
@@ -542,15 +1012,37 @@ type EnhancedMonitoringList []*EnhancedMetrics
 
 type MetricsNameList []string
 
+type PartitionFieldList []*PartitionField
+
 type PutRecordsRequestEntryList []*PutRecordsRequestEntry
 
 type PutRecordsResultEntryList []*PutRecordsResultEntry
 
+type QueueRecordList []*QueueRecord
+
+type QueueStreamConfigurationList []*QueueStreamConfiguration
+
+type QueueStreamFilterList []*QueueStreamFilter
+
+type QueueStreamIdentifierList []*QueueStreamIdentifier
+
+type QueueSummaryList []*QueueSummary
+
 type RecordList []*Record
+
+type RestoreDeadLetterQueueRecordsErrorEntryList []*RestoreDeadLetterQueueRecordsErrorEntry
+
+type RestoreDeadLetterQueueRecordsRequestEntryList []*RestoreDeadLetterQueueRecordsRequestEntry
+
+type RestoreDeadLetterQueueRecordsResultEntryList []*RestoreDeadLetterQueueRecordsResultEntry
+
+type S3TablesConfigurationList []*S3TablesConfiguration
 
 type ShardIdList []string
 
 type ShardList []*Shard
+
+type StreamFilterList []*StreamFilter
 
 type StreamNameList []string
 
@@ -559,6 +1051,18 @@ type StreamSummaryList []*StreamSummary
 type TagKeyList []string
 
 type TagList []*Tag
+
+type UpdateDeadLetterQueueRecordsVisibilityErrorEntryList []*UpdateDeadLetterQueueRecordsVisibilityErrorEntry
+
+type UpdateDeadLetterQueueRecordsVisibilityRequestEntryList []*UpdateDeadLetterQueueRecordsVisibilityRequestEntry
+
+type UpdateDeadLetterQueueRecordsVisibilityResultEntryList []*UpdateDeadLetterQueueRecordsVisibilityResultEntry
+
+type UpdateQueueRecordsVisibilityErrorEntryList []*UpdateQueueRecordsVisibilityErrorEntry
+
+type UpdateQueueRecordsVisibilityRequestEntryList []*UpdateQueueRecordsVisibilityRequestEntry
+
+type UpdateQueueRecordsVisibilityResultEntryList []*UpdateQueueRecordsVisibilityResultEntry
 
 type TagMap map[string]string
 

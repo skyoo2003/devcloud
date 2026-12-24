@@ -156,6 +156,7 @@ type EncryptDataOutput struct {
 	CipherText    string `json:"cipherText" xml:"CipherText"`
 	KeyArn        string `json:"keyArn" xml:"KeyArn"`
 	KeyCheckValue string `json:"keyCheckValue" xml:"KeyCheckValue"`
+	RandomValue   string `json:"randomValue" xml:"RandomValue"`
 }
 
 type GenerateAs2805KekValidationInput struct {
@@ -230,6 +231,7 @@ type GenerateMacOutput struct {
 	KeyArn        string `json:"keyArn" xml:"KeyArn"`
 	KeyCheckValue string `json:"keyCheckValue" xml:"KeyCheckValue"`
 	Mac           string `json:"mac" xml:"Mac"`
+	RandomValue   string `json:"randomValue" xml:"RandomValue"`
 }
 
 type GeneratePinDataInput struct {
@@ -295,6 +297,10 @@ type IncomingDiffieHellmanTr31KeyBlock struct {
 	WrappedKeyBlock                         string      `json:"wrappedKeyBlock" xml:"WrappedKeyBlock"`
 }
 
+type IncomingZkaPekDerivationAttributes struct {
+	RandomValue string `json:"randomValue" xml:"RandomValue"`
+}
+
 type KekValidationRequest struct {
 	DeriveKeyAlgorithm string `json:"deriveKeyAlgorithm" xml:"DeriveKeyAlgorithm"`
 	RandomKeyMaxLength string `json:"randomKeyMaxLength" xml:"RandomKeyMaxLength"`
@@ -318,6 +324,16 @@ type MacAlgorithmEmv struct {
 	SessionKeyDerivationValue interface{} `json:"sessionKeyDerivationValue" xml:"SessionKeyDerivationValue"`
 }
 
+type MacAlgorithmZkaGenerate struct {
+	Algorithm   string `json:"algorithm" xml:"Algorithm"`
+	RandomValue string `json:"randomValue" xml:"RandomValue"`
+}
+
+type MacAlgorithmZkaVerify struct {
+	Algorithm   string `json:"algorithm" xml:"Algorithm"`
+	RandomValue string `json:"randomValue" xml:"RandomValue"`
+}
+
 type MasterCardAttributes struct {
 	ApplicationCryptogram  string `json:"applicationCryptogram" xml:"ApplicationCryptogram"`
 	MajorKeyDerivationMode string `json:"majorKeyDerivationMode" xml:"MajorKeyDerivationMode"`
@@ -327,6 +343,10 @@ type MasterCardAttributes struct {
 
 type OutgoingTr31KeyBlock struct {
 	WrappingKeyIdentifier string `json:"wrappingKeyIdentifier" xml:"WrappingKeyIdentifier"`
+}
+
+type OutgoingZkaPekDerivationAttributes struct {
+	RandomValue string `json:"randomValue" xml:"RandomValue"`
 }
 
 type ReEncryptDataInput struct {
@@ -380,6 +400,11 @@ type SessionKeyVisa struct {
 	PrimaryAccountNumber string `json:"primaryAccountNumber" xml:"PrimaryAccountNumber"`
 }
 
+type StoredPinBlockVerification struct {
+	EncryptedPinBlock string `json:"encryptedPinBlock" xml:"EncryptedPinBlock"`
+	PinBlockFormat    string `json:"pinBlockFormat" xml:"PinBlockFormat"`
+}
+
 type SymmetricEncryptionAttributes struct {
 	InitializationVector string `json:"initializationVector" xml:"InitializationVector"`
 	Mode                 string `json:"mode" xml:"Mode"`
@@ -397,22 +422,25 @@ type TranslateKeyMaterialOutput struct {
 }
 
 type TranslatePinDataInput struct {
-	EncryptedPinBlock             string                         `json:"encryptedPinBlock" xml:"EncryptedPinBlock"`
-	IncomingAs2805Attributes      *As2805PekDerivationAttributes `json:"incomingAs2805Attributes" xml:"IncomingAs2805Attributes"`
-	IncomingDukptAttributes       *DukptDerivationAttributes     `json:"incomingDukptAttributes" xml:"IncomingDukptAttributes"`
-	IncomingKeyIdentifier         string                         `json:"incomingKeyIdentifier" xml:"IncomingKeyIdentifier"`
-	IncomingTranslationAttributes interface{}                    `json:"incomingTranslationAttributes" xml:"IncomingTranslationAttributes"`
-	IncomingWrappedKey            *WrappedKey                    `json:"incomingWrappedKey" xml:"IncomingWrappedKey"`
-	OutgoingDukptAttributes       *DukptDerivationAttributes     `json:"outgoingDukptAttributes" xml:"OutgoingDukptAttributes"`
-	OutgoingKeyIdentifier         string                         `json:"outgoingKeyIdentifier" xml:"OutgoingKeyIdentifier"`
-	OutgoingTranslationAttributes interface{}                    `json:"outgoingTranslationAttributes" xml:"OutgoingTranslationAttributes"`
-	OutgoingWrappedKey            *WrappedKey                    `json:"outgoingWrappedKey" xml:"OutgoingWrappedKey"`
+	EncryptedPinBlock             string                              `json:"encryptedPinBlock" xml:"EncryptedPinBlock"`
+	IncomingAs2805Attributes      *As2805PekDerivationAttributes      `json:"incomingAs2805Attributes" xml:"IncomingAs2805Attributes"`
+	IncomingDukptAttributes       *DukptDerivationAttributes          `json:"incomingDukptAttributes" xml:"IncomingDukptAttributes"`
+	IncomingKeyIdentifier         string                              `json:"incomingKeyIdentifier" xml:"IncomingKeyIdentifier"`
+	IncomingTranslationAttributes interface{}                         `json:"incomingTranslationAttributes" xml:"IncomingTranslationAttributes"`
+	IncomingWrappedKey            *WrappedKey                         `json:"incomingWrappedKey" xml:"IncomingWrappedKey"`
+	IncomingZkaAttributes         *IncomingZkaPekDerivationAttributes `json:"incomingZkaAttributes" xml:"IncomingZkaAttributes"`
+	OutgoingDukptAttributes       *DukptDerivationAttributes          `json:"outgoingDukptAttributes" xml:"OutgoingDukptAttributes"`
+	OutgoingKeyIdentifier         string                              `json:"outgoingKeyIdentifier" xml:"OutgoingKeyIdentifier"`
+	OutgoingTranslationAttributes interface{}                         `json:"outgoingTranslationAttributes" xml:"OutgoingTranslationAttributes"`
+	OutgoingWrappedKey            *WrappedKey                         `json:"outgoingWrappedKey" xml:"OutgoingWrappedKey"`
+	OutgoingZkaAttributes         *OutgoingZkaPekDerivationAttributes `json:"outgoingZkaAttributes" xml:"OutgoingZkaAttributes"`
 }
 
 type TranslatePinDataOutput struct {
 	KeyArn        string `json:"keyArn" xml:"KeyArn"`
 	KeyCheckValue string `json:"keyCheckValue" xml:"KeyCheckValue"`
 	PinBlock      string `json:"pinBlock" xml:"PinBlock"`
+	RandomValue   string `json:"randomValue" xml:"RandomValue"`
 }
 
 type TranslationPinDataAs2805Format0 struct {
@@ -529,6 +557,18 @@ type WrappedWorkingKey struct {
 	KeyCheckValue            string `json:"keyCheckValue" xml:"KeyCheckValue"`
 	WrappedKeyMaterial       string `json:"wrappedKeyMaterial" xml:"WrappedKeyMaterial"`
 	WrappedKeyMaterialFormat string `json:"wrappedKeyMaterialFormat" xml:"WrappedKeyMaterialFormat"`
+}
+
+type ZkaDecryptAttributes struct {
+	InitializationVector string `json:"initializationVector" xml:"InitializationVector"`
+	Mode                 string `json:"mode" xml:"Mode"`
+	RandomValue          string `json:"randomValue" xml:"RandomValue"`
+}
+
+type ZkaEncryptAttributes struct {
+	InitializationVector string `json:"initializationVector" xml:"InitializationVector"`
+	Mode                 string `json:"mode" xml:"Mode"`
+	RandomValue          string `json:"randomValue" xml:"RandomValue"`
 }
 
 type ValidationExceptionFieldList []*ValidationExceptionField

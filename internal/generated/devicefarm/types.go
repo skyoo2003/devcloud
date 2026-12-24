@@ -252,6 +252,7 @@ type Device struct {
 	RemoteAccessEnabled bool            `json:"remoteAccessEnabled" xml:"remoteAccessEnabled"`
 	RemoteDebugEnabled  bool            `json:"remoteDebugEnabled" xml:"remoteDebugEnabled"`
 	Resolution          *Resolution     `json:"resolution" xml:"resolution"`
+	Type                string          `json:"type" xml:"type"`
 }
 
 type DeviceFilter struct {
@@ -968,6 +969,7 @@ type Run struct {
 	Started               time.Time              `json:"started" xml:"started"`
 	Status                string                 `json:"status" xml:"status"`
 	Stopped               time.Time              `json:"stopped" xml:"stopped"`
+	TestPackageArn        string                 `json:"testPackageArn" xml:"testPackageArn"`
 	TestSpecArn           string                 `json:"testSpecArn" xml:"testSpecArn"`
 	TotalJobs             int32                  `json:"totalJobs" xml:"totalJobs"`
 	Type                  string                 `json:"type" xml:"type"`

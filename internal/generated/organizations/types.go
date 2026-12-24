@@ -7,7 +7,8 @@ import (
 )
 
 type AcceptHandshakeRequest struct {
-	HandshakeId string `json:"handshakeId" xml:"HandshakeId"`
+	HandshakeId     string `json:"handshakeId" xml:"HandshakeId"`
+	OneTimePasscode string `json:"oneTimePasscode" xml:"OneTimePasscode"`
 }
 
 type AcceptHandshakeResponse struct {
@@ -618,6 +619,14 @@ type RegisterDelegatedAdministratorRequest struct {
 
 type RemoveAccountFromOrganizationRequest struct {
 	AccountId string `json:"accountId" xml:"AccountId"`
+}
+
+type ResendOneTimePasscodeRequest struct {
+	ResourceId string `json:"resourceId" xml:"ResourceId"`
+}
+
+type ResendOneTimePasscodeResponse struct {
+	PasscodesRemaining int32 `json:"passcodesRemaining" xml:"PasscodesRemaining"`
 }
 
 type ResourcePolicy struct {

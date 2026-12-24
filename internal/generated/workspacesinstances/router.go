@@ -23,6 +23,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "ListRegions"},
 	{Method: "", Pattern: "", Operation: "ListTagsForResource"},
 	{Method: "", Pattern: "", Operation: "ListWorkspaceInstances"},
+	{Method: "", Pattern: "", Operation: "ModifyVolume"},
 	{Method: "", Pattern: "", Operation: "TagResource"},
 	{Method: "", Pattern: "", Operation: "UntagResource"},
 }

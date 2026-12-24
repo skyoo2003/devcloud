@@ -27,6 +27,18 @@ type AssociateIamRoleToResourceInput struct {
 type AssociateIamRoleToResourceOutput struct {
 }
 
+type AssociateVirtualMachinesToCloudVmClusterInput struct {
+	CloudVmClusterId string     `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	DbServers        StringList `json:"dbServers" xml:"dbServers"`
+}
+
+type AssociateVirtualMachinesToCloudVmClusterOutput struct {
+	CloudVmClusterId string `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	DisplayName      string `json:"displayName" xml:"displayName"`
+	Status           string `json:"status" xml:"status"`
+	StatusReason     string `json:"statusReason" xml:"statusReason"`
+}
+
 type AssociateVirtualMachinesToExadbVmClusterInput struct {
 	DesiredNodeCount int32  `json:"desiredNodeCount" xml:"desiredNodeCount"`
 	ExadbVmClusterId string `json:"exadbVmClusterId" xml:"exadbVmClusterId"`
@@ -213,6 +225,13 @@ type AutonomousDatabaseConnectionUrls struct {
 }
 
 type AutonomousDatabasePeerSummary struct {
+	AutonomousDatabaseArn string `json:"autonomousDatabaseArn" xml:"autonomousDatabaseArn"`
+	AutonomousDatabaseId  string `json:"autonomousDatabaseId" xml:"autonomousDatabaseId"`
+	Ocid                  string `json:"ocid" xml:"ocid"`
+	Region                string `json:"region" xml:"region"`
+}
+
+type AutonomousDatabaseRefreshableCloneSummary struct {
 	AutonomousDatabaseArn string `json:"autonomousDatabaseArn" xml:"autonomousDatabaseArn"`
 	AutonomousDatabaseId  string `json:"autonomousDatabaseId" xml:"autonomousDatabaseId"`
 	Ocid                  string `json:"ocid" xml:"ocid"`
@@ -412,6 +431,7 @@ type CloudAutonomousVmCluster struct {
 	OciResourceAnchorName                        string             `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
 	OciUrl                                       string             `json:"ociUrl" xml:"ociUrl"`
 	Ocid                                         string             `json:"ocid" xml:"ocid"`
+	OcpusLowestScaledValue                       int32              `json:"ocpusLowestScaledValue" xml:"ocpusLowestScaledValue"`
 	OdbNetworkArn                                string             `json:"odbNetworkArn" xml:"odbNetworkArn"`
 	OdbNetworkId                                 string             `json:"odbNetworkId" xml:"odbNetworkId"`
 	PercentProgress                              float32            `json:"percentProgress" xml:"percentProgress"`
@@ -472,6 +492,7 @@ type CloudAutonomousVmClusterSummary struct {
 	OciResourceAnchorName                        string             `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
 	OciUrl                                       string             `json:"ociUrl" xml:"ociUrl"`
 	Ocid                                         string             `json:"ocid" xml:"ocid"`
+	OcpusLowestScaledValue                       int32              `json:"ocpusLowestScaledValue" xml:"ocpusLowestScaledValue"`
 	OdbNetworkArn                                string             `json:"odbNetworkArn" xml:"odbNetworkArn"`
 	OdbNetworkId                                 string             `json:"odbNetworkId" xml:"odbNetworkId"`
 	PercentProgress                              float32            `json:"percentProgress" xml:"percentProgress"`
@@ -492,85 +513,87 @@ type CloudAutonomousVmClusterSummary struct {
 }
 
 type CloudExadataInfrastructure struct {
-	ActivatedStorageCount         int32              `json:"activatedStorageCount" xml:"activatedStorageCount"`
-	AdditionalStorageCount        int32              `json:"additionalStorageCount" xml:"additionalStorageCount"`
-	AvailabilityZone              string             `json:"availabilityZone" xml:"availabilityZone"`
-	AvailabilityZoneId            string             `json:"availabilityZoneId" xml:"availabilityZoneId"`
-	AvailableStorageSizeInGBs     int32              `json:"availableStorageSizeInGBs" xml:"availableStorageSizeInGBs"`
-	CloudExadataInfrastructureArn string             `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
-	CloudExadataInfrastructureId  string             `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
-	ComputeCount                  int32              `json:"computeCount" xml:"computeCount"`
-	ComputeModel                  string             `json:"computeModel" xml:"computeModel"`
-	CpuCount                      int32              `json:"cpuCount" xml:"cpuCount"`
-	CreatedAt                     time.Time          `json:"createdAt" xml:"createdAt"`
-	CustomerContactsToSendToOCI   CustomerContacts   `json:"customerContactsToSendToOCI" xml:"customerContactsToSendToOCI"`
-	DataStorageSizeInTBs          float64            `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
-	DatabaseServerType            string             `json:"databaseServerType" xml:"databaseServerType"`
-	DbNodeStorageSizeInGBs        int32              `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
-	DbServerVersion               string             `json:"dbServerVersion" xml:"dbServerVersion"`
-	DisplayName                   string             `json:"displayName" xml:"displayName"`
-	LastMaintenanceRunId          string             `json:"lastMaintenanceRunId" xml:"lastMaintenanceRunId"`
-	MaintenanceWindow             *MaintenanceWindow `json:"maintenanceWindow" xml:"maintenanceWindow"`
-	MaxCpuCount                   int32              `json:"maxCpuCount" xml:"maxCpuCount"`
-	MaxDataStorageInTBs           float64            `json:"maxDataStorageInTBs" xml:"maxDataStorageInTBs"`
-	MaxDbNodeStorageSizeInGBs     int32              `json:"maxDbNodeStorageSizeInGBs" xml:"maxDbNodeStorageSizeInGBs"`
-	MaxMemoryInGBs                int32              `json:"maxMemoryInGBs" xml:"maxMemoryInGBs"`
-	MemorySizeInGBs               int32              `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
-	MonthlyDbServerVersion        string             `json:"monthlyDbServerVersion" xml:"monthlyDbServerVersion"`
-	MonthlyStorageServerVersion   string             `json:"monthlyStorageServerVersion" xml:"monthlyStorageServerVersion"`
-	NextMaintenanceRunId          string             `json:"nextMaintenanceRunId" xml:"nextMaintenanceRunId"`
-	OciResourceAnchorName         string             `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
-	OciUrl                        string             `json:"ociUrl" xml:"ociUrl"`
-	Ocid                          string             `json:"ocid" xml:"ocid"`
-	PercentProgress               float32            `json:"percentProgress" xml:"percentProgress"`
-	Shape                         string             `json:"shape" xml:"shape"`
-	Status                        string             `json:"status" xml:"status"`
-	StatusReason                  string             `json:"statusReason" xml:"statusReason"`
-	StorageCount                  int32              `json:"storageCount" xml:"storageCount"`
-	StorageServerType             string             `json:"storageServerType" xml:"storageServerType"`
-	StorageServerVersion          string             `json:"storageServerVersion" xml:"storageServerVersion"`
-	TotalStorageSizeInGBs         int32              `json:"totalStorageSizeInGBs" xml:"totalStorageSizeInGBs"`
+	ActivatedStorageCount         int32                  `json:"activatedStorageCount" xml:"activatedStorageCount"`
+	AdditionalStorageCount        int32                  `json:"additionalStorageCount" xml:"additionalStorageCount"`
+	AvailabilityZone              string                 `json:"availabilityZone" xml:"availabilityZone"`
+	AvailabilityZoneId            string                 `json:"availabilityZoneId" xml:"availabilityZoneId"`
+	AvailableStorageSizeInGBs     int32                  `json:"availableStorageSizeInGBs" xml:"availableStorageSizeInGBs"`
+	CloudExadataInfrastructureArn string                 `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
+	CloudExadataInfrastructureId  string                 `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	ComputeCount                  int32                  `json:"computeCount" xml:"computeCount"`
+	ComputeModel                  string                 `json:"computeModel" xml:"computeModel"`
+	CpuCount                      int32                  `json:"cpuCount" xml:"cpuCount"`
+	CreatedAt                     time.Time              `json:"createdAt" xml:"createdAt"`
+	CustomerContactsToSendToOCI   CustomerContacts       `json:"customerContactsToSendToOCI" xml:"customerContactsToSendToOCI"`
+	DataStorageSizeInTBs          float64                `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
+	DatabaseServerType            string                 `json:"databaseServerType" xml:"databaseServerType"`
+	DbNodeStorageSizeInGBs        int32                  `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
+	DbServerVersion               string                 `json:"dbServerVersion" xml:"dbServerVersion"`
+	DisplayName                   string                 `json:"displayName" xml:"displayName"`
+	ExascaleConfiguration         *ExascaleConfiguration `json:"exascaleConfiguration" xml:"exascaleConfiguration"`
+	LastMaintenanceRunId          string                 `json:"lastMaintenanceRunId" xml:"lastMaintenanceRunId"`
+	MaintenanceWindow             *MaintenanceWindow     `json:"maintenanceWindow" xml:"maintenanceWindow"`
+	MaxCpuCount                   int32                  `json:"maxCpuCount" xml:"maxCpuCount"`
+	MaxDataStorageInTBs           float64                `json:"maxDataStorageInTBs" xml:"maxDataStorageInTBs"`
+	MaxDbNodeStorageSizeInGBs     int32                  `json:"maxDbNodeStorageSizeInGBs" xml:"maxDbNodeStorageSizeInGBs"`
+	MaxMemoryInGBs                int32                  `json:"maxMemoryInGBs" xml:"maxMemoryInGBs"`
+	MemorySizeInGBs               int32                  `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
+	MonthlyDbServerVersion        string                 `json:"monthlyDbServerVersion" xml:"monthlyDbServerVersion"`
+	MonthlyStorageServerVersion   string                 `json:"monthlyStorageServerVersion" xml:"monthlyStorageServerVersion"`
+	NextMaintenanceRunId          string                 `json:"nextMaintenanceRunId" xml:"nextMaintenanceRunId"`
+	OciResourceAnchorName         string                 `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
+	OciUrl                        string                 `json:"ociUrl" xml:"ociUrl"`
+	Ocid                          string                 `json:"ocid" xml:"ocid"`
+	PercentProgress               float32                `json:"percentProgress" xml:"percentProgress"`
+	Shape                         string                 `json:"shape" xml:"shape"`
+	Status                        string                 `json:"status" xml:"status"`
+	StatusReason                  string                 `json:"statusReason" xml:"statusReason"`
+	StorageCount                  int32                  `json:"storageCount" xml:"storageCount"`
+	StorageServerType             string                 `json:"storageServerType" xml:"storageServerType"`
+	StorageServerVersion          string                 `json:"storageServerVersion" xml:"storageServerVersion"`
+	TotalStorageSizeInGBs         int32                  `json:"totalStorageSizeInGBs" xml:"totalStorageSizeInGBs"`
 }
 
 type CloudExadataInfrastructureSummary struct {
-	ActivatedStorageCount         int32              `json:"activatedStorageCount" xml:"activatedStorageCount"`
-	AdditionalStorageCount        int32              `json:"additionalStorageCount" xml:"additionalStorageCount"`
-	AvailabilityZone              string             `json:"availabilityZone" xml:"availabilityZone"`
-	AvailabilityZoneId            string             `json:"availabilityZoneId" xml:"availabilityZoneId"`
-	AvailableStorageSizeInGBs     int32              `json:"availableStorageSizeInGBs" xml:"availableStorageSizeInGBs"`
-	CloudExadataInfrastructureArn string             `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
-	CloudExadataInfrastructureId  string             `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
-	ComputeCount                  int32              `json:"computeCount" xml:"computeCount"`
-	ComputeModel                  string             `json:"computeModel" xml:"computeModel"`
-	CpuCount                      int32              `json:"cpuCount" xml:"cpuCount"`
-	CreatedAt                     time.Time          `json:"createdAt" xml:"createdAt"`
-	CustomerContactsToSendToOCI   CustomerContacts   `json:"customerContactsToSendToOCI" xml:"customerContactsToSendToOCI"`
-	DataStorageSizeInTBs          float64            `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
-	DatabaseServerType            string             `json:"databaseServerType" xml:"databaseServerType"`
-	DbNodeStorageSizeInGBs        int32              `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
-	DbServerVersion               string             `json:"dbServerVersion" xml:"dbServerVersion"`
-	DisplayName                   string             `json:"displayName" xml:"displayName"`
-	LastMaintenanceRunId          string             `json:"lastMaintenanceRunId" xml:"lastMaintenanceRunId"`
-	MaintenanceWindow             *MaintenanceWindow `json:"maintenanceWindow" xml:"maintenanceWindow"`
-	MaxCpuCount                   int32              `json:"maxCpuCount" xml:"maxCpuCount"`
-	MaxDataStorageInTBs           float64            `json:"maxDataStorageInTBs" xml:"maxDataStorageInTBs"`
-	MaxDbNodeStorageSizeInGBs     int32              `json:"maxDbNodeStorageSizeInGBs" xml:"maxDbNodeStorageSizeInGBs"`
-	MaxMemoryInGBs                int32              `json:"maxMemoryInGBs" xml:"maxMemoryInGBs"`
-	MemorySizeInGBs               int32              `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
-	MonthlyDbServerVersion        string             `json:"monthlyDbServerVersion" xml:"monthlyDbServerVersion"`
-	MonthlyStorageServerVersion   string             `json:"monthlyStorageServerVersion" xml:"monthlyStorageServerVersion"`
-	NextMaintenanceRunId          string             `json:"nextMaintenanceRunId" xml:"nextMaintenanceRunId"`
-	OciResourceAnchorName         string             `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
-	OciUrl                        string             `json:"ociUrl" xml:"ociUrl"`
-	Ocid                          string             `json:"ocid" xml:"ocid"`
-	PercentProgress               float32            `json:"percentProgress" xml:"percentProgress"`
-	Shape                         string             `json:"shape" xml:"shape"`
-	Status                        string             `json:"status" xml:"status"`
-	StatusReason                  string             `json:"statusReason" xml:"statusReason"`
-	StorageCount                  int32              `json:"storageCount" xml:"storageCount"`
-	StorageServerType             string             `json:"storageServerType" xml:"storageServerType"`
-	StorageServerVersion          string             `json:"storageServerVersion" xml:"storageServerVersion"`
-	TotalStorageSizeInGBs         int32              `json:"totalStorageSizeInGBs" xml:"totalStorageSizeInGBs"`
+	ActivatedStorageCount         int32                  `json:"activatedStorageCount" xml:"activatedStorageCount"`
+	AdditionalStorageCount        int32                  `json:"additionalStorageCount" xml:"additionalStorageCount"`
+	AvailabilityZone              string                 `json:"availabilityZone" xml:"availabilityZone"`
+	AvailabilityZoneId            string                 `json:"availabilityZoneId" xml:"availabilityZoneId"`
+	AvailableStorageSizeInGBs     int32                  `json:"availableStorageSizeInGBs" xml:"availableStorageSizeInGBs"`
+	CloudExadataInfrastructureArn string                 `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
+	CloudExadataInfrastructureId  string                 `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	ComputeCount                  int32                  `json:"computeCount" xml:"computeCount"`
+	ComputeModel                  string                 `json:"computeModel" xml:"computeModel"`
+	CpuCount                      int32                  `json:"cpuCount" xml:"cpuCount"`
+	CreatedAt                     time.Time              `json:"createdAt" xml:"createdAt"`
+	CustomerContactsToSendToOCI   CustomerContacts       `json:"customerContactsToSendToOCI" xml:"customerContactsToSendToOCI"`
+	DataStorageSizeInTBs          float64                `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
+	DatabaseServerType            string                 `json:"databaseServerType" xml:"databaseServerType"`
+	DbNodeStorageSizeInGBs        int32                  `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
+	DbServerVersion               string                 `json:"dbServerVersion" xml:"dbServerVersion"`
+	DisplayName                   string                 `json:"displayName" xml:"displayName"`
+	ExascaleConfiguration         *ExascaleConfiguration `json:"exascaleConfiguration" xml:"exascaleConfiguration"`
+	LastMaintenanceRunId          string                 `json:"lastMaintenanceRunId" xml:"lastMaintenanceRunId"`
+	MaintenanceWindow             *MaintenanceWindow     `json:"maintenanceWindow" xml:"maintenanceWindow"`
+	MaxCpuCount                   int32                  `json:"maxCpuCount" xml:"maxCpuCount"`
+	MaxDataStorageInTBs           float64                `json:"maxDataStorageInTBs" xml:"maxDataStorageInTBs"`
+	MaxDbNodeStorageSizeInGBs     int32                  `json:"maxDbNodeStorageSizeInGBs" xml:"maxDbNodeStorageSizeInGBs"`
+	MaxMemoryInGBs                int32                  `json:"maxMemoryInGBs" xml:"maxMemoryInGBs"`
+	MemorySizeInGBs               int32                  `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
+	MonthlyDbServerVersion        string                 `json:"monthlyDbServerVersion" xml:"monthlyDbServerVersion"`
+	MonthlyStorageServerVersion   string                 `json:"monthlyStorageServerVersion" xml:"monthlyStorageServerVersion"`
+	NextMaintenanceRunId          string                 `json:"nextMaintenanceRunId" xml:"nextMaintenanceRunId"`
+	OciResourceAnchorName         string                 `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
+	OciUrl                        string                 `json:"ociUrl" xml:"ociUrl"`
+	Ocid                          string                 `json:"ocid" xml:"ocid"`
+	PercentProgress               float32                `json:"percentProgress" xml:"percentProgress"`
+	Shape                         string                 `json:"shape" xml:"shape"`
+	Status                        string                 `json:"status" xml:"status"`
+	StatusReason                  string                 `json:"statusReason" xml:"statusReason"`
+	StorageCount                  int32                  `json:"storageCount" xml:"storageCount"`
+	StorageServerType             string                 `json:"storageServerType" xml:"storageServerType"`
+	StorageServerVersion          string                 `json:"storageServerVersion" xml:"storageServerVersion"`
+	TotalStorageSizeInGBs         int32                  `json:"totalStorageSizeInGBs" xml:"totalStorageSizeInGBs"`
 }
 
 type CloudExadataInfrastructureUnallocatedResources struct {
@@ -584,95 +607,107 @@ type CloudExadataInfrastructureUnallocatedResources struct {
 }
 
 type CloudVmCluster struct {
-	CloudExadataInfrastructureArn string                 `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
-	CloudExadataInfrastructureId  string                 `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
-	CloudVmClusterArn             string                 `json:"cloudVmClusterArn" xml:"cloudVmClusterArn"`
-	CloudVmClusterId              string                 `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
-	ClusterName                   string                 `json:"clusterName" xml:"clusterName"`
-	ComputeModel                  string                 `json:"computeModel" xml:"computeModel"`
-	CpuCoreCount                  int32                  `json:"cpuCoreCount" xml:"cpuCoreCount"`
-	CreatedAt                     time.Time              `json:"createdAt" xml:"createdAt"`
-	DataCollectionOptions         *DataCollectionOptions `json:"dataCollectionOptions" xml:"dataCollectionOptions"`
-	DataStorageSizeInTBs          float64                `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
-	DbNodeStorageSizeInGBs        int32                  `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
-	DbServers                     StringList             `json:"dbServers" xml:"dbServers"`
-	DiskRedundancy                string                 `json:"diskRedundancy" xml:"diskRedundancy"`
-	DisplayName                   string                 `json:"displayName" xml:"displayName"`
-	Domain                        string                 `json:"domain" xml:"domain"`
-	GiVersion                     string                 `json:"giVersion" xml:"giVersion"`
-	Hostname                      string                 `json:"hostname" xml:"hostname"`
-	IamRoles                      IamRoleList            `json:"iamRoles" xml:"iamRoles"`
-	IormConfigCache               *ExadataIormConfig     `json:"iormConfigCache" xml:"iormConfigCache"`
-	IsLocalBackupEnabled          bool                   `json:"isLocalBackupEnabled" xml:"isLocalBackupEnabled"`
-	IsSparseDiskgroupEnabled      bool                   `json:"isSparseDiskgroupEnabled" xml:"isSparseDiskgroupEnabled"`
-	LastUpdateHistoryEntryId      string                 `json:"lastUpdateHistoryEntryId" xml:"lastUpdateHistoryEntryId"`
-	LicenseModel                  string                 `json:"licenseModel" xml:"licenseModel"`
-	ListenerPort                  int32                  `json:"listenerPort" xml:"listenerPort"`
-	MemorySizeInGBs               int32                  `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
-	NodeCount                     int32                  `json:"nodeCount" xml:"nodeCount"`
-	OciResourceAnchorName         string                 `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
-	OciUrl                        string                 `json:"ociUrl" xml:"ociUrl"`
-	Ocid                          string                 `json:"ocid" xml:"ocid"`
-	OdbNetworkArn                 string                 `json:"odbNetworkArn" xml:"odbNetworkArn"`
-	OdbNetworkId                  string                 `json:"odbNetworkId" xml:"odbNetworkId"`
-	PercentProgress               float32                `json:"percentProgress" xml:"percentProgress"`
-	ScanDnsName                   string                 `json:"scanDnsName" xml:"scanDnsName"`
-	ScanDnsRecordId               string                 `json:"scanDnsRecordId" xml:"scanDnsRecordId"`
-	ScanIpIds                     StringList             `json:"scanIpIds" xml:"scanIpIds"`
-	Shape                         string                 `json:"shape" xml:"shape"`
-	SshPublicKeys                 SensitiveStringList    `json:"sshPublicKeys" xml:"sshPublicKeys"`
-	Status                        string                 `json:"status" xml:"status"`
-	StatusReason                  string                 `json:"statusReason" xml:"statusReason"`
-	StorageSizeInGBs              int32                  `json:"storageSizeInGBs" xml:"storageSizeInGBs"`
-	SystemVersion                 string                 `json:"systemVersion" xml:"systemVersion"`
-	TimeZone                      string                 `json:"timeZone" xml:"timeZone"`
-	VipIds                        StringList             `json:"vipIds" xml:"vipIds"`
+	CloudExadataInfrastructureArn  string                             `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
+	CloudExadataInfrastructureId   string                             `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	CloudVmClusterArn              string                             `json:"cloudVmClusterArn" xml:"cloudVmClusterArn"`
+	CloudVmClusterId               string                             `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	ClusterName                    string                             `json:"clusterName" xml:"clusterName"`
+	ComputeModel                   string                             `json:"computeModel" xml:"computeModel"`
+	CpuCoreCount                   int32                              `json:"cpuCoreCount" xml:"cpuCoreCount"`
+	CreatedAt                      time.Time                          `json:"createdAt" xml:"createdAt"`
+	DataCollectionOptions          *DataCollectionOptions             `json:"dataCollectionOptions" xml:"dataCollectionOptions"`
+	DataStorageSizeInTBs           float64                            `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
+	DbNodeStorageSizeInGBs         int32                              `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
+	DbServers                      StringList                         `json:"dbServers" xml:"dbServers"`
+	DiskRedundancy                 string                             `json:"diskRedundancy" xml:"diskRedundancy"`
+	DisplayName                    string                             `json:"displayName" xml:"displayName"`
+	Domain                         string                             `json:"domain" xml:"domain"`
+	ExascaleDbStorageVaultArn      string                             `json:"exascaleDbStorageVaultArn" xml:"exascaleDbStorageVaultArn"`
+	ExascaleDbStorageVaultId       string                             `json:"exascaleDbStorageVaultId" xml:"exascaleDbStorageVaultId"`
+	FileSystemConfigurationDetails FileSystemConfigurationDetailsList `json:"fileSystemConfigurationDetails" xml:"fileSystemConfigurationDetails"`
+	GiVersion                      string                             `json:"giVersion" xml:"giVersion"`
+	Hostname                       string                             `json:"hostname" xml:"hostname"`
+	IamRoles                       IamRoleList                        `json:"iamRoles" xml:"iamRoles"`
+	IormConfigCache                *ExadataIormConfig                 `json:"iormConfigCache" xml:"iormConfigCache"`
+	IsLocalBackupEnabled           bool                               `json:"isLocalBackupEnabled" xml:"isLocalBackupEnabled"`
+	IsSparseDiskgroupEnabled       bool                               `json:"isSparseDiskgroupEnabled" xml:"isSparseDiskgroupEnabled"`
+	LastUpdateHistoryEntryId       string                             `json:"lastUpdateHistoryEntryId" xml:"lastUpdateHistoryEntryId"`
+	LicenseModel                   string                             `json:"licenseModel" xml:"licenseModel"`
+	ListenerPort                   int32                              `json:"listenerPort" xml:"listenerPort"`
+	MemorySizeInGBs                int32                              `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
+	NodeCount                      int32                              `json:"nodeCount" xml:"nodeCount"`
+	OciResourceAnchorName          string                             `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
+	OciUrl                         string                             `json:"ociUrl" xml:"ociUrl"`
+	Ocid                           string                             `json:"ocid" xml:"ocid"`
+	OdbNetworkArn                  string                             `json:"odbNetworkArn" xml:"odbNetworkArn"`
+	OdbNetworkId                   string                             `json:"odbNetworkId" xml:"odbNetworkId"`
+	PercentProgress                float32                            `json:"percentProgress" xml:"percentProgress"`
+	ScanDnsName                    string                             `json:"scanDnsName" xml:"scanDnsName"`
+	ScanDnsRecordId                string                             `json:"scanDnsRecordId" xml:"scanDnsRecordId"`
+	ScanIpIds                      StringList                         `json:"scanIpIds" xml:"scanIpIds"`
+	Shape                          string                             `json:"shape" xml:"shape"`
+	SshPublicKeys                  SensitiveStringList                `json:"sshPublicKeys" xml:"sshPublicKeys"`
+	Status                         string                             `json:"status" xml:"status"`
+	StatusReason                   string                             `json:"statusReason" xml:"statusReason"`
+	StorageManagementType          string                             `json:"storageManagementType" xml:"storageManagementType"`
+	StorageSizeInGBs               int32                              `json:"storageSizeInGBs" xml:"storageSizeInGBs"`
+	SystemVersion                  string                             `json:"systemVersion" xml:"systemVersion"`
+	TimeZone                       string                             `json:"timeZone" xml:"timeZone"`
+	VipIds                         StringList                         `json:"vipIds" xml:"vipIds"`
+	VmBackupStorageType            string                             `json:"vmBackupStorageType" xml:"vmBackupStorageType"`
+	VmFileSystemStorageType        string                             `json:"vmFileSystemStorageType" xml:"vmFileSystemStorageType"`
 }
 
 type CloudVmClusterSummary struct {
-	CloudExadataInfrastructureArn string                 `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
-	CloudExadataInfrastructureId  string                 `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
-	CloudVmClusterArn             string                 `json:"cloudVmClusterArn" xml:"cloudVmClusterArn"`
-	CloudVmClusterId              string                 `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
-	ClusterName                   string                 `json:"clusterName" xml:"clusterName"`
-	ComputeModel                  string                 `json:"computeModel" xml:"computeModel"`
-	CpuCoreCount                  int32                  `json:"cpuCoreCount" xml:"cpuCoreCount"`
-	CreatedAt                     time.Time              `json:"createdAt" xml:"createdAt"`
-	DataCollectionOptions         *DataCollectionOptions `json:"dataCollectionOptions" xml:"dataCollectionOptions"`
-	DataStorageSizeInTBs          float64                `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
-	DbNodeStorageSizeInGBs        int32                  `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
-	DbServers                     StringList             `json:"dbServers" xml:"dbServers"`
-	DiskRedundancy                string                 `json:"diskRedundancy" xml:"diskRedundancy"`
-	DisplayName                   string                 `json:"displayName" xml:"displayName"`
-	Domain                        string                 `json:"domain" xml:"domain"`
-	GiVersion                     string                 `json:"giVersion" xml:"giVersion"`
-	Hostname                      string                 `json:"hostname" xml:"hostname"`
-	IamRoles                      IamRoleList            `json:"iamRoles" xml:"iamRoles"`
-	IormConfigCache               *ExadataIormConfig     `json:"iormConfigCache" xml:"iormConfigCache"`
-	IsLocalBackupEnabled          bool                   `json:"isLocalBackupEnabled" xml:"isLocalBackupEnabled"`
-	IsSparseDiskgroupEnabled      bool                   `json:"isSparseDiskgroupEnabled" xml:"isSparseDiskgroupEnabled"`
-	LastUpdateHistoryEntryId      string                 `json:"lastUpdateHistoryEntryId" xml:"lastUpdateHistoryEntryId"`
-	LicenseModel                  string                 `json:"licenseModel" xml:"licenseModel"`
-	ListenerPort                  int32                  `json:"listenerPort" xml:"listenerPort"`
-	MemorySizeInGBs               int32                  `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
-	NodeCount                     int32                  `json:"nodeCount" xml:"nodeCount"`
-	OciResourceAnchorName         string                 `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
-	OciUrl                        string                 `json:"ociUrl" xml:"ociUrl"`
-	Ocid                          string                 `json:"ocid" xml:"ocid"`
-	OdbNetworkArn                 string                 `json:"odbNetworkArn" xml:"odbNetworkArn"`
-	OdbNetworkId                  string                 `json:"odbNetworkId" xml:"odbNetworkId"`
-	PercentProgress               float32                `json:"percentProgress" xml:"percentProgress"`
-	ScanDnsName                   string                 `json:"scanDnsName" xml:"scanDnsName"`
-	ScanDnsRecordId               string                 `json:"scanDnsRecordId" xml:"scanDnsRecordId"`
-	ScanIpIds                     StringList             `json:"scanIpIds" xml:"scanIpIds"`
-	Shape                         string                 `json:"shape" xml:"shape"`
-	SshPublicKeys                 SensitiveStringList    `json:"sshPublicKeys" xml:"sshPublicKeys"`
-	Status                        string                 `json:"status" xml:"status"`
-	StatusReason                  string                 `json:"statusReason" xml:"statusReason"`
-	StorageSizeInGBs              int32                  `json:"storageSizeInGBs" xml:"storageSizeInGBs"`
-	SystemVersion                 string                 `json:"systemVersion" xml:"systemVersion"`
-	TimeZone                      string                 `json:"timeZone" xml:"timeZone"`
-	VipIds                        StringList             `json:"vipIds" xml:"vipIds"`
+	CloudExadataInfrastructureArn  string                             `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
+	CloudExadataInfrastructureId   string                             `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	CloudVmClusterArn              string                             `json:"cloudVmClusterArn" xml:"cloudVmClusterArn"`
+	CloudVmClusterId               string                             `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	ClusterName                    string                             `json:"clusterName" xml:"clusterName"`
+	ComputeModel                   string                             `json:"computeModel" xml:"computeModel"`
+	CpuCoreCount                   int32                              `json:"cpuCoreCount" xml:"cpuCoreCount"`
+	CreatedAt                      time.Time                          `json:"createdAt" xml:"createdAt"`
+	DataCollectionOptions          *DataCollectionOptions             `json:"dataCollectionOptions" xml:"dataCollectionOptions"`
+	DataStorageSizeInTBs           float64                            `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
+	DbNodeStorageSizeInGBs         int32                              `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
+	DbServers                      StringList                         `json:"dbServers" xml:"dbServers"`
+	DiskRedundancy                 string                             `json:"diskRedundancy" xml:"diskRedundancy"`
+	DisplayName                    string                             `json:"displayName" xml:"displayName"`
+	Domain                         string                             `json:"domain" xml:"domain"`
+	ExascaleDbStorageVaultArn      string                             `json:"exascaleDbStorageVaultArn" xml:"exascaleDbStorageVaultArn"`
+	ExascaleDbStorageVaultId       string                             `json:"exascaleDbStorageVaultId" xml:"exascaleDbStorageVaultId"`
+	FileSystemConfigurationDetails FileSystemConfigurationDetailsList `json:"fileSystemConfigurationDetails" xml:"fileSystemConfigurationDetails"`
+	GiVersion                      string                             `json:"giVersion" xml:"giVersion"`
+	Hostname                       string                             `json:"hostname" xml:"hostname"`
+	IamRoles                       IamRoleList                        `json:"iamRoles" xml:"iamRoles"`
+	IormConfigCache                *ExadataIormConfig                 `json:"iormConfigCache" xml:"iormConfigCache"`
+	IsLocalBackupEnabled           bool                               `json:"isLocalBackupEnabled" xml:"isLocalBackupEnabled"`
+	IsSparseDiskgroupEnabled       bool                               `json:"isSparseDiskgroupEnabled" xml:"isSparseDiskgroupEnabled"`
+	LastUpdateHistoryEntryId       string                             `json:"lastUpdateHistoryEntryId" xml:"lastUpdateHistoryEntryId"`
+	LicenseModel                   string                             `json:"licenseModel" xml:"licenseModel"`
+	ListenerPort                   int32                              `json:"listenerPort" xml:"listenerPort"`
+	MemorySizeInGBs                int32                              `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
+	NodeCount                      int32                              `json:"nodeCount" xml:"nodeCount"`
+	OciResourceAnchorName          string                             `json:"ociResourceAnchorName" xml:"ociResourceAnchorName"`
+	OciUrl                         string                             `json:"ociUrl" xml:"ociUrl"`
+	Ocid                           string                             `json:"ocid" xml:"ocid"`
+	OdbNetworkArn                  string                             `json:"odbNetworkArn" xml:"odbNetworkArn"`
+	OdbNetworkId                   string                             `json:"odbNetworkId" xml:"odbNetworkId"`
+	PercentProgress                float32                            `json:"percentProgress" xml:"percentProgress"`
+	ScanDnsName                    string                             `json:"scanDnsName" xml:"scanDnsName"`
+	ScanDnsRecordId                string                             `json:"scanDnsRecordId" xml:"scanDnsRecordId"`
+	ScanIpIds                      StringList                         `json:"scanIpIds" xml:"scanIpIds"`
+	Shape                          string                             `json:"shape" xml:"shape"`
+	SshPublicKeys                  SensitiveStringList                `json:"sshPublicKeys" xml:"sshPublicKeys"`
+	Status                         string                             `json:"status" xml:"status"`
+	StatusReason                   string                             `json:"statusReason" xml:"statusReason"`
+	StorageManagementType          string                             `json:"storageManagementType" xml:"storageManagementType"`
+	StorageSizeInGBs               int32                              `json:"storageSizeInGBs" xml:"storageSizeInGBs"`
+	SystemVersion                  string                             `json:"systemVersion" xml:"systemVersion"`
+	TimeZone                       string                             `json:"timeZone" xml:"timeZone"`
+	VipIds                         StringList                         `json:"vipIds" xml:"vipIds"`
+	VmBackupStorageType            string                             `json:"vmBackupStorageType" xml:"vmBackupStorageType"`
+	VmFileSystemStorageType        string                             `json:"vmFileSystemStorageType" xml:"vmFileSystemStorageType"`
 }
 
 type CreateAutonomousDatabaseBackupInput struct {
@@ -804,27 +839,31 @@ type CreateCloudExadataInfrastructureOutput struct {
 }
 
 type CreateCloudVmClusterInput struct {
-	ClientToken                  string                 `json:"clientToken" xml:"clientToken"`
-	CloudExadataInfrastructureId string                 `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
-	ClusterName                  string                 `json:"clusterName" xml:"clusterName"`
-	CpuCoreCount                 int32                  `json:"cpuCoreCount" xml:"cpuCoreCount"`
-	DataCollectionOptions        *DataCollectionOptions `json:"dataCollectionOptions" xml:"dataCollectionOptions"`
-	DataStorageSizeInTBs         float64                `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
-	DbNodeStorageSizeInGBs       int32                  `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
-	DbServers                    StringList             `json:"dbServers" xml:"dbServers"`
-	DisplayName                  string                 `json:"displayName" xml:"displayName"`
-	GiVersion                    string                 `json:"giVersion" xml:"giVersion"`
-	Hostname                     string                 `json:"hostname" xml:"hostname"`
-	IsLocalBackupEnabled         bool                   `json:"isLocalBackupEnabled" xml:"isLocalBackupEnabled"`
-	IsSparseDiskgroupEnabled     bool                   `json:"isSparseDiskgroupEnabled" xml:"isSparseDiskgroupEnabled"`
-	LicenseModel                 string                 `json:"licenseModel" xml:"licenseModel"`
-	MemorySizeInGBs              int32                  `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
-	OdbNetworkId                 string                 `json:"odbNetworkId" xml:"odbNetworkId"`
-	ScanListenerPortTcp          int32                  `json:"scanListenerPortTcp" xml:"scanListenerPortTcp"`
-	SshPublicKeys                StringList             `json:"sshPublicKeys" xml:"sshPublicKeys"`
-	SystemVersion                string                 `json:"systemVersion" xml:"systemVersion"`
-	Tags                         RequestTagMap          `json:"tags" xml:"tags"`
-	TimeZone                     string                 `json:"timeZone" xml:"timeZone"`
+	ClientToken                    string                             `json:"clientToken" xml:"clientToken"`
+	CloudExadataInfrastructureId   string                             `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	ClusterName                    string                             `json:"clusterName" xml:"clusterName"`
+	CpuCoreCount                   int32                              `json:"cpuCoreCount" xml:"cpuCoreCount"`
+	DataCollectionOptions          *DataCollectionOptions             `json:"dataCollectionOptions" xml:"dataCollectionOptions"`
+	DataStorageSizeInTBs           float64                            `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
+	DbNodeStorageSizeInGBs         int32                              `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
+	DbServers                      StringList                         `json:"dbServers" xml:"dbServers"`
+	DisplayName                    string                             `json:"displayName" xml:"displayName"`
+	ExascaleDbStorageVaultId       string                             `json:"exascaleDbStorageVaultId" xml:"exascaleDbStorageVaultId"`
+	FileSystemConfigurationDetails FileSystemConfigurationDetailsList `json:"fileSystemConfigurationDetails" xml:"fileSystemConfigurationDetails"`
+	GiVersion                      string                             `json:"giVersion" xml:"giVersion"`
+	Hostname                       string                             `json:"hostname" xml:"hostname"`
+	IsLocalBackupEnabled           bool                               `json:"isLocalBackupEnabled" xml:"isLocalBackupEnabled"`
+	IsSparseDiskgroupEnabled       bool                               `json:"isSparseDiskgroupEnabled" xml:"isSparseDiskgroupEnabled"`
+	LicenseModel                   string                             `json:"licenseModel" xml:"licenseModel"`
+	MemorySizeInGBs                int32                              `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
+	OdbNetworkId                   string                             `json:"odbNetworkId" xml:"odbNetworkId"`
+	ScanListenerPortTcp            int32                              `json:"scanListenerPortTcp" xml:"scanListenerPortTcp"`
+	SshPublicKeys                  StringList                         `json:"sshPublicKeys" xml:"sshPublicKeys"`
+	SystemVersion                  string                             `json:"systemVersion" xml:"systemVersion"`
+	Tags                           RequestTagMap                      `json:"tags" xml:"tags"`
+	TimeZone                       string                             `json:"timeZone" xml:"timeZone"`
+	VmBackupStorageType            string                             `json:"vmBackupStorageType" xml:"vmBackupStorageType"`
+	VmFileSystemStorageType        string                             `json:"vmFileSystemStorageType" xml:"vmFileSystemStorageType"`
 }
 
 type CreateCloudVmClusterOutput struct {
@@ -871,6 +910,7 @@ type CreateExascaleDbStorageVaultInput struct {
 	AvailabilityZone                          string        `json:"availabilityZone" xml:"availabilityZone"`
 	AvailabilityZoneId                        string        `json:"availabilityZoneId" xml:"availabilityZoneId"`
 	ClientToken                               string        `json:"clientToken" xml:"clientToken"`
+	CloudExadataInfrastructureId              string        `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
 	Description                               string        `json:"description" xml:"description"`
 	DisplayName                               string        `json:"displayName" xml:"displayName"`
 	HighCapacityDatabaseStorageTotalSizeInGBs int32         `json:"highCapacityDatabaseStorageTotalSizeInGBs" xml:"highCapacityDatabaseStorageTotalSizeInGBs"`
@@ -1228,6 +1268,18 @@ type DisassociateIamRoleFromResourceInput struct {
 type DisassociateIamRoleFromResourceOutput struct {
 }
 
+type DisassociateVirtualMachinesFromCloudVmClusterInput struct {
+	CloudVmClusterId string     `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	DbServers        StringList `json:"dbServers" xml:"dbServers"`
+}
+
+type DisassociateVirtualMachinesFromCloudVmClusterOutput struct {
+	CloudVmClusterId string `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	DisplayName      string `json:"displayName" xml:"displayName"`
+	Status           string `json:"status" xml:"status"`
+	StatusReason     string `json:"statusReason" xml:"statusReason"`
+}
+
 type DisassociateVirtualMachinesFromExadbVmClusterInput struct {
 	DbNodeIds        ResourceIdList `json:"dbNodeIds" xml:"dbNodeIds"`
 	ExadbVmClusterId string         `json:"exadbVmClusterId" xml:"exadbVmClusterId"`
@@ -1357,6 +1409,13 @@ type ExadbVmClusterSummary struct {
 	VmFileSystemStorage       *ExadbVmClusterStorageDetails `json:"vmFileSystemStorage" xml:"vmFileSystemStorage"`
 }
 
+type ExascaleConfiguration struct {
+	AvailableStorageSizeInGBs   int32 `json:"availableStorageSizeInGBs" xml:"availableStorageSizeInGBs"`
+	AvailableVmStorageSizeInGBs int32 `json:"availableVmStorageSizeInGBs" xml:"availableVmStorageSizeInGBs"`
+	TotalStorageSizeInGBs       int32 `json:"totalStorageSizeInGBs" xml:"totalStorageSizeInGBs"`
+	TotalVmStorageSizeInGBs     int32 `json:"totalVmStorageSizeInGBs" xml:"totalVmStorageSizeInGBs"`
+}
+
 type ExascaleDbStorageDetails struct {
 	AvailableSizeInGBs int32 `json:"availableSizeInGBs" xml:"availableSizeInGBs"`
 	TotalSizeInGBs     int32 `json:"totalSizeInGBs" xml:"totalSizeInGBs"`
@@ -1368,6 +1427,8 @@ type ExascaleDbStorageVault struct {
 	AutoscaleLimitInGBs           int32                     `json:"autoscaleLimitInGBs" xml:"autoscaleLimitInGBs"`
 	AvailabilityZone              string                    `json:"availabilityZone" xml:"availabilityZone"`
 	AvailabilityZoneId            string                    `json:"availabilityZoneId" xml:"availabilityZoneId"`
+	CloudExadataInfrastructureArn string                    `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
+	CloudExadataInfrastructureId  string                    `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
 	CreatedAt                     time.Time                 `json:"createdAt" xml:"createdAt"`
 	Description                   string                    `json:"description" xml:"description"`
 	DisplayName                   string                    `json:"displayName" xml:"displayName"`
@@ -1382,6 +1443,7 @@ type ExascaleDbStorageVault struct {
 	Status                        string                    `json:"status" xml:"status"`
 	StatusReason                  string                    `json:"statusReason" xml:"statusReason"`
 	TimeZone                      string                    `json:"timeZone" xml:"timeZone"`
+	VaultType                     string                    `json:"vaultType" xml:"vaultType"`
 	VmClusterArns                 ResourceArnList           `json:"vmClusterArns" xml:"vmClusterArns"`
 	VmClusterCount                int32                     `json:"vmClusterCount" xml:"vmClusterCount"`
 	VmClusterIds                  ResourceIdList            `json:"vmClusterIds" xml:"vmClusterIds"`
@@ -1393,6 +1455,8 @@ type ExascaleDbStorageVaultSummary struct {
 	AutoscaleLimitInGBs           int32                     `json:"autoscaleLimitInGBs" xml:"autoscaleLimitInGBs"`
 	AvailabilityZone              string                    `json:"availabilityZone" xml:"availabilityZone"`
 	AvailabilityZoneId            string                    `json:"availabilityZoneId" xml:"availabilityZoneId"`
+	CloudExadataInfrastructureArn string                    `json:"cloudExadataInfrastructureArn" xml:"cloudExadataInfrastructureArn"`
+	CloudExadataInfrastructureId  string                    `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
 	CreatedAt                     time.Time                 `json:"createdAt" xml:"createdAt"`
 	Description                   string                    `json:"description" xml:"description"`
 	DisplayName                   string                    `json:"displayName" xml:"displayName"`
@@ -1407,6 +1471,7 @@ type ExascaleDbStorageVaultSummary struct {
 	Status                        string                    `json:"status" xml:"status"`
 	StatusReason                  string                    `json:"statusReason" xml:"statusReason"`
 	TimeZone                      string                    `json:"timeZone" xml:"timeZone"`
+	VaultType                     string                    `json:"vaultType" xml:"vaultType"`
 	VmClusterArns                 ResourceArnList           `json:"vmClusterArns" xml:"vmClusterArns"`
 	VmClusterCount                int32                     `json:"vmClusterCount" xml:"vmClusterCount"`
 	VmClusterIds                  ResourceIdList            `json:"vmClusterIds" xml:"vmClusterIds"`
@@ -1422,6 +1487,11 @@ type FailoverAutonomousDatabaseOutput struct {
 	DisplayName          string `json:"displayName" xml:"displayName"`
 	Status               string `json:"status" xml:"status"`
 	StatusReason         string `json:"statusReason" xml:"statusReason"`
+}
+
+type FileSystemConfigurationDetails struct {
+	FileSystemSizeInGBs int32  `json:"fileSystemSizeInGBs" xml:"fileSystemSizeInGBs"`
+	MountPoint          string `json:"mountPoint" xml:"mountPoint"`
 }
 
 type FlexComponentSummary struct {
@@ -1637,6 +1707,17 @@ type ListAutonomousDatabasePeersOutput struct {
 	NextToken               string                     `json:"nextToken" xml:"nextToken"`
 }
 
+type ListAutonomousDatabaseRefreshableClonesInput struct {
+	AutonomousDatabaseId string `json:"autonomousDatabaseId" xml:"autonomousDatabaseId"`
+	MaxResults           int32  `json:"maxResults" xml:"maxResults"`
+	NextToken            string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListAutonomousDatabaseRefreshableClonesOutput struct {
+	AutonomousDatabaseRefreshableClones AutonomousDatabaseRefreshableCloneList `json:"autonomousDatabaseRefreshableClones" xml:"autonomousDatabaseRefreshableClones"`
+	NextToken                           string                                 `json:"nextToken" xml:"nextToken"`
+}
+
 type ListAutonomousDatabaseVersionsInput struct {
 	DbWorkload string `json:"dbWorkload" xml:"dbWorkload"`
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
@@ -1749,8 +1830,10 @@ type ListExadbVmClustersOutput struct {
 }
 
 type ListExascaleDbStorageVaultsInput struct {
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
+	CloudExadataInfrastructureId string `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	MaxResults                   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken                    string `json:"nextToken" xml:"nextToken"`
+	VaultType                    string `json:"vaultType" xml:"vaultType"`
 }
 
 type ListExascaleDbStorageVaultsOutput struct {
@@ -2088,6 +2171,19 @@ type StartAutonomousDatabaseOutput struct {
 	StatusReason         string `json:"statusReason" xml:"statusReason"`
 }
 
+type StartAutonomousDatabaseRefreshInput struct {
+	AutonomousDatabaseId string    `json:"autonomousDatabaseId" xml:"autonomousDatabaseId"`
+	TimeOfRefreshCutoff  time.Time `json:"timeOfRefreshCutoff" xml:"timeOfRefreshCutoff"`
+}
+
+type StartAutonomousDatabaseRefreshOutput struct {
+	AutonomousDatabaseId string `json:"autonomousDatabaseId" xml:"autonomousDatabaseId"`
+	DisplayName          string `json:"displayName" xml:"displayName"`
+	RefreshableStatus    string `json:"refreshableStatus" xml:"refreshableStatus"`
+	Status               string `json:"status" xml:"status"`
+	StatusReason         string `json:"statusReason" xml:"statusReason"`
+}
+
 type StartDbNodeInput struct {
 	CloudVmClusterId string `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
 	DbNodeId         string `json:"dbNodeId" xml:"dbNodeId"`
@@ -2239,9 +2335,30 @@ type UpdateAutonomousDatabaseOutput struct {
 	StatusReason         string `json:"statusReason" xml:"statusReason"`
 }
 
+type UpdateCloudAutonomousVmClusterInput struct {
+	AutonomousDataStorageSizeInTBs float64            `json:"autonomousDataStorageSizeInTBs" xml:"autonomousDataStorageSizeInTBs"`
+	CloudAutonomousVmClusterId     string             `json:"cloudAutonomousVmClusterId" xml:"cloudAutonomousVmClusterId"`
+	CpuCoreCountPerNode            int32              `json:"cpuCoreCountPerNode" xml:"cpuCoreCountPerNode"`
+	Description                    string             `json:"description" xml:"description"`
+	DisplayName                    string             `json:"displayName" xml:"displayName"`
+	LicenseModel                   string             `json:"licenseModel" xml:"licenseModel"`
+	MaintenanceWindow              *MaintenanceWindow `json:"maintenanceWindow" xml:"maintenanceWindow"`
+	TotalContainerDatabases        int32              `json:"totalContainerDatabases" xml:"totalContainerDatabases"`
+}
+
+type UpdateCloudAutonomousVmClusterOutput struct {
+	CloudAutonomousVmClusterId string `json:"cloudAutonomousVmClusterId" xml:"cloudAutonomousVmClusterId"`
+	DisplayName                string `json:"displayName" xml:"displayName"`
+	Status                     string `json:"status" xml:"status"`
+	StatusReason               string `json:"statusReason" xml:"statusReason"`
+}
+
 type UpdateCloudExadataInfrastructureInput struct {
 	CloudExadataInfrastructureId string             `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	ComputeCount                 int32              `json:"computeCount" xml:"computeCount"`
+	DisplayName                  string             `json:"displayName" xml:"displayName"`
 	MaintenanceWindow            *MaintenanceWindow `json:"maintenanceWindow" xml:"maintenanceWindow"`
+	StorageCount                 int32              `json:"storageCount" xml:"storageCount"`
 }
 
 type UpdateCloudExadataInfrastructureOutput struct {
@@ -2249,6 +2366,37 @@ type UpdateCloudExadataInfrastructureOutput struct {
 	DisplayName                  string `json:"displayName" xml:"displayName"`
 	Status                       string `json:"status" xml:"status"`
 	StatusReason                 string `json:"statusReason" xml:"statusReason"`
+}
+
+type UpdateCloudExadataInfrastructureStorageCapacityInput struct {
+	CloudExadataInfrastructureId string `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+}
+
+type UpdateCloudExadataInfrastructureStorageCapacityOutput struct {
+	CloudExadataInfrastructureId string `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	DisplayName                  string `json:"displayName" xml:"displayName"`
+	Status                       string `json:"status" xml:"status"`
+	StatusReason                 string `json:"statusReason" xml:"statusReason"`
+}
+
+type UpdateCloudVmClusterInput struct {
+	CloudVmClusterId       string                 `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	CpuCoreCount           int32                  `json:"cpuCoreCount" xml:"cpuCoreCount"`
+	DataCollectionOptions  *DataCollectionOptions `json:"dataCollectionOptions" xml:"dataCollectionOptions"`
+	DataStorageSizeInTBs   float64                `json:"dataStorageSizeInTBs" xml:"dataStorageSizeInTBs"`
+	DbNodeStorageSizeInGBs int32                  `json:"dbNodeStorageSizeInGBs" xml:"dbNodeStorageSizeInGBs"`
+	DisplayName            string                 `json:"displayName" xml:"displayName"`
+	LicenseModel           string                 `json:"licenseModel" xml:"licenseModel"`
+	MemorySizeInGBs        int32                  `json:"memorySizeInGBs" xml:"memorySizeInGBs"`
+	SshPublicKeys          StringList             `json:"sshPublicKeys" xml:"sshPublicKeys"`
+	StorageSizeInGBs       int32                  `json:"storageSizeInGBs" xml:"storageSizeInGBs"`
+}
+
+type UpdateCloudVmClusterOutput struct {
+	CloudVmClusterId string `json:"cloudVmClusterId" xml:"cloudVmClusterId"`
+	DisplayName      string `json:"displayName" xml:"displayName"`
+	Status           string `json:"status" xml:"status"`
+	StatusReason     string `json:"statusReason" xml:"statusReason"`
 }
 
 type UpdateExadbVmClusterInput struct {
@@ -2270,6 +2418,19 @@ type UpdateExadbVmClusterOutput struct {
 	ExadbVmClusterId string `json:"exadbVmClusterId" xml:"exadbVmClusterId"`
 	Status           string `json:"status" xml:"status"`
 	StatusReason     string `json:"statusReason" xml:"statusReason"`
+}
+
+type UpdateExascaleCloudExadataInfrastructureInput struct {
+	CloudExadataInfrastructureId string `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	TotalStorageSizeInGBs        int32  `json:"totalStorageSizeInGBs" xml:"totalStorageSizeInGBs"`
+	TotalVmStorageSizeInGBs      int32  `json:"totalVmStorageSizeInGBs" xml:"totalVmStorageSizeInGBs"`
+}
+
+type UpdateExascaleCloudExadataInfrastructureOutput struct {
+	CloudExadataInfrastructureId string `json:"cloudExadataInfrastructureId" xml:"cloudExadataInfrastructureId"`
+	DisplayName                  string `json:"displayName" xml:"displayName"`
+	Status                       string `json:"status" xml:"status"`
+	StatusReason                 string `json:"statusReason" xml:"statusReason"`
 }
 
 type UpdateExascaleDbStorageVaultInput struct {
@@ -2349,6 +2510,8 @@ type AutonomousDatabaseList []*AutonomousDatabaseSummary
 
 type AutonomousDatabasePeerList []*AutonomousDatabasePeerSummary
 
+type AutonomousDatabaseRefreshableCloneList []*AutonomousDatabaseRefreshableCloneSummary
+
 type AutonomousDatabaseVersionList []*AutonomousDatabaseVersionSummary
 
 type AutonomousVirtualMachineList []*AutonomousVirtualMachineSummary
@@ -2382,6 +2545,8 @@ type DbSystemShapeList []*DbSystemShapeSummary
 type ExadbVmClusterList []*ExadbVmClusterSummary
 
 type ExascaleDbStorageVaultList []*ExascaleDbStorageVaultSummary
+
+type FileSystemConfigurationDetailsList []*FileSystemConfigurationDetails
 
 type FlexComponentList []*FlexComponentSummary
 

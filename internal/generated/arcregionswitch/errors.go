@@ -105,3 +105,20 @@ func (e *ResourceNotFoundException) ErrorCode() string {
 func (e *ResourceNotFoundException) HTTPStatus() int {
 	return 404
 }
+
+// RetryableConflictException is returned with HTTP status 409.
+type RetryableConflictException struct {
+	Message string
+}
+
+func (e *RetryableConflictException) Error() string {
+	return fmt.Sprintf("RetryableConflictException: %s", e.Message)
+}
+
+func (e *RetryableConflictException) ErrorCode() string {
+	return "RetryableConflictException"
+}
+
+func (e *RetryableConflictException) HTTPStatus() int {
+	return 409
+}

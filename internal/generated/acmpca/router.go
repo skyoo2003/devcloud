@@ -12,10 +12,14 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "", Pattern: "", Operation: "BatchCreateCertificateAuthorityReplica"},
 	{Method: "", Pattern: "", Operation: "CreateCertificateAuthority"},
+	{Method: "", Pattern: "", Operation: "CreateCertificateAuthorityAssociation"},
 	{Method: "", Pattern: "", Operation: "CreateCertificateAuthorityAuditReport"},
+	{Method: "", Pattern: "", Operation: "CreateCertificateAuthorityReplica"},
 	{Method: "", Pattern: "", Operation: "CreatePermission"},
 	{Method: "", Pattern: "", Operation: "DeleteCertificateAuthority"},
+	{Method: "", Pattern: "", Operation: "DeleteCertificateAuthorityAssociation"},
 	{Method: "", Pattern: "", Operation: "DeletePermission"},
 	{Method: "", Pattern: "", Operation: "DeletePolicy"},
 	{Method: "", Pattern: "", Operation: "DescribeCertificateAuthority"},
@@ -27,6 +31,8 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "ImportCertificateAuthorityCertificate"},
 	{Method: "", Pattern: "", Operation: "IssueCertificate"},
 	{Method: "", Pattern: "", Operation: "ListCertificateAuthorities"},
+	{Method: "", Pattern: "", Operation: "ListCertificateAuthorityAssociations"},
+	{Method: "", Pattern: "", Operation: "ListCertificateAuthorityReplicas"},
 	{Method: "", Pattern: "", Operation: "ListPermissions"},
 	{Method: "", Pattern: "", Operation: "ListTags"},
 	{Method: "", Pattern: "", Operation: "PutPolicy"},

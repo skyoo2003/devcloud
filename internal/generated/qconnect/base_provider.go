@@ -291,6 +291,14 @@ func (b *BaseProvider) QueryAssistant(ctx context.Context, input *QueryAssistant
 	return nil, fmt.Errorf("QueryAssistant: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RegisterAssistantReplicaKey(ctx context.Context, input *RegisterAssistantReplicaKeyRequest) (*RegisterAssistantReplicaKeyResponse, error) {
+	return nil, fmt.Errorf("RegisterAssistantReplicaKey: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RegisterKnowledgeBaseReplicaKey(ctx context.Context, input *RegisterKnowledgeBaseReplicaKeyRequest) (*RegisterKnowledgeBaseReplicaKeyResponse, error) {
+	return nil, fmt.Errorf("RegisterKnowledgeBaseReplicaKey: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RemoveAssistantAIAgent(ctx context.Context, input *RemoveAssistantAIAgentRequest) (*RemoveAssistantAIAgentResponse, error) {
 	return nil, fmt.Errorf("RemoveAssistantAIAgent: %w", ErrNotImplemented)
 }

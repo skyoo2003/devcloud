@@ -30,6 +30,21 @@ type AgentCardDefinition struct {
 	SchemaVersion string `json:"schemaVersion" xml:"schemaVersion"`
 }
 
+type AgentInsightStoreEncryptionConfiguration struct {
+	KmsKeyArn string `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	Mode      string `json:"mode" xml:"mode"`
+}
+
+type AgentInsightStoreSummary struct {
+	AgentInsightStoreArn    string                                    `json:"agentInsightStoreArn" xml:"agentInsightStoreArn"`
+	AgentInsightStoreId     string                                    `json:"agentInsightStoreId" xml:"agentInsightStoreId"`
+	CreatedAt               time.Time                                 `json:"createdAt" xml:"createdAt"`
+	EnablementStatus        string                                    `json:"enablementStatus" xml:"enablementStatus"`
+	EncryptionConfiguration *AgentInsightStoreEncryptionConfiguration `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
+	Status                  string                                    `json:"status" xml:"status"`
+	UpdatedAt               time.Time                                 `json:"updatedAt" xml:"updatedAt"`
+}
+
 type AgentRuntime struct {
 	AgentRuntimeArn     string    `json:"agentRuntimeArn" xml:"agentRuntimeArn"`
 	AgentRuntimeId      string    `json:"agentRuntimeId" xml:"agentRuntimeId"`
@@ -67,6 +82,26 @@ type AgentSkillsDescriptor struct {
 type AllowedWorkloadConfiguration struct {
 	HostingEnvironments HostingEnvironmentListType   `json:"hostingEnvironments" xml:"hostingEnvironments"`
 	WorkloadIdentities  WorkloadIdentityNameListType `json:"workloadIdentities" xml:"workloadIdentities"`
+}
+
+type AmazonPayConfigurationInput struct {
+	AmazonPayRegion          string           `json:"amazonPayRegion" xml:"amazonPayRegion"`
+	AuthorizationToken       string           `json:"authorizationToken" xml:"authorizationToken"`
+	AuthorizationTokenConfig *SecretReference `json:"authorizationTokenConfig" xml:"authorizationTokenConfig"`
+	AuthorizationTokenSource string           `json:"authorizationTokenSource" xml:"authorizationTokenSource"`
+	Environment              string           `json:"environment" xml:"environment"`
+	MerchantId               string           `json:"merchantId" xml:"merchantId"`
+	StoreId                  string           `json:"storeId" xml:"storeId"`
+}
+
+type AmazonPayConfigurationOutput struct {
+	AmazonPayRegion           string  `json:"amazonPayRegion" xml:"amazonPayRegion"`
+	AuthorizationTokenArn     *Secret `json:"authorizationTokenArn" xml:"authorizationTokenArn"`
+	AuthorizationTokenJsonKey string  `json:"authorizationTokenJsonKey" xml:"authorizationTokenJsonKey"`
+	AuthorizationTokenSource  string  `json:"authorizationTokenSource" xml:"authorizationTokenSource"`
+	Environment               string  `json:"environment" xml:"environment"`
+	MerchantId                string  `json:"merchantId" xml:"merchantId"`
+	StoreId                   string  `json:"storeId" xml:"storeId"`
 }
 
 type ApiGatewayTargetConfiguration struct {
@@ -118,6 +153,10 @@ type AtlassianOauth2ProviderConfigOutput struct {
 type AuthorizingClaimMatchValueType struct {
 	ClaimMatchOperator string      `json:"claimMatchOperator" xml:"claimMatchOperator"`
 	ClaimMatchValue    interface{} `json:"claimMatchValue" xml:"claimMatchValue"`
+}
+
+type AwsBillingConnectorConfiguration struct {
+	IamRoleArn string `json:"iamRoleArn" xml:"iamRoleArn"`
 }
 
 type BatchPutGatewayRateLimitsRequest struct {
@@ -184,8 +223,13 @@ type BrowserSummary struct {
 	Status        string    `json:"status" xml:"status"`
 }
 
+type BuildLifecycleHooks struct {
+	Warmup *LifecycleHook `json:"warmup" xml:"warmup"`
+}
+
 type CapacityProviderConfiguration struct {
-	CapacityProviderArn string `json:"capacityProviderArn" xml:"capacityProviderArn"`
+	CapacityProviderArn          string      `json:"capacityProviderArn" xml:"capacityProviderArn"`
+	OperatingSystemConfiguration interface{} `json:"operatingSystemConfiguration" xml:"operatingSystemConfiguration"`
 }
 
 type CapacityProviderSummary struct {
@@ -222,6 +266,10 @@ type CedarPolicy struct {
 
 type Certificate struct {
 	Location interface{} `json:"location" xml:"location"`
+}
+
+type CircuitBreakerConfiguration struct {
+	Mode string `json:"mode" xml:"mode"`
 }
 
 type CloudWatchLogsInputConfig struct {
@@ -279,6 +327,10 @@ type CoinbaseCdpConfigurationOutput struct {
 	WalletSecretArn     *Secret `json:"walletSecretArn" xml:"walletSecretArn"`
 	WalletSecretJsonKey string  `json:"walletSecretJsonKey" xml:"walletSecretJsonKey"`
 	WalletSecretSource  string  `json:"walletSecretSource" xml:"walletSecretSource"`
+}
+
+type CoinbaseCdpRotationTargets struct {
+	Secrets CoinbaseCdpSecrets `json:"secrets" xml:"secrets"`
 }
 
 type ComponentConfiguration struct {
@@ -362,6 +414,14 @@ type ContentConfiguration struct {
 	Type  string `json:"type" xml:"type"`
 }
 
+type CpuConfiguration struct {
+	Architecture string `json:"architecture" xml:"architecture"`
+}
+
+type CpuOptions struct {
+	NestedVirtualization string `json:"nestedVirtualization" xml:"nestedVirtualization"`
+}
+
 type CreateAgentRuntimeEndpointRequest struct {
 	AgentRuntimeId      string  `json:"agentRuntimeId" xml:"agentRuntimeId"`
 	AgentRuntimeVersion string  `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
@@ -384,27 +444,34 @@ type CreateAgentRuntimeEndpointResponse struct {
 type CreateAgentRuntimeRequest struct {
 	AgentRuntimeArtifact          interface{}                    `json:"agentRuntimeArtifact" xml:"agentRuntimeArtifact"`
 	AgentRuntimeName              string                         `json:"agentRuntimeName" xml:"agentRuntimeName"`
+	AllowedPorts                  AllowedPorts                   `json:"allowedPorts" xml:"allowedPorts"`
 	AuthorizerConfiguration       interface{}                    `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
 	CapacityProviderConfiguration *CapacityProviderConfiguration `json:"capacityProviderConfiguration" xml:"capacityProviderConfiguration"`
 	ClientToken                   string                         `json:"clientToken" xml:"clientToken"`
+	CpuConfigurations             CpuConfigurations              `json:"cpuConfigurations" xml:"cpuConfigurations"`
 	Description                   string                         `json:"description" xml:"description"`
 	EnvironmentVariables          EnvironmentVariablesMap        `json:"environmentVariables" xml:"environmentVariables"`
 	FilesystemConfigurations      FilesystemConfigurations       `json:"filesystemConfigurations" xml:"filesystemConfigurations"`
+	HooksConfiguration            *RuntimeHooksConfiguration     `json:"hooksConfiguration" xml:"hooksConfiguration"`
 	LifecycleConfiguration        *LifecycleConfiguration        `json:"lifecycleConfiguration" xml:"lifecycleConfiguration"`
 	NetworkConfiguration          *NetworkConfiguration          `json:"networkConfiguration" xml:"networkConfiguration"`
+	PlatformVersion               string                         `json:"platformVersion" xml:"platformVersion"`
 	ProtocolConfiguration         *ProtocolConfiguration         `json:"protocolConfiguration" xml:"protocolConfiguration"`
 	RequestHeaderConfiguration    interface{}                    `json:"requestHeaderConfiguration" xml:"requestHeaderConfiguration"`
+	ResourceConfigurations        ResourceConfigurations         `json:"resourceConfigurations" xml:"resourceConfigurations"`
 	RoleArn                       string                         `json:"roleArn" xml:"roleArn"`
 	Tags                          TagsMap                        `json:"tags" xml:"tags"`
+	WorkloadIdentityTemplateArn   string                         `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type CreateAgentRuntimeResponse struct {
-	AgentRuntimeArn         string                   `json:"agentRuntimeArn" xml:"agentRuntimeArn"`
-	AgentRuntimeId          string                   `json:"agentRuntimeId" xml:"agentRuntimeId"`
-	AgentRuntimeVersion     string                   `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
-	CreatedAt               time.Time                `json:"createdAt" xml:"createdAt"`
-	Status                  string                   `json:"status" xml:"status"`
-	WorkloadIdentityDetails *WorkloadIdentityDetails `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	AgentRuntimeArn             string                   `json:"agentRuntimeArn" xml:"agentRuntimeArn"`
+	AgentRuntimeId              string                   `json:"agentRuntimeId" xml:"agentRuntimeId"`
+	AgentRuntimeVersion         string                   `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
+	CreatedAt                   time.Time                `json:"createdAt" xml:"createdAt"`
+	Status                      string                   `json:"status" xml:"status"`
+	WorkloadIdentityDetails     *WorkloadIdentityDetails `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn string                   `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type CreateApiKeyCredentialProviderRequest struct {
@@ -603,19 +670,21 @@ type CreateGatewayRateLimitResponse struct {
 }
 
 type CreateGatewayRequest struct {
-	AuthorizerConfiguration   interface{}                       `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
-	AuthorizerType            string                            `json:"authorizerType" xml:"authorizerType"`
-	ClientToken               string                            `json:"clientToken" xml:"clientToken"`
-	Description               string                            `json:"description" xml:"description"`
-	ExceptionLevel            string                            `json:"exceptionLevel" xml:"exceptionLevel"`
-	InterceptorConfigurations GatewayInterceptorConfigurations  `json:"interceptorConfigurations" xml:"interceptorConfigurations"`
-	KmsKeyArn                 string                            `json:"kmsKeyArn" xml:"kmsKeyArn"`
-	Name                      string                            `json:"name" xml:"name"`
-	PolicyEngineConfiguration *GatewayPolicyEngineConfiguration `json:"policyEngineConfiguration" xml:"policyEngineConfiguration"`
-	ProtocolConfiguration     interface{}                       `json:"protocolConfiguration" xml:"protocolConfiguration"`
-	ProtocolType              string                            `json:"protocolType" xml:"protocolType"`
-	RoleArn                   string                            `json:"roleArn" xml:"roleArn"`
-	Tags                      TagsMap                           `json:"tags" xml:"tags"`
+	AuthorizerConfiguration     interface{}                       `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
+	AuthorizerType              string                            `json:"authorizerType" xml:"authorizerType"`
+	ClientToken                 string                            `json:"clientToken" xml:"clientToken"`
+	Description                 string                            `json:"description" xml:"description"`
+	DomainOverride              *DomainOverride                   `json:"domainOverride" xml:"domainOverride"`
+	ExceptionLevel              string                            `json:"exceptionLevel" xml:"exceptionLevel"`
+	InterceptorConfigurations   GatewayInterceptorConfigurations  `json:"interceptorConfigurations" xml:"interceptorConfigurations"`
+	KmsKeyArn                   string                            `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	Name                        string                            `json:"name" xml:"name"`
+	PolicyEngineConfiguration   *GatewayPolicyEngineConfiguration `json:"policyEngineConfiguration" xml:"policyEngineConfiguration"`
+	ProtocolConfiguration       interface{}                       `json:"protocolConfiguration" xml:"protocolConfiguration"`
+	ProtocolType                string                            `json:"protocolType" xml:"protocolType"`
+	RoleArn                     string                            `json:"roleArn" xml:"roleArn"`
+	Tags                        TagsMap                           `json:"tags" xml:"tags"`
+	WorkloadIdentityTemplateArn string                            `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type CreateGatewayResponse struct {
@@ -624,6 +693,7 @@ type CreateGatewayResponse struct {
 	CreatedAt                    time.Time                         `json:"createdAt" xml:"createdAt"`
 	CustomTransformConfiguration *CustomTransformConfiguration     `json:"customTransformConfiguration" xml:"customTransformConfiguration"`
 	Description                  string                            `json:"description" xml:"description"`
+	DomainOverride               *DomainOverride                   `json:"domainOverride" xml:"domainOverride"`
 	ExceptionLevel               string                            `json:"exceptionLevel" xml:"exceptionLevel"`
 	GatewayArn                   string                            `json:"gatewayArn" xml:"gatewayArn"`
 	GatewayId                    string                            `json:"gatewayId" xml:"gatewayId"`
@@ -641,6 +711,7 @@ type CreateGatewayResponse struct {
 	WafConfiguration             *WafConfiguration                 `json:"wafConfiguration" xml:"wafConfiguration"`
 	WebAclArn                    string                            `json:"webAclArn" xml:"webAclArn"`
 	WorkloadIdentityDetails      *WorkloadIdentityDetails          `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn  string                            `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type CreateGatewayRuleRequest struct {
@@ -665,6 +736,7 @@ type CreateGatewayRuleResponse struct {
 }
 
 type CreateGatewayTargetRequest struct {
+	CertificateConfigurations        CertificateConfigurationList     `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	ClientToken                      string                           `json:"clientToken" xml:"clientToken"`
 	CredentialProviderConfigurations CredentialProviderConfigurations `json:"credentialProviderConfigurations" xml:"credentialProviderConfigurations"`
 	Description                      string                           `json:"description" xml:"description"`
@@ -677,6 +749,7 @@ type CreateGatewayTargetRequest struct {
 
 type CreateGatewayTargetResponse struct {
 	AuthorizationData                interface{}                      `json:"authorizationData" xml:"authorizationData"`
+	CertificateConfigurations        CertificateConfigurationList     `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	CreatedAt                        time.Time                        `json:"createdAt" xml:"createdAt"`
 	CredentialProviderConfigurations CredentialProviderConfigurations `json:"credentialProviderConfigurations" xml:"credentialProviderConfigurations"`
 	Description                      string                           `json:"description" xml:"description"`
@@ -716,6 +789,7 @@ type CreateHarnessRequest struct {
 	EnvironmentVariables    EnvironmentVariablesMap         `json:"environmentVariables" xml:"environmentVariables"`
 	ExecutionRoleArn        string                          `json:"executionRoleArn" xml:"executionRoleArn"`
 	HarnessName             string                          `json:"harnessName" xml:"harnessName"`
+	Hooks                   HarnessHooks                    `json:"hooks" xml:"hooks"`
 	MaxIterations           int32                           `json:"maxIterations" xml:"maxIterations"`
 	MaxTokens               int32                           `json:"maxTokens" xml:"maxTokens"`
 	Memory                  interface{}                     `json:"memory" xml:"memory"`
@@ -854,23 +928,30 @@ type CreatePaymentManagerResponse struct {
 }
 
 type CreatePolicyEngineRequest struct {
-	ClientToken      string  `json:"clientToken" xml:"clientToken"`
-	Description      string  `json:"description" xml:"description"`
-	EncryptionKeyArn string  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	Name             string  `json:"name" xml:"name"`
-	Tags             TagsMap `json:"tags" xml:"tags"`
+	ClientToken                            string                                        `json:"clientToken" xml:"clientToken"`
+	Description                            string                                        `json:"description" xml:"description"`
+	EncryptionKeyArn                       string                                        `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	Name                                   string                                        `json:"name" xml:"name"`
+	PolicyInformationProviderConfiguration CreatePolicyInformationProviderConfigurations `json:"policyInformationProviderConfiguration" xml:"policyInformationProviderConfiguration"`
+	Tags                                   TagsMap                                       `json:"tags" xml:"tags"`
 }
 
 type CreatePolicyEngineResponse struct {
-	CreatedAt        time.Time           `json:"createdAt" xml:"createdAt"`
-	Description      string              `json:"description" xml:"description"`
-	EncryptionKeyArn string              `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	Name             string              `json:"name" xml:"name"`
-	PolicyEngineArn  string              `json:"policyEngineArn" xml:"policyEngineArn"`
-	PolicyEngineId   string              `json:"policyEngineId" xml:"policyEngineId"`
-	Status           string              `json:"status" xml:"status"`
-	StatusReasons    PolicyStatusReasons `json:"statusReasons" xml:"statusReasons"`
-	UpdatedAt        time.Time           `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	Description                            string                                  `json:"description" xml:"description"`
+	EncryptionKeyArn                       string                                  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	PolicyEngineArn                        string                                  `json:"policyEngineArn" xml:"policyEngineArn"`
+	PolicyEngineId                         string                                  `json:"policyEngineId" xml:"policyEngineId"`
+	PolicyInformationProviderConfiguration PolicyInformationProviderConfigurations `json:"policyInformationProviderConfiguration" xml:"policyInformationProviderConfiguration"`
+	Status                                 string                                  `json:"status" xml:"status"`
+	StatusReasons                          PolicyStatusReasons                     `json:"statusReasons" xml:"statusReasons"`
+	UpdatedAt                              time.Time                               `json:"updatedAt" xml:"updatedAt"`
+}
+
+type CreatePolicyInformationProviderConfiguration struct {
+	CredentialProvider interface{} `json:"credentialProvider" xml:"credentialProvider"`
+	Url                string      `json:"url" xml:"url"`
 }
 
 type CreatePolicyRequest struct {
@@ -960,6 +1041,7 @@ type CustomJWTAuthorizerConfiguration struct {
 	AllowedClients               AllowedClientsList            `json:"allowedClients" xml:"allowedClients"`
 	AllowedScopes                AllowedScopesType             `json:"allowedScopes" xml:"allowedScopes"`
 	AllowedWorkloadConfiguration *AllowedWorkloadConfiguration `json:"allowedWorkloadConfiguration" xml:"allowedWorkloadConfiguration"`
+	CertificateConfigurations    CertificateConfigurationList  `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	CustomClaims                 CustomClaimValidationsType    `json:"customClaims" xml:"customClaims"`
 	DiscoveryUrl                 string                        `json:"discoveryUrl" xml:"discoveryUrl"`
 	PrivateEndpoint              interface{}                   `json:"privateEndpoint" xml:"privateEndpoint"`
@@ -967,15 +1049,17 @@ type CustomJWTAuthorizerConfiguration struct {
 }
 
 type CustomMemoryStrategyInput struct {
-	Configuration      interface{}         `json:"configuration" xml:"configuration"`
-	Description        string              `json:"description" xml:"description"`
-	MemoryRecordSchema *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
-	Name               string              `json:"name" xml:"name"`
-	NamespaceTemplates NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
-	Namespaces         NamespacesList      `json:"namespaces" xml:"namespaces"`
+	Configuration             interface{}         `json:"configuration" xml:"configuration"`
+	Description               string              `json:"description" xml:"description"`
+	MemoryRecordSchema        *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
+	Name                      string              `json:"name" xml:"name"`
+	NamespaceTemplates        NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
+	Namespaces                NamespacesList      `json:"namespaces" xml:"namespaces"`
+	RecordExpirySpecification interface{}         `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
 }
 
 type CustomOauth2ProviderConfigInput struct {
+	CertificateConfigurations     CertificateConfigurationList       `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	ClientAuthenticationMethod    string                             `json:"clientAuthenticationMethod" xml:"clientAuthenticationMethod"`
 	ClientId                      string                             `json:"clientId" xml:"clientId"`
 	ClientSecret                  string                             `json:"clientSecret" xml:"clientSecret"`
@@ -986,9 +1070,11 @@ type CustomOauth2ProviderConfigInput struct {
 	PrivateEndpoint               interface{}                        `json:"privateEndpoint" xml:"privateEndpoint"`
 	PrivateEndpointOverrides      PrivateEndpointOverrides           `json:"privateEndpointOverrides" xml:"privateEndpointOverrides"`
 	PrivateKeyJwtConfig           *PrivateKeyJwtConfig               `json:"privateKeyJwtConfig" xml:"privateKeyJwtConfig"`
+	TokenRefreshConfig            *TokenRefreshConfigType            `json:"tokenRefreshConfig" xml:"tokenRefreshConfig"`
 }
 
 type CustomOauth2ProviderConfigOutput struct {
+	CertificateConfigurations     CertificateConfigurationList       `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	ClientAuthenticationMethod    string                             `json:"clientAuthenticationMethod" xml:"clientAuthenticationMethod"`
 	ClientId                      string                             `json:"clientId" xml:"clientId"`
 	OauthDiscovery                interface{}                        `json:"oauthDiscovery" xml:"oauthDiscovery"`
@@ -996,6 +1082,7 @@ type CustomOauth2ProviderConfigOutput struct {
 	PrivateEndpoint               interface{}                        `json:"privateEndpoint" xml:"privateEndpoint"`
 	PrivateEndpointOverrides      PrivateEndpointOverrides           `json:"privateEndpointOverrides" xml:"privateEndpointOverrides"`
 	PrivateKeyJwtConfig           *PrivateKeyJwtConfig               `json:"privateKeyJwtConfig" xml:"privateKeyJwtConfig"`
+	TokenRefreshConfig            *TokenRefreshConfigType            `json:"tokenRefreshConfig" xml:"tokenRefreshConfig"`
 }
 
 type CustomTransformConfiguration struct {
@@ -1003,22 +1090,24 @@ type CustomTransformConfiguration struct {
 }
 
 type DatasetSummary struct {
-	CreatedAt    time.Time `json:"createdAt" xml:"createdAt"`
-	DatasetArn   string    `json:"datasetArn" xml:"datasetArn"`
-	DatasetId    string    `json:"datasetId" xml:"datasetId"`
-	DatasetName  string    `json:"datasetName" xml:"datasetName"`
-	Description  string    `json:"description" xml:"description"`
-	DraftStatus  string    `json:"draftStatus" xml:"draftStatus"`
-	ExampleCount int64     `json:"exampleCount" xml:"exampleCount"`
-	SchemaType   string    `json:"schemaType" xml:"schemaType"`
-	Status       string    `json:"status" xml:"status"`
-	UpdatedAt    time.Time `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt           time.Time            `json:"createdAt" xml:"createdAt"`
+	DatasetArn          string               `json:"datasetArn" xml:"datasetArn"`
+	DatasetId           string               `json:"datasetId" xml:"datasetId"`
+	DatasetName         string               `json:"datasetName" xml:"datasetName"`
+	Description         string               `json:"description" xml:"description"`
+	DraftStatus         string               `json:"draftStatus" xml:"draftStatus"`
+	ExampleCount        int64                `json:"exampleCount" xml:"exampleCount"`
+	ExampleCountByField *ExampleCountByField `json:"exampleCountByField" xml:"exampleCountByField"`
+	SchemaType          string               `json:"schemaType" xml:"schemaType"`
+	Status              string               `json:"status" xml:"status"`
+	UpdatedAt           time.Time            `json:"updatedAt" xml:"updatedAt"`
 }
 
 type DatasetVersionSummary struct {
-	CreatedAt      time.Time `json:"createdAt" xml:"createdAt"`
-	DatasetVersion string    `json:"datasetVersion" xml:"datasetVersion"`
-	ExampleCount   int64     `json:"exampleCount" xml:"exampleCount"`
+	CreatedAt           time.Time            `json:"createdAt" xml:"createdAt"`
+	DatasetVersion      string               `json:"datasetVersion" xml:"datasetVersion"`
+	ExampleCount        int64                `json:"exampleCount" xml:"exampleCount"`
+	ExampleCountByField *ExampleCountByField `json:"exampleCountByField" xml:"exampleCountByField"`
 }
 
 type DeleteAgentRuntimeEndpointRequest struct {
@@ -1102,8 +1191,9 @@ type DeleteConfigurationBundleRequest struct {
 }
 
 type DeleteConfigurationBundleResponse struct {
-	BundleId string `json:"bundleId" xml:"bundleId"`
-	Status   string `json:"status" xml:"status"`
+	BundleArn string `json:"bundleArn" xml:"bundleArn"`
+	BundleId  string `json:"bundleId" xml:"bundleId"`
+	Status    string `json:"status" xml:"status"`
 }
 
 type DeleteConsentPortalRequest struct {
@@ -1276,15 +1366,16 @@ type DeletePolicyEngineRequest struct {
 }
 
 type DeletePolicyEngineResponse struct {
-	CreatedAt        time.Time           `json:"createdAt" xml:"createdAt"`
-	Description      string              `json:"description" xml:"description"`
-	EncryptionKeyArn string              `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	Name             string              `json:"name" xml:"name"`
-	PolicyEngineArn  string              `json:"policyEngineArn" xml:"policyEngineArn"`
-	PolicyEngineId   string              `json:"policyEngineId" xml:"policyEngineId"`
-	Status           string              `json:"status" xml:"status"`
-	StatusReasons    PolicyStatusReasons `json:"statusReasons" xml:"statusReasons"`
-	UpdatedAt        time.Time           `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	Description                            string                                  `json:"description" xml:"description"`
+	EncryptionKeyArn                       string                                  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	PolicyEngineArn                        string                                  `json:"policyEngineArn" xml:"policyEngineArn"`
+	PolicyEngineId                         string                                  `json:"policyEngineId" xml:"policyEngineId"`
+	PolicyInformationProviderConfiguration PolicyInformationProviderConfigurations `json:"policyInformationProviderConfiguration" xml:"policyInformationProviderConfiguration"`
+	Status                                 string                                  `json:"status" xml:"status"`
+	StatusReasons                          PolicyStatusReasons                     `json:"statusReasons" xml:"statusReasons"`
+	UpdatedAt                              time.Time                               `json:"updatedAt" xml:"updatedAt"`
 }
 
 type DeletePolicyRequest struct {
@@ -1348,6 +1439,11 @@ type Descriptors struct {
 	Mcp         *McpDescriptor         `json:"mcp" xml:"mcp"`
 }
 
+type DomainOverride struct {
+	AlternateDomains PublicDomainNameList `json:"alternateDomains" xml:"alternateDomains"`
+	DefaultDomain    string               `json:"defaultDomain" xml:"defaultDomain"`
+}
+
 type EbsVolumeConfiguration struct {
 	Encrypted  bool   `json:"encrypted" xml:"encrypted"`
 	Iops       int32  `json:"iops" xml:"iops"`
@@ -1407,12 +1503,13 @@ type EpisodicExtractionOverride struct {
 }
 
 type EpisodicMemoryStrategyInput struct {
-	Description             string                                `json:"description" xml:"description"`
-	MemoryRecordSchema      *MemoryRecordSchema                   `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
-	Name                    string                                `json:"name" xml:"name"`
-	NamespaceTemplates      NamespacesList                        `json:"namespaceTemplates" xml:"namespaceTemplates"`
-	Namespaces              NamespacesList                        `json:"namespaces" xml:"namespaces"`
-	ReflectionConfiguration *EpisodicReflectionConfigurationInput `json:"reflectionConfiguration" xml:"reflectionConfiguration"`
+	Description               string                                `json:"description" xml:"description"`
+	MemoryRecordSchema        *MemoryRecordSchema                   `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
+	Name                      string                                `json:"name" xml:"name"`
+	NamespaceTemplates        NamespacesList                        `json:"namespaceTemplates" xml:"namespaceTemplates"`
+	Namespaces                NamespacesList                        `json:"namespaces" xml:"namespaces"`
+	RecordExpirySpecification interface{}                           `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
+	ReflectionConfiguration   *EpisodicReflectionConfigurationInput `json:"reflectionConfiguration" xml:"reflectionConfiguration"`
 }
 
 type EpisodicOverrideConfigurationInput struct {
@@ -1459,6 +1556,12 @@ type EpisodicReflectionOverride struct {
 	Namespaces         NamespacesList      `json:"namespaces" xml:"namespaces"`
 }
 
+type EvaluationDimension struct {
+	DimensionInstruction string      `json:"dimensionInstruction" xml:"dimensionInstruction"`
+	DimensionName        string      `json:"dimensionName" xml:"dimensionName"`
+	DimensionRatingScale interface{} `json:"dimensionRatingScale" xml:"dimensionRatingScale"`
+}
+
 type EvaluatorSummary struct {
 	CreatedAt             time.Time `json:"createdAt" xml:"createdAt"`
 	Description           string    `json:"description" xml:"description"`
@@ -1472,6 +1575,41 @@ type EvaluatorSummary struct {
 	Provider              string    `json:"provider" xml:"provider"`
 	Status                string    `json:"status" xml:"status"`
 	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type ExampleCountByField struct {
+	ActorProfile int64 `json:"actorProfile" xml:"actorProfile"`
+	Input        int64 `json:"input" xml:"input"`
+	Turns        int64 `json:"turns" xml:"turns"`
+}
+
+type ExampleCountByFieldCondition struct {
+	AnyOf ExampleFieldList `json:"anyOf" xml:"anyOf"`
+	Max   int64            `json:"max" xml:"max"`
+	Min   int64            `json:"min" xml:"min"`
+}
+
+type ExampleFieldCondition struct {
+	AnyOf ExampleFieldList `json:"anyOf" xml:"anyOf"`
+}
+
+type Fallback struct {
+	CircuitBreaker               *CircuitBreakerConfiguration `json:"circuitBreaker" xml:"circuitBreaker"`
+	FirstByteTimeoutMilliseconds int32                        `json:"firstByteTimeoutMilliseconds" xml:"firstByteTimeoutMilliseconds"`
+	TargetFallback               TargetFallbacks              `json:"targetFallback" xml:"targetFallback"`
+	TriggerOn                    *FallbackTriggers            `json:"triggerOn" xml:"triggerOn"`
+}
+
+type FallbackTarget struct {
+	FirstByteTimeoutMilliseconds int32             `json:"firstByteTimeoutMilliseconds" xml:"firstByteTimeoutMilliseconds"`
+	Model                        string            `json:"model" xml:"model"`
+	TargetName                   string            `json:"targetName" xml:"targetName"`
+	TriggerOn                    *FallbackTriggers `json:"triggerOn" xml:"triggerOn"`
+}
+
+type FallbackTriggers struct {
+	Errors      FallbackErrors          `json:"errors" xml:"errors"`
+	StatusCodes ErrorStatusCodePatterns `json:"statusCodes" xml:"statusCodes"`
 }
 
 type Filter struct {
@@ -1498,9 +1636,11 @@ type GatewayApiKeyCredentialProvider struct {
 }
 
 type GatewayInterceptorConfiguration struct {
-	InputConfiguration *InterceptorInputConfiguration `json:"inputConfiguration" xml:"inputConfiguration"`
-	InterceptionPoints GatewayInterceptionPoints      `json:"interceptionPoints" xml:"interceptionPoints"`
-	Interceptor        interface{}                    `json:"interceptor" xml:"interceptor"`
+	InputConfiguration             *InterceptorInputConfiguration  `json:"inputConfiguration" xml:"inputConfiguration"`
+	InterceptionPoints             GatewayInterceptionPoints       `json:"interceptionPoints" xml:"interceptionPoints"`
+	Interceptor                    interface{}                     `json:"interceptor" xml:"interceptor"`
+	ResponseInterceptionMode       string                          `json:"responseInterceptionMode" xml:"responseInterceptionMode"`
+	ResponseStreamingConfiguration *ResponseStreamingConfiguration `json:"responseStreamingConfiguration" xml:"responseStreamingConfiguration"`
 }
 
 type GatewayPolicyEngineConfiguration struct {
@@ -1533,18 +1673,20 @@ type GatewayRuleDetail struct {
 }
 
 type GatewaySummary struct {
-	AuthorizerType string    `json:"authorizerType" xml:"authorizerType"`
-	CreatedAt      time.Time `json:"createdAt" xml:"createdAt"`
-	Description    string    `json:"description" xml:"description"`
-	GatewayId      string    `json:"gatewayId" xml:"gatewayId"`
-	Name           string    `json:"name" xml:"name"`
-	ProtocolType   string    `json:"protocolType" xml:"protocolType"`
-	Status         string    `json:"status" xml:"status"`
-	UpdatedAt      time.Time `json:"updatedAt" xml:"updatedAt"`
+	AuthorizerType              string    `json:"authorizerType" xml:"authorizerType"`
+	CreatedAt                   time.Time `json:"createdAt" xml:"createdAt"`
+	Description                 string    `json:"description" xml:"description"`
+	GatewayId                   string    `json:"gatewayId" xml:"gatewayId"`
+	Name                        string    `json:"name" xml:"name"`
+	ProtocolType                string    `json:"protocolType" xml:"protocolType"`
+	Status                      string    `json:"status" xml:"status"`
+	UpdatedAt                   time.Time `json:"updatedAt" xml:"updatedAt"`
+	WorkloadIdentityTemplateArn string    `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type GatewayTarget struct {
 	AuthorizationData                interface{}                      `json:"authorizationData" xml:"authorizationData"`
+	CertificateConfigurations        CertificateConfigurationList     `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	CreatedAt                        time.Time                        `json:"createdAt" xml:"createdAt"`
 	CredentialProviderConfigurations CredentialProviderConfigurations `json:"credentialProviderConfigurations" xml:"credentialProviderConfigurations"`
 	Description                      string                           `json:"description" xml:"description"`
@@ -1562,6 +1704,21 @@ type GatewayTarget struct {
 	UpdatedAt                        time.Time                        `json:"updatedAt" xml:"updatedAt"`
 }
 
+type GetAgentInsightStoreRequest struct {
+	AgentInsightStoreId string `json:"agentInsightStoreId" xml:"agentInsightStoreId"`
+}
+
+type GetAgentInsightStoreResponse struct {
+	AgentInsightStoreArn    string                                    `json:"agentInsightStoreArn" xml:"agentInsightStoreArn"`
+	AgentInsightStoreId     string                                    `json:"agentInsightStoreId" xml:"agentInsightStoreId"`
+	CreatedAt               time.Time                                 `json:"createdAt" xml:"createdAt"`
+	EnablementStatus        string                                    `json:"enablementStatus" xml:"enablementStatus"`
+	EncryptionConfiguration *AgentInsightStoreEncryptionConfiguration `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
+	FailureReason           string                                    `json:"failureReason" xml:"failureReason"`
+	Status                  string                                    `json:"status" xml:"status"`
+	UpdatedAt               time.Time                                 `json:"updatedAt" xml:"updatedAt"`
+}
+
 type GetAgentRuntimeEndpointRequest struct {
 	AgentRuntimeId string `json:"agentRuntimeId" xml:"agentRuntimeId"`
 	EndpointName   string `json:"endpointName" xml:"endpointName"`
@@ -1577,6 +1734,7 @@ type GetAgentRuntimeEndpointResponse struct {
 	LastUpdatedAt           time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
 	LiveVersion             string    `json:"liveVersion" xml:"liveVersion"`
 	Name                    string    `json:"name" xml:"name"`
+	QuarantineStatus        string    `json:"quarantineStatus" xml:"quarantineStatus"`
 	Status                  string    `json:"status" xml:"status"`
 	TargetVersion           string    `json:"targetVersion" xml:"targetVersion"`
 }
@@ -1592,22 +1750,29 @@ type GetAgentRuntimeResponse struct {
 	AgentRuntimeId                string                         `json:"agentRuntimeId" xml:"agentRuntimeId"`
 	AgentRuntimeName              string                         `json:"agentRuntimeName" xml:"agentRuntimeName"`
 	AgentRuntimeVersion           string                         `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
+	AllowedPorts                  AllowedPorts                   `json:"allowedPorts" xml:"allowedPorts"`
 	AuthorizerConfiguration       interface{}                    `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
 	CapacityProviderConfiguration *CapacityProviderConfiguration `json:"capacityProviderConfiguration" xml:"capacityProviderConfiguration"`
+	CpuConfigurations             CpuConfigurations              `json:"cpuConfigurations" xml:"cpuConfigurations"`
 	CreatedAt                     time.Time                      `json:"createdAt" xml:"createdAt"`
 	Description                   string                         `json:"description" xml:"description"`
 	EnvironmentVariables          EnvironmentVariablesMap        `json:"environmentVariables" xml:"environmentVariables"`
 	FailureReason                 string                         `json:"failureReason" xml:"failureReason"`
 	FilesystemConfigurations      FilesystemConfigurations       `json:"filesystemConfigurations" xml:"filesystemConfigurations"`
+	HooksConfiguration            *RuntimeHooksConfiguration     `json:"hooksConfiguration" xml:"hooksConfiguration"`
 	LastUpdatedAt                 time.Time                      `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
 	LifecycleConfiguration        *LifecycleConfiguration        `json:"lifecycleConfiguration" xml:"lifecycleConfiguration"`
 	MetadataConfiguration         *RuntimeMetadataConfiguration  `json:"metadataConfiguration" xml:"metadataConfiguration"`
 	NetworkConfiguration          *NetworkConfiguration          `json:"networkConfiguration" xml:"networkConfiguration"`
+	PlatformVersion               string                         `json:"platformVersion" xml:"platformVersion"`
 	ProtocolConfiguration         *ProtocolConfiguration         `json:"protocolConfiguration" xml:"protocolConfiguration"`
+	QuarantineStatus              string                         `json:"quarantineStatus" xml:"quarantineStatus"`
 	RequestHeaderConfiguration    interface{}                    `json:"requestHeaderConfiguration" xml:"requestHeaderConfiguration"`
+	ResourceConfigurations        ResourceConfigurations         `json:"resourceConfigurations" xml:"resourceConfigurations"`
 	RoleArn                       string                         `json:"roleArn" xml:"roleArn"`
 	Status                        string                         `json:"status" xml:"status"`
 	WorkloadIdentityDetails       *WorkloadIdentityDetails       `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn   string                         `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type GetApiKeyCredentialProviderRequest struct {
@@ -1761,22 +1926,23 @@ type GetDatasetRequest struct {
 }
 
 type GetDatasetResponse struct {
-	CreatedAt            time.Time `json:"createdAt" xml:"createdAt"`
-	DatasetArn           string    `json:"datasetArn" xml:"datasetArn"`
-	DatasetId            string    `json:"datasetId" xml:"datasetId"`
-	DatasetName          string    `json:"datasetName" xml:"datasetName"`
-	DatasetVersion       string    `json:"datasetVersion" xml:"datasetVersion"`
-	Description          string    `json:"description" xml:"description"`
-	DownloadUrl          string    `json:"downloadUrl" xml:"downloadUrl"`
-	DownloadUrlExpiresAt time.Time `json:"downloadUrlExpiresAt" xml:"downloadUrlExpiresAt"`
-	DraftStatus          string    `json:"draftStatus" xml:"draftStatus"`
-	ExampleCount         int64     `json:"exampleCount" xml:"exampleCount"`
-	FailureReason        string    `json:"failureReason" xml:"failureReason"`
-	KmsKeyArn            string    `json:"kmsKeyArn" xml:"kmsKeyArn"`
-	SchemaType           string    `json:"schemaType" xml:"schemaType"`
-	Status               string    `json:"status" xml:"status"`
-	Tags                 TagsMap   `json:"tags" xml:"tags"`
-	UpdatedAt            time.Time `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt            time.Time            `json:"createdAt" xml:"createdAt"`
+	DatasetArn           string               `json:"datasetArn" xml:"datasetArn"`
+	DatasetId            string               `json:"datasetId" xml:"datasetId"`
+	DatasetName          string               `json:"datasetName" xml:"datasetName"`
+	DatasetVersion       string               `json:"datasetVersion" xml:"datasetVersion"`
+	Description          string               `json:"description" xml:"description"`
+	DownloadUrl          string               `json:"downloadUrl" xml:"downloadUrl"`
+	DownloadUrlExpiresAt time.Time            `json:"downloadUrlExpiresAt" xml:"downloadUrlExpiresAt"`
+	DraftStatus          string               `json:"draftStatus" xml:"draftStatus"`
+	ExampleCount         int64                `json:"exampleCount" xml:"exampleCount"`
+	ExampleCountByField  *ExampleCountByField `json:"exampleCountByField" xml:"exampleCountByField"`
+	FailureReason        string               `json:"failureReason" xml:"failureReason"`
+	KmsKeyArn            string               `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	SchemaType           string               `json:"schemaType" xml:"schemaType"`
+	Status               string               `json:"status" xml:"status"`
+	Tags                 TagsMap              `json:"tags" xml:"tags"`
+	UpdatedAt            time.Time            `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetEvaluatorRequest struct {
@@ -1826,6 +1992,7 @@ type GetGatewayResponse struct {
 	CreatedAt                    time.Time                         `json:"createdAt" xml:"createdAt"`
 	CustomTransformConfiguration *CustomTransformConfiguration     `json:"customTransformConfiguration" xml:"customTransformConfiguration"`
 	Description                  string                            `json:"description" xml:"description"`
+	DomainOverride               *DomainOverride                   `json:"domainOverride" xml:"domainOverride"`
 	ExceptionLevel               string                            `json:"exceptionLevel" xml:"exceptionLevel"`
 	GatewayArn                   string                            `json:"gatewayArn" xml:"gatewayArn"`
 	GatewayId                    string                            `json:"gatewayId" xml:"gatewayId"`
@@ -1843,6 +2010,7 @@ type GetGatewayResponse struct {
 	WafConfiguration             *WafConfiguration                 `json:"wafConfiguration" xml:"wafConfiguration"`
 	WebAclArn                    string                            `json:"webAclArn" xml:"webAclArn"`
 	WorkloadIdentityDetails      *WorkloadIdentityDetails          `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn  string                            `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type GetGatewayRuleRequest struct {
@@ -1870,6 +2038,7 @@ type GetGatewayTargetRequest struct {
 
 type GetGatewayTargetResponse struct {
 	AuthorizationData                interface{}                      `json:"authorizationData" xml:"authorizationData"`
+	CertificateConfigurations        CertificateConfigurationList     `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	CreatedAt                        time.Time                        `json:"createdAt" xml:"createdAt"`
 	CredentialProviderConfigurations CredentialProviderConfigurations `json:"credentialProviderConfigurations" xml:"credentialProviderConfigurations"`
 	Description                      string                           `json:"description" xml:"description"`
@@ -1965,10 +2134,12 @@ type GetPaymentConnectorResponse struct {
 	AuthorizationUrl                 string                            `json:"authorizationUrl" xml:"authorizationUrl"`
 	CreatedAt                        time.Time                         `json:"createdAt" xml:"createdAt"`
 	CredentialProviderConfigurations CredentialsProviderConfigurations `json:"credentialProviderConfigurations" xml:"credentialProviderConfigurations"`
+	CredentialsUpdatedAt             time.Time                         `json:"credentialsUpdatedAt" xml:"credentialsUpdatedAt"`
 	Description                      string                            `json:"description" xml:"description"`
 	LastUpdatedAt                    time.Time                         `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
 	Name                             string                            `json:"name" xml:"name"`
 	PaymentConnectorId               string                            `json:"paymentConnectorId" xml:"paymentConnectorId"`
+	ProvisionMode                    string                            `json:"provisionMode" xml:"provisionMode"`
 	Status                           string                            `json:"status" xml:"status"`
 	Type                             string                            `json:"type" xml:"type"`
 }
@@ -2012,15 +2183,16 @@ type GetPolicyEngineRequest struct {
 }
 
 type GetPolicyEngineResponse struct {
-	CreatedAt        time.Time           `json:"createdAt" xml:"createdAt"`
-	Description      string              `json:"description" xml:"description"`
-	EncryptionKeyArn string              `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	Name             string              `json:"name" xml:"name"`
-	PolicyEngineArn  string              `json:"policyEngineArn" xml:"policyEngineArn"`
-	PolicyEngineId   string              `json:"policyEngineId" xml:"policyEngineId"`
-	Status           string              `json:"status" xml:"status"`
-	StatusReasons    PolicyStatusReasons `json:"statusReasons" xml:"statusReasons"`
-	UpdatedAt        time.Time           `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	Description                            string                                  `json:"description" xml:"description"`
+	EncryptionKeyArn                       string                                  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	PolicyEngineArn                        string                                  `json:"policyEngineArn" xml:"policyEngineArn"`
+	PolicyEngineId                         string                                  `json:"policyEngineId" xml:"policyEngineId"`
+	PolicyInformationProviderConfiguration PolicyInformationProviderConfigurations `json:"policyInformationProviderConfiguration" xml:"policyInformationProviderConfiguration"`
+	Status                                 string                                  `json:"status" xml:"status"`
+	StatusReasons                          PolicyStatusReasons                     `json:"statusReasons" xml:"statusReasons"`
+	UpdatedAt                              time.Time                               `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetPolicyEngineSummaryRequest struct {
@@ -2214,6 +2386,7 @@ type Harness struct {
 	HarnessId               string                          `json:"harnessId" xml:"harnessId"`
 	HarnessName             string                          `json:"harnessName" xml:"harnessName"`
 	HarnessVersion          string                          `json:"harnessVersion" xml:"harnessVersion"`
+	Hooks                   HarnessHooks                    `json:"hooks" xml:"hooks"`
 	MaxIterations           int32                           `json:"maxIterations" xml:"maxIterations"`
 	MaxTokens               int32                           `json:"maxTokens" xml:"maxTokens"`
 	Memory                  interface{}                     `json:"memory" xml:"memory"`
@@ -2225,6 +2398,16 @@ type Harness struct {
 	Tools                   HarnessTools                    `json:"tools" xml:"tools"`
 	Truncation              *HarnessTruncationConfiguration `json:"truncation" xml:"truncation"`
 	UpdatedAt               time.Time                       `json:"updatedAt" xml:"updatedAt"`
+}
+
+type HarnessAfterInvocationHook struct {
+	Name   string      `json:"name" xml:"name"`
+	Target interface{} `json:"target" xml:"target"`
+}
+
+type HarnessAfterToolCallHook struct {
+	Name   string      `json:"name" xml:"name"`
+	Target interface{} `json:"target" xml:"target"`
 }
 
 type HarnessAgentCoreBrowserConfig struct {
@@ -2277,6 +2460,16 @@ type HarnessBedrockModelConfig struct {
 	TopP             float32     `json:"topP" xml:"topP"`
 }
 
+type HarnessBeforeInvocationHook struct {
+	Name   string      `json:"name" xml:"name"`
+	Target interface{} `json:"target" xml:"target"`
+}
+
+type HarnessBeforeToolCallHook struct {
+	Name   string      `json:"name" xml:"name"`
+	Target interface{} `json:"target" xml:"target"`
+}
+
 type HarnessDisabledMemoryConfiguration struct {
 }
 
@@ -2304,6 +2497,20 @@ type HarnessGeminiModelConfig struct {
 	TopP             float32     `json:"topP" xml:"topP"`
 }
 
+type HarnessHookEventBridgeTarget struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
+type HarnessHookLambdaTarget struct {
+	Arn            string `json:"arn" xml:"arn"`
+	FailureMode    string `json:"failureMode" xml:"failureMode"`
+	TimeoutSeconds int32  `json:"timeoutSeconds" xml:"timeoutSeconds"`
+}
+
+type HarnessHookSnsTarget struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
 type HarnessInlineFunctionConfig struct {
 	Description string      `json:"description" xml:"description"`
 	InputSchema interface{} `json:"inputSchema" xml:"inputSchema"`
@@ -2328,6 +2535,7 @@ type HarnessManagedMemoryConfiguration struct {
 
 type HarnessOpenAiModelConfig struct {
 	AdditionalParams interface{} `json:"additionalParams" xml:"additionalParams"`
+	ApiBase          string      `json:"apiBase" xml:"apiBase"`
 	ApiFormat        string      `json:"apiFormat" xml:"apiFormat"`
 	ApiKeyArn        string      `json:"apiKeyArn" xml:"apiKeyArn"`
 	MaxTokens        int32       `json:"maxTokens" xml:"maxTokens"`
@@ -2337,8 +2545,9 @@ type HarnessOpenAiModelConfig struct {
 }
 
 type HarnessRemoteMcpConfig struct {
-	Headers HttpHeadersMap `json:"headers" xml:"headers"`
-	Url     string         `json:"url" xml:"url"`
+	Headers      HttpHeadersMap `json:"headers" xml:"headers"`
+	OutboundAuth interface{}    `json:"outboundAuth" xml:"outboundAuth"`
+	Url          string         `json:"url" xml:"url"`
 }
 
 type HarnessSkillAwsSkillsSource struct {
@@ -2417,6 +2626,11 @@ type HttpConnectorSource struct {
 type HttpConnectorTargetConfiguration struct {
 	Parameters HttpConnectorParameters `json:"parameters" xml:"parameters"`
 	Source     *HttpConnectorSource    `json:"source" xml:"source"`
+}
+
+type HttpPostLifecycleHookAction struct {
+	Path string `json:"path" xml:"path"`
+	Port int32  `json:"port" xml:"port"`
 }
 
 type IamCredentialProvider struct {
@@ -2541,6 +2755,7 @@ type LambdaTransformConfiguration struct {
 
 type LaunchParameters struct {
 	CapacityReservationSpecification *CapacityReservationSpecification `json:"capacityReservationSpecification" xml:"capacityReservationSpecification"`
+	CpuOptions                       *CpuOptions                       `json:"cpuOptions" xml:"cpuOptions"`
 	EphemeralVolumes                 EphemeralBlockDeviceMappingList   `json:"ephemeralVolumes" xml:"ephemeralVolumes"`
 	InstanceProfileArn               string                            `json:"instanceProfileArn" xml:"instanceProfileArn"`
 	InstanceRequirements             *InstanceRequirements             `json:"instanceRequirements" xml:"instanceRequirements"`
@@ -2560,6 +2775,10 @@ type LifecycleConfiguration struct {
 	MaxLifetime               int32 `json:"maxLifetime" xml:"maxLifetime"`
 }
 
+type LifecycleHook struct {
+	Action interface{} `json:"action" xml:"action"`
+}
+
 type LimitEntry struct {
 	Connections RateConfigs `json:"connections" xml:"connections"`
 	Dimensions  Dimensions  `json:"dimensions" xml:"dimensions"`
@@ -2577,6 +2796,20 @@ type LinkedinOauth2ProviderConfigInput struct {
 type LinkedinOauth2ProviderConfigOutput struct {
 	ClientId       string      `json:"clientId" xml:"clientId"`
 	OauthDiscovery interface{} `json:"oauthDiscovery" xml:"oauthDiscovery"`
+}
+
+type LinuxOperatingSystemConfiguration struct {
+	PrivilegeMode string `json:"privilegeMode" xml:"privilegeMode"`
+}
+
+type ListAgentInsightStoresRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListAgentInsightStoresResponse struct {
+	AgentInsightStores AgentInsightStoreSummaryList `json:"agentInsightStores" xml:"agentInsightStores"`
+	NextToken          string                       `json:"nextToken" xml:"nextToken"`
 }
 
 type ListAgentRuntimeEndpointsRequest struct {
@@ -2707,11 +2940,17 @@ type ListConsentPortalsResponse struct {
 	NextToken      string                 `json:"nextToken" xml:"nextToken"`
 }
 
+type ListDatasetExamplesFilter struct {
+	ExampleFields ExampleFieldConditionList `json:"exampleFields" xml:"exampleFields"`
+	GenerationIds DatasetGenerationIdList   `json:"generationIds" xml:"generationIds"`
+}
+
 type ListDatasetExamplesRequest struct {
-	DatasetId      string `json:"datasetId" xml:"datasetId"`
-	DatasetVersion string `json:"datasetVersion" xml:"datasetVersion"`
-	MaxResults     int32  `json:"maxResults" xml:"maxResults"`
-	NextToken      string `json:"nextToken" xml:"nextToken"`
+	DatasetId      string                     `json:"datasetId" xml:"datasetId"`
+	DatasetVersion string                     `json:"datasetVersion" xml:"datasetVersion"`
+	Filter         *ListDatasetExamplesFilter `json:"filter" xml:"filter"`
+	MaxResults     int32                      `json:"maxResults" xml:"maxResults"`
+	NextToken      string                     `json:"nextToken" xml:"nextToken"`
 }
 
 type ListDatasetExamplesResponse struct {
@@ -2722,10 +2961,15 @@ type ListDatasetExamplesResponse struct {
 	NextToken      string             `json:"nextToken" xml:"nextToken"`
 }
 
+type ListDatasetVersionsFilter struct {
+	ExampleCountByField ExampleCountByFieldConditionList `json:"exampleCountByField" xml:"exampleCountByField"`
+}
+
 type ListDatasetVersionsRequest struct {
-	DatasetId  string `json:"datasetId" xml:"datasetId"`
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
+	DatasetId  string                     `json:"datasetId" xml:"datasetId"`
+	Filter     *ListDatasetVersionsFilter `json:"filter" xml:"filter"`
+	MaxResults int32                      `json:"maxResults" xml:"maxResults"`
+	NextToken  string                     `json:"nextToken" xml:"nextToken"`
 }
 
 type ListDatasetVersionsResponse struct {
@@ -2733,9 +2977,14 @@ type ListDatasetVersionsResponse struct {
 	Versions  DatasetVersionSummaryList `json:"versions" xml:"versions"`
 }
 
+type ListDatasetsFilter struct {
+	ExampleCountByField ExampleCountByFieldConditionList `json:"exampleCountByField" xml:"exampleCountByField"`
+}
+
 type ListDatasetsRequest struct {
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
+	Filter     *ListDatasetsFilter `json:"filter" xml:"filter"`
+	MaxResults int32               `json:"maxResults" xml:"maxResults"`
+	NextToken  string              `json:"nextToken" xml:"nextToken"`
 }
 
 type ListDatasetsResponse struct {
@@ -3024,11 +3273,13 @@ type LlmExtractionConfig struct {
 }
 
 type MCPGatewayConfiguration struct {
-	Instructions           string                  `json:"instructions" xml:"instructions"`
-	SearchType             string                  `json:"searchType" xml:"searchType"`
-	SessionConfiguration   *SessionConfiguration   `json:"sessionConfiguration" xml:"sessionConfiguration"`
-	StreamingConfiguration *StreamingConfiguration `json:"streamingConfiguration" xml:"streamingConfiguration"`
-	SupportedVersions      McpSupportedVersions    `json:"supportedVersions" xml:"supportedVersions"`
+	DisableMcpListToolsPagination bool                    `json:"disableMcpListToolsPagination" xml:"disableMcpListToolsPagination"`
+	Instructions                  string                  `json:"instructions" xml:"instructions"`
+	ListingFailureMode            string                  `json:"listingFailureMode" xml:"listingFailureMode"`
+	SearchType                    string                  `json:"searchType" xml:"searchType"`
+	SessionConfiguration          *SessionConfiguration   `json:"sessionConfiguration" xml:"sessionConfiguration"`
+	StreamingConfiguration        *StreamingConfiguration `json:"streamingConfiguration" xml:"streamingConfiguration"`
+	SupportedVersions             McpSupportedVersions    `json:"supportedVersions" xml:"supportedVersions"`
 }
 
 type ManagedResourceDetails struct {
@@ -3044,6 +3295,15 @@ type ManagedVpcResource struct {
 	SubnetIds             SubnetIds        `json:"subnetIds" xml:"subnetIds"`
 	Tags                  TagsMap          `json:"tags" xml:"tags"`
 	VpcIdentifier         string           `json:"vpcIdentifier" xml:"vpcIdentifier"`
+}
+
+type MatchModelEntry struct {
+	Operator string `json:"operator" xml:"operator"`
+	Value    string `json:"value" xml:"value"`
+}
+
+type MatchModels struct {
+	AnyOf MatchModelEntries `json:"anyOf" xml:"anyOf"`
 }
 
 type MatchPaths struct {
@@ -3095,17 +3355,18 @@ type MemoryRecordSchema struct {
 }
 
 type MemoryStrategy struct {
-	Configuration      *StrategyConfiguration `json:"configuration" xml:"configuration"`
-	CreatedAt          time.Time              `json:"createdAt" xml:"createdAt"`
-	Description        string                 `json:"description" xml:"description"`
-	MemoryRecordSchema *MemoryRecordSchema    `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
-	Name               string                 `json:"name" xml:"name"`
-	NamespaceTemplates NamespacesList         `json:"namespaceTemplates" xml:"namespaceTemplates"`
-	Namespaces         NamespacesList         `json:"namespaces" xml:"namespaces"`
-	Status             string                 `json:"status" xml:"status"`
-	StrategyId         string                 `json:"strategyId" xml:"strategyId"`
-	Type               string                 `json:"type" xml:"type"`
-	UpdatedAt          time.Time              `json:"updatedAt" xml:"updatedAt"`
+	Configuration            *StrategyConfiguration `json:"configuration" xml:"configuration"`
+	CreatedAt                time.Time              `json:"createdAt" xml:"createdAt"`
+	Description              string                 `json:"description" xml:"description"`
+	MemoryRecordSchema       *MemoryRecordSchema    `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
+	Name                     string                 `json:"name" xml:"name"`
+	NamespaceTemplates       NamespacesList         `json:"namespaceTemplates" xml:"namespaceTemplates"`
+	Namespaces               NamespacesList         `json:"namespaces" xml:"namespaces"`
+	RecordExpiryDurationDays int32                  `json:"recordExpiryDurationDays" xml:"recordExpiryDurationDays"`
+	Status                   string                 `json:"status" xml:"status"`
+	StrategyId               string                 `json:"strategyId" xml:"strategyId"`
+	Type                     string                 `json:"type" xml:"type"`
+	UpdatedAt                time.Time              `json:"updatedAt" xml:"updatedAt"`
 }
 
 type MemorySummary struct {
@@ -3171,12 +3432,13 @@ type ModifyMemoryStrategies struct {
 }
 
 type ModifyMemoryStrategyInput struct {
-	Configuration      *ModifyStrategyConfiguration `json:"configuration" xml:"configuration"`
-	Description        string                       `json:"description" xml:"description"`
-	MemoryRecordSchema *MemoryRecordSchema          `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
-	MemoryStrategyId   string                       `json:"memoryStrategyId" xml:"memoryStrategyId"`
-	NamespaceTemplates NamespacesList               `json:"namespaceTemplates" xml:"namespaceTemplates"`
-	Namespaces         NamespacesList               `json:"namespaces" xml:"namespaces"`
+	Configuration             *ModifyStrategyConfiguration `json:"configuration" xml:"configuration"`
+	Description               string                       `json:"description" xml:"description"`
+	MemoryRecordSchema        *MemoryRecordSchema          `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
+	MemoryStrategyId          string                       `json:"memoryStrategyId" xml:"memoryStrategyId"`
+	NamespaceTemplates        NamespacesList               `json:"namespaceTemplates" xml:"namespaceTemplates"`
+	Namespaces                NamespacesList               `json:"namespaces" xml:"namespaces"`
+	RecordExpirySpecification interface{}                  `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
 }
 
 type ModifySelfManagedConfiguration struct {
@@ -3224,11 +3486,12 @@ type OAuth2AuthorizationData struct {
 }
 
 type OAuthCredentialProvider struct {
-	CustomParameters OAuthCustomParameters `json:"customParameters" xml:"customParameters"`
-	DefaultReturnUrl string                `json:"defaultReturnUrl" xml:"defaultReturnUrl"`
-	GrantType        string                `json:"grantType" xml:"grantType"`
-	ProviderArn      string                `json:"providerArn" xml:"providerArn"`
-	Scopes           OAuthScopes           `json:"scopes" xml:"scopes"`
+	CustomParameters     OAuthCustomParameters `json:"customParameters" xml:"customParameters"`
+	DefaultReturnUrl     string                `json:"defaultReturnUrl" xml:"defaultReturnUrl"`
+	EnableScopeDiscovery bool                  `json:"enableScopeDiscovery" xml:"enableScopeDiscovery"`
+	GrantType            string                `json:"grantType" xml:"grantType"`
+	ProviderArn          string                `json:"providerArn" xml:"providerArn"`
+	Scopes               OAuthScopes           `json:"scopes" xml:"scopes"`
 }
 
 type Oauth2AuthorizationServerMetadata struct {
@@ -3247,9 +3510,14 @@ type Oauth2CredentialProviderItem struct {
 	Name                     string    `json:"name" xml:"name"`
 }
 
+type OnBehalfOfAuthenticationConfig struct {
+	ClientAuthenticationMethod string `json:"clientAuthenticationMethod" xml:"clientAuthenticationMethod"`
+}
+
 type OnBehalfOfTokenExchangeConfigType struct {
-	GrantType                    string                            `json:"grantType" xml:"grantType"`
-	TokenExchangeGrantTypeConfig *TokenExchangeGrantTypeConfigType `json:"tokenExchangeGrantTypeConfig" xml:"tokenExchangeGrantTypeConfig"`
+	GrantType                      string                            `json:"grantType" xml:"grantType"`
+	OnBehalfOfAuthenticationConfig *OnBehalfOfAuthenticationConfig   `json:"onBehalfOfAuthenticationConfig" xml:"onBehalfOfAuthenticationConfig"`
+	TokenExchangeGrantTypeConfig   *TokenExchangeGrantTypeConfigType `json:"tokenExchangeGrantTypeConfig" xml:"tokenExchangeGrantTypeConfig"`
 }
 
 type OnlineEvaluationConfigSummary struct {
@@ -3287,10 +3555,27 @@ type PassthroughTargetConfiguration struct {
 	StickinessConfiguration                *StickinessConfiguration    `json:"stickinessConfiguration" xml:"stickinessConfiguration"`
 }
 
+type PayPalConfigurationInput struct {
+	ClientId           string           `json:"clientId" xml:"clientId"`
+	ClientSecret       string           `json:"clientSecret" xml:"clientSecret"`
+	ClientSecretConfig *SecretReference `json:"clientSecretConfig" xml:"clientSecretConfig"`
+	ClientSecretSource string           `json:"clientSecretSource" xml:"clientSecretSource"`
+	Environment        string           `json:"environment" xml:"environment"`
+}
+
+type PayPalConfigurationOutput struct {
+	ClientId            string  `json:"clientId" xml:"clientId"`
+	ClientSecretArn     *Secret `json:"clientSecretArn" xml:"clientSecretArn"`
+	ClientSecretJsonKey string  `json:"clientSecretJsonKey" xml:"clientSecretJsonKey"`
+	ClientSecretSource  string  `json:"clientSecretSource" xml:"clientSecretSource"`
+	Environment         string  `json:"environment" xml:"environment"`
+}
+
 type PaymentConnectorSummary struct {
 	LastUpdatedAt      time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
 	Name               string    `json:"name" xml:"name"`
 	PaymentConnectorId string    `json:"paymentConnectorId" xml:"paymentConnectorId"`
+	ProvisionMode      string    `json:"provisionMode" xml:"provisionMode"`
 	Status             string    `json:"status" xml:"status"`
 	Type               string    `json:"type" xml:"type"`
 }
@@ -3339,15 +3624,16 @@ type Policy struct {
 }
 
 type PolicyEngine struct {
-	CreatedAt        time.Time           `json:"createdAt" xml:"createdAt"`
-	Description      string              `json:"description" xml:"description"`
-	EncryptionKeyArn string              `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	Name             string              `json:"name" xml:"name"`
-	PolicyEngineArn  string              `json:"policyEngineArn" xml:"policyEngineArn"`
-	PolicyEngineId   string              `json:"policyEngineId" xml:"policyEngineId"`
-	Status           string              `json:"status" xml:"status"`
-	StatusReasons    PolicyStatusReasons `json:"statusReasons" xml:"statusReasons"`
-	UpdatedAt        time.Time           `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	Description                            string                                  `json:"description" xml:"description"`
+	EncryptionKeyArn                       string                                  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	PolicyEngineArn                        string                                  `json:"policyEngineArn" xml:"policyEngineArn"`
+	PolicyEngineId                         string                                  `json:"policyEngineId" xml:"policyEngineId"`
+	PolicyInformationProviderConfiguration PolicyInformationProviderConfigurations `json:"policyInformationProviderConfiguration" xml:"policyInformationProviderConfiguration"`
+	Status                                 string                                  `json:"status" xml:"status"`
+	StatusReasons                          PolicyStatusReasons                     `json:"statusReasons" xml:"statusReasons"`
+	UpdatedAt                              time.Time                               `json:"updatedAt" xml:"updatedAt"`
 }
 
 type PolicyEngineSummary struct {
@@ -3397,6 +3683,39 @@ type PolicyGenerationSummary struct {
 	UpdatedAt           time.Time   `json:"updatedAt" xml:"updatedAt"`
 }
 
+type PolicyInformationProviderApiKeyCredentialProvider struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
+type PolicyInformationProviderCapability struct {
+	ArgumentTypes    PolicyInformationProviderParameterTypes `json:"argumentTypes" xml:"argumentTypes"`
+	AvailableMethods PolicyInformationProviderMethods        `json:"availableMethods" xml:"availableMethods"`
+	OutputType       *PolicyInformationProviderParameterType `json:"outputType" xml:"outputType"`
+}
+
+type PolicyInformationProviderConfiguration struct {
+	CredentialProvider   interface{}                           `json:"credentialProvider" xml:"credentialProvider"`
+	ProviderCapabilities PolicyInformationProviderCapabilities `json:"providerCapabilities" xml:"providerCapabilities"`
+	Settings             PolicyInformationProviderSettings     `json:"settings" xml:"settings"`
+	Url                  string                                `json:"url" xml:"url"`
+}
+
+type PolicyInformationProviderIamCredentials struct {
+}
+
+type PolicyInformationProviderMethod struct {
+	ArgumentTypes PolicyInformationProviderParameterTypes `json:"argumentTypes" xml:"argumentTypes"`
+	InputType     *PolicyInformationProviderParameterType `json:"inputType" xml:"inputType"`
+	OutputType    *PolicyInformationProviderParameterType `json:"outputType" xml:"outputType"`
+}
+
+type PolicyInformationProviderParameterType struct {
+	Fields        PolicyInformationProviderFields         `json:"fields" xml:"fields"`
+	Items         *PolicyInformationProviderParameterType `json:"items" xml:"items"`
+	ParameterType string                                  `json:"parameterType" xml:"parameterType"`
+	Required      PolicyInformationProviderRequiredFields `json:"required" xml:"required"`
+}
+
 type PolicyStatement struct {
 	Statement string `json:"statement" xml:"statement"`
 }
@@ -3412,6 +3731,11 @@ type PolicySummary struct {
 	UpdatedAt       time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type PortRange struct {
+	From int32 `json:"from" xml:"from"`
+	To   int32 `json:"to" xml:"to"`
+}
+
 type PrivateEndpointOverride struct {
 	Domain          string      `json:"domain" xml:"domain"`
 	PrivateEndpoint interface{} `json:"privateEndpoint" xml:"privateEndpoint"`
@@ -3425,6 +3749,8 @@ type PrivateKeyJwtConfig struct {
 }
 
 type ProtocolConfiguration struct {
+	Path           string `json:"path" xml:"path"`
+	Port           int32  `json:"port" xml:"port"`
 	ServerProtocol string `json:"serverProtocol" xml:"serverProtocol"`
 }
 
@@ -3499,6 +3825,24 @@ type RegistrySummary struct {
 	UpdatedAt      time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type ResetTokenVaultKeyMaterialRequest struct {
+	TokenVaultId string `json:"tokenVaultId" xml:"tokenVaultId"`
+}
+
+type ResetTokenVaultKeyMaterialResponse struct {
+	KmsConfiguration *KmsConfiguration `json:"kmsConfiguration" xml:"kmsConfiguration"`
+	LastModifiedDate time.Time         `json:"lastModifiedDate" xml:"lastModifiedDate"`
+	TokenVaultId     string            `json:"tokenVaultId" xml:"tokenVaultId"`
+}
+
+type ResourceConfiguration struct {
+	MinimumMemoryInMiB int32 `json:"minimumMemoryInMiB" xml:"minimumMemoryInMiB"`
+}
+
+type ResponseStreamingConfiguration struct {
+	MaxEventsPerInvocation int32 `json:"maxEventsPerInvocation" xml:"maxEventsPerInvocation"`
+}
+
 type RootVolumeConfiguration struct {
 	Encrypted    bool   `json:"encrypted" xml:"encrypted"`
 	FreeSpaceGiB int32  `json:"freeSpaceGiB" xml:"freeSpaceGiB"`
@@ -3508,10 +3852,28 @@ type RootVolumeConfiguration struct {
 	VolumeType   string `json:"volumeType" xml:"volumeType"`
 }
 
+type RotatePaymentConnectorCredentialsRequest struct {
+	ClientToken         string      `json:"clientToken" xml:"clientToken"`
+	CredentialsToRotate interface{} `json:"credentialsToRotate" xml:"credentialsToRotate"`
+	PaymentConnectorId  string      `json:"paymentConnectorId" xml:"paymentConnectorId"`
+	PaymentManagerId    string      `json:"paymentManagerId" xml:"paymentManagerId"`
+}
+
+type RotatePaymentConnectorCredentialsResponse struct {
+	LastUpdatedAt      time.Time `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
+	PaymentConnectorId string    `json:"paymentConnectorId" xml:"paymentConnectorId"`
+	PaymentManagerId   string    `json:"paymentManagerId" xml:"paymentManagerId"`
+	Status             string    `json:"status" xml:"status"`
+}
+
 type Rule struct {
 	Filters        FilterList      `json:"filters" xml:"filters"`
 	SamplingConfig *SamplingConfig `json:"samplingConfig" xml:"samplingConfig"`
 	SessionConfig  *SessionConfig  `json:"sessionConfig" xml:"sessionConfig"`
+}
+
+type RuntimeHooksConfiguration struct {
+	Build *BuildLifecycleHooks `json:"build" xml:"build"`
 }
 
 type RuntimeMetadataConfiguration struct {
@@ -3522,6 +3884,19 @@ type RuntimeTargetConfiguration struct {
 	Arn       string                      `json:"arn" xml:"arn"`
 	Qualifier string                      `json:"qualifier" xml:"qualifier"`
 	Schema    *HttpApiSchemaConfiguration `json:"schema" xml:"schema"`
+}
+
+type S3BucketMountConfiguration struct {
+	Bucket         string `json:"bucket" xml:"bucket"`
+	MountPath      string `json:"mountPath" xml:"mountPath"`
+	Prefix         string `json:"prefix" xml:"prefix"`
+	S3BucketOwner  string `json:"s3BucketOwner" xml:"s3BucketOwner"`
+	S3BucketRegion string `json:"s3BucketRegion" xml:"s3BucketRegion"`
+}
+
+type S3CertificateConfiguration struct {
+	BucketOwnerAccountId string `json:"bucketOwnerAccountId" xml:"bucketOwnerAccountId"`
+	Uri                  string `json:"uri" xml:"uri"`
 }
 
 type S3Configuration struct {
@@ -3583,6 +3958,10 @@ type SecretReference struct {
 	SecretId string `json:"secretId" xml:"secretId"`
 }
 
+type SecretsManagerCertificateConfiguration struct {
+	SecretArn string `json:"secretArn" xml:"secretArn"`
+}
+
 type SecretsManagerLocation struct {
 	SecretArn string `json:"secretArn" xml:"secretArn"`
 }
@@ -3610,11 +3989,12 @@ type SemanticExtractionOverride struct {
 }
 
 type SemanticMemoryStrategyInput struct {
-	Description        string              `json:"description" xml:"description"`
-	MemoryRecordSchema *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
-	Name               string              `json:"name" xml:"name"`
-	NamespaceTemplates NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
-	Namespaces         NamespacesList      `json:"namespaces" xml:"namespaces"`
+	Description               string              `json:"description" xml:"description"`
+	MemoryRecordSchema        *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
+	Name                      string              `json:"name" xml:"name"`
+	NamespaceTemplates        NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
+	Namespaces                NamespacesList      `json:"namespaces" xml:"namespaces"`
+	RecordExpirySpecification interface{}         `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
 }
 
 type SemanticOverrideConfigurationInput struct {
@@ -3708,7 +4088,9 @@ type StaticOverride struct {
 }
 
 type StaticRoute struct {
-	TargetName string `json:"targetName" xml:"targetName"`
+	Fallback   *Fallback `json:"fallback" xml:"fallback"`
+	Model      string    `json:"model" xml:"model"`
+	TargetName string    `json:"targetName" xml:"targetName"`
 }
 
 type StickinessConfiguration struct {
@@ -3740,6 +4122,21 @@ type StringListValidation struct {
 
 type StringValidation struct {
 	AllowedValues AllowedStringValuesList `json:"allowedValues" xml:"allowedValues"`
+}
+
+type StripeConfigurationInput struct {
+	PublishableKey      string           `json:"publishableKey" xml:"publishableKey"`
+	RestrictedKey       string           `json:"restrictedKey" xml:"restrictedKey"`
+	RestrictedKeyConfig *SecretReference `json:"restrictedKeyConfig" xml:"restrictedKeyConfig"`
+	RestrictedKeySource string           `json:"restrictedKeySource" xml:"restrictedKeySource"`
+}
+
+type StripeConfigurationOutput struct {
+	ConnectedAccountId   string  `json:"connectedAccountId" xml:"connectedAccountId"`
+	PublishableKey       string  `json:"publishableKey" xml:"publishableKey"`
+	RestrictedKeyArn     *Secret `json:"restrictedKeyArn" xml:"restrictedKeyArn"`
+	RestrictedKeyJsonKey string  `json:"restrictedKeyJsonKey" xml:"restrictedKeyJsonKey"`
+	RestrictedKeySource  string  `json:"restrictedKeySource" xml:"restrictedKeySource"`
 }
 
 type StripePrivyConfigurationInput struct {
@@ -3783,11 +4180,12 @@ type SummaryConsolidationOverride struct {
 }
 
 type SummaryMemoryStrategyInput struct {
-	Description        string              `json:"description" xml:"description"`
-	MemoryRecordSchema *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
-	Name               string              `json:"name" xml:"name"`
-	NamespaceTemplates NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
-	Namespaces         NamespacesList      `json:"namespaces" xml:"namespaces"`
+	Description               string              `json:"description" xml:"description"`
+	MemoryRecordSchema        *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
+	Name                      string              `json:"name" xml:"name"`
+	NamespaceTemplates        NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
+	Namespaces                NamespacesList      `json:"namespaces" xml:"namespaces"`
+	RecordExpirySpecification interface{}         `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
 }
 
 type SummaryOverrideConfigurationInput struct {
@@ -3797,6 +4195,11 @@ type SummaryOverrideConfigurationInput struct {
 type SummaryOverrideConsolidationConfigurationInput struct {
 	AppendToPrompt string `json:"appendToPrompt" xml:"appendToPrompt"`
 	ModelId        string `json:"modelId" xml:"modelId"`
+}
+
+type SvidCredentialProvider struct {
+	Audiences        JWTSvidAudienceList `json:"audiences" xml:"audiences"`
+	SigningAlgorithm string              `json:"signingAlgorithm" xml:"signingAlgorithm"`
 }
 
 type SynchronizationConfiguration struct {
@@ -3840,7 +4243,9 @@ type TargetSummary struct {
 
 type TargetTrafficSplitEntry struct {
 	Description string                  `json:"description" xml:"description"`
+	Fallback    *Fallback               `json:"fallback" xml:"fallback"`
 	Metadata    TrafficSplitMetadataMap `json:"metadata" xml:"metadata"`
+	Model       string                  `json:"model" xml:"model"`
 	Name        string                  `json:"name" xml:"name"`
 	TargetName  string                  `json:"targetName" xml:"targetName"`
 	Weight      int32                   `json:"weight" xml:"weight"`
@@ -3865,6 +4270,10 @@ type TokenBasedTriggerInput struct {
 type TokenExchangeGrantTypeConfigType struct {
 	ActorTokenContent string         `json:"actorTokenContent" xml:"actorTokenContent"`
 	ActorTokenScopes  ScopesListType `json:"actorTokenScopes" xml:"actorTokenScopes"`
+}
+
+type TokenRefreshConfigType struct {
+	RefreshBeforeExpirySeconds int32 `json:"refreshBeforeExpirySeconds" xml:"refreshBeforeExpirySeconds"`
 }
 
 type ToolDefinition struct {
@@ -3895,6 +4304,22 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type UpdateAgentInsightStoreRequest struct {
+	AgentInsightStoreId     string                                    `json:"agentInsightStoreId" xml:"agentInsightStoreId"`
+	ClientToken             string                                    `json:"clientToken" xml:"clientToken"`
+	EnablementStatus        string                                    `json:"enablementStatus" xml:"enablementStatus"`
+	EncryptionConfiguration *AgentInsightStoreEncryptionConfiguration `json:"encryptionConfiguration" xml:"encryptionConfiguration"`
+}
+
+type UpdateAgentInsightStoreResponse struct {
+	AgentInsightStoreArn string    `json:"agentInsightStoreArn" xml:"agentInsightStoreArn"`
+	AgentInsightStoreId  string    `json:"agentInsightStoreId" xml:"agentInsightStoreId"`
+	EnablementStatus     string    `json:"enablementStatus" xml:"enablementStatus"`
+	FailureReason        string    `json:"failureReason" xml:"failureReason"`
+	Status               string    `json:"status" xml:"status"`
+	UpdatedAt            time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
 type UpdateAgentRuntimeEndpointRequest struct {
 	AgentRuntimeId      string `json:"agentRuntimeId" xml:"agentRuntimeId"`
 	AgentRuntimeVersion string `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
@@ -3916,28 +4341,35 @@ type UpdateAgentRuntimeEndpointResponse struct {
 type UpdateAgentRuntimeRequest struct {
 	AgentRuntimeArtifact          interface{}                    `json:"agentRuntimeArtifact" xml:"agentRuntimeArtifact"`
 	AgentRuntimeId                string                         `json:"agentRuntimeId" xml:"agentRuntimeId"`
+	AllowedPorts                  AllowedPorts                   `json:"allowedPorts" xml:"allowedPorts"`
 	AuthorizerConfiguration       interface{}                    `json:"authorizerConfiguration" xml:"authorizerConfiguration"`
 	CapacityProviderConfiguration *CapacityProviderConfiguration `json:"capacityProviderConfiguration" xml:"capacityProviderConfiguration"`
 	ClientToken                   string                         `json:"clientToken" xml:"clientToken"`
+	CpuConfigurations             CpuConfigurations              `json:"cpuConfigurations" xml:"cpuConfigurations"`
 	Description                   string                         `json:"description" xml:"description"`
 	EnvironmentVariables          EnvironmentVariablesMap        `json:"environmentVariables" xml:"environmentVariables"`
 	FilesystemConfigurations      FilesystemConfigurations       `json:"filesystemConfigurations" xml:"filesystemConfigurations"`
+	HooksConfiguration            *RuntimeHooksConfiguration     `json:"hooksConfiguration" xml:"hooksConfiguration"`
 	LifecycleConfiguration        *LifecycleConfiguration        `json:"lifecycleConfiguration" xml:"lifecycleConfiguration"`
 	MetadataConfiguration         *RuntimeMetadataConfiguration  `json:"metadataConfiguration" xml:"metadataConfiguration"`
 	NetworkConfiguration          *NetworkConfiguration          `json:"networkConfiguration" xml:"networkConfiguration"`
+	PlatformVersion               string                         `json:"platformVersion" xml:"platformVersion"`
 	ProtocolConfiguration         *ProtocolConfiguration         `json:"protocolConfiguration" xml:"protocolConfiguration"`
 	RequestHeaderConfiguration    interface{}                    `json:"requestHeaderConfiguration" xml:"requestHeaderConfiguration"`
+	ResourceConfigurations        ResourceConfigurations         `json:"resourceConfigurations" xml:"resourceConfigurations"`
 	RoleArn                       string                         `json:"roleArn" xml:"roleArn"`
+	WorkloadIdentityTemplateArn   string                         `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type UpdateAgentRuntimeResponse struct {
-	AgentRuntimeArn         string                   `json:"agentRuntimeArn" xml:"agentRuntimeArn"`
-	AgentRuntimeId          string                   `json:"agentRuntimeId" xml:"agentRuntimeId"`
-	AgentRuntimeVersion     string                   `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
-	CreatedAt               time.Time                `json:"createdAt" xml:"createdAt"`
-	LastUpdatedAt           time.Time                `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
-	Status                  string                   `json:"status" xml:"status"`
-	WorkloadIdentityDetails *WorkloadIdentityDetails `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	AgentRuntimeArn             string                   `json:"agentRuntimeArn" xml:"agentRuntimeArn"`
+	AgentRuntimeId              string                   `json:"agentRuntimeId" xml:"agentRuntimeId"`
+	AgentRuntimeVersion         string                   `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
+	CreatedAt                   time.Time                `json:"createdAt" xml:"createdAt"`
+	LastUpdatedAt               time.Time                `json:"lastUpdatedAt" xml:"lastUpdatedAt"`
+	Status                      string                   `json:"status" xml:"status"`
+	WorkloadIdentityDetails     *WorkloadIdentityDetails `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn string                   `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type UpdateApiKeyCredentialProviderRequest struct {
@@ -4079,6 +4511,7 @@ type UpdateGatewayRequest struct {
 	AuthorizerType               string                            `json:"authorizerType" xml:"authorizerType"`
 	CustomTransformConfiguration *CustomTransformConfiguration     `json:"customTransformConfiguration" xml:"customTransformConfiguration"`
 	Description                  string                            `json:"description" xml:"description"`
+	DomainOverride               *DomainOverride                   `json:"domainOverride" xml:"domainOverride"`
 	ExceptionLevel               string                            `json:"exceptionLevel" xml:"exceptionLevel"`
 	GatewayIdentifier            string                            `json:"gatewayIdentifier" xml:"gatewayIdentifier"`
 	InterceptorConfigurations    GatewayInterceptorConfigurations  `json:"interceptorConfigurations" xml:"interceptorConfigurations"`
@@ -4089,6 +4522,7 @@ type UpdateGatewayRequest struct {
 	ProtocolType                 string                            `json:"protocolType" xml:"protocolType"`
 	RoleArn                      string                            `json:"roleArn" xml:"roleArn"`
 	WafConfiguration             *WafConfiguration                 `json:"wafConfiguration" xml:"wafConfiguration"`
+	WorkloadIdentityTemplateArn  string                            `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type UpdateGatewayResponse struct {
@@ -4097,6 +4531,7 @@ type UpdateGatewayResponse struct {
 	CreatedAt                    time.Time                         `json:"createdAt" xml:"createdAt"`
 	CustomTransformConfiguration *CustomTransformConfiguration     `json:"customTransformConfiguration" xml:"customTransformConfiguration"`
 	Description                  string                            `json:"description" xml:"description"`
+	DomainOverride               *DomainOverride                   `json:"domainOverride" xml:"domainOverride"`
 	ExceptionLevel               string                            `json:"exceptionLevel" xml:"exceptionLevel"`
 	GatewayArn                   string                            `json:"gatewayArn" xml:"gatewayArn"`
 	GatewayId                    string                            `json:"gatewayId" xml:"gatewayId"`
@@ -4114,6 +4549,7 @@ type UpdateGatewayResponse struct {
 	WafConfiguration             *WafConfiguration                 `json:"wafConfiguration" xml:"wafConfiguration"`
 	WebAclArn                    string                            `json:"webAclArn" xml:"webAclArn"`
 	WorkloadIdentityDetails      *WorkloadIdentityDetails          `json:"workloadIdentityDetails" xml:"workloadIdentityDetails"`
+	WorkloadIdentityTemplateArn  string                            `json:"workloadIdentityTemplateArn" xml:"workloadIdentityTemplateArn"`
 }
 
 type UpdateGatewayRuleRequest struct {
@@ -4139,6 +4575,7 @@ type UpdateGatewayRuleResponse struct {
 }
 
 type UpdateGatewayTargetRequest struct {
+	CertificateConfigurations        CertificateConfigurationList     `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	CredentialProviderConfigurations CredentialProviderConfigurations `json:"credentialProviderConfigurations" xml:"credentialProviderConfigurations"`
 	Description                      string                           `json:"description" xml:"description"`
 	GatewayIdentifier                string                           `json:"gatewayIdentifier" xml:"gatewayIdentifier"`
@@ -4151,6 +4588,7 @@ type UpdateGatewayTargetRequest struct {
 
 type UpdateGatewayTargetResponse struct {
 	AuthorizationData                interface{}                      `json:"authorizationData" xml:"authorizationData"`
+	CertificateConfigurations        CertificateConfigurationList     `json:"certificateConfigurations" xml:"certificateConfigurations"`
 	CreatedAt                        time.Time                        `json:"createdAt" xml:"createdAt"`
 	CredentialProviderConfigurations CredentialProviderConfigurations `json:"credentialProviderConfigurations" xml:"credentialProviderConfigurations"`
 	Description                      string                           `json:"description" xml:"description"`
@@ -4189,6 +4627,7 @@ type UpdateHarnessRequest struct {
 	EnvironmentVariables    EnvironmentVariablesMap            `json:"environmentVariables" xml:"environmentVariables"`
 	ExecutionRoleArn        string                             `json:"executionRoleArn" xml:"executionRoleArn"`
 	HarnessId               string                             `json:"harnessId" xml:"harnessId"`
+	Hooks                   HarnessHooks                       `json:"hooks" xml:"hooks"`
 	MaxIterations           int32                              `json:"maxIterations" xml:"maxIterations"`
 	MaxTokens               int32                              `json:"maxTokens" xml:"maxTokens"`
 	Memory                  *UpdatedHarnessMemoryConfiguration `json:"memory" xml:"memory"`
@@ -4321,20 +4760,27 @@ type UpdatePaymentManagerResponse struct {
 }
 
 type UpdatePolicyEngineRequest struct {
-	Description    *UpdatedDescription `json:"description" xml:"description"`
-	PolicyEngineId string              `json:"policyEngineId" xml:"policyEngineId"`
+	Description                            *UpdatedDescription                           `json:"description" xml:"description"`
+	PolicyEngineId                         string                                        `json:"policyEngineId" xml:"policyEngineId"`
+	PolicyInformationProviderConfiguration UpdatePolicyInformationProviderConfigurations `json:"policyInformationProviderConfiguration" xml:"policyInformationProviderConfiguration"`
 }
 
 type UpdatePolicyEngineResponse struct {
-	CreatedAt        time.Time           `json:"createdAt" xml:"createdAt"`
-	Description      string              `json:"description" xml:"description"`
-	EncryptionKeyArn string              `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	Name             string              `json:"name" xml:"name"`
-	PolicyEngineArn  string              `json:"policyEngineArn" xml:"policyEngineArn"`
-	PolicyEngineId   string              `json:"policyEngineId" xml:"policyEngineId"`
-	Status           string              `json:"status" xml:"status"`
-	StatusReasons    PolicyStatusReasons `json:"statusReasons" xml:"statusReasons"`
-	UpdatedAt        time.Time           `json:"updatedAt" xml:"updatedAt"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	Description                            string                                  `json:"description" xml:"description"`
+	EncryptionKeyArn                       string                                  `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	PolicyEngineArn                        string                                  `json:"policyEngineArn" xml:"policyEngineArn"`
+	PolicyEngineId                         string                                  `json:"policyEngineId" xml:"policyEngineId"`
+	PolicyInformationProviderConfiguration PolicyInformationProviderConfigurations `json:"policyInformationProviderConfiguration" xml:"policyInformationProviderConfiguration"`
+	Status                                 string                                  `json:"status" xml:"status"`
+	StatusReasons                          PolicyStatusReasons                     `json:"statusReasons" xml:"statusReasons"`
+	UpdatedAt                              time.Time                               `json:"updatedAt" xml:"updatedAt"`
+}
+
+type UpdatePolicyInformationProviderConfiguration struct {
+	CredentialProvider interface{}                          `json:"credentialProvider" xml:"credentialProvider"`
+	Url                *UpdatedPolicyInformationProviderUrl `json:"url" xml:"url"`
 }
 
 type UpdatePolicyRequest struct {
@@ -4498,6 +4944,14 @@ type UpdatedMcpDescriptorFields struct {
 	Tools  *UpdatedToolsDefinition  `json:"tools" xml:"tools"`
 }
 
+type UpdatedPolicyInformationProviderConfiguration struct {
+	ProviderConfiguration *UpdatePolicyInformationProviderConfiguration `json:"providerConfiguration" xml:"providerConfiguration"`
+}
+
+type UpdatedPolicyInformationProviderUrl struct {
+	OptionalValue string `json:"optionalValue" xml:"optionalValue"`
+}
+
 type UpdatedServerDefinition struct {
 	OptionalValue *ServerDefinition `json:"optionalValue" xml:"optionalValue"`
 }
@@ -4533,11 +4987,12 @@ type UserPreferenceExtractionOverride struct {
 }
 
 type UserPreferenceMemoryStrategyInput struct {
-	Description        string              `json:"description" xml:"description"`
-	MemoryRecordSchema *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
-	Name               string              `json:"name" xml:"name"`
-	NamespaceTemplates NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
-	Namespaces         NamespacesList      `json:"namespaces" xml:"namespaces"`
+	Description               string              `json:"description" xml:"description"`
+	MemoryRecordSchema        *MemoryRecordSchema `json:"memoryRecordSchema" xml:"memoryRecordSchema"`
+	Name                      string              `json:"name" xml:"name"`
+	NamespaceTemplates        NamespacesList      `json:"namespaceTemplates" xml:"namespaceTemplates"`
+	Namespaces                NamespacesList      `json:"namespaces" xml:"namespaces"`
+	RecordExpirySpecification interface{}         `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
 }
 
 type UserPreferenceOverrideConfigurationInput struct {
@@ -4612,6 +5067,8 @@ type WorkloadIdentityType struct {
 
 type Actions []interface{}
 
+type AgentInsightStoreSummaryList []*AgentInsightStoreSummary
+
 type AgentRuntimeEndpoints []*AgentRuntimeEndpoint
 
 type AgentRuntimeVersionSummaryList []*AgentRuntimeVersionSummary
@@ -4621,6 +5078,8 @@ type AgentRuntimes []*AgentRuntime
 type AllowedAudienceList []string
 
 type AllowedClientsList []string
+
+type AllowedPorts []interface{}
 
 type AllowedQueryParameters []string
 
@@ -4652,11 +5111,15 @@ type CapacityProviderList []*CapacityProviderSummary
 
 type CategoricalScaleDefinitions []*CategoricalScaleDefinition
 
+type CertificateConfigurationList []interface{}
+
 type Certificates []*Certificate
 
 type ClusteringFrequencyList []string
 
 type CodeInterpreterSummaries []*CodeInterpreterSummary
+
+type CoinbaseCdpSecrets []string
 
 type CompositeIdentifierList []string
 
@@ -4678,6 +5141,8 @@ type ConsentPortalSummaries []*ConsentPortalSummary
 
 type ContentConfigurationList []*ContentConfiguration
 
+type CpuConfigurations []*CpuConfiguration
+
 type CredentialProviderConfigurations []*CredentialProviderConfiguration
 
 type CredentialsProviderConfigurations []interface{}
@@ -4685,6 +5150,8 @@ type CredentialsProviderConfigurations []interface{}
 type CustomClaimValidationsType []*CustomClaimValidationType
 
 type DatasetExampleList []interface{}
+
+type DatasetGenerationIdList []string
 
 type DatasetSummaryList []*DatasetSummary
 
@@ -4700,11 +5167,23 @@ type EntryPoints []string
 
 type EphemeralBlockDeviceMappingList []*EphemeralBlockDeviceMapping
 
+type ErrorStatusCodePatterns []string
+
+type EvaluationDimensions []*EvaluationDimension
+
 type EvaluatorList []interface{}
 
 type EvaluatorSummaryList []*EvaluatorSummary
 
+type ExampleCountByFieldConditionList []*ExampleCountByFieldCondition
+
+type ExampleFieldConditionList []*ExampleFieldCondition
+
+type ExampleFieldList []string
+
 type ExampleIdList []string
+
+type FallbackErrors []string
 
 type FilesystemConfigurations []interface{}
 
@@ -4730,6 +5209,8 @@ type HarnessAwsSkillPaths []string
 
 type HarnessEndpoints []*HarnessEndpoint
 
+type HarnessHooks []interface{}
+
 type HarnessManagedMemoryStrategyList []string
 
 type HarnessSkills []interface{}
@@ -4754,6 +5235,8 @@ type InstanceTypeList []string
 
 type InterceptorPayloadExclusionSelectorList []interface{}
 
+type JWTSvidAudienceList []string
+
 type LicenseSpecificationList []*LicenseSpecification
 
 type LimitEntries []*LimitEntry
@@ -4761,6 +5244,8 @@ type LimitEntries []*LimitEntry
 type LogGroupNamePrefixList []string
 
 type LogGroupNamesList []string
+
+type MatchModelEntries []*MatchModelEntry
 
 type MatchPathPatterns []string
 
@@ -4816,6 +5301,10 @@ type PolicyGenerationSummaryList []*PolicyGenerationSummary
 
 type PolicyGenerations []*PolicyGeneration
 
+type PolicyInformationProviderParameterTypes []*PolicyInformationProviderParameterType
+
+type PolicyInformationProviderRequiredFields []string
+
 type PolicyStatusReasons []string
 
 type PolicySummaryList []*PolicySummary
@@ -4823,6 +5312,8 @@ type PolicySummaryList []*PolicySummary
 type PrivateEndpointManagedResources []*ManagedResourceDetails
 
 type PrivateEndpointOverrides []*PrivateEndpointOverride
+
+type PublicDomainNameList []string
 
 type RateConfigs []*RateConfig
 
@@ -4835,6 +5326,8 @@ type RegistrySummaryList []*RegistrySummary
 type RequestHeaderAllowlist []string
 
 type RequiredProperties []string
+
+type ResourceConfigurations []*ResourceConfiguration
 
 type ResourceOauth2ReturnUrlListType []string
 
@@ -4865,6 +5358,8 @@ type SubnetIds []string
 type Subnets []string
 
 type TagKeyList []string
+
+type TargetFallbacks []*FallbackTarget
 
 type TargetIdList []string
 
@@ -4898,6 +5393,8 @@ type AdvertisedScopeMappingType map[string]string
 
 type ComponentConfigurationMap map[string]*ComponentConfiguration
 
+type CreatePolicyInformationProviderConfigurations map[string]*CreatePolicyInformationProviderConfiguration
+
 type CustomParameterMap map[string]string
 
 type Dimensions map[string]string
@@ -4912,6 +5409,16 @@ type HttpHeadersMap map[string]string
 
 type OAuthCustomParameters map[string]string
 
+type PolicyInformationProviderCapabilities map[string]*PolicyInformationProviderCapability
+
+type PolicyInformationProviderConfigurations map[string]*PolicyInformationProviderConfiguration
+
+type PolicyInformationProviderFields map[string]*PolicyInformationProviderParameterType
+
+type PolicyInformationProviderMethods map[string]*PolicyInformationProviderMethod
+
+type PolicyInformationProviderSettings map[string]interface{}
+
 type SchemaProperties map[string]*SchemaDefinition
 
 type StaticQueryParameters map[string]string
@@ -4920,17 +5427,23 @@ type TagsMap map[string]string
 
 type TrafficSplitMetadataMap map[string]string
 
+type UpdatePolicyInformationProviderConfigurations map[string]*UpdatedPolicyInformationProviderConfiguration
+
 type Action interface{}
 
 type AdditionalModelRequestFields interface{}
 
 type AgentRuntimeArtifact interface{}
 
+type AllowedPort interface{}
+
 type ApiSchemaConfiguration interface{}
 
 type AuthorizationData interface{}
 
 type AuthorizerConfiguration interface{}
+
+type CertificateConfiguration interface{}
 
 type CertificateLocation interface{}
 
@@ -4952,6 +5465,8 @@ type Content interface{}
 
 type CredentialProvider interface{}
 
+type CredentialRotationConfig interface{}
+
 type CredentialsProviderConfiguration interface{}
 
 type CustomConfigurationInput interface{}
@@ -4971,6 +5486,8 @@ type CustomReflectionConfigurationInput interface{}
 type DataSourceConfig interface{}
 
 type DataSourceType interface{}
+
+type DimensionRatingScale interface{}
 
 type EvaluatorConfig interface{}
 
@@ -4996,9 +5513,15 @@ type HarnessEnvironmentProviderRequest interface{}
 
 type HarnessGatewayOutboundAuth interface{}
 
+type HarnessHook interface{}
+
+type HarnessHookTarget interface{}
+
 type HarnessMemoryConfiguration interface{}
 
 type HarnessModelConfiguration interface{}
+
+type HarnessRemoteMcpOutboundAuth interface{}
 
 type HarnessSkill interface{}
 
@@ -5017,6 +5540,8 @@ type InterceptorConfiguration interface{}
 type InterceptorPayloadExclusionSelector interface{}
 
 type LaunchTemplateSource interface{}
+
+type LifecycleHookAction interface{}
 
 type MatchPrincipalEntry interface{}
 
@@ -5038,17 +5563,23 @@ type Oauth2ProviderConfigInput interface{}
 
 type Oauth2ProviderConfigOutput interface{}
 
+type OperatingSystemConfiguration interface{}
+
 type PaymentProviderConfigurationInput interface{}
 
 type PaymentProviderConfigurationOutput interface{}
 
 type PolicyDefinition interface{}
 
+type PolicyInformationProviderCredentialProvider interface{}
+
 type PrivateEndpoint interface{}
 
 type PrivateKeySource interface{}
 
 type RatingScale interface{}
+
+type RecordExpirySpecification interface{}
 
 type ReflectionConfiguration interface{}
 

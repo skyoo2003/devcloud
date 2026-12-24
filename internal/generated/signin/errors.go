@@ -55,6 +55,40 @@ func (e *InternalServerException) HTTPStatus() int {
 	return 500
 }
 
+// InvalidGrantException is returned with HTTP status 400.
+type InvalidGrantException struct {
+	Message string
+}
+
+func (e *InvalidGrantException) Error() string {
+	return fmt.Sprintf("InvalidGrantException: %s", e.Message)
+}
+
+func (e *InvalidGrantException) ErrorCode() string {
+	return "InvalidGrantException"
+}
+
+func (e *InvalidGrantException) HTTPStatus() int {
+	return 400
+}
+
+// InvalidScopeException is returned with HTTP status 400.
+type InvalidScopeException struct {
+	Message string
+}
+
+func (e *InvalidScopeException) Error() string {
+	return fmt.Sprintf("InvalidScopeException: %s", e.Message)
+}
+
+func (e *InvalidScopeException) ErrorCode() string {
+	return "InvalidScopeException"
+}
+
+func (e *InvalidScopeException) HTTPStatus() int {
+	return 400
+}
+
 // ResourceNotFoundException is returned with HTTP status 404.
 type ResourceNotFoundException struct {
 	Message string
@@ -87,6 +121,23 @@ func (e *ServiceQuotaExceededException) ErrorCode() string {
 
 func (e *ServiceQuotaExceededException) HTTPStatus() int {
 	return 402
+}
+
+// ServiceUnavailableException is returned with HTTP status 503.
+type ServiceUnavailableException struct {
+	Message string
+}
+
+func (e *ServiceUnavailableException) Error() string {
+	return fmt.Sprintf("ServiceUnavailableException: %s", e.Message)
+}
+
+func (e *ServiceUnavailableException) ErrorCode() string {
+	return "ServiceUnavailableException"
+}
+
+func (e *ServiceUnavailableException) HTTPStatus() int {
+	return 503
 }
 
 // TooManyRequestsError is returned with HTTP status 429.

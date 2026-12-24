@@ -35,6 +35,10 @@ func (b *BaseProvider) CreateAccessToken(ctx context.Context, input *CreateAcces
 	return nil, fmt.Errorf("CreateAccessToken: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateCoreNetworkEndpoint(ctx context.Context, input *CreateCoreNetworkEndpointInput) (*CreateCoreNetworkEndpointOutput, error) {
+	return nil, fmt.Errorf("CreateCoreNetworkEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateDNSView(ctx context.Context, input *CreateDNSViewInput) (*CreateDNSViewOutput, error) {
 	return nil, fmt.Errorf("CreateDNSView: %w", ErrNotImplemented)
 }
@@ -57,6 +61,10 @@ func (b *BaseProvider) DeleteAccessSource(ctx context.Context, input *DeleteAcce
 
 func (b *BaseProvider) DeleteAccessToken(ctx context.Context, input *DeleteAccessTokenInput) (*DeleteAccessTokenOutput, error) {
 	return nil, fmt.Errorf("DeleteAccessToken: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteCoreNetworkEndpoint(ctx context.Context, input *DeleteCoreNetworkEndpointInput) (*DeleteCoreNetworkEndpointOutput, error) {
+	return nil, fmt.Errorf("DeleteCoreNetworkEndpoint: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteDNSView(ctx context.Context, input *DeleteDNSViewInput) (*DeleteDNSViewOutput, error) {
@@ -95,6 +103,10 @@ func (b *BaseProvider) GetAccessToken(ctx context.Context, input *GetAccessToken
 	return nil, fmt.Errorf("GetAccessToken: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetCoreNetworkEndpoint(ctx context.Context, input *GetCoreNetworkEndpointInput) (*GetCoreNetworkEndpointOutput, error) {
+	return nil, fmt.Errorf("GetCoreNetworkEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetDNSView(ctx context.Context, input *GetDNSViewInput) (*GetDNSViewOutput, error) {
 	return nil, fmt.Errorf("GetDNSView: %w", ErrNotImplemented)
 }
@@ -129,6 +141,10 @@ func (b *BaseProvider) ListAccessSources(ctx context.Context, input *ListAccessS
 
 func (b *BaseProvider) ListAccessTokens(ctx context.Context, input *ListAccessTokensInput) (*ListAccessTokensOutput, error) {
 	return nil, fmt.Errorf("ListAccessTokens: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCoreNetworkEndpoints(ctx context.Context, input *ListCoreNetworkEndpointsInput) (*ListCoreNetworkEndpointsOutput, error) {
+	return nil, fmt.Errorf("ListCoreNetworkEndpoints: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListDNSViews(ctx context.Context, input *ListDNSViewsInput) (*ListDNSViewsOutput, error) {
@@ -181,6 +197,10 @@ func (b *BaseProvider) UpdateAccessSource(ctx context.Context, input *UpdateAcce
 
 func (b *BaseProvider) UpdateAccessToken(ctx context.Context, input *UpdateAccessTokenInput) (*UpdateAccessTokenOutput, error) {
 	return nil, fmt.Errorf("UpdateAccessToken: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateCoreNetworkEndpoint(ctx context.Context, input *UpdateCoreNetworkEndpointInput) (*UpdateCoreNetworkEndpointOutput, error) {
+	return nil, fmt.Errorf("UpdateCoreNetworkEndpoint: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateDNSView(ctx context.Context, input *UpdateDNSViewInput) (*UpdateDNSViewOutput, error) {

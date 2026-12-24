@@ -225,6 +225,23 @@ func (e *DelegationSetNotReusable) HTTPStatus() int {
 	return 0
 }
 
+// FeatureNotEnabled is returned with HTTP status 403.
+type FeatureNotEnabled struct {
+	Message string
+}
+
+func (e *FeatureNotEnabled) Error() string {
+	return fmt.Sprintf("FeatureNotEnabled: %s", e.Message)
+}
+
+func (e *FeatureNotEnabled) ErrorCode() string {
+	return "FeatureNotEnabled"
+}
+
+func (e *FeatureNotEnabled) HTTPStatus() int {
+	return 403
+}
+
 // HealthCheckAlreadyExists is returned with HTTP status 409.
 type HealthCheckAlreadyExists struct {
 	Message string
@@ -257,6 +274,23 @@ func (e *HealthCheckInUse) ErrorCode() string {
 
 func (e *HealthCheckInUse) HTTPStatus() int {
 	return 400
+}
+
+// HealthCheckSourceAlreadyExists is returned with HTTP status 409.
+type HealthCheckSourceAlreadyExists struct {
+	Message string
+}
+
+func (e *HealthCheckSourceAlreadyExists) Error() string {
+	return fmt.Sprintf("HealthCheckSourceAlreadyExists: %s", e.Message)
+}
+
+func (e *HealthCheckSourceAlreadyExists) ErrorCode() string {
+	return "HealthCheckSourceAlreadyExists"
+}
+
+func (e *HealthCheckSourceAlreadyExists) HTTPStatus() int {
+	return 409
 }
 
 // HealthCheckVersionMismatch is returned with HTTP status 409.
@@ -528,6 +562,23 @@ func (e *InvalidPaginationToken) ErrorCode() string {
 }
 
 func (e *InvalidPaginationToken) HTTPStatus() int {
+	return 400
+}
+
+// InvalidResourceRecordSetProtectionBatch is returned with HTTP status 400.
+type InvalidResourceRecordSetProtectionBatch struct {
+	Message string
+}
+
+func (e *InvalidResourceRecordSetProtectionBatch) Error() string {
+	return fmt.Sprintf("InvalidResourceRecordSetProtectionBatch: %s", e.Message)
+}
+
+func (e *InvalidResourceRecordSetProtectionBatch) ErrorCode() string {
+	return "InvalidResourceRecordSetProtectionBatch"
+}
+
+func (e *InvalidResourceRecordSetProtectionBatch) HTTPStatus() int {
 	return 400
 }
 
@@ -803,6 +854,23 @@ func (e *NoSuchHealthCheck) HTTPStatus() int {
 	return 404
 }
 
+// NoSuchHealthCheckSource is returned with HTTP status 404.
+type NoSuchHealthCheckSource struct {
+	Message string
+}
+
+func (e *NoSuchHealthCheckSource) Error() string {
+	return fmt.Sprintf("NoSuchHealthCheckSource: %s", e.Message)
+}
+
+func (e *NoSuchHealthCheckSource) ErrorCode() string {
+	return "NoSuchHealthCheckSource"
+}
+
+func (e *NoSuchHealthCheckSource) HTTPStatus() int {
+	return 404
+}
+
 // NoSuchHostedZone is returned with HTTP status 404.
 type NoSuchHostedZone struct {
 	Message string
@@ -922,6 +990,23 @@ func (e *PriorRequestNotComplete) HTTPStatus() int {
 	return 400
 }
 
+// ProtectionAlreadyExists is returned with HTTP status 409.
+type ProtectionAlreadyExists struct {
+	Message string
+}
+
+func (e *ProtectionAlreadyExists) Error() string {
+	return fmt.Sprintf("ProtectionAlreadyExists: %s", e.Message)
+}
+
+func (e *ProtectionAlreadyExists) ErrorCode() string {
+	return "ProtectionAlreadyExists"
+}
+
+func (e *ProtectionAlreadyExists) HTTPStatus() int {
+	return 409
+}
+
 // PublicZoneVPCAssociation is returned with HTTP status 400.
 type PublicZoneVPCAssociation struct {
 	Message string
@@ -971,6 +1056,23 @@ func (e *ThrottlingException) ErrorCode() string {
 
 func (e *ThrottlingException) HTTPStatus() int {
 	return 400
+}
+
+// TooManyHealthCheckSources is returned with HTTP status 0.
+type TooManyHealthCheckSources struct {
+	Message string
+}
+
+func (e *TooManyHealthCheckSources) Error() string {
+	return fmt.Sprintf("TooManyHealthCheckSources: %s", e.Message)
+}
+
+func (e *TooManyHealthCheckSources) ErrorCode() string {
+	return "TooManyHealthCheckSources"
+}
+
+func (e *TooManyHealthCheckSources) HTTPStatus() int {
+	return 0
 }
 
 // TooManyHealthChecks is returned with HTTP status 0.

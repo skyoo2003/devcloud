@@ -19,6 +19,10 @@ func (b *BaseProvider) CreateFileSystem(ctx context.Context, input *CreateFileSy
 	return nil, fmt.Errorf("CreateFileSystem: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateMountSession(ctx context.Context, input *CreateMountSessionRequest) (*CreateMountSessionResponse, error) {
+	return nil, fmt.Errorf("CreateMountSession: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateMountTarget(ctx context.Context, input *CreateMountTargetRequest) (*CreateMountTargetResponse, error) {
 	return nil, fmt.Errorf("CreateMountTarget: %w", ErrNotImplemented)
 }

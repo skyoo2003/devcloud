@@ -12,21 +12,32 @@ type OperationRoute = httproute.Route
 
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
+	{Method: "POST", Pattern: "/associations", Operation: "AssociatePublisher"},
+	{Method: "POST", Pattern: "/publishers", Operation: "CreatePublisher"},
 	{Method: "POST", Pattern: "/registries", Operation: "CreateRegistry"},
 	{Method: "POST", Pattern: "/registries/{registryId}/records", Operation: "CreateRegistryRecord"},
+	{Method: "DELETE", Pattern: "/publishers/{publisherArn}", Operation: "DeletePublisher"},
 	{Method: "DELETE", Pattern: "/registries/{registryId}", Operation: "DeleteRegistry"},
 	{Method: "DELETE", Pattern: "/registries/{registryId}/records/{recordId}", Operation: "DeleteRegistryRecord"},
+	{Method: "DELETE", Pattern: "/associations/{recordArn+}", Operation: "DisassociatePublisher"},
+	{Method: "GET", Pattern: "/publishers/{publisherArn}", Operation: "GetPublisher"},
 	{Method: "GET", Pattern: "/registries/{registryId}", Operation: "GetRegistry"},
 	{Method: "GET", Pattern: "/registries/{registryId}/records/{recordId}", Operation: "GetRegistryRecord"},
+	{Method: "GET", Pattern: "/associations", Operation: "ListPublisherAssociations"},
+	{Method: "GET", Pattern: "/publishers", Operation: "ListPublishers"},
 	{Method: "POST", Pattern: "/registries-list", Operation: "ListRegistries"},
 	{Method: "POST", Pattern: "/registries/{registryId}/records-list", Operation: "ListRegistryRecords"},
 	{Method: "GET", Pattern: "/tags/{resourceArn+}", Operation: "ListTagsForResource"},
+	{Method: "POST", Pattern: "/registries/{registryId}/records/{recordId}/quarantine", Operation: "QuarantineRegisteredWorkload"},
 	{Method: "POST", Pattern: "/registries/{registryId}/records/{recordId}/submit-for-approval", Operation: "SubmitRegistryRecordForApproval"},
 	{Method: "POST", Pattern: "/tags/{resourceArn+}", Operation: "TagResource"},
+	{Method: "POST", Pattern: "/registries/{registryId}/records/{recordId}/unquarantine", Operation: "UnquarantineRegisteredWorkload"},
 	{Method: "DELETE", Pattern: "/tags/{resourceArn+}", Operation: "UntagResource"},
+	{Method: "PATCH", Pattern: "/associations/{recordArn+}", Operation: "UpdatePublisherAssociationApprovalStatus"},
 	{Method: "PATCH", Pattern: "/registries/{registryId}", Operation: "UpdateRegistry"},
 	{Method: "PATCH", Pattern: "/registries/{registryId}/records/{recordId}", Operation: "UpdateRegistryRecord"},
 	{Method: "PATCH", Pattern: "/registries/{registryId}/records/{recordId}/status", Operation: "UpdateRegistryRecordStatus"},
+	{Method: "POST", Pattern: "/publishers/{publisherArn}/verification", Operation: "ValidatePublisher"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

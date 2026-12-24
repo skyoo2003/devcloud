@@ -6,20 +6,173 @@ import (
 	"time"
 )
 
+type AccountScope struct {
+	AccountIds            AccountIdList            `json:"accountIds" xml:"AccountIds"`
+	Mode                  string                   `json:"mode" xml:"Mode"`
+	OrganizationalUnitIds OrganizationalUnitIdList `json:"organizationalUnitIds" xml:"OrganizationalUnitIds"`
+}
+
+type AcmCertificateArnPredicate struct {
+	Match string `json:"match" xml:"Match"`
+	Value string `json:"value" xml:"Value"`
+}
+
 type AcmCertificateMetadata struct {
-	CreatedAt          time.Time `json:"createdAt" xml:"CreatedAt"`
-	ExportOption       string    `json:"exportOption" xml:"ExportOption"`
-	Exported           bool      `json:"exported" xml:"Exported"`
-	ImportedAt         time.Time `json:"importedAt" xml:"ImportedAt"`
-	InUse              bool      `json:"inUse" xml:"InUse"`
-	IssuedAt           time.Time `json:"issuedAt" xml:"IssuedAt"`
-	ManagedBy          string    `json:"managedBy" xml:"ManagedBy"`
-	RenewalEligibility string    `json:"renewalEligibility" xml:"RenewalEligibility"`
-	RenewalStatus      string    `json:"renewalStatus" xml:"RenewalStatus"`
-	RevokedAt          time.Time `json:"revokedAt" xml:"RevokedAt"`
-	Status             string    `json:"status" xml:"Status"`
-	Type               string    `json:"type" xml:"Type"`
-	ValidationMethod   string    `json:"validationMethod" xml:"ValidationMethod"`
+	AcmeAccountId            string    `json:"acmeAccountId" xml:"AcmeAccountId"`
+	AcmeEndpointArn          string    `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	CertificateKeyPairOrigin string    `json:"certificateKeyPairOrigin" xml:"CertificateKeyPairOrigin"`
+	CertificateUsage         string    `json:"certificateUsage" xml:"CertificateUsage"`
+	CreatedAt                time.Time `json:"createdAt" xml:"CreatedAt"`
+	ExportOption             string    `json:"exportOption" xml:"ExportOption"`
+	Exported                 bool      `json:"exported" xml:"Exported"`
+	ImportedAt               time.Time `json:"importedAt" xml:"ImportedAt"`
+	InUse                    bool      `json:"inUse" xml:"InUse"`
+	IssuedAt                 time.Time `json:"issuedAt" xml:"IssuedAt"`
+	ManagedBy                string    `json:"managedBy" xml:"ManagedBy"`
+	RenewalEligibility       string    `json:"renewalEligibility" xml:"RenewalEligibility"`
+	RenewalStatus            string    `json:"renewalStatus" xml:"RenewalStatus"`
+	RevokedAt                time.Time `json:"revokedAt" xml:"RevokedAt"`
+	RootHierarchyType        string    `json:"rootHierarchyType" xml:"RootHierarchyType"`
+	Status                   string    `json:"status" xml:"Status"`
+	Type                     string    `json:"type" xml:"Type"`
+	ValidationMethod         string    `json:"validationMethod" xml:"ValidationMethod"`
+}
+
+type AcmCertificateOptions struct {
+	Export           string `json:"export" xml:"Export"`
+	ValidationMethod string `json:"validationMethod" xml:"ValidationMethod"`
+}
+
+type AcmMetadataCertificate struct {
+	AcmeAccountId            string                         `json:"acmeAccountId" xml:"AcmeAccountId"`
+	AcmeEndpointArn          string                         `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	CertificateAuthorityArn  string                         `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	CertificateKeyPairOrigin string                         `json:"certificateKeyPairOrigin" xml:"CertificateKeyPairOrigin"`
+	CreatedAt                time.Time                      `json:"createdAt" xml:"CreatedAt"`
+	DomainName               string                         `json:"domainName" xml:"DomainName"`
+	ImportedAt               time.Time                      `json:"importedAt" xml:"ImportedAt"`
+	InUseByCount             int64                          `json:"inUseByCount" xml:"InUseByCount"`
+	IssuedAt                 time.Time                      `json:"issuedAt" xml:"IssuedAt"`
+	ManagedBy                string                         `json:"managedBy" xml:"ManagedBy"`
+	NotAfter                 time.Time                      `json:"notAfter" xml:"NotAfter"`
+	Options                  *AcmMetadataCertificateOptions `json:"options" xml:"Options"`
+	RenewalEligibility       string                         `json:"renewalEligibility" xml:"RenewalEligibility"`
+	RenewalSummary           *AcmRenewalSummary             `json:"renewalSummary" xml:"RenewalSummary"`
+	RevocationReason         string                         `json:"revocationReason" xml:"RevocationReason"`
+	RevokedAt                time.Time                      `json:"revokedAt" xml:"RevokedAt"`
+	Serial                   string                         `json:"serial" xml:"Serial"`
+	Status                   string                         `json:"status" xml:"Status"`
+	Type                     string                         `json:"type" xml:"Type"`
+	UpdateSummary            *AcmUpdateSummary              `json:"updateSummary" xml:"UpdateSummary"`
+	UpdatedAt                time.Time                      `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmMetadataCertificateOptions struct {
+	Export           string `json:"export" xml:"Export"`
+	ValidationMethod string `json:"validationMethod" xml:"ValidationMethod"`
+}
+
+type AcmRenewalSummary struct {
+	RenewalStatus       string    `json:"renewalStatus" xml:"RenewalStatus"`
+	RenewalStatusReason string    `json:"renewalStatusReason" xml:"RenewalStatusReason"`
+	UpdatedAt           time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmUpdateSummary struct {
+	RequestedAt time.Time `json:"requestedAt" xml:"RequestedAt"`
+	Status      string    `json:"status" xml:"Status"`
+	Type        string    `json:"type" xml:"Type"`
+	UpdatedAt   time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmeAccount struct {
+	AccountUrl                    string      `json:"accountUrl" xml:"AccountUrl"`
+	AcmeExternalAccountBindingArn string      `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
+	Contacts                      ContactList `json:"contacts" xml:"Contacts"`
+	CreatedAt                     time.Time   `json:"createdAt" xml:"CreatedAt"`
+	PublicKeyThumbprint           string      `json:"publicKeyThumbprint" xml:"PublicKeyThumbprint"`
+	Status                        string      `json:"status" xml:"Status"`
+}
+
+type AcmeAccountSummary struct {
+	AccountUrl                    string      `json:"accountUrl" xml:"AccountUrl"`
+	AcmeExternalAccountBindingArn string      `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
+	Contacts                      ContactList `json:"contacts" xml:"Contacts"`
+	CreatedAt                     time.Time   `json:"createdAt" xml:"CreatedAt"`
+	PublicKeyThumbprint           string      `json:"publicKeyThumbprint" xml:"PublicKeyThumbprint"`
+	Status                        string      `json:"status" xml:"Status"`
+}
+
+type AcmeDomainValidation struct {
+	AcmeDomainValidationArn string          `json:"acmeDomainValidationArn" xml:"AcmeDomainValidationArn"`
+	AcmeEndpointArn         string          `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	CreatedAt               time.Time       `json:"createdAt" xml:"CreatedAt"`
+	DomainName              string          `json:"domainName" xml:"DomainName"`
+	FailureDetails          *FailureDetails `json:"failureDetails" xml:"FailureDetails"`
+	PrevalidationDetails    interface{}     `json:"prevalidationDetails" xml:"PrevalidationDetails"`
+	PrevalidationType       string          `json:"prevalidationType" xml:"PrevalidationType"`
+	Status                  string          `json:"status" xml:"Status"`
+	UpdatedAt               time.Time       `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmeDomainValidationSummary struct {
+	AcmeDomainValidationArn string          `json:"acmeDomainValidationArn" xml:"AcmeDomainValidationArn"`
+	AcmeEndpointArn         string          `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	CreatedAt               time.Time       `json:"createdAt" xml:"CreatedAt"`
+	DomainName              string          `json:"domainName" xml:"DomainName"`
+	FailureDetails          *FailureDetails `json:"failureDetails" xml:"FailureDetails"`
+	PrevalidationDetails    interface{}     `json:"prevalidationDetails" xml:"PrevalidationDetails"`
+	PrevalidationType       string          `json:"prevalidationType" xml:"PrevalidationType"`
+	Status                  string          `json:"status" xml:"Status"`
+	UpdatedAt               time.Time       `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmeEndpoint struct {
+	AcmeEndpointArn       string      `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	AuthorizationBehavior string      `json:"authorizationBehavior" xml:"AuthorizationBehavior"`
+	CertificateAuthority  interface{} `json:"certificateAuthority" xml:"CertificateAuthority"`
+	CertificateTags       TagList     `json:"certificateTags" xml:"CertificateTags"`
+	Contact               string      `json:"contact" xml:"Contact"`
+	CreatedAt             time.Time   `json:"createdAt" xml:"CreatedAt"`
+	EndpointUrl           string      `json:"endpointUrl" xml:"EndpointUrl"`
+	FailureReason         string      `json:"failureReason" xml:"FailureReason"`
+	Status                string      `json:"status" xml:"Status"`
+	UpdatedAt             time.Time   `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmeEndpointSummary struct {
+	AcmeEndpointArn       string      `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	AuthorizationBehavior string      `json:"authorizationBehavior" xml:"AuthorizationBehavior"`
+	CertificateAuthority  interface{} `json:"certificateAuthority" xml:"CertificateAuthority"`
+	CertificateTags       TagList     `json:"certificateTags" xml:"CertificateTags"`
+	Contact               string      `json:"contact" xml:"Contact"`
+	CreatedAt             time.Time   `json:"createdAt" xml:"CreatedAt"`
+	EndpointUrl           string      `json:"endpointUrl" xml:"EndpointUrl"`
+	FailureReason         string      `json:"failureReason" xml:"FailureReason"`
+	Status                string      `json:"status" xml:"Status"`
+	UpdatedAt             time.Time   `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmeExternalAccountBinding struct {
+	AcmeEndpointArn               string    `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	AcmeExternalAccountBindingArn string    `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
+	CreatedAt                     time.Time `json:"createdAt" xml:"CreatedAt"`
+	ExpiresAt                     time.Time `json:"expiresAt" xml:"ExpiresAt"`
+	LastUsedAt                    time.Time `json:"lastUsedAt" xml:"LastUsedAt"`
+	RevokedAt                     time.Time `json:"revokedAt" xml:"RevokedAt"`
+	RoleArn                       string    `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt                     time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type AcmeExternalAccountBindingSummary struct {
+	AcmeEndpointArn               string    `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	AcmeExternalAccountBindingArn string    `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
+	CreatedAt                     time.Time `json:"createdAt" xml:"CreatedAt"`
+	ExpiresAt                     time.Time `json:"expiresAt" xml:"ExpiresAt"`
+	LastUsedAt                    time.Time `json:"lastUsedAt" xml:"LastUsedAt"`
+	RevokedAt                     time.Time `json:"revokedAt" xml:"RevokedAt"`
+	RoleArn                       string    `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt                     time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type AddTagsToCertificateRequest struct {
@@ -27,39 +180,55 @@ type AddTagsToCertificateRequest struct {
 	Tags           TagList `json:"tags" xml:"Tags"`
 }
 
+type AgentAutomationDetail struct {
+	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+}
+
+type AgentDiscoveryDetail struct {
+	Port       int32  `json:"port" xml:"Port"`
+	ServerName string `json:"serverName" xml:"ServerName"`
+}
+
 type CertificateDetail struct {
-	CertificateArn          string               `json:"certificateArn" xml:"CertificateArn"`
-	CertificateAuthorityArn string               `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
-	CreatedAt               time.Time            `json:"createdAt" xml:"CreatedAt"`
-	DomainName              string               `json:"domainName" xml:"DomainName"`
-	DomainValidationOptions DomainValidationList `json:"domainValidationOptions" xml:"DomainValidationOptions"`
-	ExtendedKeyUsages       ExtendedKeyUsageList `json:"extendedKeyUsages" xml:"ExtendedKeyUsages"`
-	FailureReason           string               `json:"failureReason" xml:"FailureReason"`
-	ImportedAt              time.Time            `json:"importedAt" xml:"ImportedAt"`
-	InUseBy                 InUseList            `json:"inUseBy" xml:"InUseBy"`
-	IssuedAt                time.Time            `json:"issuedAt" xml:"IssuedAt"`
-	Issuer                  string               `json:"issuer" xml:"Issuer"`
-	KeyAlgorithm            string               `json:"keyAlgorithm" xml:"KeyAlgorithm"`
-	KeyUsages               KeyUsageList         `json:"keyUsages" xml:"KeyUsages"`
-	ManagedBy               string               `json:"managedBy" xml:"ManagedBy"`
-	NotAfter                time.Time            `json:"notAfter" xml:"NotAfter"`
-	NotBefore               time.Time            `json:"notBefore" xml:"NotBefore"`
-	Options                 *CertificateOptions  `json:"options" xml:"Options"`
-	RenewalEligibility      string               `json:"renewalEligibility" xml:"RenewalEligibility"`
-	RenewalSummary          *RenewalSummary      `json:"renewalSummary" xml:"RenewalSummary"`
-	RevocationReason        string               `json:"revocationReason" xml:"RevocationReason"`
-	RevokedAt               time.Time            `json:"revokedAt" xml:"RevokedAt"`
-	Serial                  string               `json:"serial" xml:"Serial"`
-	SignatureAlgorithm      string               `json:"signatureAlgorithm" xml:"SignatureAlgorithm"`
-	Status                  string               `json:"status" xml:"Status"`
-	Subject                 string               `json:"subject" xml:"Subject"`
-	SubjectAlternativeNames DomainList           `json:"subjectAlternativeNames" xml:"SubjectAlternativeNames"`
-	Type                    string               `json:"type" xml:"Type"`
+	AcmeAccountId            string               `json:"acmeAccountId" xml:"AcmeAccountId"`
+	AcmeEndpointArn          string               `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	CertificateArn           string               `json:"certificateArn" xml:"CertificateArn"`
+	CertificateAuthorityArn  string               `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	CertificateKeyPairOrigin string               `json:"certificateKeyPairOrigin" xml:"CertificateKeyPairOrigin"`
+	CertificateUsage         string               `json:"certificateUsage" xml:"CertificateUsage"`
+	CreatedAt                time.Time            `json:"createdAt" xml:"CreatedAt"`
+	DomainName               string               `json:"domainName" xml:"DomainName"`
+	DomainValidationOptions  DomainValidationList `json:"domainValidationOptions" xml:"DomainValidationOptions"`
+	ExtendedKeyUsages        ExtendedKeyUsageList `json:"extendedKeyUsages" xml:"ExtendedKeyUsages"`
+	FailureReason            string               `json:"failureReason" xml:"FailureReason"`
+	ImportedAt               time.Time            `json:"importedAt" xml:"ImportedAt"`
+	InUseBy                  InUseList            `json:"inUseBy" xml:"InUseBy"`
+	IssuedAt                 time.Time            `json:"issuedAt" xml:"IssuedAt"`
+	Issuer                   string               `json:"issuer" xml:"Issuer"`
+	KeyAlgorithm             string               `json:"keyAlgorithm" xml:"KeyAlgorithm"`
+	KeyUsages                KeyUsageList         `json:"keyUsages" xml:"KeyUsages"`
+	ManagedBy                string               `json:"managedBy" xml:"ManagedBy"`
+	NotAfter                 time.Time            `json:"notAfter" xml:"NotAfter"`
+	NotBefore                time.Time            `json:"notBefore" xml:"NotBefore"`
+	Options                  *CertificateOptions  `json:"options" xml:"Options"`
+	RenewalEligibility       string               `json:"renewalEligibility" xml:"RenewalEligibility"`
+	RenewalSummary           *RenewalSummary      `json:"renewalSummary" xml:"RenewalSummary"`
+	RevocationReason         string               `json:"revocationReason" xml:"RevocationReason"`
+	RevokedAt                time.Time            `json:"revokedAt" xml:"RevokedAt"`
+	RootHierarchyType        string               `json:"rootHierarchyType" xml:"RootHierarchyType"`
+	Serial                   string               `json:"serial" xml:"Serial"`
+	SignatureAlgorithm       string               `json:"signatureAlgorithm" xml:"SignatureAlgorithm"`
+	Status                   string               `json:"status" xml:"Status"`
+	Subject                  string               `json:"subject" xml:"Subject"`
+	SubjectAlternativeNames  DomainList           `json:"subjectAlternativeNames" xml:"SubjectAlternativeNames"`
+	Type                     string               `json:"type" xml:"Type"`
+	UpdateSummary            *UpdateSummary       `json:"updateSummary" xml:"UpdateSummary"`
 }
 
 type CertificateOptions struct {
 	CertificateTransparencyLoggingPreference string `json:"certificateTransparencyLoggingPreference" xml:"CertificateTransparencyLoggingPreference"`
 	Export                                   string `json:"export" xml:"Export"`
+	ValidationMethod                         string `json:"validationMethod" xml:"ValidationMethod"`
 }
 
 type CertificateSearchResult struct {
@@ -70,6 +239,8 @@ type CertificateSearchResult struct {
 
 type CertificateSummary struct {
 	CertificateArn                       string                `json:"certificateArn" xml:"CertificateArn"`
+	CertificateKeyPairOrigin             string                `json:"certificateKeyPairOrigin" xml:"CertificateKeyPairOrigin"`
+	CertificateUsage                     string                `json:"certificateUsage" xml:"CertificateUsage"`
 	CreatedAt                            time.Time             `json:"createdAt" xml:"CreatedAt"`
 	DomainName                           string                `json:"domainName" xml:"DomainName"`
 	ExportOption                         string                `json:"exportOption" xml:"ExportOption"`
@@ -86,6 +257,7 @@ type CertificateSummary struct {
 	NotBefore                            time.Time             `json:"notBefore" xml:"NotBefore"`
 	RenewalEligibility                   string                `json:"renewalEligibility" xml:"RenewalEligibility"`
 	RevokedAt                            time.Time             `json:"revokedAt" xml:"RevokedAt"`
+	RootHierarchyType                    string                `json:"rootHierarchyType" xml:"RootHierarchyType"`
 	Status                               string                `json:"status" xml:"Status"`
 	SubjectAlternativeNameSummaries      DomainList            `json:"subjectAlternativeNameSummaries" xml:"SubjectAlternativeNameSummaries"`
 	Type                                 string                `json:"type" xml:"Type"`
@@ -96,13 +268,110 @@ type CommonNameFilter struct {
 	Value              string `json:"value" xml:"Value"`
 }
 
+type CreateAcmeDomainValidationRequest struct {
+	AcmeEndpointArn      string      `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	DomainName           string      `json:"domainName" xml:"DomainName"`
+	IdempotencyToken     string      `json:"idempotencyToken" xml:"IdempotencyToken"`
+	PrevalidationOptions interface{} `json:"prevalidationOptions" xml:"PrevalidationOptions"`
+	Tags                 TagList     `json:"tags" xml:"Tags"`
+}
+
+type CreateAcmeDomainValidationResponse struct {
+	AcmeDomainValidationArn string `json:"acmeDomainValidationArn" xml:"AcmeDomainValidationArn"`
+}
+
+type CreateAcmeEndpointRequest struct {
+	AuthorizationBehavior string      `json:"authorizationBehavior" xml:"AuthorizationBehavior"`
+	CertificateAuthority  interface{} `json:"certificateAuthority" xml:"CertificateAuthority"`
+	CertificateTags       TagList     `json:"certificateTags" xml:"CertificateTags"`
+	Contact               string      `json:"contact" xml:"Contact"`
+	IdempotencyToken      string      `json:"idempotencyToken" xml:"IdempotencyToken"`
+	Tags                  TagList     `json:"tags" xml:"Tags"`
+}
+
+type CreateAcmeEndpointResponse struct {
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+}
+
+type CreateAcmeExternalAccountBindingRequest struct {
+	AcmeEndpointArn  string      `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	Expiration       *Expiration `json:"expiration" xml:"Expiration"`
+	IdempotencyToken string      `json:"idempotencyToken" xml:"IdempotencyToken"`
+	RoleArn          string      `json:"roleArn" xml:"RoleArn"`
+	Tags             TagList     `json:"tags" xml:"Tags"`
+}
+
+type CreateAcmeExternalAccountBindingResponse struct {
+	ExternalAccountBinding *AcmeExternalAccountBinding `json:"externalAccountBinding" xml:"ExternalAccountBinding"`
+}
+
 type CustomAttribute struct {
 	ObjectIdentifier string `json:"objectIdentifier" xml:"ObjectIdentifier"`
 	Value            string `json:"value" xml:"Value"`
 }
 
+type DeleteAcmeDomainValidationRequest struct {
+	AcmeDomainValidationArn string `json:"acmeDomainValidationArn" xml:"AcmeDomainValidationArn"`
+}
+
+type DeleteAcmeEndpointRequest struct {
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+}
+
+type DeleteAcmeExternalAccountBindingRequest struct {
+	AcmeExternalAccountBindingArn string `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
+}
+
 type DeleteCertificateRequest struct {
 	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+}
+
+type DeleteMemberCertificateAuthorityInput struct {
+	CertificateAuthorityArn     string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	PermanentDeletionTimeInDays int32  `json:"permanentDeletionTimeInDays" xml:"PermanentDeletionTimeInDays"`
+}
+
+type DeleteMemberCertificateAuthorityOutput struct {
+}
+
+type DeleteMemberCertificateInput struct {
+	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+}
+
+type DeleteMemberCertificateOutput struct {
+}
+
+type DescribeAcmeAccountRequest struct {
+	AccountUrl      string `json:"accountUrl" xml:"AccountUrl"`
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+}
+
+type DescribeAcmeAccountResponse struct {
+	AcmeAccount *AcmeAccount `json:"acmeAccount" xml:"AcmeAccount"`
+}
+
+type DescribeAcmeDomainValidationRequest struct {
+	AcmeDomainValidationArn string `json:"acmeDomainValidationArn" xml:"AcmeDomainValidationArn"`
+}
+
+type DescribeAcmeDomainValidationResponse struct {
+	AcmeDomainValidation *AcmeDomainValidation `json:"acmeDomainValidation" xml:"AcmeDomainValidation"`
+}
+
+type DescribeAcmeEndpointRequest struct {
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+}
+
+type DescribeAcmeEndpointResponse struct {
+	AcmeEndpoint *AcmeEndpoint `json:"acmeEndpoint" xml:"AcmeEndpoint"`
+}
+
+type DescribeAcmeExternalAccountBindingRequest struct {
+	AcmeExternalAccountBindingArn string `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
+}
+
+type DescribeAcmeExternalAccountBindingResponse struct {
+	ExternalAccountBinding *AcmeExternalAccountBinding `json:"externalAccountBinding" xml:"ExternalAccountBinding"`
 }
 
 type DescribeCertificateRequest struct {
@@ -137,6 +406,32 @@ type DnsNameFilter struct {
 	Value              string `json:"value" xml:"Value"`
 }
 
+type DnsPrevalidationDetails struct {
+	DomainScope    *DomainScope    `json:"domainScope" xml:"DomainScope"`
+	HostedZoneId   string          `json:"hostedZoneId" xml:"HostedZoneId"`
+	ResourceRecord *ResourceRecord `json:"resourceRecord" xml:"ResourceRecord"`
+}
+
+type DnsPrevalidationOptions struct {
+	DomainScope  *DomainScope `json:"domainScope" xml:"DomainScope"`
+	HostedZoneId string       `json:"hostedZoneId" xml:"HostedZoneId"`
+}
+
+type DnsValidationChallenge struct {
+	ResourceRecord *ResourceRecord `json:"resourceRecord" xml:"ResourceRecord"`
+}
+
+type DomainPredicate struct {
+	Match string `json:"match" xml:"Match"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type DomainScope struct {
+	ExactDomain string `json:"exactDomain" xml:"ExactDomain"`
+	Subdomains  string `json:"subdomains" xml:"Subdomains"`
+	Wildcards   string `json:"wildcards" xml:"Wildcards"`
+}
+
 type DomainValidation struct {
 	DomainName       string              `json:"domainName" xml:"DomainName"`
 	HttpRedirect     *HttpRedirect       `json:"httpRedirect" xml:"HttpRedirect"`
@@ -147,9 +442,30 @@ type DomainValidation struct {
 	ValidationStatus string              `json:"validationStatus" xml:"ValidationStatus"`
 }
 
+type DomainValidationMethodUpdateSummary struct {
+	From string `json:"from" xml:"From"`
+	To   string `json:"to" xml:"To"`
+}
+
 type DomainValidationOption struct {
 	DomainName       string `json:"domainName" xml:"DomainName"`
 	ValidationDomain string `json:"validationDomain" xml:"ValidationDomain"`
+}
+
+type DomainValidationSummary struct {
+	ActiveValidationConfiguration    *ValidationConfiguration `json:"activeValidationConfiguration" xml:"ActiveValidationConfiguration"`
+	DomainName                       string                   `json:"domainName" xml:"DomainName"`
+	RequestedValidationConfiguration *ValidationConfiguration `json:"requestedValidationConfiguration" xml:"RequestedValidationConfiguration"`
+}
+
+type EmailValidationChallenge struct {
+	ValidationDomain string              `json:"validationDomain" xml:"ValidationDomain"`
+	ValidationEmails ValidationEmailList `json:"validationEmails" xml:"ValidationEmails"`
+}
+
+type Expiration struct {
+	Type  string `json:"type" xml:"Type"`
+	Value int64  `json:"value" xml:"Value"`
 }
 
 type ExpiryEventsConfiguration struct {
@@ -172,6 +488,11 @@ type ExtendedKeyUsage struct {
 	OID  string `json:"oID" xml:"OID"`
 }
 
+type FailureDetails struct {
+	Message string `json:"message" xml:"Message"`
+	Reason  string `json:"reason" xml:"Reason"`
+}
+
 type Filters struct {
 	ExportOption     string                     `json:"exportOption" xml:"exportOption"`
 	ExtendedKeyUsage ExtendedKeyUsageFilterList `json:"extendedKeyUsage" xml:"extendedKeyUsage"`
@@ -180,8 +501,25 @@ type Filters struct {
 	ManagedBy        string                     `json:"managedBy" xml:"managedBy"`
 }
 
+type FindingCounts struct {
+	Critical      int64 `json:"critical" xml:"Critical"`
+	High          int64 `json:"high" xml:"High"`
+	Informational int64 `json:"informational" xml:"Informational"`
+	Low           int64 `json:"low" xml:"Low"`
+	Medium        int64 `json:"medium" xml:"Medium"`
+}
+
 type GetAccountConfigurationResponse struct {
 	ExpiryEvents *ExpiryEventsConfiguration `json:"expiryEvents" xml:"ExpiryEvents"`
+}
+
+type GetAcmeExternalAccountBindingCredentialsRequest struct {
+	AcmeExternalAccountBindingArn string `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
+}
+
+type GetAcmeExternalAccountBindingCredentialsResponse struct {
+	KeyId  string `json:"keyId" xml:"KeyId"`
+	MacKey string `json:"macKey" xml:"MacKey"`
 }
 
 type GetCertificateRequest struct {
@@ -191,6 +529,23 @@ type GetCertificateRequest struct {
 type GetCertificateResponse struct {
 	Certificate      string `json:"certificate" xml:"Certificate"`
 	CertificateChain string `json:"certificateChain" xml:"CertificateChain"`
+}
+
+type GetInventoryConfigurationInput struct {
+}
+
+type GetInventoryConfigurationOutput struct {
+	Configuration *InventoryConfiguration `json:"configuration" xml:"Configuration"`
+}
+
+type GetInventoryInsightsInput struct {
+	RequestedAggregates InventoryAggregateRequestList `json:"requestedAggregates" xml:"RequestedAggregates"`
+}
+
+type GetInventoryInsightsOutput struct {
+	Aggregates       InventoryAggregateResultList `json:"aggregates" xml:"Aggregates"`
+	CertificateCount int64                        `json:"certificateCount" xml:"CertificateCount"`
+	UpdatedAt        time.Time                    `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type HttpRedirect struct {
@@ -210,22 +565,274 @@ type ImportCertificateResponse struct {
 	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
 }
 
+type InventoryAggregateGroup struct {
+	Count   int64  `json:"count" xml:"Count"`
+	MaxDays int32  `json:"maxDays" xml:"MaxDays"`
+	MinDays int32  `json:"minDays" xml:"MinDays"`
+	Value   string `json:"value" xml:"Value"`
+}
+
+type InventoryAggregateResult struct {
+	Aggregate             string                            `json:"aggregate" xml:"Aggregate"`
+	CertificateTypeGroups InventoryCertificateTypeGroupList `json:"certificateTypeGroups" xml:"CertificateTypeGroups"`
+	Groups                InventoryAggregateGroupList       `json:"groups" xml:"Groups"`
+	OtherCount            int64                             `json:"otherCount" xml:"OtherCount"`
+	Status                string                            `json:"status" xml:"Status"`
+	UpdatedAt             time.Time                         `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type InventoryCertificate struct {
+	FindingCounts          *FindingCounts                `json:"findingCounts" xml:"FindingCounts"`
+	HighestFindingSeverity string                        `json:"highestFindingSeverity" xml:"HighestFindingSeverity"`
+	Identifier             string                        `json:"identifier" xml:"Identifier"`
+	Identity               *InventoryCertificateIdentity `json:"identity" xml:"Identity"`
+	MaterialType           string                        `json:"materialType" xml:"MaterialType"`
+	RelatedResourceCount   int64                         `json:"relatedResourceCount" xml:"RelatedResourceCount"`
+	UsageCount             int64                         `json:"usageCount" xml:"UsageCount"`
+	Validity               *ValidityWindow               `json:"validity" xml:"Validity"`
+	X509Details            *InventoryX509Details         `json:"x509Details" xml:"X509Details"`
+}
+
+type InventoryCertificateIdentity struct {
+	HasAdditionalIdentifiers bool                   `json:"hasAdditionalIdentifiers" xml:"HasAdditionalIdentifiers"`
+	Identifiers              IdentityIdentifierList `json:"identifiers" xml:"Identifiers"`
+	Subject                  string                 `json:"subject" xml:"Subject"`
+}
+
+type InventoryCertificateTypeGroup struct {
+	CertificateCount int64                       `json:"certificateCount" xml:"CertificateCount"`
+	CertificateType  string                      `json:"certificateType" xml:"CertificateType"`
+	Groups           InventoryAggregateGroupList `json:"groups" xml:"Groups"`
+}
+
+type InventoryConfiguration struct {
+	AccountScope               *AccountScope                        `json:"accountScope" xml:"AccountScope"`
+	DataRetentionDays          int32                                `json:"dataRetentionDays" xml:"DataRetentionDays"`
+	ExpiryNotification         *InventoryExpiryNotification         `json:"expiryNotification" xml:"ExpiryNotification"`
+	HomeRegion                 string                               `json:"homeRegion" xml:"HomeRegion"`
+	InventoryTierConfiguration *InventoryTierConfiguration          `json:"inventoryTierConfiguration" xml:"InventoryTierConfiguration"`
+	LastDeliveryStatus         *InventoryNotificationDeliveryStatus `json:"lastDeliveryStatus" xml:"LastDeliveryStatus"`
+	LifecycleManagement        *LifecycleManagementConfiguration    `json:"lifecycleManagement" xml:"LifecycleManagement"`
+	ProvisioningStatus         string                               `json:"provisioningStatus" xml:"ProvisioningStatus"`
+	ProvisioningStatusReason   *ProvisioningStatusReason            `json:"provisioningStatusReason" xml:"ProvisioningStatusReason"`
+	RegionalScope              *RegionalScope                       `json:"regionalScope" xml:"RegionalScope"`
+	Status                     string                               `json:"status" xml:"Status"`
+}
+
+type InventoryExpiryNotification struct {
+	Channel      string `json:"channel" xml:"Channel"`
+	Enabled      bool   `json:"enabled" xml:"Enabled"`
+	Frequency    string `json:"frequency" xml:"Frequency"`
+	LeadTimeDays int32  `json:"leadTimeDays" xml:"LeadTimeDays"`
+	TopicArn     string `json:"topicArn" xml:"TopicArn"`
+}
+
+type InventoryExpiryWindowOptions struct {
+}
+
+type InventoryFinding struct {
+	Actual                string      `json:"actual" xml:"Actual"`
+	CertificateIdentifier string      `json:"certificateIdentifier" xml:"CertificateIdentifier"`
+	EvaluatedAt           time.Time   `json:"evaluatedAt" xml:"EvaluatedAt"`
+	Expected              string      `json:"expected" xml:"Expected"`
+	FindingId             string      `json:"findingId" xml:"FindingId"`
+	Reason                string      `json:"reason" xml:"Reason"`
+	Remediation           string      `json:"remediation" xml:"Remediation"`
+	RuleId                string      `json:"ruleId" xml:"RuleId"`
+	Scope                 interface{} `json:"scope" xml:"Scope"`
+	Severity              string      `json:"severity" xml:"Severity"`
+}
+
+type InventoryHighestFindingSeverityOptions struct {
+	GroupBy string `json:"groupBy" xml:"GroupBy"`
+}
+
+type InventoryInUseOptions struct {
+}
+
+type InventoryIssuanceTypeOptions struct {
+}
+
+type InventoryKeyAlgorithmOptions struct {
+}
+
+type InventoryNotificationDeliveryStatus struct {
+	Message   string    `json:"message" xml:"Message"`
+	Status    string    `json:"status" xml:"Status"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type InventoryRegionOptions struct {
+}
+
+type InventoryRelatedResource struct {
+	AssociationStatus string      `json:"associationStatus" xml:"AssociationStatus"`
+	IssuanceType      string      `json:"issuanceType" xml:"IssuanceType"`
+	Metadata          interface{} `json:"metadata" xml:"Metadata"`
+	ResourceArn       string      `json:"resourceArn" xml:"ResourceArn"`
+	ResourceType      string      `json:"resourceType" xml:"ResourceType"`
+}
+
+type InventoryTierConfiguration struct {
+	ScheduledChange *InventoryTierScheduledChange `json:"scheduledChange" xml:"ScheduledChange"`
+	Status          string                        `json:"status" xml:"Status"`
+	Tier            string                        `json:"tier" xml:"Tier"`
+}
+
+type InventoryTierScheduledChange struct {
+	EffectiveAt time.Time `json:"effectiveAt" xml:"EffectiveAt"`
+	Tier        string    `json:"tier" xml:"Tier"`
+}
+
+type InventoryTimeRange struct {
+	After  time.Time `json:"after" xml:"After"`
+	Before time.Time `json:"before" xml:"Before"`
+}
+
+type InventoryUsage struct {
+	AccountId             string      `json:"accountId" xml:"AccountId"`
+	AgentReported         interface{} `json:"agentReported" xml:"AgentReported"`
+	CertificateIdentifier string      `json:"certificateIdentifier" xml:"CertificateIdentifier"`
+	LastObservedAt        time.Time   `json:"lastObservedAt" xml:"LastObservedAt"`
+	Region                string      `json:"region" xml:"Region"`
+	Target                interface{} `json:"target" xml:"Target"`
+}
+
+type InventoryX509Details struct {
+	IssuanceType            string                     `json:"issuanceType" xml:"IssuanceType"`
+	Issuer                  string                     `json:"issuer" xml:"Issuer"`
+	KeyAlgorithm            string                     `json:"keyAlgorithm" xml:"KeyAlgorithm"`
+	KeySizeBits             int32                      `json:"keySizeBits" xml:"KeySizeBits"`
+	NotAfter                time.Time                  `json:"notAfter" xml:"NotAfter"`
+	NotBefore               time.Time                  `json:"notBefore" xml:"NotBefore"`
+	SerialNumber            string                     `json:"serialNumber" xml:"SerialNumber"`
+	SignatureAlgorithm      string                     `json:"signatureAlgorithm" xml:"SignatureAlgorithm"`
+	SubjectAlternativeNames SubjectAlternativeNameList `json:"subjectAlternativeNames" xml:"SubjectAlternativeNames"`
+}
+
 type KeyUsage struct {
 	Name string `json:"name" xml:"Name"`
 }
 
+type LifecycleManagement struct {
+	Status string `json:"status" xml:"Status"`
+}
+
+type LifecycleManagementConfiguration struct {
+	ProvisioningStatus       string                    `json:"provisioningStatus" xml:"ProvisioningStatus"`
+	ProvisioningStatusReason *ProvisioningStatusReason `json:"provisioningStatusReason" xml:"ProvisioningStatusReason"`
+	Status                   string                    `json:"status" xml:"Status"`
+}
+
+type ListAcmeAccountsRequest struct {
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAcmeAccountsResponse struct {
+	AcmeAccounts AcmeAccountList `json:"acmeAccounts" xml:"AcmeAccounts"`
+	NextToken    string          `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAcmeDomainValidationsRequest struct {
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAcmeDomainValidationsResponse struct {
+	AcmeDomainValidations AcmeDomainValidationList `json:"acmeDomainValidations" xml:"AcmeDomainValidations"`
+	NextToken             string                   `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAcmeEndpointsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAcmeEndpointsResponse struct {
+	AcmeEndpoints AcmeEndpointList `json:"acmeEndpoints" xml:"AcmeEndpoints"`
+	NextToken     string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAcmeExternalAccountBindingsRequest struct {
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAcmeExternalAccountBindingsResponse struct {
+	ExternalAccountBindings AcmeExternalAccountBindingList `json:"externalAccountBindings" xml:"ExternalAccountBindings"`
+	NextToken               string                         `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCertificateDomainValidationsRequest struct {
+	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+	MaxItems       int32  `json:"maxItems" xml:"MaxItems"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCertificateDomainValidationsResponse struct {
+	DomainValidationSummaryList DomainValidationSummaryList `json:"domainValidationSummaryList" xml:"DomainValidationSummaryList"`
+	NextToken                   string                      `json:"nextToken" xml:"NextToken"`
+}
+
 type ListCertificatesRequest struct {
-	CertificateStatuses CertificateStatuses `json:"certificateStatuses" xml:"CertificateStatuses"`
-	Includes            *Filters            `json:"includes" xml:"Includes"`
-	MaxItems            int32               `json:"maxItems" xml:"MaxItems"`
-	NextToken           string              `json:"nextToken" xml:"NextToken"`
-	SortBy              string              `json:"sortBy" xml:"SortBy"`
-	SortOrder           string              `json:"sortOrder" xml:"SortOrder"`
+	CertificateKeyPairOrigins CertificateKeyPairOrigins `json:"certificateKeyPairOrigins" xml:"CertificateKeyPairOrigins"`
+	CertificateStatuses       CertificateStatuses       `json:"certificateStatuses" xml:"CertificateStatuses"`
+	Includes                  *Filters                  `json:"includes" xml:"Includes"`
+	MaxItems                  int32                     `json:"maxItems" xml:"MaxItems"`
+	NextToken                 string                    `json:"nextToken" xml:"NextToken"`
+	RootHierarchyTypes        RootHierarchyTypes        `json:"rootHierarchyTypes" xml:"RootHierarchyTypes"`
+	SortBy                    string                    `json:"sortBy" xml:"SortBy"`
+	SortOrder                 string                    `json:"sortOrder" xml:"SortOrder"`
 }
 
 type ListCertificatesResponse struct {
 	CertificateSummaryList CertificateSummaryList `json:"certificateSummaryList" xml:"CertificateSummaryList"`
 	NextToken              string                 `json:"nextToken" xml:"NextToken"`
+}
+
+type ListInventoryFindingsInput struct {
+	CertificateIdentifier string `json:"certificateIdentifier" xml:"CertificateIdentifier"`
+	MaxResults            int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken             string `json:"nextToken" xml:"NextToken"`
+	Severity              string `json:"severity" xml:"Severity"`
+}
+
+type ListInventoryFindingsOutput struct {
+	Findings               InventoryFindingList `json:"findings" xml:"Findings"`
+	HighestFindingSeverity string               `json:"highestFindingSeverity" xml:"HighestFindingSeverity"`
+	NextToken              string               `json:"nextToken" xml:"NextToken"`
+	TotalCount             int64                `json:"totalCount" xml:"TotalCount"`
+	TotalCountRelation     string               `json:"totalCountRelation" xml:"TotalCountRelation"`
+}
+
+type ListInventoryRelatedResourcesInput struct {
+	CertificateIdentifier string `json:"certificateIdentifier" xml:"CertificateIdentifier"`
+	MaxResults            int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken             string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListInventoryRelatedResourcesOutput struct {
+	NextToken          string                       `json:"nextToken" xml:"NextToken"`
+	RelatedResources   InventoryRelatedResourceList `json:"relatedResources" xml:"RelatedResources"`
+	TotalCount         int64                        `json:"totalCount" xml:"TotalCount"`
+	TotalCountRelation string                       `json:"totalCountRelation" xml:"TotalCountRelation"`
+}
+
+type ListInventoryUsagesInput struct {
+	CertificateIdentifier string `json:"certificateIdentifier" xml:"CertificateIdentifier"`
+	MaxResults            int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken             string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListInventoryUsagesOutput struct {
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
+	TotalCount         int64              `json:"totalCount" xml:"TotalCount"`
+	TotalCountRelation string             `json:"totalCountRelation" xml:"TotalCountRelation"`
+	Usages             InventoryUsageList `json:"usages" xml:"Usages"`
 }
 
 type ListTagsForCertificateRequest struct {
@@ -236,14 +843,93 @@ type ListTagsForCertificateResponse struct {
 	Tags TagList `json:"tags" xml:"Tags"`
 }
 
+type ListTagsForResourceRequest struct {
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type ListTagsForResourceResponse struct {
+	Tags TagList `json:"tags" xml:"Tags"`
+}
+
 type OtherName struct {
 	ObjectIdentifier string `json:"objectIdentifier" xml:"ObjectIdentifier"`
 	Value            string `json:"value" xml:"Value"`
 }
 
+type PrivateCaCertificateAuthorityArnPredicate struct {
+	Relationship string `json:"relationship" xml:"Relationship"`
+	Value        string `json:"value" xml:"Value"`
+}
+
+type PrivateCaCrlConfiguration struct {
+	CrlDistributionPointExtensionConfiguration *PrivateCaCrlDistributionPointExtensionConfiguration `json:"crlDistributionPointExtensionConfiguration" xml:"CrlDistributionPointExtensionConfiguration"`
+	CrlType                                    string                                               `json:"crlType" xml:"CrlType"`
+	CustomCname                                string                                               `json:"customCname" xml:"CustomCname"`
+	CustomPath                                 string                                               `json:"customPath" xml:"CustomPath"`
+	Enabled                                    bool                                                 `json:"enabled" xml:"Enabled"`
+	ExpirationInDays                           int32                                                `json:"expirationInDays" xml:"ExpirationInDays"`
+	S3ObjectAcl                                string                                               `json:"s3ObjectAcl" xml:"S3ObjectAcl"`
+}
+
+type PrivateCaCrlDistributionPointExtensionConfiguration struct {
+	OmitExtension bool `json:"omitExtension" xml:"OmitExtension"`
+}
+
+type PrivateCaMetadataCertificateAuthority struct {
+	CreatedAt                  time.Time `json:"createdAt" xml:"CreatedAt"`
+	KeyStorageSecurityStandard string    `json:"keyStorageSecurityStandard" xml:"KeyStorageSecurityStandard"`
+	LastStateChangeAt          time.Time `json:"lastStateChangeAt" xml:"LastStateChangeAt"`
+	NotAfter                   time.Time `json:"notAfter" xml:"NotAfter"`
+	NotBefore                  time.Time `json:"notBefore" xml:"NotBefore"`
+	RestorableUntil            time.Time `json:"restorableUntil" xml:"RestorableUntil"`
+	Serial                     string    `json:"serial" xml:"Serial"`
+	Status                     string    `json:"status" xml:"Status"`
+	Type                       string    `json:"type" xml:"Type"`
+	UpdatedAt                  time.Time `json:"updatedAt" xml:"UpdatedAt"`
+	UsageMode                  string    `json:"usageMode" xml:"UsageMode"`
+}
+
+type PrivateCaOcspConfiguration struct {
+	Enabled         bool   `json:"enabled" xml:"Enabled"`
+	OcspCustomCname string `json:"ocspCustomCname" xml:"OcspCustomCname"`
+}
+
+type PrivateCaRevocationConfiguration struct {
+	CrlConfiguration  *PrivateCaCrlConfiguration  `json:"crlConfiguration" xml:"CrlConfiguration"`
+	OcspConfiguration *PrivateCaOcspConfiguration `json:"ocspConfiguration" xml:"OcspConfiguration"`
+}
+
+type ProvisioningStatusReason struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+}
+
+type PublicCertificateAuthority struct {
+	AllowedKeyAlgorithms PublicKeyAlgorithmList `json:"allowedKeyAlgorithms" xml:"AllowedKeyAlgorithms"`
+}
+
 type PutAccountConfigurationRequest struct {
 	ExpiryEvents     *ExpiryEventsConfiguration `json:"expiryEvents" xml:"ExpiryEvents"`
 	IdempotencyToken string                     `json:"idempotencyToken" xml:"IdempotencyToken"`
+}
+
+type PutInventoryConfigurationInput struct {
+	AccountScope        *AccountScope                `json:"accountScope" xml:"AccountScope"`
+	DataRetentionDays   int32                        `json:"dataRetentionDays" xml:"DataRetentionDays"`
+	ExpiryNotification  *InventoryExpiryNotification `json:"expiryNotification" xml:"ExpiryNotification"`
+	InventoryTier       string                       `json:"inventoryTier" xml:"InventoryTier"`
+	LifecycleManagement *LifecycleManagement         `json:"lifecycleManagement" xml:"LifecycleManagement"`
+	RegionalScope       *RegionalScope               `json:"regionalScope" xml:"RegionalScope"`
+	Status              string                       `json:"status" xml:"Status"`
+}
+
+type PutInventoryConfigurationOutput struct {
+	Configuration *InventoryConfiguration `json:"configuration" xml:"Configuration"`
+}
+
+type RegionalScope struct {
+	Mode    string     `json:"mode" xml:"Mode"`
+	Regions RegionList `json:"regions" xml:"Regions"`
 }
 
 type RemoveTagsFromCertificateRequest struct {
@@ -255,6 +941,13 @@ type RenewCertificateRequest struct {
 	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
 }
 
+type RenewMemberCertificateInput struct {
+	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+}
+
+type RenewMemberCertificateOutput struct {
+}
+
 type RenewalSummary struct {
 	DomainValidationOptions DomainValidationList `json:"domainValidationOptions" xml:"DomainValidationOptions"`
 	RenewalStatus           string               `json:"renewalStatus" xml:"RenewalStatus"`
@@ -264,12 +957,14 @@ type RenewalSummary struct {
 
 type RequestCertificateRequest struct {
 	CertificateAuthorityArn string                     `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	CertificateUsage        string                     `json:"certificateUsage" xml:"CertificateUsage"`
 	DomainName              string                     `json:"domainName" xml:"DomainName"`
 	DomainValidationOptions DomainValidationOptionList `json:"domainValidationOptions" xml:"DomainValidationOptions"`
 	IdempotencyToken        string                     `json:"idempotencyToken" xml:"IdempotencyToken"`
 	KeyAlgorithm            string                     `json:"keyAlgorithm" xml:"KeyAlgorithm"`
 	ManagedBy               string                     `json:"managedBy" xml:"ManagedBy"`
 	Options                 *CertificateOptions        `json:"options" xml:"Options"`
+	RootHierarchyType       string                     `json:"rootHierarchyType" xml:"RootHierarchyType"`
 	SubjectAlternativeNames DomainList                 `json:"subjectAlternativeNames" xml:"SubjectAlternativeNames"`
 	Tags                    TagList                    `json:"tags" xml:"Tags"`
 	ValidationMethod        string                     `json:"validationMethod" xml:"ValidationMethod"`
@@ -285,10 +980,31 @@ type ResendValidationEmailRequest struct {
 	ValidationDomain string `json:"validationDomain" xml:"ValidationDomain"`
 }
 
+type ResourceIdentifier struct {
+	ResourceType string `json:"resourceType" xml:"ResourceType"`
+	Value        string `json:"value" xml:"Value"`
+}
+
 type ResourceRecord struct {
 	Name  string `json:"name" xml:"Name"`
 	Type  string `json:"type" xml:"Type"`
 	Value string `json:"value" xml:"Value"`
+}
+
+type RestoreMemberCertificateAuthorityInput struct {
+	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+}
+
+type RestoreMemberCertificateAuthorityOutput struct {
+}
+
+type RevokeAcmeAccountRequest struct {
+	AccountUrl      string `json:"accountUrl" xml:"AccountUrl"`
+	AcmeEndpointArn string `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+}
+
+type RevokeAcmeExternalAccountBindingRequest struct {
+	AcmeExternalAccountBindingArn string `json:"acmeExternalAccountBindingArn" xml:"AcmeExternalAccountBindingArn"`
 }
 
 type RevokeCertificateRequest struct {
@@ -298,6 +1014,24 @@ type RevokeCertificateRequest struct {
 
 type RevokeCertificateResponse struct {
 	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+}
+
+type RevokeMemberCertificateInput struct {
+	CertificateArn   string `json:"certificateArn" xml:"CertificateArn"`
+	RevocationReason string `json:"revocationReason" xml:"RevocationReason"`
+}
+
+type RevokeMemberCertificateOutput struct {
+	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+}
+
+type RevokeMemberIssuedCertificateInput struct {
+	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	CertificateSerial       string `json:"certificateSerial" xml:"CertificateSerial"`
+	RevocationReason        string `json:"revocationReason" xml:"RevocationReason"`
+}
+
+type RevokeMemberIssuedCertificateOutput struct {
 }
 
 type SearchCertificatesRequest struct {
@@ -313,12 +1047,38 @@ type SearchCertificatesResponse struct {
 	Results   CertificateSearchResultList `json:"results" xml:"Results"`
 }
 
+type SearchInventoryInput struct {
+	Filter     interface{} `json:"filter" xml:"Filter"`
+	MaxResults int32       `json:"maxResults" xml:"MaxResults"`
+	NextToken  string      `json:"nextToken" xml:"NextToken"`
+	SortBy     string      `json:"sortBy" xml:"SortBy"`
+	SortOrder  string      `json:"sortOrder" xml:"SortOrder"`
+}
+
+type SearchInventoryOutput struct {
+	Certificates       InventoryCertificateList `json:"certificates" xml:"Certificates"`
+	NextToken          string                   `json:"nextToken" xml:"NextToken"`
+	TotalCount         int64                    `json:"totalCount" xml:"TotalCount"`
+	TotalCountRelation string                   `json:"totalCountRelation" xml:"TotalCountRelation"`
+}
+
+type SeriesFindingContext struct {
+	AccountId      string `json:"accountId" xml:"AccountId"`
+	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+	Region         string `json:"region" xml:"Region"`
+}
+
 type SmithyUnit struct {
 }
 
 type Tag struct {
 	Key   string `json:"key" xml:"Key"`
 	Value string `json:"value" xml:"Value"`
+}
+
+type TagResourceRequest struct {
+	ResourceArn string  `json:"resourceArn" xml:"ResourceArn"`
+	Tags        TagList `json:"tags" xml:"Tags"`
 }
 
 type ThrottlingReason struct {
@@ -331,9 +1091,62 @@ type TimestampRange struct {
 	Start time.Time `json:"start" xml:"Start"`
 }
 
+type UntagResourceRequest struct {
+	ResourceArn string     `json:"resourceArn" xml:"ResourceArn"`
+	TagKeys     TagKeyList `json:"tagKeys" xml:"TagKeys"`
+}
+
+type UpdateAcmeDomainValidationRequest struct {
+	AcmeDomainValidationArn string      `json:"acmeDomainValidationArn" xml:"AcmeDomainValidationArn"`
+	PrevalidationOptions    interface{} `json:"prevalidationOptions" xml:"PrevalidationOptions"`
+}
+
+type UpdateAcmeEndpointRequest struct {
+	AcmeEndpointArn       string      `json:"acmeEndpointArn" xml:"AcmeEndpointArn"`
+	AuthorizationBehavior string      `json:"authorizationBehavior" xml:"AuthorizationBehavior"`
+	CertificateAuthority  interface{} `json:"certificateAuthority" xml:"CertificateAuthority"`
+	Contact               string      `json:"contact" xml:"Contact"`
+}
+
 type UpdateCertificateOptionsRequest struct {
 	CertificateArn string              `json:"certificateArn" xml:"CertificateArn"`
 	Options        *CertificateOptions `json:"options" xml:"Options"`
+}
+
+type UpdateMemberCertificateAuthorityInput struct {
+	CertificateAuthorityArn string                            `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	RevocationConfiguration *PrivateCaRevocationConfiguration `json:"revocationConfiguration" xml:"RevocationConfiguration"`
+	Status                  string                            `json:"status" xml:"Status"`
+}
+
+type UpdateMemberCertificateAuthorityOutput struct {
+}
+
+type UpdateMemberCertificateOptionsInput struct {
+	CertificateArn string                 `json:"certificateArn" xml:"CertificateArn"`
+	Options        *AcmCertificateOptions `json:"options" xml:"Options"`
+}
+
+type UpdateMemberCertificateOptionsOutput struct {
+}
+
+type UpdateSummary struct {
+	DomainValidationMethodUpdateSummary *DomainValidationMethodUpdateSummary `json:"domainValidationMethodUpdateSummary" xml:"DomainValidationMethodUpdateSummary"`
+	RequestedAt                         time.Time                            `json:"requestedAt" xml:"RequestedAt"`
+	Status                              string                               `json:"status" xml:"Status"`
+	Type                                string                               `json:"type" xml:"Type"`
+	UpdatedAt                           time.Time                            `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type ValidationConfiguration struct {
+	ValidationChallenge interface{} `json:"validationChallenge" xml:"ValidationChallenge"`
+	ValidationMethod    string      `json:"validationMethod" xml:"ValidationMethod"`
+	ValidationStatus    string      `json:"validationStatus" xml:"ValidationStatus"`
+}
+
+type ValidityWindow struct {
+	NotAfter  time.Time `json:"notAfter" xml:"NotAfter"`
+	NotBefore time.Time `json:"notBefore" xml:"NotBefore"`
 }
 
 type X509Attributes struct {
@@ -348,13 +1161,27 @@ type X509Attributes struct {
 	SubjectAlternativeNames GeneralNameList       `json:"subjectAlternativeNames" xml:"SubjectAlternativeNames"`
 }
 
+type AccountIdList []string
+
+type AcmeAccountList []*AcmeAccountSummary
+
+type AcmeDomainValidationList []*AcmeDomainValidationSummary
+
+type AcmeEndpointList []*AcmeEndpointSummary
+
+type AcmeExternalAccountBindingList []*AcmeExternalAccountBindingSummary
+
 type CertificateFilterStatementList []interface{}
+
+type CertificateKeyPairOrigins []string
 
 type CertificateSearchResultList []*CertificateSearchResult
 
 type CertificateStatuses []string
 
 type CertificateSummaryList []*CertificateSummary
+
+type ContactList []string
 
 type CustomAttributeList []*CustomAttribute
 
@@ -366,6 +1193,8 @@ type DomainValidationList []*DomainValidation
 
 type DomainValidationOptionList []*DomainValidationOption
 
+type DomainValidationSummaryList []*DomainValidationSummary
+
 type ExtendedKeyUsageFilterList []string
 
 type ExtendedKeyUsageList []*ExtendedKeyUsage
@@ -374,7 +1203,27 @@ type ExtendedKeyUsageNames []string
 
 type GeneralNameList []interface{}
 
+type IdentityIdentifierList []string
+
 type InUseList []string
+
+type InventoryAggregateGroupList []*InventoryAggregateGroup
+
+type InventoryAggregateRequestList []interface{}
+
+type InventoryAggregateResultList []*InventoryAggregateResult
+
+type InventoryCertificateList []*InventoryCertificate
+
+type InventoryCertificateTypeGroupList []*InventoryCertificateTypeGroup
+
+type InventoryFilterStatementList []interface{}
+
+type InventoryFindingList []*InventoryFinding
+
+type InventoryRelatedResourceList []*InventoryRelatedResource
+
+type InventoryUsageList []*InventoryUsage
 
 type KeyAlgorithmList []string
 
@@ -384,6 +1233,18 @@ type KeyUsageList []*KeyUsage
 
 type KeyUsageNames []string
 
+type OrganizationalUnitIdList []string
+
+type PublicKeyAlgorithmList []string
+
+type RegionList []string
+
+type RootHierarchyTypes []string
+
+type SubjectAlternativeNameList []string
+
+type TagKeyList []string
+
 type TagList []*Tag
 
 type ThrottlingReasonList []*ThrottlingReason
@@ -392,16 +1253,38 @@ type ValidationEmailList []string
 
 type AcmCertificateMetadataFilter interface{}
 
+type AgentUsageDetail interface{}
+
+type CertificateAuthority interface{}
+
 type CertificateFilter interface{}
 
 type CertificateFilterStatement interface{}
 
 type CertificateMetadata interface{}
 
+type FindingScope interface{}
+
 type GeneralName interface{}
+
+type InventoryAggregateRequest interface{}
+
+type InventoryFilterPredicate interface{}
+
+type InventoryFilterStatement interface{}
+
+type InventoryRelatedResourceMetadata interface{}
+
+type PrevalidationDetails interface{}
+
+type PrevalidationOptions interface{}
 
 type SubjectAlternativeNameFilter interface{}
 
 type SubjectFilter interface{}
+
+type UsageTarget interface{}
+
+type ValidationChallenge interface{}
 
 type X509AttributeFilter interface{}

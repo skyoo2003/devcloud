@@ -15,8 +15,56 @@ func (b *BaseProvider) AddTagsToCertificate(ctx context.Context, input *AddTagsT
 	return nil, fmt.Errorf("AddTagsToCertificate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateAcmeDomainValidation(ctx context.Context, input *CreateAcmeDomainValidationRequest) (*CreateAcmeDomainValidationResponse, error) {
+	return nil, fmt.Errorf("CreateAcmeDomainValidation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAcmeEndpoint(ctx context.Context, input *CreateAcmeEndpointRequest) (*CreateAcmeEndpointResponse, error) {
+	return nil, fmt.Errorf("CreateAcmeEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAcmeExternalAccountBinding(ctx context.Context, input *CreateAcmeExternalAccountBindingRequest) (*CreateAcmeExternalAccountBindingResponse, error) {
+	return nil, fmt.Errorf("CreateAcmeExternalAccountBinding: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAcmeDomainValidation(ctx context.Context, input *DeleteAcmeDomainValidationRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteAcmeDomainValidation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAcmeEndpoint(ctx context.Context, input *DeleteAcmeEndpointRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteAcmeEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAcmeExternalAccountBinding(ctx context.Context, input *DeleteAcmeExternalAccountBindingRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteAcmeExternalAccountBinding: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteCertificate(ctx context.Context, input *DeleteCertificateRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteCertificate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteMemberCertificate(ctx context.Context, input *DeleteMemberCertificateInput) (*DeleteMemberCertificateOutput, error) {
+	return nil, fmt.Errorf("DeleteMemberCertificate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteMemberCertificateAuthority(ctx context.Context, input *DeleteMemberCertificateAuthorityInput) (*DeleteMemberCertificateAuthorityOutput, error) {
+	return nil, fmt.Errorf("DeleteMemberCertificateAuthority: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAcmeAccount(ctx context.Context, input *DescribeAcmeAccountRequest) (*DescribeAcmeAccountResponse, error) {
+	return nil, fmt.Errorf("DescribeAcmeAccount: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAcmeDomainValidation(ctx context.Context, input *DescribeAcmeDomainValidationRequest) (*DescribeAcmeDomainValidationResponse, error) {
+	return nil, fmt.Errorf("DescribeAcmeDomainValidation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAcmeEndpoint(ctx context.Context, input *DescribeAcmeEndpointRequest) (*DescribeAcmeEndpointResponse, error) {
+	return nil, fmt.Errorf("DescribeAcmeEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAcmeExternalAccountBinding(ctx context.Context, input *DescribeAcmeExternalAccountBindingRequest) (*DescribeAcmeExternalAccountBindingResponse, error) {
+	return nil, fmt.Errorf("DescribeAcmeExternalAccountBinding: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeCertificate(ctx context.Context, input *DescribeCertificateRequest) (*DescribeCertificateResponse, error) {
@@ -31,24 +79,76 @@ func (b *BaseProvider) GetAccountConfiguration(ctx context.Context, input *Smith
 	return nil, fmt.Errorf("GetAccountConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAcmeExternalAccountBindingCredentials(ctx context.Context, input *GetAcmeExternalAccountBindingCredentialsRequest) (*GetAcmeExternalAccountBindingCredentialsResponse, error) {
+	return nil, fmt.Errorf("GetAcmeExternalAccountBindingCredentials: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetCertificate(ctx context.Context, input *GetCertificateRequest) (*GetCertificateResponse, error) {
 	return nil, fmt.Errorf("GetCertificate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetInventoryConfiguration(ctx context.Context, input *GetInventoryConfigurationInput) (*GetInventoryConfigurationOutput, error) {
+	return nil, fmt.Errorf("GetInventoryConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetInventoryInsights(ctx context.Context, input *GetInventoryInsightsInput) (*GetInventoryInsightsOutput, error) {
+	return nil, fmt.Errorf("GetInventoryInsights: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ImportCertificate(ctx context.Context, input *ImportCertificateRequest) (*ImportCertificateResponse, error) {
 	return nil, fmt.Errorf("ImportCertificate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListAcmeAccounts(ctx context.Context, input *ListAcmeAccountsRequest) (*ListAcmeAccountsResponse, error) {
+	return nil, fmt.Errorf("ListAcmeAccounts: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAcmeDomainValidations(ctx context.Context, input *ListAcmeDomainValidationsRequest) (*ListAcmeDomainValidationsResponse, error) {
+	return nil, fmt.Errorf("ListAcmeDomainValidations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAcmeEndpoints(ctx context.Context, input *ListAcmeEndpointsRequest) (*ListAcmeEndpointsResponse, error) {
+	return nil, fmt.Errorf("ListAcmeEndpoints: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAcmeExternalAccountBindings(ctx context.Context, input *ListAcmeExternalAccountBindingsRequest) (*ListAcmeExternalAccountBindingsResponse, error) {
+	return nil, fmt.Errorf("ListAcmeExternalAccountBindings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCertificateDomainValidations(ctx context.Context, input *ListCertificateDomainValidationsRequest) (*ListCertificateDomainValidationsResponse, error) {
+	return nil, fmt.Errorf("ListCertificateDomainValidations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListCertificates(ctx context.Context, input *ListCertificatesRequest) (*ListCertificatesResponse, error) {
 	return nil, fmt.Errorf("ListCertificates: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListInventoryFindings(ctx context.Context, input *ListInventoryFindingsInput) (*ListInventoryFindingsOutput, error) {
+	return nil, fmt.Errorf("ListInventoryFindings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListInventoryRelatedResources(ctx context.Context, input *ListInventoryRelatedResourcesInput) (*ListInventoryRelatedResourcesOutput, error) {
+	return nil, fmt.Errorf("ListInventoryRelatedResources: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListInventoryUsages(ctx context.Context, input *ListInventoryUsagesInput) (*ListInventoryUsagesOutput, error) {
+	return nil, fmt.Errorf("ListInventoryUsages: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListTagsForCertificate(ctx context.Context, input *ListTagsForCertificateRequest) (*ListTagsForCertificateResponse, error) {
 	return nil, fmt.Errorf("ListTagsForCertificate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
+	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutAccountConfiguration(ctx context.Context, input *PutAccountConfigurationRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("PutAccountConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutInventoryConfiguration(ctx context.Context, input *PutInventoryConfigurationInput) (*PutInventoryConfigurationOutput, error) {
+	return nil, fmt.Errorf("PutInventoryConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RemoveTagsFromCertificate(ctx context.Context, input *RemoveTagsFromCertificateRequest) (*SmithyUnit, error) {
@@ -59,6 +159,10 @@ func (b *BaseProvider) RenewCertificate(ctx context.Context, input *RenewCertifi
 	return nil, fmt.Errorf("RenewCertificate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RenewMemberCertificate(ctx context.Context, input *RenewMemberCertificateInput) (*RenewMemberCertificateOutput, error) {
+	return nil, fmt.Errorf("RenewMemberCertificate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RequestCertificate(ctx context.Context, input *RequestCertificateRequest) (*RequestCertificateResponse, error) {
 	return nil, fmt.Errorf("RequestCertificate: %w", ErrNotImplemented)
 }
@@ -67,14 +171,62 @@ func (b *BaseProvider) ResendValidationEmail(ctx context.Context, input *ResendV
 	return nil, fmt.Errorf("ResendValidationEmail: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RestoreMemberCertificateAuthority(ctx context.Context, input *RestoreMemberCertificateAuthorityInput) (*RestoreMemberCertificateAuthorityOutput, error) {
+	return nil, fmt.Errorf("RestoreMemberCertificateAuthority: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RevokeAcmeAccount(ctx context.Context, input *RevokeAcmeAccountRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("RevokeAcmeAccount: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RevokeAcmeExternalAccountBinding(ctx context.Context, input *RevokeAcmeExternalAccountBindingRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("RevokeAcmeExternalAccountBinding: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RevokeCertificate(ctx context.Context, input *RevokeCertificateRequest) (*RevokeCertificateResponse, error) {
 	return nil, fmt.Errorf("RevokeCertificate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RevokeMemberCertificate(ctx context.Context, input *RevokeMemberCertificateInput) (*RevokeMemberCertificateOutput, error) {
+	return nil, fmt.Errorf("RevokeMemberCertificate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RevokeMemberIssuedCertificate(ctx context.Context, input *RevokeMemberIssuedCertificateInput) (*RevokeMemberIssuedCertificateOutput, error) {
+	return nil, fmt.Errorf("RevokeMemberIssuedCertificate: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SearchCertificates(ctx context.Context, input *SearchCertificatesRequest) (*SearchCertificatesResponse, error) {
 	return nil, fmt.Errorf("SearchCertificates: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) SearchInventory(ctx context.Context, input *SearchInventoryInput) (*SearchInventoryOutput, error) {
+	return nil, fmt.Errorf("SearchInventory: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAcmeDomainValidation(ctx context.Context, input *UpdateAcmeDomainValidationRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UpdateAcmeDomainValidation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAcmeEndpoint(ctx context.Context, input *UpdateAcmeEndpointRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UpdateAcmeEndpoint: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateCertificateOptions(ctx context.Context, input *UpdateCertificateOptionsRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("UpdateCertificateOptions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateMemberCertificateAuthority(ctx context.Context, input *UpdateMemberCertificateAuthorityInput) (*UpdateMemberCertificateAuthorityOutput, error) {
+	return nil, fmt.Errorf("UpdateMemberCertificateAuthority: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateMemberCertificateOptions(ctx context.Context, input *UpdateMemberCertificateOptionsInput) (*UpdateMemberCertificateOptionsOutput, error) {
+	return nil, fmt.Errorf("UpdateMemberCertificateOptions: %w", ErrNotImplemented)
 }

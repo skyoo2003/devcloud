@@ -542,6 +542,7 @@ type VirtualCluster struct {
 	Arn                     string                  `json:"arn" xml:"arn"`
 	ContainerProvider       *ContainerProvider      `json:"containerProvider" xml:"containerProvider"`
 	CreatedAt               time.Time               `json:"createdAt" xml:"createdAt"`
+	FailureReason           string                  `json:"failureReason" xml:"failureReason"`
 	Id                      string                  `json:"id" xml:"id"`
 	Name                    string                  `json:"name" xml:"name"`
 	SchedulerConfiguration  *SchedulerConfiguration `json:"schedulerConfiguration" xml:"schedulerConfiguration"`
@@ -549,6 +550,7 @@ type VirtualCluster struct {
 	SecurityConfigurationId string                  `json:"securityConfigurationId" xml:"securityConfigurationId"`
 	SessionEnabled          bool                    `json:"sessionEnabled" xml:"sessionEnabled"`
 	State                   string                  `json:"state" xml:"state"`
+	StateDetails            string                  `json:"stateDetails" xml:"stateDetails"`
 	Tags                    TagMap                  `json:"tags" xml:"tags"`
 }
 

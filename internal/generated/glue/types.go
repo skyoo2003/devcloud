@@ -89,6 +89,55 @@ type ApplyMapping struct {
 	Name    string   `json:"name" xml:"Name"`
 }
 
+type AssetFormEntry struct {
+	Content    string `json:"content" xml:"Content"`
+	FormTypeId string `json:"formTypeId" xml:"FormTypeId"`
+}
+
+type AssetFormInput struct {
+	Content            string `json:"content" xml:"Content"`
+	FormTypeIdentifier string `json:"formTypeIdentifier" xml:"FormTypeIdentifier"`
+}
+
+type AssetTypeFormOutput struct {
+	FormTypeId string `json:"formTypeId" xml:"FormTypeId"`
+}
+
+type AssetTypeItem struct {
+	Id   string `json:"id" xml:"Id"`
+	Name string `json:"name" xml:"Name"`
+}
+
+type AssetsExport struct {
+	S3TablesExport string `json:"s3TablesExport" xml:"S3TablesExport"`
+}
+
+type AssetsExportResult struct {
+	S3TablesExport      string               `json:"s3TablesExport" xml:"S3TablesExport"`
+	S3TablesExportState *S3TablesExportState `json:"s3TablesExportState" xml:"S3TablesExportState"`
+}
+
+type AssetsSyncConfiguration struct {
+	ManagedCrawlerDetails  *ManagedCrawlerDetails `json:"managedCrawlerDetails" xml:"ManagedCrawlerDetails"`
+	RefreshIntervalMinutes int32                  `json:"refreshIntervalMinutes" xml:"RefreshIntervalMinutes"`
+	Status                 string                 `json:"status" xml:"Status"`
+}
+
+type AssociateGlossaryTermsRequest struct {
+	AssetIdentifier         string             `json:"assetIdentifier" xml:"AssetIdentifier"`
+	ClientToken             string             `json:"clientToken" xml:"ClientToken"`
+	GlossaryTermIdentifiers GlossaryTermIdList `json:"glossaryTermIdentifiers" xml:"GlossaryTermIdentifiers"`
+	ItemIdentifier          string             `json:"itemIdentifier" xml:"ItemIdentifier"`
+	IterableFormName        string             `json:"iterableFormName" xml:"IterableFormName"`
+}
+
+type AssociateGlossaryTermsResponse struct {
+	AssetId          string                   `json:"assetId" xml:"AssetId"`
+	GlossaryTerms    GlossaryTermIdOutputList `json:"glossaryTerms" xml:"GlossaryTerms"`
+	ItemId           string                   `json:"itemId" xml:"ItemId"`
+	IterableFormName string                   `json:"iterableFormName" xml:"IterableFormName"`
+}
+
 type AthenaConnectorSource struct {
 	ConnectionName  string      `json:"connectionName" xml:"ConnectionName"`
 	ConnectionTable string      `json:"connectionTable" xml:"ConnectionTable"`
@@ -114,15 +163,17 @@ type AuthConfiguration struct {
 }
 
 type AuthenticationConfiguration struct {
-	AuthenticationType string            `json:"authenticationType" xml:"AuthenticationType"`
-	KmsKeyArn          string            `json:"kmsKeyArn" xml:"KmsKeyArn"`
-	OAuth2Properties   *OAuth2Properties `json:"oAuth2Properties" xml:"OAuth2Properties"`
-	SecretArn          string            `json:"secretArn" xml:"SecretArn"`
+	AuthenticationType         string                      `json:"authenticationType" xml:"AuthenticationType"`
+	CredentialBrokerProperties *CredentialBrokerProperties `json:"credentialBrokerProperties" xml:"CredentialBrokerProperties"`
+	KmsKeyArn                  string                      `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	OAuth2Properties           *OAuth2Properties           `json:"oAuth2Properties" xml:"OAuth2Properties"`
+	SecretArn                  string                      `json:"secretArn" xml:"SecretArn"`
 }
 
 type AuthenticationConfigurationInput struct {
 	AuthenticationType              string                          `json:"authenticationType" xml:"AuthenticationType"`
 	BasicAuthenticationCredentials  *BasicAuthenticationCredentials `json:"basicAuthenticationCredentials" xml:"BasicAuthenticationCredentials"`
+	CredentialBrokerProperties      *CredentialBrokerProperties     `json:"credentialBrokerProperties" xml:"CredentialBrokerProperties"`
 	CustomAuthenticationCredentials CredentialMap                   `json:"customAuthenticationCredentials" xml:"CustomAuthenticationCredentials"`
 	KmsKeyArn                       string                          `json:"kmsKeyArn" xml:"KmsKeyArn"`
 	OAuth2Properties                *OAuth2PropertiesInput          `json:"oAuth2Properties" xml:"OAuth2Properties"`
@@ -137,6 +188,13 @@ type AuthorizationCodeProperties struct {
 type AutoDataQuality struct {
 	EvaluationContext string `json:"evaluationContext" xml:"EvaluationContext"`
 	IsEnabled         bool   `json:"isEnabled" xml:"IsEnabled"`
+}
+
+type AutoUpgradeMetadata struct {
+	AnalysisId    string `json:"analysisId" xml:"AnalysisId"`
+	SourceVersion string `json:"sourceVersion" xml:"SourceVersion"`
+	Status        string `json:"status" xml:"Status"`
+	TargetVersion string `json:"targetVersion" xml:"TargetVersion"`
 }
 
 type BackfillError struct {
@@ -254,6 +312,24 @@ type BatchGetDataQualityResultResponse struct {
 	ResultsNotFound DataQualityResultIds   `json:"resultsNotFound" xml:"ResultsNotFound"`
 }
 
+type BatchGetDataQualityResultV2Request struct {
+	ResultIds DataQualityResultV2IdList `json:"resultIds" xml:"ResultIds"`
+}
+
+type BatchGetDataQualityResultV2Response struct {
+	Results         DataQualityResultV2List   `json:"results" xml:"Results"`
+	ResultsNotFound DataQualityResultV2IdList `json:"resultsNotFound" xml:"ResultsNotFound"`
+}
+
+type BatchGetDataQualityRulesetEvaluationRunRequest struct {
+	RunIds DataQualityRulesetEvaluationRunIdList `json:"runIds" xml:"RunIds"`
+}
+
+type BatchGetDataQualityRulesetEvaluationRunResponse struct {
+	Runs         DataQualityRulesetEvaluationRunsList  `json:"runs" xml:"Runs"`
+	RunsNotFound DataQualityRulesetEvaluationRunIdList `json:"runsNotFound" xml:"RunsNotFound"`
+}
+
 type BatchGetDevEndpointsRequest struct {
 	DevEndpointNames DevEndpointNames `json:"devEndpointNames" xml:"DevEndpointNames"`
 }
@@ -261,6 +337,17 @@ type BatchGetDevEndpointsRequest struct {
 type BatchGetDevEndpointsResponse struct {
 	DevEndpoints         DevEndpointList  `json:"devEndpoints" xml:"DevEndpoints"`
 	DevEndpointsNotFound DevEndpointNames `json:"devEndpointsNotFound" xml:"DevEndpointsNotFound"`
+}
+
+type BatchGetIterableFormsRequest struct {
+	AssetIdentifier  string             `json:"assetIdentifier" xml:"AssetIdentifier"`
+	ItemIdentifiers  ItemIdentifierList `json:"itemIdentifiers" xml:"ItemIdentifiers"`
+	IterableFormName string             `json:"iterableFormName" xml:"IterableFormName"`
+}
+
+type BatchGetIterableFormsResponse struct {
+	Errors ItemErrorList        `json:"errors" xml:"Errors"`
+	Items  IterableFormItemList `json:"items" xml:"Items"`
 }
 
 type BatchGetJobsRequest struct {
@@ -387,6 +474,12 @@ type BatchUpdatePartitionResponse struct {
 	Errors BatchUpdatePartitionFailureList `json:"errors" xml:"Errors"`
 }
 
+type BetweenConfiguration struct {
+	HighBoundKey string `json:"highBoundKey" xml:"HighBoundKey"`
+	LowBoundKey  string `json:"lowBoundKey" xml:"LowBoundKey"`
+	Template     string `json:"template" xml:"Template"`
+}
+
 type BinaryColumnStatisticsData struct {
 	AverageLength float64 `json:"averageLength" xml:"AverageLength"`
 	MaximumLength int64   `json:"maximumLength" xml:"MaximumLength"`
@@ -494,6 +587,11 @@ type CatalogDeltaSource struct {
 	Table                  string            `json:"table" xml:"Table"`
 }
 
+type CatalogDiscoveryError struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+}
+
 type CatalogEntry struct {
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	TableName    string `json:"tableName" xml:"TableName"`
@@ -576,6 +674,13 @@ type CatalogSource struct {
 	OutputSchemas      GlueSchemas `json:"outputSchemas" xml:"OutputSchemas"`
 	PartitionPredicate string      `json:"partitionPredicate" xml:"PartitionPredicate"`
 	Table              string      `json:"table" xml:"Table"`
+}
+
+type CatalogTableConfigOptions struct {
+	CatalogId    string `json:"catalogId" xml:"CatalogId"`
+	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
+	S3Location   string `json:"s3Location" xml:"S3Location"`
+	TableName    string `json:"tableName" xml:"TableName"`
 }
 
 type CatalogTarget struct {
@@ -961,6 +1066,7 @@ type ConnectorOAuth2Properties struct {
 type ConnectorProperty struct {
 	AllowedValues    ListOfString `json:"allowedValues" xml:"AllowedValues"`
 	DefaultValue     string       `json:"defaultValue" xml:"DefaultValue"`
+	Format           string       `json:"format" xml:"Format"`
 	KeyOverride      string       `json:"keyOverride" xml:"KeyOverride"`
 	Name             string       `json:"name" xml:"Name"`
 	PropertyLocation string       `json:"propertyLocation" xml:"PropertyLocation"`
@@ -978,6 +1084,7 @@ type Crawl struct {
 }
 
 type Crawler struct {
+	CatalogId                    string                      `json:"catalogId" xml:"CatalogId"`
 	Classifiers                  ClassifierNameList          `json:"classifiers" xml:"Classifiers"`
 	Configuration                string                      `json:"configuration" xml:"Configuration"`
 	CrawlElapsedTime             int64                       `json:"crawlElapsedTime" xml:"CrawlElapsedTime"`
@@ -1014,6 +1121,9 @@ type CrawlerHistory struct {
 }
 
 type CrawlerMetrics struct {
+	AssetsCreated        int32   `json:"assetsCreated" xml:"AssetsCreated"`
+	AssetsDeleted        int32   `json:"assetsDeleted" xml:"AssetsDeleted"`
+	AssetsUpdated        int32   `json:"assetsUpdated" xml:"AssetsUpdated"`
 	CrawlerName          string  `json:"crawlerName" xml:"CrawlerName"`
 	LastRuntimeSeconds   float64 `json:"lastRuntimeSeconds" xml:"LastRuntimeSeconds"`
 	MedianRuntimeSeconds float64 `json:"medianRuntimeSeconds" xml:"MedianRuntimeSeconds"`
@@ -1035,6 +1145,7 @@ type CrawlerTargets struct {
 	HudiTargets     HudiTargetList     `json:"hudiTargets" xml:"HudiTargets"`
 	IcebergTargets  IcebergTargetList  `json:"icebergTargets" xml:"IcebergTargets"`
 	JdbcTargets     JdbcTargetList     `json:"jdbcTargets" xml:"JdbcTargets"`
+	LineageTargets  LineageTargetList  `json:"lineageTargets" xml:"LineageTargets"`
 	MongoDBTargets  MongoDBTargetList  `json:"mongoDBTargets" xml:"MongoDBTargets"`
 	S3Targets       S3TargetList       `json:"s3Targets" xml:"S3Targets"`
 }
@@ -1101,6 +1212,7 @@ type CreateConnectionResponse struct {
 }
 
 type CreateCrawlerRequest struct {
+	CatalogId                    string                      `json:"catalogId" xml:"CatalogId"`
 	Classifiers                  ClassifierNameList          `json:"classifiers" xml:"Classifiers"`
 	Configuration                string                      `json:"configuration" xml:"Configuration"`
 	CrawlerSecurityConfiguration string                      `json:"crawlerSecurityConfiguration" xml:"CrawlerSecurityConfiguration"`
@@ -1143,6 +1255,30 @@ type CreateCustomEntityTypeRequest struct {
 
 type CreateCustomEntityTypeResponse struct {
 	Name string `json:"name" xml:"Name"`
+}
+
+type CreateDataQualityEvaluationConfigRequest struct {
+	AdditionalDataSources DataSourceMap                                    `json:"additionalDataSources" xml:"AdditionalDataSources"`
+	AdditionalRunOptions  *DataQualityEvaluationConfigAdditionalRunOptions `json:"additionalRunOptions" xml:"AdditionalRunOptions"`
+	ClientToken           string                                           `json:"clientToken" xml:"ClientToken"`
+	DataSource            *DataQualityEvaluationConfigDataSource           `json:"dataSource" xml:"DataSource"`
+	EndAt                 time.Time                                        `json:"endAt" xml:"EndAt"`
+	Level                 string                                           `json:"level" xml:"Level"`
+	ManagedRulesetName    string                                           `json:"managedRulesetName" xml:"ManagedRulesetName"`
+	Name                  string                                           `json:"name" xml:"Name"`
+	NumberOfWorkers       int32                                            `json:"numberOfWorkers" xml:"NumberOfWorkers"`
+	Role                  string                                           `json:"role" xml:"Role"`
+	RulesetName           string                                           `json:"rulesetName" xml:"RulesetName"`
+	ScheduleExpression    string                                           `json:"scheduleExpression" xml:"ScheduleExpression"`
+	StartAt               time.Time                                        `json:"startAt" xml:"StartAt"`
+	Tags                  TagsMap                                          `json:"tags" xml:"Tags"`
+	Timeout               int32                                            `json:"timeout" xml:"Timeout"`
+	Triggers              DataQualityEvaluationConfigTriggers              `json:"triggers" xml:"Triggers"`
+}
+
+type CreateDataQualityEvaluationConfigResponse struct {
+	EvaluationRunMode string `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	Name              string `json:"name" xml:"Name"`
 }
 
 type CreateDataQualityRulesetRequest struct {
@@ -1206,6 +1342,34 @@ type CreateDevEndpointResponse struct {
 	WorkerType                         string     `json:"workerType" xml:"WorkerType"`
 	YarnEndpointAddress                string     `json:"yarnEndpointAddress" xml:"YarnEndpointAddress"`
 	ZeppelinRemoteSparkInterpreterPort int32      `json:"zeppelinRemoteSparkInterpreterPort" xml:"ZeppelinRemoteSparkInterpreterPort"`
+}
+
+type CreateGlossaryRequest struct {
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	Description string `json:"description" xml:"Description"`
+	Name        string `json:"name" xml:"Name"`
+}
+
+type CreateGlossaryResponse struct {
+	Description string `json:"description" xml:"Description"`
+	Id          string `json:"id" xml:"Id"`
+	Name        string `json:"name" xml:"Name"`
+}
+
+type CreateGlossaryTermRequest struct {
+	ClientToken        string `json:"clientToken" xml:"ClientToken"`
+	GlossaryIdentifier string `json:"glossaryIdentifier" xml:"GlossaryIdentifier"`
+	LongDescription    string `json:"longDescription" xml:"LongDescription"`
+	Name               string `json:"name" xml:"Name"`
+	ShortDescription   string `json:"shortDescription" xml:"ShortDescription"`
+}
+
+type CreateGlossaryTermResponse struct {
+	GlossaryId       string `json:"glossaryId" xml:"GlossaryId"`
+	Id               string `json:"id" xml:"Id"`
+	LongDescription  string `json:"longDescription" xml:"LongDescription"`
+	Name             string `json:"name" xml:"Name"`
+	ShortDescription string `json:"shortDescription" xml:"ShortDescription"`
 }
 
 type CreateGlueIdentityCenterConfigurationRequest struct {
@@ -1436,6 +1600,7 @@ type CreateSessionRequest struct {
 	RequestOrigin         string                    `json:"requestOrigin" xml:"RequestOrigin"`
 	Role                  string                    `json:"role" xml:"Role"`
 	SecurityConfiguration string                    `json:"securityConfiguration" xml:"SecurityConfiguration"`
+	SessionType           string                    `json:"sessionType" xml:"SessionType"`
 	Tags                  TagsMap                   `json:"tags" xml:"Tags"`
 	Timeout               int32                     `json:"timeout" xml:"Timeout"`
 	WorkerType            string                    `json:"workerType" xml:"WorkerType"`
@@ -1522,6 +1687,12 @@ type CreateXMLClassifierRequest struct {
 	Classification string `json:"classification" xml:"Classification"`
 	Name           string `json:"name" xml:"Name"`
 	RowTag         string `json:"rowTag" xml:"RowTag"`
+}
+
+type CredentialBrokerProperties struct {
+	CredentialProviderArn string `json:"credentialProviderArn" xml:"CredentialProviderArn"`
+	OAuth2GrantType       string `json:"oAuth2GrantType" xml:"OAuth2GrantType"`
+	Scopes                Scopes `json:"scopes" xml:"Scopes"`
 }
 
 type CsvClassifier struct {
@@ -1626,10 +1797,16 @@ type DataQualityAggregatedMetrics struct {
 }
 
 type DataQualityAnalyzerResult struct {
-	Description       string              `json:"description" xml:"Description"`
-	EvaluatedMetrics  EvaluatedMetricsMap `json:"evaluatedMetrics" xml:"EvaluatedMetrics"`
-	EvaluationMessage string              `json:"evaluationMessage" xml:"EvaluationMessage"`
-	Name              string              `json:"name" xml:"Name"`
+	Description            string                    `json:"description" xml:"Description"`
+	EvaluatedDistributions EvaluatedDistributionsMap `json:"evaluatedDistributions" xml:"EvaluatedDistributions"`
+	EvaluatedMetrics       EvaluatedMetricsMap       `json:"evaluatedMetrics" xml:"EvaluatedMetrics"`
+	EvaluationMessage      string                    `json:"evaluationMessage" xml:"EvaluationMessage"`
+	Name                   string                    `json:"name" xml:"Name"`
+}
+
+type DataQualityConfigurationV2 struct {
+	ObservationMode     string `json:"observationMode" xml:"ObservationMode"`
+	ObservationsEnabled string `json:"observationsEnabled" xml:"ObservationsEnabled"`
 }
 
 type DataQualityEncryption struct {
@@ -1637,10 +1814,74 @@ type DataQualityEncryption struct {
 	KmsKeyArn                 string `json:"kmsKeyArn" xml:"KmsKeyArn"`
 }
 
+type DataQualityEvaluationConfigAdditionalRunOptions struct {
+	CloudWatchMetricsEnabled      bool                           `json:"cloudWatchMetricsEnabled" xml:"CloudWatchMetricsEnabled"`
+	CompositeRuleEvaluationMethod string                         `json:"compositeRuleEvaluationMethod" xml:"CompositeRuleEvaluationMethod"`
+	CustomLogGroupPrefix          string                         `json:"customLogGroupPrefix" xml:"CustomLogGroupPrefix"`
+	DataQualityRuleResults        *DataQualityRuleResultsOptions `json:"dataQualityRuleResults" xml:"DataQualityRuleResults"`
+	ObservationMode               string                         `json:"observationMode" xml:"ObservationMode"`
+	ObservationResults            *ObservationResultsOptions     `json:"observationResults" xml:"ObservationResults"`
+	ObservationScope              string                         `json:"observationScope" xml:"ObservationScope"`
+	ProfilingResults              *ProfilingResultsOptions       `json:"profilingResults" xml:"ProfilingResults"`
+	ResultsS3Prefix               string                         `json:"resultsS3Prefix" xml:"ResultsS3Prefix"`
+	RowLevelResults               *RowLevelResultsOptions        `json:"rowLevelResults" xml:"RowLevelResults"`
+}
+
+type DataQualityEvaluationConfigDataSource struct {
+	GlueTables *DataQualityEvaluationConfigGlueTables `json:"glueTables" xml:"GlueTables"`
+}
+
+type DataQualityEvaluationConfigGlueTables struct {
+	AdditionalOptions  GlueTableAdditionalOptions `json:"additionalOptions" xml:"AdditionalOptions"`
+	CatalogId          string                     `json:"catalogId" xml:"CatalogId"`
+	ConnectionName     string                     `json:"connectionName" xml:"ConnectionName"`
+	DatabaseName       string                     `json:"databaseName" xml:"DatabaseName"`
+	PreProcessingQuery string                     `json:"preProcessingQuery" xml:"PreProcessingQuery"`
+	TableNamePattern   string                     `json:"tableNamePattern" xml:"TableNamePattern"`
+}
+
+type DataQualityEvaluationConfigListDataSource struct {
+	GlueTables *DataQualityEvaluationConfigListGlueTables `json:"glueTables" xml:"GlueTables"`
+}
+
+type DataQualityEvaluationConfigListDetails struct {
+	CreatedOn          time.Time                                  `json:"createdOn" xml:"CreatedOn"`
+	DataSource         *DataQualityEvaluationConfigListDataSource `json:"dataSource" xml:"DataSource"`
+	EvaluationRunMode  string                                     `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	LastModifiedOn     time.Time                                  `json:"lastModifiedOn" xml:"LastModifiedOn"`
+	Level              string                                     `json:"level" xml:"Level"`
+	ManagedRulesetName string                                     `json:"managedRulesetName" xml:"ManagedRulesetName"`
+	Name               string                                     `json:"name" xml:"Name"`
+	PauseRuns          bool                                       `json:"pauseRuns" xml:"PauseRuns"`
+	RulesetName        string                                     `json:"rulesetName" xml:"RulesetName"`
+}
+
+type DataQualityEvaluationConfigListGlueTables struct {
+	CatalogId        string `json:"catalogId" xml:"CatalogId"`
+	DatabaseName     string `json:"databaseName" xml:"DatabaseName"`
+	TableNamePattern string `json:"tableNamePattern" xml:"TableNamePattern"`
+}
+
 type DataQualityEvaluationRunAdditionalRunOptions struct {
-	CloudWatchMetricsEnabled      bool   `json:"cloudWatchMetricsEnabled" xml:"CloudWatchMetricsEnabled"`
-	CompositeRuleEvaluationMethod string `json:"compositeRuleEvaluationMethod" xml:"CompositeRuleEvaluationMethod"`
-	ResultsS3Prefix               string `json:"resultsS3Prefix" xml:"ResultsS3Prefix"`
+	CloudWatchMetricsEnabled      bool                           `json:"cloudWatchMetricsEnabled" xml:"CloudWatchMetricsEnabled"`
+	CompositeRuleEvaluationMethod string                         `json:"compositeRuleEvaluationMethod" xml:"CompositeRuleEvaluationMethod"`
+	CustomLogGroupPrefix          string                         `json:"customLogGroupPrefix" xml:"CustomLogGroupPrefix"`
+	DataQualityRuleResults        *DataQualityRuleResultsOptions `json:"dataQualityRuleResults" xml:"DataQualityRuleResults"`
+	ObservationMode               string                         `json:"observationMode" xml:"ObservationMode"`
+	ObservationResults            *ObservationResultsOptions     `json:"observationResults" xml:"ObservationResults"`
+	ObservationScope              string                         `json:"observationScope" xml:"ObservationScope"`
+	ProfilingResults              *ProfilingResultsOptions       `json:"profilingResults" xml:"ProfilingResults"`
+	ResultsS3Prefix               string                         `json:"resultsS3Prefix" xml:"ResultsS3Prefix"`
+	RowLevelResults               *RowLevelResultsOptions        `json:"rowLevelResults" xml:"RowLevelResults"`
+}
+
+type DataQualityExport struct {
+	S3TablesExport string `json:"s3TablesExport" xml:"S3TablesExport"`
+}
+
+type DataQualityExportResult struct {
+	S3TablesExport      string               `json:"s3TablesExport" xml:"S3TablesExport"`
+	S3TablesExportState *S3TablesExportState `json:"s3TablesExportState" xml:"S3TablesExportState"`
 }
 
 type DataQualityGlueTable struct {
@@ -1665,44 +1906,97 @@ type DataQualityObservation struct {
 }
 
 type DataQualityResult struct {
-	AggregatedMetrics      *DataQualityAggregatedMetrics `json:"aggregatedMetrics" xml:"AggregatedMetrics"`
-	AnalyzerResults        DataQualityAnalyzerResults    `json:"analyzerResults" xml:"AnalyzerResults"`
-	CompletedOn            time.Time                     `json:"completedOn" xml:"CompletedOn"`
-	DataSource             *DataSource                   `json:"dataSource" xml:"DataSource"`
-	EvaluationContext      string                        `json:"evaluationContext" xml:"EvaluationContext"`
-	JobName                string                        `json:"jobName" xml:"JobName"`
-	JobRunId               string                        `json:"jobRunId" xml:"JobRunId"`
-	Observations           DataQualityObservations       `json:"observations" xml:"Observations"`
-	ProfileId              string                        `json:"profileId" xml:"ProfileId"`
-	ResultId               string                        `json:"resultId" xml:"ResultId"`
-	RuleResults            DataQualityRuleResults        `json:"ruleResults" xml:"RuleResults"`
-	RulesetEvaluationRunId string                        `json:"rulesetEvaluationRunId" xml:"RulesetEvaluationRunId"`
-	RulesetName            string                        `json:"rulesetName" xml:"RulesetName"`
-	Score                  float64                       `json:"score" xml:"Score"`
-	StartedOn              time.Time                     `json:"startedOn" xml:"StartedOn"`
+	AggregatedMetrics           *DataQualityAggregatedMetrics `json:"aggregatedMetrics" xml:"AggregatedMetrics"`
+	AnalyzerResults             DataQualityAnalyzerResults    `json:"analyzerResults" xml:"AnalyzerResults"`
+	CompletedOn                 time.Time                     `json:"completedOn" xml:"CompletedOn"`
+	DataQualityEvaluationConfig string                        `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource                   `json:"dataSource" xml:"DataSource"`
+	EvaluationContext           string                        `json:"evaluationContext" xml:"EvaluationContext"`
+	EvaluationRunMode           string                        `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	JobName                     string                        `json:"jobName" xml:"JobName"`
+	JobRunId                    string                        `json:"jobRunId" xml:"JobRunId"`
+	Observations                DataQualityObservations       `json:"observations" xml:"Observations"`
+	ProfileId                   string                        `json:"profileId" xml:"ProfileId"`
+	ResultId                    string                        `json:"resultId" xml:"ResultId"`
+	RuleResults                 DataQualityRuleResults        `json:"ruleResults" xml:"RuleResults"`
+	RulesetEvaluationRunId      string                        `json:"rulesetEvaluationRunId" xml:"RulesetEvaluationRunId"`
+	RulesetName                 string                        `json:"rulesetName" xml:"RulesetName"`
+	Score                       float64                       `json:"score" xml:"Score"`
+	StartedOn                   time.Time                     `json:"startedOn" xml:"StartedOn"`
 }
 
 type DataQualityResultDescription struct {
-	DataSource *DataSource `json:"dataSource" xml:"DataSource"`
-	JobName    string      `json:"jobName" xml:"JobName"`
-	JobRunId   string      `json:"jobRunId" xml:"JobRunId"`
-	ResultId   string      `json:"resultId" xml:"ResultId"`
-	StartedOn  time.Time   `json:"startedOn" xml:"StartedOn"`
+	DataQualityEvaluationConfig string      `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource `json:"dataSource" xml:"DataSource"`
+	EvaluationRunMode           string      `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	JobName                     string      `json:"jobName" xml:"JobName"`
+	JobRunId                    string      `json:"jobRunId" xml:"JobRunId"`
+	ResultId                    string      `json:"resultId" xml:"ResultId"`
+	StartedOn                   time.Time   `json:"startedOn" xml:"StartedOn"`
 }
 
 type DataQualityResultFilterCriteria struct {
-	DataSource    *DataSource `json:"dataSource" xml:"DataSource"`
-	JobName       string      `json:"jobName" xml:"JobName"`
-	JobRunId      string      `json:"jobRunId" xml:"JobRunId"`
-	StartedAfter  time.Time   `json:"startedAfter" xml:"StartedAfter"`
-	StartedBefore time.Time   `json:"startedBefore" xml:"StartedBefore"`
+	DataQualityEvaluationConfig string      `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource `json:"dataSource" xml:"DataSource"`
+	EvaluationRunMode           string      `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	JobName                     string      `json:"jobName" xml:"JobName"`
+	JobRunId                    string      `json:"jobRunId" xml:"JobRunId"`
+	StartedAfter                time.Time   `json:"startedAfter" xml:"StartedAfter"`
+	StartedBefore               time.Time   `json:"startedBefore" xml:"StartedBefore"`
+}
+
+type DataQualityResultV2Item struct {
+	AggregatedMetrics           *DataQualityAggregatedMetrics       `json:"aggregatedMetrics" xml:"AggregatedMetrics"`
+	AnalyzerResults             DataQualityAnalyzerResults          `json:"analyzerResults" xml:"AnalyzerResults"`
+	DataQualityEvaluationConfig string                              `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource                         `json:"dataSource" xml:"DataSource"`
+	Descriptors                 PublishDataQualityResultDescriptors `json:"descriptors" xml:"Descriptors"`
+	Dimensions                  PublishDataQualityResultDimensions  `json:"dimensions" xml:"Dimensions"`
+	EvaluationContext           string                              `json:"evaluationContext" xml:"EvaluationContext"`
+	EvaluationRunMode           string                              `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	ExecutionCompletedOn        time.Time                           `json:"executionCompletedOn" xml:"ExecutionCompletedOn"`
+	ExecutionStartedOn          time.Time                           `json:"executionStartedOn" xml:"ExecutionStartedOn"`
+	Observations                DataQualityObservations             `json:"observations" xml:"Observations"`
+	ResultId                    string                              `json:"resultId" xml:"ResultId"`
+	ResultPublishedOn           time.Time                           `json:"resultPublishedOn" xml:"ResultPublishedOn"`
+	RuleResults                 DataQualityRuleResults              `json:"ruleResults" xml:"RuleResults"`
+	RulesetName                 string                              `json:"rulesetName" xml:"RulesetName"`
+	Score                       float64                             `json:"score" xml:"Score"`
+	Tags                        PublishDataQualityResultTags        `json:"tags" xml:"Tags"`
+}
+
+type DataQualityResultsV2Description struct {
+	DataQualityEvaluationConfig string                              `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource                         `json:"dataSource" xml:"DataSource"`
+	Descriptors                 PublishDataQualityResultDescriptors `json:"descriptors" xml:"Descriptors"`
+	Dimensions                  PublishDataQualityResultDimensions  `json:"dimensions" xml:"Dimensions"`
+	EvaluationContext           string                              `json:"evaluationContext" xml:"EvaluationContext"`
+	EvaluationRunMode           string                              `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	ResultId                    string                              `json:"resultId" xml:"ResultId"`
+	ResultPublishedOn           time.Time                           `json:"resultPublishedOn" xml:"ResultPublishedOn"`
+}
+
+type DataQualityResultsV2FilterCriteria struct {
+	DataQualityEvaluationConfig string                             `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource                        `json:"dataSource" xml:"DataSource"`
+	Dimensions                  PublishDataQualityResultDimensions `json:"dimensions" xml:"Dimensions"`
+	EvaluationContext           string                             `json:"evaluationContext" xml:"EvaluationContext"`
+	EvaluationRunMode           string                             `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	PublishedAfter              time.Time                          `json:"publishedAfter" xml:"PublishedAfter"`
+	PublishedBefore             time.Time                          `json:"publishedBefore" xml:"PublishedBefore"`
+}
+
+type DataQualityRuleRecommendationRunAdditionalRunOptions struct {
+	CustomLogGroupPrefix string `json:"customLogGroupPrefix" xml:"CustomLogGroupPrefix"`
 }
 
 type DataQualityRuleRecommendationRunDescription struct {
-	DataSource *DataSource `json:"dataSource" xml:"DataSource"`
-	RunId      string      `json:"runId" xml:"RunId"`
-	StartedOn  time.Time   `json:"startedOn" xml:"StartedOn"`
-	Status     string      `json:"status" xml:"Status"`
+	CreatedRulesetName string      `json:"createdRulesetName" xml:"CreatedRulesetName"`
+	DataSource         *DataSource `json:"dataSource" xml:"DataSource"`
+	RecommendationMode string      `json:"recommendationMode" xml:"RecommendationMode"`
+	RunId              string      `json:"runId" xml:"RunId"`
+	StartedOn          time.Time   `json:"startedOn" xml:"StartedOn"`
+	Status             string      `json:"status" xml:"Status"`
 }
 
 type DataQualityRuleRecommendationRunFilter struct {
@@ -1722,6 +2016,29 @@ type DataQualityRuleResult struct {
 	RuleMetrics       RuleMetricsMap      `json:"ruleMetrics" xml:"RuleMetrics"`
 }
 
+type DataQualityRuleResultsOptions struct {
+	CatalogTableConfig                 *CatalogTableConfigOptions `json:"catalogTableConfig" xml:"CatalogTableConfig"`
+	WriteDataQualityRuleResultsEnabled bool                       `json:"writeDataQualityRuleResultsEnabled" xml:"WriteDataQualityRuleResultsEnabled"`
+}
+
+type DataQualityRulesetEvaluationRun struct {
+	AdditionalDataSources DataSourceMap                                 `json:"additionalDataSources" xml:"AdditionalDataSources"`
+	AdditionalRunOptions  *DataQualityEvaluationRunAdditionalRunOptions `json:"additionalRunOptions" xml:"AdditionalRunOptions"`
+	CompletedOn           time.Time                                     `json:"completedOn" xml:"CompletedOn"`
+	DataSource            *DataSource                                   `json:"dataSource" xml:"DataSource"`
+	ErrorString           string                                        `json:"errorString" xml:"ErrorString"`
+	ExecutionTime         int32                                         `json:"executionTime" xml:"ExecutionTime"`
+	LastModifiedOn        time.Time                                     `json:"lastModifiedOn" xml:"LastModifiedOn"`
+	NumberOfWorkers       int32                                         `json:"numberOfWorkers" xml:"NumberOfWorkers"`
+	ResultIds             DataQualityResultIdList                       `json:"resultIds" xml:"ResultIds"`
+	Role                  string                                        `json:"role" xml:"Role"`
+	RulesetNames          RulesetNames                                  `json:"rulesetNames" xml:"RulesetNames"`
+	RunId                 string                                        `json:"runId" xml:"RunId"`
+	StartedOn             time.Time                                     `json:"startedOn" xml:"StartedOn"`
+	Status                string                                        `json:"status" xml:"Status"`
+	Timeout               int32                                         `json:"timeout" xml:"Timeout"`
+}
+
 type DataQualityRulesetEvaluationRunDescription struct {
 	DataSource *DataSource `json:"dataSource" xml:"DataSource"`
 	RunId      string      `json:"runId" xml:"RunId"`
@@ -1731,6 +2048,7 @@ type DataQualityRulesetEvaluationRunDescription struct {
 
 type DataQualityRulesetEvaluationRunFilter struct {
 	DataSource    *DataSource `json:"dataSource" xml:"DataSource"`
+	RulesetName   string      `json:"rulesetName" xml:"RulesetName"`
 	StartedAfter  time.Time   `json:"startedAfter" xml:"StartedAfter"`
 	StartedBefore time.Time   `json:"startedBefore" xml:"StartedBefore"`
 }
@@ -1759,6 +2077,15 @@ type DataQualityTargetTable struct {
 	CatalogId    string `json:"catalogId" xml:"CatalogId"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	TableName    string `json:"tableName" xml:"TableName"`
+}
+
+type DataQualityTelemetry struct {
+	Engine             string                  `json:"engine" xml:"Engine"`
+	FlagsEnabled       DataQualityFlagsEnabled `json:"flagsEnabled" xml:"FlagsEnabled"`
+	HostRuntimeVersion string                  `json:"hostRuntimeVersion" xml:"HostRuntimeVersion"`
+	LibraryVersion     string                  `json:"libraryVersion" xml:"LibraryVersion"`
+	SparkVersion       string                  `json:"sparkVersion" xml:"SparkVersion"`
+	VcpuHours          float64                 `json:"vcpuHours" xml:"VcpuHours"`
 }
 
 type DataSource struct {
@@ -1824,6 +2151,27 @@ type DecimalNumber struct {
 	UnscaledValue []byte `json:"unscaledValue" xml:"UnscaledValue"`
 }
 
+type DeleteAssetRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type DeleteAssetResponse struct {
+}
+
+type DeleteAttachmentRequest struct {
+	AssetIdentifier  string `json:"assetIdentifier" xml:"AssetIdentifier"`
+	AttachmentName   string `json:"attachmentName" xml:"AttachmentName"`
+	ItemIdentifier   string `json:"itemIdentifier" xml:"ItemIdentifier"`
+	IterableFormName string `json:"iterableFormName" xml:"IterableFormName"`
+}
+
+type DeleteAttachmentResponse struct {
+	AssetId          string `json:"assetId" xml:"AssetId"`
+	AttachmentName   string `json:"attachmentName" xml:"AttachmentName"`
+	ItemId           string `json:"itemId" xml:"ItemId"`
+	IterableFormName string `json:"iterableFormName" xml:"IterableFormName"`
+}
+
 type DeleteBlueprintRequest struct {
 	Name string `json:"name" xml:"Name"`
 }
@@ -1868,6 +2216,7 @@ type DeleteColumnStatisticsForTableResponse struct {
 }
 
 type DeleteColumnStatisticsTaskSettingsRequest struct {
+	CatalogID    string `json:"catalogID" xml:"CatalogID"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	TableName    string `json:"tableName" xml:"TableName"`
 }
@@ -1905,6 +2254,13 @@ type DeleteCustomEntityTypeResponse struct {
 	Name string `json:"name" xml:"Name"`
 }
 
+type DeleteDataQualityEvaluationConfigRequest struct {
+	Name string `json:"name" xml:"Name"`
+}
+
+type DeleteDataQualityEvaluationConfigResponse struct {
+}
+
 type DeleteDataQualityRulesetRequest struct {
 	Name string `json:"name" xml:"Name"`
 }
@@ -1925,6 +2281,27 @@ type DeleteDevEndpointRequest struct {
 }
 
 type DeleteDevEndpointResponse struct {
+}
+
+type DeleteFormTypeRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type DeleteFormTypeResponse struct {
+}
+
+type DeleteGlossaryRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type DeleteGlossaryResponse struct {
+}
+
+type DeleteGlossaryTermRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type DeleteGlossaryTermResponse struct {
 }
 
 type DeleteGlueIdentityCenterConfigurationRequest struct {
@@ -2247,6 +2624,34 @@ type DirectSchemaChangePolicy struct {
 	UpdateBehavior      string `json:"updateBehavior" xml:"UpdateBehavior"`
 }
 
+type DisassociateGlossaryTermsRequest struct {
+	AssetIdentifier         string             `json:"assetIdentifier" xml:"AssetIdentifier"`
+	ClientToken             string             `json:"clientToken" xml:"ClientToken"`
+	GlossaryTermIdentifiers GlossaryTermIdList `json:"glossaryTermIdentifiers" xml:"GlossaryTermIdentifiers"`
+	ItemIdentifier          string             `json:"itemIdentifier" xml:"ItemIdentifier"`
+	IterableFormName        string             `json:"iterableFormName" xml:"IterableFormName"`
+}
+
+type DisassociateGlossaryTermsResponse struct {
+	AssetId          string                   `json:"assetId" xml:"AssetId"`
+	GlossaryTerms    GlossaryTermIdOutputList `json:"glossaryTerms" xml:"GlossaryTerms"`
+	ItemId           string                   `json:"itemId" xml:"ItemId"`
+	IterableFormName string                   `json:"iterableFormName" xml:"IterableFormName"`
+}
+
+type DistributionData struct {
+	BinEdges  BinEdges `json:"binEdges" xml:"BinEdges"`
+	Count     Count    `json:"count" xml:"Count"`
+	DataType  string   `json:"dataType" xml:"DataType"`
+	NullCount int32    `json:"nullCount" xml:"NullCount"`
+	TailCount int32    `json:"tailCount" xml:"TailCount"`
+}
+
+type DistributionResultsOptions struct {
+	CatalogTableConfig              *CatalogTableConfigOptions `json:"catalogTableConfig" xml:"CatalogTableConfig"`
+	WriteDistributionResultsEnabled bool                       `json:"writeDistributionResultsEnabled" xml:"WriteDistributionResultsEnabled"`
+}
+
 type DoubleColumnStatisticsData struct {
 	MaximumValue           float64 `json:"maximumValue" xml:"MaximumValue"`
 	MinimumValue           float64 `json:"minimumValue" xml:"MinimumValue"`
@@ -2386,6 +2791,11 @@ type ExecutionProperty struct {
 	MaxConcurrentRuns int32 `json:"maxConcurrentRuns" xml:"MaxConcurrentRuns"`
 }
 
+type ExportEncryptionConfiguration struct {
+	KmsKeyArn    string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	SseAlgorithm string `json:"sseAlgorithm" xml:"SseAlgorithm"`
+}
+
 type ExportLabelsTaskRunProperties struct {
 	OutputS3Path string `json:"outputS3Path" xml:"OutputS3Path"`
 }
@@ -2398,9 +2808,10 @@ type ExtractedParameter struct {
 }
 
 type FederatedCatalog struct {
-	ConnectionName string `json:"connectionName" xml:"ConnectionName"`
-	ConnectionType string `json:"connectionType" xml:"ConnectionType"`
-	Identifier     string `json:"identifier" xml:"Identifier"`
+	ConnectionName    string             `json:"connectionName" xml:"ConnectionName"`
+	ConnectionType    string             `json:"connectionType" xml:"ConnectionType"`
+	Identifier        string             `json:"identifier" xml:"Identifier"`
+	SyncConfiguration *SyncConfiguration `json:"syncConfiguration" xml:"SyncConfiguration"`
 }
 
 type FederatedDatabase struct {
@@ -2438,8 +2849,14 @@ type Field struct {
 }
 
 type FieldDefinition struct {
-	FieldDataType string `json:"fieldDataType" xml:"FieldDataType"`
-	Name          string `json:"name" xml:"Name"`
+	FieldDataType      string           `json:"fieldDataType" xml:"FieldDataType"`
+	FilterOverrides    *FilterOverrides `json:"filterOverrides" xml:"FilterOverrides"`
+	IsNullable         bool             `json:"isNullable" xml:"IsNullable"`
+	IsOrderable        bool             `json:"isOrderable" xml:"IsOrderable"`
+	IsPartitionable    bool             `json:"isPartitionable" xml:"IsPartitionable"`
+	IsQueryable        bool             `json:"isQueryable" xml:"IsQueryable"`
+	Name               string           `json:"name" xml:"Name"`
+	ResponseDateFormat string           `json:"responseDateFormat" xml:"ResponseDateFormat"`
 }
 
 type FillMissingValues struct {
@@ -2456,10 +2873,32 @@ type Filter struct {
 	Name            string            `json:"name" xml:"Name"`
 }
 
+type FilterConfiguration struct {
+	BetweenConfiguration      *BetweenConfiguration       `json:"betweenConfiguration" xml:"BetweenConfiguration"`
+	DateTimeFormat            string                      `json:"dateTimeFormat" xml:"DateTimeFormat"`
+	FilterMode                string                      `json:"filterMode" xml:"FilterMode"`
+	FilterStringConfiguration *FilterStringConfiguration  `json:"filterStringConfiguration" xml:"FilterStringConfiguration"`
+	OperatorMappings          ConnectionStringToStringMap `json:"operatorMappings" xml:"OperatorMappings"`
+	StripQuotes               bool                        `json:"stripQuotes" xml:"StripQuotes"`
+}
+
 type FilterExpression struct {
 	Negated   bool         `json:"negated" xml:"Negated"`
 	Operation string       `json:"operation" xml:"Operation"`
 	Values    FilterValues `json:"values" xml:"Values"`
+}
+
+type FilterOverrides struct {
+	BetweenConfiguration *BetweenConfiguration       `json:"betweenConfiguration" xml:"BetweenConfiguration"`
+	DateTimeFormat       string                      `json:"dateTimeFormat" xml:"DateTimeFormat"`
+	FieldName            string                      `json:"fieldName" xml:"FieldName"`
+	OperatorMappings     ConnectionStringToStringMap `json:"operatorMappings" xml:"OperatorMappings"`
+}
+
+type FilterStringConfiguration struct {
+	QueryParameterName string `json:"queryParameterName" xml:"QueryParameterName"`
+	QuoteCharacter     string `json:"quoteCharacter" xml:"QuoteCharacter"`
+	QuoteStringValues  bool   `json:"quoteStringValues" xml:"QuoteStringValues"`
 }
 
 type FilterValue struct {
@@ -2487,6 +2926,39 @@ type FindMatchesTaskRunProperties struct {
 	JobId    string `json:"jobId" xml:"JobId"`
 	JobName  string `json:"jobName" xml:"JobName"`
 	JobRunId string `json:"jobRunId" xml:"JobRunId"`
+}
+
+type FormTypeItem struct {
+	Id        string    `json:"id" xml:"Id"`
+	Name      string    `json:"name" xml:"Name"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetAssetInput struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetAssetOutput struct {
+	AssetTypeId   string                   `json:"assetTypeId" xml:"AssetTypeId"`
+	Attachments   AssetFormMap             `json:"attachments" xml:"Attachments"`
+	CreatedAt     time.Time                `json:"createdAt" xml:"CreatedAt"`
+	Description   string                   `json:"description" xml:"Description"`
+	Forms         AssetFormMap             `json:"forms" xml:"Forms"`
+	GlossaryTerms GlossaryTermIdOutputList `json:"glossaryTerms" xml:"GlossaryTerms"`
+	Id            string                   `json:"id" xml:"Id"`
+	IterableForms IterableFormMap          `json:"iterableForms" xml:"IterableForms"`
+	Name          string                   `json:"name" xml:"Name"`
+	UpdatedAt     time.Time                `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetAssetTypeRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetAssetTypeResponse struct {
+	Forms AssetTypeFormOutputMap `json:"forms" xml:"Forms"`
+	Id    string                 `json:"id" xml:"Id"`
+	Name  string                 `json:"name" xml:"Name"`
 }
 
 type GetBlueprintRequest struct {
@@ -2519,6 +2991,14 @@ type GetBlueprintRunsResponse struct {
 	NextToken     string        `json:"nextToken" xml:"NextToken"`
 }
 
+type GetCatalogDiscoveryInput struct {
+}
+
+type GetCatalogDiscoveryOutput struct {
+	Errors CatalogDiscoveryErrors `json:"errors" xml:"Errors"`
+	Mode   string                 `json:"mode" xml:"Mode"`
+}
+
 type GetCatalogImportStatusRequest struct {
 	CatalogId string `json:"catalogId" xml:"CatalogId"`
 }
@@ -2536,6 +3016,7 @@ type GetCatalogResponse struct {
 }
 
 type GetCatalogsRequest struct {
+	HasDatabases    bool   `json:"hasDatabases" xml:"HasDatabases"`
 	IncludeRoot     bool   `json:"includeRoot" xml:"IncludeRoot"`
 	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken       string `json:"nextToken" xml:"NextToken"`
@@ -2600,6 +3081,7 @@ type GetColumnStatisticsTaskRunResponse struct {
 }
 
 type GetColumnStatisticsTaskRunsRequest struct {
+	CatalogID    string `json:"catalogID" xml:"CatalogID"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken    string `json:"nextToken" xml:"NextToken"`
@@ -2612,6 +3094,7 @@ type GetColumnStatisticsTaskRunsResponse struct {
 }
 
 type GetColumnStatisticsTaskSettingsRequest struct {
+	CatalogID    string `json:"catalogID" xml:"CatalogID"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	TableName    string `json:"tableName" xml:"TableName"`
 }
@@ -2689,12 +3172,59 @@ type GetCustomEntityTypeResponse struct {
 	RegexString  string       `json:"regexString" xml:"RegexString"`
 }
 
+type GetDashboardUrlRequest struct {
+	RequestOrigin string `json:"requestOrigin" xml:"RequestOrigin"`
+	ResourceId    string `json:"resourceId" xml:"ResourceId"`
+	ResourceType  string `json:"resourceType" xml:"ResourceType"`
+}
+
+type GetDashboardUrlResponse struct {
+	Url string `json:"url" xml:"Url"`
+}
+
 type GetDataCatalogEncryptionSettingsRequest struct {
 	CatalogId string `json:"catalogId" xml:"CatalogId"`
 }
 
 type GetDataCatalogEncryptionSettingsResponse struct {
 	DataCatalogEncryptionSettings *DataCatalogEncryptionSettings `json:"dataCatalogEncryptionSettings" xml:"DataCatalogEncryptionSettings"`
+}
+
+type GetDataCatalogExportConfigurationInput struct {
+}
+
+type GetDataCatalogExportConfigurationOutput struct {
+	Assets                *AssetsExportResult          `json:"assets" xml:"Assets"`
+	CreatedAt             time.Time                    `json:"createdAt" xml:"CreatedAt"`
+	DataQuality           *DataQualityExportResult     `json:"dataQuality" xml:"DataQuality"`
+	Lineage               *LineageExportResult         `json:"lineage" xml:"Lineage"`
+	S3TablesConfiguration *S3TablesConfigurationResult `json:"s3TablesConfiguration" xml:"S3TablesConfiguration"`
+	UpdatedAt             time.Time                    `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetDataQualityEvaluationConfigRequest struct {
+	Name string `json:"name" xml:"Name"`
+}
+
+type GetDataQualityEvaluationConfigResponse struct {
+	AdditionalDataSources DataSourceMap                                    `json:"additionalDataSources" xml:"AdditionalDataSources"`
+	AdditionalRunOptions  *DataQualityEvaluationConfigAdditionalRunOptions `json:"additionalRunOptions" xml:"AdditionalRunOptions"`
+	CreatedOn             time.Time                                        `json:"createdOn" xml:"CreatedOn"`
+	DataSource            *DataQualityEvaluationConfigDataSource           `json:"dataSource" xml:"DataSource"`
+	EndAt                 time.Time                                        `json:"endAt" xml:"EndAt"`
+	EvaluationRunMode     string                                           `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	LastModifiedOn        time.Time                                        `json:"lastModifiedOn" xml:"LastModifiedOn"`
+	Level                 string                                           `json:"level" xml:"Level"`
+	ManagedRulesetName    string                                           `json:"managedRulesetName" xml:"ManagedRulesetName"`
+	Name                  string                                           `json:"name" xml:"Name"`
+	NumberOfWorkers       int32                                            `json:"numberOfWorkers" xml:"NumberOfWorkers"`
+	PauseRuns             bool                                             `json:"pauseRuns" xml:"PauseRuns"`
+	Role                  string                                           `json:"role" xml:"Role"`
+	RulesetName           string                                           `json:"rulesetName" xml:"RulesetName"`
+	ScheduleExpression    string                                           `json:"scheduleExpression" xml:"ScheduleExpression"`
+	StartAt               time.Time                                        `json:"startAt" xml:"StartAt"`
+	Timeout               int32                                            `json:"timeout" xml:"Timeout"`
+	Triggers              DataQualityEvaluationConfigTriggers              `json:"triggers" xml:"Triggers"`
 }
 
 type GetDataQualityModelRequest struct {
@@ -2724,21 +3254,48 @@ type GetDataQualityResultRequest struct {
 }
 
 type GetDataQualityResultResponse struct {
-	AggregatedMetrics      *DataQualityAggregatedMetrics `json:"aggregatedMetrics" xml:"AggregatedMetrics"`
-	AnalyzerResults        DataQualityAnalyzerResults    `json:"analyzerResults" xml:"AnalyzerResults"`
-	CompletedOn            time.Time                     `json:"completedOn" xml:"CompletedOn"`
-	DataSource             *DataSource                   `json:"dataSource" xml:"DataSource"`
-	EvaluationContext      string                        `json:"evaluationContext" xml:"EvaluationContext"`
-	JobName                string                        `json:"jobName" xml:"JobName"`
-	JobRunId               string                        `json:"jobRunId" xml:"JobRunId"`
-	Observations           DataQualityObservations       `json:"observations" xml:"Observations"`
-	ProfileId              string                        `json:"profileId" xml:"ProfileId"`
-	ResultId               string                        `json:"resultId" xml:"ResultId"`
-	RuleResults            DataQualityRuleResults        `json:"ruleResults" xml:"RuleResults"`
-	RulesetEvaluationRunId string                        `json:"rulesetEvaluationRunId" xml:"RulesetEvaluationRunId"`
-	RulesetName            string                        `json:"rulesetName" xml:"RulesetName"`
-	Score                  float64                       `json:"score" xml:"Score"`
-	StartedOn              time.Time                     `json:"startedOn" xml:"StartedOn"`
+	AggregatedMetrics           *DataQualityAggregatedMetrics `json:"aggregatedMetrics" xml:"AggregatedMetrics"`
+	AnalyzerResults             DataQualityAnalyzerResults    `json:"analyzerResults" xml:"AnalyzerResults"`
+	CompletedOn                 time.Time                     `json:"completedOn" xml:"CompletedOn"`
+	DataQualityEvaluationConfig string                        `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource                   `json:"dataSource" xml:"DataSource"`
+	EvaluationContext           string                        `json:"evaluationContext" xml:"EvaluationContext"`
+	EvaluationRunMode           string                        `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	JobName                     string                        `json:"jobName" xml:"JobName"`
+	JobRunId                    string                        `json:"jobRunId" xml:"JobRunId"`
+	Observations                DataQualityObservations       `json:"observations" xml:"Observations"`
+	ProfileId                   string                        `json:"profileId" xml:"ProfileId"`
+	ResultId                    string                        `json:"resultId" xml:"ResultId"`
+	RuleResults                 DataQualityRuleResults        `json:"ruleResults" xml:"RuleResults"`
+	RulesetEvaluationRunId      string                        `json:"rulesetEvaluationRunId" xml:"RulesetEvaluationRunId"`
+	RulesetName                 string                        `json:"rulesetName" xml:"RulesetName"`
+	Score                       float64                       `json:"score" xml:"Score"`
+	StartedOn                   time.Time                     `json:"startedOn" xml:"StartedOn"`
+}
+
+type GetDataQualityResultV2Request struct {
+	ResultId string `json:"resultId" xml:"ResultId"`
+}
+
+type GetDataQualityResultV2Response struct {
+	AggregatedMetrics           *DataQualityAggregatedMetrics       `json:"aggregatedMetrics" xml:"AggregatedMetrics"`
+	AnalyzerResults             DataQualityAnalyzerResults          `json:"analyzerResults" xml:"AnalyzerResults"`
+	DataQualityEvaluationConfig string                              `json:"dataQualityEvaluationConfig" xml:"DataQualityEvaluationConfig"`
+	DataSource                  *DataSource                         `json:"dataSource" xml:"DataSource"`
+	Descriptors                 PublishDataQualityResultDescriptors `json:"descriptors" xml:"Descriptors"`
+	Dimensions                  PublishDataQualityResultDimensions  `json:"dimensions" xml:"Dimensions"`
+	EvaluationContext           string                              `json:"evaluationContext" xml:"EvaluationContext"`
+	EvaluationRunMode           string                              `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	ExecutionCompletedOn        time.Time                           `json:"executionCompletedOn" xml:"ExecutionCompletedOn"`
+	ExecutionStartedOn          time.Time                           `json:"executionStartedOn" xml:"ExecutionStartedOn"`
+	Observations                DataQualityObservations             `json:"observations" xml:"Observations"`
+	ProfileId                   string                              `json:"profileId" xml:"ProfileId"`
+	ResultId                    string                              `json:"resultId" xml:"ResultId"`
+	ResultPublishedOn           time.Time                           `json:"resultPublishedOn" xml:"ResultPublishedOn"`
+	RuleResults                 DataQualityRuleResults              `json:"ruleResults" xml:"RuleResults"`
+	RulesetName                 string                              `json:"rulesetName" xml:"RulesetName"`
+	Score                       float64                             `json:"score" xml:"Score"`
+	Tags                        PublishDataQualityResultTags        `json:"tags" xml:"Tags"`
 }
 
 type GetDataQualityRuleRecommendationRunRequest struct {
@@ -2746,20 +3303,22 @@ type GetDataQualityRuleRecommendationRunRequest struct {
 }
 
 type GetDataQualityRuleRecommendationRunResponse struct {
-	CompletedOn                      time.Time   `json:"completedOn" xml:"CompletedOn"`
-	CreatedRulesetName               string      `json:"createdRulesetName" xml:"CreatedRulesetName"`
-	DataQualitySecurityConfiguration string      `json:"dataQualitySecurityConfiguration" xml:"DataQualitySecurityConfiguration"`
-	DataSource                       *DataSource `json:"dataSource" xml:"DataSource"`
-	ErrorString                      string      `json:"errorString" xml:"ErrorString"`
-	ExecutionTime                    int32       `json:"executionTime" xml:"ExecutionTime"`
-	LastModifiedOn                   time.Time   `json:"lastModifiedOn" xml:"LastModifiedOn"`
-	NumberOfWorkers                  int32       `json:"numberOfWorkers" xml:"NumberOfWorkers"`
-	RecommendedRuleset               string      `json:"recommendedRuleset" xml:"RecommendedRuleset"`
-	Role                             string      `json:"role" xml:"Role"`
-	RunId                            string      `json:"runId" xml:"RunId"`
-	StartedOn                        time.Time   `json:"startedOn" xml:"StartedOn"`
-	Status                           string      `json:"status" xml:"Status"`
-	Timeout                          int32       `json:"timeout" xml:"Timeout"`
+	AdditionalRunOptions             *DataQualityRuleRecommendationRunAdditionalRunOptions `json:"additionalRunOptions" xml:"AdditionalRunOptions"`
+	CompletedOn                      time.Time                                             `json:"completedOn" xml:"CompletedOn"`
+	CreatedRulesetName               string                                                `json:"createdRulesetName" xml:"CreatedRulesetName"`
+	DataQualitySecurityConfiguration string                                                `json:"dataQualitySecurityConfiguration" xml:"DataQualitySecurityConfiguration"`
+	DataSource                       *DataSource                                           `json:"dataSource" xml:"DataSource"`
+	ErrorString                      string                                                `json:"errorString" xml:"ErrorString"`
+	ExecutionTime                    int32                                                 `json:"executionTime" xml:"ExecutionTime"`
+	LastModifiedOn                   time.Time                                             `json:"lastModifiedOn" xml:"LastModifiedOn"`
+	NumberOfWorkers                  int32                                                 `json:"numberOfWorkers" xml:"NumberOfWorkers"`
+	RecommendationMode               string                                                `json:"recommendationMode" xml:"RecommendationMode"`
+	RecommendedRuleset               string                                                `json:"recommendedRuleset" xml:"RecommendedRuleset"`
+	Role                             string                                                `json:"role" xml:"Role"`
+	RunId                            string                                                `json:"runId" xml:"RunId"`
+	StartedOn                        time.Time                                             `json:"startedOn" xml:"StartedOn"`
+	Status                           string                                                `json:"status" xml:"Status"`
+	Timeout                          int32                                                 `json:"timeout" xml:"Timeout"`
 }
 
 type GetDataQualityRulesetEvaluationRunRequest struct {
@@ -2866,6 +3425,43 @@ type GetEntityRecordsResponse struct {
 	Records   Records `json:"records" xml:"Records"`
 }
 
+type GetFormTypeRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetFormTypeResponse struct {
+	Id        string    `json:"id" xml:"Id"`
+	Name      string    `json:"name" xml:"Name"`
+	Schema    string    `json:"schema" xml:"Schema"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetGlossaryRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetGlossaryResponse struct {
+	CreatedAt   time.Time `json:"createdAt" xml:"CreatedAt"`
+	Description string    `json:"description" xml:"Description"`
+	Id          string    `json:"id" xml:"Id"`
+	Name        string    `json:"name" xml:"Name"`
+	UpdatedAt   time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetGlossaryTermRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetGlossaryTermResponse struct {
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	GlossaryId       string    `json:"glossaryId" xml:"GlossaryId"`
+	Id               string    `json:"id" xml:"Id"`
+	LongDescription  string    `json:"longDescription" xml:"LongDescription"`
+	Name             string    `json:"name" xml:"Name"`
+	ShortDescription string    `json:"shortDescription" xml:"ShortDescription"`
+	UpdatedAt        time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type GetGlueIdentityCenterConfigurationRequest struct {
 }
 
@@ -2937,6 +3533,23 @@ type GetJobRunsResponse struct {
 	NextToken string     `json:"nextToken" xml:"NextToken"`
 }
 
+type GetJobUpgradeAnalysisRequest struct {
+	AnalysisId string `json:"analysisId" xml:"analysisId"`
+	JobName    string `json:"jobName" xml:"jobName"`
+}
+
+type GetJobUpgradeAnalysisResponse struct {
+	AnalysisId                    string `json:"analysisId" xml:"analysisId"`
+	AnalysisType                  string `json:"analysisType" xml:"analysisType"`
+	AutoUpgradeEligibilitySummary string `json:"autoUpgradeEligibilitySummary" xml:"autoUpgradeEligibilitySummary"`
+	AutoUpgradeEvaluationSummary  string `json:"autoUpgradeEvaluationSummary" xml:"autoUpgradeEvaluationSummary"`
+	ErrorMessage                  string `json:"errorMessage" xml:"errorMessage"`
+	JobName                       string `json:"jobName" xml:"jobName"`
+	SourceVersion                 string `json:"sourceVersion" xml:"sourceVersion"`
+	Status                        string `json:"status" xml:"status"`
+	TargetVersion                 string `json:"targetVersion" xml:"targetVersion"`
+}
+
 type GetJobsRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
@@ -2945,6 +3558,22 @@ type GetJobsRequest struct {
 type GetJobsResponse struct {
 	Jobs      JobList `json:"jobs" xml:"Jobs"`
 	NextToken string  `json:"nextToken" xml:"NextToken"`
+}
+
+type GetLineageNodeRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetLineageNodeResponse struct {
+	Description      string                   `json:"description" xml:"Description"`
+	DownstreamNodes  LineageNodeReferenceList `json:"downstreamNodes" xml:"DownstreamNodes"`
+	EventTimestamp   time.Time                `json:"eventTimestamp" xml:"EventTimestamp"`
+	FormsOutput      LineageFormList          `json:"formsOutput" xml:"FormsOutput"`
+	Id               string                   `json:"id" xml:"Id"`
+	Name             string                   `json:"name" xml:"Name"`
+	SourceIdentifier string                   `json:"sourceIdentifier" xml:"SourceIdentifier"`
+	TypeName         string                   `json:"typeName" xml:"TypeName"`
+	UpstreamNodes    LineageNodeReferenceList `json:"upstreamNodes" xml:"UpstreamNodes"`
 }
 
 type GetMLTaskRunRequest struct {
@@ -3048,6 +3677,7 @@ type GetPartitionIndexesResponse struct {
 }
 
 type GetPartitionRequest struct {
+	AuditContext    *AuditContext   `json:"auditContext" xml:"AuditContext"`
 	CatalogId       string          `json:"catalogId" xml:"CatalogId"`
 	DatabaseName    string          `json:"databaseName" xml:"DatabaseName"`
 	PartitionValues ValueStringList `json:"partitionValues" xml:"PartitionValues"`
@@ -3059,16 +3689,17 @@ type GetPartitionResponse struct {
 }
 
 type GetPartitionsRequest struct {
-	CatalogId           string    `json:"catalogId" xml:"CatalogId"`
-	DatabaseName        string    `json:"databaseName" xml:"DatabaseName"`
-	ExcludeColumnSchema bool      `json:"excludeColumnSchema" xml:"ExcludeColumnSchema"`
-	Expression          string    `json:"expression" xml:"Expression"`
-	MaxResults          int32     `json:"maxResults" xml:"MaxResults"`
-	NextToken           string    `json:"nextToken" xml:"NextToken"`
-	QueryAsOfTime       time.Time `json:"queryAsOfTime" xml:"QueryAsOfTime"`
-	Segment             *Segment  `json:"segment" xml:"Segment"`
-	TableName           string    `json:"tableName" xml:"TableName"`
-	TransactionId       string    `json:"transactionId" xml:"TransactionId"`
+	AuditContext        *AuditContext `json:"auditContext" xml:"AuditContext"`
+	CatalogId           string        `json:"catalogId" xml:"CatalogId"`
+	DatabaseName        string        `json:"databaseName" xml:"DatabaseName"`
+	ExcludeColumnSchema bool          `json:"excludeColumnSchema" xml:"ExcludeColumnSchema"`
+	Expression          string        `json:"expression" xml:"Expression"`
+	MaxResults          int32         `json:"maxResults" xml:"MaxResults"`
+	NextToken           string        `json:"nextToken" xml:"NextToken"`
+	QueryAsOfTime       time.Time     `json:"queryAsOfTime" xml:"QueryAsOfTime"`
+	Segment             *Segment      `json:"segment" xml:"Segment"`
+	TableName           string        `json:"tableName" xml:"TableName"`
+	TransactionId       string        `json:"transactionId" xml:"TransactionId"`
 }
 
 type GetPartitionsResponse struct {
@@ -3202,6 +3833,14 @@ type GetSecurityConfigurationsResponse struct {
 	SecurityConfigurations SecurityConfigurationList `json:"securityConfigurations" xml:"SecurityConfigurations"`
 }
 
+type GetSessionEndpointRequest struct {
+	SessionId string `json:"sessionId" xml:"SessionId"`
+}
+
+type GetSessionEndpointResponse struct {
+	SparkConnect *SessionEndpoint `json:"sparkConnect" xml:"SparkConnect"`
+}
+
 type GetSessionRequest struct {
 	Id            string `json:"id" xml:"Id"`
 	RequestOrigin string `json:"requestOrigin" xml:"RequestOrigin"`
@@ -3221,6 +3860,36 @@ type GetStatementResponse struct {
 	Statement *Statement `json:"statement" xml:"Statement"`
 }
 
+type GetSystemLogsForJobRunRequest struct {
+	JobName string `json:"jobName" xml:"JobName"`
+	RunId   string `json:"runId" xml:"RunId"`
+}
+
+type GetSystemLogsForJobRunResponse struct {
+	SystemLogsUrl string `json:"systemLogsUrl" xml:"SystemLogsUrl"`
+}
+
+type GetSystemLogsForSessionRequest struct {
+	Id string `json:"id" xml:"Id"`
+}
+
+type GetSystemLogsForSessionResponse struct {
+	SystemLogsUrl string `json:"systemLogsUrl" xml:"SystemLogsUrl"`
+}
+
+type GetSystemTableRequest struct {
+	SystemTableType string `json:"systemTableType" xml:"SystemTableType"`
+}
+
+type GetSystemTableResponse struct {
+	AdditionalConfiguration SystemTablesConfigurationMap        `json:"additionalConfiguration" xml:"AdditionalConfiguration"`
+	EncryptionConfiguration *SystemTableEncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	Status                  string                              `json:"status" xml:"Status"`
+	StatusDetails           string                              `json:"statusDetails" xml:"StatusDetails"`
+	SystemTableType         string                              `json:"systemTableType" xml:"SystemTableType"`
+	TableArn                string                              `json:"tableArn" xml:"TableArn"`
+}
+
 type GetTableOptimizerRequest struct {
 	CatalogId    string `json:"catalogId" xml:"CatalogId"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
@@ -3236,13 +3905,14 @@ type GetTableOptimizerResponse struct {
 }
 
 type GetTableRequest struct {
-	AuditContext         *AuditContext `json:"auditContext" xml:"AuditContext"`
-	CatalogId            string        `json:"catalogId" xml:"CatalogId"`
-	DatabaseName         string        `json:"databaseName" xml:"DatabaseName"`
-	IncludeStatusDetails bool          `json:"includeStatusDetails" xml:"IncludeStatusDetails"`
-	Name                 string        `json:"name" xml:"Name"`
-	QueryAsOfTime        time.Time     `json:"queryAsOfTime" xml:"QueryAsOfTime"`
-	TransactionId        string        `json:"transactionId" xml:"TransactionId"`
+	AttributesToGet      TableAttributesList `json:"attributesToGet" xml:"AttributesToGet"`
+	AuditContext         *AuditContext       `json:"auditContext" xml:"AuditContext"`
+	CatalogId            string              `json:"catalogId" xml:"CatalogId"`
+	DatabaseName         string              `json:"databaseName" xml:"DatabaseName"`
+	IncludeStatusDetails bool                `json:"includeStatusDetails" xml:"IncludeStatusDetails"`
+	Name                 string              `json:"name" xml:"Name"`
+	QueryAsOfTime        time.Time           `json:"queryAsOfTime" xml:"QueryAsOfTime"`
+	TransactionId        string              `json:"transactionId" xml:"TransactionId"`
 }
 
 type GetTableResponse struct {
@@ -3250,10 +3920,11 @@ type GetTableResponse struct {
 }
 
 type GetTableVersionRequest struct {
-	CatalogId    string `json:"catalogId" xml:"CatalogId"`
-	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
-	TableName    string `json:"tableName" xml:"TableName"`
-	VersionId    string `json:"versionId" xml:"VersionId"`
+	AuditContext *AuditContext `json:"auditContext" xml:"AuditContext"`
+	CatalogId    string        `json:"catalogId" xml:"CatalogId"`
+	DatabaseName string        `json:"databaseName" xml:"DatabaseName"`
+	TableName    string        `json:"tableName" xml:"TableName"`
+	VersionId    string        `json:"versionId" xml:"VersionId"`
 }
 
 type GetTableVersionResponse struct {
@@ -3261,11 +3932,12 @@ type GetTableVersionResponse struct {
 }
 
 type GetTableVersionsRequest struct {
-	CatalogId    string `json:"catalogId" xml:"CatalogId"`
-	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
-	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken    string `json:"nextToken" xml:"NextToken"`
-	TableName    string `json:"tableName" xml:"TableName"`
+	AuditContext *AuditContext `json:"auditContext" xml:"AuditContext"`
+	CatalogId    string        `json:"catalogId" xml:"CatalogId"`
+	DatabaseName string        `json:"databaseName" xml:"DatabaseName"`
+	MaxResults   int32         `json:"maxResults" xml:"MaxResults"`
+	NextToken    string        `json:"nextToken" xml:"NextToken"`
+	TableName    string        `json:"tableName" xml:"TableName"`
 }
 
 type GetTableVersionsResponse struct {
@@ -3283,6 +3955,7 @@ type GetTablesRequest struct {
 	MaxResults           int32               `json:"maxResults" xml:"MaxResults"`
 	NextToken            string              `json:"nextToken" xml:"NextToken"`
 	QueryAsOfTime        time.Time           `json:"queryAsOfTime" xml:"QueryAsOfTime"`
+	ResourceShareType    string              `json:"resourceShareType" xml:"ResourceShareType"`
 	TransactionId        string              `json:"transactionId" xml:"TransactionId"`
 }
 
@@ -3456,6 +4129,22 @@ type GetWorkflowRunsRequest struct {
 type GetWorkflowRunsResponse struct {
 	NextToken string       `json:"nextToken" xml:"NextToken"`
 	Runs      WorkflowRuns `json:"runs" xml:"Runs"`
+}
+
+type GlossaryItem struct {
+	CreatedAt   time.Time `json:"createdAt" xml:"CreatedAt"`
+	Description string    `json:"description" xml:"Description"`
+	Id          string    `json:"id" xml:"Id"`
+	Name        string    `json:"name" xml:"Name"`
+	UpdatedAt   time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GlossaryTermItem struct {
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	Id               string    `json:"id" xml:"Id"`
+	Name             string    `json:"name" xml:"Name"`
+	ShortDescription string    `json:"shortDescription" xml:"ShortDescription"`
+	UpdatedAt        time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type GluePolicy struct {
@@ -3635,6 +4324,21 @@ type IcebergStructField struct {
 	WriteDefault   interface{} `json:"writeDefault" xml:"WriteDefault"`
 }
 
+type IcebergTableMetadata struct {
+	CurrentSchemaId    int32                    `json:"currentSchemaId" xml:"CurrentSchemaId"`
+	DefaultSortOrderId int32                    `json:"defaultSortOrderId" xml:"DefaultSortOrderId"`
+	DefaultSpecId      int32                    `json:"defaultSpecId" xml:"DefaultSpecId"`
+	FormatVersion      string                   `json:"formatVersion" xml:"FormatVersion"`
+	LastColumnId       int32                    `json:"lastColumnId" xml:"LastColumnId"`
+	LastPartitionId    int32                    `json:"lastPartitionId" xml:"LastPartitionId"`
+	Location           string                   `json:"location" xml:"Location"`
+	PartitionSpecs     IcebergPartitionSpecList `json:"partitionSpecs" xml:"PartitionSpecs"`
+	Properties         StringToStringMap        `json:"properties" xml:"Properties"`
+	Schemas            IcebergSchemaList        `json:"schemas" xml:"Schemas"`
+	SortOrders         IcebergSortOrderList     `json:"sortOrders" xml:"SortOrders"`
+	TableUuid          string                   `json:"tableUuid" xml:"TableUuid"`
+}
+
 type IcebergTableUpdate struct {
 	Action        string                `json:"action" xml:"Action"`
 	EncryptionKey *IcebergEncryptedKey  `json:"encryptionKey" xml:"EncryptionKey"`
@@ -3695,6 +4399,7 @@ type IntegrationConfig struct {
 	ContinuousSync   bool                           `json:"continuousSync" xml:"ContinuousSync"`
 	RefreshInterval  string                         `json:"refreshInterval" xml:"RefreshInterval"`
 	SourceProperties IntegrationSourcePropertiesMap `json:"sourceProperties" xml:"SourceProperties"`
+	TargetNamespace  string                         `json:"targetNamespace" xml:"TargetNamespace"`
 }
 
 type IntegrationError struct {
@@ -3723,6 +4428,43 @@ type IntegrationResourceProperty struct {
 type IntegrationResourcePropertyFilter struct {
 	Name   string                                  `json:"name" xml:"Name"`
 	Values IntegrationResourcePropertyFilterValues `json:"values" xml:"Values"`
+}
+
+type IntegrationTableProperties struct {
+	ResourceArn       string             `json:"resourceArn" xml:"ResourceArn"`
+	SourceTableConfig *SourceTableConfig `json:"sourceTableConfig" xml:"SourceTableConfig"`
+	TableName         string             `json:"tableName" xml:"TableName"`
+	TargetTableConfig *TargetTableConfig `json:"targetTableConfig" xml:"TargetTableConfig"`
+}
+
+type IntegrationTablePropertiesFilter struct {
+	Name   string                                 `json:"name" xml:"Name"`
+	Values IntegrationTablePropertiesFilterValues `json:"values" xml:"Values"`
+}
+
+type ItemError struct {
+	Code           string `json:"code" xml:"Code"`
+	ItemIdentifier string `json:"itemIdentifier" xml:"ItemIdentifier"`
+	Message        string `json:"message" xml:"Message"`
+}
+
+type IterableFormEntry struct {
+	FormTypeId string `json:"formTypeId" xml:"FormTypeId"`
+}
+
+type IterableFormItem struct {
+	Attachments   AssetFormMap             `json:"attachments" xml:"Attachments"`
+	Forms         AssetFormMap             `json:"forms" xml:"Forms"`
+	GlossaryTerms GlossaryTermIdOutputList `json:"glossaryTerms" xml:"GlossaryTerms"`
+	ItemId        string                   `json:"itemId" xml:"ItemId"`
+	ItemName      string                   `json:"itemName" xml:"ItemName"`
+}
+
+type IterableFormListItem struct {
+	Description   string                   `json:"description" xml:"Description"`
+	GlossaryTerms GlossaryTermIdOutputList `json:"glossaryTerms" xml:"GlossaryTerms"`
+	ItemId        string                   `json:"itemId" xml:"ItemId"`
+	ItemName      string                   `json:"itemName" xml:"ItemName"`
 }
 
 type JDBCConnectorOptions struct {
@@ -3775,6 +4517,7 @@ type JdbcTarget struct {
 
 type Job struct {
 	AllocatedCapacity         int32                     `json:"allocatedCapacity" xml:"AllocatedCapacity"`
+	AutoUpgradeMetadata       *AutoUpgradeMetadata      `json:"autoUpgradeMetadata" xml:"AutoUpgradeMetadata"`
 	CodeGenConfigurationNodes CodeGenConfigurationNodes `json:"codeGenConfigurationNodes" xml:"CodeGenConfigurationNodes"`
 	Command                   *JobCommand               `json:"command" xml:"Command"`
 	Connections               *ConnectionsList          `json:"connections" xml:"Connections"`
@@ -3990,6 +4733,44 @@ type LineageConfiguration struct {
 	CrawlerLineageSettings string `json:"crawlerLineageSettings" xml:"CrawlerLineageSettings"`
 }
 
+type LineageExport struct {
+	S3TablesExport string `json:"s3TablesExport" xml:"S3TablesExport"`
+}
+
+type LineageExportResult struct {
+	S3TablesExport      string               `json:"s3TablesExport" xml:"S3TablesExport"`
+	S3TablesExportState *S3TablesExportState `json:"s3TablesExportState" xml:"S3TablesExportState"`
+}
+
+type LineageForm struct {
+	Content  string `json:"content" xml:"Content"`
+	TypeName string `json:"typeName" xml:"TypeName"`
+}
+
+type LineageNodeReference struct {
+	Id string `json:"id" xml:"Id"`
+}
+
+type LineageSyncConfiguration struct {
+	ManagedCrawlerDetails  *ManagedCrawlerDetails `json:"managedCrawlerDetails" xml:"ManagedCrawlerDetails"`
+	RefreshIntervalMinutes int32                  `json:"refreshIntervalMinutes" xml:"RefreshIntervalMinutes"`
+	Status                 string                 `json:"status" xml:"Status"`
+}
+
+type LineageTarget struct {
+	ConnectionName string `json:"connectionName" xml:"ConnectionName"`
+}
+
+type ListAssetTypesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAssetTypesResponse struct {
+	Items     AssetTypeItemList `json:"items" xml:"Items"`
+	NextToken string            `json:"nextToken" xml:"NextToken"`
+}
+
 type ListBlueprintsRequest struct {
 	MaxResults int32   `json:"maxResults" xml:"MaxResults"`
 	NextToken  string  `json:"nextToken" xml:"NextToken"`
@@ -4055,6 +4836,17 @@ type ListCustomEntityTypesResponse struct {
 	NextToken         string            `json:"nextToken" xml:"NextToken"`
 }
 
+type ListDataQualityEvaluationConfigsRequest struct {
+	Level      string `json:"level" xml:"Level"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListDataQualityEvaluationConfigsResponse struct {
+	DataQualityEvaluationConfigs DataQualityEvaluationConfigList `json:"dataQualityEvaluationConfigs" xml:"DataQualityEvaluationConfigs"`
+	NextToken                    string                          `json:"nextToken" xml:"NextToken"`
+}
+
 type ListDataQualityResultsRequest struct {
 	Filter     *DataQualityResultFilterCriteria `json:"filter" xml:"Filter"`
 	MaxResults int32                            `json:"maxResults" xml:"MaxResults"`
@@ -4066,10 +4858,22 @@ type ListDataQualityResultsResponse struct {
 	Results   DataQualityResultDescriptionList `json:"results" xml:"Results"`
 }
 
+type ListDataQualityResultsV2Request struct {
+	Filter     *DataQualityResultsV2FilterCriteria `json:"filter" xml:"Filter"`
+	MaxResults int32                               `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                              `json:"nextToken" xml:"NextToken"`
+}
+
+type ListDataQualityResultsV2Response struct {
+	NextToken string                              `json:"nextToken" xml:"NextToken"`
+	Results   DataQualityResultsV2DescriptionList `json:"results" xml:"Results"`
+}
+
 type ListDataQualityRuleRecommendationRunsRequest struct {
 	Filter     *DataQualityRuleRecommendationRunFilter `json:"filter" xml:"Filter"`
 	MaxResults int32                                   `json:"maxResults" xml:"MaxResults"`
 	NextToken  string                                  `json:"nextToken" xml:"NextToken"`
+	Tags       TagsMap                                 `json:"tags" xml:"Tags"`
 }
 
 type ListDataQualityRuleRecommendationRunsResponse struct {
@@ -4150,6 +4954,37 @@ type ListEntitiesResponse struct {
 	NextToken string     `json:"nextToken" xml:"NextToken"`
 }
 
+type ListFormTypesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListFormTypesResponse struct {
+	Items     FormTypeItemList `json:"items" xml:"Items"`
+	NextToken string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListGlossariesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListGlossariesResponse struct {
+	Items     GlossaryItemList `json:"items" xml:"Items"`
+	NextToken string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListGlossaryTermsRequest struct {
+	GlossaryIdentifier string `json:"glossaryIdentifier" xml:"GlossaryIdentifier"`
+	MaxResults         int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken          string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListGlossaryTermsResponse struct {
+	Items     GlossaryTermItemList `json:"items" xml:"Items"`
+	NextToken string               `json:"nextToken" xml:"NextToken"`
+}
+
 type ListIntegrationResourcePropertiesRequest struct {
 	Filters    IntegrationResourcePropertyFilterList `json:"filters" xml:"Filters"`
 	Marker     string                                `json:"marker" xml:"Marker"`
@@ -4159,6 +4994,29 @@ type ListIntegrationResourcePropertiesRequest struct {
 type ListIntegrationResourcePropertiesResponse struct {
 	IntegrationResourcePropertyList IntegrationResourcePropertyList `json:"integrationResourcePropertyList" xml:"IntegrationResourcePropertyList"`
 	Marker                          string                          `json:"marker" xml:"Marker"`
+}
+
+type ListIntegrationTablePropertiesRequest struct {
+	Filters    IntegrationTablePropertiesFilterList `json:"filters" xml:"Filters"`
+	Marker     string                               `json:"marker" xml:"Marker"`
+	MaxRecords int32                                `json:"maxRecords" xml:"MaxRecords"`
+}
+
+type ListIntegrationTablePropertiesResponse struct {
+	IntegrationTablePropertiesList IntegrationTablePropertiesList `json:"integrationTablePropertiesList" xml:"IntegrationTablePropertiesList"`
+	Marker                         string                         `json:"marker" xml:"Marker"`
+}
+
+type ListIterableFormsRequest struct {
+	AssetIdentifier  string `json:"assetIdentifier" xml:"AssetIdentifier"`
+	IterableFormName string `json:"iterableFormName" xml:"IterableFormName"`
+	MaxResults       int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken        string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListIterableFormsResponse struct {
+	Items     IterableFormListItemList `json:"items" xml:"Items"`
+	NextToken string                   `json:"nextToken" xml:"NextToken"`
 }
 
 type ListJobsRequest struct {
@@ -4343,6 +5201,12 @@ type MLUserDataEncryption struct {
 	MlUserDataEncryptionMode string `json:"mlUserDataEncryptionMode" xml:"MlUserDataEncryptionMode"`
 }
 
+type ManagedCrawlerDetails struct {
+	CrawlerArn string       `json:"crawlerArn" xml:"CrawlerArn"`
+	Error      *ErrorDetail `json:"error" xml:"Error"`
+	Status     string       `json:"status" xml:"Status"`
+}
+
 type Mapping struct {
 	Children Mappings                   `json:"children" xml:"Children"`
 	Dropped  bool                       `json:"dropped" xml:"Dropped"`
@@ -4512,6 +5376,11 @@ type OAuth2PropertiesInput struct {
 	TokenUrlParametersMap       TokenUrlParametersMap        `json:"tokenUrlParametersMap" xml:"TokenUrlParametersMap"`
 }
 
+type ObservationResultsOptions struct {
+	CatalogTableConfig             *CatalogTableConfigOptions `json:"catalogTableConfig" xml:"CatalogTableConfig"`
+	WriteObservationResultsEnabled bool                       `json:"writeObservationResultsEnabled" xml:"WriteObservationResultsEnabled"`
+}
+
 type OffsetConfiguration struct {
 	LimitParameter  *ExtractedParameter `json:"limitParameter" xml:"LimitParameter"`
 	OffsetParameter *ExtractedParameter `json:"offsetParameter" xml:"OffsetParameter"`
@@ -4628,6 +5497,13 @@ type PhysicalConnectionRequirements struct {
 	SubnetId            string              `json:"subnetId" xml:"SubnetId"`
 }
 
+type PostLineageEventRequest struct {
+	Event string `json:"event" xml:"Event"`
+}
+
+type PostLineageEventResponse struct {
+}
+
 type PostgreSQLCatalogSource struct {
 	Database string `json:"database" xml:"Database"`
 	Name     string `json:"name" xml:"Name"`
@@ -4661,6 +5537,12 @@ type ProfileConfiguration struct {
 	SessionConfiguration ConfigurationMap `json:"sessionConfiguration" xml:"SessionConfiguration"`
 }
 
+type ProfilingResultsOptions struct {
+	CatalogTableConfig           *CatalogTableConfigOptions  `json:"catalogTableConfig" xml:"CatalogTableConfig"`
+	DistributionResults          *DistributionResultsOptions `json:"distributionResults" xml:"DistributionResults"`
+	WriteProfilingResultsEnabled bool                        `json:"writeProfilingResultsEnabled" xml:"WriteProfilingResultsEnabled"`
+}
+
 type Property struct {
 	AllowedValues       AllowedValues  `json:"allowedValues" xml:"AllowedValues"`
 	DataOperationScopes DataOperations `json:"dataOperationScopes" xml:"DataOperationScopes"`
@@ -4679,6 +5561,76 @@ type PropertyPredicate struct {
 	Value      string `json:"value" xml:"Value"`
 }
 
+type PublishDataQualityResultV2Request struct {
+	AggregatedMetrics                *DataQualityAggregatedMetrics       `json:"aggregatedMetrics" xml:"AggregatedMetrics"`
+	AnalyzerResults                  DataQualityAnalyzerResults          `json:"analyzerResults" xml:"AnalyzerResults"`
+	ClientToken                      string                              `json:"clientToken" xml:"ClientToken"`
+	DataQualitySecurityConfiguration string                              `json:"dataQualitySecurityConfiguration" xml:"DataQualitySecurityConfiguration"`
+	Descriptors                      PublishDataQualityResultDescriptors `json:"descriptors" xml:"Descriptors"`
+	Dimensions                       PublishDataQualityResultDimensions  `json:"dimensions" xml:"Dimensions"`
+	EvaluationContext                string                              `json:"evaluationContext" xml:"EvaluationContext"`
+	ExecutionCompletedOn             time.Time                           `json:"executionCompletedOn" xml:"ExecutionCompletedOn"`
+	ExecutionStartedOn               time.Time                           `json:"executionStartedOn" xml:"ExecutionStartedOn"`
+	Observations                     DataQualityObservations             `json:"observations" xml:"Observations"`
+	RuleResults                      DataQualityRuleResults              `json:"ruleResults" xml:"RuleResults"`
+	RulesetName                      string                              `json:"rulesetName" xml:"RulesetName"`
+	RunConfiguration                 *DataQualityConfigurationV2         `json:"runConfiguration" xml:"RunConfiguration"`
+	Score                            float64                             `json:"score" xml:"Score"`
+	Statistics                       StatisticSummaryList                `json:"statistics" xml:"Statistics"`
+	Tags                             PublishDataQualityResultTags        `json:"tags" xml:"Tags"`
+	Telemetry                        *DataQualityTelemetry               `json:"telemetry" xml:"Telemetry"`
+}
+
+type PublishDataQualityResultV2Response struct {
+	ResultId string `json:"resultId" xml:"ResultId"`
+}
+
+type PutAssetRequest struct {
+	AssetTypeIdentifier string            `json:"assetTypeIdentifier" xml:"AssetTypeIdentifier"`
+	ClientToken         string            `json:"clientToken" xml:"ClientToken"`
+	Description         string            `json:"description" xml:"Description"`
+	Forms               AssetFormInputMap `json:"forms" xml:"Forms"`
+	Identifier          string            `json:"identifier" xml:"Identifier"`
+	Name                string            `json:"name" xml:"Name"`
+}
+
+type PutAssetResponse struct {
+	AssetTypeId string       `json:"assetTypeId" xml:"AssetTypeId"`
+	CreatedAt   time.Time    `json:"createdAt" xml:"CreatedAt"`
+	Description string       `json:"description" xml:"Description"`
+	Forms       AssetFormMap `json:"forms" xml:"Forms"`
+	Id          string       `json:"id" xml:"Id"`
+	Name        string       `json:"name" xml:"Name"`
+}
+
+type PutAttachmentRequest struct {
+	AssetIdentifier    string `json:"assetIdentifier" xml:"AssetIdentifier"`
+	AttachmentName     string `json:"attachmentName" xml:"AttachmentName"`
+	ClientToken        string `json:"clientToken" xml:"ClientToken"`
+	Content            string `json:"content" xml:"Content"`
+	FormTypeIdentifier string `json:"formTypeIdentifier" xml:"FormTypeIdentifier"`
+	ItemIdentifier     string `json:"itemIdentifier" xml:"ItemIdentifier"`
+	IterableFormName   string `json:"iterableFormName" xml:"IterableFormName"`
+}
+
+type PutAttachmentResponse struct {
+	AssetId          string `json:"assetId" xml:"AssetId"`
+	AttachmentName   string `json:"attachmentName" xml:"AttachmentName"`
+	Content          string `json:"content" xml:"Content"`
+	FormTypeId       string `json:"formTypeId" xml:"FormTypeId"`
+	ItemId           string `json:"itemId" xml:"ItemId"`
+	IterableFormName string `json:"iterableFormName" xml:"IterableFormName"`
+}
+
+type PutCatalogDiscoveryInput struct {
+	Mode string `json:"mode" xml:"Mode"`
+}
+
+type PutCatalogDiscoveryOutput struct {
+	Errors CatalogDiscoveryErrors `json:"errors" xml:"Errors"`
+	Mode   string                 `json:"mode" xml:"Mode"`
+}
+
 type PutDataCatalogEncryptionSettingsRequest struct {
 	CatalogId                     string                         `json:"catalogId" xml:"CatalogId"`
 	DataCatalogEncryptionSettings *DataCatalogEncryptionSettings `json:"dataCatalogEncryptionSettings" xml:"DataCatalogEncryptionSettings"`
@@ -4687,12 +5639,39 @@ type PutDataCatalogEncryptionSettingsRequest struct {
 type PutDataCatalogEncryptionSettingsResponse struct {
 }
 
+type PutDataCatalogExportConfigurationInput struct {
+	Assets                *AssetsExport          `json:"assets" xml:"Assets"`
+	ClientToken           string                 `json:"clientToken" xml:"ClientToken"`
+	DataQuality           *DataQualityExport     `json:"dataQuality" xml:"DataQuality"`
+	Lineage               *LineageExport         `json:"lineage" xml:"Lineage"`
+	S3TablesConfiguration *S3TablesConfiguration `json:"s3TablesConfiguration" xml:"S3TablesConfiguration"`
+}
+
+type PutDataCatalogExportConfigurationOutput struct {
+	Assets                *AssetsExport          `json:"assets" xml:"Assets"`
+	DataQuality           *DataQualityExport     `json:"dataQuality" xml:"DataQuality"`
+	Lineage               *LineageExport         `json:"lineage" xml:"Lineage"`
+	S3TablesConfiguration *S3TablesConfiguration `json:"s3TablesConfiguration" xml:"S3TablesConfiguration"`
+}
+
 type PutDataQualityProfileAnnotationRequest struct {
 	InclusionAnnotation string `json:"inclusionAnnotation" xml:"InclusionAnnotation"`
 	ProfileId           string `json:"profileId" xml:"ProfileId"`
 }
 
 type PutDataQualityProfileAnnotationResponse struct {
+}
+
+type PutFormTypeRequest struct {
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	Name        string `json:"name" xml:"Name"`
+	Schema      string `json:"schema" xml:"Schema"`
+}
+
+type PutFormTypeResponse struct {
+	Id     string `json:"id" xml:"Id"`
+	Name   string `json:"name" xml:"Name"`
+	Schema string `json:"schema" xml:"Schema"`
 }
 
 type PutResourcePolicyRequest struct {
@@ -4755,6 +5734,10 @@ type QuerySessionContext struct {
 	QueryAuthorizationId string               `json:"queryAuthorizationId" xml:"QueryAuthorizationId"`
 	QueryId              string               `json:"queryId" xml:"QueryId"`
 	QueryStartTime       time.Time            `json:"queryStartTime" xml:"QueryStartTime"`
+}
+
+type RLSProperties struct {
+	DefaultRLSPolicy string `json:"defaultRLSPolicy" xml:"DefaultRLSPolicy"`
 }
 
 type Recipe struct {
@@ -4881,8 +5864,9 @@ type ResetJobBookmarkResponse struct {
 }
 
 type ResourceUri struct {
-	ResourceType string `json:"resourceType" xml:"ResourceType"`
-	Uri          string `json:"uri" xml:"Uri"`
+	LastModified time.Time `json:"lastModified" xml:"LastModified"`
+	ResourceType string    `json:"resourceType" xml:"ResourceType"`
+	Uri          string    `json:"uri" xml:"Uri"`
 }
 
 type ResponseConfiguration struct {
@@ -4924,6 +5908,12 @@ type Route struct {
 	GroupFiltersList GroupFiltersList `json:"groupFiltersList" xml:"GroupFiltersList"`
 	Inputs           OneInput         `json:"inputs" xml:"Inputs"`
 	Name             string           `json:"name" xml:"Name"`
+}
+
+type RowLevelResultsOptions struct {
+	CatalogTableConfig *CatalogTableConfigOptions `json:"catalogTableConfig" xml:"CatalogTableConfig"`
+	MaxRowsToWrite     int32                      `json:"maxRowsToWrite" xml:"MaxRowsToWrite"`
+	ResultType         string                     `json:"resultType" xml:"ResultType"`
 }
 
 type RunIdentifier struct {
@@ -5202,6 +6192,19 @@ type S3SourceAdditionalOptions struct {
 	BoundedSize  int64 `json:"boundedSize" xml:"BoundedSize"`
 }
 
+type S3TablesConfiguration struct {
+	EncryptionConfiguration *ExportEncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+}
+
+type S3TablesConfigurationResult struct {
+	EncryptionConfiguration *ExportEncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	TableBucketArn          string                         `json:"tableBucketArn" xml:"TableBucketArn"`
+}
+
+type S3TablesExportState struct {
+	Status string `json:"status" xml:"Status"`
+}
+
 type S3Target struct {
 	ConnectionName   string   `json:"connectionName" xml:"ConnectionName"`
 	DlqEventQueueArn string   `json:"dlqEventQueueArn" xml:"DlqEventQueueArn"`
@@ -5264,6 +6267,45 @@ type SchemaVersionListItem struct {
 type SchemaVersionNumber struct {
 	LatestVersion bool  `json:"latestVersion" xml:"LatestVersion"`
 	VersionNumber int64 `json:"versionNumber" xml:"VersionNumber"`
+}
+
+type SearchAssetsInput struct {
+	FilterClause interface{} `json:"filterClause" xml:"FilterClause"`
+	MaxResults   int32       `json:"maxResults" xml:"MaxResults"`
+	NextToken    string      `json:"nextToken" xml:"NextToken"`
+	SearchText   string      `json:"searchText" xml:"SearchText"`
+	Sort         *SearchSort `json:"sort" xml:"Sort"`
+}
+
+type SearchAssetsOutput struct {
+	Items     SearchResultItemList `json:"items" xml:"Items"`
+	NextToken string               `json:"nextToken" xml:"NextToken"`
+}
+
+type SearchAttributeFilter struct {
+	Attribute  string      `json:"attribute" xml:"Attribute"`
+	Comparator string      `json:"comparator" xml:"Comparator"`
+	Value      interface{} `json:"value" xml:"Value"`
+}
+
+type SearchMapFilter struct {
+	Attribute string      `json:"attribute" xml:"Attribute"`
+	Key       string      `json:"key" xml:"Key"`
+	Value     interface{} `json:"value" xml:"Value"`
+}
+
+type SearchResultItem struct {
+	AssetTypeId string    `json:"assetTypeId" xml:"AssetTypeId"`
+	CreatedAt   time.Time `json:"createdAt" xml:"CreatedAt"`
+	Description string    `json:"description" xml:"Description"`
+	Id          string    `json:"id" xml:"Id"`
+	Name        string    `json:"name" xml:"Name"`
+	UpdatedAt   time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type SearchSort struct {
+	Attribute string `json:"attribute" xml:"Attribute"`
+	Order     string `json:"order" xml:"Order"`
 }
 
 type SearchTablesRequest struct {
@@ -5330,6 +6372,7 @@ type Session struct {
 	Progress              float64                   `json:"progress" xml:"Progress"`
 	Role                  string                    `json:"role" xml:"Role"`
 	SecurityConfiguration string                    `json:"securityConfiguration" xml:"SecurityConfiguration"`
+	SessionType           string                    `json:"sessionType" xml:"SessionType"`
 	Status                string                    `json:"status" xml:"Status"`
 	WorkerType            string                    `json:"workerType" xml:"WorkerType"`
 }
@@ -5337,6 +6380,12 @@ type Session struct {
 type SessionCommand struct {
 	Name          string `json:"name" xml:"Name"`
 	PythonVersion string `json:"pythonVersion" xml:"PythonVersion"`
+}
+
+type SessionEndpoint struct {
+	AuthToken               string    `json:"authToken" xml:"AuthToken"`
+	AuthTokenExpirationTime time.Time `json:"authTokenExpirationTime" xml:"AuthTokenExpirationTime"`
+	Url                     string    `json:"url" xml:"Url"`
 }
 
 type SkewedInfo struct {
@@ -5387,6 +6436,7 @@ type SortCriterion struct {
 }
 
 type SourceConfiguration struct {
+	FilterConfiguration     *FilterConfiguration     `json:"filterConfiguration" xml:"FilterConfiguration"`
 	PaginationConfiguration *PaginationConfiguration `json:"paginationConfiguration" xml:"PaginationConfiguration"`
 	RequestMethod           string                   `json:"requestMethod" xml:"RequestMethod"`
 	RequestParameters       ConnectorPropertyList    `json:"requestParameters" xml:"RequestParameters"`
@@ -5487,6 +6537,7 @@ type StartColumnStatisticsTaskRunResponse struct {
 }
 
 type StartColumnStatisticsTaskRunScheduleRequest struct {
+	CatalogID    string `json:"catalogID" xml:"CatalogID"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	TableName    string `json:"tableName" xml:"TableName"`
 }
@@ -5509,13 +6560,15 @@ type StartCrawlerScheduleResponse struct {
 }
 
 type StartDataQualityRuleRecommendationRunRequest struct {
-	ClientToken                      string      `json:"clientToken" xml:"ClientToken"`
-	CreatedRulesetName               string      `json:"createdRulesetName" xml:"CreatedRulesetName"`
-	DataQualitySecurityConfiguration string      `json:"dataQualitySecurityConfiguration" xml:"DataQualitySecurityConfiguration"`
-	DataSource                       *DataSource `json:"dataSource" xml:"DataSource"`
-	NumberOfWorkers                  int32       `json:"numberOfWorkers" xml:"NumberOfWorkers"`
-	Role                             string      `json:"role" xml:"Role"`
-	Timeout                          int32       `json:"timeout" xml:"Timeout"`
+	AdditionalRunOptions             *DataQualityRuleRecommendationRunAdditionalRunOptions `json:"additionalRunOptions" xml:"AdditionalRunOptions"`
+	ClientToken                      string                                                `json:"clientToken" xml:"ClientToken"`
+	CreatedRulesetName               string                                                `json:"createdRulesetName" xml:"CreatedRulesetName"`
+	DataQualitySecurityConfiguration string                                                `json:"dataQualitySecurityConfiguration" xml:"DataQualitySecurityConfiguration"`
+	DataSource                       *DataSource                                           `json:"dataSource" xml:"DataSource"`
+	NumberOfWorkers                  int32                                                 `json:"numberOfWorkers" xml:"NumberOfWorkers"`
+	RecommendationMode               string                                                `json:"recommendationMode" xml:"RecommendationMode"`
+	Role                             string                                                `json:"role" xml:"Role"`
+	Timeout                          int32                                                 `json:"timeout" xml:"Timeout"`
 }
 
 type StartDataQualityRuleRecommendationRunResponse struct {
@@ -5574,6 +6627,17 @@ type StartJobRunRequest struct {
 
 type StartJobRunResponse struct {
 	JobRunId string `json:"jobRunId" xml:"JobRunId"`
+}
+
+type StartJobUpgradeAnalysisRequest struct {
+	AnalysisId     string `json:"analysisId" xml:"analysisId"`
+	JobName        string `json:"jobName" xml:"jobName"`
+	UpgradeConsent string `json:"upgradeConsent" xml:"upgradeConsent"`
+}
+
+type StartJobUpgradeAnalysisResponse struct {
+	AnalysisId string `json:"analysisId" xml:"analysisId"`
+	JobName    string `json:"jobName" xml:"jobName"`
 }
 
 type StartMLEvaluationTaskRunRequest struct {
@@ -5667,6 +6731,7 @@ type StatisticModelResult struct {
 
 type StatisticSummary struct {
 	ColumnsReferenced   ColumnNameList                  `json:"columnsReferenced" xml:"ColumnsReferenced"`
+	DistributionValue   *DistributionData               `json:"distributionValue" xml:"DistributionValue"`
 	DoubleValue         float64                         `json:"doubleValue" xml:"DoubleValue"`
 	EvaluationLevel     string                          `json:"evaluationLevel" xml:"EvaluationLevel"`
 	InclusionAnnotation *TimestampedInclusionAnnotation `json:"inclusionAnnotation" xml:"InclusionAnnotation"`
@@ -5685,6 +6750,7 @@ type StatusDetails struct {
 }
 
 type StopColumnStatisticsTaskRunRequest struct {
+	CatalogID    string `json:"catalogID" xml:"CatalogID"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	TableName    string `json:"tableName" xml:"TableName"`
 }
@@ -5693,6 +6759,7 @@ type StopColumnStatisticsTaskRunResponse struct {
 }
 
 type StopColumnStatisticsTaskRunScheduleRequest struct {
+	CatalogID    string `json:"catalogID" xml:"CatalogID"`
 	DatabaseName string `json:"databaseName" xml:"DatabaseName"`
 	TableName    string `json:"tableName" xml:"TableName"`
 }
@@ -5712,6 +6779,14 @@ type StopCrawlerScheduleRequest struct {
 }
 
 type StopCrawlerScheduleResponse struct {
+}
+
+type StopJobUpgradeAnalysisRequest struct {
+	AnalysisId string `json:"analysisId" xml:"analysisId"`
+	JobName    string `json:"jobName" xml:"jobName"`
+}
+
+type StopJobUpgradeAnalysisResponse struct {
 }
 
 type StopMaterializedViewRefreshTaskRunRequest struct {
@@ -5777,37 +6852,58 @@ type StringColumnStatisticsData struct {
 	NumberOfNulls          int64   `json:"numberOfNulls" xml:"NumberOfNulls"`
 }
 
+type SubObjectStatistics struct {
+	FileCount      int64  `json:"fileCount" xml:"FileCount"`
+	GlueVersionId  string `json:"glueVersionId" xml:"GlueVersionId"`
+	PartitionCount int64  `json:"partitionCount" xml:"PartitionCount"`
+	SourceType     string `json:"sourceType" xml:"SourceType"`
+	TotalFileBytes int64  `json:"totalFileBytes" xml:"TotalFileBytes"`
+}
+
 type SupportedDialect struct {
 	Dialect        string `json:"dialect" xml:"Dialect"`
 	DialectVersion string `json:"dialectVersion" xml:"DialectVersion"`
 }
 
+type SyncConfiguration struct {
+	AssetsSyncConfiguration  *AssetsSyncConfiguration  `json:"assetsSyncConfiguration" xml:"AssetsSyncConfiguration"`
+	LineageSyncConfiguration *LineageSyncConfiguration `json:"lineageSyncConfiguration" xml:"LineageSyncConfiguration"`
+	RoleArn                  string                    `json:"roleArn" xml:"RoleArn"`
+}
+
+type SystemTableEncryptionConfiguration struct {
+	EncryptionType string `json:"encryptionType" xml:"EncryptionType"`
+	KmsKeyArn      string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+}
+
 type Table struct {
-	CatalogId                     string             `json:"catalogId" xml:"CatalogId"`
-	CreateTime                    time.Time          `json:"createTime" xml:"CreateTime"`
-	CreatedBy                     string             `json:"createdBy" xml:"CreatedBy"`
-	DatabaseName                  string             `json:"databaseName" xml:"DatabaseName"`
-	Description                   string             `json:"description" xml:"Description"`
-	FederatedTable                *FederatedTable    `json:"federatedTable" xml:"FederatedTable"`
-	IsMaterializedView            bool               `json:"isMaterializedView" xml:"IsMaterializedView"`
-	IsMultiDialectView            bool               `json:"isMultiDialectView" xml:"IsMultiDialectView"`
-	IsRegisteredWithLakeFormation bool               `json:"isRegisteredWithLakeFormation" xml:"IsRegisteredWithLakeFormation"`
-	LastAccessTime                time.Time          `json:"lastAccessTime" xml:"LastAccessTime"`
-	LastAnalyzedTime              time.Time          `json:"lastAnalyzedTime" xml:"LastAnalyzedTime"`
-	Name                          string             `json:"name" xml:"Name"`
-	Owner                         string             `json:"owner" xml:"Owner"`
-	Parameters                    ParametersMap      `json:"parameters" xml:"Parameters"`
-	PartitionKeys                 ColumnList         `json:"partitionKeys" xml:"PartitionKeys"`
-	Retention                     int32              `json:"retention" xml:"Retention"`
-	Status                        *TableStatus       `json:"status" xml:"Status"`
-	StorageDescriptor             *StorageDescriptor `json:"storageDescriptor" xml:"StorageDescriptor"`
-	TableType                     string             `json:"tableType" xml:"TableType"`
-	TargetTable                   *TableIdentifier   `json:"targetTable" xml:"TargetTable"`
-	UpdateTime                    time.Time          `json:"updateTime" xml:"UpdateTime"`
-	VersionId                     string             `json:"versionId" xml:"VersionId"`
-	ViewDefinition                *ViewDefinition    `json:"viewDefinition" xml:"ViewDefinition"`
-	ViewExpandedText              string             `json:"viewExpandedText" xml:"ViewExpandedText"`
-	ViewOriginalText              string             `json:"viewOriginalText" xml:"ViewOriginalText"`
+	CatalogId                     string                `json:"catalogId" xml:"CatalogId"`
+	CreateTime                    time.Time             `json:"createTime" xml:"CreateTime"`
+	CreatedBy                     string                `json:"createdBy" xml:"CreatedBy"`
+	DatabaseName                  string                `json:"databaseName" xml:"DatabaseName"`
+	Description                   string                `json:"description" xml:"Description"`
+	FederatedTable                *FederatedTable       `json:"federatedTable" xml:"FederatedTable"`
+	IcebergTableMetadata          *IcebergTableMetadata `json:"icebergTableMetadata" xml:"IcebergTableMetadata"`
+	IsMaterializedView            bool                  `json:"isMaterializedView" xml:"IsMaterializedView"`
+	IsMultiDialectView            bool                  `json:"isMultiDialectView" xml:"IsMultiDialectView"`
+	IsRegisteredWithLakeFormation bool                  `json:"isRegisteredWithLakeFormation" xml:"IsRegisteredWithLakeFormation"`
+	LastAccessTime                time.Time             `json:"lastAccessTime" xml:"LastAccessTime"`
+	LastAnalyzedTime              time.Time             `json:"lastAnalyzedTime" xml:"LastAnalyzedTime"`
+	Name                          string                `json:"name" xml:"Name"`
+	Owner                         string                `json:"owner" xml:"Owner"`
+	Parameters                    ParametersMap         `json:"parameters" xml:"Parameters"`
+	PartitionKeys                 ColumnList            `json:"partitionKeys" xml:"PartitionKeys"`
+	RLSProperties                 *RLSProperties        `json:"rLSProperties" xml:"RLSProperties"`
+	Retention                     int32                 `json:"retention" xml:"Retention"`
+	Status                        *TableStatus          `json:"status" xml:"Status"`
+	StorageDescriptor             *StorageDescriptor    `json:"storageDescriptor" xml:"StorageDescriptor"`
+	TableType                     string                `json:"tableType" xml:"TableType"`
+	TargetTable                   *TableIdentifier      `json:"targetTable" xml:"TargetTable"`
+	UpdateTime                    time.Time             `json:"updateTime" xml:"UpdateTime"`
+	VersionId                     string                `json:"versionId" xml:"VersionId"`
+	ViewDefinition                *ViewDefinition       `json:"viewDefinition" xml:"ViewDefinition"`
+	ViewExpandedText              string                `json:"viewExpandedText" xml:"ViewExpandedText"`
+	ViewOriginalText              string                `json:"viewOriginalText" xml:"ViewOriginalText"`
 }
 
 type TableError struct {
@@ -5824,6 +6920,7 @@ type TableIdentifier struct {
 
 type TableInput struct {
 	Description       string               `json:"description" xml:"Description"`
+	FederatedTable    *FederatedTable      `json:"federatedTable" xml:"FederatedTable"`
 	LastAccessTime    time.Time            `json:"lastAccessTime" xml:"LastAccessTime"`
 	LastAnalyzedTime  time.Time            `json:"lastAnalyzedTime" xml:"LastAnalyzedTime"`
 	Name              string               `json:"name" xml:"Name"`
@@ -5914,6 +7011,7 @@ type TargetRedshiftCatalog struct {
 }
 
 type TargetTableConfig struct {
+	IntegrationArn  string                       `json:"integrationArn" xml:"IntegrationArn"`
 	PartitionSpec   IntegrationPartitionSpecList `json:"partitionSpec" xml:"PartitionSpec"`
 	TargetTableName string                       `json:"targetTableName" xml:"TargetTableName"`
 	UnnestSpec      string                       `json:"unnestSpec" xml:"UnnestSpec"`
@@ -6060,6 +7158,20 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type UpdateAssetRequest struct {
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	Description string `json:"description" xml:"Description"`
+	Identifier  string `json:"identifier" xml:"Identifier"`
+	Name        string `json:"name" xml:"Name"`
+}
+
+type UpdateAssetResponse struct {
+	Description string    `json:"description" xml:"Description"`
+	Id          string    `json:"id" xml:"Id"`
+	Name        string    `json:"name" xml:"Name"`
+	UpdatedAt   time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type UpdateBlueprintRequest struct {
 	BlueprintLocation string `json:"blueprintLocation" xml:"BlueprintLocation"`
 	Description       string `json:"description" xml:"Description"`
@@ -6135,6 +7247,7 @@ type UpdateConnectionResponse struct {
 }
 
 type UpdateCrawlerRequest struct {
+	CatalogId                    string                      `json:"catalogId" xml:"CatalogId"`
 	Classifiers                  ClassifierNameList          `json:"classifiers" xml:"Classifiers"`
 	Configuration                string                      `json:"configuration" xml:"Configuration"`
 	CrawlerSecurityConfiguration string                      `json:"crawlerSecurityConfiguration" xml:"CrawlerSecurityConfiguration"`
@@ -6175,6 +7288,44 @@ type UpdateCsvClassifierRequest struct {
 	Serde                    string          `json:"serde" xml:"Serde"`
 }
 
+type UpdateDataQualityEvaluationConfigRequest struct {
+	AdditionalDataSources DataSourceMap                                    `json:"additionalDataSources" xml:"AdditionalDataSources"`
+	AdditionalRunOptions  *DataQualityEvaluationConfigAdditionalRunOptions `json:"additionalRunOptions" xml:"AdditionalRunOptions"`
+	DataSource            *DataQualityEvaluationConfigDataSource           `json:"dataSource" xml:"DataSource"`
+	EndAt                 time.Time                                        `json:"endAt" xml:"EndAt"`
+	ManagedRulesetName    string                                           `json:"managedRulesetName" xml:"ManagedRulesetName"`
+	Name                  string                                           `json:"name" xml:"Name"`
+	NumberOfWorkers       int32                                            `json:"numberOfWorkers" xml:"NumberOfWorkers"`
+	PauseRuns             bool                                             `json:"pauseRuns" xml:"PauseRuns"`
+	Role                  string                                           `json:"role" xml:"Role"`
+	RulesetName           string                                           `json:"rulesetName" xml:"RulesetName"`
+	ScheduleExpression    string                                           `json:"scheduleExpression" xml:"ScheduleExpression"`
+	StartAt               time.Time                                        `json:"startAt" xml:"StartAt"`
+	Timeout               int32                                            `json:"timeout" xml:"Timeout"`
+	Triggers              DataQualityEvaluationConfigTriggers              `json:"triggers" xml:"Triggers"`
+}
+
+type UpdateDataQualityEvaluationConfigResponse struct {
+	AdditionalDataSources DataSourceMap                                    `json:"additionalDataSources" xml:"AdditionalDataSources"`
+	AdditionalRunOptions  *DataQualityEvaluationConfigAdditionalRunOptions `json:"additionalRunOptions" xml:"AdditionalRunOptions"`
+	CreatedOn             time.Time                                        `json:"createdOn" xml:"CreatedOn"`
+	DataSource            *DataQualityEvaluationConfigDataSource           `json:"dataSource" xml:"DataSource"`
+	EndAt                 time.Time                                        `json:"endAt" xml:"EndAt"`
+	EvaluationRunMode     string                                           `json:"evaluationRunMode" xml:"EvaluationRunMode"`
+	LastModifiedOn        time.Time                                        `json:"lastModifiedOn" xml:"LastModifiedOn"`
+	Level                 string                                           `json:"level" xml:"Level"`
+	ManagedRulesetName    string                                           `json:"managedRulesetName" xml:"ManagedRulesetName"`
+	Name                  string                                           `json:"name" xml:"Name"`
+	NumberOfWorkers       int32                                            `json:"numberOfWorkers" xml:"NumberOfWorkers"`
+	PauseRuns             bool                                             `json:"pauseRuns" xml:"PauseRuns"`
+	Role                  string                                           `json:"role" xml:"Role"`
+	RulesetName           string                                           `json:"rulesetName" xml:"RulesetName"`
+	ScheduleExpression    string                                           `json:"scheduleExpression" xml:"ScheduleExpression"`
+	StartAt               time.Time                                        `json:"startAt" xml:"StartAt"`
+	Timeout               int32                                            `json:"timeout" xml:"Timeout"`
+	Triggers              DataQualityEvaluationConfigTriggers              `json:"triggers" xml:"Triggers"`
+}
+
 type UpdateDataQualityRulesetRequest struct {
 	Description string `json:"description" xml:"Description"`
 	Name        string `json:"name" xml:"Name"`
@@ -6208,6 +7359,35 @@ type UpdateDevEndpointRequest struct {
 }
 
 type UpdateDevEndpointResponse struct {
+}
+
+type UpdateGlossaryRequest struct {
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	Description string `json:"description" xml:"Description"`
+	Identifier  string `json:"identifier" xml:"Identifier"`
+	Name        string `json:"name" xml:"Name"`
+}
+
+type UpdateGlossaryResponse struct {
+	Description string `json:"description" xml:"Description"`
+	Id          string `json:"id" xml:"Id"`
+	Name        string `json:"name" xml:"Name"`
+}
+
+type UpdateGlossaryTermRequest struct {
+	ClientToken      string `json:"clientToken" xml:"ClientToken"`
+	Identifier       string `json:"identifier" xml:"Identifier"`
+	LongDescription  string `json:"longDescription" xml:"LongDescription"`
+	Name             string `json:"name" xml:"Name"`
+	ShortDescription string `json:"shortDescription" xml:"ShortDescription"`
+}
+
+type UpdateGlossaryTermResponse struct {
+	GlossaryId       string `json:"glossaryId" xml:"GlossaryId"`
+	Id               string `json:"id" xml:"Id"`
+	LongDescription  string `json:"longDescription" xml:"LongDescription"`
+	Name             string `json:"name" xml:"Name"`
+	ShortDescription string `json:"shortDescription" xml:"ShortDescription"`
 }
 
 type UpdateGlueIdentityCenterConfigurationRequest struct {
@@ -6358,6 +7538,16 @@ type UpdateSourceControlFromJobResponse struct {
 	JobName string `json:"jobName" xml:"JobName"`
 }
 
+type UpdateSystemTableRequest struct {
+	Action                  string                              `json:"action" xml:"Action"`
+	AdditionalConfiguration SystemTablesConfigurationMap        `json:"additionalConfiguration" xml:"AdditionalConfiguration"`
+	EncryptionConfiguration *SystemTableEncryptionConfiguration `json:"encryptionConfiguration" xml:"EncryptionConfiguration"`
+	SystemTableType         string                              `json:"systemTableType" xml:"SystemTableType"`
+}
+
+type UpdateSystemTableResponse struct {
+}
+
 type UpdateTableOptimizerRequest struct {
 	CatalogId                   string                       `json:"catalogId" xml:"CatalogId"`
 	DatabaseName                string                       `json:"databaseName" xml:"DatabaseName"`
@@ -6445,48 +7635,58 @@ type UsageProfileDefinition struct {
 }
 
 type UserDefinedFunction struct {
-	CatalogId    string          `json:"catalogId" xml:"CatalogId"`
-	ClassName    string          `json:"className" xml:"ClassName"`
-	CreateTime   time.Time       `json:"createTime" xml:"CreateTime"`
-	DatabaseName string          `json:"databaseName" xml:"DatabaseName"`
-	FunctionName string          `json:"functionName" xml:"FunctionName"`
-	FunctionType string          `json:"functionType" xml:"FunctionType"`
-	OwnerName    string          `json:"ownerName" xml:"OwnerName"`
-	OwnerType    string          `json:"ownerType" xml:"OwnerType"`
-	ResourceUris ResourceUriList `json:"resourceUris" xml:"ResourceUris"`
+	ArtifactLocation string          `json:"artifactLocation" xml:"ArtifactLocation"`
+	CatalogId        string          `json:"catalogId" xml:"CatalogId"`
+	ClassName        string          `json:"className" xml:"ClassName"`
+	CreateTime       time.Time       `json:"createTime" xml:"CreateTime"`
+	DatabaseName     string          `json:"databaseName" xml:"DatabaseName"`
+	FunctionName     string          `json:"functionName" xml:"FunctionName"`
+	FunctionType     string          `json:"functionType" xml:"FunctionType"`
+	GovernanceMode   string          `json:"governanceMode" xml:"GovernanceMode"`
+	OwnerName        string          `json:"ownerName" xml:"OwnerName"`
+	OwnerType        string          `json:"ownerType" xml:"OwnerType"`
+	ResourceUris     ResourceUriList `json:"resourceUris" xml:"ResourceUris"`
 }
 
 type UserDefinedFunctionInput struct {
-	ClassName    string          `json:"className" xml:"ClassName"`
-	FunctionName string          `json:"functionName" xml:"FunctionName"`
-	FunctionType string          `json:"functionType" xml:"FunctionType"`
-	OwnerName    string          `json:"ownerName" xml:"OwnerName"`
-	OwnerType    string          `json:"ownerType" xml:"OwnerType"`
-	ResourceUris ResourceUriList `json:"resourceUris" xml:"ResourceUris"`
+	ArtifactLocation string          `json:"artifactLocation" xml:"ArtifactLocation"`
+	ClassName        string          `json:"className" xml:"ClassName"`
+	FunctionName     string          `json:"functionName" xml:"FunctionName"`
+	FunctionType     string          `json:"functionType" xml:"FunctionType"`
+	GovernanceMode   string          `json:"governanceMode" xml:"GovernanceMode"`
+	OwnerName        string          `json:"ownerName" xml:"OwnerName"`
+	OwnerType        string          `json:"ownerType" xml:"OwnerType"`
+	ResourceUris     ResourceUriList `json:"resourceUris" xml:"ResourceUris"`
 }
 
 type ViewDefinition struct {
-	Definer             string                      `json:"definer" xml:"Definer"`
-	IsProtected         bool                        `json:"isProtected" xml:"IsProtected"`
-	LastRefreshType     string                      `json:"lastRefreshType" xml:"LastRefreshType"`
-	RefreshSeconds      int64                       `json:"refreshSeconds" xml:"RefreshSeconds"`
-	Representations     ViewRepresentationList      `json:"representations" xml:"Representations"`
-	SubObjectVersionIds ViewSubObjectVersionIdsList `json:"subObjectVersionIds" xml:"SubObjectVersionIds"`
-	SubObjects          ViewSubObjectsList          `json:"subObjects" xml:"SubObjects"`
-	ViewVersionId       int64                       `json:"viewVersionId" xml:"ViewVersionId"`
-	ViewVersionToken    string                      `json:"viewVersionToken" xml:"ViewVersionToken"`
+	Definer              string                      `json:"definer" xml:"Definer"`
+	IsManaged            bool                        `json:"isManaged" xml:"IsManaged"`
+	IsProtected          bool                        `json:"isProtected" xml:"IsProtected"`
+	LastRefreshType      string                      `json:"lastRefreshType" xml:"LastRefreshType"`
+	RefreshSeconds       int64                       `json:"refreshSeconds" xml:"RefreshSeconds"`
+	Representations      ViewRepresentationList      `json:"representations" xml:"Representations"`
+	SparkPipelineInfo    SparkPipelineInfoMap        `json:"sparkPipelineInfo" xml:"SparkPipelineInfo"`
+	SubObjectVersionIds  ViewSubObjectVersionIdsList `json:"subObjectVersionIds" xml:"SubObjectVersionIds"`
+	SubObjects           ViewSubObjectsList          `json:"subObjects" xml:"SubObjects"`
+	SubObjectsStatistics SubObjectsStatisticsList    `json:"subObjectsStatistics" xml:"SubObjectsStatistics"`
+	ViewVersionId        int64                       `json:"viewVersionId" xml:"ViewVersionId"`
+	ViewVersionToken     string                      `json:"viewVersionToken" xml:"ViewVersionToken"`
 }
 
 type ViewDefinitionInput struct {
-	Definer             string                      `json:"definer" xml:"Definer"`
-	IsProtected         bool                        `json:"isProtected" xml:"IsProtected"`
-	LastRefreshType     string                      `json:"lastRefreshType" xml:"LastRefreshType"`
-	RefreshSeconds      int64                       `json:"refreshSeconds" xml:"RefreshSeconds"`
-	Representations     ViewRepresentationInputList `json:"representations" xml:"Representations"`
-	SubObjectVersionIds ViewSubObjectVersionIdsList `json:"subObjectVersionIds" xml:"SubObjectVersionIds"`
-	SubObjects          ViewSubObjectsList          `json:"subObjects" xml:"SubObjects"`
-	ViewVersionId       int64                       `json:"viewVersionId" xml:"ViewVersionId"`
-	ViewVersionToken    string                      `json:"viewVersionToken" xml:"ViewVersionToken"`
+	Definer              string                      `json:"definer" xml:"Definer"`
+	IsManaged            bool                        `json:"isManaged" xml:"IsManaged"`
+	IsProtected          bool                        `json:"isProtected" xml:"IsProtected"`
+	LastRefreshType      string                      `json:"lastRefreshType" xml:"LastRefreshType"`
+	RefreshSeconds       int64                       `json:"refreshSeconds" xml:"RefreshSeconds"`
+	Representations      ViewRepresentationInputList `json:"representations" xml:"Representations"`
+	SparkPipelineInfo    SparkPipelineInfoMap        `json:"sparkPipelineInfo" xml:"SparkPipelineInfo"`
+	SubObjectVersionIds  ViewSubObjectVersionIdsList `json:"subObjectVersionIds" xml:"SubObjectVersionIds"`
+	SubObjects           ViewSubObjectsList          `json:"subObjects" xml:"SubObjects"`
+	SubObjectsStatistics SubObjectsStatisticsList    `json:"subObjectsStatistics" xml:"SubObjectsStatistics"`
+	ViewVersionId        int64                       `json:"viewVersionId" xml:"ViewVersionId"`
+	ViewVersionToken     string                      `json:"viewVersionToken" xml:"ViewVersionToken"`
 }
 
 type ViewRepresentation struct {
@@ -6580,6 +7780,8 @@ type AnnotationErrorList []*AnnotationError
 
 type AnnotationList []*StatisticAnnotation
 
+type AssetTypeItemList []*AssetTypeItem
+
 type AuditColumnNamesList []string
 
 type AuthenticationTypes []string
@@ -6614,6 +7816,8 @@ type BatchUpdatePartitionFailureList []*BatchUpdatePartitionFailureEntry
 
 type BatchUpdatePartitionRequestEntryList []*BatchUpdatePartitionRequestEntry
 
+type BinEdges []string
+
 type BlueprintNames []string
 
 type BlueprintRuns []*BlueprintRun
@@ -6621,6 +7825,8 @@ type BlueprintRuns []*BlueprintRun
 type Blueprints []*Blueprint
 
 type BoundedPartitionValueList []string
+
+type CatalogDiscoveryErrors []*CatalogDiscoveryError
 
 type CatalogEntries []*CatalogEntry
 
@@ -6676,6 +7882,8 @@ type ConnectorPropertyList []*ConnectorProperty
 
 type ContextWords []string
 
+type Count []int32
+
 type CrawlList []*Crawl
 
 type CrawlerHistoryList []*CrawlerHistory
@@ -6704,6 +7912,10 @@ type DataOperations []string
 
 type DataQualityAnalyzerResults []*DataQualityAnalyzerResult
 
+type DataQualityEvaluationConfigList []*DataQualityEvaluationConfigListDetails
+
+type DataQualityEvaluationConfigTriggers []string
+
 type DataQualityObservations []*DataQualityObservation
 
 type DataQualityResultDescriptionList []*DataQualityResultDescription
@@ -6712,13 +7924,23 @@ type DataQualityResultIdList []string
 
 type DataQualityResultIds []string
 
+type DataQualityResultV2IdList []string
+
+type DataQualityResultV2List []*DataQualityResultV2Item
+
 type DataQualityResultsList []*DataQualityResult
+
+type DataQualityResultsV2DescriptionList []*DataQualityResultsV2Description
 
 type DataQualityRuleRecommendationRunList []*DataQualityRuleRecommendationRunDescription
 
 type DataQualityRuleResults []*DataQualityRuleResult
 
+type DataQualityRulesetEvaluationRunIdList []string
+
 type DataQualityRulesetEvaluationRunList []*DataQualityRulesetEvaluationRunDescription
+
+type DataQualityRulesetEvaluationRunsList []*DataQualityRulesetEvaluationRun
 
 type DataQualityRulesetList []*DataQualityRulesetListDetails
 
@@ -6756,11 +7978,21 @@ type FilterExpressions []*FilterExpression
 
 type FilterValues []*FilterValue
 
+type FormTypeItemList []*FormTypeItem
+
 type GetColumnNamesList []string
 
 type GetResourcePoliciesResponseList []*GluePolicy
 
 type GetTableVersionsList []*TableVersion
+
+type GlossaryItemList []*GlossaryItem
+
+type GlossaryTermIdList []string
+
+type GlossaryTermIdOutputList []string
+
+type GlossaryTermItemList []*GlossaryTermItem
 
 type GlueSchemas []*GlueSchema
 
@@ -6776,7 +8008,13 @@ type HudiTargetList []*HudiTarget
 
 type IcebergPartitionSpecFieldList []*IcebergPartitionField
 
+type IcebergPartitionSpecList []*IcebergPartitionSpec
+
+type IcebergSchemaList []*IcebergSchema
+
 type IcebergSortOrderFieldList []*IcebergSortField
+
+type IcebergSortOrderList []*IcebergSortOrder
 
 type IcebergStructFieldList []*IcebergStructField
 
@@ -6806,9 +8044,23 @@ type IntegrationResourcePropertyFilterValues []string
 
 type IntegrationResourcePropertyList []*IntegrationResourceProperty
 
+type IntegrationTablePropertiesFilterList []*IntegrationTablePropertiesFilter
+
+type IntegrationTablePropertiesFilterValues []string
+
+type IntegrationTablePropertiesList []*IntegrationTableProperties
+
 type IntegrationTagsList []*Tag
 
 type IntegrationsList []*Integration
+
+type ItemErrorList []*ItemError
+
+type ItemIdentifierList []string
+
+type IterableFormItemList []*IterableFormItem
+
+type IterableFormListItemList []*IterableFormListItem
 
 type JdbcTargetList []*JdbcTarget
 
@@ -6827,6 +8079,12 @@ type KeySchemaElementList []*KeySchemaElement
 type LimitedPathList []LimitedStringList
 
 type LimitedStringList []string
+
+type LineageFormList []*LineageForm
+
+type LineageNodeReferenceList []*LineageNodeReference
+
+type LineageTargetList []*LineageTarget
 
 type ListOfString []string
 
@@ -6914,7 +8172,13 @@ type SchemaVersionErrorList []*SchemaVersionErrorItem
 
 type SchemaVersionList []*SchemaVersionListItem
 
+type Scopes []string
+
+type SearchFilterClauseList []interface{}
+
 type SearchPropertyPredicates []*PropertyPredicate
+
+type SearchResultItemList []*SearchResultItem
 
 type SecurityConfigurationList []*SecurityConfiguration
 
@@ -6939,6 +8203,8 @@ type StatisticModelResults []*StatisticModelResult
 type StatisticSummaryList []*StatisticSummary
 
 type StringList []string
+
+type SubObjectsStatisticsList []*SubObjectStatistics
 
 type TableAttributesList []string
 
@@ -7000,6 +8266,12 @@ type AdditionalOptions map[string]string
 
 type AdditionalPlanOptionsMap map[string]string
 
+type AssetFormInputMap map[string]*AssetFormInput
+
+type AssetFormMap map[string]*AssetFormEntry
+
+type AssetTypeFormOutputMap map[string]*AssetTypeFormOutput
+
 type CodeGenConfigurationNodes map[string]*CodeGenConfigurationNode
 
 type ComputeEnvironmentConfigurationMap map[string]*ComputeEnvironmentConfiguration
@@ -7009,6 +8281,8 @@ type ConfigurationMap map[string]*ConfigurationObject
 type ConnectionOptions map[string]string
 
 type ConnectionProperties map[string]string
+
+type ConnectionStringToStringMap map[string]string
 
 type ConnectorOptions map[string]string
 
@@ -7020,11 +8294,15 @@ type DQAdditionalOptions map[string]string
 
 type DQDLAliases map[string]string
 
+type DataQualityFlagsEnabled map[string]string
+
 type DataSourceMap map[string]*DataSource
 
 type EntityConfigurationMap map[string]*EntityConfiguration
 
 type ErrorByName map[string]*ErrorDetail
+
+type EvaluatedDistributionsMap map[string]*DistributionData
 
 type EvaluatedMetricsMap map[string]float64
 
@@ -7037,6 +8315,8 @@ type GlueTableAdditionalOptions map[string]string
 type IntegrationAdditionalEncryptionContextMap map[string]string
 
 type IntegrationSourcePropertiesMap map[string]string
+
+type IterableFormMap map[string]*IterableFormEntry
 
 type JDBCDataTypeMapping map[string]string
 
@@ -7060,11 +8340,21 @@ type PropertyMap map[string]string
 
 type PropertyNameOverrides map[string]string
 
+type PublishDataQualityResultDescriptors map[string]string
+
+type PublishDataQualityResultDimensions map[string]string
+
+type PublishDataQualityResultTags map[string]string
+
 type RuleMetricsMap map[string]float64
+
+type SparkPipelineInfoMap map[string]string
 
 type StatisticPropertiesMap map[string]string
 
 type StringToStringMap map[string]string
+
+type SystemTablesConfigurationMap map[string]string
 
 type TagsMap map[string]string
 
@@ -7075,5 +8365,11 @@ type WorkflowRunProperties map[string]string
 type IcebergDocument interface{}
 
 type Record interface{}
+
+type SearchFilterClause interface{}
+
+type SearchFilterValue interface{}
+
+type SearchMapFilterValue interface{}
 
 type TableOptimizerVpcConfiguration interface{}

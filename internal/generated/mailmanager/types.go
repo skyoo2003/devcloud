@@ -38,6 +38,16 @@ type AddressList struct {
 	LastUpdatedTimestamp time.Time `json:"lastUpdatedTimestamp" xml:"LastUpdatedTimestamp"`
 }
 
+type AgentCoreHarnessReplyEngine struct {
+	AgentHarnessArn  string `json:"agentHarnessArn" xml:"AgentHarnessArn"`
+	HarnessQualifier string `json:"harnessQualifier" xml:"HarnessQualifier"`
+}
+
+type AgentCoreRuntimeReplyEngine struct {
+	AgentRuntimeArn  string `json:"agentRuntimeArn" xml:"AgentRuntimeArn"`
+	RuntimeQualifier string `json:"runtimeQualifier" xml:"RuntimeQualifier"`
+}
+
 type Analysis struct {
 	Analyzer    string `json:"analyzer" xml:"Analyzer"`
 	ResultField string `json:"resultField" xml:"ResultField"`
@@ -65,10 +75,22 @@ type ArchiveFilters struct {
 	Unless  ArchiveFilterConditions `json:"unless" xml:"Unless"`
 }
 
+type ArchiveMessageThread struct {
+	Messages ArchiveThreadMessageList `json:"messages" xml:"Messages"`
+	Status   string                   `json:"status" xml:"Status"`
+}
+
 type ArchiveStringExpression struct {
 	Evaluate interface{}     `json:"evaluate" xml:"Evaluate"`
 	Operator string          `json:"operator" xml:"Operator"`
 	Values   StringValueList `json:"values" xml:"Values"`
+}
+
+type ArchiveThreadMessage struct {
+	ArchivedMessageId       string    `json:"archivedMessageId" xml:"ArchivedMessageId"`
+	LinkState               string    `json:"linkState" xml:"LinkState"`
+	ParentArchivedMessageId string    `json:"parentArchivedMessageId" xml:"ParentArchivedMessageId"`
+	ReceivedTimestamp       time.Time `json:"receivedTimestamp" xml:"ReceivedTimestamp"`
 }
 
 type BounceAction struct {
@@ -365,9 +387,10 @@ type GetArchiveMessageRequest struct {
 }
 
 type GetArchiveMessageResponse struct {
-	Envelope            *Envelope `json:"envelope" xml:"Envelope"`
-	MessageDownloadLink string    `json:"messageDownloadLink" xml:"MessageDownloadLink"`
-	Metadata            *Metadata `json:"metadata" xml:"Metadata"`
+	Envelope            *Envelope             `json:"envelope" xml:"Envelope"`
+	MessageDownloadLink string                `json:"messageDownloadLink" xml:"MessageDownloadLink"`
+	Metadata            *Metadata             `json:"metadata" xml:"Metadata"`
+	Thread              *ArchiveMessageThread `json:"thread" xml:"Thread"`
 }
 
 type GetArchiveRequest struct {
@@ -530,7 +553,9 @@ type IngressPoint struct {
 	ARecord          string `json:"aRecord" xml:"ARecord"`
 	IngressPointId   string `json:"ingressPointId" xml:"IngressPointId"`
 	IngressPointName string `json:"ingressPointName" xml:"IngressPointName"`
+	RuleSetId        string `json:"ruleSetId" xml:"RuleSetId"`
 	Status           string `json:"status" xml:"Status"`
+	TrafficPolicyId  string `json:"trafficPolicyId" xml:"TrafficPolicyId"`
 	Type             string `json:"type" xml:"Type"`
 }
 
@@ -564,6 +589,10 @@ type InvokeLambdaAction struct {
 	InvocationType      string `json:"invocationType" xml:"InvocationType"`
 	RetryTimeMinutes    int32  `json:"retryTimeMinutes" xml:"RetryTimeMinutes"`
 	RoleArn             string `json:"roleArn" xml:"RoleArn"`
+}
+
+type LambdaReplyEngine struct {
+	FunctionArn string `json:"functionArn" xml:"FunctionArn"`
 }
 
 type ListAddonInstancesRequest struct {
@@ -672,8 +701,9 @@ type ListRelaysResponse struct {
 }
 
 type ListRuleSetsRequest struct {
-	NextToken string `json:"nextToken" xml:"NextToken"`
-	PageSize  int32  `json:"pageSize" xml:"PageSize"`
+	Filter    RuleSetFilter `json:"filter" xml:"Filter"`
+	NextToken string        `json:"nextToken" xml:"NextToken"`
+	PageSize  int32         `json:"pageSize" xml:"PageSize"`
 }
 
 type ListRuleSetsResponse struct {
@@ -761,6 +791,15 @@ type ReplaceRecipientAction struct {
 	ReplaceWith Recipients `json:"replaceWith" xml:"ReplaceWith"`
 }
 
+type ReplyAction struct {
+	ActionFailurePolicy  string      `json:"actionFailurePolicy" xml:"ActionFailurePolicy"`
+	ConfigurationSetName string      `json:"configurationSetName" xml:"ConfigurationSetName"`
+	Engine               interface{} `json:"engine" xml:"Engine"`
+	FromEmailAddress     string      `json:"fromEmailAddress" xml:"FromEmailAddress"`
+	RetryTimeMinutes     int32       `json:"retryTimeMinutes" xml:"RetryTimeMinutes"`
+	RoleArn              string      `json:"roleArn" xml:"RoleArn"`
+}
+
 type Row struct {
 	ArchivedMessageId string                   `json:"archivedMessageId" xml:"ArchivedMessageId"`
 	Cc                string                   `json:"cc" xml:"Cc"`
@@ -773,6 +812,8 @@ type Row struct {
 	MessageId         string                   `json:"messageId" xml:"MessageId"`
 	ReceivedHeaders   EmailReceivedHeadersList `json:"receivedHeaders" xml:"ReceivedHeaders"`
 	ReceivedTimestamp time.Time                `json:"receivedTimestamp" xml:"ReceivedTimestamp"`
+	References        EmailReferencesList      `json:"references" xml:"References"`
+	ReplyTo           EmailReplyToList         `json:"replyTo" xml:"ReplyTo"`
 	SenderHostname    string                   `json:"senderHostname" xml:"SenderHostname"`
 	SenderIpAddress   string                   `json:"senderIpAddress" xml:"SenderIpAddress"`
 	SourceArn         string                   `json:"sourceArn" xml:"SourceArn"`
@@ -1029,9 +1070,15 @@ type AddressLists []*AddressList
 
 type ArchiveFilterConditions []interface{}
 
+type ArchiveThreadMessageList []*ArchiveThreadMessage
+
 type ArchivesList []*Archive
 
 type EmailReceivedHeadersList []string
+
+type EmailReferencesList []string
+
+type EmailReplyToList []string
 
 type ExportSummaryList []*ExportSummary
 
@@ -1087,6 +1134,8 @@ type TagList []*Tag
 
 type TrafficPolicyList []*TrafficPolicy
 
+type RuleSetFilter map[string]string
+
 type ArchiveBooleanToEvaluate interface{}
 
 type ArchiveFilterCondition interface{}
@@ -1114,6 +1163,8 @@ type NetworkConfiguration interface{}
 type PolicyCondition interface{}
 
 type RelayAuthentication interface{}
+
+type ReplyEngine interface{}
 
 type RuleAction interface{}
 

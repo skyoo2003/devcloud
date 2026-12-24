@@ -313,6 +313,12 @@ type GetDefaultScraperConfigurationResponse struct {
 	Configuration []byte `json:"configuration" xml:"configuration"`
 }
 
+type KafkaExporterConfiguration struct {
+	ClusterArn          string `json:"clusterArn" xml:"clusterArn"`
+	ConsumerGroupFilter string `json:"consumerGroupFilter" xml:"consumerGroupFilter"`
+	TopicFilter         string `json:"topicFilter" xml:"topicFilter"`
+}
+
 type LimitsPerLabelSet struct {
 	LabelSet LabelSet                `json:"labelSet" xml:"labelSet"`
 	Limits   *LimitsPerLabelSetEntry `json:"limits" xml:"limits"`

@@ -6,6 +6,22 @@ import (
 	"time"
 )
 
+type AccessContribution struct {
+	Actions       PermissionList     `json:"actions" xml:"Actions"`
+	Condition     *Condition         `json:"condition" xml:"Condition"`
+	IssuingSource string             `json:"issuingSource" xml:"IssuingSource"`
+	Principal     *DataLakePrincipal `json:"principal" xml:"Principal"`
+	Resource      *Resource          `json:"resource" xml:"Resource"`
+}
+
+type AccessDecision struct {
+	AuthorizedActions       PermissionList         `json:"authorizedActions" xml:"AuthorizedActions"`
+	ContributingGrants      AccessContributionList `json:"contributingGrants" xml:"ContributingGrants"`
+	ContributingRLSPolicies RLSContributionList    `json:"contributingRLSPolicies" xml:"ContributingRLSPolicies"`
+	Principal               *DataLakePrincipal     `json:"principal" xml:"Principal"`
+	SelectActionDetails     *SelectActionDetails   `json:"selectActionDetails" xml:"SelectActionDetails"`
+}
+
 type AddLFTagsToResourceRequest struct {
 	CatalogId string     `json:"catalogId" xml:"CatalogId"`
 	LFTags    LFTagsList `json:"lFTags" xml:"LFTags"`
@@ -26,6 +42,22 @@ type AddObjectInput struct {
 type AllRowsWildcard struct {
 }
 
+type AnalyzeAccessRequest struct {
+	ContextAttributes ContextAttributesList  `json:"contextAttributes" xml:"ContextAttributes"`
+	Groups            AnalyzeAccessGroupList `json:"groups" xml:"Groups"`
+	Principal         *DataLakePrincipal     `json:"principal" xml:"Principal"`
+	Resource          *Resource              `json:"resource" xml:"Resource"`
+}
+
+type AnalyzeAccessResponse struct {
+	AccessDecision *AccessDecision `json:"accessDecision" xml:"AccessDecision"`
+}
+
+type AnyResource struct {
+	CatalogId    string `json:"catalogId" xml:"CatalogId"`
+	ResourceType string `json:"resourceType" xml:"ResourceType"`
+}
+
 type AssumeDecoratedRoleWithSAMLRequest struct {
 	DurationSeconds int32  `json:"durationSeconds" xml:"DurationSeconds"`
 	PrincipalArn    string `json:"principalArn" xml:"PrincipalArn"`
@@ -38,6 +70,17 @@ type AssumeDecoratedRoleWithSAMLResponse struct {
 	Expiration      time.Time `json:"expiration" xml:"Expiration"`
 	SecretAccessKey string    `json:"secretAccessKey" xml:"SecretAccessKey"`
 	SessionToken    string    `json:"sessionToken" xml:"SessionToken"`
+}
+
+type AttachRLSPolicyRequest struct {
+	Condition  *Condition         `json:"condition" xml:"Condition"`
+	Name       string             `json:"name" xml:"Name"`
+	Principal  *DataLakePrincipal `json:"principal" xml:"Principal"`
+	Resource   *Resource          `json:"resource" xml:"Resource"`
+	SetDefault bool               `json:"setDefault" xml:"SetDefault"`
+}
+
+type AttachRLSPolicyResponse struct {
 }
 
 type AuditContext struct {
@@ -87,6 +130,16 @@ type CatalogResource struct {
 	Id string `json:"id" xml:"Id"`
 }
 
+type CellFilter struct {
+	ColumnName          string `json:"columnName" xml:"ColumnName"`
+	RowFilterExpression string `json:"rowFilterExpression" xml:"RowFilterExpression"`
+}
+
+type Column struct {
+	Name string `json:"name" xml:"Name"`
+	Type string `json:"type" xml:"Type"`
+}
+
 type ColumnLFTag struct {
 	LFTags LFTagsList `json:"lFTags" xml:"LFTags"`
 	Name   string     `json:"name" xml:"Name"`
@@ -106,6 +159,12 @@ type CommitTransactionResponse struct {
 
 type Condition struct {
 	Expression string `json:"expression" xml:"Expression"`
+}
+
+type ContextAttribute struct {
+	Key          string `json:"key" xml:"Key"`
+	ProviderType string `json:"providerType" xml:"ProviderType"`
+	Value        string `json:"value" xml:"Value"`
 }
 
 type CreateDataCellsFilterRequest struct {
@@ -155,6 +214,15 @@ type CreateLakeFormationOptInRequest struct {
 type CreateLakeFormationOptInResponse struct {
 }
 
+type CreateRLSPolicyRequest struct {
+	AttachmentColumns ColumnList `json:"attachmentColumns" xml:"AttachmentColumns"`
+	FilterExpression  string     `json:"filterExpression" xml:"FilterExpression"`
+	Name              string     `json:"name" xml:"Name"`
+}
+
+type CreateRLSPolicyResponse struct {
+}
+
 type DataCellsFilter struct {
 	ColumnNames    ColumnNames     `json:"columnNames" xml:"ColumnNames"`
 	ColumnWildcard *ColumnWildcard `json:"columnWildcard" xml:"ColumnWildcard"`
@@ -185,6 +253,7 @@ type DataLakeSettings struct {
 	CreateTableDefaultPermissions    PrincipalPermissionsList      `json:"createTableDefaultPermissions" xml:"CreateTableDefaultPermissions"`
 	DataLakeAdmins                   DataLakePrincipalList         `json:"dataLakeAdmins" xml:"DataLakeAdmins"`
 	ExternalDataFilteringAllowList   DataLakePrincipalList         `json:"externalDataFilteringAllowList" xml:"ExternalDataFilteringAllowList"`
+	IdpSettings                      *IdpSettings                  `json:"idpSettings" xml:"IdpSettings"`
 	Parameters                       ParametersMap                 `json:"parameters" xml:"Parameters"`
 	ReadOnlyAdmins                   DataLakePrincipalList         `json:"readOnlyAdmins" xml:"ReadOnlyAdmins"`
 	TrustedResourceOwners            TrustedResourceOwners         `json:"trustedResourceOwners" xml:"TrustedResourceOwners"`
@@ -259,6 +328,13 @@ type DeleteObjectsOnCancelRequest struct {
 type DeleteObjectsOnCancelResponse struct {
 }
 
+type DeleteRLSPolicyRequest struct {
+	Name string `json:"name" xml:"Name"`
+}
+
+type DeleteRLSPolicyResponse struct {
+}
+
 type DeregisterResourceRequest struct {
 	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
 }
@@ -294,6 +370,17 @@ type DescribeTransactionRequest struct {
 
 type DescribeTransactionResponse struct {
 	TransactionDescription *TransactionDescription `json:"transactionDescription" xml:"TransactionDescription"`
+}
+
+type DetachRLSPolicyRequest struct {
+	Condition     *Condition         `json:"condition" xml:"Condition"`
+	Name          string             `json:"name" xml:"Name"`
+	Principal     *DataLakePrincipal `json:"principal" xml:"Principal"`
+	RemoveDefault bool               `json:"removeDefault" xml:"RemoveDefault"`
+	Resource      *Resource          `json:"resource" xml:"Resource"`
+}
+
+type DetachRLSPolicyResponse struct {
 }
 
 type DetailsMap struct {
@@ -367,6 +454,16 @@ type GetEffectivePermissionsForPathResponse struct {
 	Permissions PrincipalResourcePermissionsList `json:"permissions" xml:"Permissions"`
 }
 
+type GetGlueFunctionSessionContextRequest struct {
+	DurationSeconds         int32           `json:"durationSeconds" xml:"DurationSeconds"`
+	UserDefinedFunctionArns ResourceArnList `json:"userDefinedFunctionArns" xml:"UserDefinedFunctionArns"`
+}
+
+type GetGlueFunctionSessionContextResponse struct {
+	Expiration       time.Time `json:"expiration" xml:"Expiration"`
+	SessionContextId string    `json:"sessionContextId" xml:"SessionContextId"`
+}
+
 type GetLFTagExpressionRequest struct {
 	CatalogId string `json:"catalogId" xml:"CatalogId"`
 	Name      string `json:"name" xml:"Name"`
@@ -409,6 +506,14 @@ type GetQueryStatisticsResponse struct {
 	QuerySubmissionTime time.Time            `json:"querySubmissionTime" xml:"QuerySubmissionTime"`
 }
 
+type GetRLSPolicyRequest struct {
+	Name string `json:"name" xml:"Name"`
+}
+
+type GetRLSPolicyResponse struct {
+	RLSPolicy *RLSPolicy `json:"rLSPolicy" xml:"RLSPolicy"`
+}
+
 type GetResourceLFTagsRequest struct {
 	CatalogId          string    `json:"catalogId" xml:"CatalogId"`
 	Resource           *Resource `json:"resource" xml:"Resource"`
@@ -448,6 +553,18 @@ type GetTemporaryDataLocationCredentialsResponse struct {
 	AccessibleDataLocations PathStringList        `json:"accessibleDataLocations" xml:"AccessibleDataLocations"`
 	Credentials             *TemporaryCredentials `json:"credentials" xml:"Credentials"`
 	CredentialsScope        string                `json:"credentialsScope" xml:"CredentialsScope"`
+}
+
+type GetTemporaryGlueFunctionCredentialsRequest struct {
+	AuditContext           *AuditContext `json:"auditContext" xml:"AuditContext"`
+	UserDefinedFunctionArn string        `json:"userDefinedFunctionArn" xml:"UserDefinedFunctionArn"`
+}
+
+type GetTemporaryGlueFunctionCredentialsResponse struct {
+	AccessKeyId     string    `json:"accessKeyId" xml:"AccessKeyId"`
+	Expiration      time.Time `json:"expiration" xml:"Expiration"`
+	SecretAccessKey string    `json:"secretAccessKey" xml:"SecretAccessKey"`
+	SessionToken    string    `json:"sessionToken" xml:"SessionToken"`
 }
 
 type GetTemporaryGluePartitionCredentialsRequest struct {
@@ -516,6 +633,11 @@ type GrantPermissionsRequest struct {
 }
 
 type GrantPermissionsResponse struct {
+}
+
+type IdpSettings struct {
+	Scope            IdpScopeList `json:"scope" xml:"Scope"`
+	UseIAMRoleGrants bool         `json:"useIAMRoleGrants" xml:"UseIAMRoleGrants"`
 }
 
 type LFTag struct {
@@ -628,6 +750,29 @@ type ListPermissionsResponse struct {
 	PrincipalResourcePermissions PrincipalResourcePermissionsList `json:"principalResourcePermissions" xml:"PrincipalResourcePermissions"`
 }
 
+type ListRLSPoliciesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListRLSPoliciesResponse struct {
+	NextToken   string        `json:"nextToken" xml:"NextToken"`
+	RLSPolicies RLSPolicyList `json:"rLSPolicies" xml:"RLSPolicies"`
+}
+
+type ListRLSPolicyAttachmentsRequest struct {
+	MaxResults int32              `json:"maxResults" xml:"MaxResults"`
+	NextToken  string             `json:"nextToken" xml:"NextToken"`
+	PolicyName string             `json:"policyName" xml:"PolicyName"`
+	Principal  *DataLakePrincipal `json:"principal" xml:"Principal"`
+	Resource   *Resource          `json:"resource" xml:"Resource"`
+}
+
+type ListRLSPolicyAttachmentsResponse struct {
+	NextToken            string                  `json:"nextToken" xml:"NextToken"`
+	RLSPolicyAttachments RLSPolicyAttachmentList `json:"rLSPolicyAttachments" xml:"RLSPolicyAttachments"`
+}
+
 type ListResourcesRequest struct {
 	FilterConditionList FilterConditionList `json:"filterConditionList" xml:"FilterConditionList"`
 	MaxResults          int32               `json:"maxResults" xml:"MaxResults"`
@@ -721,6 +866,37 @@ type QuerySessionContext struct {
 	QueryStartTime       time.Time            `json:"queryStartTime" xml:"QueryStartTime"`
 }
 
+type RLSContribution struct {
+	Condition     *Condition         `json:"condition" xml:"Condition"`
+	IssuingSource string             `json:"issuingSource" xml:"IssuingSource"`
+	PolicyName    string             `json:"policyName" xml:"PolicyName"`
+	Principal     *DataLakePrincipal `json:"principal" xml:"Principal"`
+	Resource      *Resource          `json:"resource" xml:"Resource"`
+}
+
+type RLSPolicy struct {
+	AttachmentColumns ColumnList `json:"attachmentColumns" xml:"AttachmentColumns"`
+	CatalogId         string     `json:"catalogId" xml:"CatalogId"`
+	FilterExpression  string     `json:"filterExpression" xml:"FilterExpression"`
+	Name              string     `json:"name" xml:"Name"`
+	Status            string     `json:"status" xml:"Status"`
+	StatusReason      string     `json:"statusReason" xml:"StatusReason"`
+}
+
+type RLSPolicyAttachment struct {
+	CatalogId        string             `json:"catalogId" xml:"CatalogId"`
+	Condition        *Condition         `json:"condition" xml:"Condition"`
+	DefaultRLSPolicy bool               `json:"defaultRLSPolicy" xml:"DefaultRLSPolicy"`
+	PolicyName       string             `json:"policyName" xml:"PolicyName"`
+	Principal        *DataLakePrincipal `json:"principal" xml:"Principal"`
+	Resource         *Resource          `json:"resource" xml:"Resource"`
+}
+
+type RLSPolicyResource struct {
+	CatalogId string `json:"catalogId" xml:"CatalogId"`
+	Name      string `json:"name" xml:"Name"`
+}
+
 type RedshiftConnect struct {
 	Authorization string `json:"authorization" xml:"Authorization"`
 }
@@ -749,15 +925,18 @@ type RemoveLFTagsFromResourceResponse struct {
 }
 
 type Resource struct {
-	Catalog          *CatalogResource          `json:"catalog" xml:"Catalog"`
-	DataCellsFilter  *DataCellsFilterResource  `json:"dataCellsFilter" xml:"DataCellsFilter"`
-	DataLocation     *DataLocationResource     `json:"dataLocation" xml:"DataLocation"`
-	Database         *DatabaseResource         `json:"database" xml:"Database"`
-	LFTag            *LFTagKeyResource         `json:"lFTag" xml:"LFTag"`
-	LFTagExpression  *LFTagExpressionResource  `json:"lFTagExpression" xml:"LFTagExpression"`
-	LFTagPolicy      *LFTagPolicyResource      `json:"lFTagPolicy" xml:"LFTagPolicy"`
-	Table            *TableResource            `json:"table" xml:"Table"`
-	TableWithColumns *TableWithColumnsResource `json:"tableWithColumns" xml:"TableWithColumns"`
+	AnyResource         *AnyResource                 `json:"anyResource" xml:"AnyResource"`
+	Catalog             *CatalogResource             `json:"catalog" xml:"Catalog"`
+	DataCellsFilter     *DataCellsFilterResource     `json:"dataCellsFilter" xml:"DataCellsFilter"`
+	DataLocation        *DataLocationResource        `json:"dataLocation" xml:"DataLocation"`
+	Database            *DatabaseResource            `json:"database" xml:"Database"`
+	LFTag               *LFTagKeyResource            `json:"lFTag" xml:"LFTag"`
+	LFTagExpression     *LFTagExpressionResource     `json:"lFTagExpression" xml:"LFTagExpression"`
+	LFTagPolicy         *LFTagPolicyResource         `json:"lFTagPolicy" xml:"LFTagPolicy"`
+	RLSPolicy           *RLSPolicyResource           `json:"rLSPolicy" xml:"RLSPolicy"`
+	Table               *TableResource               `json:"table" xml:"Table"`
+	TableWithColumns    *TableWithColumnsResource    `json:"tableWithColumns" xml:"TableWithColumns"`
+	UserDefinedFunction *UserDefinedFunctionResource `json:"userDefinedFunction" xml:"UserDefinedFunction"`
 }
 
 type ResourceInfo struct {
@@ -810,6 +989,12 @@ type SearchTablesByLFTagsRequest struct {
 type SearchTablesByLFTagsResponse struct {
 	NextToken string          `json:"nextToken" xml:"NextToken"`
 	TableList TableLFTagsList `json:"tableList" xml:"TableList"`
+}
+
+type SelectActionDetails struct {
+	AuthorizedColumns ColumnNames `json:"authorizedColumns" xml:"AuthorizedColumns"`
+	CellFilters       CellFilters `json:"cellFilters" xml:"CellFilters"`
+	RowFilter         *RowFilter  `json:"rowFilter" xml:"RowFilter"`
 }
 
 type StartQueryPlanningRequest struct {
@@ -925,6 +1110,14 @@ type UpdateLakeFormationIdentityCenterConfigurationRequest struct {
 type UpdateLakeFormationIdentityCenterConfigurationResponse struct {
 }
 
+type UpdateRLSPolicyRequest struct {
+	FilterExpression string `json:"filterExpression" xml:"FilterExpression"`
+	Name             string `json:"name" xml:"Name"`
+}
+
+type UpdateRLSPolicyResponse struct {
+}
+
 type UpdateResourceRequest struct {
 	ExpectedResourceOwnerAccount string `json:"expectedResourceOwnerAccount" xml:"ExpectedResourceOwnerAccount"`
 	HybridAccessEnabled          bool   `json:"hybridAccessEnabled" xml:"HybridAccessEnabled"`
@@ -958,6 +1151,16 @@ type UpdateTableStorageOptimizerResponse struct {
 	Result string `json:"result" xml:"Result"`
 }
 
+type UserDefinedFunctionResource struct {
+	CatalogId                   string                       `json:"catalogId" xml:"CatalogId"`
+	DatabaseName                string                       `json:"databaseName" xml:"DatabaseName"`
+	Name                        string                       `json:"name" xml:"Name"`
+	UserDefinedFunctionWildcard *UserDefinedFunctionWildcard `json:"userDefinedFunctionWildcard" xml:"UserDefinedFunctionWildcard"`
+}
+
+type UserDefinedFunctionWildcard struct {
+}
+
 type VirtualObject struct {
 	ETag string `json:"eTag" xml:"ETag"`
 	Uri  string `json:"uri" xml:"Uri"`
@@ -974,15 +1177,25 @@ type WriteOperation struct {
 	DeleteObject *DeleteObjectInput `json:"deleteObject" xml:"DeleteObject"`
 }
 
+type AccessContributionList []*AccessContribution
+
+type AnalyzeAccessGroupList []string
+
 type AuthorizedSessionTagValueList []string
 
 type BatchPermissionsFailureList []*BatchPermissionsFailureEntry
 
 type BatchPermissionsRequestEntryList []*BatchPermissionsRequestEntry
 
+type CellFilters []*CellFilter
+
 type ColumnLFTagsList []*ColumnLFTag
 
+type ColumnList []*Column
+
 type ColumnNames []string
+
+type ContextAttributesList []*ContextAttribute
 
 type DataCellsFilterList []*DataCellsFilter
 
@@ -993,6 +1206,8 @@ type DatabaseLFTagsList []*TaggedDatabase
 type Expression []*LFTag
 
 type FilterConditionList []*FilterCondition
+
+type IdpScopeList []*DataLakePrincipal
 
 type LFTagErrors []*LFTagError
 
@@ -1016,7 +1231,15 @@ type PrincipalPermissionsList []*PrincipalPermissions
 
 type PrincipalResourcePermissionsList []*PrincipalResourcePermissions
 
+type RLSContributionList []*RLSContribution
+
+type RLSPolicyAttachmentList []*RLSPolicyAttachment
+
+type RLSPolicyList []*RLSPolicy
+
 type RedshiftServiceIntegrations []interface{}
+
+type ResourceArnList []string
 
 type ResourceInfoList []*ResourceInfo
 

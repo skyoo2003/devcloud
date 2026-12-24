@@ -19,6 +19,7 @@ type AcceptLinkResponse struct {
 	ConnectivityType   string                  `json:"connectivityType" xml:"connectivityType"`
 	CreatedAt          time.Time               `json:"createdAt" xml:"createdAt"`
 	Direction          string                  `json:"direction" xml:"direction"`
+	ErrorDetails       ErrorDetails            `json:"errorDetails" xml:"errorDetails"`
 	FlowModules        ModuleConfigurationList `json:"flowModules" xml:"flowModules"`
 	GatewayId          string                  `json:"gatewayId" xml:"gatewayId"`
 	LinkId             string                  `json:"linkId" xml:"linkId"`
@@ -45,6 +46,22 @@ type AutoScalingGroupsConfiguration struct {
 	AutoScalingGroupNames AutoScalingGroupNameList `json:"autoScalingGroupNames" xml:"autoScalingGroupNames"`
 	HealthCheckConfig     *HealthCheckConfig       `json:"healthCheckConfig" xml:"healthCheckConfig"`
 	RoleArn               string                   `json:"roleArn" xml:"roleArn"`
+}
+
+type AvailableModuleSummary struct {
+	MarketplaceProductId string `json:"marketplaceProductId" xml:"marketplaceProductId"`
+	ModuleArn            string `json:"moduleArn" xml:"moduleArn"`
+	ModuleId             string `json:"moduleId" xml:"moduleId"`
+	ModuleName           string `json:"moduleName" xml:"moduleName"`
+	SubscriptionStatus   string `json:"subscriptionStatus" xml:"subscriptionStatus"`
+	SubscriptionType     string `json:"subscriptionType" xml:"subscriptionType"`
+}
+
+type AvailableModuleVersionSummary struct {
+	CreatedAt        time.Time `json:"createdAt" xml:"createdAt"`
+	ModuleVersionArn string    `json:"moduleVersionArn" xml:"moduleVersionArn"`
+	Status           string    `json:"status" xml:"status"`
+	Version          string    `json:"version" xml:"version"`
 }
 
 type CertificateAssociationSummary struct {
@@ -85,6 +102,7 @@ type CreateLinkResponse struct {
 	CreatedAt          time.Time               `json:"createdAt" xml:"createdAt"`
 	CustomerProvidedId string                  `json:"customerProvidedId" xml:"customerProvidedId"`
 	Direction          string                  `json:"direction" xml:"direction"`
+	ErrorDetails       ErrorDetails            `json:"errorDetails" xml:"errorDetails"`
 	FlowModules        ModuleConfigurationList `json:"flowModules" xml:"flowModules"`
 	GatewayId          string                  `json:"gatewayId" xml:"gatewayId"`
 	LinkId             string                  `json:"linkId" xml:"linkId"`
@@ -244,6 +262,12 @@ type EksEndpointsConfiguration struct {
 	RoleArn                            string `json:"roleArn" xml:"roleArn"`
 }
 
+type ErrorDetail struct {
+	Code        string            `json:"code" xml:"code"`
+	Message     string            `json:"message" xml:"message"`
+	ResourceIds AwsResourceIdList `json:"resourceIds" xml:"resourceIds"`
+}
+
 type Filter struct {
 	Criteria FilterCriteria `json:"criteria" xml:"criteria"`
 }
@@ -253,17 +277,69 @@ type FilterCriterion struct {
 	Values ValueList `json:"values" xml:"values"`
 }
 
+type Flow struct {
+	Name     string      `json:"name" xml:"name"`
+	Pipeline interface{} `json:"pipeline" xml:"pipeline"`
+}
+
+type FlowModule struct {
+	ActivationPercentage float32            `json:"activationPercentage" xml:"activationPercentage"`
+	ConfigurationValues  string             `json:"configurationValues" xml:"configurationValues"`
+	FailureMode          string             `json:"failureMode" xml:"failureMode"`
+	ModuleVersionArn     string             `json:"moduleVersionArn" xml:"moduleVersionArn"`
+	Name                 string             `json:"name" xml:"name"`
+	SelectedActions      SelectedActionList `json:"selectedActions" xml:"selectedActions"`
+}
+
+type FlowPhase struct {
+	Modules FlowModuleList `json:"modules" xml:"modules"`
+}
+
+type GetAvailableModuleRequest struct {
+	ModuleId string `json:"moduleId" xml:"moduleId"`
+}
+
+type GetAvailableModuleResponse struct {
+	CreatedAt            time.Time `json:"createdAt" xml:"createdAt"`
+	Description          string    `json:"description" xml:"description"`
+	MarketplaceProductId string    `json:"marketplaceProductId" xml:"marketplaceProductId"`
+	ModuleArn            string    `json:"moduleArn" xml:"moduleArn"`
+	ModuleId             string    `json:"moduleId" xml:"moduleId"`
+	ModuleName           string    `json:"moduleName" xml:"moduleName"`
+	SubscriptionStatus   string    `json:"subscriptionStatus" xml:"subscriptionStatus"`
+	SubscriptionType     string    `json:"subscriptionType" xml:"subscriptionType"`
+}
+
+type GetAvailableModuleVersionRequest struct {
+	ModuleId string `json:"moduleId" xml:"moduleId"`
+	Version  string `json:"version" xml:"version"`
+}
+
+type GetAvailableModuleVersionResponse struct {
+	ConfigurableActions ConfigurableActionList `json:"configurableActions" xml:"configurableActions"`
+	ConfigurationSchema string                 `json:"configurationSchema" xml:"configurationSchema"`
+	CreatedAt           time.Time              `json:"createdAt" xml:"createdAt"`
+	ModuleId            string                 `json:"moduleId" xml:"moduleId"`
+	ModuleVersionArn    string                 `json:"moduleVersionArn" xml:"moduleVersionArn"`
+	Permissions         ModulePermissionList   `json:"permissions" xml:"permissions"`
+	ReleaseNotes        string                 `json:"releaseNotes" xml:"releaseNotes"`
+	Status              string                 `json:"status" xml:"status"`
+	UpdatedAt           time.Time              `json:"updatedAt" xml:"updatedAt"`
+	Version             string                 `json:"version" xml:"version"`
+}
+
 type GetCertificateAssociationRequest struct {
 	AcmCertificateArn string `json:"acmCertificateArn" xml:"acmCertificateArn"`
 	GatewayId         string `json:"gatewayId" xml:"gatewayId"`
 }
 
 type GetCertificateAssociationResponse struct {
-	AcmCertificateArn string    `json:"acmCertificateArn" xml:"acmCertificateArn"`
-	AssociatedAt      time.Time `json:"associatedAt" xml:"associatedAt"`
-	GatewayId         string    `json:"gatewayId" xml:"gatewayId"`
-	Status            string    `json:"status" xml:"status"`
-	UpdatedAt         time.Time `json:"updatedAt" xml:"updatedAt"`
+	AcmCertificateArn string       `json:"acmCertificateArn" xml:"acmCertificateArn"`
+	AssociatedAt      time.Time    `json:"associatedAt" xml:"associatedAt"`
+	ErrorDetails      ErrorDetails `json:"errorDetails" xml:"errorDetails"`
+	GatewayId         string       `json:"gatewayId" xml:"gatewayId"`
+	Status            string       `json:"status" xml:"status"`
+	UpdatedAt         time.Time    `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetInboundExternalLinkRequest struct {
@@ -276,9 +352,12 @@ type GetInboundExternalLinkResponse struct {
 	ConnectivityType   string                  `json:"connectivityType" xml:"connectivityType"`
 	CreatedAt          time.Time               `json:"createdAt" xml:"createdAt"`
 	DomainName         string                  `json:"domainName" xml:"domainName"`
+	ErrorDetails       ErrorDetails            `json:"errorDetails" xml:"errorDetails"`
 	FlowModules        ModuleConfigurationList `json:"flowModules" xml:"flowModules"`
+	Flows              FlowList                `json:"flows" xml:"flows"`
 	GatewayId          string                  `json:"gatewayId" xml:"gatewayId"`
 	LinkId             string                  `json:"linkId" xml:"linkId"`
+	LockToken          string                  `json:"lockToken" xml:"lockToken"`
 	LogSettings        *LinkLogSettings        `json:"logSettings" xml:"logSettings"`
 	PendingFlowModules ModuleConfigurationList `json:"pendingFlowModules" xml:"pendingFlowModules"`
 	Status             string                  `json:"status" xml:"status"`
@@ -296,10 +375,13 @@ type GetLinkResponse struct {
 	ConnectivityType     string                  `json:"connectivityType" xml:"connectivityType"`
 	CreatedAt            time.Time               `json:"createdAt" xml:"createdAt"`
 	Direction            string                  `json:"direction" xml:"direction"`
+	ErrorDetails         ErrorDetails            `json:"errorDetails" xml:"errorDetails"`
 	FlowModules          ModuleConfigurationList `json:"flowModules" xml:"flowModules"`
+	Flows                FlowList                `json:"flows" xml:"flows"`
 	GatewayId            string                  `json:"gatewayId" xml:"gatewayId"`
 	HttpResponderAllowed bool                    `json:"httpResponderAllowed" xml:"httpResponderAllowed"`
 	LinkId               string                  `json:"linkId" xml:"linkId"`
+	LockToken            string                  `json:"lockToken" xml:"lockToken"`
 	LogSettings          *LinkLogSettings        `json:"logSettings" xml:"logSettings"`
 	PeerGatewayId        string                  `json:"peerGatewayId" xml:"peerGatewayId"`
 	PendingFlowModules   ModuleConfigurationList `json:"pendingFlowModules" xml:"pendingFlowModules"`
@@ -316,15 +398,16 @@ type GetLinkRoutingRuleRequest struct {
 }
 
 type GetLinkRoutingRuleResponse struct {
-	Conditions *RuleCondition `json:"conditions" xml:"conditions"`
-	CreatedAt  time.Time      `json:"createdAt" xml:"createdAt"`
-	GatewayId  string         `json:"gatewayId" xml:"gatewayId"`
-	LinkId     string         `json:"linkId" xml:"linkId"`
-	Priority   int32          `json:"priority" xml:"priority"`
-	RuleId     string         `json:"ruleId" xml:"ruleId"`
-	Status     string         `json:"status" xml:"status"`
-	Tags       TagsMap        `json:"tags" xml:"tags"`
-	UpdatedAt  time.Time      `json:"updatedAt" xml:"updatedAt"`
+	Conditions   *RuleCondition `json:"conditions" xml:"conditions"`
+	CreatedAt    time.Time      `json:"createdAt" xml:"createdAt"`
+	ErrorDetails ErrorDetails   `json:"errorDetails" xml:"errorDetails"`
+	GatewayId    string         `json:"gatewayId" xml:"gatewayId"`
+	LinkId       string         `json:"linkId" xml:"linkId"`
+	Priority     int32          `json:"priority" xml:"priority"`
+	RuleId       string         `json:"ruleId" xml:"ruleId"`
+	Status       string         `json:"status" xml:"status"`
+	Tags         TagsMap        `json:"tags" xml:"tags"`
+	UpdatedAt    time.Time      `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetOutboundExternalLinkRequest struct {
@@ -336,9 +419,12 @@ type GetOutboundExternalLinkResponse struct {
 	Attributes         *LinkAttributes         `json:"attributes" xml:"attributes"`
 	ConnectivityType   string                  `json:"connectivityType" xml:"connectivityType"`
 	CreatedAt          time.Time               `json:"createdAt" xml:"createdAt"`
+	ErrorDetails       ErrorDetails            `json:"errorDetails" xml:"errorDetails"`
 	FlowModules        ModuleConfigurationList `json:"flowModules" xml:"flowModules"`
+	Flows              FlowList                `json:"flows" xml:"flows"`
 	GatewayId          string                  `json:"gatewayId" xml:"gatewayId"`
 	LinkId             string                  `json:"linkId" xml:"linkId"`
+	LockToken          string                  `json:"lockToken" xml:"lockToken"`
 	LogSettings        *LinkLogSettings        `json:"logSettings" xml:"logSettings"`
 	PendingFlowModules ModuleConfigurationList `json:"pendingFlowModules" xml:"pendingFlowModules"`
 	PublicEndpoint     string                  `json:"publicEndpoint" xml:"publicEndpoint"`
@@ -356,6 +442,7 @@ type GetRequesterGatewayResponse struct {
 	CreatedAt        time.Time           `json:"createdAt" xml:"createdAt"`
 	Description      string              `json:"description" xml:"description"`
 	DomainName       string              `json:"domainName" xml:"domainName"`
+	ErrorDetails     ErrorDetails        `json:"errorDetails" xml:"errorDetails"`
 	GatewayId        string              `json:"gatewayId" xml:"gatewayId"`
 	SecurityGroupIds SecurityGroupIdList `json:"securityGroupIds" xml:"securityGroupIds"`
 	Status           string              `json:"status" xml:"status"`
@@ -376,6 +463,7 @@ type GetResponderGatewayResponse struct {
 	CreatedAt                    time.Time                `json:"createdAt" xml:"createdAt"`
 	Description                  string                   `json:"description" xml:"description"`
 	DomainName                   string                   `json:"domainName" xml:"domainName"`
+	ErrorDetails                 ErrorDetails             `json:"errorDetails" xml:"errorDetails"`
 	ExternalInboundEndpoint      string                   `json:"externalInboundEndpoint" xml:"externalInboundEndpoint"`
 	GatewayId                    string                   `json:"gatewayId" xml:"gatewayId"`
 	GatewayType                  string                   `json:"gatewayType" xml:"gatewayType"`
@@ -392,6 +480,15 @@ type GetResponderGatewayResponse struct {
 	TrustStoreConfiguration      *TrustStoreConfiguration `json:"trustStoreConfiguration" xml:"trustStoreConfiguration"`
 	UpdatedAt                    time.Time                `json:"updatedAt" xml:"updatedAt"`
 	VpcId                        string                   `json:"vpcId" xml:"vpcId"`
+}
+
+type GetUpdateRequest struct {
+	GatewayId string `json:"gatewayId" xml:"gatewayId"`
+	UpdateId  string `json:"updateId" xml:"updateId"`
+}
+
+type GetUpdateResponse struct {
+	Update *Update `json:"update" xml:"update"`
 }
 
 type HeaderTagAction struct {
@@ -424,17 +521,51 @@ type LinkAttributes struct {
 	ResponderErrorMasking ResponderErrorMasking `json:"responderErrorMasking" xml:"responderErrorMasking"`
 }
 
+type LinkConfigParameters struct {
+	LogSettings     *LinkLogSettings `json:"logSettings" xml:"logSettings"`
+	TimeoutInMillis int64            `json:"timeoutInMillis" xml:"timeoutInMillis"`
+}
+
 type LinkLogSettings struct {
 	ApplicationLogs *LinkApplicationLogConfiguration `json:"applicationLogs" xml:"applicationLogs"`
 }
 
 type LinkRoutingRuleSummary struct {
-	Conditions *RuleCondition `json:"conditions" xml:"conditions"`
-	CreatedAt  time.Time      `json:"createdAt" xml:"createdAt"`
-	Priority   int32          `json:"priority" xml:"priority"`
-	RuleId     string         `json:"ruleId" xml:"ruleId"`
-	Status     string         `json:"status" xml:"status"`
-	UpdatedAt  time.Time      `json:"updatedAt" xml:"updatedAt"`
+	Conditions   *RuleCondition `json:"conditions" xml:"conditions"`
+	CreatedAt    time.Time      `json:"createdAt" xml:"createdAt"`
+	ErrorDetails ErrorDetails   `json:"errorDetails" xml:"errorDetails"`
+	Priority     int32          `json:"priority" xml:"priority"`
+	RuleId       string         `json:"ruleId" xml:"ruleId"`
+	Status       string         `json:"status" xml:"status"`
+	UpdatedAt    time.Time      `json:"updatedAt" xml:"updatedAt"`
+}
+
+type LinkTarget struct {
+	LinkId string `json:"linkId" xml:"linkId"`
+}
+
+type ListAvailableModuleVersionsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	ModuleId   string `json:"moduleId" xml:"moduleId"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	Status     string `json:"status" xml:"status"`
+}
+
+type ListAvailableModuleVersionsResponse struct {
+	ModuleId  string                            `json:"moduleId" xml:"moduleId"`
+	NextToken string                            `json:"nextToken" xml:"nextToken"`
+	Versions  AvailableModuleVersionSummaryList `json:"versions" xml:"versions"`
+}
+
+type ListAvailableModulesRequest struct {
+	MaxResults       int32  `json:"maxResults" xml:"maxResults"`
+	NextToken        string `json:"nextToken" xml:"nextToken"`
+	SubscriptionType string `json:"subscriptionType" xml:"subscriptionType"`
+}
+
+type ListAvailableModulesResponse struct {
+	Modules   AvailableModuleSummaryList `json:"modules" xml:"modules"`
+	NextToken string                     `json:"nextToken" xml:"nextToken"`
 }
 
 type ListCertificateAssociationsRequest struct {
@@ -476,6 +607,7 @@ type ListLinksResponseStructure struct {
 	ConnectivityType   string                  `json:"connectivityType" xml:"connectivityType"`
 	CreatedAt          time.Time               `json:"createdAt" xml:"createdAt"`
 	Direction          string                  `json:"direction" xml:"direction"`
+	ErrorDetails       ErrorDetails            `json:"errorDetails" xml:"errorDetails"`
 	FlowModules        ModuleConfigurationList `json:"flowModules" xml:"flowModules"`
 	GatewayId          string                  `json:"gatewayId" xml:"gatewayId"`
 	LinkId             string                  `json:"linkId" xml:"linkId"`
@@ -516,6 +648,21 @@ type ListTagsForResourceResponse struct {
 	Tags TagsMap `json:"tags" xml:"tags"`
 }
 
+type ListUpdatesRequest struct {
+	GatewayId  string `json:"gatewayId" xml:"gatewayId"`
+	LinkId     string `json:"linkId" xml:"linkId"`
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	RuleId     string `json:"ruleId" xml:"ruleId"`
+	Status     string `json:"status" xml:"status"`
+	Type       string `json:"type" xml:"type"`
+}
+
+type ListUpdatesResponse struct {
+	NextToken string            `json:"nextToken" xml:"nextToken"`
+	Updates   UpdateSummaryList `json:"updates" xml:"updates"`
+}
+
 type ListenerConfig struct {
 	Protocols ProtocolList `json:"protocols" xml:"protocols"`
 }
@@ -544,6 +691,25 @@ type OpenRtbAttributeModuleParameters struct {
 	HoldbackPercentage  float32             `json:"holdbackPercentage" xml:"holdbackPercentage"`
 }
 
+type PhasedPipeline struct {
+	Phases FlowPhaseList `json:"phases" xml:"phases"`
+}
+
+type PutLinkFlowsRequest struct {
+	ClientToken string   `json:"clientToken" xml:"clientToken"`
+	Flows       FlowList `json:"flows" xml:"flows"`
+	GatewayId   string   `json:"gatewayId" xml:"gatewayId"`
+	LinkId      string   `json:"linkId" xml:"linkId"`
+	LockToken   string   `json:"lockToken" xml:"lockToken"`
+}
+
+type PutLinkFlowsResponse struct {
+	GatewayId string `json:"gatewayId" xml:"gatewayId"`
+	LinkId    string `json:"linkId" xml:"linkId"`
+	Status    string `json:"status" xml:"status"`
+	UpdateId  string `json:"updateId" xml:"updateId"`
+}
+
 type QueryStringKeyValuePair struct {
 	Key   string `json:"key" xml:"key"`
 	Value string `json:"value" xml:"value"`
@@ -563,6 +729,7 @@ type RejectLinkResponse struct {
 	ConnectivityType   string                  `json:"connectivityType" xml:"connectivityType"`
 	CreatedAt          time.Time               `json:"createdAt" xml:"createdAt"`
 	Direction          string                  `json:"direction" xml:"direction"`
+	ErrorDetails       ErrorDetails            `json:"errorDetails" xml:"errorDetails"`
 	FlowModules        ModuleConfigurationList `json:"flowModules" xml:"flowModules"`
 	GatewayId          string                  `json:"gatewayId" xml:"gatewayId"`
 	LinkId             string                  `json:"linkId" xml:"linkId"`
@@ -580,6 +747,27 @@ type ResponderErrorMaskingForHttpCode struct {
 	ResponseLoggingPercentage float32                           `json:"responseLoggingPercentage" xml:"responseLoggingPercentage"`
 }
 
+type ResponderGatewayConfigParameters struct {
+	ClientRoutingPolicy          string                   `json:"clientRoutingPolicy" xml:"clientRoutingPolicy"`
+	Description                  string                   `json:"description" xml:"description"`
+	DomainName                   string                   `json:"domainName" xml:"domainName"`
+	ListenerConfig               *ListenerConfig          `json:"listenerConfig" xml:"listenerConfig"`
+	ManagedEndpointConfiguration interface{}              `json:"managedEndpointConfiguration" xml:"managedEndpointConfiguration"`
+	Port                         int32                    `json:"port" xml:"port"`
+	Protocol                     string                   `json:"protocol" xml:"protocol"`
+	TrustStoreConfiguration      *TrustStoreConfiguration `json:"trustStoreConfiguration" xml:"trustStoreConfiguration"`
+}
+
+type RoutingRuleParameters struct {
+	Conditions *RuleCondition `json:"conditions" xml:"conditions"`
+	Priority   int32          `json:"priority" xml:"priority"`
+}
+
+type RoutingRuleTarget struct {
+	LinkId string `json:"linkId" xml:"linkId"`
+	RuleId string `json:"ruleId" xml:"ruleId"`
+}
+
 type RuleCondition struct {
 	HostHeader         string                   `json:"hostHeader" xml:"hostHeader"`
 	HostHeaderWildcard string                   `json:"hostHeaderWildcard" xml:"hostHeaderWildcard"`
@@ -587,6 +775,10 @@ type RuleCondition struct {
 	PathPrefix         string                   `json:"pathPrefix" xml:"pathPrefix"`
 	QueryStringEquals  *QueryStringKeyValuePair `json:"queryStringEquals" xml:"queryStringEquals"`
 	QueryStringExists  string                   `json:"queryStringExists" xml:"queryStringExists"`
+}
+
+type SequentialPipeline struct {
+	Modules FlowModuleList `json:"modules" xml:"modules"`
 }
 
 type TagResourceRequest struct {
@@ -609,6 +801,16 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type Update struct {
+	CreatedAt    time.Time    `json:"createdAt" xml:"createdAt"`
+	ErrorDetails ErrorDetails `json:"errorDetails" xml:"errorDetails"`
+	Parameters   interface{}  `json:"parameters" xml:"parameters"`
+	Status       string       `json:"status" xml:"status"`
+	Target       interface{}  `json:"target" xml:"target"`
+	Type         string       `json:"type" xml:"type"`
+	UpdateId     string       `json:"updateId" xml:"updateId"`
+}
+
 type UpdateLinkModuleFlowRequest struct {
 	ClientToken string                  `json:"clientToken" xml:"clientToken"`
 	GatewayId   string                  `json:"gatewayId" xml:"gatewayId"`
@@ -620,9 +822,11 @@ type UpdateLinkModuleFlowResponse struct {
 	GatewayId string `json:"gatewayId" xml:"gatewayId"`
 	LinkId    string `json:"linkId" xml:"linkId"`
 	Status    string `json:"status" xml:"status"`
+	UpdateId  string `json:"updateId" xml:"updateId"`
 }
 
 type UpdateLinkRequest struct {
+	ClientToken     string           `json:"clientToken" xml:"clientToken"`
 	GatewayId       string           `json:"gatewayId" xml:"gatewayId"`
 	LinkId          string           `json:"linkId" xml:"linkId"`
 	LogSettings     *LinkLogSettings `json:"logSettings" xml:"logSettings"`
@@ -630,21 +834,24 @@ type UpdateLinkRequest struct {
 }
 
 type UpdateLinkResponse struct {
-	LinkId string `json:"linkId" xml:"linkId"`
-	Status string `json:"status" xml:"status"`
+	LinkId   string `json:"linkId" xml:"linkId"`
+	Status   string `json:"status" xml:"status"`
+	UpdateId string `json:"updateId" xml:"updateId"`
 }
 
 type UpdateLinkRoutingRuleRequest struct {
-	Conditions *RuleCondition `json:"conditions" xml:"conditions"`
-	GatewayId  string         `json:"gatewayId" xml:"gatewayId"`
-	LinkId     string         `json:"linkId" xml:"linkId"`
-	Priority   int32          `json:"priority" xml:"priority"`
-	RuleId     string         `json:"ruleId" xml:"ruleId"`
+	ClientToken string         `json:"clientToken" xml:"clientToken"`
+	Conditions  *RuleCondition `json:"conditions" xml:"conditions"`
+	GatewayId   string         `json:"gatewayId" xml:"gatewayId"`
+	LinkId      string         `json:"linkId" xml:"linkId"`
+	Priority    int32          `json:"priority" xml:"priority"`
+	RuleId      string         `json:"ruleId" xml:"ruleId"`
 }
 
 type UpdateLinkRoutingRuleResponse struct {
 	RuleId    string    `json:"ruleId" xml:"ruleId"`
 	Status    string    `json:"status" xml:"status"`
+	UpdateId  string    `json:"updateId" xml:"updateId"`
 	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
@@ -676,19 +883,43 @@ type UpdateResponderGatewayResponse struct {
 	ClientRoutingPolicy string `json:"clientRoutingPolicy" xml:"clientRoutingPolicy"`
 	GatewayId           string `json:"gatewayId" xml:"gatewayId"`
 	Status              string `json:"status" xml:"status"`
+	UpdateId            string `json:"updateId" xml:"updateId"`
+}
+
+type UpdateSummary struct {
+	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+	Status    string    `json:"status" xml:"status"`
+	Type      string    `json:"type" xml:"type"`
+	UpdateId  string    `json:"updateId" xml:"updateId"`
 }
 
 type AutoScalingGroupNameList []string
+
+type AvailableModuleSummaryList []*AvailableModuleSummary
+
+type AvailableModuleVersionSummaryList []*AvailableModuleVersionSummary
+
+type AwsResourceIdList []string
 
 type CertificateAssociationSummaryList []*CertificateAssociationSummary
 
 type CertificateAuthorityCertificates []string
 
+type ConfigurableActionList []string
+
+type ErrorDetails []*ErrorDetail
+
 type FilterConfiguration []*Filter
 
 type FilterCriteria []*FilterCriterion
 
+type FlowList []*Flow
+
+type FlowModuleList []*FlowModule
+
 type FlowModuleNameList []string
+
+type FlowPhaseList []*FlowPhase
 
 type GatewayIdList []string
 
@@ -698,6 +929,8 @@ type LinkRoutingRuleList []*LinkRoutingRuleSummary
 
 type ModuleConfigurationList []*ModuleConfiguration
 
+type ModulePermissionList []string
+
 type ProtocolList []string
 
 type ResponderErrorMasking []*ResponderErrorMaskingForHttpCode
@@ -706,9 +939,13 @@ type ResponderErrorMaskingLoggingTypes []string
 
 type SecurityGroupIdList []string
 
+type SelectedActionList []string
+
 type SubnetIdList []string
 
 type TagKeyList []string
+
+type UpdateSummaryList []*UpdateSummary
 
 type ValueList []string
 
@@ -716,6 +953,14 @@ type TagsMap map[string]string
 
 type Action interface{}
 
+type FlowPipeline interface{}
+
+type LinkFlowParameters interface{}
+
 type ManagedEndpointConfiguration interface{}
 
 type ModuleParameters interface{}
+
+type UpdateParameters interface{}
+
+type UpdateTarget interface{}

@@ -14,6 +14,7 @@ type OperationRoute = httproute.Route
 var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/2015-02-01/access-points", Operation: "CreateAccessPoint"},
 	{Method: "POST", Pattern: "/2015-02-01/file-systems", Operation: "CreateFileSystem"},
+	{Method: "POST", Pattern: "/2015-02-01/file-systems/{FileSystemId}/mount-sessions", Operation: "CreateMountSession"},
 	{Method: "POST", Pattern: "/2015-02-01/mount-targets", Operation: "CreateMountTarget"},
 	{Method: "POST", Pattern: "/2015-02-01/file-systems/{SourceFileSystemId}/replication-configuration", Operation: "CreateReplicationConfiguration"},
 	{Method: "POST", Pattern: "/2015-02-01/create-tags/{FileSystemId}", Operation: "CreateTags"},

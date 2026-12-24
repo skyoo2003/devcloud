@@ -684,6 +684,23 @@ func (e *InvalidVPCNetworkStateFault) HTTPStatus() int {
 	return 400
 }
 
+// MigrationHealthFault is returned with HTTP status 400.
+type MigrationHealthFault struct {
+	Message string
+}
+
+func (e *MigrationHealthFault) Error() string {
+	return fmt.Sprintf("MigrationHealthFault: %s", e.Message)
+}
+
+func (e *MigrationHealthFault) ErrorCode() string {
+	return "MigrationHealthFault"
+}
+
+func (e *MigrationHealthFault) HTTPStatus() int {
+	return 400
+}
+
 // NoOperationFault is returned with HTTP status 400.
 type NoOperationFault struct {
 	Message string
@@ -922,6 +939,23 @@ func (e *ServerlessCacheAlreadyExistsFault) HTTPStatus() int {
 	return 400
 }
 
+// ServerlessCacheAlreadyUnderMigrationFault is returned with HTTP status 400.
+type ServerlessCacheAlreadyUnderMigrationFault struct {
+	Message string
+}
+
+func (e *ServerlessCacheAlreadyUnderMigrationFault) Error() string {
+	return fmt.Sprintf("ServerlessCacheAlreadyUnderMigrationFault: %s", e.Message)
+}
+
+func (e *ServerlessCacheAlreadyUnderMigrationFault) ErrorCode() string {
+	return "ServerlessCacheAlreadyUnderMigrationFault"
+}
+
+func (e *ServerlessCacheAlreadyUnderMigrationFault) HTTPStatus() int {
+	return 400
+}
+
 // ServerlessCacheNotFoundFault is returned with HTTP status 404.
 type ServerlessCacheNotFoundFault struct {
 	Message string
@@ -937,6 +971,23 @@ func (e *ServerlessCacheNotFoundFault) ErrorCode() string {
 
 func (e *ServerlessCacheNotFoundFault) HTTPStatus() int {
 	return 404
+}
+
+// ServerlessCacheNotUnderMigrationFault is returned with HTTP status 400.
+type ServerlessCacheNotUnderMigrationFault struct {
+	Message string
+}
+
+func (e *ServerlessCacheNotUnderMigrationFault) Error() string {
+	return fmt.Sprintf("ServerlessCacheNotUnderMigrationFault: %s", e.Message)
+}
+
+func (e *ServerlessCacheNotUnderMigrationFault) ErrorCode() string {
+	return "ServerlessCacheNotUnderMigrationFault"
+}
+
+func (e *ServerlessCacheNotUnderMigrationFault) HTTPStatus() int {
+	return 400
 }
 
 // ServerlessCacheQuotaForCustomerExceededFault is returned with HTTP status 400.

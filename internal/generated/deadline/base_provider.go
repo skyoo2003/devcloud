@@ -339,6 +339,10 @@ func (b *BaseProvider) ListLimits(ctx context.Context, input *ListLimitsRequest)
 	return nil, fmt.Errorf("ListLimits: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListMemberships(ctx context.Context, input *ListMembershipsRequest) (*ListMembershipsResponse, error) {
+	return nil, fmt.Errorf("ListMemberships: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListMeteredProducts(ctx context.Context, input *ListMeteredProductsRequest) (*ListMeteredProductsResponse, error) {
 	return nil, fmt.Errorf("ListMeteredProducts: %w", ErrNotImplemented)
 }

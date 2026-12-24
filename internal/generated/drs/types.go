@@ -1029,6 +1029,7 @@ type SourceServer struct {
 	DataReplicationInfo              *DataReplicationInfo   `json:"dataReplicationInfo" xml:"dataReplicationInfo"`
 	LastLaunchResult                 string                 `json:"lastLaunchResult" xml:"lastLaunchResult"`
 	LifeCycle                        *LifeCycle             `json:"lifeCycle" xml:"lifeCycle"`
+	MultiAzEnabledType               string                 `json:"multiAzEnabledType" xml:"multiAzEnabledType"`
 	RecoveryInstanceId               string                 `json:"recoveryInstanceId" xml:"recoveryInstanceId"`
 	ReplicationDirection             string                 `json:"replicationDirection" xml:"replicationDirection"`
 	ReversedDirectionSourceServerArn string                 `json:"reversedDirectionSourceServerArn" xml:"reversedDirectionSourceServerArn"`

@@ -15,12 +15,20 @@ func (b *BaseProvider) CreateMonitor(ctx context.Context, input *CreateMonitorIn
 	return nil, fmt.Errorf("CreateMonitor: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreatePerformanceMonitor(ctx context.Context, input *CreatePerformanceMonitorInput) (*CreatePerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("CreatePerformanceMonitor: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateScope(ctx context.Context, input *CreateScopeInput) (*CreateScopeOutput, error) {
 	return nil, fmt.Errorf("CreateScope: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteMonitor(ctx context.Context, input *DeleteMonitorInput) (*DeleteMonitorOutput, error) {
 	return nil, fmt.Errorf("DeleteMonitor: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeletePerformanceMonitor(ctx context.Context, input *DeletePerformanceMonitorInput) (*DeletePerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("DeletePerformanceMonitor: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteScope(ctx context.Context, input *DeleteScopeInput) (*DeleteScopeOutput, error) {
@@ -31,8 +39,20 @@ func (b *BaseProvider) GetMonitor(ctx context.Context, input *GetMonitorInput) (
 	return nil, fmt.Errorf("GetMonitor: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetMonitorScopeSuggestions(ctx context.Context, input *GetMonitorScopeSuggestionsInput) (*GetMonitorScopeSuggestionsOutput, error) {
+	return nil, fmt.Errorf("GetMonitorScopeSuggestions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetPerformanceMonitor(ctx context.Context, input *GetPerformanceMonitorInput) (*GetPerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("GetPerformanceMonitor: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetQueryResultsMonitorTopContributors(ctx context.Context, input *GetQueryResultsMonitorTopContributorsInput) (*GetQueryResultsMonitorTopContributorsOutput, error) {
 	return nil, fmt.Errorf("GetQueryResultsMonitorTopContributors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetQueryResultsPerformanceMonitor(ctx context.Context, input *GetQueryResultsPerformanceMonitorInput) (*GetQueryResultsPerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("GetQueryResultsPerformanceMonitor: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetQueryResultsWorkloadInsightsTopContributors(ctx context.Context, input *GetQueryResultsWorkloadInsightsTopContributorsInput) (*GetQueryResultsWorkloadInsightsTopContributorsOutput, error) {
@@ -45,6 +65,10 @@ func (b *BaseProvider) GetQueryResultsWorkloadInsightsTopContributorsData(ctx co
 
 func (b *BaseProvider) GetQueryStatusMonitorTopContributors(ctx context.Context, input *GetQueryStatusMonitorTopContributorsInput) (*GetQueryStatusMonitorTopContributorsOutput, error) {
 	return nil, fmt.Errorf("GetQueryStatusMonitorTopContributors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetQueryStatusPerformanceMonitor(ctx context.Context, input *GetQueryStatusPerformanceMonitorInput) (*GetQueryStatusPerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("GetQueryStatusPerformanceMonitor: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetQueryStatusWorkloadInsightsTopContributors(ctx context.Context, input *GetQueryStatusWorkloadInsightsTopContributorsInput) (*GetQueryStatusWorkloadInsightsTopContributorsOutput, error) {
@@ -63,6 +87,10 @@ func (b *BaseProvider) ListMonitors(ctx context.Context, input *ListMonitorsInpu
 	return nil, fmt.Errorf("ListMonitors: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListPerformanceMonitors(ctx context.Context, input *ListPerformanceMonitorsInput) (*ListPerformanceMonitorsOutput, error) {
+	return nil, fmt.Errorf("ListPerformanceMonitors: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListScopes(ctx context.Context, input *ListScopesInput) (*ListScopesOutput, error) {
 	return nil, fmt.Errorf("ListScopes: %w", ErrNotImplemented)
 }
@@ -75,6 +103,10 @@ func (b *BaseProvider) StartQueryMonitorTopContributors(ctx context.Context, inp
 	return nil, fmt.Errorf("StartQueryMonitorTopContributors: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartQueryPerformanceMonitor(ctx context.Context, input *StartQueryPerformanceMonitorInput) (*StartQueryPerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("StartQueryPerformanceMonitor: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartQueryWorkloadInsightsTopContributors(ctx context.Context, input *StartQueryWorkloadInsightsTopContributorsInput) (*StartQueryWorkloadInsightsTopContributorsOutput, error) {
 	return nil, fmt.Errorf("StartQueryWorkloadInsightsTopContributors: %w", ErrNotImplemented)
 }
@@ -85,6 +117,10 @@ func (b *BaseProvider) StartQueryWorkloadInsightsTopContributorsData(ctx context
 
 func (b *BaseProvider) StopQueryMonitorTopContributors(ctx context.Context, input *StopQueryMonitorTopContributorsInput) (*StopQueryMonitorTopContributorsOutput, error) {
 	return nil, fmt.Errorf("StopQueryMonitorTopContributors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopQueryPerformanceMonitor(ctx context.Context, input *StopQueryPerformanceMonitorInput) (*StopQueryPerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("StopQueryPerformanceMonitor: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StopQueryWorkloadInsightsTopContributors(ctx context.Context, input *StopQueryWorkloadInsightsTopContributorsInput) (*StopQueryWorkloadInsightsTopContributorsOutput, error) {
@@ -105,6 +141,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceIn
 
 func (b *BaseProvider) UpdateMonitor(ctx context.Context, input *UpdateMonitorInput) (*UpdateMonitorOutput, error) {
 	return nil, fmt.Errorf("UpdateMonitor: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdatePerformanceMonitor(ctx context.Context, input *UpdatePerformanceMonitorInput) (*UpdatePerformanceMonitorOutput, error) {
+	return nil, fmt.Errorf("UpdatePerformanceMonitor: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateScope(ctx context.Context, input *UpdateScopeInput) (*UpdateScopeOutput, error) {

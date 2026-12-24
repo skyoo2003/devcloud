@@ -6,6 +6,10 @@ import (
 	"time"
 )
 
+type ActionConfiguration struct {
+	AlarmTagsPropagation *AlarmTagsPropagation `json:"alarmTagsPropagation" xml:"AlarmTagsPropagation"`
+}
+
 type AlarmContributor struct {
 	ContributorAttributes      ContributorAttributes `json:"contributorAttributes" xml:"ContributorAttributes"`
 	ContributorId              string                `json:"contributorId" xml:"ContributorId"`
@@ -38,7 +42,14 @@ type AlarmPromQLCriteria struct {
 	RecoveryPeriod int32  `json:"recoveryPeriod" xml:"RecoveryPeriod"`
 }
 
+type AlarmTagsPropagation struct {
+	Enabled         bool                        `json:"enabled" xml:"Enabled"`
+	ExcludedTagKeys AlarmTagsPropagationTagKeys `json:"excludedTagKeys" xml:"ExcludedTagKeys"`
+	IncludedTagKeys AlarmTagsPropagationTagKeys `json:"includedTagKeys" xml:"IncludedTagKeys"`
+}
+
 type AnomalyDetector struct {
+	AnomalyDetectorId           string                        `json:"anomalyDetectorId" xml:"AnomalyDetectorId"`
 	Configuration               *AnomalyDetectorConfiguration `json:"configuration" xml:"Configuration"`
 	Dimensions                  Dimensions                    `json:"dimensions" xml:"Dimensions"`
 	MetricCharacteristics       *MetricCharacteristics        `json:"metricCharacteristics" xml:"MetricCharacteristics"`
@@ -51,30 +62,50 @@ type AnomalyDetector struct {
 }
 
 type AnomalyDetectorConfiguration struct {
-	ExcludedTimeRanges AnomalyDetectorExcludedTimeRanges `json:"excludedTimeRanges" xml:"ExcludedTimeRanges"`
-	MetricTimezone     string                            `json:"metricTimezone" xml:"MetricTimezone"`
+	AdaptationSpeed          string                            `json:"adaptationSpeed" xml:"AdaptationSpeed"`
+	ExcludedTimeRanges       AnomalyDetectorExcludedTimeRanges `json:"excludedTimeRanges" xml:"ExcludedTimeRanges"`
+	MetricTimezone           string                            `json:"metricTimezone" xml:"MetricTimezone"`
+	OutlierFilteringStrength string                            `json:"outlierFilteringStrength" xml:"OutlierFilteringStrength"`
+}
+
+type AssociateDatasetKmsKeyInput struct {
+	DatasetIdentifier string `json:"datasetIdentifier" xml:"DatasetIdentifier"`
+	KmsKeyArn         string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+}
+
+type AssociateDatasetKmsKeyOutput struct {
 }
 
 type CompositeAlarm struct {
-	ActionsEnabled                     bool         `json:"actionsEnabled" xml:"ActionsEnabled"`
-	ActionsSuppressedBy                string       `json:"actionsSuppressedBy" xml:"ActionsSuppressedBy"`
-	ActionsSuppressedReason            string       `json:"actionsSuppressedReason" xml:"ActionsSuppressedReason"`
-	ActionsSuppressor                  string       `json:"actionsSuppressor" xml:"ActionsSuppressor"`
-	ActionsSuppressorExtensionPeriod   int32        `json:"actionsSuppressorExtensionPeriod" xml:"ActionsSuppressorExtensionPeriod"`
-	ActionsSuppressorWaitPeriod        int32        `json:"actionsSuppressorWaitPeriod" xml:"ActionsSuppressorWaitPeriod"`
-	AlarmActions                       ResourceList `json:"alarmActions" xml:"AlarmActions"`
-	AlarmArn                           string       `json:"alarmArn" xml:"AlarmArn"`
-	AlarmConfigurationUpdatedTimestamp time.Time    `json:"alarmConfigurationUpdatedTimestamp" xml:"AlarmConfigurationUpdatedTimestamp"`
-	AlarmDescription                   string       `json:"alarmDescription" xml:"AlarmDescription"`
-	AlarmName                          string       `json:"alarmName" xml:"AlarmName"`
-	AlarmRule                          string       `json:"alarmRule" xml:"AlarmRule"`
-	InsufficientDataActions            ResourceList `json:"insufficientDataActions" xml:"InsufficientDataActions"`
-	OKActions                          ResourceList `json:"oKActions" xml:"OKActions"`
-	StateReason                        string       `json:"stateReason" xml:"StateReason"`
-	StateReasonData                    string       `json:"stateReasonData" xml:"StateReasonData"`
-	StateTransitionedTimestamp         time.Time    `json:"stateTransitionedTimestamp" xml:"StateTransitionedTimestamp"`
-	StateUpdatedTimestamp              time.Time    `json:"stateUpdatedTimestamp" xml:"StateUpdatedTimestamp"`
-	StateValue                         string       `json:"stateValue" xml:"StateValue"`
+	ActionConfiguration                *ActionConfiguration `json:"actionConfiguration" xml:"ActionConfiguration"`
+	ActionsEnabled                     bool                 `json:"actionsEnabled" xml:"ActionsEnabled"`
+	ActionsSuppressedBy                string               `json:"actionsSuppressedBy" xml:"ActionsSuppressedBy"`
+	ActionsSuppressedReason            string               `json:"actionsSuppressedReason" xml:"ActionsSuppressedReason"`
+	ActionsSuppressor                  string               `json:"actionsSuppressor" xml:"ActionsSuppressor"`
+	ActionsSuppressorExtensionPeriod   int32                `json:"actionsSuppressorExtensionPeriod" xml:"ActionsSuppressorExtensionPeriod"`
+	ActionsSuppressorWaitPeriod        int32                `json:"actionsSuppressorWaitPeriod" xml:"ActionsSuppressorWaitPeriod"`
+	AlarmActions                       ResourceList         `json:"alarmActions" xml:"AlarmActions"`
+	AlarmArn                           string               `json:"alarmArn" xml:"AlarmArn"`
+	AlarmConfigurationUpdatedTimestamp time.Time            `json:"alarmConfigurationUpdatedTimestamp" xml:"AlarmConfigurationUpdatedTimestamp"`
+	AlarmDescription                   string               `json:"alarmDescription" xml:"AlarmDescription"`
+	AlarmName                          string               `json:"alarmName" xml:"AlarmName"`
+	AlarmRule                          string               `json:"alarmRule" xml:"AlarmRule"`
+	InsufficientDataActions            ResourceList         `json:"insufficientDataActions" xml:"InsufficientDataActions"`
+	OKActions                          ResourceList         `json:"oKActions" xml:"OKActions"`
+	StateReason                        string               `json:"stateReason" xml:"StateReason"`
+	StateReasonData                    string               `json:"stateReasonData" xml:"StateReasonData"`
+	StateTransitionedTimestamp         time.Time            `json:"stateTransitionedTimestamp" xml:"StateTransitionedTimestamp"`
+	StateUpdatedTimestamp              time.Time            `json:"stateUpdatedTimestamp" xml:"StateUpdatedTimestamp"`
+	StateValue                         string               `json:"stateValue" xml:"StateValue"`
+}
+
+type CreateResourceMetricsConfigurationInput struct {
+	MetricSelections ResourceMetricSelectionList `json:"metricSelections" xml:"MetricSelections"`
+	ResourceArn      string                      `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type CreateResourceMetricsConfigurationOutput struct {
+	ResourceMetricsConfiguration *ResourceMetricsConfiguration `json:"resourceMetricsConfiguration" xml:"ResourceMetricsConfiguration"`
 }
 
 type DashboardEntry struct {
@@ -109,6 +140,7 @@ type DeleteAlarmsInput struct {
 }
 
 type DeleteAnomalyDetectorInput struct {
+	AnomalyDetectorId           string                       `json:"anomalyDetectorId" xml:"AnomalyDetectorId"`
 	Dimensions                  Dimensions                   `json:"dimensions" xml:"Dimensions"`
 	MetricMathAnomalyDetector   *MetricMathAnomalyDetector   `json:"metricMathAnomalyDetector" xml:"MetricMathAnomalyDetector"`
 	MetricName                  string                       `json:"metricName" xml:"MetricName"`
@@ -135,11 +167,25 @@ type DeleteInsightRulesOutput struct {
 	Failures BatchFailures `json:"failures" xml:"Failures"`
 }
 
+type DeleteMetricDataQueryDefinitionInput struct {
+	Id string `json:"id" xml:"Id"`
+}
+
+type DeleteMetricDataQueryDefinitionOutput struct {
+}
+
 type DeleteMetricStreamInput struct {
 	Name string `json:"name" xml:"Name"`
 }
 
 type DeleteMetricStreamOutput struct {
+}
+
+type DeleteResourceMetricsConfigurationInput struct {
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type DeleteResourceMetricsConfigurationOutput struct {
 }
 
 type DescribeAlarmContributorsInput struct {
@@ -197,11 +243,13 @@ type DescribeAlarmsInput struct {
 
 type DescribeAlarmsOutput struct {
 	CompositeAlarms CompositeAlarms `json:"compositeAlarms" xml:"CompositeAlarms"`
+	LogAlarms       LogAlarms       `json:"logAlarms" xml:"LogAlarms"`
 	MetricAlarms    MetricAlarms    `json:"metricAlarms" xml:"MetricAlarms"`
 	NextToken       string          `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeAnomalyDetectorsInput struct {
+	AnomalyDetectorIds   AnomalyDetectorIds   `json:"anomalyDetectorIds" xml:"AnomalyDetectorIds"`
 	AnomalyDetectorTypes AnomalyDetectorTypes `json:"anomalyDetectorTypes" xml:"AnomalyDetectorTypes"`
 	Dimensions           Dimensions           `json:"dimensions" xml:"Dimensions"`
 	MaxResults           int32                `json:"maxResults" xml:"MaxResults"`
@@ -245,6 +293,13 @@ type DisableInsightRulesInput struct {
 
 type DisableInsightRulesOutput struct {
 	Failures BatchFailures `json:"failures" xml:"Failures"`
+}
+
+type DisassociateDatasetKmsKeyInput struct {
+	DatasetIdentifier string `json:"datasetIdentifier" xml:"DatasetIdentifier"`
+}
+
+type DisassociateDatasetKmsKeyOutput struct {
 }
 
 type EnableAlarmActionsInput struct {
@@ -296,6 +351,16 @@ type GetDashboardOutput struct {
 	DashboardName string `json:"dashboardName" xml:"DashboardName"`
 }
 
+type GetDatasetInput struct {
+	DatasetIdentifier string `json:"datasetIdentifier" xml:"DatasetIdentifier"`
+}
+
+type GetDatasetOutput struct {
+	Arn       string `json:"arn" xml:"Arn"`
+	DatasetId string `json:"datasetId" xml:"DatasetId"`
+	KmsKeyArn string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+}
+
 type GetInsightRuleReportInput struct {
 	EndTime             time.Time             `json:"endTime" xml:"EndTime"`
 	MaxContributorCount int32                 `json:"maxContributorCount" xml:"MaxContributorCount"`
@@ -329,6 +394,20 @@ type GetMetricDataOutput struct {
 	Messages          MetricDataResultMessages `json:"messages" xml:"Messages"`
 	MetricDataResults MetricDataResults        `json:"metricDataResults" xml:"MetricDataResults"`
 	NextToken         string                   `json:"nextToken" xml:"NextToken"`
+}
+
+type GetMetricDataQueryDefinitionInput struct {
+	Id string `json:"id" xml:"Id"`
+}
+
+type GetMetricDataQueryDefinitionOutput struct {
+	Arn        string    `json:"arn" xml:"Arn"`
+	CreatedAt  time.Time `json:"createdAt" xml:"CreatedAt"`
+	Expression string    `json:"expression" xml:"Expression"`
+	Id         string    `json:"id" xml:"Id"`
+	Path       string    `json:"path" xml:"Path"`
+	Type       string    `json:"type" xml:"Type"`
+	UpdatedAt  time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type GetMetricStatisticsInput struct {
@@ -380,7 +459,20 @@ type GetOTelEnrichmentInput struct {
 }
 
 type GetOTelEnrichmentOutput struct {
-	Status string `json:"status" xml:"Status"`
+	CreatedAt           time.Time                        `json:"createdAt" xml:"CreatedAt"`
+	EnableTagEnrichment bool                             `json:"enableTagEnrichment" xml:"EnableTagEnrichment"`
+	ExcludeFilters      OTelEnrichmentMetricSelectorList `json:"excludeFilters" xml:"ExcludeFilters"`
+	IncludeFilters      OTelEnrichmentMetricSelectorList `json:"includeFilters" xml:"IncludeFilters"`
+	Status              string                           `json:"status" xml:"Status"`
+	UpdatedAt           time.Time                        `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetResourceMetricsConfigurationInput struct {
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type GetResourceMetricsConfigurationOutput struct {
+	ResourceMetricsConfiguration *ResourceMetricsConfiguration `json:"resourceMetricsConfiguration" xml:"ResourceMetricsConfiguration"`
 }
 
 type InsightRule struct {
@@ -451,6 +543,16 @@ type ListManagedInsightRulesOutput struct {
 	NextToken    string                  `json:"nextToken" xml:"NextToken"`
 }
 
+type ListMetricDataQueryDefinitionsInput struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListMetricDataQueryDefinitionsOutput struct {
+	Items     MetricDataQueryDefinitionSummaries `json:"items" xml:"Items"`
+	NextToken string                             `json:"nextToken" xml:"NextToken"`
+}
+
 type ListMetricStreamsInput struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
@@ -485,6 +587,33 @@ type ListTagsForResourceOutput struct {
 	Tags TagList `json:"tags" xml:"Tags"`
 }
 
+type LogAlarm struct {
+	ActionConfiguration                *ActionConfiguration         `json:"actionConfiguration" xml:"ActionConfiguration"`
+	ActionLogLineCount                 int32                        `json:"actionLogLineCount" xml:"ActionLogLineCount"`
+	ActionLogLineRoleArn               string                       `json:"actionLogLineRoleArn" xml:"ActionLogLineRoleArn"`
+	ActionsEnabled                     bool                         `json:"actionsEnabled" xml:"ActionsEnabled"`
+	AlarmActions                       ResourceList                 `json:"alarmActions" xml:"AlarmActions"`
+	AlarmArn                           string                       `json:"alarmArn" xml:"AlarmArn"`
+	AlarmConfigurationUpdatedTimestamp time.Time                    `json:"alarmConfigurationUpdatedTimestamp" xml:"AlarmConfigurationUpdatedTimestamp"`
+	AlarmDescription                   string                       `json:"alarmDescription" xml:"AlarmDescription"`
+	AlarmName                          string                       `json:"alarmName" xml:"AlarmName"`
+	ComparisonOperator                 string                       `json:"comparisonOperator" xml:"ComparisonOperator"`
+	EvaluationState                    string                       `json:"evaluationState" xml:"EvaluationState"`
+	InsufficientDataActions            ResourceList                 `json:"insufficientDataActions" xml:"InsufficientDataActions"`
+	OKActions                          ResourceList                 `json:"oKActions" xml:"OKActions"`
+	QueryResultsToAlarm                int32                        `json:"queryResultsToAlarm" xml:"QueryResultsToAlarm"`
+	QueryResultsToEvaluate             int32                        `json:"queryResultsToEvaluate" xml:"QueryResultsToEvaluate"`
+	ScheduledQueryConfiguration        *ScheduledQueryConfiguration `json:"scheduledQueryConfiguration" xml:"ScheduledQueryConfiguration"`
+	StateReason                        string                       `json:"stateReason" xml:"StateReason"`
+	StateReasonData                    string                       `json:"stateReasonData" xml:"StateReasonData"`
+	StateTransitionedTimestamp         time.Time                    `json:"stateTransitionedTimestamp" xml:"StateTransitionedTimestamp"`
+	StateUpdatedTimestamp              time.Time                    `json:"stateUpdatedTimestamp" xml:"StateUpdatedTimestamp"`
+	StateValue                         string                       `json:"stateValue" xml:"StateValue"`
+	Threshold                          float64                      `json:"threshold" xml:"Threshold"`
+	TreatMissingData                   string                       `json:"treatMissingData" xml:"TreatMissingData"`
+	WarmUpConfiguration                *WarmUpConfiguration         `json:"warmUpConfiguration" xml:"WarmUpConfiguration"`
+}
+
 type ManagedRule struct {
 	ResourceARN  string  `json:"resourceARN" xml:"ResourceARN"`
 	Tags         TagList `json:"tags" xml:"Tags"`
@@ -514,37 +643,40 @@ type Metric struct {
 }
 
 type MetricAlarm struct {
-	ActionsEnabled                     bool              `json:"actionsEnabled" xml:"ActionsEnabled"`
-	AlarmActions                       ResourceList      `json:"alarmActions" xml:"AlarmActions"`
-	AlarmArn                           string            `json:"alarmArn" xml:"AlarmArn"`
-	AlarmConfigurationUpdatedTimestamp time.Time         `json:"alarmConfigurationUpdatedTimestamp" xml:"AlarmConfigurationUpdatedTimestamp"`
-	AlarmDescription                   string            `json:"alarmDescription" xml:"AlarmDescription"`
-	AlarmName                          string            `json:"alarmName" xml:"AlarmName"`
-	ComparisonOperator                 string            `json:"comparisonOperator" xml:"ComparisonOperator"`
-	DatapointsToAlarm                  int32             `json:"datapointsToAlarm" xml:"DatapointsToAlarm"`
-	Dimensions                         Dimensions        `json:"dimensions" xml:"Dimensions"`
-	EvaluateLowSampleCountPercentile   string            `json:"evaluateLowSampleCountPercentile" xml:"EvaluateLowSampleCountPercentile"`
-	EvaluationCriteria                 interface{}       `json:"evaluationCriteria" xml:"EvaluationCriteria"`
-	EvaluationInterval                 int32             `json:"evaluationInterval" xml:"EvaluationInterval"`
-	EvaluationPeriods                  int32             `json:"evaluationPeriods" xml:"EvaluationPeriods"`
-	EvaluationState                    string            `json:"evaluationState" xml:"EvaluationState"`
-	ExtendedStatistic                  string            `json:"extendedStatistic" xml:"ExtendedStatistic"`
-	InsufficientDataActions            ResourceList      `json:"insufficientDataActions" xml:"InsufficientDataActions"`
-	MetricName                         string            `json:"metricName" xml:"MetricName"`
-	Metrics                            MetricDataQueries `json:"metrics" xml:"Metrics"`
-	Namespace                          string            `json:"namespace" xml:"Namespace"`
-	OKActions                          ResourceList      `json:"oKActions" xml:"OKActions"`
-	Period                             int32             `json:"period" xml:"Period"`
-	StateReason                        string            `json:"stateReason" xml:"StateReason"`
-	StateReasonData                    string            `json:"stateReasonData" xml:"StateReasonData"`
-	StateTransitionedTimestamp         time.Time         `json:"stateTransitionedTimestamp" xml:"StateTransitionedTimestamp"`
-	StateUpdatedTimestamp              time.Time         `json:"stateUpdatedTimestamp" xml:"StateUpdatedTimestamp"`
-	StateValue                         string            `json:"stateValue" xml:"StateValue"`
-	Statistic                          string            `json:"statistic" xml:"Statistic"`
-	Threshold                          float64           `json:"threshold" xml:"Threshold"`
-	ThresholdMetricId                  string            `json:"thresholdMetricId" xml:"ThresholdMetricId"`
-	TreatMissingData                   string            `json:"treatMissingData" xml:"TreatMissingData"`
-	Unit                               string            `json:"unit" xml:"Unit"`
+	ActionConfiguration                *ActionConfiguration `json:"actionConfiguration" xml:"ActionConfiguration"`
+	ActionsEnabled                     bool                 `json:"actionsEnabled" xml:"ActionsEnabled"`
+	AlarmActions                       ResourceList         `json:"alarmActions" xml:"AlarmActions"`
+	AlarmArn                           string               `json:"alarmArn" xml:"AlarmArn"`
+	AlarmConfigurationUpdatedTimestamp time.Time            `json:"alarmConfigurationUpdatedTimestamp" xml:"AlarmConfigurationUpdatedTimestamp"`
+	AlarmDescription                   string               `json:"alarmDescription" xml:"AlarmDescription"`
+	AlarmName                          string               `json:"alarmName" xml:"AlarmName"`
+	ComparisonOperator                 string               `json:"comparisonOperator" xml:"ComparisonOperator"`
+	DatapointsToAlarm                  int32                `json:"datapointsToAlarm" xml:"DatapointsToAlarm"`
+	Dimensions                         Dimensions           `json:"dimensions" xml:"Dimensions"`
+	EvaluateLowSampleCountPercentile   string               `json:"evaluateLowSampleCountPercentile" xml:"EvaluateLowSampleCountPercentile"`
+	EvaluationCriteria                 interface{}          `json:"evaluationCriteria" xml:"EvaluationCriteria"`
+	EvaluationInterval                 int32                `json:"evaluationInterval" xml:"EvaluationInterval"`
+	EvaluationPeriods                  int32                `json:"evaluationPeriods" xml:"EvaluationPeriods"`
+	EvaluationState                    string               `json:"evaluationState" xml:"EvaluationState"`
+	EvaluationWindow                   interface{}          `json:"evaluationWindow" xml:"EvaluationWindow"`
+	ExtendedStatistic                  string               `json:"extendedStatistic" xml:"ExtendedStatistic"`
+	InsufficientDataActions            ResourceList         `json:"insufficientDataActions" xml:"InsufficientDataActions"`
+	MetricName                         string               `json:"metricName" xml:"MetricName"`
+	Metrics                            MetricDataQueries    `json:"metrics" xml:"Metrics"`
+	Namespace                          string               `json:"namespace" xml:"Namespace"`
+	OKActions                          ResourceList         `json:"oKActions" xml:"OKActions"`
+	Period                             int32                `json:"period" xml:"Period"`
+	StateReason                        string               `json:"stateReason" xml:"StateReason"`
+	StateReasonData                    string               `json:"stateReasonData" xml:"StateReasonData"`
+	StateTransitionedTimestamp         time.Time            `json:"stateTransitionedTimestamp" xml:"StateTransitionedTimestamp"`
+	StateUpdatedTimestamp              time.Time            `json:"stateUpdatedTimestamp" xml:"StateUpdatedTimestamp"`
+	StateValue                         string               `json:"stateValue" xml:"StateValue"`
+	Statistic                          string               `json:"statistic" xml:"Statistic"`
+	Threshold                          float64              `json:"threshold" xml:"Threshold"`
+	ThresholdMetricId                  string               `json:"thresholdMetricId" xml:"ThresholdMetricId"`
+	TreatMissingData                   string               `json:"treatMissingData" xml:"TreatMissingData"`
+	Unit                               string               `json:"unit" xml:"Unit"`
+	WarmUpConfiguration                *WarmUpConfiguration `json:"warmUpConfiguration" xml:"WarmUpConfiguration"`
 }
 
 type MetricCharacteristics struct {
@@ -559,6 +691,13 @@ type MetricDataQuery struct {
 	MetricStat *MetricStat `json:"metricStat" xml:"MetricStat"`
 	Period     int32       `json:"period" xml:"Period"`
 	ReturnData bool        `json:"returnData" xml:"ReturnData"`
+}
+
+type MetricDataQueryDefinitionSummary struct {
+	Id        string    `json:"id" xml:"Id"`
+	Path      string    `json:"path" xml:"Path"`
+	Type      string    `json:"type" xml:"Type"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type MetricDataResult struct {
@@ -622,6 +761,11 @@ type MuteTargets struct {
 	AlarmNames MuteTargetAlarmNameList `json:"alarmNames" xml:"AlarmNames"`
 }
 
+type OTelEnrichmentMetricSelector struct {
+	MetricNames OTelEnrichmentMetricNameList `json:"metricNames" xml:"MetricNames"`
+	Namespace   string                       `json:"namespace" xml:"Namespace"`
+}
+
 type PartialFailure struct {
 	ExceptionType      string `json:"exceptionType" xml:"ExceptionType"`
 	FailureCode        string `json:"failureCode" xml:"FailureCode"`
@@ -651,25 +795,28 @@ type PutAnomalyDetectorInput struct {
 }
 
 type PutAnomalyDetectorOutput struct {
+	AnomalyDetectorId string `json:"anomalyDetectorId" xml:"AnomalyDetectorId"`
 }
 
 type PutCompositeAlarmInput struct {
-	ActionsEnabled                   bool         `json:"actionsEnabled" xml:"ActionsEnabled"`
-	ActionsSuppressor                string       `json:"actionsSuppressor" xml:"ActionsSuppressor"`
-	ActionsSuppressorExtensionPeriod int32        `json:"actionsSuppressorExtensionPeriod" xml:"ActionsSuppressorExtensionPeriod"`
-	ActionsSuppressorWaitPeriod      int32        `json:"actionsSuppressorWaitPeriod" xml:"ActionsSuppressorWaitPeriod"`
-	AlarmActions                     ResourceList `json:"alarmActions" xml:"AlarmActions"`
-	AlarmDescription                 string       `json:"alarmDescription" xml:"AlarmDescription"`
-	AlarmName                        string       `json:"alarmName" xml:"AlarmName"`
-	AlarmRule                        string       `json:"alarmRule" xml:"AlarmRule"`
-	InsufficientDataActions          ResourceList `json:"insufficientDataActions" xml:"InsufficientDataActions"`
-	OKActions                        ResourceList `json:"oKActions" xml:"OKActions"`
-	Tags                             TagList      `json:"tags" xml:"Tags"`
+	ActionConfiguration              *ActionConfiguration `json:"actionConfiguration" xml:"ActionConfiguration"`
+	ActionsEnabled                   bool                 `json:"actionsEnabled" xml:"ActionsEnabled"`
+	ActionsSuppressor                string               `json:"actionsSuppressor" xml:"ActionsSuppressor"`
+	ActionsSuppressorExtensionPeriod int32                `json:"actionsSuppressorExtensionPeriod" xml:"ActionsSuppressorExtensionPeriod"`
+	ActionsSuppressorWaitPeriod      int32                `json:"actionsSuppressorWaitPeriod" xml:"ActionsSuppressorWaitPeriod"`
+	AlarmActions                     ResourceList         `json:"alarmActions" xml:"AlarmActions"`
+	AlarmDescription                 string               `json:"alarmDescription" xml:"AlarmDescription"`
+	AlarmName                        string               `json:"alarmName" xml:"AlarmName"`
+	AlarmRule                        string               `json:"alarmRule" xml:"AlarmRule"`
+	InsufficientDataActions          ResourceList         `json:"insufficientDataActions" xml:"InsufficientDataActions"`
+	OKActions                        ResourceList         `json:"oKActions" xml:"OKActions"`
+	Tags                             TagList              `json:"tags" xml:"Tags"`
 }
 
 type PutDashboardInput struct {
-	DashboardBody string `json:"dashboardBody" xml:"DashboardBody"`
-	DashboardName string `json:"dashboardName" xml:"DashboardName"`
+	DashboardBody string  `json:"dashboardBody" xml:"DashboardBody"`
+	DashboardName string  `json:"dashboardName" xml:"DashboardName"`
+	Tags          TagList `json:"tags" xml:"Tags"`
 }
 
 type PutDashboardOutput struct {
@@ -687,6 +834,26 @@ type PutInsightRuleInput struct {
 type PutInsightRuleOutput struct {
 }
 
+type PutLogAlarmInput struct {
+	ActionConfiguration         *ActionConfiguration         `json:"actionConfiguration" xml:"ActionConfiguration"`
+	ActionLogLineCount          int32                        `json:"actionLogLineCount" xml:"ActionLogLineCount"`
+	ActionLogLineRoleArn        string                       `json:"actionLogLineRoleArn" xml:"ActionLogLineRoleArn"`
+	ActionsEnabled              bool                         `json:"actionsEnabled" xml:"ActionsEnabled"`
+	AlarmActions                ResourceList                 `json:"alarmActions" xml:"AlarmActions"`
+	AlarmDescription            string                       `json:"alarmDescription" xml:"AlarmDescription"`
+	AlarmName                   string                       `json:"alarmName" xml:"AlarmName"`
+	ComparisonOperator          string                       `json:"comparisonOperator" xml:"ComparisonOperator"`
+	InsufficientDataActions     ResourceList                 `json:"insufficientDataActions" xml:"InsufficientDataActions"`
+	OKActions                   ResourceList                 `json:"oKActions" xml:"OKActions"`
+	QueryResultsToAlarm         int32                        `json:"queryResultsToAlarm" xml:"QueryResultsToAlarm"`
+	QueryResultsToEvaluate      int32                        `json:"queryResultsToEvaluate" xml:"QueryResultsToEvaluate"`
+	ScheduledQueryConfiguration *ScheduledQueryConfiguration `json:"scheduledQueryConfiguration" xml:"ScheduledQueryConfiguration"`
+	Tags                        TagList                      `json:"tags" xml:"Tags"`
+	Threshold                   float64                      `json:"threshold" xml:"Threshold"`
+	TreatMissingData            string                       `json:"treatMissingData" xml:"TreatMissingData"`
+	WarmUpConfiguration         *WarmUpConfiguration         `json:"warmUpConfiguration" xml:"WarmUpConfiguration"`
+}
+
 type PutManagedInsightRulesInput struct {
 	ManagedRules ManagedRules `json:"managedRules" xml:"ManagedRules"`
 }
@@ -696,30 +863,33 @@ type PutManagedInsightRulesOutput struct {
 }
 
 type PutMetricAlarmInput struct {
-	ActionsEnabled                   bool              `json:"actionsEnabled" xml:"ActionsEnabled"`
-	AlarmActions                     ResourceList      `json:"alarmActions" xml:"AlarmActions"`
-	AlarmDescription                 string            `json:"alarmDescription" xml:"AlarmDescription"`
-	AlarmName                        string            `json:"alarmName" xml:"AlarmName"`
-	ComparisonOperator               string            `json:"comparisonOperator" xml:"ComparisonOperator"`
-	DatapointsToAlarm                int32             `json:"datapointsToAlarm" xml:"DatapointsToAlarm"`
-	Dimensions                       Dimensions        `json:"dimensions" xml:"Dimensions"`
-	EvaluateLowSampleCountPercentile string            `json:"evaluateLowSampleCountPercentile" xml:"EvaluateLowSampleCountPercentile"`
-	EvaluationCriteria               interface{}       `json:"evaluationCriteria" xml:"EvaluationCriteria"`
-	EvaluationInterval               int32             `json:"evaluationInterval" xml:"EvaluationInterval"`
-	EvaluationPeriods                int32             `json:"evaluationPeriods" xml:"EvaluationPeriods"`
-	ExtendedStatistic                string            `json:"extendedStatistic" xml:"ExtendedStatistic"`
-	InsufficientDataActions          ResourceList      `json:"insufficientDataActions" xml:"InsufficientDataActions"`
-	MetricName                       string            `json:"metricName" xml:"MetricName"`
-	Metrics                          MetricDataQueries `json:"metrics" xml:"Metrics"`
-	Namespace                        string            `json:"namespace" xml:"Namespace"`
-	OKActions                        ResourceList      `json:"oKActions" xml:"OKActions"`
-	Period                           int32             `json:"period" xml:"Period"`
-	Statistic                        string            `json:"statistic" xml:"Statistic"`
-	Tags                             TagList           `json:"tags" xml:"Tags"`
-	Threshold                        float64           `json:"threshold" xml:"Threshold"`
-	ThresholdMetricId                string            `json:"thresholdMetricId" xml:"ThresholdMetricId"`
-	TreatMissingData                 string            `json:"treatMissingData" xml:"TreatMissingData"`
-	Unit                             string            `json:"unit" xml:"Unit"`
+	ActionConfiguration              *ActionConfiguration `json:"actionConfiguration" xml:"ActionConfiguration"`
+	ActionsEnabled                   bool                 `json:"actionsEnabled" xml:"ActionsEnabled"`
+	AlarmActions                     ResourceList         `json:"alarmActions" xml:"AlarmActions"`
+	AlarmDescription                 string               `json:"alarmDescription" xml:"AlarmDescription"`
+	AlarmName                        string               `json:"alarmName" xml:"AlarmName"`
+	ComparisonOperator               string               `json:"comparisonOperator" xml:"ComparisonOperator"`
+	DatapointsToAlarm                int32                `json:"datapointsToAlarm" xml:"DatapointsToAlarm"`
+	Dimensions                       Dimensions           `json:"dimensions" xml:"Dimensions"`
+	EvaluateLowSampleCountPercentile string               `json:"evaluateLowSampleCountPercentile" xml:"EvaluateLowSampleCountPercentile"`
+	EvaluationCriteria               interface{}          `json:"evaluationCriteria" xml:"EvaluationCriteria"`
+	EvaluationInterval               int32                `json:"evaluationInterval" xml:"EvaluationInterval"`
+	EvaluationPeriods                int32                `json:"evaluationPeriods" xml:"EvaluationPeriods"`
+	EvaluationWindow                 interface{}          `json:"evaluationWindow" xml:"EvaluationWindow"`
+	ExtendedStatistic                string               `json:"extendedStatistic" xml:"ExtendedStatistic"`
+	InsufficientDataActions          ResourceList         `json:"insufficientDataActions" xml:"InsufficientDataActions"`
+	MetricName                       string               `json:"metricName" xml:"MetricName"`
+	Metrics                          MetricDataQueries    `json:"metrics" xml:"Metrics"`
+	Namespace                        string               `json:"namespace" xml:"Namespace"`
+	OKActions                        ResourceList         `json:"oKActions" xml:"OKActions"`
+	Period                           int32                `json:"period" xml:"Period"`
+	Statistic                        string               `json:"statistic" xml:"Statistic"`
+	Tags                             TagList              `json:"tags" xml:"Tags"`
+	Threshold                        float64              `json:"threshold" xml:"Threshold"`
+	ThresholdMetricId                string               `json:"thresholdMetricId" xml:"ThresholdMetricId"`
+	TreatMissingData                 string               `json:"treatMissingData" xml:"TreatMissingData"`
+	Unit                             string               `json:"unit" xml:"Unit"`
+	WarmUpConfiguration              *WarmUpConfiguration `json:"warmUpConfiguration" xml:"WarmUpConfiguration"`
 }
 
 type PutMetricDataInput struct {
@@ -727,6 +897,24 @@ type PutMetricDataInput struct {
 	MetricData             MetricData           `json:"metricData" xml:"MetricData"`
 	Namespace              string               `json:"namespace" xml:"Namespace"`
 	StrictEntityValidation bool                 `json:"strictEntityValidation" xml:"StrictEntityValidation"`
+}
+
+type PutMetricDataQueryDefinitionInput struct {
+	Expression string  `json:"expression" xml:"Expression"`
+	Id         string  `json:"id" xml:"Id"`
+	Path       string  `json:"path" xml:"Path"`
+	Tags       TagList `json:"tags" xml:"Tags"`
+	Type       string  `json:"type" xml:"Type"`
+}
+
+type PutMetricDataQueryDefinitionOutput struct {
+	Arn        string    `json:"arn" xml:"Arn"`
+	CreatedAt  time.Time `json:"createdAt" xml:"CreatedAt"`
+	Expression string    `json:"expression" xml:"Expression"`
+	Id         string    `json:"id" xml:"Id"`
+	Path       string    `json:"path" xml:"Path"`
+	Type       string    `json:"type" xml:"Type"`
+	UpdatedAt  time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type PutMetricStreamInput struct {
@@ -750,6 +938,17 @@ type Range struct {
 	StartTime time.Time `json:"startTime" xml:"StartTime"`
 }
 
+type ResourceMetricSelection struct {
+	IncludeMetrics MetricNameList `json:"includeMetrics" xml:"IncludeMetrics"`
+}
+
+type ResourceMetricsConfiguration struct {
+	CreatedAt        time.Time                   `json:"createdAt" xml:"CreatedAt"`
+	MetricSelections ResourceMetricSelectionList `json:"metricSelections" xml:"MetricSelections"`
+	ResourceArn      string                      `json:"resourceArn" xml:"ResourceArn"`
+	UpdatedAt        time.Time                   `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type Rule struct {
 	Schedule *Schedule `json:"schedule" xml:"Schedule"`
 }
@@ -758,6 +957,22 @@ type Schedule struct {
 	Duration   string `json:"duration" xml:"Duration"`
 	Expression string `json:"expression" xml:"Expression"`
 	Timezone   string `json:"timezone" xml:"Timezone"`
+}
+
+type ScheduleConfiguration struct {
+	EndTimeOffset      int64  `json:"endTimeOffset" xml:"EndTimeOffset"`
+	ScheduleExpression string `json:"scheduleExpression" xml:"ScheduleExpression"`
+	StartTimeOffset    int64  `json:"startTimeOffset" xml:"StartTimeOffset"`
+}
+
+type ScheduledQueryConfiguration struct {
+	AggregationExpression string                 `json:"aggregationExpression" xml:"AggregationExpression"`
+	LogGroupIdentifiers   LogGroupIdentifiers    `json:"logGroupIdentifiers" xml:"LogGroupIdentifiers"`
+	QueryARN              string                 `json:"queryARN" xml:"QueryARN"`
+	QueryString           string                 `json:"queryString" xml:"QueryString"`
+	ScheduleConfiguration *ScheduleConfiguration `json:"scheduleConfiguration" xml:"ScheduleConfiguration"`
+	ScheduledQueryRoleARN string                 `json:"scheduledQueryRoleARN" xml:"ScheduledQueryRoleARN"`
+	Tags                  TagList                `json:"tags" xml:"Tags"`
 }
 
 type SetAlarmStateInput struct {
@@ -775,6 +990,9 @@ type SingleMetricAnomalyDetector struct {
 	Stat       string     `json:"stat" xml:"Stat"`
 }
 
+type SlidingWindow struct {
+}
+
 type SmithyUnit struct {
 }
 
@@ -786,9 +1004,17 @@ type StartMetricStreamsOutput struct {
 }
 
 type StartOTelEnrichmentInput struct {
+	EnableTagEnrichment bool                             `json:"enableTagEnrichment" xml:"EnableTagEnrichment"`
+	ExcludeFilters      OTelEnrichmentMetricSelectorList `json:"excludeFilters" xml:"ExcludeFilters"`
+	IncludeFilters      OTelEnrichmentMetricSelectorList `json:"includeFilters" xml:"IncludeFilters"`
 }
 
 type StartOTelEnrichmentOutput struct {
+	CreatedAt           time.Time                        `json:"createdAt" xml:"CreatedAt"`
+	EnableTagEnrichment bool                             `json:"enableTagEnrichment" xml:"EnableTagEnrichment"`
+	ExcludeFilters      OTelEnrichmentMetricSelectorList `json:"excludeFilters" xml:"ExcludeFilters"`
+	IncludeFilters      OTelEnrichmentMetricSelectorList `json:"includeFilters" xml:"IncludeFilters"`
+	UpdatedAt           time.Time                        `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type StatisticSet struct {
@@ -832,6 +1058,38 @@ type UntagResourceInput struct {
 type UntagResourceOutput struct {
 }
 
+type UpdateOTelEnrichmentInput struct {
+	EnableTagEnrichment bool                             `json:"enableTagEnrichment" xml:"EnableTagEnrichment"`
+	ExcludeFilters      OTelEnrichmentMetricSelectorList `json:"excludeFilters" xml:"ExcludeFilters"`
+	IncludeFilters      OTelEnrichmentMetricSelectorList `json:"includeFilters" xml:"IncludeFilters"`
+}
+
+type UpdateOTelEnrichmentOutput struct {
+	CreatedAt           time.Time                        `json:"createdAt" xml:"CreatedAt"`
+	EnableTagEnrichment bool                             `json:"enableTagEnrichment" xml:"EnableTagEnrichment"`
+	ExcludeFilters      OTelEnrichmentMetricSelectorList `json:"excludeFilters" xml:"ExcludeFilters"`
+	IncludeFilters      OTelEnrichmentMetricSelectorList `json:"includeFilters" xml:"IncludeFilters"`
+	UpdatedAt           time.Time                        `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type UpdateResourceMetricsConfigurationInput struct {
+	MetricSelections ResourceMetricSelectionList `json:"metricSelections" xml:"MetricSelections"`
+	ResourceArn      string                      `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type UpdateResourceMetricsConfigurationOutput struct {
+	ResourceMetricsConfiguration *ResourceMetricsConfiguration `json:"resourceMetricsConfiguration" xml:"ResourceMetricsConfiguration"`
+}
+
+type WallClockWindow struct {
+	Timezone string `json:"timezone" xml:"Timezone"`
+}
+
+type WarmUpConfiguration struct {
+	OnlyStartEvaluatingAfterWarmUpPeriodEnds bool  `json:"onlyStartEvaluatingAfterWarmUpPeriodEnds" xml:"OnlyStartEvaluatingAfterWarmUpPeriodEnds"`
+	WarmUpPeriodDurationInMinutes            int32 `json:"warmUpPeriodDurationInMinutes" xml:"WarmUpPeriodDurationInMinutes"`
+}
+
 type AlarmContributors []*AlarmContributor
 
 type AlarmHistoryItems []*AlarmHistoryItem
@@ -842,9 +1100,13 @@ type AlarmMuteRuleSummaries []*AlarmMuteRuleSummary
 
 type AlarmNames []string
 
+type AlarmTagsPropagationTagKeys []string
+
 type AlarmTypes []string
 
 type AnomalyDetectorExcludedTimeRanges []*Range
+
+type AnomalyDetectorIds []string
 
 type AnomalyDetectorTypes []string
 
@@ -890,6 +1152,10 @@ type InsightRuleNames []string
 
 type InsightRules []*InsightRule
 
+type LogAlarms []*LogAlarm
+
+type LogGroupIdentifiers []string
+
 type ManagedRuleDescriptions []*ManagedRuleDescription
 
 type ManagedRules []*ManagedRule
@@ -900,9 +1166,13 @@ type MetricData []*MetricDatum
 
 type MetricDataQueries []*MetricDataQuery
 
+type MetricDataQueryDefinitionSummaries []*MetricDataQueryDefinitionSummary
+
 type MetricDataResultMessages []*MessageData
 
 type MetricDataResults []*MetricDataResult
+
+type MetricNameList []string
 
 type MetricStreamEntries []*MetricStreamEntry
 
@@ -922,9 +1192,15 @@ type Metrics []*Metric
 
 type MuteTargetAlarmNameList []string
 
+type OTelEnrichmentMetricNameList []string
+
+type OTelEnrichmentMetricSelectorList []*OTelEnrichmentMetricSelector
+
 type OwningAccounts []string
 
 type ResourceList []string
+
+type ResourceMetricSelectionList []*ResourceMetricSelection
 
 type Statistics []string
 
@@ -945,3 +1221,5 @@ type EntityAttributesMap map[string]string
 type EntityKeyAttributesMap map[string]string
 
 type EvaluationCriteria interface{}
+
+type EvaluationWindow interface{}

@@ -28,46 +28,53 @@ type AdditionalResources struct {
 }
 
 type AgentProfileSummary struct {
-	AggregationConfiguration          AggregationConfigurations `json:"aggregationConfiguration" xml:"aggregationConfiguration"`
-	Arn                               string                    `json:"arn" xml:"arn"`
-	BusinessOverview                  string                    `json:"businessOverview" xml:"businessOverview"`
-	CreatedAt                         time.Time                 `json:"createdAt" xml:"createdAt"`
-	CreatedBy                         string                    `json:"createdBy" xml:"createdBy"`
-	DeletionProtection                bool                      `json:"deletionProtection" xml:"deletionProtection"`
-	Description                       string                    `json:"description" xml:"description"`
-	DisplayName                       string                    `json:"displayName" xml:"displayName"`
-	EligibleForArchitectureGeneration bool                      `json:"eligibleForArchitectureGeneration" xml:"eligibleForArchitectureGeneration"`
-	EligibleForScheduledGeneration    bool                      `json:"eligibleForScheduledGeneration" xml:"eligibleForScheduledGeneration"`
-	ExecutionRoleArn                  string                    `json:"executionRoleArn" xml:"executionRoleArn"`
-	FieldErrors                       FieldErrors               `json:"fieldErrors" xml:"fieldErrors"`
-	LastModifiedAt                    time.Time                 `json:"lastModifiedAt" xml:"lastModifiedAt"`
-	LastModifiedBy                    string                    `json:"lastModifiedBy" xml:"lastModifiedBy"`
-	Name                              string                    `json:"name" xml:"name"`
-	Pillars                           Pillars                   `json:"pillars" xml:"pillars"`
-	Tags                              Tags                      `json:"tags" xml:"tags"`
+	AggregationConfiguration               AggregationConfigurations               `json:"aggregationConfiguration" xml:"aggregationConfiguration"`
+	Arn                                    string                                  `json:"arn" xml:"arn"`
+	BusinessOverview                       string                                  `json:"businessOverview" xml:"businessOverview"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	CreatedBy                              string                                  `json:"createdBy" xml:"createdBy"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"deletionProtection"`
+	Description                            string                                  `json:"description" xml:"description"`
+	DisplayName                            string                                  `json:"displayName" xml:"displayName"`
+	EligibleForArchitectureGeneration      bool                                    `json:"eligibleForArchitectureGeneration" xml:"eligibleForArchitectureGeneration"`
+	EligibleForScheduledGeneration         bool                                    `json:"eligibleForScheduledGeneration" xml:"eligibleForScheduledGeneration"`
+	ExecutionRoleArn                       string                                  `json:"executionRoleArn" xml:"executionRoleArn"`
+	FieldErrors                            FieldErrors                             `json:"fieldErrors" xml:"fieldErrors"`
+	LastModifiedAt                         time.Time                               `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy                         string                                  `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	OrganizationalAggregationConfiguration *OrganizationalAggregationConfiguration `json:"organizationalAggregationConfiguration" xml:"organizationalAggregationConfiguration"`
+	Pillars                                Pillars                                 `json:"pillars" xml:"pillars"`
+	ProfileType                            string                                  `json:"profileType" xml:"profileType"`
 }
 
 type AgentRecommendationGenerationSummary struct {
-	CreatedAt               time.Time `json:"createdAt" xml:"createdAt"`
-	CreatedBy               string    `json:"createdBy" xml:"createdBy"`
-	EstimatedCompletionTime time.Time `json:"estimatedCompletionTime" xml:"estimatedCompletionTime"`
-	Id                      string    `json:"id" xml:"id"`
-	LastModifiedAt          time.Time `json:"lastModifiedAt" xml:"lastModifiedAt"`
-	LastModifiedBy          string    `json:"lastModifiedBy" xml:"lastModifiedBy"`
-	Name                    string    `json:"name" xml:"name"`
-	ProfileArn              string    `json:"profileArn" xml:"profileArn"`
-	Status                  string    `json:"status" xml:"status"`
+	CreatedAt                     time.Time                     `json:"createdAt" xml:"createdAt"`
+	CreatedBy                     string                        `json:"createdBy" xml:"createdBy"`
+	EndedAt                       time.Time                     `json:"endedAt" xml:"endedAt"`
+	ErrorDetails                  *ErrorDetails                 `json:"errorDetails" xml:"errorDetails"`
+	EstimatedCompletionTime       time.Time                     `json:"estimatedCompletionTime" xml:"estimatedCompletionTime"`
+	GenerationRecommendationTypes GenerationRecommendationTypes `json:"generationRecommendationTypes" xml:"generationRecommendationTypes"`
+	GenerationType                string                        `json:"generationType" xml:"generationType"`
+	Id                            string                        `json:"id" xml:"id"`
+	LastModifiedAt                time.Time                     `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy                string                        `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	Name                          string                        `json:"name" xml:"name"`
+	ProfileArn                    string                        `json:"profileArn" xml:"profileArn"`
+	StartedAt                     time.Time                     `json:"startedAt" xml:"startedAt"`
+	Status                        string                        `json:"status" xml:"status"`
 }
 
 type AgentRecommendationItemSummary struct {
-	CreatedAt         time.Time   `json:"createdAt" xml:"createdAt"`
-	CreatedBy         string      `json:"createdBy" xml:"createdBy"`
-	Id                string      `json:"id" xml:"id"`
-	LastModifiedAt    time.Time   `json:"lastModifiedAt" xml:"lastModifiedAt"`
-	LastModifiedBy    string      `json:"lastModifiedBy" xml:"lastModifiedBy"`
-	Metadata          interface{} `json:"metadata" xml:"metadata"`
-	RecommendationArn string      `json:"recommendationArn" xml:"recommendationArn"`
-	Type              string      `json:"type" xml:"type"`
+	AutoRemediation   *AutoRemediation `json:"autoRemediation" xml:"autoRemediation"`
+	CreatedAt         time.Time        `json:"createdAt" xml:"createdAt"`
+	CreatedBy         string           `json:"createdBy" xml:"createdBy"`
+	Id                string           `json:"id" xml:"id"`
+	LastModifiedAt    time.Time        `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy    string           `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	Metadata          interface{}      `json:"metadata" xml:"metadata"`
+	RecommendationArn string           `json:"recommendationArn" xml:"recommendationArn"`
+	Type              string           `json:"type" xml:"type"`
 }
 
 type AgentRecommendationRemediation struct {
@@ -89,6 +96,7 @@ type AgentRecommendationSummary struct {
 	CreatedBy         string     `json:"createdBy" xml:"createdBy"`
 	Description       string     `json:"description" xml:"description"`
 	Effort            string     `json:"effort" xml:"effort"`
+	GenerationId      string     `json:"generationId" xml:"generationId"`
 	Impact            string     `json:"impact" xml:"impact"`
 	LastModifiedAt    time.Time  `json:"lastModifiedAt" xml:"lastModifiedAt"`
 	LastModifiedBy    string     `json:"lastModifiedBy" xml:"lastModifiedBy"`
@@ -151,6 +159,11 @@ type AssociateLensesInput struct {
 type AssociateProfilesInput struct {
 	ProfileArns ProfileArns `json:"profileArns" xml:"ProfileArns"`
 	WorkloadId  string      `json:"workloadId" xml:"WorkloadId"`
+}
+
+type AutoRemediation struct {
+	CliCommand string `json:"cliCommand" xml:"cliCommand"`
+	DeepLink   string `json:"deepLink" xml:"deepLink"`
 }
 
 type BestPractice struct {
@@ -239,17 +252,18 @@ type ConsolidatedReportMetric struct {
 }
 
 type ContextContent struct {
-	AccountIds           ContextAccountIdList    `json:"accountIds" xml:"accountIds"`
-	AdditionalContext    string                  `json:"additionalContext" xml:"additionalContext"`
-	ApplicationOverview  string                  `json:"applicationOverview" xml:"applicationOverview"`
-	ApplicationType      string                  `json:"applicationType" xml:"applicationType"`
-	ArchitectureOverview string                  `json:"architectureOverview" xml:"architectureOverview"`
-	AwsServices          ContextAwsServiceList   `json:"awsServices" xml:"awsServices"`
-	Criticality          string                  `json:"criticality" xml:"criticality"`
-	Industry             string                  `json:"industry" xml:"industry"`
-	Regions              ContextRegionList       `json:"regions" xml:"regions"`
-	ResourceTags         ContextResourceTagList  `json:"resourceTags" xml:"resourceTags"`
-	ResourceTypes        ContextResourceTypeList `json:"resourceTypes" xml:"resourceTypes"`
+	AccountIds            ContextAccountIdList            `json:"accountIds" xml:"accountIds"`
+	AdditionalContext     string                          `json:"additionalContext" xml:"additionalContext"`
+	ApplicationOverview   string                          `json:"applicationOverview" xml:"applicationOverview"`
+	ApplicationType       string                          `json:"applicationType" xml:"applicationType"`
+	ArchitectureOverview  string                          `json:"architectureOverview" xml:"architectureOverview"`
+	AwsServices           ContextAwsServiceList           `json:"awsServices" xml:"awsServices"`
+	Criticality           string                          `json:"criticality" xml:"criticality"`
+	Industry              string                          `json:"industry" xml:"industry"`
+	OrganizationalUnitIds ContextOrganizationalUnitIdList `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
+	Regions               ContextRegionList               `json:"regions" xml:"regions"`
+	ResourceTags          ContextResourceTagList          `json:"resourceTags" xml:"resourceTags"`
+	ResourceTypes         ContextResourceTypeList         `json:"resourceTypes" xml:"resourceTypes"`
 }
 
 type ContextResourceTag struct {
@@ -269,6 +283,31 @@ type ContextSummary struct {
 	LastModifiedBy  string          `json:"lastModifiedBy" xml:"lastModifiedBy"`
 	ProfileArn      string          `json:"profileArn" xml:"profileArn"`
 	Title           string          `json:"title" xml:"title"`
+}
+
+type CoverageSummary struct {
+	AccountsWithProfile           int64                        `json:"accountsWithProfile" xml:"accountsWithProfile"`
+	AccountsWithoutProfile        int64                        `json:"accountsWithoutProfile" xml:"accountsWithoutProfile"`
+	FailedAccountCount            int64                        `json:"failedAccountCount" xml:"failedAccountCount"`
+	FailedAccounts                FailedAccountList            `json:"failedAccounts" xml:"failedAccounts"`
+	FailedOrganizationalUnits     FailedOrganizationalUnitList `json:"failedOrganizationalUnits" xml:"failedOrganizationalUnits"`
+	RecommendationCountByPillar   PillarCountList              `json:"recommendationCountByPillar" xml:"recommendationCountByPillar"`
+	RecommendationCountByPriority PriorityCountList            `json:"recommendationCountByPriority" xml:"recommendationCountByPriority"`
+	TotalAccountsInScope          int64                        `json:"totalAccountsInScope" xml:"totalAccountsInScope"`
+	TotalProfiles                 int64                        `json:"totalProfiles" xml:"totalProfiles"`
+	TotalRecommendations          int64                        `json:"totalRecommendations" xml:"totalRecommendations"`
+}
+
+type CreateAgentBasicProfileRequest struct {
+	Tags Tags `json:"tags" xml:"tags"`
+}
+
+type CreateAgentBasicProfileResponse struct {
+	Arn            string    `json:"arn" xml:"arn"`
+	CreatedAt      time.Time `json:"createdAt" xml:"createdAt"`
+	CreatedBy      string    `json:"createdBy" xml:"createdBy"`
+	LastModifiedAt time.Time `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy string    `json:"lastModifiedBy" xml:"lastModifiedBy"`
 }
 
 type CreateAgentContextRequest struct {
@@ -293,6 +332,49 @@ type CreateAgentGoalRequest struct {
 
 type CreateAgentGoalResponse struct {
 	Goal *GoalSummary `json:"goal" xml:"goal"`
+}
+
+type CreateAgentOrganizationalProfileRequest struct {
+	BusinessOverview                       string                                  `json:"businessOverview" xml:"businessOverview"`
+	ClientToken                            string                                  `json:"clientToken" xml:"clientToken"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"deletionProtection"`
+	Description                            string                                  `json:"description" xml:"description"`
+	DisplayName                            string                                  `json:"displayName" xml:"displayName"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	OrganizationalAggregationConfiguration *OrganizationalAggregationConfiguration `json:"organizationalAggregationConfiguration" xml:"organizationalAggregationConfiguration"`
+	Pillars                                Pillars                                 `json:"pillars" xml:"pillars"`
+	Tags                                   Tags                                    `json:"tags" xml:"tags"`
+}
+
+type CreateAgentOrganizationalProfileResponse struct {
+	Arn                                    string                                  `json:"arn" xml:"arn"`
+	BusinessOverview                       string                                  `json:"businessOverview" xml:"businessOverview"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	CreatedBy                              string                                  `json:"createdBy" xml:"createdBy"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"deletionProtection"`
+	Description                            string                                  `json:"description" xml:"description"`
+	DisplayName                            string                                  `json:"displayName" xml:"displayName"`
+	EligibleForArchitectureGeneration      bool                                    `json:"eligibleForArchitectureGeneration" xml:"eligibleForArchitectureGeneration"`
+	EligibleForScheduledGeneration         bool                                    `json:"eligibleForScheduledGeneration" xml:"eligibleForScheduledGeneration"`
+	FieldErrors                            FieldErrors                             `json:"fieldErrors" xml:"fieldErrors"`
+	LastModifiedAt                         time.Time                               `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy                         string                                  `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	OrganizationId                         string                                  `json:"organizationId" xml:"organizationId"`
+	OrganizationalAggregationConfiguration *OrganizationalAggregationConfiguration `json:"organizationalAggregationConfiguration" xml:"organizationalAggregationConfiguration"`
+	Pillars                                Pillars                                 `json:"pillars" xml:"pillars"`
+	Tags                                   Tags                                    `json:"tags" xml:"tags"`
+}
+
+type CreateAgentOrganizationalReportRequest struct {
+	ClientToken string                       `json:"clientToken" xml:"clientToken"`
+	Filters     *OrganizationalReportFilters `json:"filters" xml:"filters"`
+	Label       string                       `json:"label" xml:"label"`
+}
+
+type CreateAgentOrganizationalReportResponse struct {
+	ReportId string `json:"reportId" xml:"reportId"`
+	State    string `json:"state" xml:"state"`
 }
 
 type CreateAgentProfileRequest struct {
@@ -472,11 +554,32 @@ type DeleteAgentGoalRequest struct {
 type DeleteAgentGoalResponse struct {
 }
 
+type DeleteAgentOrganizationalReportRequest struct {
+	ReportId string `json:"reportId" xml:"reportId"`
+}
+
+type DeleteAgentOrganizationalReportResponse struct {
+}
+
+type DeleteAgentProfilePolicyRequest struct {
+	ProfileArn string `json:"profileArn" xml:"profileArn"`
+}
+
+type DeleteAgentProfilePolicyResponse struct {
+}
+
 type DeleteAgentProfileRequest struct {
 	ProfileArn string `json:"profileArn" xml:"profileArn"`
 }
 
 type DeleteAgentProfileResponse struct {
+}
+
+type DeleteAgentRecommendationPolicyRequest struct {
+	RecommendationArn string `json:"recommendationArn" xml:"recommendationArn"`
+}
+
+type DeleteAgentRecommendationPolicyResponse struct {
 }
 
 type DeleteLensInput struct {
@@ -548,6 +651,16 @@ type ExportLensOutput struct {
 	LensJSON string `json:"lensJSON" xml:"LensJSON"`
 }
 
+type FailedAccount struct {
+	AccountId string `json:"accountId" xml:"accountId"`
+	Reason    string `json:"reason" xml:"reason"`
+}
+
+type FailedOrganizationalUnit struct {
+	OrganizationalUnitId string `json:"organizationalUnitId" xml:"organizationalUnitId"`
+	Reason               string `json:"reason" xml:"reason"`
+}
+
 type GetAgentContextRequest struct {
 	Id         string `json:"id" xml:"id"`
 	ProfileArn string `json:"profileArn" xml:"profileArn"`
@@ -566,28 +679,71 @@ type GetAgentGoalResponse struct {
 	Goal *GoalSummary `json:"goal" xml:"goal"`
 }
 
+type GetAgentOrganizationalReportDataRequest struct {
+	Format   string `json:"format" xml:"format"`
+	ReportId string `json:"reportId" xml:"reportId"`
+}
+
+type GetAgentOrganizationalReportDataResponse struct {
+	DownloadUrl string    `json:"downloadUrl" xml:"downloadUrl"`
+	ExpiresAt   time.Time `json:"expiresAt" xml:"expiresAt"`
+}
+
+type GetAgentOrganizationalReportRequest struct {
+	ReportId string `json:"reportId" xml:"reportId"`
+}
+
+type GetAgentOrganizationalReportResponse struct {
+	CoverageSummary *CoverageSummary             `json:"coverageSummary" xml:"coverageSummary"`
+	CreatedAt       time.Time                    `json:"createdAt" xml:"createdAt"`
+	Filters         *OrganizationalReportFilters `json:"filters" xml:"filters"`
+	Label           string                       `json:"label" xml:"label"`
+	OrganizationId  string                       `json:"organizationId" xml:"organizationId"`
+	OwnerAccountId  string                       `json:"ownerAccountId" xml:"ownerAccountId"`
+	ReportId        string                       `json:"reportId" xml:"reportId"`
+	State           string                       `json:"state" xml:"state"`
+}
+
+type GetAgentPreferencesRequest struct {
+}
+
+type GetAgentPreferencesResponse struct {
+	Preferences PreferenceEntries `json:"preferences" xml:"preferences"`
+}
+
+type GetAgentProfilePolicyRequest struct {
+	ProfileArn string `json:"profileArn" xml:"profileArn"`
+}
+
+type GetAgentProfilePolicyResponse struct {
+	Policy     string `json:"policy" xml:"policy"`
+	ProfileArn string `json:"profileArn" xml:"profileArn"`
+}
+
 type GetAgentProfileRequest struct {
 	ProfileArn string `json:"profileArn" xml:"profileArn"`
 }
 
 type GetAgentProfileResponse struct {
-	AggregationConfiguration          AggregationConfigurations `json:"aggregationConfiguration" xml:"aggregationConfiguration"`
-	Arn                               string                    `json:"arn" xml:"arn"`
-	BusinessOverview                  string                    `json:"businessOverview" xml:"businessOverview"`
-	CreatedAt                         time.Time                 `json:"createdAt" xml:"createdAt"`
-	CreatedBy                         string                    `json:"createdBy" xml:"createdBy"`
-	DeletionProtection                bool                      `json:"deletionProtection" xml:"deletionProtection"`
-	Description                       string                    `json:"description" xml:"description"`
-	DisplayName                       string                    `json:"displayName" xml:"displayName"`
-	EligibleForArchitectureGeneration bool                      `json:"eligibleForArchitectureGeneration" xml:"eligibleForArchitectureGeneration"`
-	EligibleForScheduledGeneration    bool                      `json:"eligibleForScheduledGeneration" xml:"eligibleForScheduledGeneration"`
-	ExecutionRoleArn                  string                    `json:"executionRoleArn" xml:"executionRoleArn"`
-	FieldErrors                       FieldErrors               `json:"fieldErrors" xml:"fieldErrors"`
-	LastModifiedAt                    time.Time                 `json:"lastModifiedAt" xml:"lastModifiedAt"`
-	LastModifiedBy                    string                    `json:"lastModifiedBy" xml:"lastModifiedBy"`
-	Name                              string                    `json:"name" xml:"name"`
-	Pillars                           Pillars                   `json:"pillars" xml:"pillars"`
-	Tags                              Tags                      `json:"tags" xml:"tags"`
+	AggregationConfiguration               AggregationConfigurations               `json:"aggregationConfiguration" xml:"aggregationConfiguration"`
+	Arn                                    string                                  `json:"arn" xml:"arn"`
+	BusinessOverview                       string                                  `json:"businessOverview" xml:"businessOverview"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	CreatedBy                              string                                  `json:"createdBy" xml:"createdBy"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"deletionProtection"`
+	Description                            string                                  `json:"description" xml:"description"`
+	DisplayName                            string                                  `json:"displayName" xml:"displayName"`
+	EligibleForArchitectureGeneration      bool                                    `json:"eligibleForArchitectureGeneration" xml:"eligibleForArchitectureGeneration"`
+	EligibleForScheduledGeneration         bool                                    `json:"eligibleForScheduledGeneration" xml:"eligibleForScheduledGeneration"`
+	ExecutionRoleArn                       string                                  `json:"executionRoleArn" xml:"executionRoleArn"`
+	FieldErrors                            FieldErrors                             `json:"fieldErrors" xml:"fieldErrors"`
+	LastModifiedAt                         time.Time                               `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy                         string                                  `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	OrganizationalAggregationConfiguration *OrganizationalAggregationConfiguration `json:"organizationalAggregationConfiguration" xml:"organizationalAggregationConfiguration"`
+	Pillars                                Pillars                                 `json:"pillars" xml:"pillars"`
+	ProfileType                            string                                  `json:"profileType" xml:"profileType"`
+	Tags                                   Tags                                    `json:"tags" xml:"tags"`
 }
 
 type GetAgentRecommendationGenerationRequest struct {
@@ -596,21 +752,32 @@ type GetAgentRecommendationGenerationRequest struct {
 }
 
 type GetAgentRecommendationGenerationResponse struct {
-	AdditionalContext       interface{}   `json:"additionalContext" xml:"additionalContext"`
-	CreatedAt               time.Time     `json:"createdAt" xml:"createdAt"`
-	CreatedBy               string        `json:"createdBy" xml:"createdBy"`
-	EndedAt                 time.Time     `json:"endedAt" xml:"endedAt"`
-	ErrorDetails            *ErrorDetails `json:"errorDetails" xml:"errorDetails"`
-	EstimatedCompletionTime time.Time     `json:"estimatedCompletionTime" xml:"estimatedCompletionTime"`
-	Id                      string        `json:"id" xml:"id"`
-	LastModifiedAt          time.Time     `json:"lastModifiedAt" xml:"lastModifiedAt"`
-	LastModifiedBy          string        `json:"lastModifiedBy" xml:"lastModifiedBy"`
-	Name                    string        `json:"name" xml:"name"`
-	ProfileArn              string        `json:"profileArn" xml:"profileArn"`
-	Progress                *Progress     `json:"progress" xml:"progress"`
-	Scope                   *Scope        `json:"scope" xml:"scope"`
-	StartedAt               time.Time     `json:"startedAt" xml:"startedAt"`
-	Status                  string        `json:"status" xml:"status"`
+	AdditionalContext             interface{}                   `json:"additionalContext" xml:"additionalContext"`
+	CreatedAt                     time.Time                     `json:"createdAt" xml:"createdAt"`
+	CreatedBy                     string                        `json:"createdBy" xml:"createdBy"`
+	EndedAt                       time.Time                     `json:"endedAt" xml:"endedAt"`
+	ErrorDetails                  *ErrorDetails                 `json:"errorDetails" xml:"errorDetails"`
+	EstimatedCompletionTime       time.Time                     `json:"estimatedCompletionTime" xml:"estimatedCompletionTime"`
+	GenerationRecommendationTypes GenerationRecommendationTypes `json:"generationRecommendationTypes" xml:"generationRecommendationTypes"`
+	GenerationType                string                        `json:"generationType" xml:"generationType"`
+	Id                            string                        `json:"id" xml:"id"`
+	LastModifiedAt                time.Time                     `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy                string                        `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	Name                          string                        `json:"name" xml:"name"`
+	ProfileArn                    string                        `json:"profileArn" xml:"profileArn"`
+	Progress                      *Progress                     `json:"progress" xml:"progress"`
+	Scope                         *Scope                        `json:"scope" xml:"scope"`
+	StartedAt                     time.Time                     `json:"startedAt" xml:"startedAt"`
+	Status                        string                        `json:"status" xml:"status"`
+}
+
+type GetAgentRecommendationPolicyRequest struct {
+	RecommendationArn string `json:"recommendationArn" xml:"recommendationArn"`
+}
+
+type GetAgentRecommendationPolicyResponse struct {
+	Policy            string `json:"policy" xml:"policy"`
+	RecommendationArn string `json:"recommendationArn" xml:"recommendationArn"`
 }
 
 type GetAgentRecommendationRequest struct {
@@ -627,6 +794,7 @@ type GetAgentRecommendationResponse struct {
 	CrossPillarBenefits CrossPillarBenefits             `json:"crossPillarBenefits" xml:"crossPillarBenefits"`
 	Description         string                          `json:"description" xml:"description"`
 	Effort              string                          `json:"effort" xml:"effort"`
+	GenerationId        string                          `json:"generationId" xml:"generationId"`
 	Goals               RecommendationGoals             `json:"goals" xml:"goals"`
 	Highlights          Highlights                      `json:"highlights" xml:"highlights"`
 	Impact              string                          `json:"impact" xml:"impact"`
@@ -947,6 +1115,17 @@ type ListAgentGoalsRequest struct {
 type ListAgentGoalsResponse struct {
 	Items     GoalSummaries `json:"items" xml:"items"`
 	NextToken string        `json:"nextToken" xml:"nextToken"`
+}
+
+type ListAgentOrganizationalReportsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	State      string `json:"state" xml:"state"`
+}
+
+type ListAgentOrganizationalReportsResponse struct {
+	Items     OrganizationalReportSummaryList `json:"items" xml:"items"`
+	NextToken string                          `json:"nextToken" xml:"nextToken"`
 }
 
 type ListAgentProfilesRequest struct {
@@ -1270,6 +1449,46 @@ type NotificationSummary struct {
 	Type               string              `json:"type" xml:"Type"`
 }
 
+type OrganizationalAccountEntry struct {
+	AccountId string  `json:"accountId" xml:"accountId"`
+	Regions   Regions `json:"regions" xml:"regions"`
+}
+
+type OrganizationalAggregationConfiguration struct {
+	Accounts            OrganizationalAccountEntryList `json:"accounts" xml:"accounts"`
+	OrganizationalUnits OrganizationalUnitEntryList    `json:"organizationalUnits" xml:"organizationalUnits"`
+}
+
+type OrganizationalReportFilters struct {
+	AccountIds            OrganizationalReportAccountIdList `json:"accountIds" xml:"accountIds"`
+	CreatedAtRange        *TimeWindow                       `json:"createdAtRange" xml:"createdAtRange"`
+	OrganizationalUnitIds OrganizationalUnitIdList          `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
+	Pillars               PillarList                        `json:"pillars" xml:"pillars"`
+	Priorities            PriorityList                      `json:"priorities" xml:"priorities"`
+	RecommendationTypes   RecommendationTypeList            `json:"recommendationTypes" xml:"recommendationTypes"`
+	Statuses              RecommendationStatusList          `json:"statuses" xml:"statuses"`
+	UpdatedAtRange        *TimeWindow                       `json:"updatedAtRange" xml:"updatedAtRange"`
+}
+
+type OrganizationalReportSummary struct {
+	CreatedAt      time.Time `json:"createdAt" xml:"createdAt"`
+	Label          string    `json:"label" xml:"label"`
+	OrganizationId string    `json:"organizationId" xml:"organizationId"`
+	OwnerAccountId string    `json:"ownerAccountId" xml:"ownerAccountId"`
+	ReportId       string    `json:"reportId" xml:"reportId"`
+	State          string    `json:"state" xml:"state"`
+}
+
+type OrganizationalUnitEntry struct {
+	OrganizationalUnitId string  `json:"organizationalUnitId" xml:"organizationalUnitId"`
+	Regions              Regions `json:"regions" xml:"regions"`
+}
+
+type PillarCount struct {
+	Count  int64  `json:"count" xml:"count"`
+	Pillar string `json:"pillar" xml:"pillar"`
+}
+
 type PillarDifference struct {
 	DifferenceStatus    string              `json:"differenceStatus" xml:"DifferenceStatus"`
 	PillarId            string              `json:"pillarId" xml:"PillarId"`
@@ -1294,6 +1513,22 @@ type PillarReviewSummary struct {
 	PillarName            string     `json:"pillarName" xml:"PillarName"`
 	PrioritizedRiskCounts RiskCounts `json:"prioritizedRiskCounts" xml:"PrioritizedRiskCounts"`
 	RiskCounts            RiskCounts `json:"riskCounts" xml:"RiskCounts"`
+}
+
+type PreferenceEntry struct {
+	Detail string `json:"detail" xml:"detail"`
+	Key    string `json:"key" xml:"key"`
+	Status string `json:"status" xml:"status"`
+}
+
+type PreferenceUpdate struct {
+	Key   string `json:"key" xml:"key"`
+	State string `json:"state" xml:"state"`
+}
+
+type PriorityCount struct {
+	Count    int64  `json:"count" xml:"count"`
+	Priority string `json:"priority" xml:"priority"`
 }
 
 type Profile struct {
@@ -1385,6 +1620,21 @@ type Progress struct {
 	TotalSteps           int32   `json:"totalSteps" xml:"totalSteps"`
 }
 
+type PutAgentPreferencesRequest struct {
+	Preferences PreferenceUpdates `json:"preferences" xml:"preferences"`
+}
+
+type PutAgentPreferencesResponse struct {
+}
+
+type PutAgentProfilePolicyRequest struct {
+	Policy     string `json:"policy" xml:"policy"`
+	ProfileArn string `json:"profileArn" xml:"profileArn"`
+}
+
+type PutAgentProfilePolicyResponse struct {
+}
+
 type PutAgentRecommendationFeedbackRequest struct {
 	Comments          string `json:"comments" xml:"comments"`
 	FeedbackCategory  string `json:"feedbackCategory" xml:"feedbackCategory"`
@@ -1393,6 +1643,14 @@ type PutAgentRecommendationFeedbackRequest struct {
 }
 
 type PutAgentRecommendationFeedbackResponse struct {
+}
+
+type PutAgentRecommendationPolicyRequest struct {
+	Policy            string `json:"policy" xml:"policy"`
+	RecommendationArn string `json:"recommendationArn" xml:"recommendationArn"`
+}
+
+type PutAgentRecommendationPolicyResponse struct {
 }
 
 type QuestionDifference struct {
@@ -1516,6 +1774,17 @@ type SelectedPillar struct {
 	SelectedQuestionIds SelectedQuestionIds `json:"selectedQuestionIds" xml:"SelectedQuestionIds"`
 }
 
+type SendAgentOrganizationalReportDataToS3Request struct {
+	BucketArn string `json:"bucketArn" xml:"bucketArn"`
+	Format    string `json:"format" xml:"format"`
+	ObjectKey string `json:"objectKey" xml:"objectKey"`
+	ReportId  string `json:"reportId" xml:"reportId"`
+}
+
+type SendAgentOrganizationalReportDataToS3Response struct {
+	DeliveredTo string `json:"deliveredTo" xml:"deliveredTo"`
+}
+
 type ShareInvitation struct {
 	LensAlias         string `json:"lensAlias" xml:"LensAlias"`
 	LensArn           string `json:"lensArn" xml:"LensArn"`
@@ -1585,6 +1854,11 @@ type TemplateShareSummary struct {
 	StatusMessage string `json:"statusMessage" xml:"StatusMessage"`
 }
 
+type TimeWindow struct {
+	From time.Time `json:"from" xml:"from"`
+	To   time.Time `json:"to" xml:"to"`
+}
+
 type TradeOff struct {
 	Description     string `json:"description" xml:"description"`
 	Mitigation      string `json:"mitigation" xml:"mitigation"`
@@ -1627,6 +1901,36 @@ type UpdateAgentGoalResponse struct {
 	Goal *GoalSummary `json:"goal" xml:"goal"`
 }
 
+type UpdateAgentOrganizationalProfileRequest struct {
+	BusinessOverview                       string                                  `json:"businessOverview" xml:"businessOverview"`
+	ClientToken                            string                                  `json:"clientToken" xml:"clientToken"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"deletionProtection"`
+	Description                            string                                  `json:"description" xml:"description"`
+	DisplayName                            string                                  `json:"displayName" xml:"displayName"`
+	OrganizationalAggregationConfiguration *OrganizationalAggregationConfiguration `json:"organizationalAggregationConfiguration" xml:"organizationalAggregationConfiguration"`
+	Pillars                                Pillars                                 `json:"pillars" xml:"pillars"`
+	ProfileArn                             string                                  `json:"profileArn" xml:"profileArn"`
+}
+
+type UpdateAgentOrganizationalProfileResponse struct {
+	Arn                                    string                                  `json:"arn" xml:"arn"`
+	BusinessOverview                       string                                  `json:"businessOverview" xml:"businessOverview"`
+	CreatedAt                              time.Time                               `json:"createdAt" xml:"createdAt"`
+	CreatedBy                              string                                  `json:"createdBy" xml:"createdBy"`
+	DeletionProtection                     bool                                    `json:"deletionProtection" xml:"deletionProtection"`
+	Description                            string                                  `json:"description" xml:"description"`
+	DisplayName                            string                                  `json:"displayName" xml:"displayName"`
+	EligibleForArchitectureGeneration      bool                                    `json:"eligibleForArchitectureGeneration" xml:"eligibleForArchitectureGeneration"`
+	EligibleForScheduledGeneration         bool                                    `json:"eligibleForScheduledGeneration" xml:"eligibleForScheduledGeneration"`
+	FieldErrors                            FieldErrors                             `json:"fieldErrors" xml:"fieldErrors"`
+	LastModifiedAt                         time.Time                               `json:"lastModifiedAt" xml:"lastModifiedAt"`
+	LastModifiedBy                         string                                  `json:"lastModifiedBy" xml:"lastModifiedBy"`
+	Name                                   string                                  `json:"name" xml:"name"`
+	OrganizationId                         string                                  `json:"organizationId" xml:"organizationId"`
+	OrganizationalAggregationConfiguration *OrganizationalAggregationConfiguration `json:"organizationalAggregationConfiguration" xml:"organizationalAggregationConfiguration"`
+	Pillars                                Pillars                                 `json:"pillars" xml:"pillars"`
+}
+
 type UpdateAgentProfileRequest struct {
 	AggregationConfiguration AggregationConfigurations `json:"aggregationConfiguration" xml:"aggregationConfiguration"`
 	BusinessOverview         string                    `json:"businessOverview" xml:"businessOverview"`
@@ -1656,7 +1960,6 @@ type UpdateAgentProfileResponse struct {
 	LastModifiedBy                    string                    `json:"lastModifiedBy" xml:"lastModifiedBy"`
 	Name                              string                    `json:"name" xml:"name"`
 	Pillars                           Pillars                   `json:"pillars" xml:"pillars"`
-	Tags                              Tags                      `json:"tags" xml:"tags"`
 }
 
 type UpdateAgentRecommendationStatusRequest struct {
@@ -1958,6 +2261,8 @@ type ContextAccountIdList []string
 
 type ContextAwsServiceList []string
 
+type ContextOrganizationalUnitIdList []string
+
 type ContextRegionList []string
 
 type ContextResourceTagList []*ContextResourceTag
@@ -1967,6 +2272,12 @@ type ContextResourceTypeList []string
 type ContextSummaries []*ContextSummary
 
 type CrossPillarBenefits []*CrossPillarBenefit
+
+type FailedAccountList []*FailedAccount
+
+type FailedOrganizationalUnitList []*FailedOrganizationalUnit
+
+type GenerationRecommendationTypes []string
 
 type GoalIdList []string
 
@@ -1996,15 +2307,37 @@ type MilestoneSummaries []*MilestoneSummary
 
 type NotificationSummaries []*NotificationSummary
 
+type OrganizationalAccountEntryList []*OrganizationalAccountEntry
+
+type OrganizationalReportAccountIdList []string
+
+type OrganizationalReportSummaryList []*OrganizationalReportSummary
+
+type OrganizationalUnitEntryList []*OrganizationalUnitEntry
+
+type OrganizationalUnitIdList []string
+
+type PillarCountList []*PillarCount
+
 type PillarDifferences []*PillarDifference
 
 type PillarItems []*PillarItem
+
+type PillarList []string
 
 type PillarMetrics []*PillarMetric
 
 type PillarReviewSummaries []*PillarReviewSummary
 
 type Pillars []string
+
+type PreferenceEntries []*PreferenceEntry
+
+type PreferenceUpdates []*PreferenceUpdate
+
+type PriorityCountList []*PriorityCount
+
+type PriorityList []string
 
 type ProfileArns []string
 
@@ -2029,6 +2362,10 @@ type QuestionMetrics []*QuestionMetric
 type RecommendationGoals []*RecommendationGoal
 
 type RecommendationSourceList []string
+
+type RecommendationStatusList []string
+
+type RecommendationTypeList []string
 
 type RecommendationTypes []string
 
@@ -2115,3 +2452,5 @@ type QuestionCounts map[string]int32
 type RiskCounts map[string]int32
 
 type TagMap map[string]string
+
+type SensitiveDocument interface{}

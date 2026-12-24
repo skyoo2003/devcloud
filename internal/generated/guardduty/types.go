@@ -47,6 +47,18 @@ type Account struct {
 	Uid  string `json:"uid" xml:"Uid"`
 }
 
+type AccountAffectedResource struct {
+	FindingCount int32  `json:"findingCount" xml:"FindingCount"`
+	Identifier   string `json:"identifier" xml:"Identifier"`
+	Type         string `json:"type" xml:"Type"`
+}
+
+type AccountAnalysis struct {
+	AffectedResources AccountAffectedResources `json:"affectedResources" xml:"AffectedResources"`
+	FindingsSummary   *FindingsSummary         `json:"findingsSummary" xml:"FindingsSummary"`
+	TacticCoverage    TacticCoverages          `json:"tacticCoverage" xml:"TacticCoverage"`
+}
+
 type AccountDetail struct {
 	AccountId string `json:"accountId" xml:"AccountId"`
 	Email     string `json:"email" xml:"Email"`
@@ -62,10 +74,27 @@ type AccountLevelPermissions struct {
 	BlockPublicAccess *BlockPublicAccess `json:"blockPublicAccess" xml:"BlockPublicAccess"`
 }
 
+type AccountOverview struct {
+	AccountId               string                `json:"accountId" xml:"AccountId"`
+	AccountRankings         MemberAccountRankings `json:"accountRankings" xml:"AccountRankings"`
+	AccountStatus           string                `json:"accountStatus" xml:"AccountStatus"`
+	AffectedAccountCount    int64                 `json:"affectedAccountCount" xml:"AffectedAccountCount"`
+	DelegatedAdminAccountId string                `json:"delegatedAdminAccountId" xml:"DelegatedAdminAccountId"`
+	DetectorId              string                `json:"detectorId" xml:"DetectorId"`
+	Region                  string                `json:"region" xml:"Region"`
+	TotalFindings           int64                 `json:"totalFindings" xml:"TotalFindings"`
+	TotalMemberAccounts     int64                 `json:"totalMemberAccounts" xml:"TotalMemberAccounts"`
+}
+
 type AccountStatistics struct {
 	AccountId       string    `json:"accountId" xml:"AccountId"`
 	LastGeneratedAt time.Time `json:"lastGeneratedAt" xml:"LastGeneratedAt"`
 	TotalFindings   int32     `json:"totalFindings" xml:"TotalFindings"`
+}
+
+type AccountSummary struct {
+	AccountId    string `json:"accountId" xml:"AccountId"`
+	FindingCount int32  `json:"findingCount" xml:"FindingCount"`
 }
 
 type Action struct {
@@ -84,6 +113,11 @@ type Action struct {
 type Activity struct {
 	Api  *ApiCall `json:"api" xml:"Api"`
 	Type string   `json:"type" xml:"Type"`
+}
+
+type ActivityWindow struct {
+	FirstSeenAt time.Time `json:"firstSeenAt" xml:"FirstSeenAt"`
+	LastSeenAt  time.Time `json:"lastSeenAt" xml:"LastSeenAt"`
 }
 
 type Actor struct {
@@ -121,8 +155,24 @@ type Administrator struct {
 	RelationshipStatus string `json:"relationshipStatus" xml:"RelationshipStatus"`
 }
 
+type AffectedResource struct {
+	Arn        string `json:"arn" xml:"Arn"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+	Type       string `json:"type" xml:"Type"`
+}
+
 type AgentDetails struct {
 	Version string `json:"version" xml:"Version"`
+}
+
+type AnalysisRecord struct {
+	AccountAnalysis           *InvestigationAccountAnalysis  `json:"accountAnalysis" xml:"AccountAnalysis"`
+	AnalysisType              string                         `json:"analysisType" xml:"AnalysisType"`
+	Indicators                InvestigationIndicators        `json:"indicators" xml:"Indicators"`
+	KubernetesPolicyViolation *KubernetesPolicyViolation     `json:"kubernetesPolicyViolation" xml:"KubernetesPolicyViolation"`
+	Processes                 Processes                      `json:"processes" xml:"Processes"`
+	S3Analysis                *S3Analysis                    `json:"s3Analysis" xml:"S3Analysis"`
+	ThreatAssessment          *InvestigationThreatAssessment `json:"threatAssessment" xml:"ThreatAssessment"`
 }
 
 type Anomaly struct {
@@ -145,6 +195,13 @@ type ApiCall struct {
 	Operation string `json:"operation" xml:"Operation"`
 	Service   string `json:"service" xml:"Service"`
 	UserAgent string `json:"userAgent" xml:"UserAgent"`
+}
+
+type ArchiveDistribution struct {
+	ArchivedCount        int64   `json:"archivedCount" xml:"ArchivedCount"`
+	ArchivedPercentage   float64 `json:"archivedPercentage" xml:"ArchivedPercentage"`
+	UnarchivedCount      int64   `json:"unarchivedCount" xml:"UnarchivedCount"`
+	UnarchivedPercentage float64 `json:"unarchivedPercentage" xml:"UnarchivedPercentage"`
 }
 
 type ArchiveFindingsRequest struct {
@@ -176,6 +233,19 @@ type AssociationSummary struct {
 	UpdatedAt     time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
+type Attack struct {
+	Findings  FindingReferences `json:"findings" xml:"Findings"`
+	Tactic    *ThreatReference  `json:"tactic" xml:"Tactic"`
+	Technique *ThreatReference  `json:"technique" xml:"Technique"`
+	Version   string            `json:"version" xml:"Version"`
+}
+
+type AttackPhase struct {
+	Attacks     Attacks `json:"attacks" xml:"Attacks"`
+	Description string  `json:"description" xml:"Description"`
+	Phase       string  `json:"phase" xml:"Phase"`
+}
+
 type AutonomousSystem struct {
 	Name   string `json:"name" xml:"Name"`
 	Number int32  `json:"number" xml:"Number"`
@@ -197,6 +267,12 @@ type AwsApiCallAction struct {
 	UserAgent            string                `json:"userAgent" xml:"UserAgent"`
 }
 
+type Baseline struct {
+	AnomalousFindings FindingTypeClassifications `json:"anomalousFindings" xml:"AnomalousFindings"`
+	BaselineFindings  FindingTypeClassifications `json:"baselineFindings" xml:"BaselineFindings"`
+	TotalFindings     int64                      `json:"totalFindings" xml:"TotalFindings"`
+}
+
 type BedrockGuardrail struct {
 	Arn     string `json:"arn" xml:"Arn"`
 	Version string `json:"version" xml:"Version"`
@@ -209,6 +285,12 @@ type BedrockGuardrailDetails struct {
 	GuardrailSource      string               `json:"guardrailSource" xml:"GuardrailSource"`
 	GuardrailVersion     string               `json:"guardrailVersion" xml:"GuardrailVersion"`
 	Guardrails           BedrockGuardrails    `json:"guardrails" xml:"Guardrails"`
+}
+
+type BedrockGuardrailResource struct {
+	GuardrailAction string `json:"guardrailAction" xml:"GuardrailAction"`
+	GuardrailSource string `json:"guardrailSource" xml:"GuardrailSource"`
+	Version         string `json:"version" xml:"Version"`
 }
 
 type BlockPublicAccess struct {
@@ -293,6 +375,34 @@ type ContentPolicyFilter struct {
 type ContinuousScanDetails struct {
 	EndTime   time.Time `json:"endTime" xml:"EndTime"`
 	StartTime time.Time `json:"startTime" xml:"StartTime"`
+}
+
+type CorrelatedFinding struct {
+	CorrelationReasons CorrelationReasons `json:"correlationReasons" xml:"CorrelationReasons"`
+	Count              int64              `json:"count" xml:"Count"`
+	FindingIds         RelatedFindingIds  `json:"findingIds" xml:"FindingIds"`
+	FindingType        string             `json:"findingType" xml:"FindingType"`
+	SeverityMax        float64            `json:"severityMax" xml:"SeverityMax"`
+	SharedBehaviors    SharedBehaviors    `json:"sharedBehaviors" xml:"SharedBehaviors"`
+	SharedResources    SharedResources    `json:"sharedResources" xml:"SharedResources"`
+}
+
+type Countermeasure struct {
+	Actions       CountermeasureActions `json:"actions" xml:"Actions"`
+	DefenseTactic string                `json:"defenseTactic" xml:"DefenseTactic"`
+	Description   string                `json:"description" xml:"Description"`
+}
+
+type CountermeasureAction struct {
+	AffectedResources RemediationAffectedResources `json:"affectedResources" xml:"AffectedResources"`
+	CliCommands       CliCommands                  `json:"cliCommands" xml:"CliCommands"`
+	DefenseTechnique  string                       `json:"defenseTechnique" xml:"DefenseTechnique"`
+	Description       string                       `json:"description" xml:"Description"`
+	Disposition       string                       `json:"disposition" xml:"Disposition"`
+	DispositionId     int32                        `json:"dispositionId" xml:"DispositionId"`
+	Mitigates         MitreTechniqueIds            `json:"mitigates" xml:"Mitigates"`
+	Priority          string                       `json:"priority" xml:"Priority"`
+	Title             string                       `json:"title" xml:"Title"`
 }
 
 type Country struct {
@@ -727,13 +837,33 @@ type Destination struct {
 }
 
 type DestinationProperties struct {
-	DestinationArn string `json:"destinationArn" xml:"DestinationArn"`
-	KmsKeyArn      string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	DestinationArn      string `json:"destinationArn" xml:"DestinationArn"`
+	ExpectedBucketOwner string `json:"expectedBucketOwner" xml:"ExpectedBucketOwner"`
+	KmsKeyArn           string `json:"kmsKeyArn" xml:"KmsKeyArn"`
 }
 
 type Detection struct {
 	Anomaly  *Anomaly  `json:"anomaly" xml:"Anomaly"`
 	Sequence *Sequence `json:"sequence" xml:"Sequence"`
+}
+
+type DetectionCoverage struct {
+	CoverageGaps            string                  `json:"coverageGaps" xml:"CoverageGaps"`
+	FoundationalDataSources FoundationalDataSources `json:"foundationalDataSources" xml:"FoundationalDataSources"`
+	KeyObservation          string                  `json:"keyObservation" xml:"KeyObservation"`
+	ProtectionPlans         ProtectionPlans         `json:"protectionPlans" xml:"ProtectionPlans"`
+}
+
+type DetectionRuleEc2Requirements struct {
+	MinAgentVersion string `json:"minAgentVersion" xml:"MinAgentVersion"`
+}
+
+type DetectionRuleEcsFargateRequirements struct {
+	MinAgentVersion string `json:"minAgentVersion" xml:"MinAgentVersion"`
+}
+
+type DetectionRuleEksRequirements struct {
+	MinAgentVersion string `json:"minAgentVersion" xml:"MinAgentVersion"`
 }
 
 type DetectionRuleFilter struct {
@@ -764,12 +894,23 @@ type DetectionRuleOrgConfigurationSummary struct {
 	UpdatedAt    time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
+type DetectionRuleRuntimeMonitoringDetails struct {
+	Platforms *DetectionRuleRuntimePlatforms `json:"platforms" xml:"Platforms"`
+}
+
+type DetectionRuleRuntimePlatforms struct {
+	Ec2        *DetectionRuleEc2Requirements        `json:"ec2" xml:"Ec2"`
+	EcsFargate *DetectionRuleEcsFargateRequirements `json:"ecsFargate" xml:"EcsFargate"`
+	Eks        *DetectionRuleEksRequirements        `json:"eks" xml:"Eks"`
+}
+
 type DetectorAdditionalConfiguration struct {
 	Name   string `json:"name" xml:"Name"`
 	Status string `json:"status" xml:"Status"`
 }
 
 type DetectorAdditionalConfigurationResult struct {
+	ManagedBy string    `json:"managedBy" xml:"ManagedBy"`
 	Name      string    `json:"name" xml:"Name"`
 	Status    string    `json:"status" xml:"Status"`
 	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
@@ -783,6 +924,7 @@ type DetectorFeatureConfiguration struct {
 
 type DetectorFeatureConfigurationResult struct {
 	AdditionalConfiguration DetectorAdditionalConfigurationResults `json:"additionalConfiguration" xml:"AdditionalConfiguration"`
+	ManagedBy               string                                 `json:"managedBy" xml:"ManagedBy"`
 	Name                    string                                 `json:"name" xml:"Name"`
 	Status                  string                                 `json:"status" xml:"Status"`
 	UpdatedAt               time.Time                              `json:"updatedAt" xml:"UpdatedAt"`
@@ -816,6 +958,23 @@ type DisassociateMembersRequest struct {
 
 type DisassociateMembersResponse struct {
 	UnprocessedAccounts UnprocessedAccounts `json:"unprocessedAccounts" xml:"UnprocessedAccounts"`
+}
+
+type Distribution struct {
+	Archive           *ArchiveDistribution  `json:"archive" xml:"Archive"`
+	AttackVectors     TacticCoverages       `json:"attackVectors" xml:"AttackVectors"`
+	Dimension         string                `json:"dimension" xml:"Dimension"`
+	FindingTypes      TypeDistributions     `json:"findingTypes" xml:"FindingTypes"`
+	Resources         ResourceDistributions `json:"resources" xml:"Resources"`
+	SeverityBreakdown *SeverityBreakdown    `json:"severityBreakdown" xml:"SeverityBreakdown"`
+	TopFindingTypes   FindingTypeCounts     `json:"topFindingTypes" xml:"TopFindingTypes"`
+	TotalFindings     int64                 `json:"totalFindings" xml:"TotalFindings"`
+}
+
+type DnsContext struct {
+	DomainSuffix    string `json:"domainSuffix" xml:"DomainSuffix"`
+	OtherDomains    string `json:"otherDomains" xml:"OtherDomains"`
+	ResolverHistory string `json:"resolverHistory" xml:"ResolverHistory"`
 }
 
 type DnsRequestAction struct {
@@ -957,6 +1116,13 @@ type EnableOrganizationAdminAccountRequest struct {
 type EnableOrganizationAdminAccountResponse struct {
 }
 
+type Enrichment struct {
+	AsnOrg         string `json:"asnOrg" xml:"AsnOrg"`
+	CountryName    string `json:"countryName" xml:"CountryName"`
+	ThreatListName string `json:"threatListName" xml:"ThreatListName"`
+	ThreatName     string `json:"threatName" xml:"ThreatName"`
+}
+
 type Evidence struct {
 	ThreatIntelligenceDetails ThreatIntelligenceDetails `json:"threatIntelligenceDetails" xml:"ThreatIntelligenceDetails"`
 }
@@ -964,6 +1130,42 @@ type Evidence struct {
 type FargateDetails struct {
 	Issues         Issues `json:"issues" xml:"Issues"`
 	ManagementType string `json:"managementType" xml:"ManagementType"`
+}
+
+type FetchCriterion struct {
+	Condition string           `json:"condition" xml:"Condition"`
+	Field     string           `json:"field" xml:"Field"`
+	Values    FetchFieldValues `json:"values" xml:"Values"`
+}
+
+type FetchQuery struct {
+	AccountId     string           `json:"accountId" xml:"AccountId"`
+	Criteria      FetchCriteria    `json:"criteria" xml:"Criteria"`
+	FindingId     string           `json:"findingId" xml:"FindingId"`
+	FindingType   string           `json:"findingType" xml:"FindingType"`
+	Indicator     string           `json:"indicator" xml:"Indicator"`
+	IndicatorType string           `json:"indicatorType" xml:"IndicatorType"`
+	RowLimit      int32            `json:"rowLimit" xml:"RowLimit"`
+	TimeWindow    *FetchTimeWindow `json:"timeWindow" xml:"TimeWindow"`
+}
+
+type FetchRecord struct {
+	FetchType string       `json:"fetchType" xml:"FetchType"`
+	Query     *FetchQuery  `json:"query" xml:"Query"`
+	Result    *FetchResult `json:"result" xml:"Result"`
+}
+
+type FetchResult struct {
+	Documentation *FindingTypeDocumentation `json:"documentation" xml:"Documentation"`
+	Features      FetchDetectorFeatures     `json:"features" xml:"Features"`
+	ItemIds       FetchItemIds              `json:"itemIds" xml:"ItemIds"`
+	TotalCount    int64                     `json:"totalCount" xml:"TotalCount"`
+	Verdict       string                    `json:"verdict" xml:"Verdict"`
+}
+
+type FetchTimeWindow struct {
+	DurationInMinutes int32     `json:"durationInMinutes" xml:"DurationInMinutes"`
+	StartedAt         time.Time `json:"startedAt" xml:"StartedAt"`
 }
 
 type FilterCondition struct {
@@ -987,6 +1189,7 @@ type Finding struct {
 	AssociatedAttackSequenceArn string    `json:"associatedAttackSequenceArn" xml:"AssociatedAttackSequenceArn"`
 	Confidence                  float64   `json:"confidence" xml:"Confidence"`
 	CreatedAt                   string    `json:"createdAt" xml:"CreatedAt"`
+	CustomDetectionRuleName     string    `json:"customDetectionRuleName" xml:"CustomDetectionRuleName"`
 	Description                 string    `json:"description" xml:"Description"`
 	Id                          string    `json:"id" xml:"Id"`
 	Partition                   string    `json:"partition" xml:"Partition"`
@@ -1004,6 +1207,20 @@ type FindingCriteria struct {
 	Criterion Criterion `json:"criterion" xml:"Criterion"`
 }
 
+type FindingDetail struct {
+	AccountId      string          `json:"accountId" xml:"AccountId"`
+	ActivityWindow *ActivityWindow `json:"activityWindow" xml:"ActivityWindow"`
+	FindingId      string          `json:"findingId" xml:"FindingId"`
+	FindingType    string          `json:"findingType" xml:"FindingType"`
+	Region         string          `json:"region" xml:"Region"`
+	Severity       string          `json:"severity" xml:"Severity"`
+}
+
+type FindingReference struct {
+	FindingType string `json:"findingType" xml:"FindingType"`
+	Uid         string `json:"uid" xml:"Uid"`
+}
+
 type FindingStatistics struct {
 	CountBySeverity      CountBySeverity      `json:"countBySeverity" xml:"CountBySeverity"`
 	GroupedByAccount     GroupedByAccount     `json:"groupedByAccount" xml:"GroupedByAccount"`
@@ -1013,10 +1230,39 @@ type FindingStatistics struct {
 	GroupedBySeverity    GroupedBySeverity    `json:"groupedBySeverity" xml:"GroupedBySeverity"`
 }
 
+type FindingTypeClassification struct {
+	Classification string  `json:"classification" xml:"Classification"`
+	Count          int64   `json:"count" xml:"Count"`
+	Description    string  `json:"description" xml:"Description"`
+	FindingType    string  `json:"findingType" xml:"FindingType"`
+	Percentage     float64 `json:"percentage" xml:"Percentage"`
+}
+
+type FindingTypeCount struct {
+	Count       int32  `json:"count" xml:"Count"`
+	FindingType string `json:"findingType" xml:"FindingType"`
+}
+
+type FindingTypeDocumentation struct {
+	Description     string              `json:"description" xml:"Description"`
+	Feature         string              `json:"feature" xml:"Feature"`
+	FullDescription string              `json:"fullDescription" xml:"FullDescription"`
+	LearnMoreLinks  FetchLearnMoreLinks `json:"learnMoreLinks" xml:"LearnMoreLinks"`
+	Remediation     string              `json:"remediation" xml:"Remediation"`
+	Severity        string              `json:"severity" xml:"Severity"`
+}
+
 type FindingTypeStatistics struct {
 	FindingType     string    `json:"findingType" xml:"FindingType"`
 	LastGeneratedAt time.Time `json:"lastGeneratedAt" xml:"LastGeneratedAt"`
 	TotalFindings   int32     `json:"totalFindings" xml:"TotalFindings"`
+}
+
+type FindingsSummary struct {
+	ByTimeWindow      TimeWindowGroups   `json:"byTimeWindow" xml:"ByTimeWindow"`
+	SeverityBreakdown *SeverityBreakdown `json:"severityBreakdown" xml:"SeverityBreakdown"`
+	TopFindingTypes   FindingTypeCounts  `json:"topFindingTypes" xml:"TopFindingTypes"`
+	TotalFindings     int32              `json:"totalFindings" xml:"TotalFindings"`
 }
 
 type FlowLogsConfigurationResult struct {
@@ -1151,6 +1397,7 @@ type GetIPSetResponse struct {
 type GetInvestigationRequest struct {
 	DetectorId      string `json:"detectorId" xml:"DetectorId"`
 	InvestigationId string `json:"investigationId" xml:"InvestigationId"`
+	SummaryFormat   string `json:"summaryFormat" xml:"SummaryFormat"`
 }
 
 type GetInvestigationResponse struct {
@@ -1378,24 +1625,147 @@ type InstanceDetails struct {
 }
 
 type Investigation struct {
-	Cloud           *CloudDetails          `json:"cloud" xml:"Cloud"`
-	Confidence      string                 `json:"confidence" xml:"Confidence"`
-	EndTime         time.Time              `json:"endTime" xml:"EndTime"`
-	Error           string                 `json:"error" xml:"Error"`
-	InvestigationId string                 `json:"investigationId" xml:"InvestigationId"`
-	Metadata        *InvestigationMetadata `json:"metadata" xml:"Metadata"`
-	Risk            string                 `json:"risk" xml:"Risk"`
-	RiskLevel       string                 `json:"riskLevel" xml:"RiskLevel"`
-	StartTime       time.Time              `json:"startTime" xml:"StartTime"`
-	Status          string                 `json:"status" xml:"Status"`
-	Summary         string                 `json:"summary" xml:"Summary"`
-	TriggerPrompt   string                 `json:"triggerPrompt" xml:"TriggerPrompt"`
-	TriggeredBy     string                 `json:"triggeredBy" xml:"TriggeredBy"`
+	Cloud           *CloudDetails             `json:"cloud" xml:"Cloud"`
+	Confidence      string                    `json:"confidence" xml:"Confidence"`
+	EndTime         time.Time                 `json:"endTime" xml:"EndTime"`
+	Error           string                    `json:"error" xml:"Error"`
+	InvestigationId string                    `json:"investigationId" xml:"InvestigationId"`
+	Metadata        *InvestigationMetadata    `json:"metadata" xml:"Metadata"`
+	Risk            string                    `json:"risk" xml:"Risk"`
+	RiskLevel       string                    `json:"riskLevel" xml:"RiskLevel"`
+	Scope           *InvestigationScope       `json:"scope" xml:"Scope"`
+	StartTime       time.Time                 `json:"startTime" xml:"StartTime"`
+	Status          string                    `json:"status" xml:"Status"`
+	Summary         string                    `json:"summary" xml:"Summary"`
+	SummaryData     *InvestigationSummaryData `json:"summaryData" xml:"SummaryData"`
+	TriggerPrompt   string                    `json:"triggerPrompt" xml:"TriggerPrompt"`
+	TriggeredBy     string                    `json:"triggeredBy" xml:"TriggeredBy"`
+}
+
+type InvestigationAccountAnalysis struct {
+	Baseline *Baseline `json:"baseline" xml:"Baseline"`
+	Trend    *Trend    `json:"trend" xml:"Trend"`
+}
+
+type InvestigationActor struct {
+	AccessKeyId string `json:"accessKeyId" xml:"AccessKeyId"`
+	PrincipalId string `json:"principalId" xml:"PrincipalId"`
+	UserAgent   string `json:"userAgent" xml:"UserAgent"`
+	UserName    string `json:"userName" xml:"UserName"`
+	UserType    string `json:"userType" xml:"UserType"`
+}
+
+type InvestigationDetectorFeatureConfiguration struct {
+	Name      string    `json:"name" xml:"Name"`
+	Status    string    `json:"status" xml:"Status"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type InvestigationEc2Instance struct {
+	AvailabilityZone string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	ImageId          string    `json:"imageId" xml:"ImageId"`
+	InstanceId       string    `json:"instanceId" xml:"InstanceId"`
+	InstanceState    string    `json:"instanceState" xml:"InstanceState"`
+	InstanceType     string    `json:"instanceType" xml:"InstanceType"`
+	LaunchedAt       time.Time `json:"launchedAt" xml:"LaunchedAt"`
+	PrivateIpAddress string    `json:"privateIpAddress" xml:"PrivateIpAddress"`
+	PublicIp         string    `json:"publicIp" xml:"PublicIp"`
+	SubnetId         string    `json:"subnetId" xml:"SubnetId"`
+	VpcId            string    `json:"vpcId" xml:"VpcId"`
+}
+
+type InvestigationEcsCluster struct {
+	Arn    string `json:"arn" xml:"Arn"`
+	Name   string `json:"name" xml:"Name"`
+	Status string `json:"status" xml:"Status"`
+}
+
+type InvestigationEksCluster struct {
+	Arn    string `json:"arn" xml:"Arn"`
+	Name   string `json:"name" xml:"Name"`
+	Status string `json:"status" xml:"Status"`
+	VpcId  string `json:"vpcId" xml:"VpcId"`
+}
+
+type InvestigationFilterCondition struct {
+	Equals    Equals    `json:"equals" xml:"Equals"`
+	NotEquals NotEquals `json:"notEquals" xml:"NotEquals"`
+}
+
+type InvestigationFilterCriteria struct {
+	Criterion InvestigationCriterion `json:"criterion" xml:"Criterion"`
+}
+
+type InvestigationIndicator struct {
+	Type  string `json:"type" xml:"Type"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type InvestigationKubernetesWorkload struct {
+	Containers      string `json:"containers" xml:"Containers"`
+	SecurityContext string `json:"securityContext" xml:"SecurityContext"`
+	Volumes         string `json:"volumes" xml:"Volumes"`
+	WorkloadName    string `json:"workloadName" xml:"WorkloadName"`
+	WorkloadType    string `json:"workloadType" xml:"WorkloadType"`
+}
+
+type InvestigationMalwareScan struct {
+	EngineSources             string         `json:"engineSources" xml:"EngineSources"`
+	FilesScanned              int64          `json:"filesScanned" xml:"FilesScanned"`
+	GigabytesScanned          float64        `json:"gigabytesScanned" xml:"GigabytesScanned"`
+	HighestSeverity           string         `json:"highestSeverity" xml:"HighestSeverity"`
+	HighestSeverityThreatName string         `json:"highestSeverityThreatName" xml:"HighestSeverityThreatName"`
+	InfectedFileCount         int64          `json:"infectedFileCount" xml:"InfectedFileCount"`
+	ResourceIdentifier        string         `json:"resourceIdentifier" xml:"ResourceIdentifier"`
+	ResourceType              string         `json:"resourceType" xml:"ResourceType"`
+	ScanCategory              string         `json:"scanCategory" xml:"ScanCategory"`
+	ScanCompletedAt           time.Time      `json:"scanCompletedAt" xml:"ScanCompletedAt"`
+	ScanId                    string         `json:"scanId" xml:"ScanId"`
+	ScanStartedAt             time.Time      `json:"scanStartedAt" xml:"ScanStartedAt"`
+	ScanType                  string         `json:"scanType" xml:"ScanType"`
+	Threats                   MalwareThreats `json:"threats" xml:"Threats"`
+	TotalInfectedItems        int64          `json:"totalInfectedItems" xml:"TotalInfectedItems"`
+	TriggerFindingId          string         `json:"triggerFindingId" xml:"TriggerFindingId"`
+	UniqueThreatCount         int64          `json:"uniqueThreatCount" xml:"UniqueThreatCount"`
+	VolumesScanned            int64          `json:"volumesScanned" xml:"VolumesScanned"`
 }
 
 type InvestigationMetadata struct {
 	Product *Product `json:"product" xml:"Product"`
 	Version string   `json:"version" xml:"Version"`
+}
+
+type InvestigationRecord struct {
+	CreatedAt      time.Time   `json:"createdAt" xml:"CreatedAt"`
+	Narrative      string      `json:"narrative" xml:"Narrative"`
+	RecordId       string      `json:"recordId" xml:"RecordId"`
+	SupportingData interface{} `json:"supportingData" xml:"SupportingData"`
+	Title          string      `json:"title" xml:"Title"`
+	Type           string      `json:"type" xml:"Type"`
+}
+
+type InvestigationResource struct {
+	Data         *InvestigationResourceData `json:"data" xml:"Data"`
+	Name         string                     `json:"name" xml:"Name"`
+	ResourceType string                     `json:"resourceType" xml:"ResourceType"`
+	Uid          string                     `json:"uid" xml:"Uid"`
+}
+
+type InvestigationResourceData struct {
+	Ec2Instance    *InvestigationEc2Instance `json:"ec2Instance" xml:"Ec2Instance"`
+	EcsCluster     *InvestigationEcsCluster  `json:"ecsCluster" xml:"EcsCluster"`
+	EksCluster     *InvestigationEksCluster  `json:"eksCluster" xml:"EksCluster"`
+	LambdaFunction *LambdaFunction           `json:"lambdaFunction" xml:"LambdaFunction"`
+	RdsDbInstance  *RdsDbInstance            `json:"rdsDbInstance" xml:"RdsDbInstance"`
+	RdsDbUser      *RdsDbUser                `json:"rdsDbUser" xml:"RdsDbUser"`
+}
+
+type InvestigationScope struct {
+	AccountId         string           `json:"accountId" xml:"AccountId"`
+	AdminAccountId    string           `json:"adminAccountId" xml:"AdminAccountId"`
+	FindingId         string           `json:"findingId" xml:"FindingId"`
+	InvestigationType string           `json:"investigationType" xml:"InvestigationType"`
+	QueryTimeWindow   *QueryTimeWindow `json:"queryTimeWindow" xml:"QueryTimeWindow"`
 }
 
 type InvestigationSortCriteria struct {
@@ -1404,15 +1774,39 @@ type InvestigationSortCriteria struct {
 }
 
 type InvestigationSummary struct {
-	AccountId       string    `json:"accountId" xml:"AccountId"`
-	Confidence      string    `json:"confidence" xml:"Confidence"`
-	EndTime         time.Time `json:"endTime" xml:"EndTime"`
-	InvestigationId string    `json:"investigationId" xml:"InvestigationId"`
-	RiskLevel       string    `json:"riskLevel" xml:"RiskLevel"`
-	StartTime       time.Time `json:"startTime" xml:"StartTime"`
-	Status          string    `json:"status" xml:"Status"`
-	Title           string    `json:"title" xml:"Title"`
-	TriggerPrompt   string    `json:"triggerPrompt" xml:"TriggerPrompt"`
+	AccountId         string    `json:"accountId" xml:"AccountId"`
+	AdminAccountId    string    `json:"adminAccountId" xml:"AdminAccountId"`
+	Confidence        string    `json:"confidence" xml:"Confidence"`
+	EndTime           time.Time `json:"endTime" xml:"EndTime"`
+	FindingId         string    `json:"findingId" xml:"FindingId"`
+	InvestigationId   string    `json:"investigationId" xml:"InvestigationId"`
+	InvestigationType string    `json:"investigationType" xml:"InvestigationType"`
+	RiskLevel         string    `json:"riskLevel" xml:"RiskLevel"`
+	StartTime         time.Time `json:"startTime" xml:"StartTime"`
+	Status            string    `json:"status" xml:"Status"`
+	Title             string    `json:"title" xml:"Title"`
+	TriggerPrompt     string    `json:"triggerPrompt" xml:"TriggerPrompt"`
+}
+
+type InvestigationSummaryData struct {
+	AccountAnalysis      *AccountAnalysis      `json:"accountAnalysis" xml:"AccountAnalysis"`
+	Countermeasures      Countermeasures       `json:"countermeasures" xml:"Countermeasures"`
+	FindingType          string                `json:"findingType" xml:"FindingType"`
+	KeyObservations      *KeyObservations      `json:"keyObservations" xml:"KeyObservations"`
+	OrganizationAnalysis *OrganizationAnalysis `json:"organizationAnalysis" xml:"OrganizationAnalysis"`
+	Recommendations      Recommendations       `json:"recommendations" xml:"Recommendations"`
+	ThreatAssessment     *ThreatAssessment     `json:"threatAssessment" xml:"ThreatAssessment"`
+}
+
+type InvestigationThreatAssessment struct {
+	Assessment              string      `json:"assessment" xml:"Assessment"`
+	AuthenticationContext   string      `json:"authenticationContext" xml:"AuthenticationContext"`
+	Classification          string      `json:"classification" xml:"Classification"`
+	CredentialCompromise    string      `json:"credentialCompromise" xml:"CredentialCompromise"`
+	IpAccountActivity       string      `json:"ipAccountActivity" xml:"IpAccountActivity"`
+	RdsControlPlaneActivity string      `json:"rdsControlPlaneActivity" xml:"RdsControlPlaneActivity"`
+	Reputation              *Reputation `json:"reputation" xml:"Reputation"`
+	ThreatConfidence        string      `json:"threatConfidence" xml:"ThreatConfidence"`
 }
 
 type Invitation struct {
@@ -1443,6 +1837,42 @@ type ItemDetails struct {
 type ItemPath struct {
 	Hash           string `json:"hash" xml:"Hash"`
 	NestedItemPath string `json:"nestedItemPath" xml:"NestedItemPath"`
+}
+
+type KeyObservations struct {
+	Narrative    string                    `json:"narrative" xml:"Narrative"`
+	Observations InvestigationObservations `json:"observations" xml:"Observations"`
+	Title        string                    `json:"title" xml:"Title"`
+}
+
+type KubernetesActivity struct {
+	Anomaly    *KubernetesAnomaly               `json:"anomaly" xml:"Anomaly"`
+	ApiCall    *KubernetesApiCall               `json:"apiCall" xml:"ApiCall"`
+	Enrichment *Enrichment                      `json:"enrichment" xml:"Enrichment"`
+	Workload   *InvestigationKubernetesWorkload `json:"workload" xml:"Workload"`
+}
+
+type KubernetesAnomaly struct {
+	AnomalyScore    string `json:"anomalyScore" xml:"AnomalyScore"`
+	BaselineContext string `json:"baselineContext" xml:"BaselineContext"`
+	TrainingPeriod  string `json:"trainingPeriod" xml:"TrainingPeriod"`
+	UnusualBehavior string `json:"unusualBehavior" xml:"UnusualBehavior"`
+}
+
+type KubernetesApiCall struct {
+	ClusterName  string `json:"clusterName" xml:"ClusterName"`
+	EventCount   int64  `json:"eventCount" xml:"EventCount"`
+	Namespace    string `json:"namespace" xml:"Namespace"`
+	RequestUri   string `json:"requestUri" xml:"RequestUri"`
+	ResourceName string `json:"resourceName" xml:"ResourceName"`
+	ResourceType string `json:"resourceType" xml:"ResourceType"`
+	SourceIps    string `json:"sourceIps" xml:"SourceIps"`
+	StatusCode   int32  `json:"statusCode" xml:"StatusCode"`
+	UserAgent    string `json:"userAgent" xml:"UserAgent"`
+	UserGroups   string `json:"userGroups" xml:"UserGroups"`
+	UserId       string `json:"userId" xml:"UserId"`
+	Username     string `json:"username" xml:"Username"`
+	Verb         string `json:"verb" xml:"Verb"`
 }
 
 type KubernetesApiCallAction struct {
@@ -1489,6 +1919,15 @@ type KubernetesPermissionCheckedDetails struct {
 	Namespace string `json:"namespace" xml:"Namespace"`
 	Resource  string `json:"resource" xml:"Resource"`
 	Verb      string `json:"verb" xml:"Verb"`
+}
+
+type KubernetesPolicyViolation struct {
+	AffectedResource       string `json:"affectedResource" xml:"AffectedResource"`
+	ExposureVector         string `json:"exposureVector" xml:"ExposureVector"`
+	GrantedAccess          string `json:"grantedAccess" xml:"GrantedAccess"`
+	MisconfigurationImpact string `json:"misconfigurationImpact" xml:"MisconfigurationImpact"`
+	Subject                string `json:"subject" xml:"Subject"`
+	ViolationType          string `json:"violationType" xml:"ViolationType"`
 }
 
 type KubernetesRoleBindingDetails struct {
@@ -1542,6 +1981,17 @@ type LambdaDetails struct {
 	Role            string     `json:"role" xml:"Role"`
 	Tags            Tags       `json:"tags" xml:"Tags"`
 	VpcConfig       *VpcConfig `json:"vpcConfig" xml:"VpcConfig"`
+}
+
+type LambdaFunction struct {
+	Description             string    `json:"description" xml:"Description"`
+	FunctionArn             string    `json:"functionArn" xml:"FunctionArn"`
+	FunctionName            string    `json:"functionName" xml:"FunctionName"`
+	FunctionVersion         string    `json:"functionVersion" xml:"FunctionVersion"`
+	RevisionId              string    `json:"revisionId" xml:"RevisionId"`
+	Role                    string    `json:"role" xml:"Role"`
+	UpdatedAt               time.Time `json:"updatedAt" xml:"UpdatedAt"`
+	VpcConfigurationSummary string    `json:"vpcConfigurationSummary" xml:"VpcConfigurationSummary"`
 }
 
 type LineageObject struct {
@@ -1648,11 +2098,27 @@ type ListIPSetsResponse struct {
 	NextToken string   `json:"nextToken" xml:"NextToken"`
 }
 
+type ListInvestigationRecordsRequest struct {
+	DetectorId      string      `json:"detectorId" xml:"DetectorId"`
+	InvestigationId string      `json:"investigationId" xml:"InvestigationId"`
+	MaxResults      int32       `json:"maxResults" xml:"MaxResults"`
+	NextToken       string      `json:"nextToken" xml:"NextToken"`
+	RecordTypes     RecordTypes `json:"recordTypes" xml:"RecordTypes"`
+}
+
+type ListInvestigationRecordsResponse struct {
+	InvestigationId string  `json:"investigationId" xml:"InvestigationId"`
+	NextToken       string  `json:"nextToken" xml:"NextToken"`
+	Records         Records `json:"records" xml:"Records"`
+	Status          string  `json:"status" xml:"Status"`
+}
+
 type ListInvestigationsRequest struct {
-	DetectorId   string                     `json:"detectorId" xml:"DetectorId"`
-	MaxResults   int32                      `json:"maxResults" xml:"MaxResults"`
-	NextToken    string                     `json:"nextToken" xml:"NextToken"`
-	SortCriteria *InvestigationSortCriteria `json:"sortCriteria" xml:"SortCriteria"`
+	DetectorId     string                       `json:"detectorId" xml:"DetectorId"`
+	FilterCriteria *InvestigationFilterCriteria `json:"filterCriteria" xml:"FilterCriteria"`
+	MaxResults     int32                        `json:"maxResults" xml:"MaxResults"`
+	NextToken      string                       `json:"nextToken" xml:"NextToken"`
+	SortCriteria   *InvestigationSortCriteria   `json:"sortCriteria" xml:"SortCriteria"`
 }
 
 type ListInvestigationsResponse struct {
@@ -1846,6 +2312,13 @@ type MalwareScanDetails struct {
 	UniqueThreatCount int32                                       `json:"uniqueThreatCount" xml:"UniqueThreatCount"`
 }
 
+type MalwareThreat struct {
+	InfectedFileCount int64  `json:"infectedFileCount" xml:"InfectedFileCount"`
+	Name              string `json:"name" xml:"Name"`
+	SampleFiles       string `json:"sampleFiles" xml:"SampleFiles"`
+	Severity          string `json:"severity" xml:"Severity"`
+}
+
 type Master struct {
 	AccountId          string `json:"accountId" xml:"AccountId"`
 	InvitationId       string `json:"invitationId" xml:"InvitationId"`
@@ -1864,12 +2337,21 @@ type Member struct {
 	UpdatedAt          string `json:"updatedAt" xml:"UpdatedAt"`
 }
 
+type MemberAccountRanking struct {
+	AccountId     string `json:"accountId" xml:"AccountId"`
+	FindingCount  int64  `json:"findingCount" xml:"FindingCount"`
+	Rank          int32  `json:"rank" xml:"Rank"`
+	RiskLevel     string `json:"riskLevel" xml:"RiskLevel"`
+	RiskRationale string `json:"riskRationale" xml:"RiskRationale"`
+}
+
 type MemberAdditionalConfiguration struct {
 	Name   string `json:"name" xml:"Name"`
 	Status string `json:"status" xml:"Status"`
 }
 
 type MemberAdditionalConfigurationResult struct {
+	ManagedBy string    `json:"managedBy" xml:"ManagedBy"`
 	Name      string    `json:"name" xml:"Name"`
 	Status    string    `json:"status" xml:"Status"`
 	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
@@ -1889,13 +2371,43 @@ type MemberFeaturesConfiguration struct {
 
 type MemberFeaturesConfigurationResult struct {
 	AdditionalConfiguration MemberAdditionalConfigurationResults `json:"additionalConfiguration" xml:"AdditionalConfiguration"`
+	ManagedBy               string                               `json:"managedBy" xml:"ManagedBy"`
 	Name                    string                               `json:"name" xml:"Name"`
 	Status                  string                               `json:"status" xml:"Status"`
 	UpdatedAt               time.Time                            `json:"updatedAt" xml:"UpdatedAt"`
 }
 
+type MetadataRecord struct {
+	TotalTimeMilliseconds int64 `json:"totalTimeMilliseconds" xml:"TotalTimeMilliseconds"`
+}
+
 type ModelDetail struct {
 	ModelId string `json:"modelId" xml:"ModelId"`
+}
+
+type NetworkActivity struct {
+	Anomaly    *NetworkAnomaly `json:"anomaly" xml:"Anomaly"`
+	Blocked    string          `json:"blocked" xml:"Blocked"`
+	Counts     *NetworkCounts  `json:"counts" xml:"Counts"`
+	Direction  string          `json:"direction" xml:"Direction"`
+	Dns        *DnsContext     `json:"dns" xml:"Dns"`
+	Enrichment *Enrichment     `json:"enrichment" xml:"Enrichment"`
+	Method     string          `json:"method" xml:"Method"`
+	Platform   string          `json:"platform" xml:"Platform"`
+	Ports      *NetworkPorts   `json:"ports" xml:"Ports"`
+	Protocol   string          `json:"protocol" xml:"Protocol"`
+	Traffic    *NetworkTraffic `json:"traffic" xml:"Traffic"`
+}
+
+type NetworkAnomaly struct {
+	BaselineBytes   string `json:"baselineBytes" xml:"BaselineBytes"`
+	Deviation       string `json:"deviation" xml:"Deviation"`
+	Duration        string `json:"duration" xml:"Duration"`
+	ProfileAgeDays  int32  `json:"profileAgeDays" xml:"ProfileAgeDays"`
+	RemoteRegion    string `json:"remoteRegion" xml:"RemoteRegion"`
+	RemoteService   string `json:"remoteService" xml:"RemoteService"`
+	ResetRatio      string `json:"resetRatio" xml:"ResetRatio"`
+	TargetHostCount int64  `json:"targetHostCount" xml:"TargetHostCount"`
 }
 
 type NetworkConnection struct {
@@ -1911,6 +2423,13 @@ type NetworkConnectionAction struct {
 	Protocol              string             `json:"protocol" xml:"Protocol"`
 	RemoteIpDetails       *RemoteIpDetails   `json:"remoteIpDetails" xml:"RemoteIpDetails"`
 	RemotePortDetails     *RemotePortDetails `json:"remotePortDetails" xml:"RemotePortDetails"`
+}
+
+type NetworkCounts struct {
+	RequestCount       int64 `json:"requestCount" xml:"RequestCount"`
+	ResetAttempts      int64 `json:"resetAttempts" xml:"ResetAttempts"`
+	SuspiciousAttempts int64 `json:"suspiciousAttempts" xml:"SuspiciousAttempts"`
+	TotalAttempts      int64 `json:"totalAttempts" xml:"TotalAttempts"`
 }
 
 type NetworkEndpoint struct {
@@ -1943,9 +2462,49 @@ type NetworkInterface struct {
 	VpcId              string             `json:"vpcId" xml:"VpcId"`
 }
 
+type NetworkPorts struct {
+	PortCount    int64  `json:"portCount" xml:"PortCount"`
+	Ports        string `json:"ports" xml:"Ports"`
+	PortsUsed    string `json:"portsUsed" xml:"PortsUsed"`
+	RemotePort   string `json:"remotePort" xml:"RemotePort"`
+	ResolverPort string `json:"resolverPort" xml:"ResolverPort"`
+	TargetPort   string `json:"targetPort" xml:"TargetPort"`
+}
+
+type NetworkTraffic struct {
+	BytesReceived int64 `json:"bytesReceived" xml:"BytesReceived"`
+	BytesSent     int64 `json:"bytesSent" xml:"BytesSent"`
+}
+
+type ObservationRecord struct {
+	AccountOverview         *AccountOverview          `json:"accountOverview" xml:"AccountOverview"`
+	DetectionCoverage       *DetectionCoverage        `json:"detectionCoverage" xml:"DetectionCoverage"`
+	Distribution            *Distribution             `json:"distribution" xml:"Distribution"`
+	FindingDetail           *FindingDetail            `json:"findingDetail" xml:"FindingDetail"`
+	Indicators              InvestigationIndicators   `json:"indicators" xml:"Indicators"`
+	KubernetesActivity      *KubernetesActivity       `json:"kubernetesActivity" xml:"KubernetesActivity"`
+	MalwareScan             *InvestigationMalwareScan `json:"malwareScan" xml:"MalwareScan"`
+	NetworkActivity         *NetworkActivity          `json:"networkActivity" xml:"NetworkActivity"`
+	ObservationType         string                    `json:"observationType" xml:"ObservationType"`
+	RdsLoginActivity        *RdsLoginActivity         `json:"rdsLoginActivity" xml:"RdsLoginActivity"`
+	Recommendations         Recommendations           `json:"recommendations" xml:"Recommendations"`
+	RelatedFindings         *RelatedFindings          `json:"relatedFindings" xml:"RelatedFindings"`
+	RepresentativeResources RepresentativeFindings    `json:"representativeResources" xml:"RepresentativeResources"`
+	Resource                *InvestigationResource    `json:"resource" xml:"Resource"`
+	RuntimeSignals          *RuntimeSignals           `json:"runtimeSignals" xml:"RuntimeSignals"`
+	S3Activity              *S3Activity               `json:"s3Activity" xml:"S3Activity"`
+}
+
 type Observations struct {
 	Number ObservationNumbers `json:"number" xml:"Number"`
 	Text   ObservationTexts   `json:"text" xml:"Text"`
+}
+
+type ObservedFindingType struct {
+	Count           int64           `json:"count" xml:"Count"`
+	FindingType     string          `json:"findingType" xml:"FindingType"`
+	SeverityMax     float64         `json:"severityMax" xml:"SeverityMax"`
+	SharedResources SharedResources `json:"sharedResources" xml:"SharedResources"`
 }
 
 type Organization struct {
@@ -1963,6 +2522,11 @@ type OrganizationAdditionalConfiguration struct {
 type OrganizationAdditionalConfigurationResult struct {
 	AutoEnable string `json:"autoEnable" xml:"AutoEnable"`
 	Name       string `json:"name" xml:"Name"`
+}
+
+type OrganizationAnalysis struct {
+	AccountBreakdown AccountSummaries             `json:"accountBreakdown" xml:"AccountBreakdown"`
+	FindingsSummary  *OrganizationFindingsSummary `json:"findingsSummary" xml:"FindingsSummary"`
 }
 
 type OrganizationDataSourceConfigurations struct {
@@ -2011,6 +2575,15 @@ type OrganizationFeatureStatistics struct {
 type OrganizationFeatureStatisticsAdditionalConfiguration struct {
 	EnabledAccountsCount int32  `json:"enabledAccountsCount" xml:"EnabledAccountsCount"`
 	Name                 string `json:"name" xml:"Name"`
+}
+
+type OrganizationFindingsSummary struct {
+	AffectedAccountCount int32              `json:"affectedAccountCount" xml:"AffectedAccountCount"`
+	ByTimeWindow         TimeWindowGroups   `json:"byTimeWindow" xml:"ByTimeWindow"`
+	SeverityBreakdown    *SeverityBreakdown `json:"severityBreakdown" xml:"SeverityBreakdown"`
+	TopFindingTypes      FindingTypeCounts  `json:"topFindingTypes" xml:"TopFindingTypes"`
+	TotalAccountCount    int32              `json:"totalAccountCount" xml:"TotalAccountCount"`
+	TotalFindings        int32              `json:"totalFindings" xml:"TotalFindings"`
 }
 
 type OrganizationKubernetesAuditLogsConfiguration struct {
@@ -2086,6 +2659,14 @@ type PrivateIpAddressDetails struct {
 	PrivateIpAddress string `json:"privateIpAddress" xml:"PrivateIpAddress"`
 }
 
+type Process struct {
+	Findings   FindingReferences `json:"findings" xml:"Findings"`
+	Name       string            `json:"name" xml:"Name"`
+	ParentUuid string            `json:"parentUuid" xml:"ParentUuid"`
+	Path       string            `json:"path" xml:"Path"`
+	Uuid       string            `json:"uuid" xml:"Uuid"`
+}
+
 type ProcessDetails struct {
 	Euid             int32     `json:"euid" xml:"Euid"`
 	ExecutablePath   string    `json:"executablePath" xml:"ExecutablePath"`
@@ -2112,6 +2693,11 @@ type ProductCode struct {
 	ProductType string `json:"productType" xml:"ProductType"`
 }
 
+type ProtectionPlan struct {
+	Name   string `json:"name" xml:"Name"`
+	Status string `json:"status" xml:"Status"`
+}
+
 type PublicAccess struct {
 	EffectivePermission     string                   `json:"effectivePermission" xml:"EffectivePermission"`
 	PermissionConfiguration *PermissionConfiguration `json:"permissionConfiguration" xml:"PermissionConfiguration"`
@@ -2124,6 +2710,20 @@ type PublicAccessConfiguration struct {
 	PublicPolicyAccess           string `json:"publicPolicyAccess" xml:"PublicPolicyAccess"`
 }
 
+type QueryTimeWindow struct {
+	EndTime   time.Time `json:"endTime" xml:"EndTime"`
+	StartTime time.Time `json:"startTime" xml:"StartTime"`
+}
+
+type RdsDbInstance struct {
+	DbClusterIdentifier  string `json:"dbClusterIdentifier" xml:"DbClusterIdentifier"`
+	DbInstanceArn        string `json:"dbInstanceArn" xml:"DbInstanceArn"`
+	DbInstanceIdentifier string `json:"dbInstanceIdentifier" xml:"DbInstanceIdentifier"`
+	DbiResourceId        string `json:"dbiResourceId" xml:"DbiResourceId"`
+	Engine               string `json:"engine" xml:"Engine"`
+	EngineVersion        string `json:"engineVersion" xml:"EngineVersion"`
+}
+
 type RdsDbInstanceDetails struct {
 	DbClusterIdentifier  string `json:"dbClusterIdentifier" xml:"DbClusterIdentifier"`
 	DbInstanceArn        string `json:"dbInstanceArn" xml:"DbInstanceArn"`
@@ -2132,6 +2732,14 @@ type RdsDbInstanceDetails struct {
 	Engine               string `json:"engine" xml:"Engine"`
 	EngineVersion        string `json:"engineVersion" xml:"EngineVersion"`
 	Tags                 Tags   `json:"tags" xml:"Tags"`
+}
+
+type RdsDbUser struct {
+	Application string `json:"application" xml:"Application"`
+	AuthMethod  string `json:"authMethod" xml:"AuthMethod"`
+	Database    string `json:"database" xml:"Database"`
+	Ssl         string `json:"ssl" xml:"Ssl"`
+	User        string `json:"user" xml:"User"`
 }
 
 type RdsDbUserDetails struct {
@@ -2152,9 +2760,26 @@ type RdsLimitlessDbDetails struct {
 	Tags                   Tags   `json:"tags" xml:"Tags"`
 }
 
+type RdsLoginActivity struct {
+	ActivityWindow *ActivityWindow `json:"activityWindow" xml:"ActivityWindow"`
+	AnomalyContext string          `json:"anomalyContext" xml:"AnomalyContext"`
+	Enrichment     *Enrichment     `json:"enrichment" xml:"Enrichment"`
+	LoginCount     int64           `json:"loginCount" xml:"LoginCount"`
+	Outcome        string          `json:"outcome" xml:"Outcome"`
+	Rate           string          `json:"rate" xml:"Rate"`
+}
+
 type RdsLoginAttemptAction struct {
 	LoginAttributes LoginAttributes  `json:"loginAttributes" xml:"LoginAttributes"`
 	RemoteIpDetails *RemoteIpDetails `json:"remoteIpDetails" xml:"RemoteIpDetails"`
+}
+
+type Recommendation struct {
+	Category    string      `json:"category" xml:"Category"`
+	CliCommands CliCommands `json:"cliCommands" xml:"CliCommands"`
+	Priority    string      `json:"priority" xml:"Priority"`
+	Rationale   string      `json:"rationale" xml:"Rationale"`
+	Title       string      `json:"title" xml:"Title"`
 }
 
 type RecoveryPoint struct {
@@ -2168,9 +2793,15 @@ type RecoveryPointDetails struct {
 	RecoveryPointArn      string                                  `json:"recoveryPointArn" xml:"RecoveryPointArn"`
 }
 
+type RelatedFindings struct {
+	Correlated CorrelatedFindings   `json:"correlated" xml:"Correlated"`
+	Observed   ObservedFindingTypes `json:"observed" xml:"Observed"`
+}
+
 type RemoteAccountDetails struct {
-	AccountId  string `json:"accountId" xml:"AccountId"`
-	Affiliated bool   `json:"affiliated" xml:"Affiliated"`
+	AccountId      string `json:"accountId" xml:"AccountId"`
+	Affiliated     bool   `json:"affiliated" xml:"Affiliated"`
+	AwsServiceName string `json:"awsServiceName" xml:"AwsServiceName"`
 }
 
 type RemoteIpDetails struct {
@@ -2185,6 +2816,21 @@ type RemoteIpDetails struct {
 type RemotePortDetails struct {
 	Port     int32  `json:"port" xml:"Port"`
 	PortName string `json:"portName" xml:"PortName"`
+}
+
+type RepresentativeFinding struct {
+	FindingCount  int64  `json:"findingCount" xml:"FindingCount"`
+	FindingId     string `json:"findingId" xml:"FindingId"`
+	Identifier    string `json:"identifier" xml:"Identifier"`
+	ResourceType  string `json:"resourceType" xml:"ResourceType"`
+	RiskLevel     string `json:"riskLevel" xml:"RiskLevel"`
+	RiskRationale string `json:"riskRationale" xml:"RiskRationale"`
+}
+
+type Reputation struct {
+	CurrentDisposition     string `json:"currentDisposition" xml:"CurrentDisposition"`
+	FindingTimeDisposition string `json:"findingTimeDisposition" xml:"FindingTimeDisposition"`
+	ReputationComparison   string `json:"reputationComparison" xml:"ReputationComparison"`
 }
 
 type Resource struct {
@@ -2211,6 +2857,7 @@ type Resource struct {
 type ResourceData struct {
 	AccessKey                   *AccessKey                   `json:"accessKey" xml:"AccessKey"`
 	AutoscalingAutoScalingGroup *AutoscalingAutoScalingGroup `json:"autoscalingAutoScalingGroup" xml:"AutoscalingAutoScalingGroup"`
+	BedrockGuardrail            *BedrockGuardrailResource    `json:"bedrockGuardrail" xml:"BedrockGuardrail"`
 	CloudformationStack         *CloudformationStack         `json:"cloudformationStack" xml:"CloudformationStack"`
 	Container                   *ContainerFindingResource    `json:"container" xml:"Container"`
 	Ec2Image                    *Ec2Image                    `json:"ec2Image" xml:"Ec2Image"`
@@ -2229,6 +2876,12 @@ type ResourceData struct {
 
 type ResourceDetails struct {
 	InstanceArn string `json:"instanceArn" xml:"InstanceArn"`
+}
+
+type ResourceDistribution struct {
+	Count        int64  `json:"count" xml:"Count"`
+	Identifier   string `json:"identifier" xml:"Identifier"`
+	ResourceType string `json:"resourceType" xml:"ResourceType"`
 }
 
 type ResourceStatistics struct {
@@ -2256,20 +2909,21 @@ type RuleDefinition struct {
 }
 
 type RuleDetail struct {
-	Arn         string          `json:"arn" xml:"Arn"`
-	CreatedAt   time.Time       `json:"createdAt" xml:"CreatedAt"`
-	DataSource  string          `json:"dataSource" xml:"DataSource"`
-	Definition  *RuleDefinition `json:"definition" xml:"Definition"`
-	Description string          `json:"description" xml:"Description"`
-	Language    string          `json:"language" xml:"Language"`
-	Name        string          `json:"name" xml:"Name"`
-	RuleId      string          `json:"ruleId" xml:"RuleId"`
-	Schema      string          `json:"schema" xml:"Schema"`
-	Service     string          `json:"service" xml:"Service"`
-	Severity    string          `json:"severity" xml:"Severity"`
-	Tactic      string          `json:"tactic" xml:"Tactic"`
-	Technique   string          `json:"technique" xml:"Technique"`
-	UpdatedAt   time.Time       `json:"updatedAt" xml:"UpdatedAt"`
+	Arn                      string                                 `json:"arn" xml:"Arn"`
+	CreatedAt                time.Time                              `json:"createdAt" xml:"CreatedAt"`
+	DataSource               string                                 `json:"dataSource" xml:"DataSource"`
+	Definition               *RuleDefinition                        `json:"definition" xml:"Definition"`
+	Description              string                                 `json:"description" xml:"Description"`
+	Language                 string                                 `json:"language" xml:"Language"`
+	Name                     string                                 `json:"name" xml:"Name"`
+	RuleId                   string                                 `json:"ruleId" xml:"RuleId"`
+	RuntimeMonitoringDetails *DetectionRuleRuntimeMonitoringDetails `json:"runtimeMonitoringDetails" xml:"RuntimeMonitoringDetails"`
+	Schema                   string                                 `json:"schema" xml:"Schema"`
+	Service                  string                                 `json:"service" xml:"Service"`
+	Severity                 string                                 `json:"severity" xml:"Severity"`
+	Tactic                   string                                 `json:"tactic" xml:"Tactic"`
+	Technique                string                                 `json:"technique" xml:"Technique"`
+	UpdatedAt                time.Time                              `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type RuleSummary struct {
@@ -2322,6 +2976,39 @@ type RuntimeContext struct {
 type RuntimeDetails struct {
 	Context *RuntimeContext `json:"context" xml:"Context"`
 	Process *ProcessDetails `json:"process" xml:"Process"`
+}
+
+type RuntimeSignals struct {
+	KeyObservation string       `json:"keyObservation" xml:"KeyObservation"`
+	SignalGroups   SignalGroups `json:"signalGroups" xml:"SignalGroups"`
+}
+
+type S3Activity struct {
+	ActivityWindow    *ActivityWindow     `json:"activityWindow" xml:"ActivityWindow"`
+	Actor             *InvestigationActor `json:"actor" xml:"Actor"`
+	AffectedBucket    string              `json:"affectedBucket" xml:"AffectedBucket"`
+	Api               string              `json:"api" xml:"Api"`
+	Enrichment        *Enrichment         `json:"enrichment" xml:"Enrichment"`
+	EventCount        int64               `json:"eventCount" xml:"EventCount"`
+	NonS3Activity     string              `json:"nonS3Activity" xml:"NonS3Activity"`
+	OtherS3Activity   string              `json:"otherS3Activity" xml:"OtherS3Activity"`
+	SessionAssessment string              `json:"sessionAssessment" xml:"SessionAssessment"`
+	SourceIp          string              `json:"sourceIp" xml:"SourceIp"`
+}
+
+type S3Analysis struct {
+	ActorAssessment           string `json:"actorAssessment" xml:"ActorAssessment"`
+	AuthorizationAssessment   string `json:"authorizationAssessment" xml:"AuthorizationAssessment"`
+	BlockPublicAccessSettings string `json:"blockPublicAccessSettings" xml:"BlockPublicAccessSettings"`
+	EffectivePermission       string `json:"effectivePermission" xml:"EffectivePermission"`
+	Exposure                  string `json:"exposure" xml:"Exposure"`
+	FindingSubtype            string `json:"findingSubtype" xml:"FindingSubtype"`
+	IpReputation              string `json:"ipReputation" xml:"IpReputation"`
+	S3ApiActivity             string `json:"s3ApiActivity" xml:"S3ApiActivity"`
+	SourceContext             string `json:"sourceContext" xml:"SourceContext"`
+	SourceIp                  string `json:"sourceIp" xml:"SourceIp"`
+	UserAgent                 string `json:"userAgent" xml:"UserAgent"`
+	UserAgentClassification   string `json:"userAgentClassification" xml:"UserAgentClassification"`
 }
 
 type S3Bucket struct {
@@ -2545,10 +3232,28 @@ type Session struct {
 	Uid         string    `json:"uid" xml:"Uid"`
 }
 
+type SeverityBreakdown struct {
+	Critical int32 `json:"critical" xml:"Critical"`
+	High     int32 `json:"high" xml:"High"`
+	Info     int32 `json:"info" xml:"Info"`
+	Low      int32 `json:"low" xml:"Low"`
+	Medium   int32 `json:"medium" xml:"Medium"`
+}
+
 type SeverityStatistics struct {
 	LastGeneratedAt time.Time `json:"lastGeneratedAt" xml:"LastGeneratedAt"`
 	Severity        float64   `json:"severity" xml:"Severity"`
 	TotalFindings   int32     `json:"totalFindings" xml:"TotalFindings"`
+}
+
+type SharedBehavior struct {
+	Path  string `json:"path" xml:"Path"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type SharedResource struct {
+	Identifier   string `json:"identifier" xml:"Identifier"`
+	ResourceType string `json:"resourceType" xml:"ResourceType"`
 }
 
 type Signal struct {
@@ -2567,6 +3272,12 @@ type Signal struct {
 	Type             string       `json:"type" xml:"Type"`
 	Uid              string       `json:"uid" xml:"Uid"`
 	UpdatedAt        time.Time    `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type SignalGroup struct {
+	Count       int64   `json:"count" xml:"Count"`
+	FindingType string  `json:"findingType" xml:"FindingType"`
+	Severity    float64 `json:"severity" xml:"Severity"`
 }
 
 type SmithyUnit struct {
@@ -2611,6 +3322,13 @@ type StopMonitoringMembersResponse struct {
 	UnprocessedAccounts UnprocessedAccounts `json:"unprocessedAccounts" xml:"UnprocessedAccounts"`
 }
 
+type TacticCoverage struct {
+	FindingCount int32              `json:"findingCount" xml:"FindingCount"`
+	FindingTypes FindingTypeNames   `json:"findingTypes" xml:"FindingTypes"`
+	Phase        string             `json:"phase" xml:"Phase"`
+	Techniques   TechniqueCoverages `json:"techniques" xml:"Techniques"`
+}
+
 type Tag struct {
 	Key   string `json:"key" xml:"Key"`
 	Value string `json:"value" xml:"Value"`
@@ -2624,6 +3342,12 @@ type TagResourceRequest struct {
 type TagResourceResponse struct {
 }
 
+type TechniqueCoverage struct {
+	FindingCount int32            `json:"findingCount" xml:"FindingCount"`
+	FindingTypes FindingTypeNames `json:"findingTypes" xml:"FindingTypes"`
+	Technique    *ThreatReference `json:"technique" xml:"Technique"`
+}
+
 type Threat struct {
 	Count       int64           `json:"count" xml:"Count"`
 	Hash        string          `json:"hash" xml:"Hash"`
@@ -2631,6 +3355,11 @@ type Threat struct {
 	ItemPaths   ItemPaths       `json:"itemPaths" xml:"ItemPaths"`
 	Name        string          `json:"name" xml:"Name"`
 	Source      string          `json:"source" xml:"Source"`
+}
+
+type ThreatAssessment struct {
+	AttackProgression  AttackPhases `json:"attackProgression" xml:"AttackProgression"`
+	ThreatActorProfile string       `json:"threatActorProfile" xml:"ThreatActorProfile"`
 }
 
 type ThreatDetectedByName struct {
@@ -2646,8 +3375,19 @@ type ThreatIntelligenceDetail struct {
 	ThreatNames      ThreatNames `json:"threatNames" xml:"ThreatNames"`
 }
 
+type ThreatReference struct {
+	Name string `json:"name" xml:"Name"`
+	Uid  string `json:"uid" xml:"Uid"`
+}
+
 type ThreatsDetectedItemCount struct {
 	Files int32 `json:"files" xml:"Files"`
+}
+
+type TimeWindowGroup struct {
+	EndTime      time.Time `json:"endTime" xml:"EndTime"`
+	FindingCount int32     `json:"findingCount" xml:"FindingCount"`
+	StartTime    time.Time `json:"startTime" xml:"StartTime"`
 }
 
 type Total struct {
@@ -2655,10 +3395,25 @@ type Total struct {
 	Unit   string `json:"unit" xml:"Unit"`
 }
 
+type Trend struct {
+	ByTimeWindow  TimeWindowGroups `json:"byTimeWindow" xml:"ByTimeWindow"`
+	EndedAt       time.Time        `json:"endedAt" xml:"EndedAt"`
+	Granularity   string           `json:"granularity" xml:"Granularity"`
+	StartedAt     time.Time        `json:"startedAt" xml:"StartedAt"`
+	TotalFindings int64            `json:"totalFindings" xml:"TotalFindings"`
+}
+
 type TriggerDetails struct {
 	Description        string `json:"description" xml:"Description"`
 	GuardDutyFindingId string `json:"guardDutyFindingId" xml:"GuardDutyFindingId"`
 	TriggerType        string `json:"triggerType" xml:"TriggerType"`
+}
+
+type TypeDistribution struct {
+	Count            int64   `json:"count" xml:"Count"`
+	DominantSeverity string  `json:"dominantSeverity" xml:"DominantSeverity"`
+	FindingType      string  `json:"findingType" xml:"FindingType"`
+	Percentage       float64 `json:"percentage" xml:"Percentage"`
 }
 
 type UnarchiveFindingsRequest struct {
@@ -2922,11 +3677,15 @@ type VpcConfig struct {
 	VpcId          string         `json:"vpcId" xml:"VpcId"`
 }
 
+type AccountAffectedResources []*AccountAffectedResource
+
 type AccountDetails []*AccountDetail
 
 type AccountFreeTrialInfos []*AccountFreeTrialInfo
 
 type AccountIds []string
+
+type AccountSummaries []*AccountSummary
 
 type Activities []*Activity
 
@@ -2942,13 +3701,27 @@ type AnomalyProfileFeatureObjects []*AnomalyObject
 
 type AssociationSummaryList []*AssociationSummary
 
+type AttackPhases []*AttackPhase
+
+type Attacks []*Attack
+
 type BedrockGuardrails []*BedrockGuardrail
+
+type CliCommands []string
 
 type ContainerUids []string
 
 type Containers []*Container
 
 type ContentPolicyFilters []*ContentPolicyFilter
+
+type CorrelatedFindings []*CorrelatedFinding
+
+type CorrelationReasons []string
+
+type CountermeasureActions []*CountermeasureAction
+
+type Countermeasures []*Countermeasure
 
 type CoverageFilterCriterionList []*CoverageFilterCriterion
 
@@ -2988,6 +3761,16 @@ type Eq []string
 
 type Equals []string
 
+type FetchCriteria []*FetchCriterion
+
+type FetchDetectorFeatures []*InvestigationDetectorFeatureConfiguration
+
+type FetchFieldValues []string
+
+type FetchItemIds []string
+
+type FetchLearnMoreLinks []string
+
 type FilePaths []*ScanFilePath
 
 type FilterCriterionList []*FilterCriterion
@@ -2996,13 +3779,23 @@ type FilterNames []string
 
 type FindingIds []string
 
+type FindingReferences []*FindingReference
+
 type FindingStatisticTypes []string
+
+type FindingTypeClassifications []*FindingTypeClassification
+
+type FindingTypeCounts []*FindingTypeCount
+
+type FindingTypeNames []string
 
 type FindingTypes []string
 
 type Findings []*Finding
 
 type FlagsList []string
+
+type FoundationalDataSources []string
 
 type FreeTrialFeatureConfigurationsResults []*FreeTrialFeatureConfigurationResult
 
@@ -3021,6 +3814,10 @@ type Groups []string
 type IndicatorValues []string
 
 type Indicators []*Indicator
+
+type InvestigationIndicators []*InvestigationIndicator
+
+type InvestigationObservations []string
 
 type InvestigationSummaries []*InvestigationSummary
 
@@ -3050,9 +3847,13 @@ type MalwareProtectionPlansSummary []*MalwareProtectionPlanSummary
 
 type MalwareScans []*MalwareScan
 
+type MalwareThreats []*MalwareThreat
+
 type MapEquals []*ScanConditionPair
 
 type Matches []string
+
+type MemberAccountRankings []*MemberAccountRanking
 
 type MemberAdditionalConfigurationResults []*MemberAdditionalConfigurationResult
 
@@ -3067,6 +3868,8 @@ type MemberFeaturesConfigurationsResults []*MemberFeaturesConfigurationResult
 type Members []*Member
 
 type MemoryRegionsList []string
+
+type MitreTechniqueIds []string
 
 type ModelDetails []*ModelDetail
 
@@ -3084,6 +3887,8 @@ type ObservationNumbers []int64
 
 type ObservationTexts []string
 
+type ObservedFindingTypes []*ObservedFindingType
+
 type OrganizationAdditionalConfigurationResults []*OrganizationAdditionalConfigurationResult
 
 type OrganizationAdditionalConfigurations []*OrganizationAdditionalConfiguration
@@ -3100,9 +3905,27 @@ type PortProbeDetails []*PortProbeDetail
 
 type PrivateIpAddresses []*PrivateIpAddressDetails
 
+type Processes []*Process
+
 type ProductCodes []*ProductCode
 
+type ProtectionPlans []*ProtectionPlan
+
+type Recommendations []*Recommendation
+
+type RecordTypes []string
+
+type Records []*InvestigationRecord
+
 type RelatedFilePathsList []string
+
+type RelatedFindingIds []string
+
+type RemediationAffectedResources []*AffectedResource
+
+type RepresentativeFindings []*RepresentativeFinding
+
+type ResourceDistributions []*ResourceDistribution
 
 type ResourceList []string
 
@@ -3130,6 +3953,12 @@ type SecurityGroups []*SecurityGroup
 
 type SessionNameList []string
 
+type SharedBehaviors []*SharedBehavior
+
+type SharedResources []*SharedResource
+
+type SignalGroups []*SignalGroup
+
 type Signals []*Signal
 
 type SourceIps []string
@@ -3138,9 +3967,13 @@ type Sources []string
 
 type SubnetIds []string
 
+type TacticCoverages []*TacticCoverage
+
 type TagKeyList []string
 
 type Tags []*Tag
+
+type TechniqueCoverages []*TechniqueCoverage
 
 type ThreatEntitySetIds []string
 
@@ -3152,7 +3985,11 @@ type ThreatNames []string
 
 type Threats []*Threat
 
+type TimeWindowGroups []*TimeWindowGroup
+
 type TrustedEntitySetIds []string
+
+type TypeDistributions []*TypeDistribution
 
 type UnprocessedAccounts []*UnprocessedAccount
 
@@ -3194,6 +4031,10 @@ type CountBySeverity map[string]int32
 
 type Criterion map[string]*Condition
 
+type InvestigationCriterion map[string]*InvestigationFilterCondition
+
 type ScanCriterion map[string]*ScanCondition
 
 type TagMap map[string]string
+
+type SupportingData interface{}

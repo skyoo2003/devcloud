@@ -35,6 +35,10 @@ func (b *BaseProvider) AttachStaticIp(ctx context.Context, input *AttachStaticIp
 	return nil, fmt.Errorf("AttachStaticIp: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CheckSubdomainAvailability(ctx context.Context, input *CheckSubdomainAvailabilityRequest) (*CheckSubdomainAvailabilityResult, error) {
+	return nil, fmt.Errorf("CheckSubdomainAvailability: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CloseInstancePublicPorts(ctx context.Context, input *CloseInstancePublicPortsRequest) (*CloseInstancePublicPortsResult, error) {
 	return nil, fmt.Errorf("CloseInstancePublicPorts: %w", ErrNotImplemented)
 }
@@ -139,6 +143,10 @@ func (b *BaseProvider) CreateRelationalDatabaseSnapshot(ctx context.Context, inp
 	return nil, fmt.Errorf("CreateRelationalDatabaseSnapshot: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateSubdomain(ctx context.Context, input *CreateSubdomainRequest) (*CreateSubdomainResult, error) {
+	return nil, fmt.Errorf("CreateSubdomain: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteAlarm(ctx context.Context, input *DeleteAlarmRequest) (*DeleteAlarmResult, error) {
 	return nil, fmt.Errorf("DeleteAlarm: %w", ErrNotImplemented)
 }
@@ -221,6 +229,10 @@ func (b *BaseProvider) DeleteRelationalDatabase(ctx context.Context, input *Dele
 
 func (b *BaseProvider) DeleteRelationalDatabaseSnapshot(ctx context.Context, input *DeleteRelationalDatabaseSnapshotRequest) (*DeleteRelationalDatabaseSnapshotResult, error) {
 	return nil, fmt.Errorf("DeleteRelationalDatabaseSnapshot: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSubdomain(ctx context.Context, input *DeleteSubdomainRequest) (*DeleteSubdomainResult, error) {
+	return nil, fmt.Errorf("DeleteSubdomain: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DetachCertificateFromDistribution(ctx context.Context, input *DetachCertificateFromDistributionRequest) (*DetachCertificateFromDistributionResult, error) {
@@ -519,6 +531,10 @@ func (b *BaseProvider) GetStaticIps(ctx context.Context, input *GetStaticIpsRequ
 	return nil, fmt.Errorf("GetStaticIps: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetSubdomains(ctx context.Context, input *GetSubdomainsRequest) (*GetSubdomainsResult, error) {
+	return nil, fmt.Errorf("GetSubdomains: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ImportKeyPair(ctx context.Context, input *ImportKeyPairRequest) (*ImportKeyPairResult, error) {
 	return nil, fmt.Errorf("ImportKeyPair: %w", ErrNotImplemented)
 }
@@ -657,4 +673,8 @@ func (b *BaseProvider) UpdateRelationalDatabase(ctx context.Context, input *Upda
 
 func (b *BaseProvider) UpdateRelationalDatabaseParameters(ctx context.Context, input *UpdateRelationalDatabaseParametersRequest) (*UpdateRelationalDatabaseParametersResult, error) {
 	return nil, fmt.Errorf("UpdateRelationalDatabaseParameters: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateSubdomainAssociation(ctx context.Context, input *UpdateSubdomainAssociationRequest) (*UpdateSubdomainAssociationResult, error) {
+	return nil, fmt.Errorf("UpdateSubdomainAssociation: %w", ErrNotImplemented)
 }

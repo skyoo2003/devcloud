@@ -133,6 +133,7 @@ type ConverseRequest struct {
 	ModelId                           string                            `json:"modelId" xml:"modelId"`
 	OutputConfig                      *OutputConfig                     `json:"outputConfig" xml:"outputConfig"`
 	PerformanceConfig                 *PerformanceConfiguration         `json:"performanceConfig" xml:"performanceConfig"`
+	ProjectIdentifier                 string                            `json:"projectIdentifier" xml:"projectIdentifier"`
 	PromptVariables                   PromptVariableMap                 `json:"promptVariables" xml:"promptVariables"`
 	RequestMetadata                   RequestMetadata                   `json:"requestMetadata" xml:"requestMetadata"`
 	ServiceTier                       *ServiceTier                      `json:"serviceTier" xml:"serviceTier"`
@@ -172,6 +173,7 @@ type ConverseStreamRequest struct {
 	ModelId                           string                            `json:"modelId" xml:"modelId"`
 	OutputConfig                      *OutputConfig                     `json:"outputConfig" xml:"outputConfig"`
 	PerformanceConfig                 *PerformanceConfiguration         `json:"performanceConfig" xml:"performanceConfig"`
+	ProjectIdentifier                 string                            `json:"projectIdentifier" xml:"projectIdentifier"`
 	PromptVariables                   PromptVariableMap                 `json:"promptVariables" xml:"promptVariables"`
 	RequestMetadata                   RequestMetadata                   `json:"requestMetadata" xml:"requestMetadata"`
 	ServiceTier                       *ServiceTier                      `json:"serviceTier" xml:"serviceTier"`
@@ -624,6 +626,7 @@ type InvokeModelRequest struct {
 	GuardrailVersion         string `json:"guardrailVersion" xml:"guardrailVersion"`
 	ModelId                  string `json:"modelId" xml:"modelId"`
 	PerformanceConfigLatency string `json:"performanceConfigLatency" xml:"performanceConfigLatency"`
+	ProjectIdentifier        string `json:"projectIdentifier" xml:"projectIdentifier"`
 	RequestMetadata          string `json:"requestMetadata" xml:"requestMetadata"`
 	ServiceTier              string `json:"serviceTier" xml:"serviceTier"`
 	Trace                    string `json:"trace" xml:"trace"`
@@ -657,6 +660,7 @@ type InvokeModelWithResponseStreamRequest struct {
 	GuardrailVersion         string `json:"guardrailVersion" xml:"guardrailVersion"`
 	ModelId                  string `json:"modelId" xml:"modelId"`
 	PerformanceConfigLatency string `json:"performanceConfigLatency" xml:"performanceConfigLatency"`
+	ProjectIdentifier        string `json:"projectIdentifier" xml:"projectIdentifier"`
 	RequestMetadata          string `json:"requestMetadata" xml:"requestMetadata"`
 	ServiceTier              string `json:"serviceTier" xml:"serviceTier"`
 	Trace                    string `json:"trace" xml:"trace"`

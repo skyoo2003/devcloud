@@ -27,6 +27,8 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "DescribeBudgetActionsForBudget"},
 	{Method: "", Pattern: "", Operation: "DescribeBudgetNotificationsForAccount"},
 	{Method: "", Pattern: "", Operation: "DescribeBudgetPerformanceHistory"},
+	{Method: "", Pattern: "", Operation: "DescribeBudgetSpend"},
+	{Method: "", Pattern: "", Operation: "DescribeBudgetSpendForPrincipal"},
 	{Method: "", Pattern: "", Operation: "DescribeBudgets"},
 	{Method: "", Pattern: "", Operation: "DescribeNotificationsForBudget"},
 	{Method: "", Pattern: "", Operation: "DescribeSubscribersForNotification"},

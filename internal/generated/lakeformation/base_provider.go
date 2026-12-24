@@ -15,8 +15,16 @@ func (b *BaseProvider) AddLFTagsToResource(ctx context.Context, input *AddLFTags
 	return nil, fmt.Errorf("AddLFTagsToResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AnalyzeAccess(ctx context.Context, input *AnalyzeAccessRequest) (*AnalyzeAccessResponse, error) {
+	return nil, fmt.Errorf("AnalyzeAccess: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssumeDecoratedRoleWithSAML(ctx context.Context, input *AssumeDecoratedRoleWithSAMLRequest) (*AssumeDecoratedRoleWithSAMLResponse, error) {
 	return nil, fmt.Errorf("AssumeDecoratedRoleWithSAML: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AttachRLSPolicy(ctx context.Context, input *AttachRLSPolicyRequest) (*AttachRLSPolicyResponse, error) {
+	return nil, fmt.Errorf("AttachRLSPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) BatchGrantPermissions(ctx context.Context, input *BatchGrantPermissionsRequest) (*BatchGrantPermissionsResponse, error) {
@@ -55,6 +63,10 @@ func (b *BaseProvider) CreateLakeFormationOptIn(ctx context.Context, input *Crea
 	return nil, fmt.Errorf("CreateLakeFormationOptIn: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateRLSPolicy(ctx context.Context, input *CreateRLSPolicyRequest) (*CreateRLSPolicyResponse, error) {
+	return nil, fmt.Errorf("CreateRLSPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteDataCellsFilter(ctx context.Context, input *DeleteDataCellsFilterRequest) (*DeleteDataCellsFilterResponse, error) {
 	return nil, fmt.Errorf("DeleteDataCellsFilter: %w", ErrNotImplemented)
 }
@@ -79,6 +91,10 @@ func (b *BaseProvider) DeleteObjectsOnCancel(ctx context.Context, input *DeleteO
 	return nil, fmt.Errorf("DeleteObjectsOnCancel: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteRLSPolicy(ctx context.Context, input *DeleteRLSPolicyRequest) (*DeleteRLSPolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteRLSPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeregisterResource(ctx context.Context, input *DeregisterResourceRequest) (*DeregisterResourceResponse, error) {
 	return nil, fmt.Errorf("DeregisterResource: %w", ErrNotImplemented)
 }
@@ -93,6 +109,10 @@ func (b *BaseProvider) DescribeResource(ctx context.Context, input *DescribeReso
 
 func (b *BaseProvider) DescribeTransaction(ctx context.Context, input *DescribeTransactionRequest) (*DescribeTransactionResponse, error) {
 	return nil, fmt.Errorf("DescribeTransaction: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DetachRLSPolicy(ctx context.Context, input *DetachRLSPolicyRequest) (*DetachRLSPolicyResponse, error) {
+	return nil, fmt.Errorf("DetachRLSPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ExtendTransaction(ctx context.Context, input *ExtendTransactionRequest) (*ExtendTransactionResponse, error) {
@@ -115,6 +135,10 @@ func (b *BaseProvider) GetEffectivePermissionsForPath(ctx context.Context, input
 	return nil, fmt.Errorf("GetEffectivePermissionsForPath: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetGlueFunctionSessionContext(ctx context.Context, input *GetGlueFunctionSessionContextRequest) (*GetGlueFunctionSessionContextResponse, error) {
+	return nil, fmt.Errorf("GetGlueFunctionSessionContext: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetLFTag(ctx context.Context, input *GetLFTagRequest) (*GetLFTagResponse, error) {
 	return nil, fmt.Errorf("GetLFTag: %w", ErrNotImplemented)
 }
@@ -131,6 +155,10 @@ func (b *BaseProvider) GetQueryStatistics(ctx context.Context, input *GetQuerySt
 	return nil, fmt.Errorf("GetQueryStatistics: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetRLSPolicy(ctx context.Context, input *GetRLSPolicyRequest) (*GetRLSPolicyResponse, error) {
+	return nil, fmt.Errorf("GetRLSPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetResourceLFTags(ctx context.Context, input *GetResourceLFTagsRequest) (*GetResourceLFTagsResponse, error) {
 	return nil, fmt.Errorf("GetResourceLFTags: %w", ErrNotImplemented)
 }
@@ -141,6 +169,10 @@ func (b *BaseProvider) GetTableObjects(ctx context.Context, input *GetTableObjec
 
 func (b *BaseProvider) GetTemporaryDataLocationCredentials(ctx context.Context, input *GetTemporaryDataLocationCredentialsRequest) (*GetTemporaryDataLocationCredentialsResponse, error) {
 	return nil, fmt.Errorf("GetTemporaryDataLocationCredentials: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetTemporaryGlueFunctionCredentials(ctx context.Context, input *GetTemporaryGlueFunctionCredentialsRequest) (*GetTemporaryGlueFunctionCredentialsResponse, error) {
+	return nil, fmt.Errorf("GetTemporaryGlueFunctionCredentials: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetTemporaryGluePartitionCredentials(ctx context.Context, input *GetTemporaryGluePartitionCredentialsRequest) (*GetTemporaryGluePartitionCredentialsResponse, error) {
@@ -181,6 +213,14 @@ func (b *BaseProvider) ListLakeFormationOptIns(ctx context.Context, input *ListL
 
 func (b *BaseProvider) ListPermissions(ctx context.Context, input *ListPermissionsRequest) (*ListPermissionsResponse, error) {
 	return nil, fmt.Errorf("ListPermissions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRLSPolicies(ctx context.Context, input *ListRLSPoliciesRequest) (*ListRLSPoliciesResponse, error) {
+	return nil, fmt.Errorf("ListRLSPolicies: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRLSPolicyAttachments(ctx context.Context, input *ListRLSPolicyAttachmentsRequest) (*ListRLSPolicyAttachmentsResponse, error) {
+	return nil, fmt.Errorf("ListRLSPolicyAttachments: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListResources(ctx context.Context, input *ListResourcesRequest) (*ListResourcesResponse, error) {
@@ -241,6 +281,10 @@ func (b *BaseProvider) UpdateLFTagExpression(ctx context.Context, input *UpdateL
 
 func (b *BaseProvider) UpdateLakeFormationIdentityCenterConfiguration(ctx context.Context, input *UpdateLakeFormationIdentityCenterConfigurationRequest) (*UpdateLakeFormationIdentityCenterConfigurationResponse, error) {
 	return nil, fmt.Errorf("UpdateLakeFormationIdentityCenterConfiguration: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateRLSPolicy(ctx context.Context, input *UpdateRLSPolicyRequest) (*UpdateRLSPolicyResponse, error) {
+	return nil, fmt.Errorf("UpdateRLSPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateResource(ctx context.Context, input *UpdateResourceRequest) (*UpdateResourceResponse, error) {

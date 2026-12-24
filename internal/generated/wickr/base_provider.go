@@ -107,6 +107,10 @@ func (b *BaseProvider) GetSecurityGroup(ctx context.Context, input *GetSecurityG
 	return nil, fmt.Errorf("GetSecurityGroup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetServerlessDataRetentionResources(ctx context.Context, input *GetServerlessDataRetentionResourcesRequest) (*GetServerlessDataRetentionResourcesResponse, error) {
+	return nil, fmt.Errorf("GetServerlessDataRetentionResources: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetUser(ctx context.Context, input *GetUserRequest) (*GetUserResponse, error) {
 	return nil, fmt.Errorf("GetUser: %w", ErrNotImplemented)
 }
@@ -143,8 +147,16 @@ func (b *BaseProvider) ListSecurityGroups(ctx context.Context, input *ListSecuri
 	return nil, fmt.Errorf("ListSecurityGroups: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
+	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListUsers(ctx context.Context, input *ListUsersRequest) (*ListUsersResponse, error) {
 	return nil, fmt.Errorf("ListUsers: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutServerlessDataRetentionResources(ctx context.Context, input *PutServerlessDataRetentionResourcesRequest) (*PutServerlessDataRetentionResourcesResponse, error) {
+	return nil, fmt.Errorf("PutServerlessDataRetentionResources: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RegisterOidcConfig(ctx context.Context, input *RegisterOidcConfigRequest) (*RegisterOidcConfigResponse, error) {
@@ -157,6 +169,26 @@ func (b *BaseProvider) RegisterOidcConfigTest(ctx context.Context, input *Regist
 
 func (b *BaseProvider) RegisterOpentdfConfig(ctx context.Context, input *RegisterOpentdfConfigRequest) (*RegisterOpentdfConfigResponse, error) {
 	return nil, fmt.Errorf("RegisterOpentdfConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RegisterServerlessDataRetentionPortfolio(ctx context.Context, input *RegisterServerlessDataRetentionPortfolioRequest) (*RegisterServerlessDataRetentionPortfolioResponse, error) {
+	return nil, fmt.Errorf("RegisterServerlessDataRetentionPortfolio: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartServerlessDataRetentionBotDevice(ctx context.Context, input *StartServerlessDataRetentionBotDeviceRequest) (*StartServerlessDataRetentionBotDeviceResponse, error) {
+	return nil, fmt.Errorf("StartServerlessDataRetentionBotDevice: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopDataRetentionBotDevice(ctx context.Context, input *StopDataRetentionBotDeviceRequest) (*StopDataRetentionBotDeviceResponse, error) {
+	return nil, fmt.Errorf("StopDataRetentionBotDevice: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateBot(ctx context.Context, input *UpdateBotRequest) (*UpdateBotResponse, error) {

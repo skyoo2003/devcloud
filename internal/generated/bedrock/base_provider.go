@@ -11,12 +11,24 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) ArchiveProject(ctx context.Context, input *ArchiveProjectRequest) (*ArchiveProjectResponse, error) {
+	return nil, fmt.Errorf("ArchiveProject: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) BatchDeleteAdvancedPromptOptimizationJob(ctx context.Context, input *BatchDeleteAdvancedPromptOptimizationJobRequest) (*BatchDeleteAdvancedPromptOptimizationJobResponse, error) {
+	return nil, fmt.Errorf("BatchDeleteAdvancedPromptOptimizationJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) BatchDeleteEvaluationJob(ctx context.Context, input *BatchDeleteEvaluationJobRequest) (*BatchDeleteEvaluationJobResponse, error) {
 	return nil, fmt.Errorf("BatchDeleteEvaluationJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CancelAutomatedReasoningPolicyBuildWorkflow(ctx context.Context, input *CancelAutomatedReasoningPolicyBuildWorkflowRequest) (*CancelAutomatedReasoningPolicyBuildWorkflowResponse, error) {
 	return nil, fmt.Errorf("CancelAutomatedReasoningPolicyBuildWorkflow: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAdvancedPromptOptimizationJob(ctx context.Context, input *CreateAdvancedPromptOptimizationJobRequest) (*CreateAdvancedPromptOptimizationJobResponse, error) {
+	return nil, fmt.Errorf("CreateAdvancedPromptOptimizationJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateAutomatedReasoningPolicy(ctx context.Context, input *CreateAutomatedReasoningPolicyRequest) (*CreateAutomatedReasoningPolicyResponse, error) {
@@ -79,12 +91,20 @@ func (b *BaseProvider) CreateModelInvocationJob(ctx context.Context, input *Crea
 	return nil, fmt.Errorf("CreateModelInvocationJob: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateProject(ctx context.Context, input *CreateProjectRequest) (*CreateProjectResponse, error) {
+	return nil, fmt.Errorf("CreateProject: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreatePromptRouter(ctx context.Context, input *CreatePromptRouterRequest) (*CreatePromptRouterResponse, error) {
 	return nil, fmt.Errorf("CreatePromptRouter: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateProvisionedModelThroughput(ctx context.Context, input *CreateProvisionedModelThroughputRequest) (*CreateProvisionedModelThroughputResponse, error) {
 	return nil, fmt.Errorf("CreateProvisionedModelThroughput: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAccountDataRetentionStorage(ctx context.Context, input *DeleteAccountDataRetentionStorageRequest) (*DeleteAccountDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("DeleteAccountDataRetentionStorage: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteAutomatedReasoningPolicy(ctx context.Context, input *DeleteAutomatedReasoningPolicyRequest) (*DeleteAutomatedReasoningPolicyResponse, error) {
@@ -135,6 +155,14 @@ func (b *BaseProvider) DeleteModelInvocationLoggingConfiguration(ctx context.Con
 	return nil, fmt.Errorf("DeleteModelInvocationLoggingConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteOrganizationDataRetentionStorage(ctx context.Context, input *DeleteOrganizationDataRetentionStorageRequest) (*DeleteOrganizationDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("DeleteOrganizationDataRetentionStorage: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteProjectDataRetentionStorage(ctx context.Context, input *DeleteProjectDataRetentionStorageRequest) (*DeleteProjectDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("DeleteProjectDataRetentionStorage: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeletePromptRouter(ctx context.Context, input *DeletePromptRouterRequest) (*DeletePromptRouterResponse, error) {
 	return nil, fmt.Errorf("DeletePromptRouter: %w", ErrNotImplemented)
 }
@@ -153,6 +181,18 @@ func (b *BaseProvider) DeregisterMarketplaceModelEndpoint(ctx context.Context, i
 
 func (b *BaseProvider) ExportAutomatedReasoningPolicyVersion(ctx context.Context, input *ExportAutomatedReasoningPolicyVersionRequest) (*ExportAutomatedReasoningPolicyVersionResponse, error) {
 	return nil, fmt.Errorf("ExportAutomatedReasoningPolicyVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAccountDataRetention(ctx context.Context, input *GetAccountDataRetentionRequest) (*GetAccountDataRetentionResponse, error) {
+	return nil, fmt.Errorf("GetAccountDataRetention: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAccountDataRetentionStorage(ctx context.Context, input *GetAccountDataRetentionStorageRequest) (*GetAccountDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("GetAccountDataRetentionStorage: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAdvancedPromptOptimizationJob(ctx context.Context, input *GetAdvancedPromptOptimizationJobRequest) (*GetAdvancedPromptOptimizationJobResponse, error) {
+	return nil, fmt.Errorf("GetAdvancedPromptOptimizationJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetAutomatedReasoningPolicy(ctx context.Context, input *GetAutomatedReasoningPolicyRequest) (*GetAutomatedReasoningPolicyResponse, error) {
@@ -239,6 +279,18 @@ func (b *BaseProvider) GetModelInvocationLoggingConfiguration(ctx context.Contex
 	return nil, fmt.Errorf("GetModelInvocationLoggingConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetOrganizationDataRetentionStorage(ctx context.Context, input *GetOrganizationDataRetentionStorageRequest) (*GetOrganizationDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("GetOrganizationDataRetentionStorage: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetProject(ctx context.Context, input *GetProjectRequest) (*GetProjectResponse, error) {
+	return nil, fmt.Errorf("GetProject: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetProjectDataRetentionStorage(ctx context.Context, input *GetProjectDataRetentionStorageRequest) (*GetProjectDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("GetProjectDataRetentionStorage: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetPromptRouter(ctx context.Context, input *GetPromptRouterRequest) (*GetPromptRouterResponse, error) {
 	return nil, fmt.Errorf("GetPromptRouter: %w", ErrNotImplemented)
 }
@@ -251,8 +303,28 @@ func (b *BaseProvider) GetResourcePolicy(ctx context.Context, input *GetResource
 	return nil, fmt.Errorf("GetResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetTrustedAccessProgram(ctx context.Context, input *GetTrustedAccessProgramRequest) (*GetTrustedAccessProgramResponse, error) {
+	return nil, fmt.Errorf("GetTrustedAccessProgram: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetTrustedAccessProgramAccountEnrollment(ctx context.Context, input *GetTrustedAccessProgramAccountEnrollmentRequest) (*GetTrustedAccessProgramAccountEnrollmentResponse, error) {
+	return nil, fmt.Errorf("GetTrustedAccessProgramAccountEnrollment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetTrustedAccessProgramOrganizationEnrollment(ctx context.Context, input *GetTrustedAccessProgramOrganizationEnrollmentRequest) (*GetTrustedAccessProgramOrganizationEnrollmentResponse, error) {
+	return nil, fmt.Errorf("GetTrustedAccessProgramOrganizationEnrollment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetTrustedAccessProgramProjectEnrollment(ctx context.Context, input *GetTrustedAccessProgramProjectEnrollmentRequest) (*GetTrustedAccessProgramProjectEnrollmentResponse, error) {
+	return nil, fmt.Errorf("GetTrustedAccessProgramProjectEnrollment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetUseCaseForModelAccess(ctx context.Context, input *GetUseCaseForModelAccessRequest) (*GetUseCaseForModelAccessResponse, error) {
 	return nil, fmt.Errorf("GetUseCaseForModelAccess: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAdvancedPromptOptimizationJobs(ctx context.Context, input *ListAdvancedPromptOptimizationJobsRequest) (*ListAdvancedPromptOptimizationJobsResponse, error) {
+	return nil, fmt.Errorf("ListAdvancedPromptOptimizationJobs: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListAutomatedReasoningPolicies(ctx context.Context, input *ListAutomatedReasoningPoliciesRequest) (*ListAutomatedReasoningPoliciesResponse, error) {
@@ -327,6 +399,10 @@ func (b *BaseProvider) ListModelInvocationJobs(ctx context.Context, input *ListM
 	return nil, fmt.Errorf("ListModelInvocationJobs: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListProjects(ctx context.Context, input *ListProjectsRequest) (*ListProjectsResponse, error) {
+	return nil, fmt.Errorf("ListProjects: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListPromptRouters(ctx context.Context, input *ListPromptRoutersRequest) (*ListPromptRoutersResponse, error) {
 	return nil, fmt.Errorf("ListPromptRouters: %w", ErrNotImplemented)
 }
@@ -339,6 +415,18 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListTrustedAccessPrograms(ctx context.Context, input *ListTrustedAccessProgramsRequest) (*ListTrustedAccessProgramsResponse, error) {
+	return nil, fmt.Errorf("ListTrustedAccessPrograms: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAccountDataRetention(ctx context.Context, input *PutAccountDataRetentionRequest) (*PutAccountDataRetentionResponse, error) {
+	return nil, fmt.Errorf("PutAccountDataRetention: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAccountDataRetentionStorage(ctx context.Context, input *PutAccountDataRetentionStorageRequest) (*PutAccountDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("PutAccountDataRetentionStorage: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutEnforcedGuardrailConfiguration(ctx context.Context, input *PutEnforcedGuardrailConfigurationRequest) (*PutEnforcedGuardrailConfigurationResponse, error) {
 	return nil, fmt.Errorf("PutEnforcedGuardrailConfiguration: %w", ErrNotImplemented)
 }
@@ -347,8 +435,28 @@ func (b *BaseProvider) PutModelInvocationLoggingConfiguration(ctx context.Contex
 	return nil, fmt.Errorf("PutModelInvocationLoggingConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutOrganizationDataRetentionStorage(ctx context.Context, input *PutOrganizationDataRetentionStorageRequest) (*PutOrganizationDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("PutOrganizationDataRetentionStorage: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutProjectDataRetentionStorage(ctx context.Context, input *PutProjectDataRetentionStorageRequest) (*PutProjectDataRetentionStorageResponse, error) {
+	return nil, fmt.Errorf("PutProjectDataRetentionStorage: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutResourcePolicy(ctx context.Context, input *PutResourcePolicyRequest) (*PutResourcePolicyResponse, error) {
 	return nil, fmt.Errorf("PutResourcePolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutTrustedAccessProgramAccountEnrollment(ctx context.Context, input *PutTrustedAccessProgramAccountEnrollmentRequest) (*PutTrustedAccessProgramAccountEnrollmentResponse, error) {
+	return nil, fmt.Errorf("PutTrustedAccessProgramAccountEnrollment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutTrustedAccessProgramOrganizationEnrollment(ctx context.Context, input *PutTrustedAccessProgramOrganizationEnrollmentRequest) (*PutTrustedAccessProgramOrganizationEnrollmentResponse, error) {
+	return nil, fmt.Errorf("PutTrustedAccessProgramOrganizationEnrollment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutTrustedAccessProgramProjectEnrollment(ctx context.Context, input *PutTrustedAccessProgramProjectEnrollmentRequest) (*PutTrustedAccessProgramProjectEnrollmentResponse, error) {
+	return nil, fmt.Errorf("PutTrustedAccessProgramProjectEnrollment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutUseCaseForModelAccess(ctx context.Context, input *PutUseCaseForModelAccessRequest) (*PutUseCaseForModelAccessResponse, error) {
@@ -365,6 +473,22 @@ func (b *BaseProvider) StartAutomatedReasoningPolicyBuildWorkflow(ctx context.Co
 
 func (b *BaseProvider) StartAutomatedReasoningPolicyTestWorkflow(ctx context.Context, input *StartAutomatedReasoningPolicyTestWorkflowRequest) (*StartAutomatedReasoningPolicyTestWorkflowResponse, error) {
 	return nil, fmt.Errorf("StartAutomatedReasoningPolicyTestWorkflow: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartTrustedAccessProgramAccountApplication(ctx context.Context, input *StartTrustedAccessProgramAccountApplicationRequest) (*StartTrustedAccessProgramAccountApplicationResponse, error) {
+	return nil, fmt.Errorf("StartTrustedAccessProgramAccountApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartTrustedAccessProgramOrganizationApplication(ctx context.Context, input *StartTrustedAccessProgramOrganizationApplicationRequest) (*StartTrustedAccessProgramOrganizationApplicationResponse, error) {
+	return nil, fmt.Errorf("StartTrustedAccessProgramOrganizationApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartTrustedAccessProgramProjectApplication(ctx context.Context, input *StartTrustedAccessProgramProjectApplicationRequest) (*StartTrustedAccessProgramProjectApplicationResponse, error) {
+	return nil, fmt.Errorf("StartTrustedAccessProgramProjectApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopAdvancedPromptOptimizationJob(ctx context.Context, input *StopAdvancedPromptOptimizationJobRequest) (*StopAdvancedPromptOptimizationJobResponse, error) {
+	return nil, fmt.Errorf("StopAdvancedPromptOptimizationJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StopEvaluationJob(ctx context.Context, input *StopEvaluationJobRequest) (*StopEvaluationJobResponse, error) {
@@ -409,6 +533,10 @@ func (b *BaseProvider) UpdateGuardrail(ctx context.Context, input *UpdateGuardra
 
 func (b *BaseProvider) UpdateMarketplaceModelEndpoint(ctx context.Context, input *UpdateMarketplaceModelEndpointRequest) (*UpdateMarketplaceModelEndpointResponse, error) {
 	return nil, fmt.Errorf("UpdateMarketplaceModelEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateProject(ctx context.Context, input *UpdateProjectRequest) (*UpdateProjectResponse, error) {
+	return nil, fmt.Errorf("UpdateProject: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateProvisionedModelThroughput(ctx context.Context, input *UpdateProvisionedModelThroughputRequest) (*UpdateProvisionedModelThroughputResponse, error) {

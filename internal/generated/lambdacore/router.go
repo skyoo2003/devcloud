@@ -13,10 +13,27 @@ type OperationRoute = httproute.Route
 // OperationRoutes is the list of all routes for this service.
 var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/2026-04-04/network-connectors", Operation: "CreateNetworkConnector"},
+	{Method: "POST", Pattern: "/2026-10-01/runtimes", Operation: "CreateRuntime"},
+	{Method: "POST", Pattern: "/2026-10-01/runtimes/{RuntimeName}/aliases", Operation: "CreateRuntimeAlias"},
+	{Method: "POST", Pattern: "/2026-10-01/runtimes/{RuntimeName}/versions", Operation: "CreateRuntimeVersion"},
 	{Method: "DELETE", Pattern: "/2026-04-04/network-connectors/{Identifier}", Operation: "DeleteNetworkConnector"},
+	{Method: "DELETE", Pattern: "/2026-10-01/runtimes/{RuntimeName}", Operation: "DeleteRuntime"},
+	{Method: "DELETE", Pattern: "/2026-10-01/runtimes/{RuntimeName}/aliases/{Name}", Operation: "DeleteRuntimeAlias"},
+	{Method: "DELETE", Pattern: "/2026-10-01/runtimes/{RuntimeName}/versions/{Name}", Operation: "DeleteRuntimeVersion"},
 	{Method: "GET", Pattern: "/2026-04-04/network-connectors/{Identifier}", Operation: "GetNetworkConnector"},
+	{Method: "GET", Pattern: "/2026-10-01/runtimes/{RuntimeName}", Operation: "GetRuntime"},
+	{Method: "GET", Pattern: "/2026-10-01/runtimes/{RuntimeName}/aliases/{Name}", Operation: "GetRuntimeAlias"},
+	{Method: "GET", Pattern: "/2026-10-01/runtimes/{RuntimeName}/versions/{Name}", Operation: "GetRuntimeVersion"},
+	{Method: "GET", Pattern: "/2026-04-04/network-connectors/{Identifier}/versions", Operation: "ListNetworkConnectorVersions"},
 	{Method: "GET", Pattern: "/2026-04-04/network-connectors", Operation: "ListNetworkConnectors"},
+	{Method: "GET", Pattern: "/2026-10-01/runtimes/{RuntimeName}/aliases", Operation: "ListRuntimeAliases"},
+	{Method: "GET", Pattern: "/2026-10-01/runtimes/{RuntimeName}/versions", Operation: "ListRuntimeVersions"},
+	{Method: "GET", Pattern: "/2026-10-01/runtimes", Operation: "ListRuntimes"},
+	{Method: "POST", Pattern: "/2026-10-01/runtimes/{RuntimeName}/restore", Operation: "RestoreRuntime"},
 	{Method: "PUT", Pattern: "/2026-04-04/network-connectors/{Identifier}", Operation: "UpdateNetworkConnector"},
+	{Method: "PUT", Pattern: "/2026-10-01/runtimes/{RuntimeName}", Operation: "UpdateRuntime"},
+	{Method: "PUT", Pattern: "/2026-10-01/runtimes/{RuntimeName}/aliases/{Name}", Operation: "UpdateRuntimeAlias"},
+	{Method: "PATCH", Pattern: "/2026-10-01/runtimes/{RuntimeName}/versions/{Name}", Operation: "UpdateRuntimeVersion"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

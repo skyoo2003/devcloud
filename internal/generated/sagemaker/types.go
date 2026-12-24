@@ -6,9 +6,262 @@ import (
 	"time"
 )
 
+type AIAdapterModelPackageEntry struct {
+	AdapterId       string `json:"adapterId" xml:"AdapterId"`
+	ModelPackageArn string `json:"modelPackageArn" xml:"ModelPackageArn"`
+}
+
+type AIAdapterS3Entry struct {
+	AdapterId string `json:"adapterId" xml:"AdapterId"`
+	S3Uri     string `json:"s3Uri" xml:"S3Uri"`
+}
+
+type AIBenchmarkEndpoint struct {
+	Identifier              string                            `json:"identifier" xml:"Identifier"`
+	InferenceComponents     AIBenchmarkInferenceComponentList `json:"inferenceComponents" xml:"InferenceComponents"`
+	TargetContainerHostname string                            `json:"targetContainerHostname" xml:"TargetContainerHostname"`
+}
+
+type AIBenchmarkInferenceComponent struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type AIBenchmarkJobSummary struct {
+	AIBenchmarkJobArn    string    `json:"aIBenchmarkJobArn" xml:"AIBenchmarkJobArn"`
+	AIBenchmarkJobName   string    `json:"aIBenchmarkJobName" xml:"AIBenchmarkJobName"`
+	AIBenchmarkJobStatus string    `json:"aIBenchmarkJobStatus" xml:"AIBenchmarkJobStatus"`
+	AIWorkloadConfigName string    `json:"aIWorkloadConfigName" xml:"AIWorkloadConfigName"`
+	CreationTime         time.Time `json:"creationTime" xml:"CreationTime"`
+	EndTime              time.Time `json:"endTime" xml:"EndTime"`
+}
+
+type AIBenchmarkNetworkConfig struct {
+	VpcConfig *VpcConfig `json:"vpcConfig" xml:"VpcConfig"`
+}
+
+type AIBenchmarkOutputConfig struct {
+	MlflowConfig     *AIMlflowConfig `json:"mlflowConfig" xml:"MlflowConfig"`
+	S3OutputLocation string          `json:"s3OutputLocation" xml:"S3OutputLocation"`
+}
+
+type AIBenchmarkOutputResult struct {
+	CloudWatchLogs   AICloudWatchLogsList `json:"cloudWatchLogs" xml:"CloudWatchLogs"`
+	MlflowConfig     *AIMlflowConfig      `json:"mlflowConfig" xml:"MlflowConfig"`
+	S3OutputLocation string               `json:"s3OutputLocation" xml:"S3OutputLocation"`
+}
+
+type AICapacityReservationConfig struct {
+	CapacityReservationPreference string                 `json:"capacityReservationPreference" xml:"CapacityReservationPreference"`
+	MlReservationArns             AIMlReservationArnList `json:"mlReservationArns" xml:"MlReservationArns"`
+}
+
+type AICloudWatchLogs struct {
+	LogGroupArn   string `json:"logGroupArn" xml:"LogGroupArn"`
+	LogStreamName string `json:"logStreamName" xml:"LogStreamName"`
+}
+
+type AIMlflowConfig struct {
+	MlflowExperimentName string `json:"mlflowExperimentName" xml:"MlflowExperimentName"`
+	MlflowResourceArn    string `json:"mlflowResourceArn" xml:"MlflowResourceArn"`
+	MlflowRunName        string `json:"mlflowRunName" xml:"MlflowRunName"`
+}
+
+type AIModelSourceS3 struct {
+	S3Uri string `json:"s3Uri" xml:"S3Uri"`
+}
+
+type AIRecommendation struct {
+	AIBenchmarkJobArn         string                                   `json:"aIBenchmarkJobArn" xml:"AIBenchmarkJobArn"`
+	AdapterDetails            *AIRecommendationAdapterDetails          `json:"adapterDetails" xml:"AdapterDetails"`
+	DeploymentConfiguration   *AIRecommendationDeploymentConfiguration `json:"deploymentConfiguration" xml:"DeploymentConfiguration"`
+	EstimatedCost             *AIRecommendationEstimatedCost           `json:"estimatedCost" xml:"EstimatedCost"`
+	ExpectedPerformance       ExpectedPerformanceList                  `json:"expectedPerformance" xml:"ExpectedPerformance"`
+	ModelDetails              *AIRecommendationModelDetails            `json:"modelDetails" xml:"ModelDetails"`
+	OptimizationDetails       AIRecommendationOptimizationDetailList   `json:"optimizationDetails" xml:"OptimizationDetails"`
+	RecommendationDescription string                                   `json:"recommendationDescription" xml:"RecommendationDescription"`
+	TargetEvaluations         AIRecommendationTargetEvaluationList     `json:"targetEvaluations" xml:"TargetEvaluations"`
+}
+
+type AIRecommendationAcceleratorLimit struct {
+	MaxAcceleratorDevices int32                         `json:"maxAcceleratorDevices" xml:"MaxAcceleratorDevices"`
+	Selector              *AIRecommendationNodeSelector `json:"selector" xml:"Selector"`
+}
+
+type AIRecommendationAdapterDetails struct {
+	ModelPackageArns AIAdapterModelPackageEntryList `json:"modelPackageArns" xml:"ModelPackageArns"`
+	S3Uris           AIAdapterS3EntryList           `json:"s3Uris" xml:"S3Uris"`
+}
+
+type AIRecommendationClusterConfig struct {
+	ClusterArn        string                            `json:"clusterArn" xml:"ClusterArn"`
+	ComputeAllowance  *AIRecommendationComputeAllowance `json:"computeAllowance" xml:"ComputeAllowance"`
+	Namespace         string                            `json:"namespace" xml:"Namespace"`
+	PriorityClassName string                            `json:"priorityClassName" xml:"PriorityClassName"`
+	QueueName         string                            `json:"queueName" xml:"QueueName"`
+}
+
+type AIRecommendationComputeAllowance struct {
+	NodeLimits AIRecommendationNodeLimitList `json:"nodeLimits" xml:"NodeLimits"`
+}
+
+type AIRecommendationComputeSpec struct {
+	CapacityReservationConfig *AICapacityReservationConfig     `json:"capacityReservationConfig" xml:"CapacityReservationConfig"`
+	ClusterConfig             *AIRecommendationClusterConfig   `json:"clusterConfig" xml:"ClusterConfig"`
+	InstanceTypes             AIRecommendationInstanceTypeList `json:"instanceTypes" xml:"InstanceTypes"`
+	ResourceLimits            *AIRecommendationResourceLimits  `json:"resourceLimits" xml:"ResourceLimits"`
+}
+
+type AIRecommendationConstraint struct {
+	Metric string  `json:"metric" xml:"Metric"`
+	Stat   string  `json:"stat" xml:"Stat"`
+	Target float32 `json:"target" xml:"Target"`
+}
+
+type AIRecommendationDeploymentConfiguration struct {
+	CopyCountPerInstance     int32                                   `json:"copyCountPerInstance" xml:"CopyCountPerInstance"`
+	EnvironmentVariables     EnvironmentMap                          `json:"environmentVariables" xml:"EnvironmentVariables"`
+	ImageUri                 string                                  `json:"imageUri" xml:"ImageUri"`
+	InstanceCount            int32                                   `json:"instanceCount" xml:"InstanceCount"`
+	InstanceType             string                                  `json:"instanceType" xml:"InstanceType"`
+	MinCpuMemoryRequiredInMb int32                                   `json:"minCpuMemoryRequiredInMb" xml:"MinCpuMemoryRequiredInMb"`
+	RoutingConfig            *AIRecommendationRoutingConfig          `json:"routingConfig" xml:"RoutingConfig"`
+	S3                       AIRecommendationDeploymentS3ChannelList `json:"s3" xml:"S3"`
+}
+
+type AIRecommendationDeploymentS3Channel struct {
+	ChannelName string `json:"channelName" xml:"ChannelName"`
+	Uri         string `json:"uri" xml:"Uri"`
+}
+
+type AIRecommendationEstimatedCost struct {
+	CostPerMillionTokens float64                      `json:"costPerMillionTokens" xml:"CostPerMillionTokens"`
+	Currency             string                       `json:"currency" xml:"Currency"`
+	HourlyPrice          float64                      `json:"hourlyPrice" xml:"HourlyPrice"`
+	PriceSource          *AIRecommendationPriceSource `json:"priceSource" xml:"PriceSource"`
+}
+
+type AIRecommendationInferenceSpecification struct {
+	Framework string `json:"framework" xml:"Framework"`
+}
+
+type AIRecommendationInstanceDetail struct {
+	CopyCountPerInstance int32  `json:"copyCountPerInstance" xml:"CopyCountPerInstance"`
+	InstanceCount        int32  `json:"instanceCount" xml:"InstanceCount"`
+	InstanceType         string `json:"instanceType" xml:"InstanceType"`
+}
+
+type AIRecommendationJobSummary struct {
+	AIRecommendationJobArn    string    `json:"aIRecommendationJobArn" xml:"AIRecommendationJobArn"`
+	AIRecommendationJobName   string    `json:"aIRecommendationJobName" xml:"AIRecommendationJobName"`
+	AIRecommendationJobStatus string    `json:"aIRecommendationJobStatus" xml:"AIRecommendationJobStatus"`
+	CreationTime              time.Time `json:"creationTime" xml:"CreationTime"`
+	EndTime                   time.Time `json:"endTime" xml:"EndTime"`
+}
+
+type AIRecommendationModelDetails struct {
+	InferenceSpecificationName string                             `json:"inferenceSpecificationName" xml:"InferenceSpecificationName"`
+	InstanceDetails            AIRecommendationInstanceDetailList `json:"instanceDetails" xml:"InstanceDetails"`
+	ModelPackageArn            string                             `json:"modelPackageArn" xml:"ModelPackageArn"`
+}
+
+type AIRecommendationNodeLimit struct {
+	MaxNodes int32                         `json:"maxNodes" xml:"MaxNodes"`
+	Selector *AIRecommendationNodeSelector `json:"selector" xml:"Selector"`
+}
+
+type AIRecommendationNodeSelector struct {
+	InstanceType string `json:"instanceType" xml:"InstanceType"`
+}
+
+type AIRecommendationOptimizationDetail struct {
+	OptimizationConfig AIRecommendationOptimizationConfigMap `json:"optimizationConfig" xml:"OptimizationConfig"`
+	OptimizationType   string                                `json:"optimizationType" xml:"OptimizationType"`
+}
+
+type AIRecommendationOutputConfig struct {
+	MlflowConfig                *AIMlflowConfig `json:"mlflowConfig" xml:"MlflowConfig"`
+	ModelPackageGroupIdentifier string          `json:"modelPackageGroupIdentifier" xml:"ModelPackageGroupIdentifier"`
+	S3OutputLocation            string          `json:"s3OutputLocation" xml:"S3OutputLocation"`
+}
+
+type AIRecommendationOutputResult struct {
+	MlflowConfig                *AIMlflowConfig `json:"mlflowConfig" xml:"MlflowConfig"`
+	ModelPackageGroupIdentifier string          `json:"modelPackageGroupIdentifier" xml:"ModelPackageGroupIdentifier"`
+	S3OutputLocation            string          `json:"s3OutputLocation" xml:"S3OutputLocation"`
+}
+
+type AIRecommendationPerformanceMetric struct {
+	Metric string `json:"metric" xml:"Metric"`
+	Stat   string `json:"stat" xml:"Stat"`
+	Unit   string `json:"unit" xml:"Unit"`
+	Value  string `json:"value" xml:"Value"`
+}
+
+type AIRecommendationPerformanceTarget struct {
+	Constraints AIRecommendationConstraintList `json:"constraints" xml:"Constraints"`
+}
+
+type AIRecommendationPriceFilter struct {
+	Field string `json:"field" xml:"Field"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type AIRecommendationPriceSource struct {
+	Filters     AIRecommendationPriceFilterList `json:"filters" xml:"Filters"`
+	ServiceCode string                          `json:"serviceCode" xml:"ServiceCode"`
+}
+
+type AIRecommendationResourceLimits struct {
+	AcceleratorLimits AIRecommendationAcceleratorLimitList `json:"acceleratorLimits" xml:"AcceleratorLimits"`
+}
+
+type AIRecommendationRoutingConfig struct {
+	RoutingStrategy string `json:"routingStrategy" xml:"RoutingStrategy"`
+}
+
+type AIRecommendationTargetEvaluation struct {
+	Metric string  `json:"metric" xml:"Metric"`
+	Result string  `json:"result" xml:"Result"`
+	Stat   string  `json:"stat" xml:"Stat"`
+	Target float32 `json:"target" xml:"Target"`
+	Value  float64 `json:"value" xml:"Value"`
+}
+
+type AIWorkloadConfigSummary struct {
+	AIWorkloadConfigArn  string    `json:"aIWorkloadConfigArn" xml:"AIWorkloadConfigArn"`
+	AIWorkloadConfigName string    `json:"aIWorkloadConfigName" xml:"AIWorkloadConfigName"`
+	CreationTime         time.Time `json:"creationTime" xml:"CreationTime"`
+}
+
+type AIWorkloadConfigs struct {
+	WorkloadSpec interface{} `json:"workloadSpec" xml:"WorkloadSpec"`
+}
+
+type AIWorkloadDataSource struct {
+	S3DataSource *AIWorkloadS3DataSource `json:"s3DataSource" xml:"S3DataSource"`
+}
+
+type AIWorkloadInputDataConfig struct {
+	ChannelName string                `json:"channelName" xml:"ChannelName"`
+	DataSource  *AIWorkloadDataSource `json:"dataSource" xml:"DataSource"`
+}
+
+type AIWorkloadS3DataSource struct {
+	S3Uri string `json:"s3Uri" xml:"S3Uri"`
+}
+
 type AcceleratorPartitionConfig struct {
 	Count int32  `json:"count" xml:"Count"`
 	Type  string `json:"type" xml:"Type"`
+}
+
+type AcceleratorPartitionLayout struct {
+	AcceleratorPartitionTypes AcceleratorPartitionTypeList `json:"acceleratorPartitionTypes" xml:"AcceleratorPartitionTypes"`
+}
+
+type AccessControlConfiguration struct {
+	AdminPrincipalArn string `json:"adminPrincipalArn" xml:"AdminPrincipalArn"`
+	Status            string `json:"status" xml:"Status"`
 }
 
 type ActionSource struct {
@@ -38,9 +291,39 @@ type AddAssociationResponse struct {
 	SourceArn      string `json:"sourceArn" xml:"SourceArn"`
 }
 
+type AddCandidateRequest struct {
+	CandidateConfig   *LeaderboardCandidateConfig     `json:"candidateConfig" xml:"CandidateConfig"`
+	ClientToken       string                          `json:"clientToken" xml:"ClientToken"`
+	DisplayName       string                          `json:"displayName" xml:"DisplayName"`
+	EvaluationResults LeaderboardEvaluationResultList `json:"evaluationResults" xml:"EvaluationResults"`
+	Labels            LeaderboardLabelMap             `json:"labels" xml:"Labels"`
+	LeaderboardArn    string                          `json:"leaderboardArn" xml:"LeaderboardArn"`
+}
+
+type AddCandidateResponse struct {
+	CandidateId string `json:"candidateId" xml:"CandidateId"`
+}
+
 type AddClusterNodeSpecification struct {
-	IncrementTargetCountBy int32  `json:"incrementTargetCountBy" xml:"IncrementTargetCountBy"`
-	InstanceGroupName      string `json:"instanceGroupName" xml:"InstanceGroupName"`
+	AvailabilityZones      ClusterAvailabilityZones `json:"availabilityZones" xml:"AvailabilityZones"`
+	IncrementTargetCountBy int32                    `json:"incrementTargetCountBy" xml:"IncrementTargetCountBy"`
+	InstanceGroupName      string                   `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceTypes          ClusterInstanceTypes     `json:"instanceTypes" xml:"InstanceTypes"`
+}
+
+type AddInferenceGatewayRequest struct {
+	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+	Name       string `json:"name" xml:"Name"`
+	Namespace  string `json:"namespace" xml:"Namespace"`
+}
+
+type AddInferenceGatewayResponse struct {
+	Arn     string                        `json:"arn" xml:"Arn"`
+	Gateway *GlobalInferenceGatewayMember `json:"gateway" xml:"Gateway"`
+	Id      string                        `json:"id" xml:"Id"`
+	Name    string                        `json:"name" xml:"Name"`
+	Status  string                        `json:"status" xml:"Status"`
 }
 
 type AddTagsInput struct {
@@ -130,6 +413,11 @@ type AlgorithmValidationProfile struct {
 type AlgorithmValidationSpecification struct {
 	ValidationProfiles AlgorithmValidationProfiles `json:"validationProfiles" xml:"ValidationProfiles"`
 	ValidationRole     string                      `json:"validationRole" xml:"ValidationRole"`
+}
+
+type AliasOperations struct {
+	Add    PipelineVersionAliasList `json:"add" xml:"Add"`
+	Remove PipelineVersionAliasList `json:"remove" xml:"Remove"`
 }
 
 type AmazonQSettings struct {
@@ -249,6 +537,24 @@ type AthenaDatasetDefinition struct {
 	OutputS3Uri       string `json:"outputS3Uri" xml:"OutputS3Uri"`
 	QueryString       string `json:"queryString" xml:"QueryString"`
 	WorkGroup         string `json:"workGroup" xml:"WorkGroup"`
+}
+
+type AthenaStepMetadata struct {
+	QueryExecutionId string `json:"queryExecutionId" xml:"QueryExecutionId"`
+	S3OutputLocation string `json:"s3OutputLocation" xml:"S3OutputLocation"`
+}
+
+type AttachClusterNodeNetworkInterfaceRequest struct {
+	ClusterName        string `json:"clusterName" xml:"ClusterName"`
+	NetworkInterfaceId string `json:"networkInterfaceId" xml:"NetworkInterfaceId"`
+	NodeId             string `json:"nodeId" xml:"NodeId"`
+}
+
+type AttachClusterNodeNetworkInterfaceResponse struct {
+	AttachmentId       string `json:"attachmentId" xml:"AttachmentId"`
+	ClusterArn         string `json:"clusterArn" xml:"ClusterArn"`
+	NetworkInterfaceId string `json:"networkInterfaceId" xml:"NetworkInterfaceId"`
+	NodeId             string `json:"nodeId" xml:"NodeId"`
 }
 
 type AttachClusterNodeVolumeRequest struct {
@@ -425,10 +731,12 @@ type BaseModel struct {
 }
 
 type BatchAddClusterNodesError struct {
-	ErrorCode         string `json:"errorCode" xml:"ErrorCode"`
-	FailedCount       int32  `json:"failedCount" xml:"FailedCount"`
-	InstanceGroupName string `json:"instanceGroupName" xml:"InstanceGroupName"`
-	Message           string `json:"message" xml:"Message"`
+	AvailabilityZones ClusterAvailabilityZones `json:"availabilityZones" xml:"AvailabilityZones"`
+	ErrorCode         string                   `json:"errorCode" xml:"ErrorCode"`
+	FailedCount       int32                    `json:"failedCount" xml:"FailedCount"`
+	InstanceGroupName string                   `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceTypes     ClusterInstanceTypes     `json:"instanceTypes" xml:"InstanceTypes"`
+	Message           string                   `json:"message" xml:"Message"`
 }
 
 type BatchAddClusterNodesRequest struct {
@@ -576,6 +884,11 @@ type BedrockModelImportMetadata struct {
 	Arn string `json:"arn" xml:"Arn"`
 }
 
+type BedrockModelSource struct {
+	ModelId         string                 `json:"modelId" xml:"ModelId"`
+	RequestMetadata BedrockRequestMetadata `json:"requestMetadata" xml:"RequestMetadata"`
+}
+
 type BedrockProvisionedModelThroughputMetadata struct {
 	Arn string `json:"arn" xml:"Arn"`
 }
@@ -588,6 +901,12 @@ type Bias struct {
 	PostTrainingReport *MetricsSource `json:"postTrainingReport" xml:"PostTrainingReport"`
 	PreTrainingReport  *MetricsSource `json:"preTrainingReport" xml:"PreTrainingReport"`
 	Report             *MetricsSource `json:"report" xml:"Report"`
+}
+
+type BillableTokenUsage struct {
+	PrefillTokenCount  int64 `json:"prefillTokenCount" xml:"PrefillTokenCount"`
+	SampleTokenCount   int64 `json:"sampleTokenCount" xml:"SampleTokenCount"`
+	TrainingTokenCount int64 `json:"trainingTokenCount" xml:"TrainingTokenCount"`
 }
 
 type BlueGreenUpdatePolicy struct {
@@ -635,6 +954,66 @@ type CanvasAppSettings struct {
 type CapacityReservation struct {
 	Arn  string `json:"arn" xml:"Arn"`
 	Type string `json:"type" xml:"Type"`
+}
+
+type CapacityReservationDetail struct {
+	AvailabilityZone         string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId       string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	CreationTime             time.Time `json:"creationTime" xml:"CreationTime"`
+	EndTime                  time.Time `json:"endTime" xml:"EndTime"`
+	InstanceType             string    `json:"instanceType" xml:"InstanceType"`
+	Owner                    string    `json:"owner" xml:"Owner"`
+	SMCapacityReservationArn string    `json:"sMCapacityReservationArn" xml:"SMCapacityReservationArn"`
+	SMCapacityReservationId  string    `json:"sMCapacityReservationId" xml:"SMCapacityReservationId"`
+	StartTime                time.Time `json:"startTime" xml:"StartTime"`
+	Status                   string    `json:"status" xml:"Status"`
+	TotalInstanceCount       int32     `json:"totalInstanceCount" xml:"TotalInstanceCount"`
+}
+
+type CapacityReservationEndpointsAssociation struct {
+	AssociatedTime   time.Time `json:"associatedTime" xml:"AssociatedTime"`
+	EndpointSharing  string    `json:"endpointSharing" xml:"EndpointSharing"`
+	FailureReason    string    `json:"failureReason" xml:"FailureReason"`
+	MatchCriteria    string    `json:"matchCriteria" xml:"MatchCriteria"`
+	MlReservationArn string    `json:"mlReservationArn" xml:"MlReservationArn"`
+	MlReservationId  string    `json:"mlReservationId" xml:"MlReservationId"`
+	Status           string    `json:"status" xml:"Status"`
+}
+
+type CapacityReservationFilter struct {
+	Name   string                          `json:"name" xml:"Name"`
+	Values CapacityReservationFilterValues `json:"values" xml:"Values"`
+}
+
+type CapacityReservationHyperPodClustersAssociation struct {
+	AssociatedTime time.Time `json:"associatedTime" xml:"AssociatedTime"`
+	FailureReason  string    `json:"failureReason" xml:"FailureReason"`
+	Status         string    `json:"status" xml:"Status"`
+}
+
+type CapacityReservationInstanceUsage struct {
+	AccountId          string                              `json:"accountId" xml:"AccountId"`
+	InUseInstanceCount int32                               `json:"inUseInstanceCount" xml:"InUseInstanceCount"`
+	ResourcesUsage     CapacityReservationResourceUsageSet `json:"resourcesUsage" xml:"ResourcesUsage"`
+}
+
+type CapacityReservationResourceUsage struct {
+	InUseInstanceCount int32  `json:"inUseInstanceCount" xml:"InUseInstanceCount"`
+	ResourceType       string `json:"resourceType" xml:"ResourceType"`
+}
+
+type CapacityReservationSummary struct {
+	AvailabilityZone         string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId       string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	CreationTime             time.Time `json:"creationTime" xml:"CreationTime"`
+	EndTime                  time.Time `json:"endTime" xml:"EndTime"`
+	InstanceType             string    `json:"instanceType" xml:"InstanceType"`
+	Owner                    string    `json:"owner" xml:"Owner"`
+	SMCapacityReservationArn string    `json:"sMCapacityReservationArn" xml:"SMCapacityReservationArn"`
+	SMCapacityReservationId  string    `json:"sMCapacityReservationId" xml:"SMCapacityReservationId"`
+	StartTime                time.Time `json:"startTime" xml:"StartTime"`
+	Status                   string    `json:"status" xml:"Status"`
+	TotalInstanceCount       int32     `json:"totalInstanceCount" xml:"TotalInstanceCount"`
 }
 
 type CapacitySize struct {
@@ -786,6 +1165,42 @@ type ClarifyTextConfig struct {
 	Language    string `json:"language" xml:"Language"`
 }
 
+type CleanupFailure struct {
+	ErrorCode    string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"ErrorMessage"`
+	StepName     string `json:"stepName" xml:"StepName"`
+}
+
+type CleanupStepMetadata struct {
+	CleanedSteps CleanupStepNameList `json:"cleanedSteps" xml:"CleanedSteps"`
+	FailedSteps  CleanupFailureList  `json:"failedSteps" xml:"FailedSteps"`
+	SkippedSteps CleanupStepNameList `json:"skippedSteps" xml:"SkippedSteps"`
+}
+
+type ClusterAccountingDatabase struct {
+	Endpoint  string `json:"endpoint" xml:"Endpoint"`
+	Name      string `json:"name" xml:"Name"`
+	Port      int32  `json:"port" xml:"Port"`
+	SecretArn string `json:"secretArn" xml:"SecretArn"`
+}
+
+type ClusterAutoPatchConfig struct {
+	DeploymentConfig        *DeploymentConfiguration `json:"deploymentConfig" xml:"DeploymentConfig"`
+	DrainPolicy             *ClusterDrainPolicy      `json:"drainPolicy" xml:"DrainPolicy"`
+	IdleWaitWindowInSeconds int32                    `json:"idleWaitWindowInSeconds" xml:"IdleWaitWindowInSeconds"`
+	PatchSchedule           *ClusterPatchSchedule    `json:"patchSchedule" xml:"PatchSchedule"`
+	PatchingStrategy        string                   `json:"patchingStrategy" xml:"PatchingStrategy"`
+}
+
+type ClusterAutoPatchConfigDetails struct {
+	CurrentPatchSchedule    *ClusterPatchScheduleDetails `json:"currentPatchSchedule" xml:"CurrentPatchSchedule"`
+	DeploymentConfig        *DeploymentConfiguration     `json:"deploymentConfig" xml:"DeploymentConfig"`
+	DesiredPatchSchedule    *ClusterPatchScheduleDetails `json:"desiredPatchSchedule" xml:"DesiredPatchSchedule"`
+	DrainPolicy             *ClusterDrainPolicy          `json:"drainPolicy" xml:"DrainPolicy"`
+	IdleWaitWindowInSeconds int32                        `json:"idleWaitWindowInSeconds" xml:"IdleWaitWindowInSeconds"`
+	PatchingStrategy        string                       `json:"patchingStrategy" xml:"PatchingStrategy"`
+}
+
 type ClusterAutoScalingConfig struct {
 	AutoScalerType string `json:"autoScalerType" xml:"AutoScalerType"`
 	Mode           string `json:"mode" xml:"Mode"`
@@ -803,6 +1218,11 @@ type ClusterCapacityRequirements struct {
 	Spot     *ClusterSpotOptions     `json:"spot" xml:"Spot"`
 }
 
+type ClusterDrainPolicy struct {
+	DrainTimeoutInSeconds int32  `json:"drainTimeoutInSeconds" xml:"DrainTimeoutInSeconds"`
+	OnDrainTimeout        string `json:"onDrainTimeout" xml:"OnDrainTimeout"`
+}
+
 type ClusterEbsVolumeConfig struct {
 	RootVolume     bool   `json:"rootVolume" xml:"RootVolume"`
 	VolumeKmsKeyId string `json:"volumeKmsKeyId" xml:"VolumeKmsKeyId"`
@@ -815,9 +1235,11 @@ type ClusterEventDetail struct {
 	Description       string        `json:"description" xml:"Description"`
 	EventDetails      *EventDetails `json:"eventDetails" xml:"EventDetails"`
 	EventId           string        `json:"eventId" xml:"EventId"`
+	EventLevel        string        `json:"eventLevel" xml:"EventLevel"`
 	EventTime         time.Time     `json:"eventTime" xml:"EventTime"`
 	InstanceGroupName string        `json:"instanceGroupName" xml:"InstanceGroupName"`
 	InstanceId        string        `json:"instanceId" xml:"InstanceId"`
+	OperationId       string        `json:"operationId" xml:"OperationId"`
 	ResourceType      string        `json:"resourceType" xml:"ResourceType"`
 }
 
@@ -826,9 +1248,11 @@ type ClusterEventSummary struct {
 	ClusterName       string    `json:"clusterName" xml:"ClusterName"`
 	Description       string    `json:"description" xml:"Description"`
 	EventId           string    `json:"eventId" xml:"EventId"`
+	EventLevel        string    `json:"eventLevel" xml:"EventLevel"`
 	EventTime         time.Time `json:"eventTime" xml:"EventTime"`
 	InstanceGroupName string    `json:"instanceGroupName" xml:"InstanceGroupName"`
 	InstanceId        string    `json:"instanceId" xml:"InstanceId"`
+	OperationId       string    `json:"operationId" xml:"OperationId"`
 	ResourceType      string    `json:"resourceType" xml:"ResourceType"`
 }
 
@@ -844,43 +1268,54 @@ type ClusterFsxOpenZfsConfig struct {
 }
 
 type ClusterInstanceGroupDetails struct {
-	ActiveOperations           ActiveOperations                `json:"activeOperations" xml:"ActiveOperations"`
-	ActiveSoftwareUpdateConfig *DeploymentConfiguration        `json:"activeSoftwareUpdateConfig" xml:"ActiveSoftwareUpdateConfig"`
-	CapacityRequirements       *ClusterCapacityRequirements    `json:"capacityRequirements" xml:"CapacityRequirements"`
-	CurrentCount               int32                           `json:"currentCount" xml:"CurrentCount"`
-	CurrentImageId             string                          `json:"currentImageId" xml:"CurrentImageId"`
-	DesiredImageId             string                          `json:"desiredImageId" xml:"DesiredImageId"`
-	ExecutionRole              string                          `json:"executionRole" xml:"ExecutionRole"`
-	InstanceGroupName          string                          `json:"instanceGroupName" xml:"InstanceGroupName"`
-	InstanceStorageConfigs     ClusterInstanceStorageConfigs   `json:"instanceStorageConfigs" xml:"InstanceStorageConfigs"`
-	InstanceType               string                          `json:"instanceType" xml:"InstanceType"`
-	KubernetesConfig           *ClusterKubernetesConfigDetails `json:"kubernetesConfig" xml:"KubernetesConfig"`
-	LifeCycleConfig            *ClusterLifeCycleConfig         `json:"lifeCycleConfig" xml:"LifeCycleConfig"`
-	MinCount                   int32                           `json:"minCount" xml:"MinCount"`
-	OnStartDeepHealthChecks    OnStartDeepHealthChecks         `json:"onStartDeepHealthChecks" xml:"OnStartDeepHealthChecks"`
-	OverrideVpcConfig          *VpcConfig                      `json:"overrideVpcConfig" xml:"OverrideVpcConfig"`
-	ScheduledUpdateConfig      *ScheduledUpdateConfig          `json:"scheduledUpdateConfig" xml:"ScheduledUpdateConfig"`
-	SlurmConfig                *ClusterSlurmConfigDetails      `json:"slurmConfig" xml:"SlurmConfig"`
-	SoftwareUpdateStatus       string                          `json:"softwareUpdateStatus" xml:"SoftwareUpdateStatus"`
-	Status                     string                          `json:"status" xml:"Status"`
-	TargetCount                int32                           `json:"targetCount" xml:"TargetCount"`
-	TargetStateCount           int32                           `json:"targetStateCount" xml:"TargetStateCount"`
-	ThreadsPerCore             int32                           `json:"threadsPerCore" xml:"ThreadsPerCore"`
-	TrainingPlanArn            string                          `json:"trainingPlanArn" xml:"TrainingPlanArn"`
-	TrainingPlanStatus         string                          `json:"trainingPlanStatus" xml:"TrainingPlanStatus"`
+	ActiveOperations           ActiveOperations                   `json:"activeOperations" xml:"ActiveOperations"`
+	ActiveSoftwareUpdateConfig *DeploymentConfiguration           `json:"activeSoftwareUpdateConfig" xml:"ActiveSoftwareUpdateConfig"`
+	AutoPatchConfig            *ClusterAutoPatchConfigDetails     `json:"autoPatchConfig" xml:"AutoPatchConfig"`
+	CapacityRequirements       *ClusterCapacityRequirements       `json:"capacityRequirements" xml:"CapacityRequirements"`
+	CurrentCount               int32                              `json:"currentCount" xml:"CurrentCount"`
+	CurrentImageId             string                             `json:"currentImageId" xml:"CurrentImageId"`
+	CurrentImageReleaseVersion string                             `json:"currentImageReleaseVersion" xml:"CurrentImageReleaseVersion"`
+	DesiredImageId             string                             `json:"desiredImageId" xml:"DesiredImageId"`
+	DesiredImageReleaseVersion string                             `json:"desiredImageReleaseVersion" xml:"DesiredImageReleaseVersion"`
+	ExecutionRole              string                             `json:"executionRole" xml:"ExecutionRole"`
+	ImageVersionStatus         string                             `json:"imageVersionStatus" xml:"ImageVersionStatus"`
+	InstanceGroupName          string                             `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceRequirements       *ClusterInstanceRequirementDetails `json:"instanceRequirements" xml:"InstanceRequirements"`
+	InstanceStorageConfigs     ClusterInstanceStorageConfigs      `json:"instanceStorageConfigs" xml:"InstanceStorageConfigs"`
+	InstanceType               string                             `json:"instanceType" xml:"InstanceType"`
+	InstanceTypeDetails        ClusterInstanceTypeDetails         `json:"instanceTypeDetails" xml:"InstanceTypeDetails"`
+	KubernetesConfig           *ClusterKubernetesConfigDetails    `json:"kubernetesConfig" xml:"KubernetesConfig"`
+	LifeCycleConfig            *ClusterLifeCycleConfig            `json:"lifeCycleConfig" xml:"LifeCycleConfig"`
+	MinCount                   int32                              `json:"minCount" xml:"MinCount"`
+	NetworkInterface           *ClusterNetworkInterfaceDetails    `json:"networkInterface" xml:"NetworkInterface"`
+	OnStartDeepHealthChecks    OnStartDeepHealthChecks            `json:"onStartDeepHealthChecks" xml:"OnStartDeepHealthChecks"`
+	OverrideVpcConfig          *VpcConfig                         `json:"overrideVpcConfig" xml:"OverrideVpcConfig"`
+	ScheduledUpdateConfig      *ScheduledUpdateConfig             `json:"scheduledUpdateConfig" xml:"ScheduledUpdateConfig"`
+	SlurmConfig                *ClusterSlurmConfigDetails         `json:"slurmConfig" xml:"SlurmConfig"`
+	SoftwareUpdateStatus       string                             `json:"softwareUpdateStatus" xml:"SoftwareUpdateStatus"`
+	Status                     string                             `json:"status" xml:"Status"`
+	TargetCount                int32                              `json:"targetCount" xml:"TargetCount"`
+	TargetStateCount           int32                              `json:"targetStateCount" xml:"TargetStateCount"`
+	ThreadsPerCore             int32                              `json:"threadsPerCore" xml:"ThreadsPerCore"`
+	TrainingPlanArn            string                             `json:"trainingPlanArn" xml:"TrainingPlanArn"`
+	TrainingPlanStatus         string                             `json:"trainingPlanStatus" xml:"TrainingPlanStatus"`
 }
 
 type ClusterInstanceGroupSpecification struct {
+	AutoPatchConfig         *ClusterAutoPatchConfig       `json:"autoPatchConfig" xml:"AutoPatchConfig"`
 	CapacityRequirements    *ClusterCapacityRequirements  `json:"capacityRequirements" xml:"CapacityRequirements"`
 	ExecutionRole           string                        `json:"executionRole" xml:"ExecutionRole"`
 	ImageId                 string                        `json:"imageId" xml:"ImageId"`
+	ImageReleaseVersion     string                        `json:"imageReleaseVersion" xml:"ImageReleaseVersion"`
 	InstanceCount           int32                         `json:"instanceCount" xml:"InstanceCount"`
 	InstanceGroupName       string                        `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceRequirements    *ClusterInstanceRequirements  `json:"instanceRequirements" xml:"InstanceRequirements"`
 	InstanceStorageConfigs  ClusterInstanceStorageConfigs `json:"instanceStorageConfigs" xml:"InstanceStorageConfigs"`
 	InstanceType            string                        `json:"instanceType" xml:"InstanceType"`
 	KubernetesConfig        *ClusterKubernetesConfig      `json:"kubernetesConfig" xml:"KubernetesConfig"`
 	LifeCycleConfig         *ClusterLifeCycleConfig       `json:"lifeCycleConfig" xml:"LifeCycleConfig"`
 	MinInstanceCount        int32                         `json:"minInstanceCount" xml:"MinInstanceCount"`
+	NetworkInterface        *ClusterNetworkInterface      `json:"networkInterface" xml:"NetworkInterface"`
 	OnStartDeepHealthChecks OnStartDeepHealthChecks       `json:"onStartDeepHealthChecks" xml:"OnStartDeepHealthChecks"`
 	OverrideVpcConfig       *VpcConfig                    `json:"overrideVpcConfig" xml:"OverrideVpcConfig"`
 	ScheduledUpdateConfig   *ScheduledUpdateConfig        `json:"scheduledUpdateConfig" xml:"ScheduledUpdateConfig"`
@@ -894,9 +1329,24 @@ type ClusterInstancePlacement struct {
 	AvailabilityZoneId string `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 }
 
+type ClusterInstanceRequirementDetails struct {
+	CurrentInstanceTypes ClusterInstanceTypes `json:"currentInstanceTypes" xml:"CurrentInstanceTypes"`
+	DesiredInstanceTypes ClusterInstanceTypes `json:"desiredInstanceTypes" xml:"DesiredInstanceTypes"`
+}
+
+type ClusterInstanceRequirements struct {
+	InstanceTypes ClusterInstanceTypes `json:"instanceTypes" xml:"InstanceTypes"`
+}
+
 type ClusterInstanceStatusDetails struct {
 	Message string `json:"message" xml:"Message"`
 	Status  string `json:"status" xml:"Status"`
+}
+
+type ClusterInstanceTypeDetail struct {
+	CurrentCount   int32  `json:"currentCount" xml:"CurrentCount"`
+	InstanceType   string `json:"instanceType" xml:"InstanceType"`
+	ThreadsPerCore int32  `json:"threadsPerCore" xml:"ThreadsPerCore"`
 }
 
 type ClusterKubernetesConfig struct {
@@ -925,8 +1375,9 @@ type ClusterKubernetesTaint struct {
 }
 
 type ClusterLifeCycleConfig struct {
-	OnCreate    string `json:"onCreate" xml:"OnCreate"`
-	SourceS3Uri string `json:"sourceS3Uri" xml:"SourceS3Uri"`
+	OnCreate       string `json:"onCreate" xml:"OnCreate"`
+	OnInitComplete string `json:"onInitComplete" xml:"OnInitComplete"`
+	SourceS3Uri    string `json:"sourceS3Uri" xml:"SourceS3Uri"`
 }
 
 type ClusterMetadata struct {
@@ -935,42 +1386,77 @@ type ClusterMetadata struct {
 	SlrAccessEntry       string               `json:"slrAccessEntry" xml:"SlrAccessEntry"`
 }
 
+type ClusterNetworkInterface struct {
+	InterfaceType string `json:"interfaceType" xml:"InterfaceType"`
+}
+
+type ClusterNetworkInterfaceDetails struct {
+	InterfaceType string `json:"interfaceType" xml:"InterfaceType"`
+}
+
 type ClusterNodeDetails struct {
-	CapacityType           string                              `json:"capacityType" xml:"CapacityType"`
-	CurrentImageId         string                              `json:"currentImageId" xml:"CurrentImageId"`
-	DesiredImageId         string                              `json:"desiredImageId" xml:"DesiredImageId"`
-	InstanceGroupName      string                              `json:"instanceGroupName" xml:"InstanceGroupName"`
-	InstanceId             string                              `json:"instanceId" xml:"InstanceId"`
-	InstanceStatus         *ClusterInstanceStatusDetails       `json:"instanceStatus" xml:"InstanceStatus"`
-	InstanceStorageConfigs ClusterInstanceStorageConfigs       `json:"instanceStorageConfigs" xml:"InstanceStorageConfigs"`
-	InstanceType           string                              `json:"instanceType" xml:"InstanceType"`
-	KubernetesConfig       *ClusterKubernetesConfigNodeDetails `json:"kubernetesConfig" xml:"KubernetesConfig"`
-	LastSoftwareUpdateTime time.Time                           `json:"lastSoftwareUpdateTime" xml:"LastSoftwareUpdateTime"`
-	LaunchTime             time.Time                           `json:"launchTime" xml:"LaunchTime"`
-	LifeCycleConfig        *ClusterLifeCycleConfig             `json:"lifeCycleConfig" xml:"LifeCycleConfig"`
-	NodeLogicalId          string                              `json:"nodeLogicalId" xml:"NodeLogicalId"`
-	OverrideVpcConfig      *VpcConfig                          `json:"overrideVpcConfig" xml:"OverrideVpcConfig"`
-	Placement              *ClusterInstancePlacement           `json:"placement" xml:"Placement"`
-	PrivateDnsHostname     string                              `json:"privateDnsHostname" xml:"PrivateDnsHostname"`
-	PrivatePrimaryIp       string                              `json:"privatePrimaryIp" xml:"PrivatePrimaryIp"`
-	PrivatePrimaryIpv6     string                              `json:"privatePrimaryIpv6" xml:"PrivatePrimaryIpv6"`
-	ThreadsPerCore         int32                               `json:"threadsPerCore" xml:"ThreadsPerCore"`
-	UltraServerInfo        *UltraServerInfo                    `json:"ultraServerInfo" xml:"UltraServerInfo"`
+	CapacityType               string                              `json:"capacityType" xml:"CapacityType"`
+	CurrentImageId             string                              `json:"currentImageId" xml:"CurrentImageId"`
+	CurrentImageReleaseVersion string                              `json:"currentImageReleaseVersion" xml:"CurrentImageReleaseVersion"`
+	DesiredImageId             string                              `json:"desiredImageId" xml:"DesiredImageId"`
+	DesiredImageReleaseVersion string                              `json:"desiredImageReleaseVersion" xml:"DesiredImageReleaseVersion"`
+	ImageVersionStatus         string                              `json:"imageVersionStatus" xml:"ImageVersionStatus"`
+	InstanceGroupName          string                              `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceId                 string                              `json:"instanceId" xml:"InstanceId"`
+	InstanceStatus             *ClusterInstanceStatusDetails       `json:"instanceStatus" xml:"InstanceStatus"`
+	InstanceStorageConfigs     ClusterInstanceStorageConfigs       `json:"instanceStorageConfigs" xml:"InstanceStorageConfigs"`
+	InstanceType               string                              `json:"instanceType" xml:"InstanceType"`
+	KubernetesConfig           *ClusterKubernetesConfigNodeDetails `json:"kubernetesConfig" xml:"KubernetesConfig"`
+	LastSoftwareUpdateTime     time.Time                           `json:"lastSoftwareUpdateTime" xml:"LastSoftwareUpdateTime"`
+	LaunchTime                 time.Time                           `json:"launchTime" xml:"LaunchTime"`
+	LifeCycleConfig            *ClusterLifeCycleConfig             `json:"lifeCycleConfig" xml:"LifeCycleConfig"`
+	NetworkInterface           *ClusterNetworkInterfaceDetails     `json:"networkInterface" xml:"NetworkInterface"`
+	NodeLogicalId              string                              `json:"nodeLogicalId" xml:"NodeLogicalId"`
+	OverrideVpcConfig          *VpcConfig                          `json:"overrideVpcConfig" xml:"OverrideVpcConfig"`
+	Placement                  *ClusterInstancePlacement           `json:"placement" xml:"Placement"`
+	PrivateDnsHostname         string                              `json:"privateDnsHostname" xml:"PrivateDnsHostname"`
+	PrivatePrimaryIp           string                              `json:"privatePrimaryIp" xml:"PrivatePrimaryIp"`
+	PrivatePrimaryIpv6         string                              `json:"privatePrimaryIpv6" xml:"PrivatePrimaryIpv6"`
+	ThreadsPerCore             int32                               `json:"threadsPerCore" xml:"ThreadsPerCore"`
+	UltraServerInfo            *UltraServerInfo                    `json:"ultraServerInfo" xml:"UltraServerInfo"`
 }
 
 type ClusterNodeSummary struct {
-	InstanceGroupName      string                        `json:"instanceGroupName" xml:"InstanceGroupName"`
-	InstanceId             string                        `json:"instanceId" xml:"InstanceId"`
-	InstanceStatus         *ClusterInstanceStatusDetails `json:"instanceStatus" xml:"InstanceStatus"`
-	InstanceType           string                        `json:"instanceType" xml:"InstanceType"`
-	LastSoftwareUpdateTime time.Time                     `json:"lastSoftwareUpdateTime" xml:"LastSoftwareUpdateTime"`
-	LaunchTime             time.Time                     `json:"launchTime" xml:"LaunchTime"`
-	NodeLogicalId          string                        `json:"nodeLogicalId" xml:"NodeLogicalId"`
-	PrivateDnsHostname     string                        `json:"privateDnsHostname" xml:"PrivateDnsHostname"`
-	UltraServerInfo        *UltraServerInfo              `json:"ultraServerInfo" xml:"UltraServerInfo"`
+	CurrentImageReleaseVersion string                        `json:"currentImageReleaseVersion" xml:"CurrentImageReleaseVersion"`
+	ImageVersionStatus         string                        `json:"imageVersionStatus" xml:"ImageVersionStatus"`
+	InstanceGroupName          string                        `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceId                 string                        `json:"instanceId" xml:"InstanceId"`
+	InstanceStatus             *ClusterInstanceStatusDetails `json:"instanceStatus" xml:"InstanceStatus"`
+	InstanceType               string                        `json:"instanceType" xml:"InstanceType"`
+	LastSoftwareUpdateTime     time.Time                     `json:"lastSoftwareUpdateTime" xml:"LastSoftwareUpdateTime"`
+	LaunchTime                 time.Time                     `json:"launchTime" xml:"LaunchTime"`
+	NodeLogicalId              string                        `json:"nodeLogicalId" xml:"NodeLogicalId"`
+	PrivateDnsHostname         string                        `json:"privateDnsHostname" xml:"PrivateDnsHostname"`
+	UltraServerInfo            *UltraServerInfo              `json:"ultraServerInfo" xml:"UltraServerInfo"`
 }
 
 type ClusterOnDemandOptions struct {
+}
+
+type ClusterOperationScalingConfiguration struct {
+	CurrentCount int32 `json:"currentCount" xml:"CurrentCount"`
+	MinCount     int32 `json:"minCount" xml:"MinCount"`
+	TargetCount  int32 `json:"targetCount" xml:"TargetCount"`
+}
+
+type ClusterOperationScalingDetails struct {
+	Desired           *ClusterOperationScalingConfiguration `json:"desired" xml:"Desired"`
+	InstanceGroupName string                                `json:"instanceGroupName" xml:"InstanceGroupName"`
+	Original          *ClusterOperationScalingConfiguration `json:"original" xml:"Original"`
+	Status            string                                `json:"status" xml:"Status"`
+}
+
+type ClusterOperationSummary struct {
+	ClusterArn   string    `json:"clusterArn" xml:"ClusterArn"`
+	CreationTime time.Time `json:"creationTime" xml:"CreationTime"`
+	OperationId  string    `json:"operationId" xml:"OperationId"`
+	Status       string    `json:"status" xml:"Status"`
+	Type         string    `json:"type" xml:"Type"`
 }
 
 type ClusterOrchestrator struct {
@@ -983,7 +1469,16 @@ type ClusterOrchestratorEksConfig struct {
 }
 
 type ClusterOrchestratorSlurmConfig struct {
-	SlurmConfigStrategy string `json:"slurmConfigStrategy" xml:"SlurmConfigStrategy"`
+	AccountingDatabase  *ClusterAccountingDatabase `json:"accountingDatabase" xml:"AccountingDatabase"`
+	SlurmConfigStrategy string                     `json:"slurmConfigStrategy" xml:"SlurmConfigStrategy"`
+}
+
+type ClusterPatchSchedule struct {
+	NextPatchDate time.Time `json:"nextPatchDate" xml:"NextPatchDate"`
+}
+
+type ClusterPatchScheduleDetails struct {
+	NextPatchDate time.Time `json:"nextPatchDate" xml:"NextPatchDate"`
 }
 
 type ClusterRestrictedInstanceGroupDetails struct {
@@ -1017,6 +1512,14 @@ type ClusterRestrictedInstanceGroupSpecification struct {
 	TrainingPlanArn         string                        `json:"trainingPlanArn" xml:"TrainingPlanArn"`
 }
 
+type ClusterRestrictedInstanceGroupsConfig struct {
+	SharedEnvironmentConfig *ClusterSharedEnvironmentConfig `json:"sharedEnvironmentConfig" xml:"SharedEnvironmentConfig"`
+}
+
+type ClusterRestrictedInstanceGroupsConfigOutput struct {
+	SharedEnvironmentConfig *ClusterSharedEnvironmentConfigDetails `json:"sharedEnvironmentConfig" xml:"SharedEnvironmentConfig"`
+}
+
 type ClusterSchedulerConfigSummary struct {
 	ClusterArn                    string    `json:"clusterArn" xml:"ClusterArn"`
 	ClusterSchedulerConfigArn     string    `json:"clusterSchedulerConfigArn" xml:"ClusterSchedulerConfigArn"`
@@ -1026,6 +1529,18 @@ type ClusterSchedulerConfigSummary struct {
 	LastModifiedTime              time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	Name                          string    `json:"name" xml:"Name"`
 	Status                        string    `json:"status" xml:"Status"`
+}
+
+type ClusterSharedEnvironmentConfig struct {
+	FSxLustreConfig         *FSxLustreConfig `json:"fSxLustreConfig" xml:"FSxLustreConfig"`
+	FSxLustreDeletionPolicy string           `json:"fSxLustreDeletionPolicy" xml:"FSxLustreDeletionPolicy"`
+}
+
+type ClusterSharedEnvironmentConfigDetails struct {
+	CurrentFSxLustreConfig         *FSxLustreConfig `json:"currentFSxLustreConfig" xml:"CurrentFSxLustreConfig"`
+	CurrentFSxLustreDeletionPolicy string           `json:"currentFSxLustreDeletionPolicy" xml:"CurrentFSxLustreDeletionPolicy"`
+	DesiredFSxLustreConfig         *FSxLustreConfig `json:"desiredFSxLustreConfig" xml:"DesiredFSxLustreConfig"`
+	DesiredFSxLustreDeletionPolicy string           `json:"desiredFSxLustreDeletionPolicy" xml:"DesiredFSxLustreDeletionPolicy"`
 }
 
 type ClusterSlurmConfig struct {
@@ -1042,16 +1557,21 @@ type ClusterSpotOptions struct {
 }
 
 type ClusterSummary struct {
-	ClusterArn       string           `json:"clusterArn" xml:"ClusterArn"`
-	ClusterName      string           `json:"clusterName" xml:"ClusterName"`
-	ClusterStatus    string           `json:"clusterStatus" xml:"ClusterStatus"`
-	CreationTime     time.Time        `json:"creationTime" xml:"CreationTime"`
-	TrainingPlanArns TrainingPlanArns `json:"trainingPlanArns" xml:"TrainingPlanArns"`
+	ClusterArn         string           `json:"clusterArn" xml:"ClusterArn"`
+	ClusterName        string           `json:"clusterName" xml:"ClusterName"`
+	ClusterStatus      string           `json:"clusterStatus" xml:"ClusterStatus"`
+	CreationTime       time.Time        `json:"creationTime" xml:"CreationTime"`
+	ImageVersionStatus string           `json:"imageVersionStatus" xml:"ImageVersionStatus"`
+	TrainingPlanArns   TrainingPlanArns `json:"trainingPlanArns" xml:"TrainingPlanArns"`
 }
 
 type ClusterTieredStorageConfig struct {
 	InstanceMemoryAllocationPercentage int32  `json:"instanceMemoryAllocationPercentage" xml:"InstanceMemoryAllocationPercentage"`
 	Mode                               string `json:"mode" xml:"Mode"`
+}
+
+type CodeCommitConfig struct {
+	RepositoryName string `json:"repositoryName" xml:"RepositoryName"`
 }
 
 type CodeEditorAppImageConfig struct {
@@ -1156,6 +1676,7 @@ type ContainerConfig struct {
 type ContainerDefinition struct {
 	AdditionalModelDataSources AdditionalModelDataSources `json:"additionalModelDataSources" xml:"AdditionalModelDataSources"`
 	ContainerHostname          string                     `json:"containerHostname" xml:"ContainerHostname"`
+	ContainerMetricsConfig     *ContainerMetricsConfig    `json:"containerMetricsConfig" xml:"ContainerMetricsConfig"`
 	Environment                EnvironmentMap             `json:"environment" xml:"Environment"`
 	Image                      string                     `json:"image" xml:"Image"`
 	ImageConfig                *ImageConfig               `json:"imageConfig" xml:"ImageConfig"`
@@ -1165,6 +1686,10 @@ type ContainerDefinition struct {
 	ModelDataUrl               string                     `json:"modelDataUrl" xml:"ModelDataUrl"`
 	ModelPackageName           string                     `json:"modelPackageName" xml:"ModelPackageName"`
 	MultiModelConfig           *MultiModelConfig          `json:"multiModelConfig" xml:"MultiModelConfig"`
+}
+
+type ContainerMetricsConfig struct {
+	MetricsEndpoints MetricsEndpointList `json:"metricsEndpoints" xml:"MetricsEndpoints"`
 }
 
 type ContextSource struct {
@@ -1196,6 +1721,49 @@ type ContinuousParameterRangeSpecification struct {
 
 type ConvergenceDetected struct {
 	CompleteOnConvergence string `json:"completeOnConvergence" xml:"CompleteOnConvergence"`
+}
+
+type CreateAIBenchmarkJobRequest struct {
+	AIBenchmarkJobName         string                    `json:"aIBenchmarkJobName" xml:"AIBenchmarkJobName"`
+	AIWorkloadConfigIdentifier string                    `json:"aIWorkloadConfigIdentifier" xml:"AIWorkloadConfigIdentifier"`
+	BenchmarkTarget            interface{}               `json:"benchmarkTarget" xml:"BenchmarkTarget"`
+	NetworkConfig              *AIBenchmarkNetworkConfig `json:"networkConfig" xml:"NetworkConfig"`
+	OutputConfig               *AIBenchmarkOutputConfig  `json:"outputConfig" xml:"OutputConfig"`
+	RoleArn                    string                    `json:"roleArn" xml:"RoleArn"`
+	Tags                       TagList                   `json:"tags" xml:"Tags"`
+}
+
+type CreateAIBenchmarkJobResponse struct {
+	AIBenchmarkJobArn string `json:"aIBenchmarkJobArn" xml:"AIBenchmarkJobArn"`
+}
+
+type CreateAIRecommendationJobRequest struct {
+	AIRecommendationJobName    string                                  `json:"aIRecommendationJobName" xml:"AIRecommendationJobName"`
+	AIWorkloadConfigIdentifier string                                  `json:"aIWorkloadConfigIdentifier" xml:"AIWorkloadConfigIdentifier"`
+	AdapterSource              interface{}                             `json:"adapterSource" xml:"AdapterSource"`
+	ComputeSpec                *AIRecommendationComputeSpec            `json:"computeSpec" xml:"ComputeSpec"`
+	InferenceSpecification     *AIRecommendationInferenceSpecification `json:"inferenceSpecification" xml:"InferenceSpecification"`
+	ModelSource                interface{}                             `json:"modelSource" xml:"ModelSource"`
+	OptimizeModel              bool                                    `json:"optimizeModel" xml:"OptimizeModel"`
+	OutputConfig               *AIRecommendationOutputConfig           `json:"outputConfig" xml:"OutputConfig"`
+	PerformanceTarget          *AIRecommendationPerformanceTarget      `json:"performanceTarget" xml:"PerformanceTarget"`
+	RoleArn                    string                                  `json:"roleArn" xml:"RoleArn"`
+	Tags                       TagList                                 `json:"tags" xml:"Tags"`
+}
+
+type CreateAIRecommendationJobResponse struct {
+	AIRecommendationJobArn string `json:"aIRecommendationJobArn" xml:"AIRecommendationJobArn"`
+}
+
+type CreateAIWorkloadConfigRequest struct {
+	AIWorkloadConfigName string             `json:"aIWorkloadConfigName" xml:"AIWorkloadConfigName"`
+	AIWorkloadConfigs    *AIWorkloadConfigs `json:"aIWorkloadConfigs" xml:"AIWorkloadConfigs"`
+	DatasetConfig        interface{}        `json:"datasetConfig" xml:"DatasetConfig"`
+	Tags                 TagList            `json:"tags" xml:"Tags"`
+}
+
+type CreateAIWorkloadConfigResponse struct {
+	AIWorkloadConfigArn string `json:"aIWorkloadConfigArn" xml:"AIWorkloadConfigArn"`
 }
 
 type CreateActionRequest struct {
@@ -1302,18 +1870,32 @@ type CreateAutoMLJobV2Response struct {
 	AutoMLJobArn string `json:"autoMLJobArn" xml:"AutoMLJobArn"`
 }
 
+type CreateClusterExtensionRequest struct {
+	ClientToken         string  `json:"clientToken" xml:"ClientToken"`
+	ClusterArn          string  `json:"clusterArn" xml:"ClusterArn"`
+	ConfigurationValues string  `json:"configurationValues" xml:"ConfigurationValues"`
+	ExtensionName       string  `json:"extensionName" xml:"ExtensionName"`
+	ExtensionVersion    string  `json:"extensionVersion" xml:"ExtensionVersion"`
+	Tags                TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateClusterExtensionResponse struct {
+	ExtensionArn string `json:"extensionArn" xml:"ExtensionArn"`
+}
+
 type CreateClusterRequest struct {
-	AutoScaling              *ClusterAutoScalingConfig                    `json:"autoScaling" xml:"AutoScaling"`
-	ClusterName              string                                       `json:"clusterName" xml:"ClusterName"`
-	ClusterRole              string                                       `json:"clusterRole" xml:"ClusterRole"`
-	InstanceGroups           ClusterInstanceGroupSpecifications           `json:"instanceGroups" xml:"InstanceGroups"`
-	NodeProvisioningMode     string                                       `json:"nodeProvisioningMode" xml:"NodeProvisioningMode"`
-	NodeRecovery             string                                       `json:"nodeRecovery" xml:"NodeRecovery"`
-	Orchestrator             *ClusterOrchestrator                         `json:"orchestrator" xml:"Orchestrator"`
-	RestrictedInstanceGroups ClusterRestrictedInstanceGroupSpecifications `json:"restrictedInstanceGroups" xml:"RestrictedInstanceGroups"`
-	Tags                     TagList                                      `json:"tags" xml:"Tags"`
-	TieredStorageConfig      *ClusterTieredStorageConfig                  `json:"tieredStorageConfig" xml:"TieredStorageConfig"`
-	VpcConfig                *VpcConfig                                   `json:"vpcConfig" xml:"VpcConfig"`
+	AutoScaling                    *ClusterAutoScalingConfig                    `json:"autoScaling" xml:"AutoScaling"`
+	ClusterName                    string                                       `json:"clusterName" xml:"ClusterName"`
+	ClusterRole                    string                                       `json:"clusterRole" xml:"ClusterRole"`
+	InstanceGroups                 ClusterInstanceGroupSpecifications           `json:"instanceGroups" xml:"InstanceGroups"`
+	NodeProvisioningMode           string                                       `json:"nodeProvisioningMode" xml:"NodeProvisioningMode"`
+	NodeRecovery                   string                                       `json:"nodeRecovery" xml:"NodeRecovery"`
+	Orchestrator                   *ClusterOrchestrator                         `json:"orchestrator" xml:"Orchestrator"`
+	RestrictedInstanceGroups       ClusterRestrictedInstanceGroupSpecifications `json:"restrictedInstanceGroups" xml:"RestrictedInstanceGroups"`
+	RestrictedInstanceGroupsConfig *ClusterRestrictedInstanceGroupsConfig       `json:"restrictedInstanceGroupsConfig" xml:"RestrictedInstanceGroupsConfig"`
+	Tags                           TagList                                      `json:"tags" xml:"Tags"`
+	TieredStorageConfig            *ClusterTieredStorageConfig                  `json:"tieredStorageConfig" xml:"TieredStorageConfig"`
+	VpcConfig                      *VpcConfig                                   `json:"vpcConfig" xml:"VpcConfig"`
 }
 
 type CreateClusterResponse struct {
@@ -1420,6 +2002,7 @@ type CreateDomainRequest struct {
 	DefaultUserSettings        *UserSettings         `json:"defaultUserSettings" xml:"DefaultUserSettings"`
 	DomainName                 string                `json:"domainName" xml:"DomainName"`
 	DomainSettings             *DomainSettings       `json:"domainSettings" xml:"DomainSettings"`
+	HomeEfsFileSystemCreation  string                `json:"homeEfsFileSystemCreation" xml:"HomeEfsFileSystemCreation"`
 	HomeEfsFileSystemKmsKeyId  string                `json:"homeEfsFileSystemKmsKeyId" xml:"HomeEfsFileSystemKmsKeyId"`
 	KmsKeyId                   string                `json:"kmsKeyId" xml:"KmsKeyId"`
 	SubnetIds                  Subnets               `json:"subnetIds" xml:"SubnetIds"`
@@ -1463,18 +2046,20 @@ type CreateEdgePackagingJobRequest struct {
 }
 
 type CreateEndpointConfigInput struct {
-	AsyncInferenceConfig     *AsyncInferenceConfig `json:"asyncInferenceConfig" xml:"AsyncInferenceConfig"`
-	DataCaptureConfig        *DataCaptureConfig    `json:"dataCaptureConfig" xml:"DataCaptureConfig"`
-	EnableNetworkIsolation   bool                  `json:"enableNetworkIsolation" xml:"EnableNetworkIsolation"`
-	EndpointConfigName       string                `json:"endpointConfigName" xml:"EndpointConfigName"`
-	ExecutionRoleArn         string                `json:"executionRoleArn" xml:"ExecutionRoleArn"`
-	ExplainerConfig          *ExplainerConfig      `json:"explainerConfig" xml:"ExplainerConfig"`
-	KmsKeyId                 string                `json:"kmsKeyId" xml:"KmsKeyId"`
-	MetricsConfig            *MetricsConfig        `json:"metricsConfig" xml:"MetricsConfig"`
-	ProductionVariants       ProductionVariantList `json:"productionVariants" xml:"ProductionVariants"`
-	ShadowProductionVariants ProductionVariantList `json:"shadowProductionVariants" xml:"ShadowProductionVariants"`
-	Tags                     TagList               `json:"tags" xml:"Tags"`
-	VpcConfig                *VpcConfig            `json:"vpcConfig" xml:"VpcConfig"`
+	AsyncInferenceConfig     *AsyncInferenceConfig     `json:"asyncInferenceConfig" xml:"AsyncInferenceConfig"`
+	CrossRegionTrafficConfig *CrossRegionTrafficConfig `json:"crossRegionTrafficConfig" xml:"CrossRegionTrafficConfig"`
+	DataCaptureConfig        *DataCaptureConfig        `json:"dataCaptureConfig" xml:"DataCaptureConfig"`
+	EnableNetworkIsolation   bool                      `json:"enableNetworkIsolation" xml:"EnableNetworkIsolation"`
+	EndpointConfigName       string                    `json:"endpointConfigName" xml:"EndpointConfigName"`
+	ExecutionRoleArn         string                    `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	ExplainerConfig          *ExplainerConfig          `json:"explainerConfig" xml:"ExplainerConfig"`
+	KmsKeyId                 string                    `json:"kmsKeyId" xml:"KmsKeyId"`
+	MetricsConfig            *MetricsConfig            `json:"metricsConfig" xml:"MetricsConfig"`
+	ProductionVariants       ProductionVariantList     `json:"productionVariants" xml:"ProductionVariants"`
+	ShadowProductionVariants ProductionVariantList     `json:"shadowProductionVariants" xml:"ShadowProductionVariants"`
+	Tags                     TagList                   `json:"tags" xml:"Tags"`
+	TracingConfig            *TracingConfig            `json:"tracingConfig" xml:"TracingConfig"`
+	VpcConfig                *VpcConfig                `json:"vpcConfig" xml:"VpcConfig"`
 }
 
 type CreateEndpointConfigOutput struct {
@@ -1532,6 +2117,25 @@ type CreateFlowDefinitionRequest struct {
 
 type CreateFlowDefinitionResponse struct {
 	FlowDefinitionArn string `json:"flowDefinitionArn" xml:"FlowDefinitionArn"`
+}
+
+type CreateGlobalInferenceGatewayRequest struct {
+	ClientToken      string                         `json:"clientToken" xml:"ClientToken"`
+	ExecutionRoleArn string                         `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	Gateways         GlobalInferenceGatewayMembers  `json:"gateways" xml:"Gateways"`
+	Name             string                         `json:"name" xml:"Name"`
+	Routing          *GlobalInferenceGatewayRouting `json:"routing" xml:"Routing"`
+	Tags             TagList                        `json:"tags" xml:"Tags"`
+}
+
+type CreateGlobalInferenceGatewayResponse struct {
+	Arn              string                         `json:"arn" xml:"Arn"`
+	ExecutionRoleArn string                         `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	Gateways         GlobalInferenceGatewayMembers  `json:"gateways" xml:"Gateways"`
+	Id               string                         `json:"id" xml:"Id"`
+	Name             string                         `json:"name" xml:"Name"`
+	Routing          *GlobalInferenceGatewayRouting `json:"routing" xml:"Routing"`
+	Status           string                         `json:"status" xml:"Status"`
 }
 
 type CreateHubContentPresignedUrlsRequest struct {
@@ -1630,12 +2234,13 @@ type CreateImageVersionResponse struct {
 }
 
 type CreateInferenceComponentInput struct {
-	EndpointName           string                           `json:"endpointName" xml:"EndpointName"`
-	InferenceComponentName string                           `json:"inferenceComponentName" xml:"InferenceComponentName"`
-	RuntimeConfig          *InferenceComponentRuntimeConfig `json:"runtimeConfig" xml:"RuntimeConfig"`
-	Specification          *InferenceComponentSpecification `json:"specification" xml:"Specification"`
-	Tags                   TagList                          `json:"tags" xml:"Tags"`
-	VariantName            string                           `json:"variantName" xml:"VariantName"`
+	EndpointName           string                              `json:"endpointName" xml:"EndpointName"`
+	InferenceComponentName string                              `json:"inferenceComponentName" xml:"InferenceComponentName"`
+	RuntimeConfig          *InferenceComponentRuntimeConfig    `json:"runtimeConfig" xml:"RuntimeConfig"`
+	Specification          *InferenceComponentSpecification    `json:"specification" xml:"Specification"`
+	Specifications         InferenceComponentSpecificationList `json:"specifications" xml:"Specifications"`
+	Tags                   TagList                             `json:"tags" xml:"Tags"`
+	VariantName            string                              `json:"variantName" xml:"VariantName"`
 }
 
 type CreateInferenceComponentOutput struct {
@@ -1675,6 +2280,30 @@ type CreateInferenceRecommendationsJobResponse struct {
 	JobArn string `json:"jobArn" xml:"JobArn"`
 }
 
+type CreateInferenceRouterInput struct {
+	ClientToken         string            `json:"clientToken" xml:"ClientToken"`
+	InferenceRouterName string            `json:"inferenceRouterName" xml:"InferenceRouterName"`
+	RoutingTargets      RoutingTargetList `json:"routingTargets" xml:"RoutingTargets"`
+	Tags                TagList           `json:"tags" xml:"Tags"`
+}
+
+type CreateInferenceRouterOutput struct {
+	InferenceRouterArn string `json:"inferenceRouterArn" xml:"InferenceRouterArn"`
+}
+
+type CreateJobRequest struct {
+	JobCategory            string  `json:"jobCategory" xml:"JobCategory"`
+	JobConfigDocument      string  `json:"jobConfigDocument" xml:"JobConfigDocument"`
+	JobConfigSchemaVersion string  `json:"jobConfigSchemaVersion" xml:"JobConfigSchemaVersion"`
+	JobName                string  `json:"jobName" xml:"JobName"`
+	RoleArn                string  `json:"roleArn" xml:"RoleArn"`
+	Tags                   TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateJobResponse struct {
+	JobArn string `json:"jobArn" xml:"JobArn"`
+}
+
 type CreateLabelingJobRequest struct {
 	HumanTaskConfig             *HumanTaskConfig               `json:"humanTaskConfig" xml:"HumanTaskConfig"`
 	InputConfig                 *LabelingJobInputConfig        `json:"inputConfig" xml:"InputConfig"`
@@ -1692,15 +2321,30 @@ type CreateLabelingJobResponse struct {
 	LabelingJobArn string `json:"labelingJobArn" xml:"LabelingJobArn"`
 }
 
+type CreateLeaderboardRequest struct {
+	ClientToken     string                        `json:"clientToken" xml:"ClientToken"`
+	Description     string                        `json:"description" xml:"Description"`
+	Name            string                        `json:"name" xml:"Name"`
+	RequiredMetrics LeaderboardRequiredMetricList `json:"requiredMetrics" xml:"RequiredMetrics"`
+	Tags            TagList                       `json:"tags" xml:"Tags"`
+	Type            string                        `json:"type" xml:"Type"`
+}
+
+type CreateLeaderboardResponse struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
 type CreateMlflowAppRequest struct {
-	AccountDefaultStatus         string              `json:"accountDefaultStatus" xml:"AccountDefaultStatus"`
-	ArtifactStoreUri             string              `json:"artifactStoreUri" xml:"ArtifactStoreUri"`
-	DefaultDomainIdList          DefaultDomainIdList `json:"defaultDomainIdList" xml:"DefaultDomainIdList"`
-	ModelRegistrationMode        string              `json:"modelRegistrationMode" xml:"ModelRegistrationMode"`
-	Name                         string              `json:"name" xml:"Name"`
-	RoleArn                      string              `json:"roleArn" xml:"RoleArn"`
-	Tags                         TagList             `json:"tags" xml:"Tags"`
-	WeeklyMaintenanceWindowStart string              `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
+	AccessControlConfiguration   *AccessControlConfiguration `json:"accessControlConfiguration" xml:"AccessControlConfiguration"`
+	AccountDefaultStatus         string                      `json:"accountDefaultStatus" xml:"AccountDefaultStatus"`
+	ArtifactStoreUri             string                      `json:"artifactStoreUri" xml:"ArtifactStoreUri"`
+	DefaultDomainIdList          DefaultDomainIdList         `json:"defaultDomainIdList" xml:"DefaultDomainIdList"`
+	KmsKeyId                     string                      `json:"kmsKeyId" xml:"KmsKeyId"`
+	ModelRegistrationMode        string                      `json:"modelRegistrationMode" xml:"ModelRegistrationMode"`
+	Name                         string                      `json:"name" xml:"Name"`
+	RoleArn                      string                      `json:"roleArn" xml:"RoleArn"`
+	Tags                         TagList                     `json:"tags" xml:"Tags"`
+	WeeklyMaintenanceWindowStart string                      `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
 }
 
 type CreateMlflowAppResponse struct {
@@ -1792,14 +2436,29 @@ type CreateModelInput struct {
 	VpcConfig                *VpcConfig                `json:"vpcConfig" xml:"VpcConfig"`
 }
 
+type CreateModelMonitorConfigRequest struct {
+	ClientToken            string                      `json:"clientToken" xml:"ClientToken"`
+	EvaluationConfig       interface{}                 `json:"evaluationConfig" xml:"EvaluationConfig"`
+	ModelMonitorConfigName string                      `json:"modelMonitorConfigName" xml:"ModelMonitorConfigName"`
+	MonitoringSource       interface{}                 `json:"monitoringSource" xml:"MonitoringSource"`
+	RoleArn                string                      `json:"roleArn" xml:"RoleArn"`
+	ScheduleConfig         *ModelMonitorScheduleConfig `json:"scheduleConfig" xml:"ScheduleConfig"`
+	Tags                   TagList                     `json:"tags" xml:"Tags"`
+}
+
+type CreateModelMonitorConfigResponse struct {
+	ModelMonitorConfigArn string `json:"modelMonitorConfigArn" xml:"ModelMonitorConfigArn"`
+}
+
 type CreateModelOutput struct {
 	ModelArn string `json:"modelArn" xml:"ModelArn"`
 }
 
 type CreateModelPackageGroupInput struct {
-	ModelPackageGroupDescription string  `json:"modelPackageGroupDescription" xml:"ModelPackageGroupDescription"`
-	ModelPackageGroupName        string  `json:"modelPackageGroupName" xml:"ModelPackageGroupName"`
-	Tags                         TagList `json:"tags" xml:"Tags"`
+	ManagedConfiguration         *ManagedConfiguration `json:"managedConfiguration" xml:"ManagedConfiguration"`
+	ModelPackageGroupDescription string                `json:"modelPackageGroupDescription" xml:"ModelPackageGroupDescription"`
+	ModelPackageGroupName        string                `json:"modelPackageGroupName" xml:"ModelPackageGroupName"`
+	Tags                         TagList               `json:"tags" xml:"Tags"`
 }
 
 type CreateModelPackageGroupOutput struct {
@@ -1814,6 +2473,7 @@ type CreateModelPackageInput struct {
 	Domain                            string                               `json:"domain" xml:"Domain"`
 	DriftCheckBaselines               *DriftCheckBaselines                 `json:"driftCheckBaselines" xml:"DriftCheckBaselines"`
 	InferenceSpecification            *InferenceSpecification              `json:"inferenceSpecification" xml:"InferenceSpecification"`
+	ManagedStorageType                string                               `json:"managedStorageType" xml:"ManagedStorageType"`
 	MetadataProperties                *MetadataProperties                  `json:"metadataProperties" xml:"MetadataProperties"`
 	ModelApprovalStatus               string                               `json:"modelApprovalStatus" xml:"ModelApprovalStatus"`
 	ModelCard                         *ModelPackageModelCard               `json:"modelCard" xml:"ModelCard"`
@@ -1910,6 +2570,7 @@ type CreateOptimizationJobRequest struct {
 	RoleArn                 string                              `json:"roleArn" xml:"RoleArn"`
 	StoppingCondition       *StoppingCondition                  `json:"stoppingCondition" xml:"StoppingCondition"`
 	Tags                    TagList                             `json:"tags" xml:"Tags"`
+	TrainingPlanArns        OptimizationJobTrainingPlanArns     `json:"trainingPlanArns" xml:"TrainingPlanArns"`
 	VpcConfig               *OptimizationVpcConfig              `json:"vpcConfig" xml:"VpcConfig"`
 }
 
@@ -1934,6 +2595,7 @@ type CreatePartnerAppRequest struct {
 	EnableAutoMinorVersionUpgrade bool                         `json:"enableAutoMinorVersionUpgrade" xml:"EnableAutoMinorVersionUpgrade"`
 	EnableIamSessionBasedIdentity bool                         `json:"enableIamSessionBasedIdentity" xml:"EnableIamSessionBasedIdentity"`
 	ExecutionRoleArn              string                       `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	IdcConfig                     *IdcConfigInput              `json:"idcConfig" xml:"IdcConfig"`
 	KmsKeyId                      string                       `json:"kmsKeyId" xml:"KmsKeyId"`
 	MaintenanceConfig             *PartnerAppMaintenanceConfig `json:"maintenanceConfig" xml:"MaintenanceConfig"`
 	Name                          string                       `json:"name" xml:"Name"`
@@ -1954,6 +2616,7 @@ type CreatePipelineRequest struct {
 	PipelineDescription          string                        `json:"pipelineDescription" xml:"PipelineDescription"`
 	PipelineDisplayName          string                        `json:"pipelineDisplayName" xml:"PipelineDisplayName"`
 	PipelineName                 string                        `json:"pipelineName" xml:"PipelineName"`
+	PipelineVersionAliases       PipelineVersionAliasList      `json:"pipelineVersionAliases" xml:"PipelineVersionAliases"`
 	RoleArn                      string                        `json:"roleArn" xml:"RoleArn"`
 	Tags                         TagList                       `json:"tags" xml:"Tags"`
 }
@@ -2023,6 +2686,7 @@ type CreateProcessingJobResponse struct {
 }
 
 type CreateProjectInput struct {
+	ProjectConfig                     *ProjectConfig                     `json:"projectConfig" xml:"ProjectConfig"`
 	ProjectDescription                string                             `json:"projectDescription" xml:"ProjectDescription"`
 	ProjectName                       string                             `json:"projectName" xml:"ProjectName"`
 	ServiceCatalogProvisioningDetails *ServiceCatalogProvisioningDetails `json:"serviceCatalogProvisioningDetails" xml:"ServiceCatalogProvisioningDetails"`
@@ -2065,34 +2729,35 @@ type CreateTemplateProvider struct {
 }
 
 type CreateTrainingJobRequest struct {
-	AlgorithmSpecification                *AlgorithmSpecification    `json:"algorithmSpecification" xml:"AlgorithmSpecification"`
-	CheckpointConfig                      *CheckpointConfig          `json:"checkpointConfig" xml:"CheckpointConfig"`
-	DebugHookConfig                       *DebugHookConfig           `json:"debugHookConfig" xml:"DebugHookConfig"`
-	DebugRuleConfigurations               DebugRuleConfigurations    `json:"debugRuleConfigurations" xml:"DebugRuleConfigurations"`
-	EnableInterContainerTrafficEncryption bool                       `json:"enableInterContainerTrafficEncryption" xml:"EnableInterContainerTrafficEncryption"`
-	EnableManagedSpotTraining             bool                       `json:"enableManagedSpotTraining" xml:"EnableManagedSpotTraining"`
-	EnableNetworkIsolation                bool                       `json:"enableNetworkIsolation" xml:"EnableNetworkIsolation"`
-	Environment                           TrainingEnvironmentMap     `json:"environment" xml:"Environment"`
-	ExperimentConfig                      *ExperimentConfig          `json:"experimentConfig" xml:"ExperimentConfig"`
-	HyperParameters                       HyperParameters            `json:"hyperParameters" xml:"HyperParameters"`
-	InfraCheckConfig                      *InfraCheckConfig          `json:"infraCheckConfig" xml:"InfraCheckConfig"`
-	InputDataConfig                       InputDataConfig            `json:"inputDataConfig" xml:"InputDataConfig"`
-	MlflowConfig                          *MlflowConfig              `json:"mlflowConfig" xml:"MlflowConfig"`
-	ModelPackageConfig                    *ModelPackageConfig        `json:"modelPackageConfig" xml:"ModelPackageConfig"`
-	OutputDataConfig                      *OutputDataConfig          `json:"outputDataConfig" xml:"OutputDataConfig"`
-	ProfilerConfig                        *ProfilerConfig            `json:"profilerConfig" xml:"ProfilerConfig"`
-	ProfilerRuleConfigurations            ProfilerRuleConfigurations `json:"profilerRuleConfigurations" xml:"ProfilerRuleConfigurations"`
-	RemoteDebugConfig                     *RemoteDebugConfig         `json:"remoteDebugConfig" xml:"RemoteDebugConfig"`
-	ResourceConfig                        *ResourceConfig            `json:"resourceConfig" xml:"ResourceConfig"`
-	RetryStrategy                         *RetryStrategy             `json:"retryStrategy" xml:"RetryStrategy"`
-	RoleArn                               string                     `json:"roleArn" xml:"RoleArn"`
-	ServerlessJobConfig                   *ServerlessJobConfig       `json:"serverlessJobConfig" xml:"ServerlessJobConfig"`
-	SessionChainingConfig                 *SessionChainingConfig     `json:"sessionChainingConfig" xml:"SessionChainingConfig"`
-	StoppingCondition                     *StoppingCondition         `json:"stoppingCondition" xml:"StoppingCondition"`
-	Tags                                  TagList                    `json:"tags" xml:"Tags"`
-	TensorBoardOutputConfig               *TensorBoardOutputConfig   `json:"tensorBoardOutputConfig" xml:"TensorBoardOutputConfig"`
-	TrainingJobName                       string                     `json:"trainingJobName" xml:"TrainingJobName"`
-	VpcConfig                             *VpcConfig                 `json:"vpcConfig" xml:"VpcConfig"`
+	AlgorithmSpecification                *AlgorithmSpecification      `json:"algorithmSpecification" xml:"AlgorithmSpecification"`
+	CheckpointConfig                      *CheckpointConfig            `json:"checkpointConfig" xml:"CheckpointConfig"`
+	DebugHookConfig                       *DebugHookConfig             `json:"debugHookConfig" xml:"DebugHookConfig"`
+	DebugRuleConfigurations               DebugRuleConfigurations      `json:"debugRuleConfigurations" xml:"DebugRuleConfigurations"`
+	DetailedObservabilityConfig           *DetailedObservabilityConfig `json:"detailedObservabilityConfig" xml:"DetailedObservabilityConfig"`
+	EnableInterContainerTrafficEncryption bool                         `json:"enableInterContainerTrafficEncryption" xml:"EnableInterContainerTrafficEncryption"`
+	EnableManagedSpotTraining             bool                         `json:"enableManagedSpotTraining" xml:"EnableManagedSpotTraining"`
+	EnableNetworkIsolation                bool                         `json:"enableNetworkIsolation" xml:"EnableNetworkIsolation"`
+	Environment                           TrainingEnvironmentMap       `json:"environment" xml:"Environment"`
+	ExperimentConfig                      *ExperimentConfig            `json:"experimentConfig" xml:"ExperimentConfig"`
+	HyperParameters                       HyperParameters              `json:"hyperParameters" xml:"HyperParameters"`
+	InfraCheckConfig                      *InfraCheckConfig            `json:"infraCheckConfig" xml:"InfraCheckConfig"`
+	InputDataConfig                       InputDataConfig              `json:"inputDataConfig" xml:"InputDataConfig"`
+	MlflowConfig                          *MlflowConfig                `json:"mlflowConfig" xml:"MlflowConfig"`
+	ModelPackageConfig                    *ModelPackageConfig          `json:"modelPackageConfig" xml:"ModelPackageConfig"`
+	OutputDataConfig                      *OutputDataConfig            `json:"outputDataConfig" xml:"OutputDataConfig"`
+	ProfilerConfig                        *ProfilerConfig              `json:"profilerConfig" xml:"ProfilerConfig"`
+	ProfilerRuleConfigurations            ProfilerRuleConfigurations   `json:"profilerRuleConfigurations" xml:"ProfilerRuleConfigurations"`
+	RemoteDebugConfig                     *RemoteDebugConfig           `json:"remoteDebugConfig" xml:"RemoteDebugConfig"`
+	ResourceConfig                        *ResourceConfig              `json:"resourceConfig" xml:"ResourceConfig"`
+	RetryStrategy                         *RetryStrategy               `json:"retryStrategy" xml:"RetryStrategy"`
+	RoleArn                               string                       `json:"roleArn" xml:"RoleArn"`
+	ServerlessJobConfig                   *ServerlessJobConfig         `json:"serverlessJobConfig" xml:"ServerlessJobConfig"`
+	SessionChainingConfig                 *SessionChainingConfig       `json:"sessionChainingConfig" xml:"SessionChainingConfig"`
+	StoppingCondition                     *StoppingCondition           `json:"stoppingCondition" xml:"StoppingCondition"`
+	Tags                                  TagList                      `json:"tags" xml:"Tags"`
+	TensorBoardOutputConfig               *TensorBoardOutputConfig     `json:"tensorBoardOutputConfig" xml:"TensorBoardOutputConfig"`
+	TrainingJobName                       string                       `json:"trainingJobName" xml:"TrainingJobName"`
+	VpcConfig                             *VpcConfig                   `json:"vpcConfig" xml:"VpcConfig"`
 }
 
 type CreateTrainingJobResponse struct {
@@ -2108,6 +2773,21 @@ type CreateTrainingPlanRequest struct {
 
 type CreateTrainingPlanResponse struct {
 	TrainingPlanArn string `json:"trainingPlanArn" xml:"TrainingPlanArn"`
+}
+
+type CreateTrainingSessionRequest struct {
+	LoraConfig           *LoraConfig                  `json:"loraConfig" xml:"LoraConfig"`
+	ModelConfig          *TrainingSessionModelConfig  `json:"modelConfig" xml:"ModelConfig"`
+	ModelPackageGroupArn string                       `json:"modelPackageGroupArn" xml:"ModelPackageGroupArn"`
+	OutputConfig         *TrainingSessionOutputConfig `json:"outputConfig" xml:"OutputConfig"`
+	RoleArn              string                       `json:"roleArn" xml:"RoleArn"`
+	Tags                 TagList                      `json:"tags" xml:"Tags"`
+	TrainingSessionName  string                       `json:"trainingSessionName" xml:"TrainingSessionName"`
+	VpcConfig            *VpcConfig                   `json:"vpcConfig" xml:"VpcConfig"`
+}
+
+type CreateTrainingSessionResponse struct {
+	TrainingSessionArn string `json:"trainingSessionArn" xml:"TrainingSessionArn"`
 }
 
 type CreateTransformJobRequest struct {
@@ -2201,6 +2881,11 @@ type CreateWorkteamResponse struct {
 	WorkteamArn string `json:"workteamArn" xml:"WorkteamArn"`
 }
 
+type CrossRegionTrafficConfig struct {
+	MaxCrossRegionPercentPerEndpoint   int32 `json:"maxCrossRegionPercentPerEndpoint" xml:"MaxCrossRegionPercentPerEndpoint"`
+	MaxInvocationsPerSecondPerInstance int32 `json:"maxInvocationsPerSecondPerInstance" xml:"MaxInvocationsPerSecondPerInstance"`
+}
+
 type CustomImage struct {
 	AppImageConfigName string `json:"appImageConfigName" xml:"AppImageConfigName"`
 	ImageName          string `json:"imageName" xml:"ImageName"`
@@ -2273,6 +2958,12 @@ type DataSource struct {
 	S3DataSource         *S3DataSource         `json:"s3DataSource" xml:"S3DataSource"`
 }
 
+type DatabaseConfigurationMetadata struct {
+	Advisory       string `json:"advisory" xml:"Advisory"`
+	FailureMessage string `json:"failureMessage" xml:"FailureMessage"`
+	RollbackStatus string `json:"rollbackStatus" xml:"RollbackStatus"`
+}
+
 type DatasetDefinition struct {
 	AthenaDatasetDefinition   *AthenaDatasetDefinition   `json:"athenaDatasetDefinition" xml:"AthenaDatasetDefinition"`
 	DataDistributionType      string                     `json:"dataDistributionType" xml:"DataDistributionType"`
@@ -2283,6 +2974,10 @@ type DatasetDefinition struct {
 
 type DatasetSource struct {
 	DatasetArn string `json:"datasetArn" xml:"DatasetArn"`
+}
+
+type DcgmMetrics struct {
+	MetricLevel string `json:"metricLevel" xml:"MetricLevel"`
 }
 
 type DebugHookConfig struct {
@@ -2330,6 +3025,30 @@ type DefaultSpaceStorageSettings struct {
 	DefaultEbsStorageSettings *DefaultEbsStorageSettings `json:"defaultEbsStorageSettings" xml:"DefaultEbsStorageSettings"`
 }
 
+type DeleteAIBenchmarkJobRequest struct {
+	AIBenchmarkJobName string `json:"aIBenchmarkJobName" xml:"AIBenchmarkJobName"`
+}
+
+type DeleteAIBenchmarkJobResponse struct {
+	AIBenchmarkJobArn string `json:"aIBenchmarkJobArn" xml:"AIBenchmarkJobArn"`
+}
+
+type DeleteAIRecommendationJobRequest struct {
+	AIRecommendationJobName string `json:"aIRecommendationJobName" xml:"AIRecommendationJobName"`
+}
+
+type DeleteAIRecommendationJobResponse struct {
+	AIRecommendationJobArn string `json:"aIRecommendationJobArn" xml:"AIRecommendationJobArn"`
+}
+
+type DeleteAIWorkloadConfigRequest struct {
+	AIWorkloadConfigName string `json:"aIWorkloadConfigName" xml:"AIWorkloadConfigName"`
+}
+
+type DeleteAIWorkloadConfigResponse struct {
+	AIWorkloadConfigArn string `json:"aIWorkloadConfigArn" xml:"AIWorkloadConfigArn"`
+}
+
 type DeleteActionRequest struct {
 	ActionName string `json:"actionName" xml:"ActionName"`
 }
@@ -2371,6 +3090,23 @@ type DeleteAssociationRequest struct {
 type DeleteAssociationResponse struct {
 	DestinationArn string `json:"destinationArn" xml:"DestinationArn"`
 	SourceArn      string `json:"sourceArn" xml:"SourceArn"`
+}
+
+type DeleteCandidateRequest struct {
+	CandidateId    string `json:"candidateId" xml:"CandidateId"`
+	LeaderboardArn string `json:"leaderboardArn" xml:"LeaderboardArn"`
+}
+
+type DeleteCandidateResponse struct {
+}
+
+type DeleteClusterExtensionRequest struct {
+	ClusterArn   string `json:"clusterArn" xml:"ClusterArn"`
+	ExtensionArn string `json:"extensionArn" xml:"ExtensionArn"`
+}
+
+type DeleteClusterExtensionResponse struct {
+	ExtensionArn string `json:"extensionArn" xml:"ExtensionArn"`
 }
 
 type DeleteClusterRequest struct {
@@ -2435,6 +3171,13 @@ type DeleteEndpointInput struct {
 	EndpointName string `json:"endpointName" xml:"EndpointName"`
 }
 
+type DeleteEndpointPolicyRequest struct {
+	EndpointName string `json:"endpointName" xml:"EndpointName"`
+}
+
+type DeleteEndpointPolicyResponse struct {
+}
+
 type DeleteExperimentRequest struct {
 	ExperimentName string `json:"experimentName" xml:"ExperimentName"`
 }
@@ -2452,6 +3195,16 @@ type DeleteFlowDefinitionRequest struct {
 }
 
 type DeleteFlowDefinitionResponse struct {
+}
+
+type DeleteGlobalInferenceGatewayRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type DeleteGlobalInferenceGatewayResponse struct {
+	Arn  string `json:"arn" xml:"Arn"`
+	Id   string `json:"id" xml:"Id"`
+	Name string `json:"name" xml:"Name"`
 }
 
 type DeleteHubContentReferenceRequest struct {
@@ -2510,6 +3263,25 @@ type DeleteInferenceExperimentResponse struct {
 	InferenceExperimentArn string `json:"inferenceExperimentArn" xml:"InferenceExperimentArn"`
 }
 
+type DeleteInferenceRouterInput struct {
+	InferenceRouterName string `json:"inferenceRouterName" xml:"InferenceRouterName"`
+}
+
+type DeleteJobRequest struct {
+	JobCategory string `json:"jobCategory" xml:"JobCategory"`
+	JobName     string `json:"jobName" xml:"JobName"`
+}
+
+type DeleteJobResponse struct {
+}
+
+type DeleteLeaderboardRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type DeleteLeaderboardResponse struct {
+}
+
 type DeleteMlflowAppRequest struct {
 	Arn string `json:"arn" xml:"Arn"`
 }
@@ -2540,6 +3312,13 @@ type DeleteModelExplainabilityJobDefinitionRequest struct {
 
 type DeleteModelInput struct {
 	ModelName string `json:"modelName" xml:"ModelName"`
+}
+
+type DeleteModelMonitorConfigRequest struct {
+	ModelMonitorConfigNameOrArn string `json:"modelMonitorConfigNameOrArn" xml:"ModelMonitorConfigNameOrArn"`
+}
+
+type DeleteModelMonitorConfigResponse struct {
 }
 
 type DeleteModelPackageGroupInput struct {
@@ -2621,6 +3400,13 @@ type DeleteTrainingJobRequest struct {
 	TrainingJobName string `json:"trainingJobName" xml:"TrainingJobName"`
 }
 
+type DeleteTrainingSessionRequest struct {
+	TrainingSessionName string `json:"trainingSessionName" xml:"TrainingSessionName"`
+}
+
+type DeleteTrainingSessionResponse struct {
+}
+
 type DeleteTrialComponentRequest struct {
 	TrialComponentName string `json:"trialComponentName" xml:"TrialComponentName"`
 }
@@ -2700,6 +3486,64 @@ type DeregisterDevicesRequest struct {
 
 type DerivedInformation struct {
 	DerivedDataInputConfig string `json:"derivedDataInputConfig" xml:"DerivedDataInputConfig"`
+}
+
+type DescribeAIBenchmarkJobRequest struct {
+	AIBenchmarkJobName string `json:"aIBenchmarkJobName" xml:"AIBenchmarkJobName"`
+}
+
+type DescribeAIBenchmarkJobResponse struct {
+	AIBenchmarkJobArn          string                    `json:"aIBenchmarkJobArn" xml:"AIBenchmarkJobArn"`
+	AIBenchmarkJobName         string                    `json:"aIBenchmarkJobName" xml:"AIBenchmarkJobName"`
+	AIBenchmarkJobStatus       string                    `json:"aIBenchmarkJobStatus" xml:"AIBenchmarkJobStatus"`
+	AIWorkloadConfigIdentifier string                    `json:"aIWorkloadConfigIdentifier" xml:"AIWorkloadConfigIdentifier"`
+	BenchmarkTarget            interface{}               `json:"benchmarkTarget" xml:"BenchmarkTarget"`
+	CreationTime               time.Time                 `json:"creationTime" xml:"CreationTime"`
+	EndTime                    time.Time                 `json:"endTime" xml:"EndTime"`
+	FailureReason              string                    `json:"failureReason" xml:"FailureReason"`
+	NetworkConfig              *AIBenchmarkNetworkConfig `json:"networkConfig" xml:"NetworkConfig"`
+	OutputConfig               *AIBenchmarkOutputResult  `json:"outputConfig" xml:"OutputConfig"`
+	RoleArn                    string                    `json:"roleArn" xml:"RoleArn"`
+	StartTime                  time.Time                 `json:"startTime" xml:"StartTime"`
+	Tags                       TagList                   `json:"tags" xml:"Tags"`
+}
+
+type DescribeAIRecommendationJobRequest struct {
+	AIRecommendationJobName string `json:"aIRecommendationJobName" xml:"AIRecommendationJobName"`
+}
+
+type DescribeAIRecommendationJobResponse struct {
+	AIRecommendationJobArn     string                                  `json:"aIRecommendationJobArn" xml:"AIRecommendationJobArn"`
+	AIRecommendationJobName    string                                  `json:"aIRecommendationJobName" xml:"AIRecommendationJobName"`
+	AIRecommendationJobStatus  string                                  `json:"aIRecommendationJobStatus" xml:"AIRecommendationJobStatus"`
+	AIWorkloadConfigIdentifier string                                  `json:"aIWorkloadConfigIdentifier" xml:"AIWorkloadConfigIdentifier"`
+	AdapterSource              interface{}                             `json:"adapterSource" xml:"AdapterSource"`
+	ComputeSpec                *AIRecommendationComputeSpec            `json:"computeSpec" xml:"ComputeSpec"`
+	CreationTime               time.Time                               `json:"creationTime" xml:"CreationTime"`
+	EndTime                    time.Time                               `json:"endTime" xml:"EndTime"`
+	FailureReason              string                                  `json:"failureReason" xml:"FailureReason"`
+	InferenceSpecification     *AIRecommendationInferenceSpecification `json:"inferenceSpecification" xml:"InferenceSpecification"`
+	ModelSource                interface{}                             `json:"modelSource" xml:"ModelSource"`
+	OptimizeModel              bool                                    `json:"optimizeModel" xml:"OptimizeModel"`
+	OutputConfig               *AIRecommendationOutputResult           `json:"outputConfig" xml:"OutputConfig"`
+	PerformanceTarget          *AIRecommendationPerformanceTarget      `json:"performanceTarget" xml:"PerformanceTarget"`
+	Recommendations            AIRecommendationList                    `json:"recommendations" xml:"Recommendations"`
+	RoleArn                    string                                  `json:"roleArn" xml:"RoleArn"`
+	StartTime                  time.Time                               `json:"startTime" xml:"StartTime"`
+	Tags                       TagList                                 `json:"tags" xml:"Tags"`
+}
+
+type DescribeAIWorkloadConfigRequest struct {
+	AIWorkloadConfigName string `json:"aIWorkloadConfigName" xml:"AIWorkloadConfigName"`
+}
+
+type DescribeAIWorkloadConfigResponse struct {
+	AIWorkloadConfigArn  string             `json:"aIWorkloadConfigArn" xml:"AIWorkloadConfigArn"`
+	AIWorkloadConfigName string             `json:"aIWorkloadConfigName" xml:"AIWorkloadConfigName"`
+	AIWorkloadConfigs    *AIWorkloadConfigs `json:"aIWorkloadConfigs" xml:"AIWorkloadConfigs"`
+	CreationTime         time.Time          `json:"creationTime" xml:"CreationTime"`
+	DatasetConfig        interface{}        `json:"datasetConfig" xml:"DatasetConfig"`
+	Tags                 TagList            `json:"tags" xml:"Tags"`
 }
 
 type DescribeActionRequest struct {
@@ -2856,6 +3700,14 @@ type DescribeAutoMLJobV2Response struct {
 	SecurityConfig              *AutoMLSecurityConfig       `json:"securityConfig" xml:"SecurityConfig"`
 }
 
+type DescribeCapacityReservationRequest struct {
+	SMCapacityReservationArn string `json:"sMCapacityReservationArn" xml:"SMCapacityReservationArn"`
+}
+
+type DescribeCapacityReservationResponse struct {
+	CapacityReservation *CapacityReservationDetail `json:"capacityReservation" xml:"CapacityReservation"`
+}
+
 type DescribeClusterEventRequest struct {
 	ClusterName string `json:"clusterName" xml:"ClusterName"`
 	EventId     string `json:"eventId" xml:"EventId"`
@@ -2863,6 +3715,17 @@ type DescribeClusterEventRequest struct {
 
 type DescribeClusterEventResponse struct {
 	EventDetails *ClusterEventDetail `json:"eventDetails" xml:"EventDetails"`
+}
+
+type DescribeClusterExtensionRequest struct {
+	ClusterArn   string `json:"clusterArn" xml:"ClusterArn"`
+	ExtensionArn string `json:"extensionArn" xml:"ExtensionArn"`
+}
+
+type DescribeClusterExtensionResponse struct {
+	ExtensionDetails *ExtensionDetails     `json:"extensionDetails" xml:"ExtensionDetails"`
+	Health           *ExtensionHealth      `json:"health" xml:"Health"`
+	NodeSummary      *ExtensionNodeSummary `json:"nodeSummary" xml:"NodeSummary"`
 }
 
 type DescribeClusterNodeRequest struct {
@@ -2875,25 +3738,41 @@ type DescribeClusterNodeResponse struct {
 	NodeDetails *ClusterNodeDetails `json:"nodeDetails" xml:"NodeDetails"`
 }
 
+type DescribeClusterOperationRequest struct {
+	ClusterName string `json:"clusterName" xml:"ClusterName"`
+	OperationId string `json:"operationId" xml:"OperationId"`
+}
+
+type DescribeClusterOperationResponse struct {
+	ClusterArn             string                             `json:"clusterArn" xml:"ClusterArn"`
+	CreationTime           time.Time                          `json:"creationTime" xml:"CreationTime"`
+	DeepHealthCheckDetails DeepHealthCheckConfigurations      `json:"deepHealthCheckDetails" xml:"DeepHealthCheckDetails"`
+	OperationId            string                             `json:"operationId" xml:"OperationId"`
+	ScalingDetails         ClusterOperationScalingDetailsList `json:"scalingDetails" xml:"ScalingDetails"`
+	Status                 string                             `json:"status" xml:"Status"`
+	Type                   string                             `json:"type" xml:"Type"`
+}
+
 type DescribeClusterRequest struct {
 	ClusterName string `json:"clusterName" xml:"ClusterName"`
 }
 
 type DescribeClusterResponse struct {
-	AutoScaling              *ClusterAutoScalingConfigOutput           `json:"autoScaling" xml:"AutoScaling"`
-	ClusterArn               string                                    `json:"clusterArn" xml:"ClusterArn"`
-	ClusterName              string                                    `json:"clusterName" xml:"ClusterName"`
-	ClusterRole              string                                    `json:"clusterRole" xml:"ClusterRole"`
-	ClusterStatus            string                                    `json:"clusterStatus" xml:"ClusterStatus"`
-	CreationTime             time.Time                                 `json:"creationTime" xml:"CreationTime"`
-	FailureMessage           string                                    `json:"failureMessage" xml:"FailureMessage"`
-	InstanceGroups           ClusterInstanceGroupDetailsList           `json:"instanceGroups" xml:"InstanceGroups"`
-	NodeProvisioningMode     string                                    `json:"nodeProvisioningMode" xml:"NodeProvisioningMode"`
-	NodeRecovery             string                                    `json:"nodeRecovery" xml:"NodeRecovery"`
-	Orchestrator             *ClusterOrchestrator                      `json:"orchestrator" xml:"Orchestrator"`
-	RestrictedInstanceGroups ClusterRestrictedInstanceGroupDetailsList `json:"restrictedInstanceGroups" xml:"RestrictedInstanceGroups"`
-	TieredStorageConfig      *ClusterTieredStorageConfig               `json:"tieredStorageConfig" xml:"TieredStorageConfig"`
-	VpcConfig                *VpcConfig                                `json:"vpcConfig" xml:"VpcConfig"`
+	AutoScaling                    *ClusterAutoScalingConfigOutput              `json:"autoScaling" xml:"AutoScaling"`
+	ClusterArn                     string                                       `json:"clusterArn" xml:"ClusterArn"`
+	ClusterName                    string                                       `json:"clusterName" xml:"ClusterName"`
+	ClusterRole                    string                                       `json:"clusterRole" xml:"ClusterRole"`
+	ClusterStatus                  string                                       `json:"clusterStatus" xml:"ClusterStatus"`
+	CreationTime                   time.Time                                    `json:"creationTime" xml:"CreationTime"`
+	FailureMessage                 string                                       `json:"failureMessage" xml:"FailureMessage"`
+	InstanceGroups                 ClusterInstanceGroupDetailsList              `json:"instanceGroups" xml:"InstanceGroups"`
+	NodeProvisioningMode           string                                       `json:"nodeProvisioningMode" xml:"NodeProvisioningMode"`
+	NodeRecovery                   string                                       `json:"nodeRecovery" xml:"NodeRecovery"`
+	Orchestrator                   *ClusterOrchestrator                         `json:"orchestrator" xml:"Orchestrator"`
+	RestrictedInstanceGroups       ClusterRestrictedInstanceGroupDetailsList    `json:"restrictedInstanceGroups" xml:"RestrictedInstanceGroups"`
+	RestrictedInstanceGroupsConfig *ClusterRestrictedInstanceGroupsConfigOutput `json:"restrictedInstanceGroupsConfig" xml:"RestrictedInstanceGroupsConfig"`
+	TieredStorageConfig            *ClusterTieredStorageConfig                  `json:"tieredStorageConfig" xml:"TieredStorageConfig"`
+	VpcConfig                      *VpcConfig                                   `json:"vpcConfig" xml:"VpcConfig"`
 }
 
 type DescribeClusterSchedulerConfigRequest struct {
@@ -3065,6 +3944,7 @@ type DescribeDomainResponse struct {
 	DomainName                               string                `json:"domainName" xml:"DomainName"`
 	DomainSettings                           *DomainSettings       `json:"domainSettings" xml:"DomainSettings"`
 	FailureReason                            string                `json:"failureReason" xml:"FailureReason"`
+	HomeEfsFileSystemCreation                string                `json:"homeEfsFileSystemCreation" xml:"HomeEfsFileSystemCreation"`
 	HomeEfsFileSystemId                      string                `json:"homeEfsFileSystemId" xml:"HomeEfsFileSystemId"`
 	HomeEfsFileSystemKmsKeyId                string                `json:"homeEfsFileSystemKmsKeyId" xml:"HomeEfsFileSystemKmsKeyId"`
 	KmsKeyId                                 string                `json:"kmsKeyId" xml:"KmsKeyId"`
@@ -3126,19 +4006,21 @@ type DescribeEndpointConfigInput struct {
 }
 
 type DescribeEndpointConfigOutput struct {
-	AsyncInferenceConfig     *AsyncInferenceConfig `json:"asyncInferenceConfig" xml:"AsyncInferenceConfig"`
-	CreationTime             time.Time             `json:"creationTime" xml:"CreationTime"`
-	DataCaptureConfig        *DataCaptureConfig    `json:"dataCaptureConfig" xml:"DataCaptureConfig"`
-	EnableNetworkIsolation   bool                  `json:"enableNetworkIsolation" xml:"EnableNetworkIsolation"`
-	EndpointConfigArn        string                `json:"endpointConfigArn" xml:"EndpointConfigArn"`
-	EndpointConfigName       string                `json:"endpointConfigName" xml:"EndpointConfigName"`
-	ExecutionRoleArn         string                `json:"executionRoleArn" xml:"ExecutionRoleArn"`
-	ExplainerConfig          *ExplainerConfig      `json:"explainerConfig" xml:"ExplainerConfig"`
-	KmsKeyId                 string                `json:"kmsKeyId" xml:"KmsKeyId"`
-	MetricsConfig            *MetricsConfig        `json:"metricsConfig" xml:"MetricsConfig"`
-	ProductionVariants       ProductionVariantList `json:"productionVariants" xml:"ProductionVariants"`
-	ShadowProductionVariants ProductionVariantList `json:"shadowProductionVariants" xml:"ShadowProductionVariants"`
-	VpcConfig                *VpcConfig            `json:"vpcConfig" xml:"VpcConfig"`
+	AsyncInferenceConfig     *AsyncInferenceConfig     `json:"asyncInferenceConfig" xml:"AsyncInferenceConfig"`
+	CreationTime             time.Time                 `json:"creationTime" xml:"CreationTime"`
+	CrossRegionTrafficConfig *CrossRegionTrafficConfig `json:"crossRegionTrafficConfig" xml:"CrossRegionTrafficConfig"`
+	DataCaptureConfig        *DataCaptureConfig        `json:"dataCaptureConfig" xml:"DataCaptureConfig"`
+	EnableNetworkIsolation   bool                      `json:"enableNetworkIsolation" xml:"EnableNetworkIsolation"`
+	EndpointConfigArn        string                    `json:"endpointConfigArn" xml:"EndpointConfigArn"`
+	EndpointConfigName       string                    `json:"endpointConfigName" xml:"EndpointConfigName"`
+	ExecutionRoleArn         string                    `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	ExplainerConfig          *ExplainerConfig          `json:"explainerConfig" xml:"ExplainerConfig"`
+	KmsKeyId                 string                    `json:"kmsKeyId" xml:"KmsKeyId"`
+	MetricsConfig            *MetricsConfig            `json:"metricsConfig" xml:"MetricsConfig"`
+	ProductionVariants       ProductionVariantList     `json:"productionVariants" xml:"ProductionVariants"`
+	ShadowProductionVariants ProductionVariantList     `json:"shadowProductionVariants" xml:"ShadowProductionVariants"`
+	TracingConfig            *TracingConfig            `json:"tracingConfig" xml:"TracingConfig"`
+	VpcConfig                *VpcConfig                `json:"vpcConfig" xml:"VpcConfig"`
 }
 
 type DescribeEndpointInput struct {
@@ -3148,6 +4030,7 @@ type DescribeEndpointInput struct {
 type DescribeEndpointOutput struct {
 	AsyncInferenceConfig     *AsyncInferenceConfig        `json:"asyncInferenceConfig" xml:"AsyncInferenceConfig"`
 	CreationTime             time.Time                    `json:"creationTime" xml:"CreationTime"`
+	CrossRegionTrafficConfig *CrossRegionTrafficConfig    `json:"crossRegionTrafficConfig" xml:"CrossRegionTrafficConfig"`
 	DataCaptureConfig        *DataCaptureConfigSummary    `json:"dataCaptureConfig" xml:"DataCaptureConfig"`
 	EndpointArn              string                       `json:"endpointArn" xml:"EndpointArn"`
 	EndpointConfigName       string                       `json:"endpointConfigName" xml:"EndpointConfigName"`
@@ -3161,6 +4044,7 @@ type DescribeEndpointOutput struct {
 	PendingDeploymentSummary *PendingDeploymentSummary    `json:"pendingDeploymentSummary" xml:"PendingDeploymentSummary"`
 	ProductionVariants       ProductionVariantSummaryList `json:"productionVariants" xml:"ProductionVariants"`
 	ShadowProductionVariants ProductionVariantSummaryList `json:"shadowProductionVariants" xml:"ShadowProductionVariants"`
+	TracingConfig            *TracingConfig               `json:"tracingConfig" xml:"TracingConfig"`
 }
 
 type DescribeExperimentRequest struct {
@@ -3238,6 +4122,23 @@ type DescribeFlowDefinitionResponse struct {
 	RoleArn                   string                      `json:"roleArn" xml:"RoleArn"`
 }
 
+type DescribeGlobalInferenceGatewayRequest struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type DescribeGlobalInferenceGatewayResponse struct {
+	Arn                    string                         `json:"arn" xml:"Arn"`
+	CreationTime           time.Time                      `json:"creationTime" xml:"CreationTime"`
+	EndpointUrl            string                         `json:"endpointUrl" xml:"EndpointUrl"`
+	ExecutionRoleArn       string                         `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	FailureReason          string                         `json:"failureReason" xml:"FailureReason"`
+	Id                     string                         `json:"id" xml:"Id"`
+	Name                   string                         `json:"name" xml:"Name"`
+	Routing                *GlobalInferenceGatewayRouting `json:"routing" xml:"Routing"`
+	Status                 string                         `json:"status" xml:"Status"`
+	VpcEndpointServiceName string                         `json:"vpcEndpointServiceName" xml:"VpcEndpointServiceName"`
+}
+
 type DescribeHubContentRequest struct {
 	HubContentName    string `json:"hubContentName" xml:"HubContentName"`
 	HubContentType    string `json:"hubContentType" xml:"HubContentType"`
@@ -3246,6 +4147,7 @@ type DescribeHubContentRequest struct {
 }
 
 type DescribeHubContentResponse struct {
+	CreatedBy                    *UserContext                `json:"createdBy" xml:"CreatedBy"`
 	CreationTime                 time.Time                   `json:"creationTime" xml:"CreationTime"`
 	DocumentSchemaVersion        string                      `json:"documentSchemaVersion" xml:"DocumentSchemaVersion"`
 	FailureReason                string                      `json:"failureReason" xml:"FailureReason"`
@@ -3262,6 +4164,7 @@ type DescribeHubContentResponse struct {
 	HubContentType               string                      `json:"hubContentType" xml:"HubContentType"`
 	HubContentVersion            string                      `json:"hubContentVersion" xml:"HubContentVersion"`
 	HubName                      string                      `json:"hubName" xml:"HubName"`
+	LastModifiedBy               *UserContext                `json:"lastModifiedBy" xml:"LastModifiedBy"`
 	LastModifiedTime             time.Time                   `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	ReferenceMinVersion          string                      `json:"referenceMinVersion" xml:"ReferenceMinVersion"`
 	SageMakerPublicHubContentArn string                      `json:"sageMakerPublicHubContentArn" xml:"SageMakerPublicHubContentArn"`
@@ -3273,6 +4176,7 @@ type DescribeHubRequest struct {
 }
 
 type DescribeHubResponse struct {
+	CreatedBy         *UserContext         `json:"createdBy" xml:"CreatedBy"`
 	CreationTime      time.Time            `json:"creationTime" xml:"CreationTime"`
 	FailureReason     string               `json:"failureReason" xml:"FailureReason"`
 	HubArn            string               `json:"hubArn" xml:"HubArn"`
@@ -3281,6 +4185,7 @@ type DescribeHubResponse struct {
 	HubName           string               `json:"hubName" xml:"HubName"`
 	HubSearchKeywords HubSearchKeywordList `json:"hubSearchKeywords" xml:"HubSearchKeywords"`
 	HubStatus         string               `json:"hubStatus" xml:"HubStatus"`
+	LastModifiedBy    *UserContext         `json:"lastModifiedBy" xml:"LastModifiedBy"`
 	LastModifiedTime  time.Time            `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	S3StorageConfig   *HubS3StorageConfig  `json:"s3StorageConfig" xml:"S3StorageConfig"`
 }
@@ -3368,18 +4273,19 @@ type DescribeInferenceComponentInput struct {
 }
 
 type DescribeInferenceComponentOutput struct {
-	CreationTime             time.Time                               `json:"creationTime" xml:"CreationTime"`
-	EndpointArn              string                                  `json:"endpointArn" xml:"EndpointArn"`
-	EndpointName             string                                  `json:"endpointName" xml:"EndpointName"`
-	FailureReason            string                                  `json:"failureReason" xml:"FailureReason"`
-	InferenceComponentArn    string                                  `json:"inferenceComponentArn" xml:"InferenceComponentArn"`
-	InferenceComponentName   string                                  `json:"inferenceComponentName" xml:"InferenceComponentName"`
-	InferenceComponentStatus string                                  `json:"inferenceComponentStatus" xml:"InferenceComponentStatus"`
-	LastDeploymentConfig     *InferenceComponentDeploymentConfig     `json:"lastDeploymentConfig" xml:"LastDeploymentConfig"`
-	LastModifiedTime         time.Time                               `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	RuntimeConfig            *InferenceComponentRuntimeConfigSummary `json:"runtimeConfig" xml:"RuntimeConfig"`
-	Specification            *InferenceComponentSpecificationSummary `json:"specification" xml:"Specification"`
-	VariantName              string                                  `json:"variantName" xml:"VariantName"`
+	CreationTime             time.Time                                  `json:"creationTime" xml:"CreationTime"`
+	EndpointArn              string                                     `json:"endpointArn" xml:"EndpointArn"`
+	EndpointName             string                                     `json:"endpointName" xml:"EndpointName"`
+	FailureReason            string                                     `json:"failureReason" xml:"FailureReason"`
+	InferenceComponentArn    string                                     `json:"inferenceComponentArn" xml:"InferenceComponentArn"`
+	InferenceComponentName   string                                     `json:"inferenceComponentName" xml:"InferenceComponentName"`
+	InferenceComponentStatus string                                     `json:"inferenceComponentStatus" xml:"InferenceComponentStatus"`
+	LastDeploymentConfig     *InferenceComponentDeploymentConfig        `json:"lastDeploymentConfig" xml:"LastDeploymentConfig"`
+	LastModifiedTime         time.Time                                  `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	RuntimeConfig            *InferenceComponentRuntimeConfigSummary    `json:"runtimeConfig" xml:"RuntimeConfig"`
+	Specification            *InferenceComponentSpecificationSummary    `json:"specification" xml:"Specification"`
+	Specifications           InferenceComponentSpecificationSummaryList `json:"specifications" xml:"Specifications"`
+	VariantName              string                                     `json:"variantName" xml:"VariantName"`
 }
 
 type DescribeInferenceExperimentRequest struct {
@@ -3424,6 +4330,53 @@ type DescribeInferenceRecommendationsJobResponse struct {
 	RoleArn                  string                               `json:"roleArn" xml:"RoleArn"`
 	Status                   string                               `json:"status" xml:"Status"`
 	StoppingConditions       *RecommendationJobStoppingConditions `json:"stoppingConditions" xml:"StoppingConditions"`
+}
+
+type DescribeInferenceRouterInput struct {
+	InferenceRouterName string `json:"inferenceRouterName" xml:"InferenceRouterName"`
+}
+
+type DescribeInferenceRouterOutput struct {
+	CreationTime        time.Time         `json:"creationTime" xml:"CreationTime"`
+	InferenceRouterArn  string            `json:"inferenceRouterArn" xml:"InferenceRouterArn"`
+	InferenceRouterName string            `json:"inferenceRouterName" xml:"InferenceRouterName"`
+	LastModifiedTime    time.Time         `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	RoutingTargets      RoutingTargetList `json:"routingTargets" xml:"RoutingTargets"`
+	Status              string            `json:"status" xml:"Status"`
+	StatusReason        string            `json:"statusReason" xml:"StatusReason"`
+}
+
+type DescribeJobRequest struct {
+	JobCategory string `json:"jobCategory" xml:"JobCategory"`
+	JobName     string `json:"jobName" xml:"JobName"`
+}
+
+type DescribeJobResponse struct {
+	CreationTime               time.Time                     `json:"creationTime" xml:"CreationTime"`
+	EndTime                    time.Time                     `json:"endTime" xml:"EndTime"`
+	FailureReason              string                        `json:"failureReason" xml:"FailureReason"`
+	JobArn                     string                        `json:"jobArn" xml:"JobArn"`
+	JobCategory                string                        `json:"jobCategory" xml:"JobCategory"`
+	JobConfigDocument          string                        `json:"jobConfigDocument" xml:"JobConfigDocument"`
+	JobConfigSchemaVersion     string                        `json:"jobConfigSchemaVersion" xml:"JobConfigSchemaVersion"`
+	JobName                    string                        `json:"jobName" xml:"JobName"`
+	JobStatus                  string                        `json:"jobStatus" xml:"JobStatus"`
+	LastModifiedTime           time.Time                     `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	RoleArn                    string                        `json:"roleArn" xml:"RoleArn"`
+	SecondaryStatus            string                        `json:"secondaryStatus" xml:"SecondaryStatus"`
+	SecondaryStatusTransitions JobSecondaryStatusTransitions `json:"secondaryStatusTransitions" xml:"SecondaryStatusTransitions"`
+	Tags                       TagList                       `json:"tags" xml:"Tags"`
+}
+
+type DescribeJobSchemaVersionRequest struct {
+	JobCategory            string `json:"jobCategory" xml:"JobCategory"`
+	JobConfigSchemaVersion string `json:"jobConfigSchemaVersion" xml:"JobConfigSchemaVersion"`
+}
+
+type DescribeJobSchemaVersionResponse struct {
+	JobCategory            string `json:"jobCategory" xml:"JobCategory"`
+	JobConfigSchema        string `json:"jobConfigSchema" xml:"JobConfigSchema"`
+	JobConfigSchemaVersion string `json:"jobConfigSchemaVersion" xml:"JobConfigSchemaVersion"`
 }
 
 type DescribeLabelingJobRequest struct {
@@ -3471,21 +4424,23 @@ type DescribeMlflowAppRequest struct {
 }
 
 type DescribeMlflowAppResponse struct {
-	AccountDefaultStatus         string              `json:"accountDefaultStatus" xml:"AccountDefaultStatus"`
-	Arn                          string              `json:"arn" xml:"Arn"`
-	ArtifactStoreUri             string              `json:"artifactStoreUri" xml:"ArtifactStoreUri"`
-	CreatedBy                    *UserContext        `json:"createdBy" xml:"CreatedBy"`
-	CreationTime                 time.Time           `json:"creationTime" xml:"CreationTime"`
-	DefaultDomainIdList          DefaultDomainIdList `json:"defaultDomainIdList" xml:"DefaultDomainIdList"`
-	LastModifiedBy               *UserContext        `json:"lastModifiedBy" xml:"LastModifiedBy"`
-	LastModifiedTime             time.Time           `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	MaintenanceStatus            string              `json:"maintenanceStatus" xml:"MaintenanceStatus"`
-	MlflowVersion                string              `json:"mlflowVersion" xml:"MlflowVersion"`
-	ModelRegistrationMode        string              `json:"modelRegistrationMode" xml:"ModelRegistrationMode"`
-	Name                         string              `json:"name" xml:"Name"`
-	RoleArn                      string              `json:"roleArn" xml:"RoleArn"`
-	Status                       string              `json:"status" xml:"Status"`
-	WeeklyMaintenanceWindowStart string              `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
+	AccessControlConfiguration   *AccessControlConfiguration `json:"accessControlConfiguration" xml:"AccessControlConfiguration"`
+	AccountDefaultStatus         string                      `json:"accountDefaultStatus" xml:"AccountDefaultStatus"`
+	Arn                          string                      `json:"arn" xml:"Arn"`
+	ArtifactStoreUri             string                      `json:"artifactStoreUri" xml:"ArtifactStoreUri"`
+	CreatedBy                    *UserContext                `json:"createdBy" xml:"CreatedBy"`
+	CreationTime                 time.Time                   `json:"creationTime" xml:"CreationTime"`
+	DefaultDomainIdList          DefaultDomainIdList         `json:"defaultDomainIdList" xml:"DefaultDomainIdList"`
+	KmsKeyId                     string                      `json:"kmsKeyId" xml:"KmsKeyId"`
+	LastModifiedBy               *UserContext                `json:"lastModifiedBy" xml:"LastModifiedBy"`
+	LastModifiedTime             time.Time                   `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	MaintenanceStatus            string                      `json:"maintenanceStatus" xml:"MaintenanceStatus"`
+	MlflowVersion                string                      `json:"mlflowVersion" xml:"MlflowVersion"`
+	ModelRegistrationMode        string                      `json:"modelRegistrationMode" xml:"ModelRegistrationMode"`
+	Name                         string                      `json:"name" xml:"Name"`
+	RoleArn                      string                      `json:"roleArn" xml:"RoleArn"`
+	Status                       string                      `json:"status" xml:"Status"`
+	WeeklyMaintenanceWindowStart string                      `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
 }
 
 type DescribeMlflowTrackingServerRequest struct {
@@ -3549,6 +4504,7 @@ type DescribeModelCardExportJobResponse struct {
 }
 
 type DescribeModelCardRequest struct {
+	IncludedData     string `json:"includedData" xml:"IncludedData"`
 	ModelCardName    string `json:"modelCardName" xml:"ModelCardName"`
 	ModelCardVersion int32  `json:"modelCardVersion" xml:"ModelCardVersion"`
 }
@@ -3607,15 +4563,17 @@ type DescribeModelPackageGroupInput struct {
 }
 
 type DescribeModelPackageGroupOutput struct {
-	CreatedBy                    *UserContext `json:"createdBy" xml:"CreatedBy"`
-	CreationTime                 time.Time    `json:"creationTime" xml:"CreationTime"`
-	ModelPackageGroupArn         string       `json:"modelPackageGroupArn" xml:"ModelPackageGroupArn"`
-	ModelPackageGroupDescription string       `json:"modelPackageGroupDescription" xml:"ModelPackageGroupDescription"`
-	ModelPackageGroupName        string       `json:"modelPackageGroupName" xml:"ModelPackageGroupName"`
-	ModelPackageGroupStatus      string       `json:"modelPackageGroupStatus" xml:"ModelPackageGroupStatus"`
+	CreatedBy                    *UserContext          `json:"createdBy" xml:"CreatedBy"`
+	CreationTime                 time.Time             `json:"creationTime" xml:"CreationTime"`
+	ManagedConfiguration         *ManagedConfiguration `json:"managedConfiguration" xml:"ManagedConfiguration"`
+	ModelPackageGroupArn         string                `json:"modelPackageGroupArn" xml:"ModelPackageGroupArn"`
+	ModelPackageGroupDescription string                `json:"modelPackageGroupDescription" xml:"ModelPackageGroupDescription"`
+	ModelPackageGroupName        string                `json:"modelPackageGroupName" xml:"ModelPackageGroupName"`
+	ModelPackageGroupStatus      string                `json:"modelPackageGroupStatus" xml:"ModelPackageGroupStatus"`
 }
 
 type DescribeModelPackageInput struct {
+	IncludedData     string `json:"includedData" xml:"IncludedData"`
 	ModelPackageName string `json:"modelPackageName" xml:"ModelPackageName"`
 }
 
@@ -3631,6 +4589,7 @@ type DescribeModelPackageOutput struct {
 	InferenceSpecification            *InferenceSpecification              `json:"inferenceSpecification" xml:"InferenceSpecification"`
 	LastModifiedBy                    *UserContext                         `json:"lastModifiedBy" xml:"LastModifiedBy"`
 	LastModifiedTime                  time.Time                            `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	ManagedStorageType                string                               `json:"managedStorageType" xml:"ManagedStorageType"`
 	MetadataProperties                *MetadataProperties                  `json:"metadataProperties" xml:"MetadataProperties"`
 	ModelApprovalStatus               string                               `json:"modelApprovalStatus" xml:"ModelApprovalStatus"`
 	ModelCard                         *ModelPackageModelCard               `json:"modelCard" xml:"ModelCard"`
@@ -3753,6 +4712,7 @@ type DescribeOptimizationJobResponse struct {
 	OutputConfig            *OptimizationJobOutputConfig        `json:"outputConfig" xml:"OutputConfig"`
 	RoleArn                 string                              `json:"roleArn" xml:"RoleArn"`
 	StoppingCondition       *StoppingCondition                  `json:"stoppingCondition" xml:"StoppingCondition"`
+	TrainingPlanArns        OptimizationJobTrainingPlanArns     `json:"trainingPlanArns" xml:"TrainingPlanArns"`
 	VpcConfig               *OptimizationVpcConfig              `json:"vpcConfig" xml:"VpcConfig"`
 }
 
@@ -3773,6 +4733,7 @@ type DescribePartnerAppResponse struct {
 	EnableIamSessionBasedIdentity bool                         `json:"enableIamSessionBasedIdentity" xml:"EnableIamSessionBasedIdentity"`
 	Error                         *ErrorInfo                   `json:"error" xml:"Error"`
 	ExecutionRoleArn              string                       `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	IdcConfig                     *IdcConfigOutput             `json:"idcConfig" xml:"IdcConfig"`
 	KmsKeyId                      string                       `json:"kmsKeyId" xml:"KmsKeyId"`
 	LastModifiedTime              time.Time                    `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	MaintenanceConfig             *PartnerAppMaintenanceConfig `json:"maintenanceConfig" xml:"MaintenanceConfig"`
@@ -3810,13 +4771,16 @@ type DescribePipelineExecutionResponse struct {
 	PipelineExecutionDisplayName string                    `json:"pipelineExecutionDisplayName" xml:"PipelineExecutionDisplayName"`
 	PipelineExecutionStatus      string                    `json:"pipelineExecutionStatus" xml:"PipelineExecutionStatus"`
 	PipelineExperimentConfig     *PipelineExperimentConfig `json:"pipelineExperimentConfig" xml:"PipelineExperimentConfig"`
+	PipelineVersionAliases       PipelineVersionAliasList  `json:"pipelineVersionAliases" xml:"PipelineVersionAliases"`
 	PipelineVersionId            int64                     `json:"pipelineVersionId" xml:"PipelineVersionId"`
+	RoleArn                      string                    `json:"roleArn" xml:"RoleArn"`
 	SelectiveExecutionConfig     *SelectiveExecutionConfig `json:"selectiveExecutionConfig" xml:"SelectiveExecutionConfig"`
 }
 
 type DescribePipelineRequest struct {
-	PipelineName      string `json:"pipelineName" xml:"PipelineName"`
-	PipelineVersionId int64  `json:"pipelineVersionId" xml:"PipelineVersionId"`
+	PipelineName         string `json:"pipelineName" xml:"PipelineName"`
+	PipelineVersionAlias string `json:"pipelineVersionAlias" xml:"PipelineVersionAlias"`
+	PipelineVersionId    int64  `json:"pipelineVersionId" xml:"PipelineVersionId"`
 }
 
 type DescribePipelineResponse struct {
@@ -3832,6 +4796,7 @@ type DescribePipelineResponse struct {
 	PipelineDisplayName        string                    `json:"pipelineDisplayName" xml:"PipelineDisplayName"`
 	PipelineName               string                    `json:"pipelineName" xml:"PipelineName"`
 	PipelineStatus             string                    `json:"pipelineStatus" xml:"PipelineStatus"`
+	PipelineVersionAliases     PipelineVersionAliasList  `json:"pipelineVersionAliases" xml:"PipelineVersionAliases"`
 	PipelineVersionDescription string                    `json:"pipelineVersionDescription" xml:"PipelineVersionDescription"`
 	PipelineVersionDisplayName string                    `json:"pipelineVersionDisplayName" xml:"PipelineVersionDisplayName"`
 	RoleArn                    string                    `json:"roleArn" xml:"RoleArn"`
@@ -3875,10 +4840,12 @@ type DescribeProjectOutput struct {
 	LastModifiedBy                          *UserContext                             `json:"lastModifiedBy" xml:"LastModifiedBy"`
 	LastModifiedTime                        time.Time                                `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	ProjectArn                              string                                   `json:"projectArn" xml:"ProjectArn"`
+	ProjectConfigDetails                    *ProjectConfigDetails                    `json:"projectConfigDetails" xml:"ProjectConfigDetails"`
 	ProjectDescription                      string                                   `json:"projectDescription" xml:"ProjectDescription"`
 	ProjectId                               string                                   `json:"projectId" xml:"ProjectId"`
 	ProjectName                             string                                   `json:"projectName" xml:"ProjectName"`
 	ProjectStatus                           string                                   `json:"projectStatus" xml:"ProjectStatus"`
+	ProjectType                             string                                   `json:"projectType" xml:"ProjectType"`
 	ServiceCatalogProvisionedProductDetails *ServiceCatalogProvisionedProductDetails `json:"serviceCatalogProvisionedProductDetails" xml:"ServiceCatalogProvisionedProductDetails"`
 	ServiceCatalogProvisioningDetails       *ServiceCatalogProvisioningDetails       `json:"serviceCatalogProvisioningDetails" xml:"ServiceCatalogProvisioningDetails"`
 	TemplateProviderDetails                 TemplateProviderDetailList               `json:"templateProviderDetails" xml:"TemplateProviderDetails"`
@@ -3890,6 +4857,7 @@ type DescribeReservedCapacityRequest struct {
 
 type DescribeReservedCapacityResponse struct {
 	AvailabilityZone       string              `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId     string              `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	AvailableInstanceCount int32               `json:"availableInstanceCount" xml:"AvailableInstanceCount"`
 	DurationHours          int64               `json:"durationHours" xml:"DurationHours"`
 	DurationMinutes        int64               `json:"durationMinutes" xml:"DurationMinutes"`
@@ -3902,6 +4870,19 @@ type DescribeReservedCapacityResponse struct {
 	Status                 string              `json:"status" xml:"Status"`
 	TotalInstanceCount     int32               `json:"totalInstanceCount" xml:"TotalInstanceCount"`
 	UltraServerSummary     *UltraServerSummary `json:"ultraServerSummary" xml:"UltraServerSummary"`
+}
+
+type DescribeResourceAssociationsRequest struct {
+	MaxResults               int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken                string `json:"nextToken" xml:"NextToken"`
+	SMCapacityReservationArn string `json:"sMCapacityReservationArn" xml:"SMCapacityReservationArn"`
+}
+
+type DescribeResourceAssociationsResponse struct {
+	NextToken                string                                  `json:"nextToken" xml:"NextToken"`
+	ResourceAssociations     CapacityReservationResourceAssociations `json:"resourceAssociations" xml:"ResourceAssociations"`
+	SMCapacityReservationArn string                                  `json:"sMCapacityReservationArn" xml:"SMCapacityReservationArn"`
+	SMCapacityReservationId  string                                  `json:"sMCapacityReservationId" xml:"SMCapacityReservationId"`
 }
 
 type DescribeSpaceRequest struct {
@@ -3960,6 +4941,7 @@ type DescribeTrainingJobResponse struct {
 	DebugHookConfig                       *DebugHookConfig               `json:"debugHookConfig" xml:"DebugHookConfig"`
 	DebugRuleConfigurations               DebugRuleConfigurations        `json:"debugRuleConfigurations" xml:"DebugRuleConfigurations"`
 	DebugRuleEvaluationStatuses           DebugRuleEvaluationStatuses    `json:"debugRuleEvaluationStatuses" xml:"DebugRuleEvaluationStatuses"`
+	DetailedObservabilityConfig           *DetailedObservabilityConfig   `json:"detailedObservabilityConfig" xml:"DetailedObservabilityConfig"`
 	EnableInterContainerTrafficEncryption bool                           `json:"enableInterContainerTrafficEncryption" xml:"EnableInterContainerTrafficEncryption"`
 	EnableManagedSpotTraining             bool                           `json:"enableManagedSpotTraining" xml:"EnableManagedSpotTraining"`
 	EnableNetworkIsolation                bool                           `json:"enableNetworkIsolation" xml:"EnableNetworkIsolation"`
@@ -4027,6 +5009,7 @@ type DescribeTrainingPlanResponse struct {
 	EndTime                     time.Time                 `json:"endTime" xml:"EndTime"`
 	InUseInstanceCount          int32                     `json:"inUseInstanceCount" xml:"InUseInstanceCount"`
 	ReservedCapacitySummaries   ReservedCapacitySummaries `json:"reservedCapacitySummaries" xml:"ReservedCapacitySummaries"`
+	ResourceAssociations        ResourceAssociations      `json:"resourceAssociations" xml:"ResourceAssociations"`
 	StartTime                   time.Time                 `json:"startTime" xml:"StartTime"`
 	Status                      string                    `json:"status" xml:"Status"`
 	StatusMessage               string                    `json:"statusMessage" xml:"StatusMessage"`
@@ -4037,6 +5020,14 @@ type DescribeTrainingPlanResponse struct {
 	TrainingPlanName            string                    `json:"trainingPlanName" xml:"TrainingPlanName"`
 	UnhealthyInstanceCount      int32                     `json:"unhealthyInstanceCount" xml:"UnhealthyInstanceCount"`
 	UpfrontFee                  string                    `json:"upfrontFee" xml:"UpfrontFee"`
+}
+
+type DescribeTrainingSessionRequest struct {
+	TrainingSessionName string `json:"trainingSessionName" xml:"TrainingSessionName"`
+}
+
+type DescribeTrainingSessionResponse struct {
+	TrainingSessionDetail *TrainingSessionDetail `json:"trainingSessionDetail" xml:"TrainingSessionDetail"`
 }
 
 type DescribeTransformJobRequest struct {
@@ -4151,6 +5142,11 @@ type DesiredWeightAndCapacity struct {
 	VariantName            string                                   `json:"variantName" xml:"VariantName"`
 }
 
+type Destination struct {
+	ResourceArn   string `json:"resourceArn" xml:"ResourceArn"`
+	RoutingStatus string `json:"routingStatus" xml:"RoutingStatus"`
+}
+
 type DetachClusterNodeVolumeRequest struct {
 	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
 	NodeId     string `json:"nodeId" xml:"NodeId"`
@@ -4164,6 +5160,13 @@ type DetachClusterNodeVolumeResponse struct {
 	NodeId     string    `json:"nodeId" xml:"NodeId"`
 	Status     string    `json:"status" xml:"Status"`
 	VolumeId   string    `json:"volumeId" xml:"VolumeId"`
+}
+
+type DetailedObservabilityConfig struct {
+	DcgmMetrics    *DcgmMetrics    `json:"dcgmMetrics" xml:"DcgmMetrics"`
+	HostMetrics    *HostMetrics    `json:"hostMetrics" xml:"HostMetrics"`
+	NcclMetrics    *NcclMetrics    `json:"ncclMetrics" xml:"NcclMetrics"`
+	NetworkMetrics *NetworkMetrics `json:"networkMetrics" xml:"NetworkMetrics"`
 }
 
 type Device struct {
@@ -4318,6 +5321,13 @@ type EFSFileSystem struct {
 type EFSFileSystemConfig struct {
 	FileSystemId   string `json:"fileSystemId" xml:"FileSystemId"`
 	FileSystemPath string `json:"fileSystemPath" xml:"FileSystemPath"`
+}
+
+type EMRServerlessStepMetadata struct {
+	ApplicationId string `json:"applicationId" xml:"ApplicationId"`
+	JobRunId      string `json:"jobRunId" xml:"JobRunId"`
+	JobRunName    string `json:"jobRunName" xml:"JobRunName"`
+	LogFilePath   string `json:"logFilePath" xml:"LogFilePath"`
 }
 
 type EMRStepMetadata struct {
@@ -4545,6 +5555,12 @@ type ErrorInfo struct {
 	Reason string `json:"reason" xml:"Reason"`
 }
 
+type EvalCriteriaConfig struct {
+	EvalCriteriaArn     string                `json:"evalCriteriaArn" xml:"EvalCriteriaArn"`
+	EvalCriteriaVersion string                `json:"evalCriteriaVersion" xml:"EvalCriteriaVersion"`
+	Sampling            *ModelMonitorSampling `json:"sampling" xml:"Sampling"`
+}
+
 type EventDetails struct {
 	EventMetadata interface{} `json:"eventMetadata" xml:"EventMetadata"`
 }
@@ -4597,6 +5613,44 @@ type ExtendTrainingPlanRequest struct {
 
 type ExtendTrainingPlanResponse struct {
 	TrainingPlanExtensions TrainingPlanExtensions `json:"trainingPlanExtensions" xml:"TrainingPlanExtensions"`
+}
+
+type ExtensionDetails struct {
+	ClusterArn          string    `json:"clusterArn" xml:"ClusterArn"`
+	ConfigurationValues string    `json:"configurationValues" xml:"ConfigurationValues"`
+	CreationTime        time.Time `json:"creationTime" xml:"CreationTime"`
+	ExtensionArn        string    `json:"extensionArn" xml:"ExtensionArn"`
+	ExtensionName       string    `json:"extensionName" xml:"ExtensionName"`
+	ExtensionVersion    string    `json:"extensionVersion" xml:"ExtensionVersion"`
+	LastModifiedTime    time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Status              string    `json:"status" xml:"Status"`
+}
+
+type ExtensionHealth struct {
+	Issues ExtensionHealthIssues `json:"issues" xml:"Issues"`
+}
+
+type ExtensionHealthIssue struct {
+	Code      string `json:"code" xml:"Code"`
+	Message   string `json:"message" xml:"Message"`
+	NodeCount int32  `json:"nodeCount" xml:"NodeCount"`
+}
+
+type ExtensionNodeSummary struct {
+	ActiveCount int32 `json:"activeCount" xml:"ActiveCount"`
+	TotalCount  int32 `json:"totalCount" xml:"TotalCount"`
+}
+
+type ExtensionSummary struct {
+	CreationTime     time.Time `json:"creationTime" xml:"CreationTime"`
+	ExtensionArn     string    `json:"extensionArn" xml:"ExtensionArn"`
+	ExtensionName    string    `json:"extensionName" xml:"ExtensionName"`
+	ExtensionVersion string    `json:"extensionVersion" xml:"ExtensionVersion"`
+	Status           string    `json:"status" xml:"Status"`
+}
+
+type ExtensionVersionSummary struct {
+	ExtensionVersion string `json:"extensionVersion" xml:"ExtensionVersion"`
 }
 
 type FSxLustreConfig struct {
@@ -4718,8 +5772,54 @@ type FlowDefinitionSummary struct {
 	FlowDefinitionStatus string    `json:"flowDefinitionStatus" xml:"FlowDefinitionStatus"`
 }
 
+type ForEachSelectorResult struct {
+	Index    int32  `json:"index" xml:"Index"`
+	StepName string `json:"stepName" xml:"StepName"`
+}
+
+type ForEachStepMetadata struct {
+	FailedStepCount    int32                  `json:"failedStepCount" xml:"FailedStepCount"`
+	InputItemCount     int32                  `json:"inputItemCount" xml:"InputItemCount"`
+	Selector           *ForEachSelectorResult `json:"selector" xml:"Selector"`
+	Status             string                 `json:"status" xml:"Status"`
+	StoppedStepCount   int32                  `json:"stoppedStepCount" xml:"StoppedStepCount"`
+	SucceededStepCount int32                  `json:"succeededStepCount" xml:"SucceededStepCount"`
+	TotalStepCount     int32                  `json:"totalStepCount" xml:"TotalStepCount"`
+}
+
 type GenerativeAiSettings struct {
 	AmazonBedrockRoleArn string `json:"amazonBedrockRoleArn" xml:"AmazonBedrockRoleArn"`
+}
+
+type GetCandidateRequest struct {
+	CandidateId    string `json:"candidateId" xml:"CandidateId"`
+	LeaderboardArn string `json:"leaderboardArn" xml:"LeaderboardArn"`
+}
+
+type GetCandidateResponse struct {
+	CandidateConfig   *LeaderboardCandidateConfig     `json:"candidateConfig" xml:"CandidateConfig"`
+	CandidateId       string                          `json:"candidateId" xml:"CandidateId"`
+	CreationTime      time.Time                       `json:"creationTime" xml:"CreationTime"`
+	DisplayName       string                          `json:"displayName" xml:"DisplayName"`
+	EvaluationResults LeaderboardEvaluationResultList `json:"evaluationResults" xml:"EvaluationResults"`
+	Labels            LeaderboardLabelMap             `json:"labels" xml:"Labels"`
+	LastModifiedTime  time.Time                       `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	LeaderboardArn    string                          `json:"leaderboardArn" xml:"LeaderboardArn"`
+}
+
+type GetCapacityReservationUsageRequest struct {
+	MaxResults               int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken                string `json:"nextToken" xml:"NextToken"`
+	SMCapacityReservationArn string `json:"sMCapacityReservationArn" xml:"SMCapacityReservationArn"`
+}
+
+type GetCapacityReservationUsageResponse struct {
+	AvailableInstanceCount  int32                               `json:"availableInstanceCount" xml:"AvailableInstanceCount"`
+	InstanceUsageSet        CapacityReservationInstanceUsageSet `json:"instanceUsageSet" xml:"InstanceUsageSet"`
+	LastRefreshTime         time.Time                           `json:"lastRefreshTime" xml:"LastRefreshTime"`
+	NextToken               string                              `json:"nextToken" xml:"NextToken"`
+	SMCapacityReservationId string                              `json:"sMCapacityReservationId" xml:"SMCapacityReservationId"`
+	TotalInstanceCount      int32                               `json:"totalInstanceCount" xml:"TotalInstanceCount"`
 }
 
 type GetDeviceFleetReportRequest struct {
@@ -4737,6 +5837,30 @@ type GetDeviceFleetReportResponse struct {
 	ReportGenerated time.Time         `json:"reportGenerated" xml:"ReportGenerated"`
 }
 
+type GetEndpointPolicyRequest struct {
+	EndpointName string `json:"endpointName" xml:"EndpointName"`
+}
+
+type GetEndpointPolicyResponse struct {
+	EndpointArn    string `json:"endpointArn" xml:"EndpointArn"`
+	EndpointName   string `json:"endpointName" xml:"EndpointName"`
+	ResourcePolicy string `json:"resourcePolicy" xml:"ResourcePolicy"`
+}
+
+type GetLeaderboardRequest struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type GetLeaderboardResponse struct {
+	Arn             string                        `json:"arn" xml:"Arn"`
+	CreationTime    time.Time                     `json:"creationTime" xml:"CreationTime"`
+	Description     string                        `json:"description" xml:"Description"`
+	Name            string                        `json:"name" xml:"Name"`
+	RequiredMetrics LeaderboardRequiredMetricList `json:"requiredMetrics" xml:"RequiredMetrics"`
+	Tags            TagList                       `json:"tags" xml:"Tags"`
+	Type            string                        `json:"type" xml:"Type"`
+}
+
 type GetLineageGroupPolicyRequest struct {
 	LineageGroupName string `json:"lineageGroupName" xml:"LineageGroupName"`
 }
@@ -4744,6 +5868,49 @@ type GetLineageGroupPolicyRequest struct {
 type GetLineageGroupPolicyResponse struct {
 	LineageGroupArn string `json:"lineageGroupArn" xml:"LineageGroupArn"`
 	ResourcePolicy  string `json:"resourcePolicy" xml:"ResourcePolicy"`
+}
+
+type GetModelMonitorConfigRequest struct {
+	ModelMonitorConfigNameOrArn string `json:"modelMonitorConfigNameOrArn" xml:"ModelMonitorConfigNameOrArn"`
+}
+
+type GetModelMonitorConfigResponse struct {
+	CreatedAt              time.Time                   `json:"createdAt" xml:"CreatedAt"`
+	EvaluationConfig       interface{}                 `json:"evaluationConfig" xml:"EvaluationConfig"`
+	ModelMonitorConfigArn  string                      `json:"modelMonitorConfigArn" xml:"ModelMonitorConfigArn"`
+	ModelMonitorConfigName string                      `json:"modelMonitorConfigName" xml:"ModelMonitorConfigName"`
+	MonitoringSource       interface{}                 `json:"monitoringSource" xml:"MonitoringSource"`
+	RoleArn                string                      `json:"roleArn" xml:"RoleArn"`
+	ScheduleConfig         *ModelMonitorScheduleConfig `json:"scheduleConfig" xml:"ScheduleConfig"`
+	Status                 string                      `json:"status" xml:"Status"`
+	StatusReason           string                      `json:"statusReason" xml:"StatusReason"`
+	UpdatedAt              time.Time                   `json:"updatedAt" xml:"UpdatedAt"`
+	Version                int64                       `json:"version" xml:"Version"`
+}
+
+type GetModelMonitorExecutionRequest struct {
+	ModelMonitorConfigNameOrArn string    `json:"modelMonitorConfigNameOrArn" xml:"ModelMonitorConfigNameOrArn"`
+	ScheduledAt                 time.Time `json:"scheduledAt" xml:"ScheduledAt"`
+}
+
+type GetModelMonitorExecutionResponse struct {
+	ConfigVersion              int64                      `json:"configVersion" xml:"ConfigVersion"`
+	EndedAt                    time.Time                  `json:"endedAt" xml:"EndedAt"`
+	EvalCriteriaVersion        string                     `json:"evalCriteriaVersion" xml:"EvalCriteriaVersion"`
+	FailureReason              string                     `json:"failureReason" xml:"FailureReason"`
+	ModelMonitorConfigArn      string                     `json:"modelMonitorConfigArn" xml:"ModelMonitorConfigArn"`
+	ModelMonitorConfigName     string                     `json:"modelMonitorConfigName" xml:"ModelMonitorConfigName"`
+	PerScorer                  ModelMonitorScorerStatList `json:"perScorer" xml:"PerScorer"`
+	ReasonCode                 string                     `json:"reasonCode" xml:"ReasonCode"`
+	ScheduledAt                time.Time                  `json:"scheduledAt" xml:"ScheduledAt"`
+	ScorerCount                int32                      `json:"scorerCount" xml:"ScorerCount"`
+	ScorerInvocationsFailed    int64                      `json:"scorerInvocationsFailed" xml:"ScorerInvocationsFailed"`
+	ScorerInvocationsRun       int64                      `json:"scorerInvocationsRun" xml:"ScorerInvocationsRun"`
+	ScorerInvocationsSucceeded int64                      `json:"scorerInvocationsSucceeded" xml:"ScorerInvocationsSucceeded"`
+	StartedAt                  time.Time                  `json:"startedAt" xml:"StartedAt"`
+	Status                     string                     `json:"status" xml:"Status"`
+	TracesRead                 int64                      `json:"tracesRead" xml:"TracesRead"`
+	TracesSampled              int64                      `json:"tracesSampled" xml:"TracesSampled"`
 }
 
 type GetModelPackageGroupPolicyInput struct {
@@ -4798,6 +5965,49 @@ type GitConfigForUpdate struct {
 	SecretArn string `json:"secretArn" xml:"SecretArn"`
 }
 
+type GlobalInferenceGatewayFilter struct {
+	Name  string `json:"name" xml:"Name"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type GlobalInferenceGatewayMember struct {
+	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
+	Name       string `json:"name" xml:"Name"`
+	Namespace  string `json:"namespace" xml:"Namespace"`
+}
+
+type GlobalInferenceGatewayMemberFilter struct {
+	Name  string `json:"name" xml:"Name"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type GlobalInferenceGatewayMemberSummary struct {
+	ClusterArn    string `json:"clusterArn" xml:"ClusterArn"`
+	FailureReason string `json:"failureReason" xml:"FailureReason"`
+	Name          string `json:"name" xml:"Name"`
+	Namespace     string `json:"namespace" xml:"Namespace"`
+	Status        string `json:"status" xml:"Status"`
+}
+
+type GlobalInferenceGatewayRouting struct {
+	Weights *GlobalInferenceGatewayRoutingWeights `json:"weights" xml:"Weights"`
+}
+
+type GlobalInferenceGatewayRoutingWeights struct {
+	ErrorRate       float32 `json:"errorRate" xml:"ErrorRate"`
+	KVHeadroom      float32 `json:"kVHeadroom" xml:"KVHeadroom"`
+	QueueDepth      float32 `json:"queueDepth" xml:"QueueDepth"`
+	RegionProximity float32 `json:"regionProximity" xml:"RegionProximity"`
+}
+
+type GlobalInferenceGatewaySummary struct {
+	Arn          string    `json:"arn" xml:"Arn"`
+	CreationTime time.Time `json:"creationTime" xml:"CreationTime"`
+	Id           string    `json:"id" xml:"Id"`
+	Name         string    `json:"name" xml:"Name"`
+	Status       string    `json:"status" xml:"Status"`
+}
+
 type HiddenSageMakerImage struct {
 	SageMakerImageName string             `json:"sageMakerImageName" xml:"SageMakerImageName"`
 	VersionAliases     VersionAliasesList `json:"versionAliases" xml:"VersionAliases"`
@@ -4807,8 +6017,38 @@ type HolidayConfigAttributes struct {
 	CountryCode string `json:"countryCode" xml:"CountryCode"`
 }
 
+type HostMetrics struct {
+	MetricLevel string `json:"metricLevel" xml:"MetricLevel"`
+}
+
 type HubAccessConfig struct {
 	HubContentArn string `json:"hubContentArn" xml:"HubContentArn"`
+}
+
+type HubContent struct {
+	CreatedBy                    *UserContext                `json:"createdBy" xml:"CreatedBy"`
+	CreationTime                 time.Time                   `json:"creationTime" xml:"CreationTime"`
+	DocumentSchemaVersion        string                      `json:"documentSchemaVersion" xml:"DocumentSchemaVersion"`
+	FailureReason                string                      `json:"failureReason" xml:"FailureReason"`
+	HubArn                       string                      `json:"hubArn" xml:"HubArn"`
+	HubContentArn                string                      `json:"hubContentArn" xml:"HubContentArn"`
+	HubContentDependencies       HubContentDependencyList    `json:"hubContentDependencies" xml:"HubContentDependencies"`
+	HubContentDescription        string                      `json:"hubContentDescription" xml:"HubContentDescription"`
+	HubContentDisplayName        string                      `json:"hubContentDisplayName" xml:"HubContentDisplayName"`
+	HubContentDocument           string                      `json:"hubContentDocument" xml:"HubContentDocument"`
+	HubContentMarkdown           string                      `json:"hubContentMarkdown" xml:"HubContentMarkdown"`
+	HubContentName               string                      `json:"hubContentName" xml:"HubContentName"`
+	HubContentSearchKeywords     HubContentSearchKeywordList `json:"hubContentSearchKeywords" xml:"HubContentSearchKeywords"`
+	HubContentStatus             string                      `json:"hubContentStatus" xml:"HubContentStatus"`
+	HubContentType               string                      `json:"hubContentType" xml:"HubContentType"`
+	HubContentVersion            string                      `json:"hubContentVersion" xml:"HubContentVersion"`
+	HubName                      string                      `json:"hubName" xml:"HubName"`
+	LastModifiedBy               *UserContext                `json:"lastModifiedBy" xml:"LastModifiedBy"`
+	LastModifiedTime             time.Time                   `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	ReferenceMinVersion          string                      `json:"referenceMinVersion" xml:"ReferenceMinVersion"`
+	SageMakerPublicHubContentArn string                      `json:"sageMakerPublicHubContentArn" xml:"SageMakerPublicHubContentArn"`
+	SupportStatus                string                      `json:"supportStatus" xml:"SupportStatus"`
+	Tags                         TagList                     `json:"tags" xml:"Tags"`
 }
 
 type HubContentDependency struct {
@@ -4830,6 +6070,11 @@ type HubContentInfo struct {
 	OriginalCreationTime         time.Time                   `json:"originalCreationTime" xml:"OriginalCreationTime"`
 	SageMakerPublicHubContentArn string                      `json:"sageMakerPublicHubContentArn" xml:"SageMakerPublicHubContentArn"`
 	SupportStatus                string                      `json:"supportStatus" xml:"SupportStatus"`
+}
+
+type HubContentStepMetadata struct {
+	HubArn        string `json:"hubArn" xml:"HubArn"`
+	HubContentArn string `json:"hubContentArn" xml:"HubContentArn"`
 }
 
 type HubInfo struct {
@@ -5044,6 +6289,15 @@ type IamPolicyConstraints struct {
 	VpcSourceIp string `json:"vpcSourceIp" xml:"VpcSourceIp"`
 }
 
+type IdcConfigInput struct {
+	InstanceArn string `json:"instanceArn" xml:"InstanceArn"`
+}
+
+type IdcConfigOutput struct {
+	ApplicationArn string `json:"applicationArn" xml:"ApplicationArn"`
+	InstanceArn    string `json:"instanceArn" xml:"InstanceArn"`
+}
+
 type IdentityProviderOAuthSetting struct {
 	DataSourceName string `json:"dataSourceName" xml:"DataSourceName"`
 	SecretArn      string `json:"secretArn" xml:"SecretArn"`
@@ -5118,6 +6372,7 @@ type InferenceComponentCapacitySize struct {
 }
 
 type InferenceComponentComputeResourceRequirements struct {
+	AcceleratorPartitionType           string  `json:"acceleratorPartitionType" xml:"AcceleratorPartitionType"`
 	MaxMemoryRequiredInMb              int32   `json:"maxMemoryRequiredInMb" xml:"MaxMemoryRequiredInMb"`
 	MinMemoryRequiredInMb              int32   `json:"minMemoryRequiredInMb" xml:"MinMemoryRequiredInMb"`
 	NumberOfAcceleratorDevicesRequired float32 `json:"numberOfAcceleratorDevicesRequired" xml:"NumberOfAcceleratorDevicesRequired"`
@@ -5125,15 +6380,17 @@ type InferenceComponentComputeResourceRequirements struct {
 }
 
 type InferenceComponentContainerSpecification struct {
-	ArtifactUrl string         `json:"artifactUrl" xml:"ArtifactUrl"`
-	Environment EnvironmentMap `json:"environment" xml:"Environment"`
-	Image       string         `json:"image" xml:"Image"`
+	ArtifactUrl            string                  `json:"artifactUrl" xml:"ArtifactUrl"`
+	ContainerMetricsConfig *ContainerMetricsConfig `json:"containerMetricsConfig" xml:"ContainerMetricsConfig"`
+	Environment            EnvironmentMap          `json:"environment" xml:"Environment"`
+	Image                  string                  `json:"image" xml:"Image"`
 }
 
 type InferenceComponentContainerSpecificationSummary struct {
-	ArtifactUrl   string         `json:"artifactUrl" xml:"ArtifactUrl"`
-	DeployedImage *DeployedImage `json:"deployedImage" xml:"DeployedImage"`
-	Environment   EnvironmentMap `json:"environment" xml:"Environment"`
+	ArtifactUrl            string                  `json:"artifactUrl" xml:"ArtifactUrl"`
+	ContainerMetricsConfig *ContainerMetricsConfig `json:"containerMetricsConfig" xml:"ContainerMetricsConfig"`
+	DeployedImage          *DeployedImage          `json:"deployedImage" xml:"DeployedImage"`
+	Environment            EnvironmentMap          `json:"environment" xml:"Environment"`
 }
 
 type InferenceComponentDataCacheConfig struct {
@@ -5153,6 +6410,11 @@ type InferenceComponentMetadata struct {
 	Arn string `json:"arn" xml:"Arn"`
 }
 
+type InferenceComponentPlacementStatus struct {
+	CurrentCopyCount int32  `json:"currentCopyCount" xml:"CurrentCopyCount"`
+	InstanceType     string `json:"instanceType" xml:"InstanceType"`
+}
+
 type InferenceComponentRollingUpdatePolicy struct {
 	MaximumBatchSize                 *InferenceComponentCapacitySize `json:"maximumBatchSize" xml:"MaximumBatchSize"`
 	MaximumExecutionTimeoutInSeconds int32                           `json:"maximumExecutionTimeoutInSeconds" xml:"MaximumExecutionTimeoutInSeconds"`
@@ -5165,8 +6427,9 @@ type InferenceComponentRuntimeConfig struct {
 }
 
 type InferenceComponentRuntimeConfigSummary struct {
-	CurrentCopyCount int32 `json:"currentCopyCount" xml:"CurrentCopyCount"`
-	DesiredCopyCount int32 `json:"desiredCopyCount" xml:"DesiredCopyCount"`
+	CurrentCopyCount int32                                 `json:"currentCopyCount" xml:"CurrentCopyCount"`
+	DesiredCopyCount int32                                 `json:"desiredCopyCount" xml:"DesiredCopyCount"`
+	PlacementStatus  InferenceComponentPlacementStatusList `json:"placementStatus" xml:"PlacementStatus"`
 }
 
 type InferenceComponentSchedulingConfig struct {
@@ -5179,6 +6442,7 @@ type InferenceComponentSpecification struct {
 	ComputeResourceRequirements *InferenceComponentComputeResourceRequirements `json:"computeResourceRequirements" xml:"ComputeResourceRequirements"`
 	Container                   *InferenceComponentContainerSpecification      `json:"container" xml:"Container"`
 	DataCacheConfig             *InferenceComponentDataCacheConfig             `json:"dataCacheConfig" xml:"DataCacheConfig"`
+	InstanceType                string                                         `json:"instanceType" xml:"InstanceType"`
 	ModelName                   string                                         `json:"modelName" xml:"ModelName"`
 	SchedulingConfig            *InferenceComponentSchedulingConfig            `json:"schedulingConfig" xml:"SchedulingConfig"`
 	StartupParameters           *InferenceComponentStartupParameters           `json:"startupParameters" xml:"StartupParameters"`
@@ -5189,6 +6453,7 @@ type InferenceComponentSpecificationSummary struct {
 	ComputeResourceRequirements *InferenceComponentComputeResourceRequirements   `json:"computeResourceRequirements" xml:"ComputeResourceRequirements"`
 	Container                   *InferenceComponentContainerSpecificationSummary `json:"container" xml:"Container"`
 	DataCacheConfig             *InferenceComponentDataCacheConfigSummary        `json:"dataCacheConfig" xml:"DataCacheConfig"`
+	InstanceType                string                                           `json:"instanceType" xml:"InstanceType"`
 	ModelName                   string                                           `json:"modelName" xml:"ModelName"`
 	SchedulingConfig            *InferenceComponentSchedulingConfig              `json:"schedulingConfig" xml:"SchedulingConfig"`
 	StartupParameters           *InferenceComponentStartupParameters             `json:"startupParameters" xml:"StartupParameters"`
@@ -5279,6 +6544,13 @@ type InferenceRecommendationsJobStep struct {
 	StepType           string                               `json:"stepType" xml:"StepType"`
 }
 
+type InferenceRouterSummary struct {
+	CreationTime        time.Time `json:"creationTime" xml:"CreationTime"`
+	InferenceRouterArn  string    `json:"inferenceRouterArn" xml:"InferenceRouterArn"`
+	InferenceRouterName string    `json:"inferenceRouterName" xml:"InferenceRouterName"`
+	LastModifiedTime    time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+}
+
 type InferenceSpecification struct {
 	Containers                              ModelPackageContainerDefinitionList `json:"containers" xml:"Containers"`
 	SupportedContentTypes                   ContentTypes                        `json:"supportedContentTypes" xml:"SupportedContentTypes"`
@@ -5304,6 +6576,12 @@ type InstanceGroup struct {
 	InstanceType      string `json:"instanceType" xml:"InstanceType"`
 }
 
+type InstanceGroupHealthCheckConfiguration struct {
+	DeepHealthChecks  DeepHealthChecks `json:"deepHealthChecks" xml:"DeepHealthChecks"`
+	InstanceGroupName string           `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceIds       InstanceIds      `json:"instanceIds" xml:"InstanceIds"`
+}
+
 type InstanceGroupMetadata struct {
 	AmiOverride         string               `json:"amiOverride" xml:"AmiOverride"`
 	AvailabilityZoneId  string               `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
@@ -5321,12 +6599,13 @@ type InstanceGroupScalingMetadata struct {
 }
 
 type InstanceMetadata struct {
-	AdditionalEnis      *AdditionalEnis      `json:"additionalEnis" xml:"AdditionalEnis"`
-	CapacityReservation *CapacityReservation `json:"capacityReservation" xml:"CapacityReservation"`
-	CustomerEni         string               `json:"customerEni" xml:"CustomerEni"`
-	FailureMessage      string               `json:"failureMessage" xml:"FailureMessage"`
-	LcsExecutionState   string               `json:"lcsExecutionState" xml:"LcsExecutionState"`
-	NodeLogicalId       string               `json:"nodeLogicalId" xml:"NodeLogicalId"`
+	AdditionalEnis                        *AdditionalEnis                       `json:"additionalEnis" xml:"AdditionalEnis"`
+	CapacityReservation                   *CapacityReservation                  `json:"capacityReservation" xml:"CapacityReservation"`
+	CustomerEni                           string                                `json:"customerEni" xml:"CustomerEni"`
+	FailureMessage                        string                                `json:"failureMessage" xml:"FailureMessage"`
+	InstanceRequirementsEniConfigurations InstanceRequirementsEniConfigurations `json:"instanceRequirementsEniConfigurations" xml:"InstanceRequirementsEniConfigurations"`
+	LcsExecutionState                     string                                `json:"lcsExecutionState" xml:"LcsExecutionState"`
+	NodeLogicalId                         string                                `json:"nodeLogicalId" xml:"NodeLogicalId"`
 }
 
 type InstanceMetadataServiceConfiguration struct {
@@ -5336,6 +6615,28 @@ type InstanceMetadataServiceConfiguration struct {
 type InstancePlacementConfig struct {
 	EnableMultipleJobs      bool                    `json:"enableMultipleJobs" xml:"EnableMultipleJobs"`
 	PlacementSpecifications PlacementSpecifications `json:"placementSpecifications" xml:"PlacementSpecifications"`
+}
+
+type InstancePool struct {
+	InstanceType      string `json:"instanceType" xml:"InstanceType"`
+	ModelNameOverride string `json:"modelNameOverride" xml:"ModelNameOverride"`
+	Priority          int32  `json:"priority" xml:"Priority"`
+}
+
+type InstancePoolSummary struct {
+	CurrentInstanceCount int32  `json:"currentInstanceCount" xml:"CurrentInstanceCount"`
+	InstanceType         string `json:"instanceType" xml:"InstanceType"`
+}
+
+type InstancePreference struct {
+	InstanceCount    int32               `json:"instanceCount" xml:"InstanceCount"`
+	InstanceType     string              `json:"instanceType" xml:"InstanceType"`
+	TrainingPlanArns TrainingPlanArnList `json:"trainingPlanArns" xml:"TrainingPlanArns"`
+}
+
+type InstanceRequirementsEniConfiguration struct {
+	AdditionalEnis *AdditionalEnis `json:"additionalEnis" xml:"AdditionalEnis"`
+	CustomerEni    string          `json:"customerEni" xml:"CustomerEni"`
 }
 
 type IntegerParameterRange struct {
@@ -5348,6 +6649,55 @@ type IntegerParameterRange struct {
 type IntegerParameterRangeSpecification struct {
 	MaxValue string `json:"maxValue" xml:"MaxValue"`
 	MinValue string `json:"minValue" xml:"MinValue"`
+}
+
+type IterationContext struct {
+	Index          int32  `json:"index" xml:"Index"`
+	Item           string `json:"item" xml:"Item"`
+	ParentStepName string `json:"parentStepName" xml:"ParentStepName"`
+}
+
+type Job struct {
+	CreationTime               time.Time                     `json:"creationTime" xml:"CreationTime"`
+	EndTime                    time.Time                     `json:"endTime" xml:"EndTime"`
+	FailureReason              string                        `json:"failureReason" xml:"FailureReason"`
+	JobArn                     string                        `json:"jobArn" xml:"JobArn"`
+	JobCategory                string                        `json:"jobCategory" xml:"JobCategory"`
+	JobConfigDocument          string                        `json:"jobConfigDocument" xml:"JobConfigDocument"`
+	JobConfigSchemaVersion     string                        `json:"jobConfigSchemaVersion" xml:"JobConfigSchemaVersion"`
+	JobName                    string                        `json:"jobName" xml:"JobName"`
+	JobStatus                  string                        `json:"jobStatus" xml:"JobStatus"`
+	LastModifiedTime           time.Time                     `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	RoleArn                    string                        `json:"roleArn" xml:"RoleArn"`
+	SecondaryStatus            string                        `json:"secondaryStatus" xml:"SecondaryStatus"`
+	SecondaryStatusTransitions JobSecondaryStatusTransitions `json:"secondaryStatusTransitions" xml:"SecondaryStatusTransitions"`
+	Tags                       TagList                       `json:"tags" xml:"Tags"`
+}
+
+type JobConfigSchemaVersionSummary struct {
+	JobConfigSchemaVersion string `json:"jobConfigSchemaVersion" xml:"JobConfigSchemaVersion"`
+}
+
+type JobSecondaryStatusTransition struct {
+	EndTime       time.Time `json:"endTime" xml:"EndTime"`
+	StartTime     time.Time `json:"startTime" xml:"StartTime"`
+	Status        string    `json:"status" xml:"Status"`
+	StatusMessage string    `json:"statusMessage" xml:"StatusMessage"`
+}
+
+type JobStepMetadata struct {
+	Arn string `json:"arn" xml:"Arn"`
+}
+
+type JobSummary struct {
+	CreationTime       time.Time `json:"creationTime" xml:"CreationTime"`
+	EndTime            time.Time `json:"endTime" xml:"EndTime"`
+	JobArn             string    `json:"jobArn" xml:"JobArn"`
+	JobCategory        string    `json:"jobCategory" xml:"JobCategory"`
+	JobName            string    `json:"jobName" xml:"JobName"`
+	JobSecondaryStatus string    `json:"jobSecondaryStatus" xml:"JobSecondaryStatus"`
+	JobStatus          string    `json:"jobStatus" xml:"JobStatus"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
 }
 
 type JupyterLabAppImageConfig struct {
@@ -5488,6 +6838,71 @@ type LastUpdateStatus struct {
 	Status        string `json:"status" xml:"Status"`
 }
 
+type LeaderboardCandidateConfig struct {
+	CustomerModelConfig *LeaderboardCustomerModelConfig `json:"customerModelConfig" xml:"CustomerModelConfig"`
+}
+
+type LeaderboardCandidateDimension struct {
+	Key   string `json:"key" xml:"Key"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type LeaderboardCandidateEvaluationResult struct {
+	CriterionName string               `json:"criterionName" xml:"CriterionName"`
+	Metrics       LeaderboardMetricMap `json:"metrics" xml:"Metrics"`
+	RecordedAt    time.Time            `json:"recordedAt" xml:"RecordedAt"`
+	SourceId      string               `json:"sourceId" xml:"SourceId"`
+}
+
+type LeaderboardCandidateFilters struct {
+	DatasetArn      string `json:"datasetArn" xml:"DatasetArn"`
+	EvalCriteriaArn string `json:"evalCriteriaArn" xml:"EvalCriteriaArn"`
+}
+
+type LeaderboardCandidateSummary struct {
+	CandidateConfig   *LeaderboardCandidateConfig              `json:"candidateConfig" xml:"CandidateConfig"`
+	CandidateId       string                                   `json:"candidateId" xml:"CandidateId"`
+	DisplayName       string                                   `json:"displayName" xml:"DisplayName"`
+	EvaluationResults LeaderboardCandidateEvaluationResultList `json:"evaluationResults" xml:"EvaluationResults"`
+	Labels            LeaderboardLabelMap                      `json:"labels" xml:"Labels"`
+}
+
+type LeaderboardCustomerModelConfig struct {
+	DatasetArn        string                            `json:"datasetArn" xml:"DatasetArn"`
+	Dimensions        LeaderboardCandidateDimensionList `json:"dimensions" xml:"Dimensions"`
+	EvalCriteriaArn   string                            `json:"evalCriteriaArn" xml:"EvalCriteriaArn"`
+	ModelRef          string                            `json:"modelRef" xml:"ModelRef"`
+	PromptTemplateArn string                            `json:"promptTemplateArn" xml:"PromptTemplateArn"`
+}
+
+type LeaderboardEvaluationResult struct {
+	CriterionName string                  `json:"criterionName" xml:"CriterionName"`
+	IngestedAt    time.Time               `json:"ingestedAt" xml:"IngestedAt"`
+	Metrics       LeaderboardMetricMap    `json:"metrics" xml:"Metrics"`
+	Producer      string                  `json:"producer" xml:"Producer"`
+	RecordedAt    time.Time               `json:"recordedAt" xml:"RecordedAt"`
+	References    LeaderboardReferenceMap `json:"references" xml:"References"`
+	SourceId      string                  `json:"sourceId" xml:"SourceId"`
+	SourceUrl     string                  `json:"sourceUrl" xml:"SourceUrl"`
+}
+
+type LeaderboardRequiredMetric struct {
+	CriterionName string                    `json:"criterionName" xml:"CriterionName"`
+	MetricNames   LeaderboardMetricNameList `json:"metricNames" xml:"MetricNames"`
+}
+
+type LeaderboardSortMetric struct {
+	CriterionName string `json:"criterionName" xml:"CriterionName"`
+	MetricName    string `json:"metricName" xml:"MetricName"`
+}
+
+type LeaderboardSummary struct {
+	Arn              string    `json:"arn" xml:"Arn"`
+	CreationTime     time.Time `json:"creationTime" xml:"CreationTime"`
+	LastModifiedTime time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name             string    `json:"name" xml:"Name"`
+}
+
 type LineageGroupSummary struct {
 	CreationTime     time.Time `json:"creationTime" xml:"CreationTime"`
 	DisplayName      string    `json:"displayName" xml:"DisplayName"`
@@ -5501,6 +6916,53 @@ type LineageMetadata struct {
 	ArtifactArns MapString2048       `json:"artifactArns" xml:"ArtifactArns"`
 	Associations AssociationInfoList `json:"associations" xml:"Associations"`
 	ContextArns  MapString2048       `json:"contextArns" xml:"ContextArns"`
+}
+
+type ListAIBenchmarkJobsRequest struct {
+	CreationTimeAfter  time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
+	CreationTimeBefore time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
+	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
+	NameContains       string    `json:"nameContains" xml:"NameContains"`
+	NextToken          string    `json:"nextToken" xml:"NextToken"`
+	SortBy             string    `json:"sortBy" xml:"SortBy"`
+	SortOrder          string    `json:"sortOrder" xml:"SortOrder"`
+	StatusEquals       string    `json:"statusEquals" xml:"StatusEquals"`
+}
+
+type ListAIBenchmarkJobsResponse struct {
+	AIBenchmarkJobs AIBenchmarkJobSummaryList `json:"aIBenchmarkJobs" xml:"AIBenchmarkJobs"`
+	NextToken       string                    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAIRecommendationJobsRequest struct {
+	CreationTimeAfter  time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
+	CreationTimeBefore time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
+	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
+	NameContains       string    `json:"nameContains" xml:"NameContains"`
+	NextToken          string    `json:"nextToken" xml:"NextToken"`
+	SortBy             string    `json:"sortBy" xml:"SortBy"`
+	SortOrder          string    `json:"sortOrder" xml:"SortOrder"`
+	StatusEquals       string    `json:"statusEquals" xml:"StatusEquals"`
+}
+
+type ListAIRecommendationJobsResponse struct {
+	AIRecommendationJobs AIRecommendationJobSummaryList `json:"aIRecommendationJobs" xml:"AIRecommendationJobs"`
+	NextToken            string                         `json:"nextToken" xml:"NextToken"`
+}
+
+type ListAIWorkloadConfigsRequest struct {
+	CreationTimeAfter  time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
+	CreationTimeBefore time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
+	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
+	NameContains       string    `json:"nameContains" xml:"NameContains"`
+	NextToken          string    `json:"nextToken" xml:"NextToken"`
+	SortBy             string    `json:"sortBy" xml:"SortBy"`
+	SortOrder          string    `json:"sortOrder" xml:"SortOrder"`
+}
+
+type ListAIWorkloadConfigsResponse struct {
+	AIWorkloadConfigs AIWorkloadConfigSummaryList `json:"aIWorkloadConfigs" xml:"AIWorkloadConfigs"`
+	NextToken         string                      `json:"nextToken" xml:"NextToken"`
 }
 
 type ListActionsRequest struct {
@@ -5647,6 +7109,32 @@ type ListCandidatesForAutoMLJobResponse struct {
 	NextToken  string           `json:"nextToken" xml:"NextToken"`
 }
 
+type ListCandidatesRequest struct {
+	Filters        *LeaderboardCandidateFilters `json:"filters" xml:"Filters"`
+	LeaderboardArn string                       `json:"leaderboardArn" xml:"LeaderboardArn"`
+	MaxResults     int32                        `json:"maxResults" xml:"MaxResults"`
+	NextToken      string                       `json:"nextToken" xml:"NextToken"`
+	SortBy         string                       `json:"sortBy" xml:"SortBy"`
+	SortMetric     *LeaderboardSortMetric       `json:"sortMetric" xml:"SortMetric"`
+	SortOrder      string                       `json:"sortOrder" xml:"SortOrder"`
+}
+
+type ListCandidatesResponse struct {
+	Items     LeaderboardCandidateSummaryList `json:"items" xml:"Items"`
+	NextToken string                          `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCapacityReservationsRequest struct {
+	Filters    CapacityReservationFilters `json:"filters" xml:"Filters"`
+	MaxResults int32                      `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                     `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCapacityReservationsResponse struct {
+	CapacityReservationSummaries CapacityReservationSummaries `json:"capacityReservationSummaries" xml:"CapacityReservationSummaries"`
+	NextToken                    string                       `json:"nextToken" xml:"NextToken"`
+}
+
 type ListClusterEventsRequest struct {
 	ClusterName       string    `json:"clusterName" xml:"ClusterName"`
 	EventTimeAfter    time.Time `json:"eventTimeAfter" xml:"EventTimeAfter"`
@@ -5655,6 +7143,7 @@ type ListClusterEventsRequest struct {
 	MaxResults        int32     `json:"maxResults" xml:"MaxResults"`
 	NextToken         string    `json:"nextToken" xml:"NextToken"`
 	NodeId            string    `json:"nodeId" xml:"NodeId"`
+	OperationId       string    `json:"operationId" xml:"OperationId"`
 	ResourceType      string    `json:"resourceType" xml:"ResourceType"`
 	SortBy            string    `json:"sortBy" xml:"SortBy"`
 	SortOrder         string    `json:"sortOrder" xml:"SortOrder"`
@@ -5663,6 +7152,30 @@ type ListClusterEventsRequest struct {
 type ListClusterEventsResponse struct {
 	Events    ClusterEventSummaries `json:"events" xml:"Events"`
 	NextToken string                `json:"nextToken" xml:"NextToken"`
+}
+
+type ListClusterExtensionVersionsRequest struct {
+	ExtensionName string `json:"extensionName" xml:"ExtensionName"`
+	MaxResults    int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken     string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListClusterExtensionVersionsResponse struct {
+	ExtensionVersions ExtensionVersionSummaries `json:"extensionVersions" xml:"ExtensionVersions"`
+	NextToken         string                    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListClusterExtensionsRequest struct {
+	ClusterArn         string    `json:"clusterArn" xml:"ClusterArn"`
+	CreationTimeAfter  time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
+	CreationTimeBefore time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
+	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
+	NextToken          string    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListClusterExtensionsResponse struct {
+	Extensions ExtensionSummaries `json:"extensions" xml:"Extensions"`
+	NextToken  string             `json:"nextToken" xml:"NextToken"`
 }
 
 type ListClusterNodesRequest struct {
@@ -5680,6 +7193,23 @@ type ListClusterNodesRequest struct {
 type ListClusterNodesResponse struct {
 	ClusterNodeSummaries ClusterNodeSummaries `json:"clusterNodeSummaries" xml:"ClusterNodeSummaries"`
 	NextToken            string               `json:"nextToken" xml:"NextToken"`
+}
+
+type ListClusterOperationsRequest struct {
+	ClusterName        string    `json:"clusterName" xml:"ClusterName"`
+	CreationTimeAfter  time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
+	CreationTimeBefore time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
+	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
+	NextToken          string    `json:"nextToken" xml:"NextToken"`
+	SortBy             string    `json:"sortBy" xml:"SortBy"`
+	SortOrder          string    `json:"sortOrder" xml:"SortOrder"`
+	Status             string    `json:"status" xml:"Status"`
+	Type               string    `json:"type" xml:"Type"`
+}
+
+type ListClusterOperationsResponse struct {
+	ClusterOperationSummaries ClusterOperationSummaries `json:"clusterOperationSummaries" xml:"ClusterOperationSummaries"`
+	NextToken                 string                    `json:"nextToken" xml:"NextToken"`
 }
 
 type ListClusterSchedulerConfigsRequest struct {
@@ -5953,6 +7483,17 @@ type ListFlowDefinitionsResponse struct {
 	NextToken               string                  `json:"nextToken" xml:"NextToken"`
 }
 
+type ListGlobalInferenceGatewaysRequest struct {
+	Filters    GlobalInferenceGatewayFilters `json:"filters" xml:"Filters"`
+	MaxResults int32                         `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                        `json:"nextToken" xml:"NextToken"`
+}
+
+type ListGlobalInferenceGatewaysResponse struct {
+	GlobalInferenceGatewaySummaries GlobalInferenceGatewaySummaries `json:"globalInferenceGatewaySummaries" xml:"GlobalInferenceGatewaySummaries"`
+	NextToken                       string                          `json:"nextToken" xml:"NextToken"`
+}
+
 type ListHubContentVersionsRequest struct {
 	CreationTimeAfter  time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
 	CreationTimeBefore time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
@@ -6111,6 +7652,18 @@ type ListInferenceExperimentsResponse struct {
 	NextToken            string                  `json:"nextToken" xml:"NextToken"`
 }
 
+type ListInferenceGatewaysRequest struct {
+	Filters    GlobalInferenceGatewayMemberFilters `json:"filters" xml:"Filters"`
+	Identifier string                              `json:"identifier" xml:"Identifier"`
+	MaxResults int32                               `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                              `json:"nextToken" xml:"NextToken"`
+}
+
+type ListInferenceGatewaysResponse struct {
+	InferenceGatewaySummaries GlobalInferenceGatewayMemberSummaries `json:"inferenceGatewaySummaries" xml:"InferenceGatewaySummaries"`
+	NextToken                 string                                `json:"nextToken" xml:"NextToken"`
+}
+
 type ListInferenceRecommendationsJobStepsRequest struct {
 	JobName    string `json:"jobName" xml:"JobName"`
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
@@ -6142,6 +7695,46 @@ type ListInferenceRecommendationsJobsRequest struct {
 type ListInferenceRecommendationsJobsResponse struct {
 	InferenceRecommendationsJobs InferenceRecommendationsJobs `json:"inferenceRecommendationsJobs" xml:"InferenceRecommendationsJobs"`
 	NextToken                    string                       `json:"nextToken" xml:"NextToken"`
+}
+
+type ListInferenceRoutersInput struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListInferenceRoutersOutput struct {
+	InferenceRouters InferenceRouterSummaryList `json:"inferenceRouters" xml:"InferenceRouters"`
+	NextToken        string                     `json:"nextToken" xml:"NextToken"`
+}
+
+type ListJobSchemaVersionsRequest struct {
+	JobCategory string `json:"jobCategory" xml:"JobCategory"`
+	MaxResults  int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken   string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListJobSchemaVersionsResponse struct {
+	JobConfigSchemas JobConfigSchemas `json:"jobConfigSchemas" xml:"JobConfigSchemas"`
+	NextToken        string           `json:"nextToken" xml:"NextToken"`
+}
+
+type ListJobsRequest struct {
+	CreationTimeAfter      time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
+	CreationTimeBefore     time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
+	JobCategory            string    `json:"jobCategory" xml:"JobCategory"`
+	LastModifiedTimeAfter  time.Time `json:"lastModifiedTimeAfter" xml:"LastModifiedTimeAfter"`
+	LastModifiedTimeBefore time.Time `json:"lastModifiedTimeBefore" xml:"LastModifiedTimeBefore"`
+	MaxResults             int32     `json:"maxResults" xml:"MaxResults"`
+	NameContains           string    `json:"nameContains" xml:"NameContains"`
+	NextToken              string    `json:"nextToken" xml:"NextToken"`
+	SortBy                 string    `json:"sortBy" xml:"SortBy"`
+	SortOrder              string    `json:"sortOrder" xml:"SortOrder"`
+	StatusEquals           string    `json:"statusEquals" xml:"StatusEquals"`
+}
+
+type ListJobsResponse struct {
+	JobSummaries JobSummaries `json:"jobSummaries" xml:"JobSummaries"`
+	NextToken    string       `json:"nextToken" xml:"NextToken"`
 }
 
 type ListLabelingJobsForWorkteamRequest struct {
@@ -6176,6 +7769,16 @@ type ListLabelingJobsRequest struct {
 type ListLabelingJobsResponse struct {
 	LabelingJobSummaryList LabelingJobSummaryList `json:"labelingJobSummaryList" xml:"LabelingJobSummaryList"`
 	NextToken              string                 `json:"nextToken" xml:"NextToken"`
+}
+
+type ListLeaderboardsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListLeaderboardsResponse struct {
+	Items     LeaderboardSummaryList `json:"items" xml:"Items"`
+	NextToken string                 `json:"nextToken" xml:"NextToken"`
 }
 
 type ListLineageGroupsRequest struct {
@@ -6317,6 +7920,32 @@ type ListModelMetadataRequest struct {
 type ListModelMetadataResponse struct {
 	ModelMetadataSummaries ModelMetadataSummaries `json:"modelMetadataSummaries" xml:"ModelMetadataSummaries"`
 	NextToken              string                 `json:"nextToken" xml:"NextToken"`
+}
+
+type ListModelMonitorConfigsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	TargetName string `json:"targetName" xml:"TargetName"`
+	TargetType string `json:"targetType" xml:"TargetType"`
+}
+
+type ListModelMonitorConfigsResponse struct {
+	ModelMonitorConfigSummaries ModelMonitorConfigSummaryList `json:"modelMonitorConfigSummaries" xml:"ModelMonitorConfigSummaries"`
+	NextToken                   string                        `json:"nextToken" xml:"NextToken"`
+}
+
+type ListModelMonitorExecutionsRequest struct {
+	MaxResults                  int32     `json:"maxResults" xml:"MaxResults"`
+	ModelMonitorConfigNameOrArn string    `json:"modelMonitorConfigNameOrArn" xml:"ModelMonitorConfigNameOrArn"`
+	NextToken                   string    `json:"nextToken" xml:"NextToken"`
+	ScheduledAfter              time.Time `json:"scheduledAfter" xml:"ScheduledAfter"`
+	ScheduledBefore             time.Time `json:"scheduledBefore" xml:"ScheduledBefore"`
+	StatusEquals                string    `json:"statusEquals" xml:"StatusEquals"`
+}
+
+type ListModelMonitorExecutionsResponse struct {
+	ModelMonitorExecutionSummaries ModelMonitorExecutionSummaryList `json:"modelMonitorExecutionSummaries" xml:"ModelMonitorExecutionSummaries"`
+	NextToken                      string                           `json:"nextToken" xml:"NextToken"`
 }
 
 type ListModelPackageGroupsInput struct {
@@ -6536,13 +8165,14 @@ type ListPipelineExecutionStepsResponse struct {
 }
 
 type ListPipelineExecutionsRequest struct {
-	CreatedAfter  time.Time `json:"createdAfter" xml:"CreatedAfter"`
-	CreatedBefore time.Time `json:"createdBefore" xml:"CreatedBefore"`
-	MaxResults    int32     `json:"maxResults" xml:"MaxResults"`
-	NextToken     string    `json:"nextToken" xml:"NextToken"`
-	PipelineName  string    `json:"pipelineName" xml:"PipelineName"`
-	SortBy        string    `json:"sortBy" xml:"SortBy"`
-	SortOrder     string    `json:"sortOrder" xml:"SortOrder"`
+	CreatedAfter         time.Time `json:"createdAfter" xml:"CreatedAfter"`
+	CreatedBefore        time.Time `json:"createdBefore" xml:"CreatedBefore"`
+	MaxResults           int32     `json:"maxResults" xml:"MaxResults"`
+	NextToken            string    `json:"nextToken" xml:"NextToken"`
+	PipelineName         string    `json:"pipelineName" xml:"PipelineName"`
+	PipelineVersionAlias string    `json:"pipelineVersionAlias" xml:"PipelineVersionAlias"`
+	SortBy               string    `json:"sortBy" xml:"SortBy"`
+	SortOrder            string    `json:"sortOrder" xml:"SortOrder"`
 }
 
 type ListPipelineExecutionsResponse struct {
@@ -6578,6 +8208,7 @@ type ListPipelineVersionsResponse struct {
 type ListPipelinesRequest struct {
 	CreatedAfter       time.Time `json:"createdAfter" xml:"CreatedAfter"`
 	CreatedBefore      time.Time `json:"createdBefore" xml:"CreatedBefore"`
+	ManagedBy          string    `json:"managedBy" xml:"ManagedBy"`
 	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
 	NextToken          string    `json:"nextToken" xml:"NextToken"`
 	PipelineNamePrefix string    `json:"pipelineNamePrefix" xml:"PipelineNamePrefix"`
@@ -6614,6 +8245,7 @@ type ListProjectsInput struct {
 	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
 	NameContains       string    `json:"nameContains" xml:"NameContains"`
 	NextToken          string    `json:"nextToken" xml:"NextToken"`
+	ProjectType        string    `json:"projectType" xml:"ProjectType"`
 	SortBy             string    `json:"sortBy" xml:"SortBy"`
 	SortOrder          string    `json:"sortOrder" xml:"SortOrder"`
 }
@@ -6754,6 +8386,20 @@ type ListTrainingPlansResponse struct {
 	TrainingPlanSummaries TrainingPlanSummaries `json:"trainingPlanSummaries" xml:"TrainingPlanSummaries"`
 }
 
+type ListTrainingSessionsRequest struct {
+	CreationTimeAfter  time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
+	CreationTimeBefore time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
+	MaxResults         int32     `json:"maxResults" xml:"MaxResults"`
+	NameContains       string    `json:"nameContains" xml:"NameContains"`
+	NextToken          string    `json:"nextToken" xml:"NextToken"`
+	StatusEquals       string    `json:"statusEquals" xml:"StatusEquals"`
+}
+
+type ListTrainingSessionsResponse struct {
+	NextToken                string                   `json:"nextToken" xml:"NextToken"`
+	TrainingSessionSummaries TrainingSessionSummaries `json:"trainingSessionSummaries" xml:"TrainingSessionSummaries"`
+}
+
 type ListTransformJobsRequest struct {
 	CreationTimeAfter      time.Time `json:"creationTimeAfter" xml:"CreationTimeAfter"`
 	CreationTimeBefore     time.Time `json:"creationTimeBefore" xml:"CreationTimeBefore"`
@@ -6856,9 +8502,18 @@ type ListWorkteamsResponse struct {
 	Workteams Workteams `json:"workteams" xml:"Workteams"`
 }
 
+type LoraConfig struct {
+	Alpha int32 `json:"alpha" xml:"Alpha"`
+	Rank  int32 `json:"rank" xml:"Rank"`
+}
+
 type MLflowConfiguration struct {
 	MlflowExperimentName string `json:"mlflowExperimentName" xml:"MlflowExperimentName"`
 	MlflowResourceArn    string `json:"mlflowResourceArn" xml:"MlflowResourceArn"`
+}
+
+type ManagedConfiguration struct {
+	ManagedStorageType string `json:"managedStorageType" xml:"ManagedStorageType"`
 }
 
 type MemberDefinition struct {
@@ -6892,8 +8547,14 @@ type MetricDefinition struct {
 }
 
 type MetricsConfig struct {
+	EnableDetailedObservability     bool  `json:"enableDetailedObservability" xml:"EnableDetailedObservability"`
 	EnableEnhancedMetrics           bool  `json:"enableEnhancedMetrics" xml:"EnableEnhancedMetrics"`
 	MetricPublishFrequencyInSeconds int32 `json:"metricPublishFrequencyInSeconds" xml:"MetricPublishFrequencyInSeconds"`
+}
+
+type MetricsEndpoint struct {
+	MetricPublishFrequencyInSeconds int32  `json:"metricPublishFrequencyInSeconds" xml:"MetricPublishFrequencyInSeconds"`
+	MetricsEndpointPath             string `json:"metricsEndpointPath" xml:"MetricsEndpointPath"`
 }
 
 type MetricsSource struct {
@@ -7165,6 +8826,45 @@ type ModelMetrics struct {
 	ModelQuality     *ModelQuality     `json:"modelQuality" xml:"ModelQuality"`
 }
 
+type ModelMonitorConfigSummary struct {
+	CreatedAt              time.Time           `json:"createdAt" xml:"CreatedAt"`
+	ModelMonitorConfigArn  string              `json:"modelMonitorConfigArn" xml:"ModelMonitorConfigArn"`
+	ModelMonitorConfigName string              `json:"modelMonitorConfigName" xml:"ModelMonitorConfigName"`
+	Status                 string              `json:"status" xml:"Status"`
+	Target                 *ModelMonitorTarget `json:"target" xml:"Target"`
+}
+
+type ModelMonitorExecutionSummary struct {
+	EndedAt       time.Time `json:"endedAt" xml:"EndedAt"`
+	ReasonCode    string    `json:"reasonCode" xml:"ReasonCode"`
+	ScheduledAt   time.Time `json:"scheduledAt" xml:"ScheduledAt"`
+	StartedAt     time.Time `json:"startedAt" xml:"StartedAt"`
+	Status        string    `json:"status" xml:"Status"`
+	TracesSampled int64     `json:"tracesSampled" xml:"TracesSampled"`
+}
+
+type ModelMonitorSampling struct {
+	MaxRecords         int32   `json:"maxRecords" xml:"MaxRecords"`
+	SamplingPercentage float64 `json:"samplingPercentage" xml:"SamplingPercentage"`
+}
+
+type ModelMonitorScheduleConfig struct {
+	ScheduleExpression string `json:"scheduleExpression" xml:"ScheduleExpression"`
+}
+
+type ModelMonitorScorerStat struct {
+	EvaluatorArn               string `json:"evaluatorArn" xml:"EvaluatorArn"`
+	FailureKind                string `json:"failureKind" xml:"FailureKind"`
+	ScorerInvocationsFailed    int64  `json:"scorerInvocationsFailed" xml:"ScorerInvocationsFailed"`
+	ScorerInvocationsRun       int64  `json:"scorerInvocationsRun" xml:"ScorerInvocationsRun"`
+	ScorerInvocationsSucceeded int64  `json:"scorerInvocationsSucceeded" xml:"ScorerInvocationsSucceeded"`
+}
+
+type ModelMonitorTarget struct {
+	TargetName string `json:"targetName" xml:"TargetName"`
+	TargetType string `json:"targetType" xml:"TargetType"`
+}
+
 type ModelPackage struct {
 	AdditionalInferenceSpecifications AdditionalInferenceSpecifications    `json:"additionalInferenceSpecifications" xml:"AdditionalInferenceSpecifications"`
 	ApprovalDescription               string                               `json:"approvalDescription" xml:"ApprovalDescription"`
@@ -7206,21 +8906,22 @@ type ModelPackageConfig struct {
 }
 
 type ModelPackageContainerDefinition struct {
-	AdditionalS3DataSource *AdditionalS3DataSource `json:"additionalS3DataSource" xml:"AdditionalS3DataSource"`
-	BaseModel              *BaseModel              `json:"baseModel" xml:"BaseModel"`
-	ContainerHostname      string                  `json:"containerHostname" xml:"ContainerHostname"`
-	Environment            EnvironmentMap          `json:"environment" xml:"Environment"`
-	Framework              string                  `json:"framework" xml:"Framework"`
-	FrameworkVersion       string                  `json:"frameworkVersion" xml:"FrameworkVersion"`
-	Image                  string                  `json:"image" xml:"Image"`
-	ImageDigest            string                  `json:"imageDigest" xml:"ImageDigest"`
-	IsCheckpoint           bool                    `json:"isCheckpoint" xml:"IsCheckpoint"`
-	ModelDataETag          string                  `json:"modelDataETag" xml:"ModelDataETag"`
-	ModelDataSource        *ModelDataSource        `json:"modelDataSource" xml:"ModelDataSource"`
-	ModelDataUrl           string                  `json:"modelDataUrl" xml:"ModelDataUrl"`
-	ModelInput             *ModelInput             `json:"modelInput" xml:"ModelInput"`
-	NearestModelName       string                  `json:"nearestModelName" xml:"NearestModelName"`
-	ProductId              string                  `json:"productId" xml:"ProductId"`
+	AdditionalModelDataSources AdditionalModelDataSources `json:"additionalModelDataSources" xml:"AdditionalModelDataSources"`
+	AdditionalS3DataSource     *AdditionalS3DataSource    `json:"additionalS3DataSource" xml:"AdditionalS3DataSource"`
+	BaseModel                  *BaseModel                 `json:"baseModel" xml:"BaseModel"`
+	ContainerHostname          string                     `json:"containerHostname" xml:"ContainerHostname"`
+	Environment                EnvironmentMap             `json:"environment" xml:"Environment"`
+	Framework                  string                     `json:"framework" xml:"Framework"`
+	FrameworkVersion           string                     `json:"frameworkVersion" xml:"FrameworkVersion"`
+	Image                      string                     `json:"image" xml:"Image"`
+	ImageDigest                string                     `json:"imageDigest" xml:"ImageDigest"`
+	IsCheckpoint               bool                       `json:"isCheckpoint" xml:"IsCheckpoint"`
+	ModelDataETag              string                     `json:"modelDataETag" xml:"ModelDataETag"`
+	ModelDataSource            *ModelDataSource           `json:"modelDataSource" xml:"ModelDataSource"`
+	ModelDataUrl               string                     `json:"modelDataUrl" xml:"ModelDataUrl"`
+	ModelInput                 *ModelInput                `json:"modelInput" xml:"ModelInput"`
+	NearestModelName           string                     `json:"nearestModelName" xml:"NearestModelName"`
+	ProductId                  string                     `json:"productId" xml:"ProductId"`
 }
 
 type ModelPackageGroup struct {
@@ -7234,11 +8935,12 @@ type ModelPackageGroup struct {
 }
 
 type ModelPackageGroupSummary struct {
-	CreationTime                 time.Time `json:"creationTime" xml:"CreationTime"`
-	ModelPackageGroupArn         string    `json:"modelPackageGroupArn" xml:"ModelPackageGroupArn"`
-	ModelPackageGroupDescription string    `json:"modelPackageGroupDescription" xml:"ModelPackageGroupDescription"`
-	ModelPackageGroupName        string    `json:"modelPackageGroupName" xml:"ModelPackageGroupName"`
-	ModelPackageGroupStatus      string    `json:"modelPackageGroupStatus" xml:"ModelPackageGroupStatus"`
+	CreationTime                 time.Time             `json:"creationTime" xml:"CreationTime"`
+	ManagedConfiguration         *ManagedConfiguration `json:"managedConfiguration" xml:"ManagedConfiguration"`
+	ModelPackageGroupArn         string                `json:"modelPackageGroupArn" xml:"ModelPackageGroupArn"`
+	ModelPackageGroupDescription string                `json:"modelPackageGroupDescription" xml:"ModelPackageGroupDescription"`
+	ModelPackageGroupName        string                `json:"modelPackageGroupName" xml:"ModelPackageGroupName"`
+	ModelPackageGroupStatus      string                `json:"modelPackageGroupStatus" xml:"ModelPackageGroupStatus"`
 }
 
 type ModelPackageModelCard struct {
@@ -7527,8 +9229,42 @@ type MonitoringStoppingCondition struct {
 	MaxRuntimeInSeconds int32 `json:"maxRuntimeInSeconds" xml:"MaxRuntimeInSeconds"`
 }
 
+type MoveClusterNodeLogicalIdsError struct {
+	Code          string `json:"code" xml:"Code"`
+	Message       string `json:"message" xml:"Message"`
+	NodeLogicalId string `json:"nodeLogicalId" xml:"NodeLogicalId"`
+}
+
+type MoveClusterNodesError struct {
+	Code    string `json:"code" xml:"Code"`
+	Message string `json:"message" xml:"Message"`
+	NodeId  string `json:"nodeId" xml:"NodeId"`
+}
+
+type MoveClusterNodesRequest struct {
+	ClientToken             string                    `json:"clientToken" xml:"ClientToken"`
+	InstanceCount           int32                     `json:"instanceCount" xml:"InstanceCount"`
+	NodeIds                 MoveClusterNodeIds        `json:"nodeIds" xml:"NodeIds"`
+	NodeLogicalIds          MoveClusterNodeLogicalIds `json:"nodeLogicalIds" xml:"NodeLogicalIds"`
+	SourceClusterArn        string                    `json:"sourceClusterArn" xml:"SourceClusterArn"`
+	SourceInstanceGroupName string                    `json:"sourceInstanceGroupName" xml:"SourceInstanceGroupName"`
+	TargetClusterArn        string                    `json:"targetClusterArn" xml:"TargetClusterArn"`
+	TargetInstanceGroupName string                    `json:"targetInstanceGroupName" xml:"TargetInstanceGroupName"`
+}
+
+type MoveClusterNodesResponse struct {
+	Failed                   MoveClusterNodesErrorList          `json:"failed" xml:"Failed"`
+	FailedNodeLogicalIds     MoveClusterNodeLogicalIdsErrorList `json:"failedNodeLogicalIds" xml:"FailedNodeLogicalIds"`
+	Successful               MoveClusterNodeIds                 `json:"successful" xml:"Successful"`
+	SuccessfulNodeLogicalIds MoveClusterNodeLogicalIds          `json:"successfulNodeLogicalIds" xml:"SuccessfulNodeLogicalIds"`
+}
+
 type MultiModelConfig struct {
 	ModelCacheSetting string `json:"modelCacheSetting" xml:"ModelCacheSetting"`
+}
+
+type NcclMetrics struct {
+	MetricLevel string `json:"metricLevel" xml:"MetricLevel"`
 }
 
 type NeoVpcConfig struct {
@@ -7547,10 +9283,16 @@ type NetworkConfig struct {
 	VpcConfig                             *VpcConfig `json:"vpcConfig" xml:"VpcConfig"`
 }
 
+type NetworkMetrics struct {
+	MetricLevel string `json:"metricLevel" xml:"MetricLevel"`
+}
+
 type NodeAdditionResult struct {
-	InstanceGroupName string `json:"instanceGroupName" xml:"InstanceGroupName"`
-	NodeLogicalId     string `json:"nodeLogicalId" xml:"NodeLogicalId"`
-	Status            string `json:"status" xml:"Status"`
+	AvailabilityZones ClusterAvailabilityZones `json:"availabilityZones" xml:"AvailabilityZones"`
+	InstanceGroupName string                   `json:"instanceGroupName" xml:"InstanceGroupName"`
+	InstanceTypes     ClusterInstanceTypes     `json:"instanceTypes" xml:"InstanceTypes"`
+	NodeLogicalId     string                   `json:"nodeLogicalId" xml:"NodeLogicalId"`
+	Status            string                   `json:"status" xml:"Status"`
 }
 
 type NotebookInstanceLifecycleConfigSummary struct {
@@ -7636,6 +9378,7 @@ type OnlineStoreConfig struct {
 }
 
 type OnlineStoreConfigUpdate struct {
+	StorageType string       `json:"storageType" xml:"StorageType"`
 	TtlDuration *TtlDuration `json:"ttlDuration" xml:"TtlDuration"`
 }
 
@@ -7748,10 +9491,15 @@ type ParentHyperParameterTuningJob struct {
 }
 
 type PartnerAppConfig struct {
-	AdminUsers            PartnerAppAdminUserList   `json:"adminUsers" xml:"AdminUsers"`
-	Arguments             PartnerAppArguments       `json:"arguments" xml:"Arguments"`
-	AssignedGroupPatterns AssignedGroupPatternsList `json:"assignedGroupPatterns" xml:"AssignedGroupPatterns"`
-	RoleGroupAssignments  RoleGroupAssignmentsList  `json:"roleGroupAssignments" xml:"RoleGroupAssignments"`
+	AdminUsers               PartnerAppAdminUserList             `json:"adminUsers" xml:"AdminUsers"`
+	Arguments                PartnerAppArguments                 `json:"arguments" xml:"Arguments"`
+	AssignedGroupPatterns    AssignedGroupPatternsList           `json:"assignedGroupPatterns" xml:"AssignedGroupPatterns"`
+	EventBridgeConfiguration *PartnerAppEventBridgeConfiguration `json:"eventBridgeConfiguration" xml:"EventBridgeConfiguration"`
+	RoleGroupAssignments     RoleGroupAssignmentsList            `json:"roleGroupAssignments" xml:"RoleGroupAssignments"`
+}
+
+type PartnerAppEventBridgeConfiguration struct {
+	EventBusName string `json:"eventBusName" xml:"EventBusName"`
 }
 
 type PartnerAppMaintenanceConfig struct {
@@ -7774,19 +9522,21 @@ type PendingDeploymentSummary struct {
 }
 
 type PendingProductionVariantSummary struct {
-	AcceleratorType         string                                   `json:"acceleratorType" xml:"AcceleratorType"`
-	CurrentInstanceCount    int32                                    `json:"currentInstanceCount" xml:"CurrentInstanceCount"`
-	CurrentServerlessConfig *ProductionVariantServerlessConfig       `json:"currentServerlessConfig" xml:"CurrentServerlessConfig"`
-	CurrentWeight           float32                                  `json:"currentWeight" xml:"CurrentWeight"`
-	DeployedImages          DeployedImages                           `json:"deployedImages" xml:"DeployedImages"`
-	DesiredInstanceCount    int32                                    `json:"desiredInstanceCount" xml:"DesiredInstanceCount"`
-	DesiredServerlessConfig *ProductionVariantServerlessConfig       `json:"desiredServerlessConfig" xml:"DesiredServerlessConfig"`
-	DesiredWeight           float32                                  `json:"desiredWeight" xml:"DesiredWeight"`
-	InstanceType            string                                   `json:"instanceType" xml:"InstanceType"`
-	ManagedInstanceScaling  *ProductionVariantManagedInstanceScaling `json:"managedInstanceScaling" xml:"ManagedInstanceScaling"`
-	RoutingConfig           *ProductionVariantRoutingConfig          `json:"routingConfig" xml:"RoutingConfig"`
-	VariantName             string                                   `json:"variantName" xml:"VariantName"`
-	VariantStatus           ProductionVariantStatusList              `json:"variantStatus" xml:"VariantStatus"`
+	AcceleratorPartitionLayouts AcceleratorPartitionLayouts              `json:"acceleratorPartitionLayouts" xml:"AcceleratorPartitionLayouts"`
+	AcceleratorType             string                                   `json:"acceleratorType" xml:"AcceleratorType"`
+	CurrentInstanceCount        int32                                    `json:"currentInstanceCount" xml:"CurrentInstanceCount"`
+	CurrentServerlessConfig     *ProductionVariantServerlessConfig       `json:"currentServerlessConfig" xml:"CurrentServerlessConfig"`
+	CurrentWeight               float32                                  `json:"currentWeight" xml:"CurrentWeight"`
+	DeployedImages              DeployedImages                           `json:"deployedImages" xml:"DeployedImages"`
+	DesiredInstanceCount        int32                                    `json:"desiredInstanceCount" xml:"DesiredInstanceCount"`
+	DesiredServerlessConfig     *ProductionVariantServerlessConfig       `json:"desiredServerlessConfig" xml:"DesiredServerlessConfig"`
+	DesiredWeight               float32                                  `json:"desiredWeight" xml:"DesiredWeight"`
+	InstancePools               InstancePoolSummaryList                  `json:"instancePools" xml:"InstancePools"`
+	InstanceType                string                                   `json:"instanceType" xml:"InstanceType"`
+	ManagedInstanceScaling      *ProductionVariantManagedInstanceScaling `json:"managedInstanceScaling" xml:"ManagedInstanceScaling"`
+	RoutingConfig               *ProductionVariantRoutingConfig          `json:"routingConfig" xml:"RoutingConfig"`
+	VariantName                 string                                   `json:"variantName" xml:"VariantName"`
+	VariantStatus               ProductionVariantStatusList              `json:"variantStatus" xml:"VariantStatus"`
 }
 
 type Phase struct {
@@ -7841,6 +9591,7 @@ type PipelineExecutionStep struct {
 	CacheHitResult           *CacheHitResult                `json:"cacheHitResult" xml:"CacheHitResult"`
 	EndTime                  time.Time                      `json:"endTime" xml:"EndTime"`
 	FailureReason            string                         `json:"failureReason" xml:"FailureReason"`
+	IterationContext         *IterationContext              `json:"iterationContext" xml:"IterationContext"`
 	Metadata                 *PipelineExecutionStepMetadata `json:"metadata" xml:"Metadata"`
 	SelectiveExecutionResult *SelectiveExecutionResult      `json:"selectiveExecutionResult" xml:"SelectiveExecutionResult"`
 	StartTime                time.Time                      `json:"startTime" xml:"StartTime"`
@@ -7851,6 +9602,7 @@ type PipelineExecutionStep struct {
 }
 
 type PipelineExecutionStepMetadata struct {
+	Athena                            *AthenaStepMetadata                        `json:"athena" xml:"Athena"`
 	AutoMLJob                         *AutoMLJobStepMetadata                     `json:"autoMLJob" xml:"AutoMLJob"`
 	BedrockCustomModel                *BedrockCustomModelMetadata                `json:"bedrockCustomModel" xml:"BedrockCustomModel"`
 	BedrockCustomModelDeployment      *BedrockCustomModelDeploymentMetadata      `json:"bedrockCustomModelDeployment" xml:"BedrockCustomModelDeployment"`
@@ -7858,12 +9610,17 @@ type PipelineExecutionStepMetadata struct {
 	BedrockProvisionedModelThroughput *BedrockProvisionedModelThroughputMetadata `json:"bedrockProvisionedModelThroughput" xml:"BedrockProvisionedModelThroughput"`
 	Callback                          *CallbackStepMetadata                      `json:"callback" xml:"Callback"`
 	ClarifyCheck                      *ClarifyCheckStepMetadata                  `json:"clarifyCheck" xml:"ClarifyCheck"`
+	Cleanup                           *CleanupStepMetadata                       `json:"cleanup" xml:"Cleanup"`
 	Condition                         *ConditionStepMetadata                     `json:"condition" xml:"Condition"`
 	EMR                               *EMRStepMetadata                           `json:"eMR" xml:"EMR"`
+	EMRServerless                     *EMRServerlessStepMetadata                 `json:"eMRServerless" xml:"EMRServerless"`
 	Endpoint                          *EndpointStepMetadata                      `json:"endpoint" xml:"Endpoint"`
 	EndpointConfig                    *EndpointConfigStepMetadata                `json:"endpointConfig" xml:"EndpointConfig"`
 	Fail                              *FailStepMetadata                          `json:"fail" xml:"Fail"`
+	ForEach                           *ForEachStepMetadata                       `json:"forEach" xml:"ForEach"`
+	HubContent                        *HubContentStepMetadata                    `json:"hubContent" xml:"HubContent"`
 	InferenceComponent                *InferenceComponentMetadata                `json:"inferenceComponent" xml:"InferenceComponent"`
+	Job                               *JobStepMetadata                           `json:"job" xml:"Job"`
 	Lambda                            *LambdaStepMetadata                        `json:"lambda" xml:"Lambda"`
 	Lineage                           *LineageMetadata                           `json:"lineage" xml:"Lineage"`
 	Model                             *ModelStepMetadata                         `json:"model" xml:"Model"`
@@ -7876,12 +9633,13 @@ type PipelineExecutionStepMetadata struct {
 }
 
 type PipelineExecutionSummary struct {
-	PipelineExecutionArn           string    `json:"pipelineExecutionArn" xml:"PipelineExecutionArn"`
-	PipelineExecutionDescription   string    `json:"pipelineExecutionDescription" xml:"PipelineExecutionDescription"`
-	PipelineExecutionDisplayName   string    `json:"pipelineExecutionDisplayName" xml:"PipelineExecutionDisplayName"`
-	PipelineExecutionFailureReason string    `json:"pipelineExecutionFailureReason" xml:"PipelineExecutionFailureReason"`
-	PipelineExecutionStatus        string    `json:"pipelineExecutionStatus" xml:"PipelineExecutionStatus"`
-	StartTime                      time.Time `json:"startTime" xml:"StartTime"`
+	PipelineExecutionArn           string                   `json:"pipelineExecutionArn" xml:"PipelineExecutionArn"`
+	PipelineExecutionDescription   string                   `json:"pipelineExecutionDescription" xml:"PipelineExecutionDescription"`
+	PipelineExecutionDisplayName   string                   `json:"pipelineExecutionDisplayName" xml:"PipelineExecutionDisplayName"`
+	PipelineExecutionFailureReason string                   `json:"pipelineExecutionFailureReason" xml:"PipelineExecutionFailureReason"`
+	PipelineExecutionStatus        string                   `json:"pipelineExecutionStatus" xml:"PipelineExecutionStatus"`
+	PipelineVersionAliases         PipelineVersionAliasList `json:"pipelineVersionAliases" xml:"PipelineVersionAliases"`
+	StartTime                      time.Time                `json:"startTime" xml:"StartTime"`
 }
 
 type PipelineExperimentConfig struct {
@@ -7901,26 +9659,28 @@ type PipelineSummary struct {
 }
 
 type PipelineVersion struct {
-	CreatedBy                                *UserContext `json:"createdBy" xml:"CreatedBy"`
-	CreationTime                             time.Time    `json:"creationTime" xml:"CreationTime"`
-	LastExecutedPipelineExecutionArn         string       `json:"lastExecutedPipelineExecutionArn" xml:"LastExecutedPipelineExecutionArn"`
-	LastExecutedPipelineExecutionDisplayName string       `json:"lastExecutedPipelineExecutionDisplayName" xml:"LastExecutedPipelineExecutionDisplayName"`
-	LastExecutedPipelineExecutionStatus      string       `json:"lastExecutedPipelineExecutionStatus" xml:"LastExecutedPipelineExecutionStatus"`
-	LastModifiedBy                           *UserContext `json:"lastModifiedBy" xml:"LastModifiedBy"`
-	LastModifiedTime                         time.Time    `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	PipelineArn                              string       `json:"pipelineArn" xml:"PipelineArn"`
-	PipelineVersionDescription               string       `json:"pipelineVersionDescription" xml:"PipelineVersionDescription"`
-	PipelineVersionDisplayName               string       `json:"pipelineVersionDisplayName" xml:"PipelineVersionDisplayName"`
-	PipelineVersionId                        int64        `json:"pipelineVersionId" xml:"PipelineVersionId"`
+	CreatedBy                                *UserContext             `json:"createdBy" xml:"CreatedBy"`
+	CreationTime                             time.Time                `json:"creationTime" xml:"CreationTime"`
+	LastExecutedPipelineExecutionArn         string                   `json:"lastExecutedPipelineExecutionArn" xml:"LastExecutedPipelineExecutionArn"`
+	LastExecutedPipelineExecutionDisplayName string                   `json:"lastExecutedPipelineExecutionDisplayName" xml:"LastExecutedPipelineExecutionDisplayName"`
+	LastExecutedPipelineExecutionStatus      string                   `json:"lastExecutedPipelineExecutionStatus" xml:"LastExecutedPipelineExecutionStatus"`
+	LastModifiedBy                           *UserContext             `json:"lastModifiedBy" xml:"LastModifiedBy"`
+	LastModifiedTime                         time.Time                `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	PipelineArn                              string                   `json:"pipelineArn" xml:"PipelineArn"`
+	PipelineVersionAliases                   PipelineVersionAliasList `json:"pipelineVersionAliases" xml:"PipelineVersionAliases"`
+	PipelineVersionDescription               string                   `json:"pipelineVersionDescription" xml:"PipelineVersionDescription"`
+	PipelineVersionDisplayName               string                   `json:"pipelineVersionDisplayName" xml:"PipelineVersionDisplayName"`
+	PipelineVersionId                        int64                    `json:"pipelineVersionId" xml:"PipelineVersionId"`
 }
 
 type PipelineVersionSummary struct {
-	CreationTime                      time.Time `json:"creationTime" xml:"CreationTime"`
-	LastExecutionPipelineExecutionArn string    `json:"lastExecutionPipelineExecutionArn" xml:"LastExecutionPipelineExecutionArn"`
-	PipelineArn                       string    `json:"pipelineArn" xml:"PipelineArn"`
-	PipelineVersionDescription        string    `json:"pipelineVersionDescription" xml:"PipelineVersionDescription"`
-	PipelineVersionDisplayName        string    `json:"pipelineVersionDisplayName" xml:"PipelineVersionDisplayName"`
-	PipelineVersionId                 int64     `json:"pipelineVersionId" xml:"PipelineVersionId"`
+	CreationTime                      time.Time                `json:"creationTime" xml:"CreationTime"`
+	LastExecutionPipelineExecutionArn string                   `json:"lastExecutionPipelineExecutionArn" xml:"LastExecutionPipelineExecutionArn"`
+	PipelineArn                       string                   `json:"pipelineArn" xml:"PipelineArn"`
+	PipelineVersionAliases            PipelineVersionAliasList `json:"pipelineVersionAliases" xml:"PipelineVersionAliases"`
+	PipelineVersionDescription        string                   `json:"pipelineVersionDescription" xml:"PipelineVersionDescription"`
+	PipelineVersionDisplayName        string                   `json:"pipelineVersionDisplayName" xml:"PipelineVersionDisplayName"`
+	PipelineVersionId                 int64                    `json:"pipelineVersionId" xml:"PipelineVersionId"`
 }
 
 type PlacementSpecification struct {
@@ -7930,6 +9690,11 @@ type PlacementSpecification struct {
 
 type PredefinedMetricSpecification struct {
 	PredefinedMetricType string `json:"predefinedMetricType" xml:"PredefinedMetricType"`
+}
+
+type PrefixAwareRoutingConfig struct {
+	ConcurrencyThreshold int32 `json:"concurrencyThreshold" xml:"ConcurrencyThreshold"`
+	PrefixLength         int32 `json:"prefixLength" xml:"PrefixLength"`
 }
 
 type PresignedUrlAccessConfig struct {
@@ -7943,10 +9708,13 @@ type PriorityClass struct {
 }
 
 type ProcessingClusterConfig struct {
-	InstanceCount  int32  `json:"instanceCount" xml:"InstanceCount"`
-	InstanceType   string `json:"instanceType" xml:"InstanceType"`
-	VolumeKmsKeyId string `json:"volumeKmsKeyId" xml:"VolumeKmsKeyId"`
-	VolumeSizeInGB int32  `json:"volumeSizeInGB" xml:"VolumeSizeInGB"`
+	InstanceCount         int32                            `json:"instanceCount" xml:"InstanceCount"`
+	InstancePreferences   ProcessingInstancePreferenceList `json:"instancePreferences" xml:"InstancePreferences"`
+	InstanceType          string                           `json:"instanceType" xml:"InstanceType"`
+	SelectedInstanceCount int32                            `json:"selectedInstanceCount" xml:"SelectedInstanceCount"`
+	SelectedInstanceType  string                           `json:"selectedInstanceType" xml:"SelectedInstanceType"`
+	VolumeKmsKeyId        string                           `json:"volumeKmsKeyId" xml:"VolumeKmsKeyId"`
+	VolumeSizeInGB        int32                            `json:"volumeSizeInGB" xml:"VolumeSizeInGB"`
 }
 
 type ProcessingFeatureStoreOutput struct {
@@ -7958,6 +9726,11 @@ type ProcessingInput struct {
 	DatasetDefinition *DatasetDefinition `json:"datasetDefinition" xml:"DatasetDefinition"`
 	InputName         string             `json:"inputName" xml:"InputName"`
 	S3Input           *ProcessingS3Input `json:"s3Input" xml:"S3Input"`
+}
+
+type ProcessingInstancePreference struct {
+	InstanceCount int32  `json:"instanceCount" xml:"InstanceCount"`
+	InstanceType  string `json:"instanceType" xml:"InstanceType"`
 }
 
 type ProcessingJob struct {
@@ -8036,6 +9809,7 @@ type ProcessingStoppingCondition struct {
 }
 
 type ProductionVariant struct {
+	AcceleratorPartitionLayouts                 AcceleratorPartitionLayouts                 `json:"acceleratorPartitionLayouts" xml:"AcceleratorPartitionLayouts"`
 	AcceleratorType                             string                                      `json:"acceleratorType" xml:"AcceleratorType"`
 	CapacityReservationConfig                   *ProductionVariantCapacityReservationConfig `json:"capacityReservationConfig" xml:"CapacityReservationConfig"`
 	ContainerStartupHealthCheckTimeoutInSeconds int32                                       `json:"containerStartupHealthCheckTimeoutInSeconds" xml:"ContainerStartupHealthCheckTimeoutInSeconds"`
@@ -8044,12 +9818,14 @@ type ProductionVariant struct {
 	InferenceAmiVersion                         string                                      `json:"inferenceAmiVersion" xml:"InferenceAmiVersion"`
 	InitialInstanceCount                        int32                                       `json:"initialInstanceCount" xml:"InitialInstanceCount"`
 	InitialVariantWeight                        float32                                     `json:"initialVariantWeight" xml:"InitialVariantWeight"`
+	InstancePools                               InstancePoolList                            `json:"instancePools" xml:"InstancePools"`
 	InstanceType                                string                                      `json:"instanceType" xml:"InstanceType"`
 	ManagedInstanceScaling                      *ProductionVariantManagedInstanceScaling    `json:"managedInstanceScaling" xml:"ManagedInstanceScaling"`
 	ModelDataDownloadTimeoutInSeconds           int32                                       `json:"modelDataDownloadTimeoutInSeconds" xml:"ModelDataDownloadTimeoutInSeconds"`
 	ModelName                                   string                                      `json:"modelName" xml:"ModelName"`
 	RoutingConfig                               *ProductionVariantRoutingConfig             `json:"routingConfig" xml:"RoutingConfig"`
 	ServerlessConfig                            *ProductionVariantServerlessConfig          `json:"serverlessConfig" xml:"ServerlessConfig"`
+	VariantInstanceProvisionTimeoutInSeconds    int32                                       `json:"variantInstanceProvisionTimeoutInSeconds" xml:"VariantInstanceProvisionTimeoutInSeconds"`
 	VariantName                                 string                                      `json:"variantName" xml:"VariantName"`
 	VolumeSizeInGB                              int32                                       `json:"volumeSizeInGB" xml:"VolumeSizeInGB"`
 }
@@ -8087,7 +9863,8 @@ type ProductionVariantManagedInstanceScalingScaleInPolicy struct {
 }
 
 type ProductionVariantRoutingConfig struct {
-	RoutingStrategy string `json:"routingStrategy" xml:"RoutingStrategy"`
+	PrefixAwareRoutingConfig *PrefixAwareRoutingConfig `json:"prefixAwareRoutingConfig" xml:"PrefixAwareRoutingConfig"`
+	RoutingStrategy          string                    `json:"routingStrategy" xml:"RoutingStrategy"`
 }
 
 type ProductionVariantServerlessConfig struct {
@@ -8108,18 +9885,20 @@ type ProductionVariantStatus struct {
 }
 
 type ProductionVariantSummary struct {
-	CapacityReservationConfig *ProductionVariantCapacityReservationSummary `json:"capacityReservationConfig" xml:"CapacityReservationConfig"`
-	CurrentInstanceCount      int32                                        `json:"currentInstanceCount" xml:"CurrentInstanceCount"`
-	CurrentServerlessConfig   *ProductionVariantServerlessConfig           `json:"currentServerlessConfig" xml:"CurrentServerlessConfig"`
-	CurrentWeight             float32                                      `json:"currentWeight" xml:"CurrentWeight"`
-	DeployedImages            DeployedImages                               `json:"deployedImages" xml:"DeployedImages"`
-	DesiredInstanceCount      int32                                        `json:"desiredInstanceCount" xml:"DesiredInstanceCount"`
-	DesiredServerlessConfig   *ProductionVariantServerlessConfig           `json:"desiredServerlessConfig" xml:"DesiredServerlessConfig"`
-	DesiredWeight             float32                                      `json:"desiredWeight" xml:"DesiredWeight"`
-	ManagedInstanceScaling    *ProductionVariantManagedInstanceScaling     `json:"managedInstanceScaling" xml:"ManagedInstanceScaling"`
-	RoutingConfig             *ProductionVariantRoutingConfig              `json:"routingConfig" xml:"RoutingConfig"`
-	VariantName               string                                       `json:"variantName" xml:"VariantName"`
-	VariantStatus             ProductionVariantStatusList                  `json:"variantStatus" xml:"VariantStatus"`
+	AcceleratorPartitionLayouts AcceleratorPartitionLayouts                  `json:"acceleratorPartitionLayouts" xml:"AcceleratorPartitionLayouts"`
+	CapacityReservationConfig   *ProductionVariantCapacityReservationSummary `json:"capacityReservationConfig" xml:"CapacityReservationConfig"`
+	CurrentInstanceCount        int32                                        `json:"currentInstanceCount" xml:"CurrentInstanceCount"`
+	CurrentServerlessConfig     *ProductionVariantServerlessConfig           `json:"currentServerlessConfig" xml:"CurrentServerlessConfig"`
+	CurrentWeight               float32                                      `json:"currentWeight" xml:"CurrentWeight"`
+	DeployedImages              DeployedImages                               `json:"deployedImages" xml:"DeployedImages"`
+	DesiredInstanceCount        int32                                        `json:"desiredInstanceCount" xml:"DesiredInstanceCount"`
+	DesiredServerlessConfig     *ProductionVariantServerlessConfig           `json:"desiredServerlessConfig" xml:"DesiredServerlessConfig"`
+	DesiredWeight               float32                                      `json:"desiredWeight" xml:"DesiredWeight"`
+	InstancePools               InstancePoolSummaryList                      `json:"instancePools" xml:"InstancePools"`
+	ManagedInstanceScaling      *ProductionVariantManagedInstanceScaling     `json:"managedInstanceScaling" xml:"ManagedInstanceScaling"`
+	RoutingConfig               *ProductionVariantRoutingConfig              `json:"routingConfig" xml:"RoutingConfig"`
+	VariantName                 string                                       `json:"variantName" xml:"VariantName"`
+	VariantStatus               ProductionVariantStatusList                  `json:"variantStatus" xml:"VariantStatus"`
 }
 
 type ProfilerConfig struct {
@@ -8160,14 +9939,28 @@ type Project struct {
 	LastModifiedBy                          *UserContext                             `json:"lastModifiedBy" xml:"LastModifiedBy"`
 	LastModifiedTime                        time.Time                                `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	ProjectArn                              string                                   `json:"projectArn" xml:"ProjectArn"`
+	ProjectConfigDetails                    *ProjectConfigDetails                    `json:"projectConfigDetails" xml:"ProjectConfigDetails"`
 	ProjectDescription                      string                                   `json:"projectDescription" xml:"ProjectDescription"`
 	ProjectId                               string                                   `json:"projectId" xml:"ProjectId"`
 	ProjectName                             string                                   `json:"projectName" xml:"ProjectName"`
 	ProjectStatus                           string                                   `json:"projectStatus" xml:"ProjectStatus"`
+	ProjectType                             string                                   `json:"projectType" xml:"ProjectType"`
 	ServiceCatalogProvisionedProductDetails *ServiceCatalogProvisionedProductDetails `json:"serviceCatalogProvisionedProductDetails" xml:"ServiceCatalogProvisionedProductDetails"`
 	ServiceCatalogProvisioningDetails       *ServiceCatalogProvisioningDetails       `json:"serviceCatalogProvisioningDetails" xml:"ServiceCatalogProvisioningDetails"`
 	Tags                                    TagList                                  `json:"tags" xml:"Tags"`
 	TemplateProviderDetails                 TemplateProviderDetailList               `json:"templateProviderDetails" xml:"TemplateProviderDetails"`
+}
+
+type ProjectConfig struct {
+	LeaderboardArn   string            `json:"leaderboardArn" xml:"LeaderboardArn"`
+	RepositoryConfig *RepositoryConfig `json:"repositoryConfig" xml:"RepositoryConfig"`
+}
+
+type ProjectConfigDetails struct {
+	LeaderboardArn   string            `json:"leaderboardArn" xml:"LeaderboardArn"`
+	RepositoryConfig *RepositoryConfig `json:"repositoryConfig" xml:"RepositoryConfig"`
+	RepositoryUrl    string            `json:"repositoryUrl" xml:"RepositoryUrl"`
+	StatusMessage    string            `json:"statusMessage" xml:"StatusMessage"`
 }
 
 type ProjectSummary struct {
@@ -8177,6 +9970,7 @@ type ProjectSummary struct {
 	ProjectId          string    `json:"projectId" xml:"ProjectId"`
 	ProjectName        string    `json:"projectName" xml:"ProjectName"`
 	ProjectStatus      string    `json:"projectStatus" xml:"ProjectStatus"`
+	ProjectType        string    `json:"projectType" xml:"ProjectType"`
 }
 
 type PropertyNameQuery struct {
@@ -8194,6 +9988,15 @@ type ProvisioningParameter struct {
 
 type PublicWorkforceTaskPrice struct {
 	AmountInUsd *USD `json:"amountInUsd" xml:"AmountInUsd"`
+}
+
+type PutEndpointPolicyRequest struct {
+	EndpointName   string `json:"endpointName" xml:"EndpointName"`
+	ResourcePolicy string `json:"resourcePolicy" xml:"ResourcePolicy"`
+}
+
+type PutEndpointPolicyResponse struct {
+	EndpointArn string `json:"endpointArn" xml:"EndpointArn"`
 }
 
 type PutModelPackageGroupPolicyInput struct {
@@ -8229,13 +10032,14 @@ type QueryFilters struct {
 }
 
 type QueryLineageRequest struct {
-	Direction    string                `json:"direction" xml:"Direction"`
-	Filters      *QueryFilters         `json:"filters" xml:"Filters"`
-	IncludeEdges bool                  `json:"includeEdges" xml:"IncludeEdges"`
-	MaxDepth     int32                 `json:"maxDepth" xml:"MaxDepth"`
-	MaxResults   int32                 `json:"maxResults" xml:"MaxResults"`
-	NextToken    string                `json:"nextToken" xml:"NextToken"`
-	StartArns    QueryLineageStartArns `json:"startArns" xml:"StartArns"`
+	Direction     string                `json:"direction" xml:"Direction"`
+	Filters       *QueryFilters         `json:"filters" xml:"Filters"`
+	IncludeEdges  bool                  `json:"includeEdges" xml:"IncludeEdges"`
+	IncludeSource bool                  `json:"includeSource" xml:"IncludeSource"`
+	MaxDepth      int32                 `json:"maxDepth" xml:"MaxDepth"`
+	MaxResults    int32                 `json:"maxResults" xml:"MaxResults"`
+	NextToken     string                `json:"nextToken" xml:"NextToken"`
+	StartArns     QueryLineageStartArns `json:"startArns" xml:"StartArns"`
 }
 
 type QueryLineageResponse struct {
@@ -8385,6 +10189,21 @@ type RemoteDebugConfigForUpdate struct {
 	EnableRemoteDebug bool `json:"enableRemoteDebug" xml:"EnableRemoteDebug"`
 }
 
+type RemoveInferenceGatewayRequest struct {
+	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+	Name       string `json:"name" xml:"Name"`
+	Namespace  string `json:"namespace" xml:"Namespace"`
+}
+
+type RemoveInferenceGatewayResponse struct {
+	Arn     string                        `json:"arn" xml:"Arn"`
+	Gateway *GlobalInferenceGatewayMember `json:"gateway" xml:"Gateway"`
+	Id      string                        `json:"id" xml:"Id"`
+	Name    string                        `json:"name" xml:"Name"`
+	Status  string                        `json:"status" xml:"Status"`
+}
+
 type RenderUiTemplateRequest struct {
 	HumanTaskUiArn string          `json:"humanTaskUiArn" xml:"HumanTaskUiArn"`
 	RoleArn        string          `json:"roleArn" xml:"RoleArn"`
@@ -8410,8 +10229,13 @@ type RepositoryAuthConfig struct {
 	RepositoryCredentialsProviderArn string `json:"repositoryCredentialsProviderArn" xml:"RepositoryCredentialsProviderArn"`
 }
 
+type RepositoryConfig struct {
+	CodeCommitConfig *CodeCommitConfig `json:"codeCommitConfig" xml:"CodeCommitConfig"`
+}
+
 type ReservedCapacityOffering struct {
 	AvailabilityZone     string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId   string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	DurationHours        int64     `json:"durationHours" xml:"DurationHours"`
 	DurationMinutes      int64     `json:"durationMinutes" xml:"DurationMinutes"`
 	EndTime              time.Time `json:"endTime" xml:"EndTime"`
@@ -8427,6 +10251,7 @@ type ReservedCapacityOffering struct {
 
 type ReservedCapacitySummary struct {
 	AvailabilityZone     string    `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId   string    `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
 	DurationHours        int64     `json:"durationHours" xml:"DurationHours"`
 	DurationMinutes      int64     `json:"durationMinutes" xml:"DurationMinutes"`
 	EndTime              time.Time `json:"endTime" xml:"EndTime"`
@@ -8446,6 +10271,11 @@ type ResolvedAttributes struct {
 	ProblemType        string                       `json:"problemType" xml:"ProblemType"`
 }
 
+type ResourceAssociation struct {
+	Status         string `json:"status" xml:"Status"`
+	TargetResource string `json:"targetResource" xml:"TargetResource"`
+}
+
 type ResourceCatalog struct {
 	CreationTime        time.Time `json:"creationTime" xml:"CreationTime"`
 	Description         string    `json:"description" xml:"Description"`
@@ -8457,8 +10287,11 @@ type ResourceConfig struct {
 	InstanceCount            int32                    `json:"instanceCount" xml:"InstanceCount"`
 	InstanceGroups           InstanceGroups           `json:"instanceGroups" xml:"InstanceGroups"`
 	InstancePlacementConfig  *InstancePlacementConfig `json:"instancePlacementConfig" xml:"InstancePlacementConfig"`
+	InstancePreferences      InstancePreferenceList   `json:"instancePreferences" xml:"InstancePreferences"`
 	InstanceType             string                   `json:"instanceType" xml:"InstanceType"`
 	KeepAlivePeriodInSeconds int32                    `json:"keepAlivePeriodInSeconds" xml:"KeepAlivePeriodInSeconds"`
+	SelectedInstanceCount    int32                    `json:"selectedInstanceCount" xml:"SelectedInstanceCount"`
+	SelectedInstanceType     string                   `json:"selectedInstanceType" xml:"SelectedInstanceType"`
 	TrainingPlanArn          string                   `json:"trainingPlanArn" xml:"TrainingPlanArn"`
 	VolumeKmsKeyId           string                   `json:"volumeKmsKeyId" xml:"VolumeKmsKeyId"`
 	VolumeSizeInGB           int32                    `json:"volumeSizeInGB" xml:"VolumeSizeInGB"`
@@ -8486,6 +10319,7 @@ type ResourceSpec struct {
 	SageMakerImageArn          string `json:"sageMakerImageArn" xml:"SageMakerImageArn"`
 	SageMakerImageVersionAlias string `json:"sageMakerImageVersionAlias" xml:"SageMakerImageVersionAlias"`
 	SageMakerImageVersionArn   string `json:"sageMakerImageVersionArn" xml:"SageMakerImageVersionArn"`
+	TrainingPlanArn            string `json:"trainingPlanArn" xml:"TrainingPlanArn"`
 }
 
 type RetentionPolicy struct {
@@ -8521,6 +10355,34 @@ type RollingUpdatePolicy struct {
 	MaximumExecutionTimeoutInSeconds int32         `json:"maximumExecutionTimeoutInSeconds" xml:"MaximumExecutionTimeoutInSeconds"`
 	RollbackMaximumBatchSize         *CapacitySize `json:"rollbackMaximumBatchSize" xml:"RollbackMaximumBatchSize"`
 	WaitIntervalInSeconds            int32         `json:"waitIntervalInSeconds" xml:"WaitIntervalInSeconds"`
+}
+
+type RoutingTarget struct {
+	AsyncInferenceConfig *RoutingTargetAsyncInferenceConfig `json:"asyncInferenceConfig" xml:"AsyncInferenceConfig"`
+	Destinations         DestinationList                    `json:"destinations" xml:"Destinations"`
+	Name                 string                             `json:"name" xml:"Name"`
+	RoutingPreference    string                             `json:"routingPreference" xml:"RoutingPreference"`
+}
+
+type RoutingTargetAsyncInferenceClientConfig struct {
+	MaxTimeInBacklogSeconds int32 `json:"maxTimeInBacklogSeconds" xml:"MaxTimeInBacklogSeconds"`
+}
+
+type RoutingTargetAsyncInferenceConfig struct {
+	ClientConfig *RoutingTargetAsyncInferenceClientConfig `json:"clientConfig" xml:"ClientConfig"`
+	OutputConfig *RoutingTargetAsyncInferenceOutputConfig `json:"outputConfig" xml:"OutputConfig"`
+}
+
+type RoutingTargetAsyncInferenceNotificationConfig struct {
+	ErrorTopic   string `json:"errorTopic" xml:"ErrorTopic"`
+	SuccessTopic string `json:"successTopic" xml:"SuccessTopic"`
+}
+
+type RoutingTargetAsyncInferenceOutputConfig struct {
+	KmsKeyId           string                                         `json:"kmsKeyId" xml:"KmsKeyId"`
+	NotificationConfig *RoutingTargetAsyncInferenceNotificationConfig `json:"notificationConfig" xml:"NotificationConfig"`
+	S3FailurePath      string                                         `json:"s3FailurePath" xml:"S3FailurePath"`
+	S3OutputPath       string                                         `json:"s3OutputPath" xml:"S3OutputPath"`
 }
 
 type S3DataSource struct {
@@ -8563,6 +10425,11 @@ type S3StorageConfig struct {
 	S3Uri               string `json:"s3Uri" xml:"S3Uri"`
 }
 
+type SageMakerEndpointSource struct {
+	EndpointName string `json:"endpointName" xml:"EndpointName"`
+	VariantName  string `json:"variantName" xml:"VariantName"`
+}
+
 type ScalingPolicyMetric struct {
 	InvocationsPerInstance int32 `json:"invocationsPerInstance" xml:"InvocationsPerInstance"`
 	ModelLatency           int32 `json:"modelLatency" xml:"ModelLatency"`
@@ -8602,7 +10469,9 @@ type SearchRecord struct {
 	Experiment              *Experiment                          `json:"experiment" xml:"Experiment"`
 	FeatureGroup            *FeatureGroup                        `json:"featureGroup" xml:"FeatureGroup"`
 	FeatureMetadata         *FeatureMetadata                     `json:"featureMetadata" xml:"FeatureMetadata"`
+	HubContent              *HubContent                          `json:"hubContent" xml:"HubContent"`
 	HyperParameterTuningJob *HyperParameterTuningJobSearchEntity `json:"hyperParameterTuningJob" xml:"HyperParameterTuningJob"`
+	Job                     *Job                                 `json:"job" xml:"Job"`
 	Model                   *ModelDashboardModel                 `json:"model" xml:"Model"`
 	ModelCard               *ModelCard                           `json:"modelCard" xml:"ModelCard"`
 	ModelPackage            *ModelPackage                        `json:"modelPackage" xml:"ModelPackage"`
@@ -8698,6 +10567,7 @@ type ServerlessJobConfig struct {
 	EvaluatorArn           string `json:"evaluatorArn" xml:"EvaluatorArn"`
 	JobType                string `json:"jobType" xml:"JobType"`
 	Peft                   string `json:"peft" xml:"Peft"`
+	SequenceLength         string `json:"sequenceLength" xml:"SequenceLength"`
 }
 
 type ServiceCatalogProvisionedProductDetails struct {
@@ -8739,6 +10609,12 @@ type SharingSettings struct {
 
 type ShuffleConfig struct {
 	Seed int64 `json:"seed" xml:"Seed"`
+}
+
+type SlurmHealthMetadata struct {
+	Component string `json:"component" xml:"Component"`
+	Reason    string `json:"reason" xml:"Reason"`
+	Status    string `json:"status" xml:"Status"`
 }
 
 type SmithyUnit struct {
@@ -8826,6 +10702,15 @@ type Stairs struct {
 	UsersPerStep      int32 `json:"usersPerStep" xml:"UsersPerStep"`
 }
 
+type StartClusterHealthCheckRequest struct {
+	ClusterName                   string                        `json:"clusterName" xml:"ClusterName"`
+	DeepHealthCheckConfigurations DeepHealthCheckConfigurations `json:"deepHealthCheckConfigurations" xml:"DeepHealthCheckConfigurations"`
+}
+
+type StartClusterHealthCheckResponse struct {
+	ClusterArn string `json:"clusterArn" xml:"ClusterArn"`
+}
+
 type StartEdgeDeploymentStageRequest struct {
 	EdgeDeploymentPlanName string `json:"edgeDeploymentPlanName" xml:"EdgeDeploymentPlanName"`
 	StageName              string `json:"stageName" xml:"StageName"`
@@ -8863,7 +10748,9 @@ type StartPipelineExecutionRequest struct {
 	PipelineExecutionDisplayName string                    `json:"pipelineExecutionDisplayName" xml:"PipelineExecutionDisplayName"`
 	PipelineName                 string                    `json:"pipelineName" xml:"PipelineName"`
 	PipelineParameters           ParameterList             `json:"pipelineParameters" xml:"PipelineParameters"`
+	PipelineVersionAlias         string                    `json:"pipelineVersionAlias" xml:"PipelineVersionAlias"`
 	PipelineVersionId            int64                     `json:"pipelineVersionId" xml:"PipelineVersionId"`
+	RoleArn                      string                    `json:"roleArn" xml:"RoleArn"`
 	SelectiveExecutionConfig     *SelectiveExecutionConfig `json:"selectiveExecutionConfig" xml:"SelectiveExecutionConfig"`
 }
 
@@ -8879,6 +10766,22 @@ type StartSessionResponse struct {
 	SessionId  string `json:"sessionId" xml:"SessionId"`
 	StreamUrl  string `json:"streamUrl" xml:"StreamUrl"`
 	TokenValue string `json:"tokenValue" xml:"TokenValue"`
+}
+
+type StopAIBenchmarkJobRequest struct {
+	AIBenchmarkJobName string `json:"aIBenchmarkJobName" xml:"AIBenchmarkJobName"`
+}
+
+type StopAIBenchmarkJobResponse struct {
+	AIBenchmarkJobArn string `json:"aIBenchmarkJobArn" xml:"AIBenchmarkJobArn"`
+}
+
+type StopAIRecommendationJobRequest struct {
+	AIRecommendationJobName string `json:"aIRecommendationJobName" xml:"AIRecommendationJobName"`
+}
+
+type StopAIRecommendationJobResponse struct {
+	AIRecommendationJobArn string `json:"aIRecommendationJobArn" xml:"AIRecommendationJobArn"`
 }
 
 type StopAutoMLJobRequest struct {
@@ -8916,6 +10819,14 @@ type StopInferenceExperimentResponse struct {
 
 type StopInferenceRecommendationsJobRequest struct {
 	JobName string `json:"jobName" xml:"JobName"`
+}
+
+type StopJobRequest struct {
+	JobCategory string `json:"jobCategory" xml:"JobCategory"`
+	JobName     string `json:"jobName" xml:"JobName"`
+}
+
+type StopJobResponse struct {
 }
 
 type StopLabelingJobRequest struct {
@@ -8959,6 +10870,13 @@ type StopTrainingJobRequest struct {
 	TrainingJobName string `json:"trainingJobName" xml:"TrainingJobName"`
 }
 
+type StopTrainingSessionRequest struct {
+	TrainingSessionName string `json:"trainingSessionName" xml:"TrainingSessionName"`
+}
+
+type StopTrainingSessionResponse struct {
+}
+
 type StopTransformJobRequest struct {
 	TransformJobName string `json:"transformJobName" xml:"TransformJobName"`
 }
@@ -8978,10 +10896,12 @@ type StudioLifecycleConfigDetails struct {
 }
 
 type StudioWebPortalSettings struct {
+	ExecutionRoleSessionNameMode       string                                 `json:"executionRoleSessionNameMode" xml:"ExecutionRoleSessionNameMode"`
 	HiddenAppTypes                     HiddenAppTypesList                     `json:"hiddenAppTypes" xml:"HiddenAppTypes"`
 	HiddenInstanceTypes                HiddenInstanceTypesList                `json:"hiddenInstanceTypes" xml:"HiddenInstanceTypes"`
 	HiddenMlTools                      HiddenMlToolsList                      `json:"hiddenMlTools" xml:"HiddenMlTools"`
 	HiddenSageMakerImageVersionAliases HiddenSageMakerImageVersionAliasesList `json:"hiddenSageMakerImageVersionAliases" xml:"HiddenSageMakerImageVersionAliases"`
+	HiddenSpaceFeatures                HiddenSpaceFeaturesList                `json:"hiddenSpaceFeatures" xml:"HiddenSpaceFeatures"`
 }
 
 type SubscribedWorkteam struct {
@@ -9109,6 +11029,13 @@ type TotalHits struct {
 	Value    int64  `json:"value" xml:"Value"`
 }
 
+type TracingConfig struct {
+	EnableTracing             bool   `json:"enableTracing" xml:"EnableTracing"`
+	InitialSamplingPercentage int32  `json:"initialSamplingPercentage" xml:"InitialSamplingPercentage"`
+	KmsKeyId                  string `json:"kmsKeyId" xml:"KmsKeyId"`
+	LargePayloadDeliveryS3Uri string `json:"largePayloadDeliveryS3Uri" xml:"LargePayloadDeliveryS3Uri"`
+}
+
 type TrackingServerSummary struct {
 	CreationTime         time.Time `json:"creationTime" xml:"CreationTime"`
 	IsActive             string    `json:"isActive" xml:"IsActive"`
@@ -9178,6 +11105,7 @@ type TrainingJob struct {
 	TrainingTimeInSeconds                 int32                       `json:"trainingTimeInSeconds" xml:"TrainingTimeInSeconds"`
 	TuningJobArn                          string                      `json:"tuningJobArn" xml:"TuningJobArn"`
 	VpcConfig                             *VpcConfig                  `json:"vpcConfig" xml:"VpcConfig"`
+	WarmPoolStatus                        *WarmPoolStatus             `json:"warmPoolStatus" xml:"WarmPoolStatus"`
 }
 
 type TrainingJobDefinition struct {
@@ -9246,6 +11174,7 @@ type TrainingPlanOffering struct {
 	CurrencyCode              string                    `json:"currencyCode" xml:"CurrencyCode"`
 	DurationHours             int64                     `json:"durationHours" xml:"DurationHours"`
 	DurationMinutes           int64                     `json:"durationMinutes" xml:"DurationMinutes"`
+	EligibleResources         SageMakerResourceNames    `json:"eligibleResources" xml:"EligibleResources"`
 	RequestedEndTimeBefore    time.Time                 `json:"requestedEndTimeBefore" xml:"RequestedEndTimeBefore"`
 	RequestedStartTimeAfter   time.Time                 `json:"requestedStartTimeAfter" xml:"RequestedStartTimeAfter"`
 	ReservedCapacityOfferings ReservedCapacityOfferings `json:"reservedCapacityOfferings" xml:"ReservedCapacityOfferings"`
@@ -9282,6 +11211,46 @@ type TrainingProgressInfo struct {
 
 type TrainingRepositoryAuthConfig struct {
 	TrainingRepositoryCredentialsProviderArn string `json:"trainingRepositoryCredentialsProviderArn" xml:"TrainingRepositoryCredentialsProviderArn"`
+}
+
+type TrainingSessionDetail struct {
+	BillableTokenUsage         *BillableTokenUsage          `json:"billableTokenUsage" xml:"BillableTokenUsage"`
+	CreationTime               time.Time                    `json:"creationTime" xml:"CreationTime"`
+	EndTime                    time.Time                    `json:"endTime" xml:"EndTime"`
+	ErrorDetails               string                       `json:"errorDetails" xml:"ErrorDetails"`
+	LastModifiedTime           time.Time                    `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	LastReceivedSequenceNumber int32                        `json:"lastReceivedSequenceNumber" xml:"LastReceivedSequenceNumber"`
+	LoraConfig                 *LoraConfig                  `json:"loraConfig" xml:"LoraConfig"`
+	ModelConfig                *TrainingSessionModelConfig  `json:"modelConfig" xml:"ModelConfig"`
+	ModelPackageGroupArn       string                       `json:"modelPackageGroupArn" xml:"ModelPackageGroupArn"`
+	OutputConfig               *TrainingSessionOutputConfig `json:"outputConfig" xml:"OutputConfig"`
+	RoleArn                    string                       `json:"roleArn" xml:"RoleArn"`
+	Tags                       TagList                      `json:"tags" xml:"Tags"`
+	TrainingSessionArn         string                       `json:"trainingSessionArn" xml:"TrainingSessionArn"`
+	TrainingSessionName        string                       `json:"trainingSessionName" xml:"TrainingSessionName"`
+	TrainingSessionStatus      string                       `json:"trainingSessionStatus" xml:"TrainingSessionStatus"`
+	VpcConfig                  *VpcConfig                   `json:"vpcConfig" xml:"VpcConfig"`
+}
+
+type TrainingSessionModelConfig struct {
+	AcceptEula   bool   `json:"acceptEula" xml:"AcceptEula"`
+	BaseModelArn string `json:"baseModelArn" xml:"BaseModelArn"`
+}
+
+type TrainingSessionOutputConfig struct {
+	S3Location *TrainingSessionS3Location `json:"s3Location" xml:"S3Location"`
+}
+
+type TrainingSessionS3Location struct {
+	KmsKeyArn string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+	Path      string `json:"path" xml:"Path"`
+}
+
+type TrainingSessionSummary struct {
+	CreationTime          time.Time `json:"creationTime" xml:"CreationTime"`
+	LastModifiedTime      time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	TrainingSessionArn    string    `json:"trainingSessionArn" xml:"TrainingSessionArn"`
+	TrainingSessionStatus string    `json:"trainingSessionStatus" xml:"TrainingSessionStatus"`
 }
 
 type TrainingSpecification struct {
@@ -9595,17 +11564,30 @@ type UpdateArtifactResponse struct {
 	ArtifactArn string `json:"artifactArn" xml:"ArtifactArn"`
 }
 
+type UpdateClusterExtensionRequest struct {
+	ClientToken         string `json:"clientToken" xml:"ClientToken"`
+	ClusterArn          string `json:"clusterArn" xml:"ClusterArn"`
+	ConfigurationValues string `json:"configurationValues" xml:"ConfigurationValues"`
+	ExtensionArn        string `json:"extensionArn" xml:"ExtensionArn"`
+	ExtensionVersion    string `json:"extensionVersion" xml:"ExtensionVersion"`
+}
+
+type UpdateClusterExtensionResponse struct {
+	ExtensionArn string `json:"extensionArn" xml:"ExtensionArn"`
+}
+
 type UpdateClusterRequest struct {
-	AutoScaling              *ClusterAutoScalingConfig                    `json:"autoScaling" xml:"AutoScaling"`
-	ClusterName              string                                       `json:"clusterName" xml:"ClusterName"`
-	ClusterRole              string                                       `json:"clusterRole" xml:"ClusterRole"`
-	InstanceGroups           ClusterInstanceGroupSpecifications           `json:"instanceGroups" xml:"InstanceGroups"`
-	InstanceGroupsToDelete   ClusterInstanceGroupsToDelete                `json:"instanceGroupsToDelete" xml:"InstanceGroupsToDelete"`
-	NodeProvisioningMode     string                                       `json:"nodeProvisioningMode" xml:"NodeProvisioningMode"`
-	NodeRecovery             string                                       `json:"nodeRecovery" xml:"NodeRecovery"`
-	Orchestrator             *ClusterOrchestrator                         `json:"orchestrator" xml:"Orchestrator"`
-	RestrictedInstanceGroups ClusterRestrictedInstanceGroupSpecifications `json:"restrictedInstanceGroups" xml:"RestrictedInstanceGroups"`
-	TieredStorageConfig      *ClusterTieredStorageConfig                  `json:"tieredStorageConfig" xml:"TieredStorageConfig"`
+	AutoScaling                    *ClusterAutoScalingConfig                    `json:"autoScaling" xml:"AutoScaling"`
+	ClusterName                    string                                       `json:"clusterName" xml:"ClusterName"`
+	ClusterRole                    string                                       `json:"clusterRole" xml:"ClusterRole"`
+	InstanceGroups                 ClusterInstanceGroupSpecifications           `json:"instanceGroups" xml:"InstanceGroups"`
+	InstanceGroupsToDelete         ClusterInstanceGroupsToDelete                `json:"instanceGroupsToDelete" xml:"InstanceGroupsToDelete"`
+	NodeProvisioningMode           string                                       `json:"nodeProvisioningMode" xml:"NodeProvisioningMode"`
+	NodeRecovery                   string                                       `json:"nodeRecovery" xml:"NodeRecovery"`
+	Orchestrator                   *ClusterOrchestrator                         `json:"orchestrator" xml:"Orchestrator"`
+	RestrictedInstanceGroups       ClusterRestrictedInstanceGroupSpecifications `json:"restrictedInstanceGroups" xml:"RestrictedInstanceGroups"`
+	RestrictedInstanceGroupsConfig *ClusterRestrictedInstanceGroupsConfig       `json:"restrictedInstanceGroupsConfig" xml:"RestrictedInstanceGroupsConfig"`
+	TieredStorageConfig            *ClusterTieredStorageConfig                  `json:"tieredStorageConfig" xml:"TieredStorageConfig"`
 }
 
 type UpdateClusterResponse struct {
@@ -9625,7 +11607,8 @@ type UpdateClusterSchedulerConfigResponse struct {
 }
 
 type UpdateClusterSoftwareInstanceGroupSpecification struct {
-	InstanceGroupName string `json:"instanceGroupName" xml:"InstanceGroupName"`
+	ImageReleaseVersion string `json:"imageReleaseVersion" xml:"ImageReleaseVersion"`
+	InstanceGroupName   string `json:"instanceGroupName" xml:"InstanceGroupName"`
 }
 
 type UpdateClusterSoftwareRequest struct {
@@ -9693,6 +11676,7 @@ type UpdateDomainRequest struct {
 	DefaultUserSettings        *UserSettings            `json:"defaultUserSettings" xml:"DefaultUserSettings"`
 	DomainId                   string                   `json:"domainId" xml:"DomainId"`
 	DomainSettingsForUpdate    *DomainSettingsForUpdate `json:"domainSettingsForUpdate" xml:"DomainSettingsForUpdate"`
+	HomeEfsFileSystemCreation  string                   `json:"homeEfsFileSystemCreation" xml:"HomeEfsFileSystemCreation"`
 	SubnetIds                  Subnets                  `json:"subnetIds" xml:"SubnetIds"`
 	TagPropagation             string                   `json:"tagPropagation" xml:"TagPropagation"`
 	VpcId                      string                   `json:"vpcId" xml:"VpcId"`
@@ -9751,6 +11735,19 @@ type UpdateFeatureMetadataRequest struct {
 	FeatureName        string                    `json:"featureName" xml:"FeatureName"`
 	ParameterAdditions FeatureParameterAdditions `json:"parameterAdditions" xml:"ParameterAdditions"`
 	ParameterRemovals  FeatureParameterRemovals  `json:"parameterRemovals" xml:"ParameterRemovals"`
+}
+
+type UpdateGlobalInferenceGatewayRequest struct {
+	Identifier string                         `json:"identifier" xml:"Identifier"`
+	Routing    *GlobalInferenceGatewayRouting `json:"routing" xml:"Routing"`
+}
+
+type UpdateGlobalInferenceGatewayResponse struct {
+	Arn     string                         `json:"arn" xml:"Arn"`
+	Id      string                         `json:"id" xml:"Id"`
+	Name    string                         `json:"name" xml:"Name"`
+	Routing *GlobalInferenceGatewayRouting `json:"routing" xml:"Routing"`
+	Status  string                         `json:"status" xml:"Status"`
 }
 
 type UpdateHubContentReferenceRequest struct {
@@ -9829,6 +11826,7 @@ type UpdateInferenceComponentInput struct {
 	InferenceComponentName string                              `json:"inferenceComponentName" xml:"InferenceComponentName"`
 	RuntimeConfig          *InferenceComponentRuntimeConfig    `json:"runtimeConfig" xml:"RuntimeConfig"`
 	Specification          *InferenceComponentSpecification    `json:"specification" xml:"Specification"`
+	Specifications         InferenceComponentSpecificationList `json:"specifications" xml:"Specifications"`
 }
 
 type UpdateInferenceComponentOutput struct {
@@ -9857,14 +11855,24 @@ type UpdateInferenceExperimentResponse struct {
 	InferenceExperimentArn string `json:"inferenceExperimentArn" xml:"InferenceExperimentArn"`
 }
 
+type UpdateInferenceRouterInput struct {
+	InferenceRouterName string            `json:"inferenceRouterName" xml:"InferenceRouterName"`
+	RoutingTargets      RoutingTargetList `json:"routingTargets" xml:"RoutingTargets"`
+}
+
+type UpdateInferenceRouterOutput struct {
+	InferenceRouterArn string `json:"inferenceRouterArn" xml:"InferenceRouterArn"`
+}
+
 type UpdateMlflowAppRequest struct {
-	AccountDefaultStatus         string              `json:"accountDefaultStatus" xml:"AccountDefaultStatus"`
-	Arn                          string              `json:"arn" xml:"Arn"`
-	ArtifactStoreUri             string              `json:"artifactStoreUri" xml:"ArtifactStoreUri"`
-	DefaultDomainIdList          DefaultDomainIdList `json:"defaultDomainIdList" xml:"DefaultDomainIdList"`
-	ModelRegistrationMode        string              `json:"modelRegistrationMode" xml:"ModelRegistrationMode"`
-	Name                         string              `json:"name" xml:"Name"`
-	WeeklyMaintenanceWindowStart string              `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
+	AccessControlConfiguration   *AccessControlConfiguration `json:"accessControlConfiguration" xml:"AccessControlConfiguration"`
+	AccountDefaultStatus         string                      `json:"accountDefaultStatus" xml:"AccountDefaultStatus"`
+	Arn                          string                      `json:"arn" xml:"Arn"`
+	ArtifactStoreUri             string                      `json:"artifactStoreUri" xml:"ArtifactStoreUri"`
+	DefaultDomainIdList          DefaultDomainIdList         `json:"defaultDomainIdList" xml:"DefaultDomainIdList"`
+	ModelRegistrationMode        string                      `json:"modelRegistrationMode" xml:"ModelRegistrationMode"`
+	Name                         string                      `json:"name" xml:"Name"`
+	WeeklyMaintenanceWindowStart string                      `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
 }
 
 type UpdateMlflowAppResponse struct {
@@ -9893,6 +11901,21 @@ type UpdateModelCardRequest struct {
 
 type UpdateModelCardResponse struct {
 	ModelCardArn string `json:"modelCardArn" xml:"ModelCardArn"`
+}
+
+type UpdateModelMonitorConfigRequest struct {
+	ClientToken                 string                      `json:"clientToken" xml:"ClientToken"`
+	Enabled                     bool                        `json:"enabled" xml:"Enabled"`
+	EvaluationConfig            interface{}                 `json:"evaluationConfig" xml:"EvaluationConfig"`
+	ModelMonitorConfigNameOrArn string                      `json:"modelMonitorConfigNameOrArn" xml:"ModelMonitorConfigNameOrArn"`
+	RoleArn                     string                      `json:"roleArn" xml:"RoleArn"`
+	ScheduleConfig              *ModelMonitorScheduleConfig `json:"scheduleConfig" xml:"ScheduleConfig"`
+}
+
+type UpdateModelMonitorConfigResponse struct {
+	ModelMonitorConfigArn string `json:"modelMonitorConfigArn" xml:"ModelMonitorConfigArn"`
+	Status                string `json:"status" xml:"Status"`
+	Version               int64  `json:"version" xml:"Version"`
 }
 
 type UpdateModelPackageInput struct {
@@ -9970,9 +11993,11 @@ type UpdatePartnerAppRequest struct {
 	AppVersion                    string                       `json:"appVersion" xml:"AppVersion"`
 	ApplicationConfig             *PartnerAppConfig            `json:"applicationConfig" xml:"ApplicationConfig"`
 	Arn                           string                       `json:"arn" xml:"Arn"`
+	AuthType                      string                       `json:"authType" xml:"AuthType"`
 	ClientToken                   string                       `json:"clientToken" xml:"ClientToken"`
 	EnableAutoMinorVersionUpgrade bool                         `json:"enableAutoMinorVersionUpgrade" xml:"EnableAutoMinorVersionUpgrade"`
 	EnableIamSessionBasedIdentity bool                         `json:"enableIamSessionBasedIdentity" xml:"EnableIamSessionBasedIdentity"`
+	IdcConfig                     *IdcConfigInput              `json:"idcConfig" xml:"IdcConfig"`
 	MaintenanceConfig             *PartnerAppMaintenanceConfig `json:"maintenanceConfig" xml:"MaintenanceConfig"`
 	Tags                          TagList                      `json:"tags" xml:"Tags"`
 	Tier                          string                       `json:"tier" xml:"Tier"`
@@ -10000,6 +12025,7 @@ type UpdatePipelineRequest struct {
 	PipelineDescription          string                        `json:"pipelineDescription" xml:"PipelineDescription"`
 	PipelineDisplayName          string                        `json:"pipelineDisplayName" xml:"PipelineDisplayName"`
 	PipelineName                 string                        `json:"pipelineName" xml:"PipelineName"`
+	PipelineVersionAliases       PipelineVersionAliasList      `json:"pipelineVersionAliases" xml:"PipelineVersionAliases"`
 	RoleArn                      string                        `json:"roleArn" xml:"RoleArn"`
 }
 
@@ -10009,10 +12035,11 @@ type UpdatePipelineResponse struct {
 }
 
 type UpdatePipelineVersionRequest struct {
-	PipelineArn                string `json:"pipelineArn" xml:"PipelineArn"`
-	PipelineVersionDescription string `json:"pipelineVersionDescription" xml:"PipelineVersionDescription"`
-	PipelineVersionDisplayName string `json:"pipelineVersionDisplayName" xml:"PipelineVersionDisplayName"`
-	PipelineVersionId          int64  `json:"pipelineVersionId" xml:"PipelineVersionId"`
+	PipelineArn                    string           `json:"pipelineArn" xml:"PipelineArn"`
+	PipelineVersionAliasOperations *AliasOperations `json:"pipelineVersionAliasOperations" xml:"PipelineVersionAliasOperations"`
+	PipelineVersionDescription     string           `json:"pipelineVersionDescription" xml:"PipelineVersionDescription"`
+	PipelineVersionDisplayName     string           `json:"pipelineVersionDisplayName" xml:"PipelineVersionDisplayName"`
+	PipelineVersionId              int64            `json:"pipelineVersionId" xml:"PipelineVersionId"`
 }
 
 type UpdatePipelineVersionResponse struct {
@@ -10057,6 +12084,18 @@ type UpdateTrainingJobRequest struct {
 
 type UpdateTrainingJobResponse struct {
 	TrainingJobArn string `json:"trainingJobArn" xml:"TrainingJobArn"`
+}
+
+type UpdateTrainingPlanRequest struct {
+	TargetResources SageMakerResourceNames `json:"targetResources" xml:"TargetResources"`
+	TrainingPlanArn string                 `json:"trainingPlanArn" xml:"TrainingPlanArn"`
+}
+
+type UpdateTrainingPlanResponse struct {
+	ResourceAssociations ResourceAssociations   `json:"resourceAssociations" xml:"ResourceAssociations"`
+	Status               string                 `json:"status" xml:"Status"`
+	TargetResources      SageMakerResourceNames `json:"targetResources" xml:"TargetResources"`
+	TrainingPlanArn      string                 `json:"trainingPlanArn" xml:"TrainingPlanArn"`
 }
 
 type UpdateTrialComponentRequest struct {
@@ -10165,9 +12204,14 @@ type VectorConfig struct {
 }
 
 type Vertex struct {
-	Arn         string `json:"arn" xml:"Arn"`
-	LineageType string `json:"lineageType" xml:"LineageType"`
-	Type        string `json:"type" xml:"Type"`
+	Arn         string        `json:"arn" xml:"Arn"`
+	LineageType string        `json:"lineageType" xml:"LineageType"`
+	Source      *VertexSource `json:"source" xml:"Source"`
+	Type        string        `json:"type" xml:"Type"`
+}
+
+type VertexSource struct {
+	SourceUri string `json:"sourceUri" xml:"SourceUri"`
 }
 
 type VisibilityConditions struct {
@@ -10237,7 +12281,49 @@ type Workteam struct {
 	WorkteamName              string                     `json:"workteamName" xml:"WorkteamName"`
 }
 
+type AIAdapterModelPackageEntryList []*AIAdapterModelPackageEntry
+
+type AIAdapterS3EntryList []*AIAdapterS3Entry
+
+type AIBenchmarkInferenceComponentList []*AIBenchmarkInferenceComponent
+
+type AIBenchmarkJobSummaryList []*AIBenchmarkJobSummary
+
+type AICloudWatchLogsList []*AICloudWatchLogs
+
+type AIMlReservationArnList []string
+
+type AIRecommendationAcceleratorLimitList []*AIRecommendationAcceleratorLimit
+
+type AIRecommendationConstraintList []*AIRecommendationConstraint
+
+type AIRecommendationDeploymentS3ChannelList []*AIRecommendationDeploymentS3Channel
+
+type AIRecommendationInstanceDetailList []*AIRecommendationInstanceDetail
+
+type AIRecommendationInstanceTypeList []string
+
+type AIRecommendationJobSummaryList []*AIRecommendationJobSummary
+
+type AIRecommendationList []*AIRecommendation
+
+type AIRecommendationNodeLimitList []*AIRecommendationNodeLimit
+
+type AIRecommendationOptimizationDetailList []*AIRecommendationOptimizationDetail
+
+type AIRecommendationPriceFilterList []*AIRecommendationPriceFilter
+
+type AIRecommendationTargetEvaluationList []*AIRecommendationTargetEvaluation
+
+type AIWorkloadConfigSummaryList []*AIWorkloadConfigSummary
+
+type AIWorkloadInputDataConfigList []*AIWorkloadInputDataConfig
+
 type AbsoluteBorrowLimitResourceList []*ComputeQuotaResourceConfig
+
+type AcceleratorPartitionLayouts []*AcceleratorPartitionLayout
+
+type AcceleratorPartitionTypeList []string
 
 type ActionSummaries []*ActionSummary
 
@@ -10317,6 +12403,18 @@ type BatchReplaceClusterNodesErrors []*BatchReplaceClusterNodesError
 
 type CandidateSteps []*AutoMLCandidateStep
 
+type CapacityReservationFilterValues []string
+
+type CapacityReservationFilters []*CapacityReservationFilter
+
+type CapacityReservationInstanceUsageSet []*CapacityReservationInstanceUsage
+
+type CapacityReservationResourceAssociations []interface{}
+
+type CapacityReservationResourceUsageSet []*CapacityReservationResourceUsage
+
+type CapacityReservationSummaries []*CapacityReservationSummary
+
 type CaptureOptionList []*CaptureOption
 
 type CategoricalParameterRangeValues []string
@@ -10341,6 +12439,12 @@ type ClarifyFeatureTypes []string
 
 type ClarifyLabelHeaders []string
 
+type CleanupFailureList []*CleanupFailure
+
+type CleanupStepNameList []string
+
+type ClusterAvailabilityZones []string
+
 type ClusterEventSummaries []*ClusterEventSummary
 
 type ClusterInstanceGroupDetailsList []*ClusterInstanceGroupDetails
@@ -10351,6 +12455,10 @@ type ClusterInstanceGroupsToDelete []string
 
 type ClusterInstanceStorageConfigs []interface{}
 
+type ClusterInstanceTypeDetails []*ClusterInstanceTypeDetail
+
+type ClusterInstanceTypes []string
+
 type ClusterKubernetesTaints []*ClusterKubernetesTaint
 
 type ClusterNodeIds []string
@@ -10358,6 +12466,10 @@ type ClusterNodeIds []string
 type ClusterNodeLogicalIdList []string
 
 type ClusterNodeSummaries []*ClusterNodeSummary
+
+type ClusterOperationScalingDetailsList []*ClusterOperationScalingDetails
+
+type ClusterOperationSummaries []*ClusterOperationSummary
 
 type ClusterPartitionNames []string
 
@@ -10417,6 +12529,10 @@ type DebugRuleConfigurations []*DebugRuleConfiguration
 
 type DebugRuleEvaluationStatuses []*DebugRuleEvaluationStatus
 
+type DeepHealthCheckConfigurations []*InstanceGroupHealthCheckConfiguration
+
+type DeepHealthChecks []string
+
 type DefaultDomainIdList []string
 
 type DeployedImages []*DeployedImage
@@ -10426,6 +12542,8 @@ type DeploymentStageStatusSummaries []*DeploymentStageStatusSummary
 type DeploymentStages []*DeploymentStage
 
 type DesiredWeightAndCapacityList []*DesiredWeightAndCapacity
+
+type DestinationList []*Destination
 
 type DeviceDeploymentSummaries []*DeviceDeploymentSummary
 
@@ -10473,9 +12591,19 @@ type Endpoints []*EndpointInfo
 
 type EnvironmentParameters []*EnvironmentParameter
 
+type EvalCriteriaConfigList []*EvalCriteriaConfig
+
 type ExecutionRoleArns []string
 
+type ExpectedPerformanceList []*AIRecommendationPerformanceMetric
+
 type ExperimentSummaries []*ExperimentSummary
+
+type ExtensionHealthIssues []*ExtensionHealthIssue
+
+type ExtensionSummaries []*ExtensionSummary
+
+type ExtensionVersionSummaries []*ExtensionVersionSummary
 
 type FeatureAdditions []*FeatureDefinition
 
@@ -10499,6 +12627,16 @@ type FlowDefinitionTaskKeywords []string
 
 type ForecastQuantiles []string
 
+type GlobalInferenceGatewayFilters []*GlobalInferenceGatewayFilter
+
+type GlobalInferenceGatewayMemberFilters []*GlobalInferenceGatewayMemberFilter
+
+type GlobalInferenceGatewayMemberSummaries []*GlobalInferenceGatewayMemberSummary
+
+type GlobalInferenceGatewayMembers []*GlobalInferenceGatewayMember
+
+type GlobalInferenceGatewaySummaries []*GlobalInferenceGatewaySummary
+
 type GroupPatternsList []string
 
 type GroupingAttributeNames []string
@@ -10512,6 +12650,8 @@ type HiddenInstanceTypesList []string
 type HiddenMlToolsList []string
 
 type HiddenSageMakerImageVersionAliasesList []*HiddenSageMakerImage
+
+type HiddenSpaceFeaturesList []string
 
 type HolidayConfig []*HolidayConfigAttributes
 
@@ -10547,6 +12687,12 @@ type ImageVersions []*ImageVersion
 
 type Images []*Image
 
+type InferenceComponentPlacementStatusList []*InferenceComponentPlacementStatus
+
+type InferenceComponentSpecificationList []*InferenceComponentSpecification
+
+type InferenceComponentSpecificationSummaryList []*InferenceComponentSpecificationSummary
+
 type InferenceComponentSummaryList []*InferenceComponentSummary
 
 type InferenceExperimentList []*InferenceExperimentSummary
@@ -10557,6 +12703,8 @@ type InferenceRecommendationsJobSteps []*InferenceRecommendationsJobStep
 
 type InferenceRecommendationsJobs []*InferenceRecommendationsJob
 
+type InferenceRouterSummaryList []*InferenceRouterSummary
+
 type InputDataConfig []*Channel
 
 type InputModes []string
@@ -10565,7 +12713,23 @@ type InstanceGroupNames []string
 
 type InstanceGroups []*InstanceGroup
 
+type InstanceIds []string
+
+type InstancePoolList []*InstancePool
+
+type InstancePoolSummaryList []*InstancePoolSummary
+
+type InstancePreferenceList []*InstancePreference
+
+type InstanceRequirementsEniConfigurations []*InstanceRequirementsEniConfiguration
+
 type IntegerParameterRanges []*IntegerParameterRange
+
+type JobConfigSchemas []*JobConfigSchemaVersionSummary
+
+type JobSecondaryStatusTransitions []*JobSecondaryStatusTransition
+
+type JobSummaries []*JobSummary
 
 type JsonContentTypes []string
 
@@ -10574,6 +12738,20 @@ type KernelSpecs []*KernelSpec
 type LabelingJobForWorkteamSummaryList []*LabelingJobForWorkteamSummary
 
 type LabelingJobSummaryList []*LabelingJobSummary
+
+type LeaderboardCandidateDimensionList []*LeaderboardCandidateDimension
+
+type LeaderboardCandidateEvaluationResultList []*LeaderboardCandidateEvaluationResult
+
+type LeaderboardCandidateSummaryList []*LeaderboardCandidateSummary
+
+type LeaderboardEvaluationResultList []*LeaderboardEvaluationResult
+
+type LeaderboardMetricNameList []string
+
+type LeaderboardRequiredMetricList []*LeaderboardRequiredMetric
+
+type LeaderboardSummaryList []*LeaderboardSummary
 
 type LifecycleConfigArns []string
 
@@ -10588,6 +12766,8 @@ type MemberDefinitions []*MemberDefinition
 type MetricDataList []*MetricDatum
 
 type MetricDefinitionList []*MetricDefinition
+
+type MetricsEndpointList []*MetricsEndpoint
 
 type MlflowAppSummaries []*MlflowAppSummary
 
@@ -10606,6 +12786,12 @@ type ModelLatencyThresholds []*ModelLatencyThreshold
 type ModelMetadataFilters []*ModelMetadataFilter
 
 type ModelMetadataSummaries []*ModelMetadataSummary
+
+type ModelMonitorConfigSummaryList []*ModelMonitorConfigSummary
+
+type ModelMonitorExecutionSummaryList []*ModelMonitorExecutionSummary
+
+type ModelMonitorScorerStatList []*ModelMonitorScorerStat
 
 type ModelPackageArnList []string
 
@@ -10643,6 +12829,14 @@ type MonitoringScheduleList []*MonitoringSchedule
 
 type MonitoringScheduleSummaryList []*MonitoringScheduleSummary
 
+type MoveClusterNodeIds []string
+
+type MoveClusterNodeLogicalIds []string
+
+type MoveClusterNodeLogicalIdsErrorList []*MoveClusterNodeLogicalIdsError
+
+type MoveClusterNodesErrorList []*MoveClusterNodesError
+
 type NeoVpcSecurityGroupIds []string
 
 type NeoVpcSubnets []string
@@ -10664,6 +12858,8 @@ type OnStartDeepHealthChecks []string
 type OptimizationConfigs []interface{}
 
 type OptimizationJobSummaries []*OptimizationJobSummary
+
+type OptimizationJobTrainingPlanArns []string
 
 type OptimizationTypes []string
 
@@ -10695,6 +12891,8 @@ type PipelineExecutionSummaryList []*PipelineExecutionSummary
 
 type PipelineSummaryList []*PipelineSummary
 
+type PipelineVersionAliasList []string
+
 type PipelineVersionSummaryList []*PipelineVersionSummary
 
 type PlacementSpecifications []*PlacementSpecification
@@ -10702,6 +12900,8 @@ type PlacementSpecifications []*PlacementSpecification
 type PriorityClassList []*PriorityClass
 
 type ProcessingInputs []*ProcessingInput
+
+type ProcessingInstancePreferenceList []*ProcessingInstancePreference
 
 type ProcessingJobSummaries []*ProcessingJobSummary
 
@@ -10753,11 +12953,15 @@ type ReservedCapacityOfferings []*ReservedCapacityOffering
 
 type ReservedCapacitySummaries []*ReservedCapacitySummary
 
+type ResourceAssociations []*ResourceAssociation
+
 type ResourceCatalogList []*ResourceCatalog
 
 type ResponseMIMETypes []string
 
 type RoleGroupAssignmentsList []*RoleGroupAssignment
+
+type RoutingTargetList []*RoutingTarget
 
 type SageMakerImageVersionAliases []string
 
@@ -10805,6 +13009,8 @@ type TrainingInstanceTypes []string
 
 type TrainingJobSummaries []*TrainingJobSummary
 
+type TrainingPlanArnList []string
+
 type TrainingPlanArns []string
 
 type TrainingPlanExtensionOfferings []*TrainingPlanExtensionOffering
@@ -10816,6 +13022,8 @@ type TrainingPlanFilters []*TrainingPlanFilter
 type TrainingPlanOfferings []*TrainingPlanOffering
 
 type TrainingPlanSummaries []*TrainingPlanSummary
+
+type TrainingSessionSummaries []*TrainingSessionSummary
 
 type TransformInstanceTypes []string
 
@@ -10859,6 +13067,8 @@ type Workforces []*Workforce
 
 type Workteams []*Workteam
 
+type AIRecommendationOptimizationConfigMap map[string]string
+
 type ActiveOperations map[string]int32
 
 type AggregationTransformations map[string]string
@@ -10870,6 +13080,8 @@ type AuthenticationRequestExtraParams map[string]string
 type AutoMLInferenceContainerDefinitions map[string]AutoMLContainerDefinitions
 
 type BatchDescribeModelPackageErrorMap map[string]*BatchDescribeModelPackageError
+
+type BedrockRequestMetadata map[string]string
 
 type ClusterKubernetesLabels map[string]string
 
@@ -10890,6 +13102,12 @@ type HookParameters map[string]string
 type HyperParameterTrainingJobEnvironmentMap map[string]string
 
 type HyperParameters map[string]string
+
+type LeaderboardLabelMap map[string]string
+
+type LeaderboardMetricMap map[string]float64
+
+type LeaderboardReferenceMap map[string]string
 
 type LineageEntityParameters map[string]string
 
@@ -10925,9 +13143,19 @@ type TrialComponentArtifacts map[string]*TrialComponentArtifact
 
 type TrialComponentParameters map[string]interface{}
 
+type AIAdapterSource interface{}
+
+type AIBenchmarkTarget interface{}
+
+type AIDatasetConfig interface{}
+
+type AIModelSource interface{}
+
 type AutoMLProblemTypeConfig interface{}
 
 type AutoMLProblemTypeResolvedAttributes interface{}
+
+type CapacityReservationResourceAssociation interface{}
 
 type ClusterInstanceStorageConfig interface{}
 
@@ -10937,14 +13165,20 @@ type CustomFileSystem interface{}
 
 type CustomFileSystemConfig interface{}
 
+type EvaluationConfig interface{}
+
 type EventMetadata interface{}
 
 type MetricPublishFrequencyInSeconds int32
 
 type MetricSpecification interface{}
 
+type MonitoringSource interface{}
+
 type OptimizationConfig interface{}
 
 type ScalingPolicy interface{}
 
 type TrialComponentParameterValue interface{}
+
+type WorkloadSpec interface{}

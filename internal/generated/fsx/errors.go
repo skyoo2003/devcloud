@@ -123,6 +123,23 @@ func (e *BadRequest) HTTPStatus() int {
 	return 0
 }
 
+// ClusterPeerNotFound is returned with HTTP status 0.
+type ClusterPeerNotFound struct {
+	Message string
+}
+
+func (e *ClusterPeerNotFound) Error() string {
+	return fmt.Sprintf("ClusterPeerNotFound: %s", e.Message)
+}
+
+func (e *ClusterPeerNotFound) ErrorCode() string {
+	return "ClusterPeerNotFound"
+}
+
+func (e *ClusterPeerNotFound) HTTPStatus() int {
+	return 0
+}
+
 // DataRepositoryAssociationNotFound is returned with HTTP status 0.
 type DataRepositoryAssociationNotFound struct {
 	Message string
@@ -582,6 +599,40 @@ func (e *ServiceLimitExceeded) HTTPStatus() int {
 	return 0
 }
 
+// SnapmirrorPolicyNotFound is returned with HTTP status 0.
+type SnapmirrorPolicyNotFound struct {
+	Message string
+}
+
+func (e *SnapmirrorPolicyNotFound) Error() string {
+	return fmt.Sprintf("SnapmirrorPolicyNotFound: %s", e.Message)
+}
+
+func (e *SnapmirrorPolicyNotFound) ErrorCode() string {
+	return "SnapmirrorPolicyNotFound"
+}
+
+func (e *SnapmirrorPolicyNotFound) HTTPStatus() int {
+	return 0
+}
+
+// SnapmirrorRelationshipNotFound is returned with HTTP status 0.
+type SnapmirrorRelationshipNotFound struct {
+	Message string
+}
+
+func (e *SnapmirrorRelationshipNotFound) Error() string {
+	return fmt.Sprintf("SnapmirrorRelationshipNotFound: %s", e.Message)
+}
+
+func (e *SnapmirrorRelationshipNotFound) ErrorCode() string {
+	return "SnapmirrorRelationshipNotFound"
+}
+
+func (e *SnapmirrorRelationshipNotFound) HTTPStatus() int {
+	return 0
+}
+
 // SnapshotNotFound is returned with HTTP status 0.
 type SnapshotNotFound struct {
 	Message string
@@ -596,6 +647,23 @@ func (e *SnapshotNotFound) ErrorCode() string {
 }
 
 func (e *SnapshotNotFound) HTTPStatus() int {
+	return 0
+}
+
+// SnapshotPolicyNotFound is returned with HTTP status 0.
+type SnapshotPolicyNotFound struct {
+	Message string
+}
+
+func (e *SnapshotPolicyNotFound) Error() string {
+	return fmt.Sprintf("SnapshotPolicyNotFound: %s", e.Message)
+}
+
+func (e *SnapshotPolicyNotFound) ErrorCode() string {
+	return "SnapshotPolicyNotFound"
+}
+
+func (e *SnapshotPolicyNotFound) HTTPStatus() int {
 	return 0
 }
 
@@ -630,6 +698,23 @@ func (e *StorageVirtualMachineNotFound) ErrorCode() string {
 }
 
 func (e *StorageVirtualMachineNotFound) HTTPStatus() int {
+	return 0
+}
+
+// StorageVirtualMachinePeerNotFound is returned with HTTP status 0.
+type StorageVirtualMachinePeerNotFound struct {
+	Message string
+}
+
+func (e *StorageVirtualMachinePeerNotFound) Error() string {
+	return fmt.Sprintf("StorageVirtualMachinePeerNotFound: %s", e.Message)
+}
+
+func (e *StorageVirtualMachinePeerNotFound) ErrorCode() string {
+	return "StorageVirtualMachinePeerNotFound"
+}
+
+func (e *StorageVirtualMachinePeerNotFound) HTTPStatus() int {
 	return 0
 }
 

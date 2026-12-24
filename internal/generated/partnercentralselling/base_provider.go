@@ -23,6 +23,10 @@ func (b *BaseProvider) AssociateOpportunity(ctx context.Context, input *Associat
 	return nil, fmt.Errorf("AssociateOpportunity: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateCustomerAccount(ctx context.Context, input *CreateCustomerAccountRequest) (*CreateCustomerAccountResponse, error) {
+	return nil, fmt.Errorf("CreateCustomerAccount: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateEngagement(ctx context.Context, input *CreateEngagementRequest) (*CreateEngagementResponse, error) {
 	return nil, fmt.Errorf("CreateEngagement: %w", ErrNotImplemented)
 }
@@ -47,6 +51,10 @@ func (b *BaseProvider) CreateResourceSnapshotJob(ctx context.Context, input *Cre
 	return nil, fmt.Errorf("CreateResourceSnapshotJob: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteCustomerAccount(ctx context.Context, input *DeleteCustomerAccountRequest) (*DeleteCustomerAccountResponse, error) {
+	return nil, fmt.Errorf("DeleteCustomerAccount: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteResourceSnapshotJob(ctx context.Context, input *DeleteResourceSnapshotJobRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteResourceSnapshotJob: %w", ErrNotImplemented)
 }
@@ -59,6 +67,22 @@ func (b *BaseProvider) GetAwsOpportunitySummary(ctx context.Context, input *GetA
 	return nil, fmt.Errorf("GetAwsOpportunitySummary: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetCustomerAccount(ctx context.Context, input *GetCustomerAccountRequest) (*GetCustomerAccountResponse, error) {
+	return nil, fmt.Errorf("GetCustomerAccount: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetCustomerAccountBulkJob(ctx context.Context, input *GetCustomerAccountBulkJobRequest) (*GetCustomerAccountBulkJobResponse, error) {
+	return nil, fmt.Errorf("GetCustomerAccountBulkJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetCustomerAccountBulkJobReportUrl(ctx context.Context, input *GetCustomerAccountBulkJobReportUrlRequest) (*GetCustomerAccountBulkJobReportUrlResponse, error) {
+	return nil, fmt.Errorf("GetCustomerAccountBulkJobReportUrl: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetCustomerAccountStatistics(ctx context.Context, input *GetCustomerAccountStatisticsRequest) (*GetCustomerAccountStatisticsResponse, error) {
+	return nil, fmt.Errorf("GetCustomerAccountStatistics: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetEngagement(ctx context.Context, input *GetEngagementRequest) (*GetEngagementResponse, error) {
 	return nil, fmt.Errorf("GetEngagement: %w", ErrNotImplemented)
 }
@@ -69,6 +93,10 @@ func (b *BaseProvider) GetEngagementInvitation(ctx context.Context, input *GetEn
 
 func (b *BaseProvider) GetOpportunity(ctx context.Context, input *GetOpportunityRequest) (*GetOpportunityResponse, error) {
 	return nil, fmt.Errorf("GetOpportunity: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetOpportunityBulkJobReportUrl(ctx context.Context, input *GetOpportunityBulkJobReportUrlRequest) (*GetOpportunityBulkJobReportUrlResponse, error) {
+	return nil, fmt.Errorf("GetOpportunityBulkJobReportUrl: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetProspectingFromEngagementTask(ctx context.Context, input *GetProspectingFromEngagementTaskRequest) (*GetProspectingFromEngagementTaskResponse, error) {
@@ -87,12 +115,24 @@ func (b *BaseProvider) GetSellingSystemSettings(ctx context.Context, input *GetS
 	return nil, fmt.Errorf("GetSellingSystemSettings: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListCustomerAccountBulkJobResults(ctx context.Context, input *ListCustomerAccountBulkJobResultsRequest) (*ListCustomerAccountBulkJobResultsResponse, error) {
+	return nil, fmt.Errorf("ListCustomerAccountBulkJobResults: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCustomerAccountBulkJobs(ctx context.Context, input *ListCustomerAccountBulkJobsRequest) (*ListCustomerAccountBulkJobsResponse, error) {
+	return nil, fmt.Errorf("ListCustomerAccountBulkJobs: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListEngagementByAcceptingInvitationTasks(ctx context.Context, input *ListEngagementByAcceptingInvitationTasksRequest) (*ListEngagementByAcceptingInvitationTasksResponse, error) {
 	return nil, fmt.Errorf("ListEngagementByAcceptingInvitationTasks: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListEngagementFromOpportunityTasks(ctx context.Context, input *ListEngagementFromOpportunityTasksRequest) (*ListEngagementFromOpportunityTasksResponse, error) {
 	return nil, fmt.Errorf("ListEngagementFromOpportunityTasks: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListEngagementGroups(ctx context.Context, input *ListEngagementGroupsRequest) (*ListEngagementGroupsResponse, error) {
+	return nil, fmt.Errorf("ListEngagementGroups: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListEngagementInvitations(ctx context.Context, input *ListEngagementInvitationsRequest) (*ListEngagementInvitationsResponse, error) {
@@ -113,6 +153,14 @@ func (b *BaseProvider) ListEngagements(ctx context.Context, input *ListEngagemen
 
 func (b *BaseProvider) ListOpportunities(ctx context.Context, input *ListOpportunitiesRequest) (*ListOpportunitiesResponse, error) {
 	return nil, fmt.Errorf("ListOpportunities: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListOpportunityBulkJobResults(ctx context.Context, input *ListOpportunityBulkJobResultsRequest) (*ListOpportunityBulkJobResultsResponse, error) {
+	return nil, fmt.Errorf("ListOpportunityBulkJobResults: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListOpportunityBulkJobs(ctx context.Context, input *ListOpportunityBulkJobsRequest) (*ListOpportunityBulkJobsResponse, error) {
+	return nil, fmt.Errorf("ListOpportunityBulkJobs: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListOpportunityFromEngagementTasks(ctx context.Context, input *ListOpportunityFromEngagementTasksRequest) (*ListOpportunityFromEngagementTasksResponse, error) {
@@ -147,12 +195,32 @@ func (b *BaseProvider) RejectEngagementInvitation(ctx context.Context, input *Re
 	return nil, fmt.Errorf("RejectEngagementInvitation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) SearchCustomerAccounts(ctx context.Context, input *SearchCustomerAccountsRequest) (*SearchCustomerAccountsResponse, error) {
+	return nil, fmt.Errorf("SearchCustomerAccounts: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SearchEngagements(ctx context.Context, input *SearchEngagementsRequest) (*SearchEngagementsResponse, error) {
+	return nil, fmt.Errorf("SearchEngagements: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SearchOpportunities(ctx context.Context, input *SearchOpportunitiesRequest) (*SearchOpportunitiesResponse, error) {
+	return nil, fmt.Errorf("SearchOpportunities: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartCustomerAccountBulkJob(ctx context.Context, input *StartCustomerAccountBulkJobRequest) (*StartCustomerAccountBulkJobResponse, error) {
+	return nil, fmt.Errorf("StartCustomerAccountBulkJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartEngagementByAcceptingInvitationTask(ctx context.Context, input *StartEngagementByAcceptingInvitationTaskRequest) (*StartEngagementByAcceptingInvitationTaskResponse, error) {
 	return nil, fmt.Errorf("StartEngagementByAcceptingInvitationTask: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartEngagementFromOpportunityTask(ctx context.Context, input *StartEngagementFromOpportunityTaskRequest) (*StartEngagementFromOpportunityTaskResponse, error) {
 	return nil, fmt.Errorf("StartEngagementFromOpportunityTask: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartOpportunityBulkJob(ctx context.Context, input *StartOpportunityBulkJobRequest) (*StartOpportunityBulkJobResponse, error) {
+	return nil, fmt.Errorf("StartOpportunityBulkJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartOpportunityFromEngagementTask(ctx context.Context, input *StartOpportunityFromEngagementTaskRequest) (*StartOpportunityFromEngagementTaskResponse, error) {
@@ -181,6 +249,10 @@ func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceReques
 
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateCustomerAccount(ctx context.Context, input *UpdateCustomerAccountRequest) (*UpdateCustomerAccountResponse, error) {
+	return nil, fmt.Errorf("UpdateCustomerAccount: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateEngagementContext(ctx context.Context, input *UpdateEngagementContextRequest) (*UpdateEngagementContextResponse, error) {

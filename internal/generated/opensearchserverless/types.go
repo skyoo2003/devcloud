@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package opensearchserverless
 
+import (
+	"time"
+)
+
 type AccessPolicyDetail struct {
 	CreatedDate      int64       `json:"createdDate" xml:"createdDate"`
 	Description      string      `json:"description" xml:"description"`
@@ -74,6 +78,19 @@ type BatchGetVpcEndpointRequest struct {
 type BatchGetVpcEndpointResponse struct {
 	VpcEndpointDetails      VpcEndpointDetails      `json:"vpcEndpointDetails" xml:"vpcEndpointDetails"`
 	VpcEndpointErrorDetails VpcEndpointErrorDetails `json:"vpcEndpointErrorDetails" xml:"vpcEndpointErrorDetails"`
+}
+
+type CancelIngestionJobRequest struct {
+	ClientToken    string `json:"clientToken" xml:"clientToken"`
+	CollectionId   string `json:"collectionId" xml:"collectionId"`
+	IngestionJobId string `json:"ingestionJobId" xml:"ingestionJobId"`
+}
+
+type CancelIngestionJobResponse struct {
+	CollectionId     string `json:"collectionId" xml:"collectionId"`
+	IngestionJobId   string `json:"ingestionJobId" xml:"ingestionJobId"`
+	IngestionJobName string `json:"ingestionJobName" xml:"ingestionJobName"`
+	Status           string `json:"status" xml:"status"`
 }
 
 type CapacityDetails struct {
@@ -253,6 +270,35 @@ type CreateIndexRequest struct {
 type CreateIndexResponse struct {
 }
 
+type CreateIngestionJobRequest struct {
+	ClientToken      string              `json:"clientToken" xml:"clientToken"`
+	CollectionId     string              `json:"collectionId" xml:"collectionId"`
+	FailureIndexName string              `json:"failureIndexName" xml:"failureIndexName"`
+	IndexName        string              `json:"indexName" xml:"indexName"`
+	IngestionJobName string              `json:"ingestionJobName" xml:"ingestionJobName"`
+	Source           *IngestionJobSource `json:"source" xml:"source"`
+	Tags             Tags                `json:"tags" xml:"tags"`
+}
+
+type CreateIngestionJobResponse struct {
+	IngestionJobDetail *IngestionJobDetail `json:"ingestionJobDetail" xml:"ingestionJobDetail"`
+}
+
+type CreateIngestionStreamRequest struct {
+	ClientToken         string                 `json:"clientToken" xml:"clientToken"`
+	CollectionId        string                 `json:"collectionId" xml:"collectionId"`
+	FailureIndexName    string                 `json:"failureIndexName" xml:"failureIndexName"`
+	IndexName           string                 `json:"indexName" xml:"indexName"`
+	IngestionStreamName string                 `json:"ingestionStreamName" xml:"ingestionStreamName"`
+	RoleArn             string                 `json:"roleArn" xml:"roleArn"`
+	Source              *IngestionStreamSource `json:"source" xml:"source"`
+	Tags                Tags                   `json:"tags" xml:"tags"`
+}
+
+type CreateIngestionStreamResponse struct {
+	IngestionStreamDetail *IngestionStreamDetail `json:"ingestionStreamDetail" xml:"ingestionStreamDetail"`
+}
+
 type CreateLifecyclePolicyRequest struct {
 	ClientToken string `json:"clientToken" xml:"clientToken"`
 	Description string `json:"description" xml:"description"`
@@ -355,6 +401,19 @@ type DeleteIndexRequest struct {
 type DeleteIndexResponse struct {
 }
 
+type DeleteIngestionStreamRequest struct {
+	ClientToken       string `json:"clientToken" xml:"clientToken"`
+	CollectionId      string `json:"collectionId" xml:"collectionId"`
+	IngestionStreamId string `json:"ingestionStreamId" xml:"ingestionStreamId"`
+}
+
+type DeleteIngestionStreamResponse struct {
+	CollectionId        string `json:"collectionId" xml:"collectionId"`
+	IngestionStreamId   string `json:"ingestionStreamId" xml:"ingestionStreamId"`
+	IngestionStreamName string `json:"ingestionStreamName" xml:"ingestionStreamName"`
+	Status              string `json:"status" xml:"status"`
+}
+
 type DeleteLifecyclePolicyRequest struct {
 	ClientToken string `json:"clientToken" xml:"clientToken"`
 	Name        string `json:"name" xml:"name"`
@@ -447,6 +506,24 @@ type GetIndexResponse struct {
 	IndexSchema interface{} `json:"indexSchema" xml:"indexSchema"`
 }
 
+type GetIngestionJobRequest struct {
+	CollectionId   string `json:"collectionId" xml:"collectionId"`
+	IngestionJobId string `json:"ingestionJobId" xml:"ingestionJobId"`
+}
+
+type GetIngestionJobResponse struct {
+	IngestionJobDetail *IngestionJobDetail `json:"ingestionJobDetail" xml:"ingestionJobDetail"`
+}
+
+type GetIngestionStreamRequest struct {
+	CollectionId      string `json:"collectionId" xml:"collectionId"`
+	IngestionStreamId string `json:"ingestionStreamId" xml:"ingestionStreamId"`
+}
+
+type GetIngestionStreamResponse struct {
+	IngestionStreamDetail *IngestionStreamDetail `json:"ingestionStreamDetail" xml:"ingestionStreamDetail"`
+}
+
 type GetPoliciesStatsRequest struct {
 }
 
@@ -487,6 +564,96 @@ type IamIdentityCenterConfigOptions struct {
 	GroupAttribute         string `json:"groupAttribute" xml:"groupAttribute"`
 	InstanceArn            string `json:"instanceArn" xml:"instanceArn"`
 	UserAttribute          string `json:"userAttribute" xml:"userAttribute"`
+}
+
+type IngestionAlert struct {
+	Code    string `json:"code" xml:"code"`
+	Message string `json:"message" xml:"message"`
+}
+
+type IngestionFailureReason struct {
+	Code    string `json:"code" xml:"code"`
+	Message string `json:"message" xml:"message"`
+}
+
+type IngestionJobDetail struct {
+	ActiveAlerts     IngestionAlerts         `json:"activeAlerts" xml:"activeAlerts"`
+	Arn              string                  `json:"arn" xml:"arn"`
+	CollectionId     string                  `json:"collectionId" xml:"collectionId"`
+	CreatedAt        time.Time               `json:"createdAt" xml:"createdAt"`
+	FailureIndexName string                  `json:"failureIndexName" xml:"failureIndexName"`
+	FailureReasons   IngestionFailureReasons `json:"failureReasons" xml:"failureReasons"`
+	IndexName        string                  `json:"indexName" xml:"indexName"`
+	IngestionJobId   string                  `json:"ingestionJobId" xml:"ingestionJobId"`
+	IngestionJobName string                  `json:"ingestionJobName" xml:"ingestionJobName"`
+	Revision         int64                   `json:"revision" xml:"revision"`
+	Source           *IngestionJobSource     `json:"source" xml:"source"`
+	State            string                  `json:"state" xml:"state"`
+	Statistics       *IngestionStatistics    `json:"statistics" xml:"statistics"`
+	Status           string                  `json:"status" xml:"status"`
+	UpdatedAt        time.Time               `json:"updatedAt" xml:"updatedAt"`
+}
+
+type IngestionJobS3Source struct {
+	Bucket               string `json:"bucket" xml:"bucket"`
+	BucketOwnerAccountId string `json:"bucketOwnerAccountId" xml:"bucketOwnerAccountId"`
+	KeyPrefix            string `json:"keyPrefix" xml:"keyPrefix"`
+}
+
+type IngestionJobSource struct {
+	S3 *IngestionJobS3Source `json:"s3" xml:"s3"`
+}
+
+type IngestionJobSummary struct {
+	Arn              string    `json:"arn" xml:"arn"`
+	CreatedAt        time.Time `json:"createdAt" xml:"createdAt"`
+	IndexName        string    `json:"indexName" xml:"indexName"`
+	IngestionJobId   string    `json:"ingestionJobId" xml:"ingestionJobId"`
+	IngestionJobName string    `json:"ingestionJobName" xml:"ingestionJobName"`
+	Status           string    `json:"status" xml:"status"`
+	UpdatedAt        time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type IngestionStatistics struct {
+	S3 *S3Statistics `json:"s3" xml:"s3"`
+}
+
+type IngestionStreamDetail struct {
+	ActiveAlerts        IngestionAlerts         `json:"activeAlerts" xml:"activeAlerts"`
+	Arn                 string                  `json:"arn" xml:"arn"`
+	CollectionId        string                  `json:"collectionId" xml:"collectionId"`
+	CreatedAt           time.Time               `json:"createdAt" xml:"createdAt"`
+	FailureIndexName    string                  `json:"failureIndexName" xml:"failureIndexName"`
+	FailureReasons      IngestionFailureReasons `json:"failureReasons" xml:"failureReasons"`
+	IndexName           string                  `json:"indexName" xml:"indexName"`
+	IngestionStreamId   string                  `json:"ingestionStreamId" xml:"ingestionStreamId"`
+	IngestionStreamName string                  `json:"ingestionStreamName" xml:"ingestionStreamName"`
+	Revision            int64                   `json:"revision" xml:"revision"`
+	RoleArn             string                  `json:"roleArn" xml:"roleArn"`
+	Source              *IngestionStreamSource  `json:"source" xml:"source"`
+	State               string                  `json:"state" xml:"state"`
+	Statistics          *IngestionStatistics    `json:"statistics" xml:"statistics"`
+	Status              string                  `json:"status" xml:"status"`
+	UpdatedAt           time.Time               `json:"updatedAt" xml:"updatedAt"`
+}
+
+type IngestionStreamS3Source struct {
+	Buckets StreamBucketConfigs `json:"buckets" xml:"buckets"`
+	SqsArn  string              `json:"sqsArn" xml:"sqsArn"`
+}
+
+type IngestionStreamSource struct {
+	S3 *IngestionStreamS3Source `json:"s3" xml:"s3"`
+}
+
+type IngestionStreamSummary struct {
+	Arn                 string    `json:"arn" xml:"arn"`
+	CreatedAt           time.Time `json:"createdAt" xml:"createdAt"`
+	IndexName           string    `json:"indexName" xml:"indexName"`
+	IngestionStreamId   string    `json:"ingestionStreamId" xml:"ingestionStreamId"`
+	IngestionStreamName string    `json:"ingestionStreamName" xml:"ingestionStreamName"`
+	Status              string    `json:"status" xml:"status"`
+	UpdatedAt           time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type LifecyclePolicyDetail struct {
@@ -562,6 +729,28 @@ type ListCollectionsResponse struct {
 	NextToken           string              `json:"nextToken" xml:"nextToken"`
 }
 
+type ListIngestionJobsRequest struct {
+	CollectionId string `json:"collectionId" xml:"collectionId"`
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListIngestionJobsResponse struct {
+	IngestionJobSummaries IngestionJobSummaries `json:"ingestionJobSummaries" xml:"ingestionJobSummaries"`
+	NextToken             string                `json:"nextToken" xml:"nextToken"`
+}
+
+type ListIngestionStreamsRequest struct {
+	CollectionId string `json:"collectionId" xml:"collectionId"`
+	MaxResults   int32  `json:"maxResults" xml:"maxResults"`
+	NextToken    string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListIngestionStreamsResponse struct {
+	IngestionStreamSummaries IngestionStreamSummaries `json:"ingestionStreamSummaries" xml:"ingestionStreamSummaries"`
+	NextToken                string                   `json:"nextToken" xml:"nextToken"`
+}
+
 type ListLifecyclePoliciesRequest struct {
 	MaxResults int32                   `json:"maxResults" xml:"maxResults"`
 	NextToken  string                  `json:"nextToken" xml:"nextToken"`
@@ -614,6 +803,12 @@ type ListVpcEndpointsRequest struct {
 type ListVpcEndpointsResponse struct {
 	NextToken            string               `json:"nextToken" xml:"nextToken"`
 	VpcEndpointSummaries VpcEndpointSummaries `json:"vpcEndpointSummaries" xml:"vpcEndpointSummaries"`
+}
+
+type S3Statistics struct {
+	ObjectsDiscovered int64 `json:"objectsDiscovered" xml:"objectsDiscovered"`
+	ObjectsFailed     int64 `json:"objectsFailed" xml:"objectsFailed"`
+	ObjectsIngested   int64 `json:"objectsIngested" xml:"objectsIngested"`
 }
 
 type SamlConfigOptions struct {
@@ -673,6 +868,12 @@ type SecurityPolicySummary struct {
 	Type             string `json:"type" xml:"type"`
 }
 
+type StreamBucketConfig struct {
+	Bucket               string `json:"bucket" xml:"bucket"`
+	BucketOwnerAccountId string `json:"bucketOwnerAccountId" xml:"bucketOwnerAccountId"`
+	InitialScan          string `json:"initialScan" xml:"initialScan"`
+}
+
 type Tag struct {
 	Key   string `json:"key" xml:"key"`
 	Value string `json:"value" xml:"value"`
@@ -721,6 +922,7 @@ type UpdateCollectionDetail struct {
 	DeletionProtection string         `json:"deletionProtection" xml:"deletionProtection"`
 	Description        string         `json:"description" xml:"description"`
 	Id                 string         `json:"id" xml:"id"`
+	KmsKeyArn          string         `json:"kmsKeyArn" xml:"kmsKeyArn"`
 	LastModifiedDate   int64          `json:"lastModifiedDate" xml:"lastModifiedDate"`
 	Name               string         `json:"name" xml:"name"`
 	Status             string         `json:"status" xml:"status"`
@@ -751,11 +953,12 @@ type UpdateCollectionGroupResponse struct {
 }
 
 type UpdateCollectionRequest struct {
-	ClientToken        string         `json:"clientToken" xml:"clientToken"`
-	DeletionProtection string         `json:"deletionProtection" xml:"deletionProtection"`
-	Description        string         `json:"description" xml:"description"`
-	Id                 string         `json:"id" xml:"id"`
-	VectorOptions      *VectorOptions `json:"vectorOptions" xml:"vectorOptions"`
+	ClientToken        string            `json:"clientToken" xml:"clientToken"`
+	DeletionProtection string            `json:"deletionProtection" xml:"deletionProtection"`
+	Description        string            `json:"description" xml:"description"`
+	EncryptionConfig   *EncryptionConfig `json:"encryptionConfig" xml:"encryptionConfig"`
+	Id                 string            `json:"id" xml:"id"`
+	VectorOptions      *VectorOptions    `json:"vectorOptions" xml:"vectorOptions"`
 }
 
 type UpdateCollectionResponse struct {
@@ -896,6 +1099,14 @@ type EffectiveLifecyclePolicyDetails []*EffectiveLifecyclePolicyDetail
 
 type EffectiveLifecyclePolicyErrorDetails []*EffectiveLifecyclePolicyErrorDetail
 
+type IngestionAlerts []*IngestionAlert
+
+type IngestionFailureReasons []*IngestionFailureReason
+
+type IngestionJobSummaries []*IngestionJobSummary
+
+type IngestionStreamSummaries []*IngestionStreamSummary
+
 type LifecyclePolicyDetails []*LifecyclePolicyDetail
 
 type LifecyclePolicyErrorDetails []*LifecyclePolicyErrorDetail
@@ -915,6 +1126,8 @@ type SecurityConfigSummaries []*SecurityConfigSummary
 type SecurityGroupIds []string
 
 type SecurityPolicySummaries []*SecurityPolicySummary
+
+type StreamBucketConfigs []*StreamBucketConfig
 
 type SubnetIds []string
 

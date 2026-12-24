@@ -11,12 +11,24 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AssociatePublisher(ctx context.Context, input *AssociatePublisherRequest) (*AssociatePublisherResponse, error) {
+	return nil, fmt.Errorf("AssociatePublisher: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreatePublisher(ctx context.Context, input *CreatePublisherRequest) (*CreatePublisherResponse, error) {
+	return nil, fmt.Errorf("CreatePublisher: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateRegistry(ctx context.Context, input *CreateRegistryRequest) (*CreateRegistryResponse, error) {
 	return nil, fmt.Errorf("CreateRegistry: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateRegistryRecord(ctx context.Context, input *CreateRegistryRecordRequest) (*CreateRegistryRecordResponse, error) {
 	return nil, fmt.Errorf("CreateRegistryRecord: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeletePublisher(ctx context.Context, input *DeletePublisherRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeletePublisher: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteRegistry(ctx context.Context, input *DeleteRegistryRequest) (*DeleteRegistryResponse, error) {
@@ -27,12 +39,28 @@ func (b *BaseProvider) DeleteRegistryRecord(ctx context.Context, input *DeleteRe
 	return nil, fmt.Errorf("DeleteRegistryRecord: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociatePublisher(ctx context.Context, input *DisassociatePublisherRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DisassociatePublisher: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetPublisher(ctx context.Context, input *GetPublisherRequest) (*Publisher, error) {
+	return nil, fmt.Errorf("GetPublisher: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetRegistry(ctx context.Context, input *GetRegistryRequest) (*GetRegistryResponse, error) {
 	return nil, fmt.Errorf("GetRegistry: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetRegistryRecord(ctx context.Context, input *GetRegistryRecordRequest) (*GetRegistryRecordResponse, error) {
 	return nil, fmt.Errorf("GetRegistryRecord: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListPublisherAssociations(ctx context.Context, input *ListPublisherAssociationsRequest) (*ListPublisherAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListPublisherAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListPublishers(ctx context.Context, input *ListPublishersRequest) (*ListPublishersResponse, error) {
+	return nil, fmt.Errorf("ListPublishers: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListRegistries(ctx context.Context, input *ListRegistriesRequest) (*ListRegistriesResponse, error) {
@@ -47,6 +75,10 @@ func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsF
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) QuarantineRegisteredWorkload(ctx context.Context, input *QuarantineRegisteredWorkloadRequest) (*QuarantineRegisteredWorkloadResponse, error) {
+	return nil, fmt.Errorf("QuarantineRegisteredWorkload: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) SubmitRegistryRecordForApproval(ctx context.Context, input *SubmitRegistryRecordForApprovalRequest) (*SubmitRegistryRecordForApprovalResponse, error) {
 	return nil, fmt.Errorf("SubmitRegistryRecordForApproval: %w", ErrNotImplemented)
 }
@@ -55,8 +87,16 @@ func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceReques
 	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UnquarantineRegisteredWorkload(ctx context.Context, input *UnquarantineRegisteredWorkloadRequest) (*UnquarantineRegisteredWorkloadResponse, error) {
+	return nil, fmt.Errorf("UnquarantineRegisteredWorkload: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdatePublisherAssociationApprovalStatus(ctx context.Context, input *UpdatePublisherAssociationApprovalStatusRequest) (*UpdatePublisherAssociationApprovalStatusResponse, error) {
+	return nil, fmt.Errorf("UpdatePublisherAssociationApprovalStatus: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateRegistry(ctx context.Context, input *UpdateRegistryRequest) (*UpdateRegistryResponse, error) {
@@ -69,4 +109,8 @@ func (b *BaseProvider) UpdateRegistryRecord(ctx context.Context, input *UpdateRe
 
 func (b *BaseProvider) UpdateRegistryRecordStatus(ctx context.Context, input *UpdateRegistryRecordStatusRequest) (*UpdateRegistryRecordStatusResponse, error) {
 	return nil, fmt.Errorf("UpdateRegistryRecordStatus: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ValidatePublisher(ctx context.Context, input *ValidatePublisherRequest) (*ValidatePublisherResponse, error) {
+	return nil, fmt.Errorf("ValidatePublisher: %w", ErrNotImplemented)
 }

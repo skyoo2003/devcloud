@@ -552,6 +552,7 @@ type ConfiguredTable struct {
 	Name                    string                              `json:"name" xml:"name"`
 	SelectedAnalysisMethods SelectedAnalysisMethods             `json:"selectedAnalysisMethods" xml:"selectedAnalysisMethods"`
 	TableReference          interface{}                         `json:"tableReference" xml:"tableReference"`
+	TableType               string                              `json:"tableType" xml:"tableType"`
 	UpdateTime              time.Time                           `json:"updateTime" xml:"updateTime"`
 }
 
@@ -629,6 +630,7 @@ type ConfiguredTableSummary struct {
 	Id                      string                              `json:"id" xml:"id"`
 	Name                    string                              `json:"name" xml:"name"`
 	SelectedAnalysisMethods SelectedAnalysisMethods             `json:"selectedAnalysisMethods" xml:"selectedAnalysisMethods"`
+	TableType               string                              `json:"tableType" xml:"tableType"`
 	UpdateTime              time.Time                           `json:"updateTime" xml:"updateTime"`
 }
 
@@ -858,6 +860,18 @@ type DataEncryptionMetadata struct {
 	AllowDuplicates                       bool `json:"allowDuplicates" xml:"allowDuplicates"`
 	AllowJoinsOnColumnsWithDifferentNames bool `json:"allowJoinsOnColumnsWithDifferentNames" xml:"allowJoinsOnColumnsWithDifferentNames"`
 	PreserveNulls                         bool `json:"preserveNulls" xml:"preserveNulls"`
+}
+
+type DatabricksDeltaSharingConnection struct {
+	DeltaShareEndpoint string `json:"deltaShareEndpoint" xml:"deltaShareEndpoint"`
+	ShareName          string `json:"shareName" xml:"shareName"`
+}
+
+type DatabricksTableReference struct {
+	ConnectionType interface{} `json:"connectionType" xml:"connectionType"`
+	SchemaName     string      `json:"schemaName" xml:"schemaName"`
+	TableName      string      `json:"tableName" xml:"tableName"`
+	WorkspaceUrl   string      `json:"workspaceUrl" xml:"workspaceUrl"`
 }
 
 type DeleteAnalysisTemplateInput struct {
@@ -1965,6 +1979,10 @@ type PopulateIntermediateTableOutput struct {
 	VersionId    string `json:"versionId" xml:"versionId"`
 }
 
+type PopulationAnalysisJobParameters struct {
+	AnalysisTemplateArn string `json:"analysisTemplateArn" xml:"analysisTemplateArn"`
+}
+
 type PopulationAnalysisSqlParameters struct {
 	AnalysisTemplateArn string `json:"analysisTemplateArn" xml:"analysisTemplateArn"`
 	QueryString         string `json:"queryString" xml:"queryString"`
@@ -2039,8 +2057,9 @@ type ProtectedJobDirectAnalysisConfigurationDetails struct {
 }
 
 type ProtectedJobError struct {
-	Code    string `json:"code" xml:"code"`
-	Message string `json:"message" xml:"message"`
+	Code    string     `json:"code" xml:"code"`
+	Message string     `json:"message" xml:"message"`
+	Retry   *RetryInfo `json:"retry" xml:"retry"`
 }
 
 type ProtectedJobMemberOutputConfigurationInput struct {
@@ -2078,8 +2097,9 @@ type ProtectedJobS3Output struct {
 }
 
 type ProtectedJobS3OutputConfigurationInput struct {
-	Bucket    string `json:"bucket" xml:"bucket"`
-	KeyPrefix string `json:"keyPrefix" xml:"keyPrefix"`
+	Bucket       string `json:"bucket" xml:"bucket"`
+	KeyPrefix    string `json:"keyPrefix" xml:"keyPrefix"`
+	ResultFormat string `json:"resultFormat" xml:"resultFormat"`
 }
 
 type ProtectedJobS3OutputConfigurationOutput struct {
@@ -2097,13 +2117,14 @@ type ProtectedJobStatistics struct {
 }
 
 type ProtectedJobSummary struct {
-	CreateTime               time.Time                          `json:"createTime" xml:"createTime"`
-	Id                       string                             `json:"id" xml:"id"`
-	JobComputePayerAccountId string                             `json:"jobComputePayerAccountId" xml:"jobComputePayerAccountId"`
-	MembershipArn            string                             `json:"membershipArn" xml:"membershipArn"`
-	MembershipId             string                             `json:"membershipId" xml:"membershipId"`
-	ReceiverConfigurations   ProtectedJobReceiverConfigurations `json:"receiverConfigurations" xml:"receiverConfigurations"`
-	Status                   string                             `json:"status" xml:"status"`
+	CreateTime                     time.Time                             `json:"createTime" xml:"createTime"`
+	Id                             string                                `json:"id" xml:"id"`
+	IntermediateTableConfiguration *IntermediateTableOutputConfiguration `json:"intermediateTableConfiguration" xml:"intermediateTableConfiguration"`
+	JobComputePayerAccountId       string                                `json:"jobComputePayerAccountId" xml:"jobComputePayerAccountId"`
+	MembershipArn                  string                                `json:"membershipArn" xml:"membershipArn"`
+	MembershipId                   string                                `json:"membershipId" xml:"membershipId"`
+	ReceiverConfigurations         ProtectedJobReceiverConfigurations    `json:"receiverConfigurations" xml:"receiverConfigurations"`
+	Status                         string                                `json:"status" xml:"status"`
 }
 
 type ProtectedJobWorkerComputeConfiguration struct {
@@ -2138,8 +2159,9 @@ type ProtectedQueryDistributeOutputConfiguration struct {
 }
 
 type ProtectedQueryError struct {
-	Code    string `json:"code" xml:"code"`
-	Message string `json:"message" xml:"message"`
+	Code    string     `json:"code" xml:"code"`
+	Message string     `json:"message" xml:"message"`
+	Retry   *RetryInfo `json:"retry" xml:"retry"`
 }
 
 type ProtectedQueryMemberOutputConfiguration struct {
@@ -2202,6 +2224,10 @@ type QueryConstraintRequireOverlap struct {
 type ReceiverConfiguration struct {
 	AnalysisType         string      `json:"analysisType" xml:"analysisType"`
 	ConfigurationDetails interface{} `json:"configurationDetails" xml:"configurationDetails"`
+}
+
+type RetryInfo struct {
+	Retryable bool `json:"retryable" xml:"retryable"`
 }
 
 type S3Location struct {
@@ -2759,6 +2785,8 @@ type ConfiguredTableAssociationAnalysisRulePolicyV1 interface{}
 type ConsolidatedPolicy interface{}
 
 type ConsolidatedPolicyV1 interface{}
+
+type DatabricksConnectionType interface{}
 
 type IntermediateTableAnalysisRulePolicy interface{}
 

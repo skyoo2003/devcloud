@@ -16,31 +16,33 @@ type CreateCliTokenResponse struct {
 }
 
 type CreateEnvironmentInput struct {
-	AirflowConfigurationOptions  AirflowConfigurationOptions `json:"airflowConfigurationOptions" xml:"AirflowConfigurationOptions"`
-	AirflowVersion               string                      `json:"airflowVersion" xml:"AirflowVersion"`
-	DagS3Path                    string                      `json:"dagS3Path" xml:"DagS3Path"`
-	EndpointManagement           string                      `json:"endpointManagement" xml:"EndpointManagement"`
-	EnvironmentClass             string                      `json:"environmentClass" xml:"EnvironmentClass"`
-	ExecutionRoleArn             string                      `json:"executionRoleArn" xml:"ExecutionRoleArn"`
-	KmsKey                       string                      `json:"kmsKey" xml:"KmsKey"`
-	LoggingConfiguration         *LoggingConfigurationInput  `json:"loggingConfiguration" xml:"LoggingConfiguration"`
-	MaxWebservers                int32                       `json:"maxWebservers" xml:"MaxWebservers"`
-	MaxWorkers                   int32                       `json:"maxWorkers" xml:"MaxWorkers"`
-	MinWebservers                int32                       `json:"minWebservers" xml:"MinWebservers"`
-	MinWorkers                   int32                       `json:"minWorkers" xml:"MinWorkers"`
-	Name                         string                      `json:"name" xml:"Name"`
-	NetworkConfiguration         *NetworkConfiguration       `json:"networkConfiguration" xml:"NetworkConfiguration"`
-	PluginsS3ObjectVersion       string                      `json:"pluginsS3ObjectVersion" xml:"PluginsS3ObjectVersion"`
-	PluginsS3Path                string                      `json:"pluginsS3Path" xml:"PluginsS3Path"`
-	RequirementsS3ObjectVersion  string                      `json:"requirementsS3ObjectVersion" xml:"RequirementsS3ObjectVersion"`
-	RequirementsS3Path           string                      `json:"requirementsS3Path" xml:"RequirementsS3Path"`
-	Schedulers                   int32                       `json:"schedulers" xml:"Schedulers"`
-	SourceBucketArn              string                      `json:"sourceBucketArn" xml:"SourceBucketArn"`
-	StartupScriptS3ObjectVersion string                      `json:"startupScriptS3ObjectVersion" xml:"StartupScriptS3ObjectVersion"`
-	StartupScriptS3Path          string                      `json:"startupScriptS3Path" xml:"StartupScriptS3Path"`
-	Tags                         TagMap                      `json:"tags" xml:"Tags"`
-	WebserverAccessMode          string                      `json:"webserverAccessMode" xml:"WebserverAccessMode"`
-	WeeklyMaintenanceWindowStart string                      `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
+	AirflowConfigurationOptions  AirflowConfigurationOptions  `json:"airflowConfigurationOptions" xml:"AirflowConfigurationOptions"`
+	AirflowVersion               string                       `json:"airflowVersion" xml:"AirflowVersion"`
+	DagS3Path                    string                       `json:"dagS3Path" xml:"DagS3Path"`
+	EndpointManagement           string                       `json:"endpointManagement" xml:"EndpointManagement"`
+	EnvironmentClass             string                       `json:"environmentClass" xml:"EnvironmentClass"`
+	ExecutionRoleArn             string                       `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	IdentityCenterConfiguration  *IdentityCenterConfiguration `json:"identityCenterConfiguration" xml:"IdentityCenterConfiguration"`
+	KmsKey                       string                       `json:"kmsKey" xml:"KmsKey"`
+	LoggingConfiguration         *LoggingConfigurationInput   `json:"loggingConfiguration" xml:"LoggingConfiguration"`
+	MaxWebservers                int32                        `json:"maxWebservers" xml:"MaxWebservers"`
+	MaxWorkers                   int32                        `json:"maxWorkers" xml:"MaxWorkers"`
+	MinWebservers                int32                        `json:"minWebservers" xml:"MinWebservers"`
+	MinWorkers                   int32                        `json:"minWorkers" xml:"MinWorkers"`
+	Name                         string                       `json:"name" xml:"Name"`
+	NetworkConfiguration         *NetworkConfiguration        `json:"networkConfiguration" xml:"NetworkConfiguration"`
+	PluginsS3ObjectVersion       string                       `json:"pluginsS3ObjectVersion" xml:"PluginsS3ObjectVersion"`
+	PluginsS3Path                string                       `json:"pluginsS3Path" xml:"PluginsS3Path"`
+	RequirementsS3ObjectVersion  string                       `json:"requirementsS3ObjectVersion" xml:"RequirementsS3ObjectVersion"`
+	RequirementsS3Path           string                       `json:"requirementsS3Path" xml:"RequirementsS3Path"`
+	Schedulers                   int32                        `json:"schedulers" xml:"Schedulers"`
+	SourceBucketArn              string                       `json:"sourceBucketArn" xml:"SourceBucketArn"`
+	StartupScriptS3ObjectVersion string                       `json:"startupScriptS3ObjectVersion" xml:"StartupScriptS3ObjectVersion"`
+	StartupScriptS3Path          string                       `json:"startupScriptS3Path" xml:"StartupScriptS3Path"`
+	Tags                         TagMap                       `json:"tags" xml:"Tags"`
+	Teams                        TeamMap                      `json:"teams" xml:"Teams"`
+	WebserverAccessMode          string                       `json:"webserverAccessMode" xml:"WebserverAccessMode"`
+	WeeklyMaintenanceWindowStart string                       `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
 }
 
 type CreateEnvironmentOutput struct {
@@ -71,40 +73,42 @@ type Dimension struct {
 }
 
 type Environment struct {
-	AirflowConfigurationOptions  AirflowConfigurationOptions `json:"airflowConfigurationOptions" xml:"AirflowConfigurationOptions"`
-	AirflowVersion               string                      `json:"airflowVersion" xml:"AirflowVersion"`
-	Arn                          string                      `json:"arn" xml:"Arn"`
-	CeleryExecutorQueue          string                      `json:"celeryExecutorQueue" xml:"CeleryExecutorQueue"`
-	CreatedAt                    time.Time                   `json:"createdAt" xml:"CreatedAt"`
-	DagS3Path                    string                      `json:"dagS3Path" xml:"DagS3Path"`
-	DatabaseVpcEndpointService   string                      `json:"databaseVpcEndpointService" xml:"DatabaseVpcEndpointService"`
-	EndpointManagement           string                      `json:"endpointManagement" xml:"EndpointManagement"`
-	EnvironmentClass             string                      `json:"environmentClass" xml:"EnvironmentClass"`
-	ExecutionRoleArn             string                      `json:"executionRoleArn" xml:"ExecutionRoleArn"`
-	KmsKey                       string                      `json:"kmsKey" xml:"KmsKey"`
-	LastUpdate                   *LastUpdate                 `json:"lastUpdate" xml:"LastUpdate"`
-	LoggingConfiguration         *LoggingConfiguration       `json:"loggingConfiguration" xml:"LoggingConfiguration"`
-	MaxWebservers                int32                       `json:"maxWebservers" xml:"MaxWebservers"`
-	MaxWorkers                   int32                       `json:"maxWorkers" xml:"MaxWorkers"`
-	MinWebservers                int32                       `json:"minWebservers" xml:"MinWebservers"`
-	MinWorkers                   int32                       `json:"minWorkers" xml:"MinWorkers"`
-	Name                         string                      `json:"name" xml:"Name"`
-	NetworkConfiguration         *NetworkConfiguration       `json:"networkConfiguration" xml:"NetworkConfiguration"`
-	PluginsS3ObjectVersion       string                      `json:"pluginsS3ObjectVersion" xml:"PluginsS3ObjectVersion"`
-	PluginsS3Path                string                      `json:"pluginsS3Path" xml:"PluginsS3Path"`
-	RequirementsS3ObjectVersion  string                      `json:"requirementsS3ObjectVersion" xml:"RequirementsS3ObjectVersion"`
-	RequirementsS3Path           string                      `json:"requirementsS3Path" xml:"RequirementsS3Path"`
-	Schedulers                   int32                       `json:"schedulers" xml:"Schedulers"`
-	ServiceRoleArn               string                      `json:"serviceRoleArn" xml:"ServiceRoleArn"`
-	SourceBucketArn              string                      `json:"sourceBucketArn" xml:"SourceBucketArn"`
-	StartupScriptS3ObjectVersion string                      `json:"startupScriptS3ObjectVersion" xml:"StartupScriptS3ObjectVersion"`
-	StartupScriptS3Path          string                      `json:"startupScriptS3Path" xml:"StartupScriptS3Path"`
-	Status                       string                      `json:"status" xml:"Status"`
-	Tags                         TagMap                      `json:"tags" xml:"Tags"`
-	WebserverAccessMode          string                      `json:"webserverAccessMode" xml:"WebserverAccessMode"`
-	WebserverUrl                 string                      `json:"webserverUrl" xml:"WebserverUrl"`
-	WebserverVpcEndpointService  string                      `json:"webserverVpcEndpointService" xml:"WebserverVpcEndpointService"`
-	WeeklyMaintenanceWindowStart string                      `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
+	AirflowConfigurationOptions  AirflowConfigurationOptions  `json:"airflowConfigurationOptions" xml:"AirflowConfigurationOptions"`
+	AirflowVersion               string                       `json:"airflowVersion" xml:"AirflowVersion"`
+	Arn                          string                       `json:"arn" xml:"Arn"`
+	CeleryExecutorQueue          string                       `json:"celeryExecutorQueue" xml:"CeleryExecutorQueue"`
+	CreatedAt                    time.Time                    `json:"createdAt" xml:"CreatedAt"`
+	DagS3Path                    string                       `json:"dagS3Path" xml:"DagS3Path"`
+	DatabaseVpcEndpointService   string                       `json:"databaseVpcEndpointService" xml:"DatabaseVpcEndpointService"`
+	EndpointManagement           string                       `json:"endpointManagement" xml:"EndpointManagement"`
+	EnvironmentClass             string                       `json:"environmentClass" xml:"EnvironmentClass"`
+	ExecutionRoleArn             string                       `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	IdentityCenterConfiguration  *IdentityCenterConfiguration `json:"identityCenterConfiguration" xml:"IdentityCenterConfiguration"`
+	KmsKey                       string                       `json:"kmsKey" xml:"KmsKey"`
+	LastUpdate                   *LastUpdate                  `json:"lastUpdate" xml:"LastUpdate"`
+	LoggingConfiguration         *LoggingConfiguration        `json:"loggingConfiguration" xml:"LoggingConfiguration"`
+	MaxWebservers                int32                        `json:"maxWebservers" xml:"MaxWebservers"`
+	MaxWorkers                   int32                        `json:"maxWorkers" xml:"MaxWorkers"`
+	MinWebservers                int32                        `json:"minWebservers" xml:"MinWebservers"`
+	MinWorkers                   int32                        `json:"minWorkers" xml:"MinWorkers"`
+	Name                         string                       `json:"name" xml:"Name"`
+	NetworkConfiguration         *NetworkConfiguration        `json:"networkConfiguration" xml:"NetworkConfiguration"`
+	PluginsS3ObjectVersion       string                       `json:"pluginsS3ObjectVersion" xml:"PluginsS3ObjectVersion"`
+	PluginsS3Path                string                       `json:"pluginsS3Path" xml:"PluginsS3Path"`
+	RequirementsS3ObjectVersion  string                       `json:"requirementsS3ObjectVersion" xml:"RequirementsS3ObjectVersion"`
+	RequirementsS3Path           string                       `json:"requirementsS3Path" xml:"RequirementsS3Path"`
+	Schedulers                   int32                        `json:"schedulers" xml:"Schedulers"`
+	ServiceRoleArn               string                       `json:"serviceRoleArn" xml:"ServiceRoleArn"`
+	SourceBucketArn              string                       `json:"sourceBucketArn" xml:"SourceBucketArn"`
+	StartupScriptS3ObjectVersion string                       `json:"startupScriptS3ObjectVersion" xml:"StartupScriptS3ObjectVersion"`
+	StartupScriptS3Path          string                       `json:"startupScriptS3Path" xml:"StartupScriptS3Path"`
+	Status                       string                       `json:"status" xml:"Status"`
+	Tags                         TagMap                       `json:"tags" xml:"Tags"`
+	Teams                        TeamMap                      `json:"teams" xml:"Teams"`
+	WebserverAccessMode          string                       `json:"webserverAccessMode" xml:"WebserverAccessMode"`
+	WebserverUrl                 string                       `json:"webserverUrl" xml:"WebserverUrl"`
+	WebserverVpcEndpointService  string                       `json:"webserverVpcEndpointService" xml:"WebserverVpcEndpointService"`
+	WeeklyMaintenanceWindowStart string                       `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
 }
 
 type GetEnvironmentInput struct {
@@ -113,6 +117,11 @@ type GetEnvironmentInput struct {
 
 type GetEnvironmentOutput struct {
 	Environment *Environment `json:"environment" xml:"Environment"`
+}
+
+type IdentityCenterConfiguration struct {
+	IdentityStoreId string `json:"identityStoreId" xml:"IdentityStoreId"`
+	StartUrl        string `json:"startUrl" xml:"StartUrl"`
 }
 
 type InvokeRestApiRequest struct {
@@ -218,6 +227,11 @@ type TagResourceInput struct {
 type TagResourceOutput struct {
 }
 
+type TeamConfig struct {
+	DagS3Path       string `json:"dagS3Path" xml:"DagS3Path"`
+	SourceBucketArn string `json:"sourceBucketArn" xml:"SourceBucketArn"`
+}
+
 type UntagResourceInput struct {
 	ResourceArn string     `json:"resourceArn" xml:"ResourceArn"`
 	TagKeys     TagKeyList `json:"tagKeys" xml:"tagKeys"`
@@ -232,6 +246,7 @@ type UpdateEnvironmentInput struct {
 	DagS3Path                    string                           `json:"dagS3Path" xml:"DagS3Path"`
 	EnvironmentClass             string                           `json:"environmentClass" xml:"EnvironmentClass"`
 	ExecutionRoleArn             string                           `json:"executionRoleArn" xml:"ExecutionRoleArn"`
+	IdentityCenterConfiguration  *IdentityCenterConfiguration     `json:"identityCenterConfiguration" xml:"IdentityCenterConfiguration"`
 	LoggingConfiguration         *LoggingConfigurationInput       `json:"loggingConfiguration" xml:"LoggingConfiguration"`
 	MaxWebservers                int32                            `json:"maxWebservers" xml:"MaxWebservers"`
 	MaxWorkers                   int32                            `json:"maxWorkers" xml:"MaxWorkers"`
@@ -247,6 +262,7 @@ type UpdateEnvironmentInput struct {
 	SourceBucketArn              string                           `json:"sourceBucketArn" xml:"SourceBucketArn"`
 	StartupScriptS3ObjectVersion string                           `json:"startupScriptS3ObjectVersion" xml:"StartupScriptS3ObjectVersion"`
 	StartupScriptS3Path          string                           `json:"startupScriptS3Path" xml:"StartupScriptS3Path"`
+	Teams                        *UpdateTeamsInput                `json:"teams" xml:"Teams"`
 	WebserverAccessMode          string                           `json:"webserverAccessMode" xml:"WebserverAccessMode"`
 	WeeklyMaintenanceWindowStart string                           `json:"weeklyMaintenanceWindowStart" xml:"WeeklyMaintenanceWindowStart"`
 	WorkerReplacementStrategy    string                           `json:"workerReplacementStrategy" xml:"WorkerReplacementStrategy"`
@@ -265,6 +281,11 @@ type UpdateNetworkConfigurationInput struct {
 	SecurityGroupIds SecurityGroupList `json:"securityGroupIds" xml:"SecurityGroupIds"`
 }
 
+type UpdateTeamsInput struct {
+	AddOrUpdate TeamMap      `json:"addOrUpdate" xml:"AddOrUpdate"`
+	Remove      TeamNameList `json:"remove" xml:"Remove"`
+}
+
 type Dimensions []*Dimension
 
 type EnvironmentList []string
@@ -277,9 +298,13 @@ type SubnetList []string
 
 type TagKeyList []string
 
+type TeamNameList []string
+
 type AirflowConfigurationOptions map[string]string
 
 type TagMap map[string]string
+
+type TeamMap map[string]*TeamConfig
 
 type RestApiRequestBody interface{}
 

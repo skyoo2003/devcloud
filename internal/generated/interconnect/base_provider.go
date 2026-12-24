@@ -35,6 +35,10 @@ func (b *BaseProvider) GetEnvironment(ctx context.Context, input *GetEnvironment
 	return nil, fmt.Errorf("GetEnvironment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetPartnerAvailabilitySearch(ctx context.Context, input *GetPartnerAvailabilitySearchRequest) (*GetPartnerAvailabilitySearchResponse, error) {
+	return nil, fmt.Errorf("GetPartnerAvailabilitySearch: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListAttachPoints(ctx context.Context, input *ListAttachPointsRequest) (*ListAttachPointsResponse, error) {
 	return nil, fmt.Errorf("ListAttachPoints: %w", ErrNotImplemented)
 }
@@ -47,8 +51,16 @@ func (b *BaseProvider) ListEnvironments(ctx context.Context, input *ListEnvironm
 	return nil, fmt.Errorf("ListEnvironments: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListPartnerAvailabilitySearches(ctx context.Context, input *ListPartnerAvailabilitySearchesRequest) (*ListPartnerAvailabilitySearchesResponse, error) {
+	return nil, fmt.Errorf("ListPartnerAvailabilitySearches: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartPartnerAvailabilitySearch(ctx context.Context, input *StartPartnerAvailabilitySearchRequest) (*StartPartnerAvailabilitySearchResponse, error) {
+	return nil, fmt.Errorf("StartPartnerAvailabilitySearch: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*TagResourceResponse, error) {

@@ -21,6 +21,10 @@ type AWSManagedRulesACFPRuleSet struct {
 	ResponseInspection   *ResponseInspection    `json:"responseInspection" xml:"ResponseInspection"`
 }
 
+type AWSManagedRulesAISecurityRuleSet struct {
+	BedrockGuardrails *BedrockGuardrails `json:"bedrockGuardrails" xml:"BedrockGuardrails"`
+}
+
 type AWSManagedRulesATPRuleSet struct {
 	EnableRegexInPath  bool                `json:"enableRegexInPath" xml:"EnableRegexInPath"`
 	LoginPath          string              `json:"loginPath" xml:"LoginPath"`
@@ -56,8 +60,35 @@ type AllowAction struct {
 	CustomRequestHandling *CustomRequestHandling `json:"customRequestHandling" xml:"CustomRequestHandling"`
 }
 
+type AnalyticsConfig struct {
+	Mode string `json:"mode" xml:"Mode"`
+}
+
 type AndStatement struct {
 	Statements Statements `json:"statements" xml:"Statements"`
+}
+
+type ApiPattern struct {
+	Domains     DomainList `json:"domains" xml:"Domains"`
+	Method      string     `json:"method" xml:"Method"`
+	PathPattern string     `json:"pathPattern" xml:"PathPattern"`
+	Port        int32      `json:"port" xml:"Port"`
+}
+
+type ApiPatternFilter struct {
+	Domains     ApiPatternDomainList `json:"domains" xml:"Domains"`
+	Method      string               `json:"method" xml:"Method"`
+	PathPattern string               `json:"pathPattern" xml:"PathPattern"`
+	Port        int32                `json:"port" xml:"Port"`
+}
+
+type ApiSecurityEventDetail struct {
+	ApiPatterns ApiPatternList          `json:"apiPatterns" xml:"ApiPatterns"`
+	Category    string                  `json:"category" xml:"Category"`
+	Confidence  string                  `json:"confidence" xml:"Confidence"`
+	EventActors EventActorReferenceList `json:"eventActors" xml:"EventActors"`
+	Label       string                  `json:"label" xml:"Label"`
+	Timeline    EventTimelineEntryList  `json:"timeline" xml:"Timeline"`
 }
 
 type ApplicationAttribute struct {
@@ -83,7 +114,22 @@ type AssociateWebACLResponse struct {
 }
 
 type AssociationConfig struct {
-	RequestBody RequestBody `json:"requestBody" xml:"RequestBody"`
+	ChallengeJavascriptSdkInjection ChallengeJavascriptSdkInjection `json:"challengeJavascriptSdkInjection" xml:"ChallengeJavascriptSdkInjection"`
+	RequestBody                     RequestBody                     `json:"requestBody" xml:"RequestBody"`
+}
+
+type BedrockGuardrails struct {
+	Disable                   *DisableBedrockGuardrails            `json:"disable" xml:"Disable"`
+	ProtectRequestAndResponse *BedrockGuardrailsRequestAndResponse `json:"protectRequestAndResponse" xml:"ProtectRequestAndResponse"`
+	ProtectRequestOnly        *BedrockGuardrailsRequestOnly        `json:"protectRequestOnly" xml:"ProtectRequestOnly"`
+}
+
+type BedrockGuardrailsRequestAndResponse struct {
+	RoleArn string `json:"roleArn" xml:"RoleArn"`
+}
+
+type BedrockGuardrailsRequestOnly struct {
+	RoleArn string `json:"roleArn" xml:"RoleArn"`
 }
 
 type BlockAction struct {
@@ -101,10 +147,11 @@ type BotStatistics struct {
 }
 
 type ByteMatchStatement struct {
-	FieldToMatch         *FieldToMatch       `json:"fieldToMatch" xml:"FieldToMatch"`
-	PositionalConstraint string              `json:"positionalConstraint" xml:"PositionalConstraint"`
-	SearchString         []byte              `json:"searchString" xml:"SearchString"`
-	TextTransformations  TextTransformations `json:"textTransformations" xml:"TextTransformations"`
+	FieldToMatch                *FieldToMatch               `json:"fieldToMatch" xml:"FieldToMatch"`
+	PositionalConstraint        string                      `json:"positionalConstraint" xml:"PositionalConstraint"`
+	PreParseTextTransformations PreParseTextTransformations `json:"preParseTextTransformations" xml:"PreParseTextTransformations"`
+	SearchString                []byte                      `json:"searchString" xml:"SearchString"`
+	TextTransformations         TextTransformations         `json:"textTransformations" xml:"TextTransformations"`
 }
 
 type CaptchaAction struct {
@@ -127,6 +174,9 @@ type ChallengeAction struct {
 
 type ChallengeConfig struct {
 	ImmunityTimeProperty *ImmunityTimeProperty `json:"immunityTimeProperty" xml:"ImmunityTimeProperty"`
+}
+
+type ChallengeJavascriptSdkInjectionConfig struct {
 }
 
 type ChallengeResponse struct {
@@ -157,6 +207,21 @@ type ClientSideActionConfig struct {
 type Condition struct {
 	ActionCondition    *ActionCondition    `json:"actionCondition" xml:"ActionCondition"`
 	LabelNameCondition *LabelNameCondition `json:"labelNameCondition" xml:"LabelNameCondition"`
+}
+
+type ConnectedAccountChainConfig struct {
+	Chain  string                 `json:"chain" xml:"Chain"`
+	Prices ConnectedAccountPrices `json:"prices" xml:"Prices"`
+}
+
+type ConnectedAccountConfig struct {
+	ConnectedAccountArn string                          `json:"connectedAccountArn" xml:"ConnectedAccountArn"`
+	PaymentNetworks     ConnectedAccountPaymentNetworks `json:"paymentNetworks" xml:"PaymentNetworks"`
+}
+
+type ConnectedAccountPrice struct {
+	Amount   string `json:"amount" xml:"Amount"`
+	Currency string `json:"currency" xml:"Currency"`
 }
 
 type CookieMatchPattern struct {
@@ -213,6 +278,7 @@ type CreateRuleGroupRequest struct {
 	Capacity             int64                `json:"capacity" xml:"Capacity"`
 	CustomResponseBodies CustomResponseBodies `json:"customResponseBodies" xml:"CustomResponseBodies"`
 	Description          string               `json:"description" xml:"Description"`
+	MonetizationConfig   *MonetizationConfig  `json:"monetizationConfig" xml:"MonetizationConfig"`
 	Name                 string               `json:"name" xml:"Name"`
 	Rules                Rules                `json:"rules" xml:"Rules"`
 	Scope                string               `json:"scope" xml:"Scope"`
@@ -225,6 +291,7 @@ type CreateRuleGroupResponse struct {
 }
 
 type CreateWebACLRequest struct {
+	AnalyticsConfig              *AnalyticsConfig              `json:"analyticsConfig" xml:"AnalyticsConfig"`
 	ApplicationConfig            *ApplicationConfig            `json:"applicationConfig" xml:"ApplicationConfig"`
 	AssociationConfig            *AssociationConfig            `json:"associationConfig" xml:"AssociationConfig"`
 	CaptchaConfig                *CaptchaConfig                `json:"captchaConfig" xml:"CaptchaConfig"`
@@ -233,6 +300,7 @@ type CreateWebACLRequest struct {
 	DataProtectionConfig         *DataProtectionConfig         `json:"dataProtectionConfig" xml:"DataProtectionConfig"`
 	DefaultAction                *DefaultAction                `json:"defaultAction" xml:"DefaultAction"`
 	Description                  string                        `json:"description" xml:"Description"`
+	MonetizationConfig           *MonetizationConfig           `json:"monetizationConfig" xml:"MonetizationConfig"`
 	Name                         string                        `json:"name" xml:"Name"`
 	OnSourceDDoSProtectionConfig *OnSourceDDoSProtectionConfig `json:"onSourceDDoSProtectionConfig" xml:"OnSourceDDoSProtectionConfig"`
 	Rules                        Rules                         `json:"rules" xml:"Rules"`
@@ -244,6 +312,10 @@ type CreateWebACLRequest struct {
 
 type CreateWebACLResponse struct {
 	Summary *WebACLSummary `json:"summary" xml:"Summary"`
+}
+
+type CryptoConfig struct {
+	PaymentNetworks PaymentNetworks `json:"paymentNetworks" xml:"PaymentNetworks"`
 }
 
 type CustomHTTPHeader struct {
@@ -264,6 +336,16 @@ type CustomResponse struct {
 type CustomResponseBody struct {
 	Content     string `json:"content" xml:"Content"`
 	ContentType string `json:"contentType" xml:"ContentType"`
+}
+
+type DataPointEntry struct {
+	Category            string    `json:"category" xml:"Category"`
+	Date                time.Time `json:"date" xml:"Date"`
+	GroupByValue        string    `json:"groupByValue" xml:"GroupByValue"`
+	Intent              string    `json:"intent" xml:"Intent"`
+	MonetizeServedCount int64     `json:"monetizeServedCount" xml:"MonetizeServedCount"`
+	SettledCount        int64     `json:"settledCount" xml:"SettledCount"`
+	TotalAmount         string    `json:"totalAmount" xml:"TotalAmount"`
 }
 
 type DataProtection struct {
@@ -389,6 +471,9 @@ type DescribeManagedRuleGroupResponse struct {
 	VersionName     string         `json:"versionName" xml:"VersionName"`
 }
 
+type DisableBedrockGuardrails struct {
+}
+
 type DisallowedFeature struct {
 	Feature             string `json:"feature" xml:"Feature"`
 	RequiredPricingPlan string `json:"requiredPricingPlan" xml:"RequiredPricingPlan"`
@@ -403,6 +488,73 @@ type DisassociateWebACLResponse struct {
 
 type EmailField struct {
 	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type EventActorChange struct {
+	Asn             string    `json:"asn" xml:"Asn"`
+	AsnOrganization string    `json:"asnOrganization" xml:"AsnOrganization"`
+	ChangeTime      time.Time `json:"changeTime" xml:"ChangeTime"`
+	ClientIp        string    `json:"clientIp" xml:"ClientIp"`
+	Country         string    `json:"country" xml:"Country"`
+	TlsFingerprint  string    `json:"tlsFingerprint" xml:"TlsFingerprint"`
+}
+
+type EventActorDetail struct {
+	Changes EventActorChangeList     `json:"changes" xml:"Changes"`
+	Events  RelatedEventList         `json:"events" xml:"Events"`
+	Summary *EventActorDetailSummary `json:"summary" xml:"Summary"`
+}
+
+type EventActorDetailSummary struct {
+	Asn             string    `json:"asn" xml:"Asn"`
+	AsnOrganization string    `json:"asnOrganization" xml:"AsnOrganization"`
+	AuthFingerprint string    `json:"authFingerprint" xml:"AuthFingerprint"`
+	ClientIp        string    `json:"clientIp" xml:"ClientIp"`
+	Country         string    `json:"country" xml:"Country"`
+	CreatedAt       time.Time `json:"createdAt" xml:"CreatedAt"`
+	EventActorId    string    `json:"eventActorId" xml:"EventActorId"`
+	TlsFingerprint  string    `json:"tlsFingerprint" xml:"TlsFingerprint"`
+}
+
+type EventActorReference struct {
+	EventActorId    string `json:"eventActorId" xml:"EventActorId"`
+	EventActorValue string `json:"eventActorValue" xml:"EventActorValue"`
+}
+
+type EventActorSummary struct {
+	Asn             string    `json:"asn" xml:"Asn"`
+	AsnOrganization string    `json:"asnOrganization" xml:"AsnOrganization"`
+	AuthFingerprint string    `json:"authFingerprint" xml:"AuthFingerprint"`
+	ClientIp        string    `json:"clientIp" xml:"ClientIp"`
+	Country         string    `json:"country" xml:"Country"`
+	CreatedAt       time.Time `json:"createdAt" xml:"CreatedAt"`
+	EventActorId    string    `json:"eventActorId" xml:"EventActorId"`
+	EventCount      int32     `json:"eventCount" xml:"EventCount"`
+	TlsFingerprint  string    `json:"tlsFingerprint" xml:"TlsFingerprint"`
+}
+
+type EventDetailSummary struct {
+	ApiSecurityEventDetail *ApiSecurityEventDetail `json:"apiSecurityEventDetail" xml:"ApiSecurityEventDetail"`
+	EndTime                time.Time               `json:"endTime" xml:"EndTime"`
+	EventCategory          string                  `json:"eventCategory" xml:"EventCategory"`
+	EventId                string                  `json:"eventId" xml:"EventId"`
+	EventStatus            string                  `json:"eventStatus" xml:"EventStatus"`
+	LastUpdatedTime        time.Time               `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	ResourceArn            string                  `json:"resourceArn" xml:"ResourceArn"`
+	StartTime              time.Time               `json:"startTime" xml:"StartTime"`
+	WebAclArn              string                  `json:"webAclArn" xml:"WebAclArn"`
+}
+
+type EventFilter struct {
+	Name   string          `json:"name" xml:"Name"`
+	Values FilterValueList `json:"values" xml:"Values"`
+}
+
+type EventTimelineEntry struct {
+	ApiPatterns ApiPatternList `json:"apiPatterns" xml:"ApiPatterns"`
+	ChangeTime  time.Time      `json:"changeTime" xml:"ChangeTime"`
+	Confidence  string         `json:"confidence" xml:"Confidence"`
+	Label       string         `json:"label" xml:"Label"`
 }
 
 type ExcludedRule struct {
@@ -485,6 +637,25 @@ type GetDecryptedAPIKeyResponse struct {
 	TokenDomains      TokenDomains `json:"tokenDomains" xml:"TokenDomains"`
 }
 
+type GetEventActorRequest struct {
+	EventActorId string `json:"eventActorId" xml:"EventActorId"`
+	Scope        string `json:"scope" xml:"Scope"`
+}
+
+type GetEventActorResponse struct {
+	EventActor *EventActorDetail `json:"eventActor" xml:"EventActor"`
+}
+
+type GetEventRequest struct {
+	EventId   string `json:"eventId" xml:"EventId"`
+	Scope     string `json:"scope" xml:"Scope"`
+	WebAclArn string `json:"webAclArn" xml:"WebAclArn"`
+}
+
+type GetEventResponse struct {
+	Event *EventDetailSummary `json:"event" xml:"Event"`
+}
+
 type GetIPSetRequest struct {
 	Id    string `json:"id" xml:"Id"`
 	Name  string `json:"name" xml:"Name"`
@@ -556,6 +727,53 @@ type GetRegexPatternSetRequest struct {
 type GetRegexPatternSetResponse struct {
 	LockToken       string           `json:"lockToken" xml:"LockToken"`
 	RegexPatternSet *RegexPatternSet `json:"regexPatternSet" xml:"RegexPatternSet"`
+}
+
+type GetRevenueStatisticsRequest struct {
+	Currency      string                 `json:"currency" xml:"Currency"`
+	Filters       MonetizationFilterList `json:"filters" xml:"Filters"`
+	GroupBy       string                 `json:"groupBy" xml:"GroupBy"`
+	Limit         int32                  `json:"limit" xml:"Limit"`
+	NextMarker    string                 `json:"nextMarker" xml:"NextMarker"`
+	Scope         string                 `json:"scope" xml:"Scope"`
+	SortBy        string                 `json:"sortBy" xml:"SortBy"`
+	SortOrder     string                 `json:"sortOrder" xml:"SortOrder"`
+	StatisticType string                 `json:"statisticType" xml:"StatisticType"`
+	TimeWindow    *TimeWindow            `json:"timeWindow" xml:"TimeWindow"`
+}
+
+type GetRevenueStatisticsResponse struct {
+	NextMarker            string                    `json:"nextMarker" xml:"NextMarker"`
+	RevenuePathStatistics RevenuePathStatisticsList `json:"revenuePathStatistics" xml:"RevenuePathStatistics"`
+	SourceStatistics      SourceStatisticsList      `json:"sourceStatistics" xml:"SourceStatistics"`
+}
+
+type GetRevenueStatisticsSummaryRequest struct {
+	Currency   string                 `json:"currency" xml:"Currency"`
+	Filters    MonetizationFilterList `json:"filters" xml:"Filters"`
+	Scope      string                 `json:"scope" xml:"Scope"`
+	TimeWindow *TimeWindow            `json:"timeWindow" xml:"TimeWindow"`
+}
+
+type GetRevenueStatisticsSummaryResponse struct {
+	RevenueBreakdown *RevenueBreakdown `json:"revenueBreakdown" xml:"RevenueBreakdown"`
+}
+
+type GetRevenueStatisticsTimeSeriesRequest struct {
+	Currency      string                 `json:"currency" xml:"Currency"`
+	Filters       MonetizationFilterList `json:"filters" xml:"Filters"`
+	GroupBy       string                 `json:"groupBy" xml:"GroupBy"`
+	Interval      string                 `json:"interval" xml:"Interval"`
+	Limit         int32                  `json:"limit" xml:"Limit"`
+	NextMarker    string                 `json:"nextMarker" xml:"NextMarker"`
+	Scope         string                 `json:"scope" xml:"Scope"`
+	StatisticType string                 `json:"statisticType" xml:"StatisticType"`
+	TimeWindow    *TimeWindow            `json:"timeWindow" xml:"TimeWindow"`
+}
+
+type GetRevenueStatisticsTimeSeriesResponse struct {
+	DataPoints DataPointsList `json:"dataPoints" xml:"DataPoints"`
+	NextMarker string         `json:"nextMarker" xml:"NextMarker"`
 }
 
 type GetRuleGroupRequest struct {
@@ -761,6 +979,54 @@ type ListAvailableManagedRuleGroupsResponse struct {
 	NextMarker        string                    `json:"nextMarker" xml:"NextMarker"`
 }
 
+type ListEventActorsRequest struct {
+	Limit      int32       `json:"limit" xml:"Limit"`
+	NextMarker string      `json:"nextMarker" xml:"NextMarker"`
+	Scope      string      `json:"scope" xml:"Scope"`
+	SortBy     string      `json:"sortBy" xml:"SortBy"`
+	TimeWindow *TimeWindow `json:"timeWindow" xml:"TimeWindow"`
+}
+
+type ListEventActorsResponse struct {
+	EventActors EventActorSummaryList `json:"eventActors" xml:"EventActors"`
+	NextMarker  string                `json:"nextMarker" xml:"NextMarker"`
+}
+
+type ListEventsByWebACLRequest struct {
+	ApiPatternFilters ApiPatternFilterList  `json:"apiPatternFilters" xml:"ApiPatternFilters"`
+	Filters           EventFilterList       `json:"filters" xml:"Filters"`
+	Include           EventIncludeFieldList `json:"include" xml:"Include"`
+	Limit             int32                 `json:"limit" xml:"Limit"`
+	NextMarker        string                `json:"nextMarker" xml:"NextMarker"`
+	Scope             string                `json:"scope" xml:"Scope"`
+	SortBy            string                `json:"sortBy" xml:"SortBy"`
+	SortOrder         string                `json:"sortOrder" xml:"SortOrder"`
+	TimeWindow        *TimeWindow           `json:"timeWindow" xml:"TimeWindow"`
+	WebAclArn         string                `json:"webAclArn" xml:"WebAclArn"`
+}
+
+type ListEventsByWebACLResponse struct {
+	Events     EventDetailSummaryList `json:"events" xml:"Events"`
+	NextMarker string                 `json:"nextMarker" xml:"NextMarker"`
+}
+
+type ListEventsRequest struct {
+	ApiPatternFilters ApiPatternFilterList  `json:"apiPatternFilters" xml:"ApiPatternFilters"`
+	Filters           EventFilterList       `json:"filters" xml:"Filters"`
+	Include           EventIncludeFieldList `json:"include" xml:"Include"`
+	Limit             int32                 `json:"limit" xml:"Limit"`
+	NextMarker        string                `json:"nextMarker" xml:"NextMarker"`
+	Scope             string                `json:"scope" xml:"Scope"`
+	SortBy            string                `json:"sortBy" xml:"SortBy"`
+	SortOrder         string                `json:"sortOrder" xml:"SortOrder"`
+	TimeWindow        *TimeWindow           `json:"timeWindow" xml:"TimeWindow"`
+}
+
+type ListEventsResponse struct {
+	Events     EventDetailSummaryList `json:"events" xml:"Events"`
+	NextMarker string                 `json:"nextMarker" xml:"NextMarker"`
+}
+
 type ListIPSetsRequest struct {
 	Limit      int32  `json:"limit" xml:"Limit"`
 	NextMarker string `json:"nextMarker" xml:"NextMarker"`
@@ -837,6 +1103,22 @@ type ListRuleGroupsResponse struct {
 	RuleGroups RuleGroupSummaries `json:"ruleGroups" xml:"RuleGroups"`
 }
 
+type ListSettlementRecordsRequest struct {
+	Currency   string                 `json:"currency" xml:"Currency"`
+	Filters    MonetizationFilterList `json:"filters" xml:"Filters"`
+	Limit      int32                  `json:"limit" xml:"Limit"`
+	NextMarker string                 `json:"nextMarker" xml:"NextMarker"`
+	Scope      string                 `json:"scope" xml:"Scope"`
+	SortBy     string                 `json:"sortBy" xml:"SortBy"`
+	SortOrder  string                 `json:"sortOrder" xml:"SortOrder"`
+	TimeWindow *TimeWindow            `json:"timeWindow" xml:"TimeWindow"`
+}
+
+type ListSettlementRecordsResponse struct {
+	NextMarker  string               `json:"nextMarker" xml:"NextMarker"`
+	Settlements SettlementRecordList `json:"settlements" xml:"Settlements"`
+}
+
 type ListTagsForResourceRequest struct {
 	Limit       int32  `json:"limit" xml:"Limit"`
 	NextMarker  string `json:"nextMarker" xml:"NextMarker"`
@@ -888,6 +1170,7 @@ type ManagedProductDescriptor struct {
 
 type ManagedRuleGroupConfig struct {
 	AWSManagedRulesACFPRuleSet       *AWSManagedRulesACFPRuleSet       `json:"aWSManagedRulesACFPRuleSet" xml:"AWSManagedRulesACFPRuleSet"`
+	AWSManagedRulesAISecurityRuleSet *AWSManagedRulesAISecurityRuleSet `json:"aWSManagedRulesAISecurityRuleSet" xml:"AWSManagedRulesAISecurityRuleSet"`
 	AWSManagedRulesATPRuleSet        *AWSManagedRulesATPRuleSet        `json:"aWSManagedRulesATPRuleSet" xml:"AWSManagedRulesATPRuleSet"`
 	AWSManagedRulesAntiDDoSRuleSet   *AWSManagedRulesAntiDDoSRuleSet   `json:"aWSManagedRulesAntiDDoSRuleSet" xml:"AWSManagedRulesAntiDDoSRuleSet"`
 	AWSManagedRulesBotControlRuleSet *AWSManagedRulesBotControlRuleSet `json:"aWSManagedRulesBotControlRuleSet" xml:"AWSManagedRulesBotControlRuleSet"`
@@ -957,6 +1240,21 @@ type MobileSdkRelease struct {
 	Timestamp      time.Time `json:"timestamp" xml:"Timestamp"`
 }
 
+type MonetizationConfig struct {
+	ConnectedAccountConfigs ConnectedAccountConfigs `json:"connectedAccountConfigs" xml:"ConnectedAccountConfigs"`
+	CryptoConfig            *CryptoConfig           `json:"cryptoConfig" xml:"CryptoConfig"`
+	CurrencyMode            string                  `json:"currencyMode" xml:"CurrencyMode"`
+}
+
+type MonetizationFilter struct {
+	Name   string                      `json:"name" xml:"Name"`
+	Values MonetizationFilterValueList `json:"values" xml:"Values"`
+}
+
+type MonetizeAction struct {
+	PriceMultiplier string `json:"priceMultiplier" xml:"PriceMultiplier"`
+}
+
 type NoneAction struct {
 }
 
@@ -989,8 +1287,24 @@ type PathStatistics struct {
 	TopBots      BotStatisticsList `json:"topBots" xml:"TopBots"`
 }
 
+type PaymentNetwork struct {
+	Chain         string `json:"chain" xml:"Chain"`
+	Prices        Prices `json:"prices" xml:"Prices"`
+	WalletAddress string `json:"walletAddress" xml:"WalletAddress"`
+}
+
 type PhoneNumberField struct {
 	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type PreParseTextTransformation struct {
+	Priority int32  `json:"priority" xml:"Priority"`
+	Type     string `json:"type" xml:"Type"`
+}
+
+type Price struct {
+	Amount   string `json:"amount" xml:"Amount"`
+	Currency string `json:"currency" xml:"Currency"`
 }
 
 type PutLoggingConfigurationRequest struct {
@@ -1106,9 +1420,10 @@ type Regex struct {
 }
 
 type RegexMatchStatement struct {
-	FieldToMatch        *FieldToMatch       `json:"fieldToMatch" xml:"FieldToMatch"`
-	RegexString         string              `json:"regexString" xml:"RegexString"`
-	TextTransformations TextTransformations `json:"textTransformations" xml:"TextTransformations"`
+	FieldToMatch                *FieldToMatch               `json:"fieldToMatch" xml:"FieldToMatch"`
+	PreParseTextTransformations PreParseTextTransformations `json:"preParseTextTransformations" xml:"PreParseTextTransformations"`
+	RegexString                 string                      `json:"regexString" xml:"RegexString"`
+	TextTransformations         TextTransformations         `json:"textTransformations" xml:"TextTransformations"`
 }
 
 type RegexPatternSet struct {
@@ -1120,9 +1435,10 @@ type RegexPatternSet struct {
 }
 
 type RegexPatternSetReferenceStatement struct {
-	ARN                 string              `json:"aRN" xml:"ARN"`
-	FieldToMatch        *FieldToMatch       `json:"fieldToMatch" xml:"FieldToMatch"`
-	TextTransformations TextTransformations `json:"textTransformations" xml:"TextTransformations"`
+	ARN                         string                      `json:"aRN" xml:"ARN"`
+	FieldToMatch                *FieldToMatch               `json:"fieldToMatch" xml:"FieldToMatch"`
+	PreParseTextTransformations PreParseTextTransformations `json:"preParseTextTransformations" xml:"PreParseTextTransformations"`
+	TextTransformations         TextTransformations         `json:"textTransformations" xml:"TextTransformations"`
 }
 
 type RegexPatternSetSummary struct {
@@ -1131,6 +1447,15 @@ type RegexPatternSetSummary struct {
 	Id          string `json:"id" xml:"Id"`
 	LockToken   string `json:"lockToken" xml:"LockToken"`
 	Name        string `json:"name" xml:"Name"`
+}
+
+type RelatedEvent struct {
+	ApiPatterns ApiPatternList `json:"apiPatterns" xml:"ApiPatterns"`
+	Category    string         `json:"category" xml:"Category"`
+	Confidence  string         `json:"confidence" xml:"Confidence"`
+	EventId     string         `json:"eventId" xml:"EventId"`
+	Label       string         `json:"label" xml:"Label"`
+	StartTime   time.Time      `json:"startTime" xml:"StartTime"`
 }
 
 type ReleaseSummary struct {
@@ -1186,6 +1511,22 @@ type ResponseInspectionStatusCode struct {
 	SuccessCodes ResponseInspectionStatusCodeSuccessCodes `json:"successCodes" xml:"SuccessCodes"`
 }
 
+type RevenueBreakdown struct {
+	Currency            string `json:"currency" xml:"Currency"`
+	TotalAmount         string `json:"totalAmount" xml:"TotalAmount"`
+	TotalMonetizeServed int64  `json:"totalMonetizeServed" xml:"TotalMonetizeServed"`
+	TotalSettled        int64  `json:"totalSettled" xml:"TotalSettled"`
+	UnverifiedAmount    string `json:"unverifiedAmount" xml:"UnverifiedAmount"`
+	VerifiedAmount      string `json:"verifiedAmount" xml:"VerifiedAmount"`
+}
+
+type RevenuePathStatistics struct {
+	Amount       string  `json:"amount" xml:"Amount"`
+	Path         string  `json:"path" xml:"Path"`
+	Percentage   float64 `json:"percentage" xml:"Percentage"`
+	RequestCount int64   `json:"requestCount" xml:"RequestCount"`
+}
+
 type Rule struct {
 	Action           *RuleAction       `json:"action" xml:"Action"`
 	CaptchaConfig    *CaptchaConfig    `json:"captchaConfig" xml:"CaptchaConfig"`
@@ -1204,6 +1545,7 @@ type RuleAction struct {
 	Captcha   *CaptchaAction   `json:"captcha" xml:"Captcha"`
 	Challenge *ChallengeAction `json:"challenge" xml:"Challenge"`
 	Count     *CountAction     `json:"count" xml:"Count"`
+	Monetize  *MonetizeAction  `json:"monetize" xml:"Monetize"`
 }
 
 type RuleActionOverride struct {
@@ -1220,6 +1562,7 @@ type RuleGroup struct {
 	Description          string               `json:"description" xml:"Description"`
 	Id                   string               `json:"id" xml:"Id"`
 	LabelNamespace       string               `json:"labelNamespace" xml:"LabelNamespace"`
+	MonetizationConfig   *MonetizationConfig  `json:"monetizationConfig" xml:"MonetizationConfig"`
 	Name                 string               `json:"name" xml:"Name"`
 	Rules                Rules                `json:"rules" xml:"Rules"`
 	VisibilityConfig     *VisibilityConfig    `json:"visibilityConfig" xml:"VisibilityConfig"`
@@ -1258,6 +1601,26 @@ type SampledHTTPRequest struct {
 	Weight                  int64              `json:"weight" xml:"Weight"`
 }
 
+type SettlementRecord struct {
+	Amount           string    `json:"amount" xml:"Amount"`
+	ContentPath      string    `json:"contentPath" xml:"ContentPath"`
+	Currency         string    `json:"currency" xml:"Currency"`
+	Intent           string    `json:"intent" xml:"Intent"`
+	Network          string    `json:"network" xml:"Network"`
+	Organization     string    `json:"organization" xml:"Organization"`
+	PayerAddress     string    `json:"payerAddress" xml:"PayerAddress"`
+	RequestId        string    `json:"requestId" xml:"RequestId"`
+	RequestTimestamp time.Time `json:"requestTimestamp" xml:"RequestTimestamp"`
+	SourceCategory   string    `json:"sourceCategory" xml:"SourceCategory"`
+	SourceName       string    `json:"sourceName" xml:"SourceName"`
+	Status           string    `json:"status" xml:"Status"`
+	Timestamp        time.Time `json:"timestamp" xml:"Timestamp"`
+	TransactionId    string    `json:"transactionId" xml:"TransactionId"`
+	Verified         bool      `json:"verified" xml:"Verified"`
+	WalletAddress    string    `json:"walletAddress" xml:"WalletAddress"`
+	WebAclArn        string    `json:"webAclArn" xml:"WebAclArn"`
+}
+
 type SingleHeader struct {
 	Name string `json:"name" xml:"Name"`
 }
@@ -1267,16 +1630,30 @@ type SingleQueryArgument struct {
 }
 
 type SizeConstraintStatement struct {
-	ComparisonOperator  string              `json:"comparisonOperator" xml:"ComparisonOperator"`
-	FieldToMatch        *FieldToMatch       `json:"fieldToMatch" xml:"FieldToMatch"`
-	Size                int64               `json:"size" xml:"Size"`
-	TextTransformations TextTransformations `json:"textTransformations" xml:"TextTransformations"`
+	ComparisonOperator          string                      `json:"comparisonOperator" xml:"ComparisonOperator"`
+	FieldToMatch                *FieldToMatch               `json:"fieldToMatch" xml:"FieldToMatch"`
+	PreParseTextTransformations PreParseTextTransformations `json:"preParseTextTransformations" xml:"PreParseTextTransformations"`
+	Size                        int64                       `json:"size" xml:"Size"`
+	TextTransformations         TextTransformations         `json:"textTransformations" xml:"TextTransformations"`
+}
+
+type SourceStatistics struct {
+	Amount         string  `json:"amount" xml:"Amount"`
+	GroupByValue   string  `json:"groupByValue" xml:"GroupByValue"`
+	Intent         string  `json:"intent" xml:"Intent"`
+	Organization   string  `json:"organization" xml:"Organization"`
+	Percentage     float64 `json:"percentage" xml:"Percentage"`
+	RequestCount   int64   `json:"requestCount" xml:"RequestCount"`
+	SourceCategory string  `json:"sourceCategory" xml:"SourceCategory"`
+	SourceName     string  `json:"sourceName" xml:"SourceName"`
+	Verified       bool    `json:"verified" xml:"Verified"`
 }
 
 type SqliMatchStatement struct {
-	FieldToMatch        *FieldToMatch       `json:"fieldToMatch" xml:"FieldToMatch"`
-	SensitivityLevel    string              `json:"sensitivityLevel" xml:"SensitivityLevel"`
-	TextTransformations TextTransformations `json:"textTransformations" xml:"TextTransformations"`
+	FieldToMatch                *FieldToMatch               `json:"fieldToMatch" xml:"FieldToMatch"`
+	PreParseTextTransformations PreParseTextTransformations `json:"preParseTextTransformations" xml:"PreParseTextTransformations"`
+	SensitivityLevel            string                      `json:"sensitivityLevel" xml:"SensitivityLevel"`
+	TextTransformations         TextTransformations         `json:"textTransformations" xml:"TextTransformations"`
 }
 
 type Statement struct {
@@ -1380,6 +1757,7 @@ type UpdateRuleGroupRequest struct {
 	Description          string               `json:"description" xml:"Description"`
 	Id                   string               `json:"id" xml:"Id"`
 	LockToken            string               `json:"lockToken" xml:"LockToken"`
+	MonetizationConfig   *MonetizationConfig  `json:"monetizationConfig" xml:"MonetizationConfig"`
 	Name                 string               `json:"name" xml:"Name"`
 	Rules                Rules                `json:"rules" xml:"Rules"`
 	Scope                string               `json:"scope" xml:"Scope"`
@@ -1391,6 +1769,7 @@ type UpdateRuleGroupResponse struct {
 }
 
 type UpdateWebACLRequest struct {
+	AnalyticsConfig              *AnalyticsConfig              `json:"analyticsConfig" xml:"AnalyticsConfig"`
 	ApplicationConfig            *ApplicationConfig            `json:"applicationConfig" xml:"ApplicationConfig"`
 	AssociationConfig            *AssociationConfig            `json:"associationConfig" xml:"AssociationConfig"`
 	CaptchaConfig                *CaptchaConfig                `json:"captchaConfig" xml:"CaptchaConfig"`
@@ -1401,6 +1780,7 @@ type UpdateWebACLRequest struct {
 	Description                  string                        `json:"description" xml:"Description"`
 	Id                           string                        `json:"id" xml:"Id"`
 	LockToken                    string                        `json:"lockToken" xml:"LockToken"`
+	MonetizationConfig           *MonetizationConfig           `json:"monetizationConfig" xml:"MonetizationConfig"`
 	Name                         string                        `json:"name" xml:"Name"`
 	OnSourceDDoSProtectionConfig *OnSourceDDoSProtectionConfig `json:"onSourceDDoSProtectionConfig" xml:"OnSourceDDoSProtectionConfig"`
 	Rules                        Rules                         `json:"rules" xml:"Rules"`
@@ -1437,6 +1817,7 @@ type VisibilityConfig struct {
 
 type WebACL struct {
 	ARN                                  string                        `json:"aRN" xml:"ARN"`
+	AnalyticsConfig                      *AnalyticsConfig              `json:"analyticsConfig" xml:"AnalyticsConfig"`
 	ApplicationConfig                    *ApplicationConfig            `json:"applicationConfig" xml:"ApplicationConfig"`
 	AssociationConfig                    *AssociationConfig            `json:"associationConfig" xml:"AssociationConfig"`
 	Capacity                             int64                         `json:"capacity" xml:"Capacity"`
@@ -1449,6 +1830,7 @@ type WebACL struct {
 	Id                                   string                        `json:"id" xml:"Id"`
 	LabelNamespace                       string                        `json:"labelNamespace" xml:"LabelNamespace"`
 	ManagedByFirewallManager             bool                          `json:"managedByFirewallManager" xml:"ManagedByFirewallManager"`
+	MonetizationConfig                   *MonetizationConfig           `json:"monetizationConfig" xml:"MonetizationConfig"`
 	Name                                 string                        `json:"name" xml:"Name"`
 	OnSourceDDoSProtectionConfig         *OnSourceDDoSProtectionConfig `json:"onSourceDDoSProtectionConfig" xml:"OnSourceDDoSProtectionConfig"`
 	PostProcessFirewallManagerRuleGroups FirewallManagerRuleGroups     `json:"postProcessFirewallManagerRuleGroups" xml:"PostProcessFirewallManagerRuleGroups"`
@@ -1468,8 +1850,9 @@ type WebACLSummary struct {
 }
 
 type XssMatchStatement struct {
-	FieldToMatch        *FieldToMatch       `json:"fieldToMatch" xml:"FieldToMatch"`
-	TextTransformations TextTransformations `json:"textTransformations" xml:"TextTransformations"`
+	FieldToMatch                *FieldToMatch               `json:"fieldToMatch" xml:"FieldToMatch"`
+	PreParseTextTransformations PreParseTextTransformations `json:"preParseTextTransformations" xml:"PreParseTextTransformations"`
+	TextTransformations         TextTransformations         `json:"textTransformations" xml:"TextTransformations"`
 }
 
 type APIKeySummaries []*APIKeySummary
@@ -1477,6 +1860,12 @@ type APIKeySummaries []*APIKeySummary
 type APIKeyTokenDomains []string
 
 type AddressFields []*AddressField
+
+type ApiPatternDomainList []string
+
+type ApiPatternFilterList []*ApiPatternFilter
+
+type ApiPatternList []*ApiPattern
 
 type ApplicationAttributes []*ApplicationAttribute
 
@@ -1488,19 +1877,45 @@ type BotStatisticsList []*BotStatistics
 
 type Conditions []*Condition
 
+type ConnectedAccountConfigs []*ConnectedAccountConfig
+
+type ConnectedAccountPaymentNetworks []*ConnectedAccountChainConfig
+
+type ConnectedAccountPrices []*ConnectedAccountPrice
+
 type CookieNames []string
 
 type CountryCodes []string
 
 type CustomHTTPHeaders []*CustomHTTPHeader
 
+type DataPointsList []*DataPointEntry
+
 type DataProtections []*DataProtection
 
 type DisallowedFeatures []*DisallowedFeature
 
+type DomainList []string
+
+type EventActorChangeList []*EventActorChange
+
+type EventActorReferenceList []*EventActorReference
+
+type EventActorSummaryList []*EventActorSummary
+
+type EventDetailSummaryList []*EventDetailSummary
+
+type EventFilterList []*EventFilter
+
+type EventIncludeFieldList []string
+
+type EventTimelineEntryList []*EventTimelineEntry
+
 type ExcludedRules []*ExcludedRule
 
 type FieldToProtectKeys []string
+
+type FilterValueList []string
 
 type Filters []*Filter
 
@@ -1534,9 +1949,19 @@ type ManagedRuleGroupVersions []*ManagedRuleGroupVersion
 
 type ManagedRuleSetSummaries []*ManagedRuleSetSummary
 
+type MonetizationFilterList []*MonetizationFilter
+
+type MonetizationFilterValueList []string
+
 type PathStatisticsList []*PathStatistics
 
+type PaymentNetworks []*PaymentNetwork
+
 type PhoneNumberFields []*PhoneNumberField
+
+type PreParseTextTransformations []*PreParseTextTransformation
+
+type Prices []*Price
 
 type RateBasedStatementCustomKeys []*RateBasedStatementCustomKey
 
@@ -1545,6 +1970,8 @@ type RedactedFields []*FieldToMatch
 type RegexPatternSetSummaries []*RegexPatternSetSummary
 
 type RegularExpressionList []*Regex
+
+type RelatedEventList []*RelatedEvent
 
 type ReleaseSummaries []*ReleaseSummary
 
@@ -1566,6 +1993,8 @@ type ResponseInspectionStatusCodeFailureCodes []int32
 
 type ResponseInspectionStatusCodeSuccessCodes []int32
 
+type RevenuePathStatisticsList []*RevenuePathStatistics
+
 type RuleActionOverrides []*RuleActionOverride
 
 type RuleGroupSummaries []*RuleGroupSummary
@@ -1575,6 +2004,10 @@ type RuleSummaries []*RuleSummary
 type Rules []*Rule
 
 type SampledHTTPRequests []*SampledHTTPRequest
+
+type SettlementRecordList []*SettlementRecord
+
+type SourceStatisticsList []*SourceStatistics
 
 type Statements []*Statement
 
@@ -1587,6 +2020,8 @@ type TextTransformations []*TextTransformation
 type TokenDomains []string
 
 type WebACLSummaries []*WebACLSummary
+
+type ChallengeJavascriptSdkInjection map[string]*ChallengeJavascriptSdkInjectionConfig
 
 type CustomResponseBodies map[string]*CustomResponseBody
 

@@ -514,6 +514,23 @@ func (e *MasterCannotLeaveOrganizationException) HTTPStatus() int {
 	return 409
 }
 
+// OneTimePasscodeResendCooldownException is returned with HTTP status 409.
+type OneTimePasscodeResendCooldownException struct {
+	Message string
+}
+
+func (e *OneTimePasscodeResendCooldownException) Error() string {
+	return fmt.Sprintf("OneTimePasscodeResendCooldownException: %s", e.Message)
+}
+
+func (e *OneTimePasscodeResendCooldownException) ErrorCode() string {
+	return "OneTimePasscodeResendCooldownException"
+}
+
+func (e *OneTimePasscodeResendCooldownException) HTTPStatus() int {
+	return 409
+}
+
 // OrganizationNotEmptyException is returned with HTTP status 409.
 type OrganizationNotEmptyException struct {
 	Message string

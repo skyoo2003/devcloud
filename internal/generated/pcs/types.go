@@ -40,6 +40,7 @@ type ClusterSlurmConfiguration struct {
 	Accounting                 *Accounting            `json:"accounting" xml:"accounting"`
 	AuthKey                    *SlurmAuthKey          `json:"authKey" xml:"authKey"`
 	CgroupCustomSettings       CgroupCustomSettings   `json:"cgroupCustomSettings" xml:"cgroupCustomSettings"`
+	JobSubmitPlugins           JobSubmitPluginList    `json:"jobSubmitPlugins" xml:"jobSubmitPlugins"`
 	JwtAuth                    *JwtAuth               `json:"jwtAuth" xml:"jwtAuth"`
 	ScaleDownIdleTimeInSeconds int32                  `json:"scaleDownIdleTimeInSeconds" xml:"scaleDownIdleTimeInSeconds"`
 	SlurmCustomSettings        SlurmCustomSettings    `json:"slurmCustomSettings" xml:"slurmCustomSettings"`
@@ -50,6 +51,7 @@ type ClusterSlurmConfiguration struct {
 type ClusterSlurmConfigurationRequest struct {
 	Accounting                 *AccountingRequest     `json:"accounting" xml:"accounting"`
 	CgroupCustomSettings       CgroupCustomSettings   `json:"cgroupCustomSettings" xml:"cgroupCustomSettings"`
+	JobSubmitPlugins           JobSubmitPluginList    `json:"jobSubmitPlugins" xml:"jobSubmitPlugins"`
 	ScaleDownIdleTimeInSeconds int32                  `json:"scaleDownIdleTimeInSeconds" xml:"scaleDownIdleTimeInSeconds"`
 	SlurmCustomSettings        SlurmCustomSettings    `json:"slurmCustomSettings" xml:"slurmCustomSettings"`
 	SlurmRest                  *SlurmRestRequest      `json:"slurmRest" xml:"slurmRest"`
@@ -75,13 +77,17 @@ type ComputeNodeGroup struct {
 	IamInstanceProfileArn string                              `json:"iamInstanceProfileArn" xml:"iamInstanceProfileArn"`
 	Id                    string                              `json:"id" xml:"id"`
 	InstanceConfigs       InstanceList                        `json:"instanceConfigs" xml:"instanceConfigs"`
+	InstanceHealthChecks  *InstanceHealthChecks               `json:"instanceHealthChecks" xml:"instanceHealthChecks"`
+	LaunchTemplateMode    string                              `json:"launchTemplateMode" xml:"launchTemplateMode"`
 	ModifiedAt            time.Time                           `json:"modifiedAt" xml:"modifiedAt"`
 	Name                  string                              `json:"name" xml:"name"`
 	NodeLifecycleActions  *NodeLifecycleActions               `json:"nodeLifecycleActions" xml:"nodeLifecycleActions"`
 	PurchaseOption        string                              `json:"purchaseOption" xml:"purchaseOption"`
 	ScalingConfiguration  *ScalingConfiguration               `json:"scalingConfiguration" xml:"scalingConfiguration"`
+	SecurityGroupIds      SecurityGroupIdList                 `json:"securityGroupIds" xml:"securityGroupIds"`
 	SlurmConfiguration    *ComputeNodeGroupSlurmConfiguration `json:"slurmConfiguration" xml:"slurmConfiguration"`
 	SpotOptions           *SpotOptions                        `json:"spotOptions" xml:"spotOptions"`
+	SshKeyName            string                              `json:"sshKeyName" xml:"sshKeyName"`
 	Status                string                              `json:"status" xml:"status"`
 	SubnetIds             SubnetIdList                        `json:"subnetIds" xml:"subnetIds"`
 }
@@ -134,11 +140,15 @@ type CreateComputeNodeGroupRequest struct {
 	CustomLaunchTemplate  *CustomLaunchTemplate                      `json:"customLaunchTemplate" xml:"customLaunchTemplate"`
 	IamInstanceProfileArn string                                     `json:"iamInstanceProfileArn" xml:"iamInstanceProfileArn"`
 	InstanceConfigs       InstanceList                               `json:"instanceConfigs" xml:"instanceConfigs"`
+	InstanceHealthChecks  *InstanceHealthChecksRequest               `json:"instanceHealthChecks" xml:"instanceHealthChecks"`
+	LaunchTemplateMode    string                                     `json:"launchTemplateMode" xml:"launchTemplateMode"`
 	NodeLifecycleActions  *NodeLifecycleActionsRequest               `json:"nodeLifecycleActions" xml:"nodeLifecycleActions"`
 	PurchaseOption        string                                     `json:"purchaseOption" xml:"purchaseOption"`
 	ScalingConfiguration  *ScalingConfigurationRequest               `json:"scalingConfiguration" xml:"scalingConfiguration"`
+	SecurityGroupIds      SecurityGroupIdList                        `json:"securityGroupIds" xml:"securityGroupIds"`
 	SlurmConfiguration    *ComputeNodeGroupSlurmConfigurationRequest `json:"slurmConfiguration" xml:"slurmConfiguration"`
 	SpotOptions           *SpotOptions                               `json:"spotOptions" xml:"spotOptions"`
+	SshKeyName            string                                     `json:"sshKeyName" xml:"sshKeyName"`
 	SubnetIds             StringList                                 `json:"subnetIds" xml:"subnetIds"`
 	Tags                  RequestTagMap                              `json:"tags" xml:"tags"`
 }
@@ -163,6 +173,15 @@ type CreateQueueResponse struct {
 type CustomLaunchTemplate struct {
 	Id      string `json:"id" xml:"id"`
 	Version string `json:"version" xml:"version"`
+}
+
+type DeepHealthCheckOnStart struct {
+	Profile      string `json:"profile" xml:"profile"`
+	RepairAction string `json:"repairAction" xml:"repairAction"`
+}
+
+type DeepHealthChecks struct {
+	OnStart *DeepHealthCheckOnStart `json:"onStart" xml:"onStart"`
 }
 
 type DeleteClusterRequest struct {
@@ -230,8 +249,35 @@ type GetQueueResponse struct {
 	Queue *Queue `json:"queue" xml:"queue"`
 }
 
+type HealthMonitoring struct {
+	Mode         string `json:"mode" xml:"mode"`
+	RepairAction string `json:"repairAction" xml:"repairAction"`
+}
+
 type InstanceConfig struct {
 	InstanceType string `json:"instanceType" xml:"instanceType"`
+}
+
+type InstanceHealthChecks struct {
+	DeepHealthChecks *DeepHealthChecks `json:"deepHealthChecks" xml:"deepHealthChecks"`
+	HealthMonitoring *HealthMonitoring `json:"healthMonitoring" xml:"healthMonitoring"`
+}
+
+type InstanceHealthChecksRequest struct {
+	DeepHealthChecks *DeepHealthChecks `json:"deepHealthChecks" xml:"deepHealthChecks"`
+	HealthMonitoring *HealthMonitoring `json:"healthMonitoring" xml:"healthMonitoring"`
+}
+
+type JobSubmitPlugin struct {
+	Name         string                 `json:"name" xml:"name"`
+	ScriptSource *JobSubmitScriptSource `json:"scriptSource" xml:"scriptSource"`
+	Type         string                 `json:"type" xml:"type"`
+}
+
+type JobSubmitScriptSource struct {
+	Checksum       string `json:"checksum" xml:"checksum"`
+	S3VersionId    string `json:"s3VersionId" xml:"s3VersionId"`
+	ScriptLocation string `json:"scriptLocation" xml:"scriptLocation"`
 }
 
 type JwtAuth struct {
@@ -359,8 +405,10 @@ type RegisterComputeNodeGroupInstanceResponse struct {
 	ComputeNodeGroupId   string                `json:"computeNodeGroupId" xml:"computeNodeGroupId"`
 	ComputeNodeGroupName string                `json:"computeNodeGroupName" xml:"computeNodeGroupName"`
 	Endpoints            Endpoints             `json:"endpoints" xml:"endpoints"`
+	InstanceHealthChecks *InstanceHealthChecks `json:"instanceHealthChecks" xml:"instanceHealthChecks"`
 	NodeID               string                `json:"nodeID" xml:"nodeID"`
 	NodeLifecycleActions *NodeLifecycleActions `json:"nodeLifecycleActions" xml:"nodeLifecycleActions"`
+	SchedulerVersion     string                `json:"schedulerVersion" xml:"schedulerVersion"`
 	SharedSecret         string                `json:"sharedSecret" xml:"sharedSecret"`
 }
 
@@ -452,6 +500,7 @@ type UpdateClusterResponse struct {
 type UpdateClusterSlurmConfigurationRequest struct {
 	Accounting                 *UpdateAccountingRequest `json:"accounting" xml:"accounting"`
 	CgroupCustomSettings       CgroupCustomSettings     `json:"cgroupCustomSettings" xml:"cgroupCustomSettings"`
+	JobSubmitPlugins           JobSubmitPluginList      `json:"jobSubmitPlugins" xml:"jobSubmitPlugins"`
 	ScaleDownIdleTimeInSeconds int32                    `json:"scaleDownIdleTimeInSeconds" xml:"scaleDownIdleTimeInSeconds"`
 	SlurmCustomSettings        SlurmCustomSettings      `json:"slurmCustomSettings" xml:"slurmCustomSettings"`
 	SlurmRest                  *UpdateSlurmRestRequest  `json:"slurmRest" xml:"slurmRest"`
@@ -465,11 +514,15 @@ type UpdateComputeNodeGroupRequest struct {
 	ComputeNodeGroupIdentifier string                                           `json:"computeNodeGroupIdentifier" xml:"computeNodeGroupIdentifier"`
 	CustomLaunchTemplate       *CustomLaunchTemplate                            `json:"customLaunchTemplate" xml:"customLaunchTemplate"`
 	IamInstanceProfileArn      string                                           `json:"iamInstanceProfileArn" xml:"iamInstanceProfileArn"`
+	InstanceHealthChecks       *UpdateInstanceHealthChecksRequest               `json:"instanceHealthChecks" xml:"instanceHealthChecks"`
+	LaunchTemplateMode         string                                           `json:"launchTemplateMode" xml:"launchTemplateMode"`
 	NodeLifecycleActions       *UpdateNodeLifecycleActionsRequest               `json:"nodeLifecycleActions" xml:"nodeLifecycleActions"`
 	PurchaseOption             string                                           `json:"purchaseOption" xml:"purchaseOption"`
 	ScalingConfiguration       *ScalingConfigurationRequest                     `json:"scalingConfiguration" xml:"scalingConfiguration"`
+	SecurityGroupIds           SecurityGroupIdListOrEmpty                       `json:"securityGroupIds" xml:"securityGroupIds"`
 	SlurmConfiguration         *UpdateComputeNodeGroupSlurmConfigurationRequest `json:"slurmConfiguration" xml:"slurmConfiguration"`
 	SpotOptions                *SpotOptions                                     `json:"spotOptions" xml:"spotOptions"`
+	SshKeyName                 string                                           `json:"sshKeyName" xml:"sshKeyName"`
 	SubnetIds                  StringList                                       `json:"subnetIds" xml:"subnetIds"`
 }
 
@@ -481,6 +534,11 @@ type UpdateComputeNodeGroupSlurmConfigurationRequest struct {
 	GresCustomSettings         GresCustomSettings  `json:"gresCustomSettings" xml:"gresCustomSettings"`
 	ScaleDownIdleTimeInSeconds int32               `json:"scaleDownIdleTimeInSeconds" xml:"scaleDownIdleTimeInSeconds"`
 	SlurmCustomSettings        SlurmCustomSettings `json:"slurmCustomSettings" xml:"slurmCustomSettings"`
+}
+
+type UpdateInstanceHealthChecksRequest struct {
+	DeepHealthChecks *DeepHealthChecks `json:"deepHealthChecks" xml:"deepHealthChecks"`
+	HealthMonitoring *HealthMonitoring `json:"healthMonitoring" xml:"healthMonitoring"`
 }
 
 type UpdateNodeLifecycleActionsRequest struct {
@@ -533,6 +591,8 @@ type GresCustomSettings []GresCustomSettingMap
 
 type InstanceList []*InstanceConfig
 
+type JobSubmitPluginList []*JobSubmitPlugin
+
 type NodeLifecycleScriptArguments []string
 
 type NodeLifecycleScriptList []*NodeLifecycleScript
@@ -540,6 +600,8 @@ type NodeLifecycleScriptList []*NodeLifecycleScript
 type QueueList []*QueueSummary
 
 type SecurityGroupIdList []string
+
+type SecurityGroupIdListOrEmpty []string
 
 type SlurmCustomSettings []*SlurmCustomSetting
 

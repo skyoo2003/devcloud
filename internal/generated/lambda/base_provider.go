@@ -19,6 +19,10 @@ func (b *BaseProvider) AddPermission(ctx context.Context, input *AddPermissionRe
 	return nil, fmt.Errorf("AddPermission: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelDurableExecutionJob(ctx context.Context, input *CancelDurableExecutionJobRequest) (*CancelDurableExecutionJobResponse, error) {
+	return nil, fmt.Errorf("CancelDurableExecutionJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CheckpointDurableExecution(ctx context.Context, input *CheckpointDurableExecutionRequest) (*CheckpointDurableExecutionResponse, error) {
 	return nil, fmt.Errorf("CheckpointDurableExecution: %w", ErrNotImplemented)
 }
@@ -47,6 +51,10 @@ func (b *BaseProvider) CreateFunctionUrlConfig(ctx context.Context, input *Creat
 	return nil, fmt.Errorf("CreateFunctionUrlConfig: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateLayer(ctx context.Context, input *CreateLayerRequest) (*CreateLayerResponse, error) {
+	return nil, fmt.Errorf("CreateLayer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteAlias(ctx context.Context, input *DeleteAliasRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteAlias: %w", ErrNotImplemented)
 }
@@ -57,6 +65,10 @@ func (b *BaseProvider) DeleteCapacityProvider(ctx context.Context, input *Delete
 
 func (b *BaseProvider) DeleteCodeSigningConfig(ctx context.Context, input *DeleteCodeSigningConfigRequest) (*DeleteCodeSigningConfigResponse, error) {
 	return nil, fmt.Errorf("DeleteCodeSigningConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDurableExecution(ctx context.Context, input *DeleteDurableExecutionRequest) (*DeleteDurableExecutionResponse, error) {
+	return nil, fmt.Errorf("DeleteDurableExecution: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteEventSourceMapping(ctx context.Context, input *DeleteEventSourceMappingRequest) (*EventSourceMappingConfiguration, error) {
@@ -83,12 +95,20 @@ func (b *BaseProvider) DeleteFunctionUrlConfig(ctx context.Context, input *Delet
 	return nil, fmt.Errorf("DeleteFunctionUrlConfig: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteLayer(ctx context.Context, input *DeleteLayerRequest) (*DeleteLayerResponse, error) {
+	return nil, fmt.Errorf("DeleteLayer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteLayerVersion(ctx context.Context, input *DeleteLayerVersionRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteLayerVersion: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteProvisionedConcurrencyConfig(ctx context.Context, input *DeleteProvisionedConcurrencyConfigRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteProvisionedConcurrencyConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteResourcePolicy(ctx context.Context, input *DeleteResourcePolicyRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteResourcePolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetAccountSettings(ctx context.Context, input *GetAccountSettingsRequest) (*GetAccountSettingsResponse, error) {
@@ -113,6 +133,10 @@ func (b *BaseProvider) GetDurableExecution(ctx context.Context, input *GetDurabl
 
 func (b *BaseProvider) GetDurableExecutionHistory(ctx context.Context, input *GetDurableExecutionHistoryRequest) (*GetDurableExecutionHistoryResponse, error) {
 	return nil, fmt.Errorf("GetDurableExecutionHistory: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDurableExecutionJob(ctx context.Context, input *GetDurableExecutionJobRequest) (*GetDurableExecutionJobResponse, error) {
+	return nil, fmt.Errorf("GetDurableExecutionJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetDurableExecutionState(ctx context.Context, input *GetDurableExecutionStateRequest) (*GetDurableExecutionStateResponse, error) {
@@ -155,6 +179,10 @@ func (b *BaseProvider) GetFunctionUrlConfig(ctx context.Context, input *GetFunct
 	return nil, fmt.Errorf("GetFunctionUrlConfig: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetLayer(ctx context.Context, input *GetLayerRequest) (*GetLayerResponse, error) {
+	return nil, fmt.Errorf("GetLayer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetLayerVersion(ctx context.Context, input *GetLayerVersionRequest) (*GetLayerVersionResponse, error) {
 	return nil, fmt.Errorf("GetLayerVersion: %w", ErrNotImplemented)
 }
@@ -173,6 +201,10 @@ func (b *BaseProvider) GetPolicy(ctx context.Context, input *GetPolicyRequest) (
 
 func (b *BaseProvider) GetProvisionedConcurrencyConfig(ctx context.Context, input *GetProvisionedConcurrencyConfigRequest) (*GetProvisionedConcurrencyConfigResponse, error) {
 	return nil, fmt.Errorf("GetProvisionedConcurrencyConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetResourcePolicy(ctx context.Context, input *GetResourcePolicyRequest) (*GetResourcePolicyResponse, error) {
+	return nil, fmt.Errorf("GetResourcePolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetRuntimeManagementConfig(ctx context.Context, input *GetRuntimeManagementConfigRequest) (*GetRuntimeManagementConfigResponse, error) {
@@ -201,6 +233,10 @@ func (b *BaseProvider) ListCapacityProviders(ctx context.Context, input *ListCap
 
 func (b *BaseProvider) ListCodeSigningConfigs(ctx context.Context, input *ListCodeSigningConfigsRequest) (*ListCodeSigningConfigsResponse, error) {
 	return nil, fmt.Errorf("ListCodeSigningConfigs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDurableExecutionJobs(ctx context.Context, input *ListDurableExecutionJobsRequest) (*ListDurableExecutionJobsResponse, error) {
+	return nil, fmt.Errorf("ListDurableExecutionJobs: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListDurableExecutionsByFunction(ctx context.Context, input *ListDurableExecutionsByFunctionRequest) (*ListDurableExecutionsByFunctionResponse, error) {
@@ -251,6 +287,10 @@ func (b *BaseProvider) ListVersionsByFunction(ctx context.Context, input *ListVe
 	return nil, fmt.Errorf("ListVersionsByFunction: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PauseDurableExecution(ctx context.Context, input *PauseDurableExecutionRequest) (*PauseDurableExecutionResponse, error) {
+	return nil, fmt.Errorf("PauseDurableExecution: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PublishLayerVersion(ctx context.Context, input *PublishLayerVersionRequest) (*PublishLayerVersionResponse, error) {
 	return nil, fmt.Errorf("PublishLayerVersion: %w", ErrNotImplemented)
 }
@@ -283,6 +323,10 @@ func (b *BaseProvider) PutProvisionedConcurrencyConfig(ctx context.Context, inpu
 	return nil, fmt.Errorf("PutProvisionedConcurrencyConfig: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutResourcePolicy(ctx context.Context, input *PutResourcePolicyRequest) (*PutResourcePolicyResponse, error) {
+	return nil, fmt.Errorf("PutResourcePolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutRuntimeManagementConfig(ctx context.Context, input *PutRuntimeManagementConfigRequest) (*PutRuntimeManagementConfigResponse, error) {
 	return nil, fmt.Errorf("PutRuntimeManagementConfig: %w", ErrNotImplemented)
 }
@@ -293,6 +337,10 @@ func (b *BaseProvider) RemoveLayerVersionPermission(ctx context.Context, input *
 
 func (b *BaseProvider) RemovePermission(ctx context.Context, input *RemovePermissionRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("RemovePermission: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ResumeDurableExecution(ctx context.Context, input *ResumeDurableExecutionRequest) (*ResumeDurableExecutionResponse, error) {
+	return nil, fmt.Errorf("ResumeDurableExecution: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SendDurableExecutionCallbackFailure(ctx context.Context, input *SendDurableExecutionCallbackFailureRequest) (*SendDurableExecutionCallbackFailureResponse, error) {
@@ -309,6 +357,10 @@ func (b *BaseProvider) SendDurableExecutionCallbackSuccess(ctx context.Context, 
 
 func (b *BaseProvider) StopDurableExecution(ctx context.Context, input *StopDurableExecutionRequest) (*StopDurableExecutionResponse, error) {
 	return nil, fmt.Errorf("StopDurableExecution: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopDurableExecutionsByFunction(ctx context.Context, input *StopDurableExecutionsByFunctionRequest) (*StopDurableExecutionsByFunctionResponse, error) {
+	return nil, fmt.Errorf("StopDurableExecutionsByFunction: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceRequest) (*SmithyUnit, error) {
@@ -349,4 +401,8 @@ func (b *BaseProvider) UpdateFunctionEventInvokeConfig(ctx context.Context, inpu
 
 func (b *BaseProvider) UpdateFunctionUrlConfig(ctx context.Context, input *UpdateFunctionUrlConfigRequest) (*UpdateFunctionUrlConfigResponse, error) {
 	return nil, fmt.Errorf("UpdateFunctionUrlConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateLayer(ctx context.Context, input *UpdateLayerRequest) (*UpdateLayerResponse, error) {
+	return nil, fmt.Errorf("UpdateLayer: %w", ErrNotImplemented)
 }

@@ -19,12 +19,20 @@ func (b *BaseProvider) AssociateConnectPeer(ctx context.Context, input *Associat
 	return nil, fmt.Errorf("AssociateConnectPeer: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AssociateContextStore(ctx context.Context, input *AssociateContextStoreRequest) (*AssociateContextStoreResponse, error) {
+	return nil, fmt.Errorf("AssociateContextStore: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AssociateCustomerGateway(ctx context.Context, input *AssociateCustomerGatewayRequest) (*AssociateCustomerGatewayResponse, error) {
 	return nil, fmt.Errorf("AssociateCustomerGateway: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AssociateLink(ctx context.Context, input *AssociateLinkRequest) (*AssociateLinkResponse, error) {
 	return nil, fmt.Errorf("AssociateLink: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AssociateNetworkScopePrincipal(ctx context.Context, input *AssociateNetworkScopePrincipalRequest) (*AssociateNetworkScopePrincipalResponse, error) {
+	return nil, fmt.Errorf("AssociateNetworkScopePrincipal: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AssociateTransitGatewayConnectPeer(ctx context.Context, input *AssociateTransitGatewayConnectPeerRequest) (*AssociateTransitGatewayConnectPeerResponse, error) {
@@ -41,6 +49,10 @@ func (b *BaseProvider) CreateConnectPeer(ctx context.Context, input *CreateConne
 
 func (b *BaseProvider) CreateConnection(ctx context.Context, input *CreateConnectionRequest) (*CreateConnectionResponse, error) {
 	return nil, fmt.Errorf("CreateConnection: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateContextStore(ctx context.Context, input *CreateContextStoreRequest) (*CreateContextStoreResponse, error) {
+	return nil, fmt.Errorf("CreateContextStore: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateCoreNetwork(ctx context.Context, input *CreateCoreNetworkRequest) (*CreateCoreNetworkResponse, error) {
@@ -67,12 +79,28 @@ func (b *BaseProvider) CreateLink(ctx context.Context, input *CreateLinkRequest)
 	return nil, fmt.Errorf("CreateLink: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateNetworkScope(ctx context.Context, input *CreateNetworkScopeRequest) (*CreateNetworkScopeResponse, error) {
+	return nil, fmt.Errorf("CreateNetworkScope: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateSite(ctx context.Context, input *CreateSiteRequest) (*CreateSiteResponse, error) {
 	return nil, fmt.Errorf("CreateSite: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateSiteToSiteVpnAttachment(ctx context.Context, input *CreateSiteToSiteVpnAttachmentRequest) (*CreateSiteToSiteVpnAttachmentResponse, error) {
 	return nil, fmt.Errorf("CreateSiteToSiteVpnAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateSseConnect(ctx context.Context, input *CreateSseConnectRequest) (*CreateSseConnectResponse, error) {
+	return nil, fmt.Errorf("CreateSseConnect: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateSseConnectAttachment(ctx context.Context, input *CreateSseConnectAttachmentRequest) (*CreateSseConnectAttachmentResponse, error) {
+	return nil, fmt.Errorf("CreateSseConnectAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateSseConnectTransitGatewayAttachment(ctx context.Context, input *CreateSseConnectTransitGatewayAttachmentRequest) (*CreateSseConnectTransitGatewayAttachmentResponse, error) {
+	return nil, fmt.Errorf("CreateSseConnectTransitGatewayAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateTransitGatewayPeering(ctx context.Context, input *CreateTransitGatewayPeeringRequest) (*CreateTransitGatewayPeeringResponse, error) {
@@ -99,6 +127,10 @@ func (b *BaseProvider) DeleteConnection(ctx context.Context, input *DeleteConnec
 	return nil, fmt.Errorf("DeleteConnection: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteContextStore(ctx context.Context, input *DeleteContextStoreRequest) (*DeleteContextStoreResponse, error) {
+	return nil, fmt.Errorf("DeleteContextStore: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteCoreNetwork(ctx context.Context, input *DeleteCoreNetworkRequest) (*DeleteCoreNetworkResponse, error) {
 	return nil, fmt.Errorf("DeleteCoreNetwork: %w", ErrNotImplemented)
 }
@@ -123,6 +155,10 @@ func (b *BaseProvider) DeleteLink(ctx context.Context, input *DeleteLinkRequest)
 	return nil, fmt.Errorf("DeleteLink: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteNetworkScope(ctx context.Context, input *DeleteNetworkScopeRequest) (*DeleteNetworkScopeResponse, error) {
+	return nil, fmt.Errorf("DeleteNetworkScope: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeletePeering(ctx context.Context, input *DeletePeeringRequest) (*DeletePeeringResponse, error) {
 	return nil, fmt.Errorf("DeletePeering: %w", ErrNotImplemented)
 }
@@ -133,6 +169,14 @@ func (b *BaseProvider) DeleteResourcePolicy(ctx context.Context, input *DeleteRe
 
 func (b *BaseProvider) DeleteSite(ctx context.Context, input *DeleteSiteRequest) (*DeleteSiteResponse, error) {
 	return nil, fmt.Errorf("DeleteSite: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSseConnect(ctx context.Context, input *DeleteSseConnectRequest) (*DeleteSseConnectResponse, error) {
+	return nil, fmt.Errorf("DeleteSseConnect: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSseConnectTransitGatewayAttachment(ctx context.Context, input *DeleteSseConnectTransitGatewayAttachmentRequest) (*DeleteSseConnectTransitGatewayAttachmentResponse, error) {
+	return nil, fmt.Errorf("DeleteSseConnectTransitGatewayAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeregisterTransitGateway(ctx context.Context, input *DeregisterTransitGatewayRequest) (*DeregisterTransitGatewayResponse, error) {
@@ -147,12 +191,20 @@ func (b *BaseProvider) DisassociateConnectPeer(ctx context.Context, input *Disas
 	return nil, fmt.Errorf("DisassociateConnectPeer: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisassociateContextStore(ctx context.Context, input *DisassociateContextStoreRequest) (*DisassociateContextStoreResponse, error) {
+	return nil, fmt.Errorf("DisassociateContextStore: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DisassociateCustomerGateway(ctx context.Context, input *DisassociateCustomerGatewayRequest) (*DisassociateCustomerGatewayResponse, error) {
 	return nil, fmt.Errorf("DisassociateCustomerGateway: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisassociateLink(ctx context.Context, input *DisassociateLinkRequest) (*DisassociateLinkResponse, error) {
 	return nil, fmt.Errorf("DisassociateLink: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisassociateNetworkScopePrincipal(ctx context.Context, input *DisassociateNetworkScopePrincipalRequest) (*DisassociateNetworkScopePrincipalResponse, error) {
+	return nil, fmt.Errorf("DisassociateNetworkScopePrincipal: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisassociateTransitGatewayConnectPeer(ctx context.Context, input *DisassociateTransitGatewayConnectPeerRequest) (*DisassociateTransitGatewayConnectPeerResponse, error) {
@@ -177,6 +229,18 @@ func (b *BaseProvider) GetConnectPeerAssociations(ctx context.Context, input *Ge
 
 func (b *BaseProvider) GetConnections(ctx context.Context, input *GetConnectionsRequest) (*GetConnectionsResponse, error) {
 	return nil, fmt.Errorf("GetConnections: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetContextStore(ctx context.Context, input *GetContextStoreRequest) (*GetContextStoreResponse, error) {
+	return nil, fmt.Errorf("GetContextStore: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetContextStoreAssociation(ctx context.Context, input *GetContextStoreAssociationRequest) (*GetContextStoreAssociationResponse, error) {
+	return nil, fmt.Errorf("GetContextStoreAssociation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetContextVersion(ctx context.Context, input *GetContextVersionRequest) (*GetContextVersionResponse, error) {
+	return nil, fmt.Errorf("GetContextVersion: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetCoreNetwork(ctx context.Context, input *GetCoreNetworkRequest) (*GetCoreNetworkResponse, error) {
@@ -231,6 +295,10 @@ func (b *BaseProvider) GetNetworkRoutes(ctx context.Context, input *GetNetworkRo
 	return nil, fmt.Errorf("GetNetworkRoutes: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetNetworkScope(ctx context.Context, input *GetNetworkScopeRequest) (*GetNetworkScopeResponse, error) {
+	return nil, fmt.Errorf("GetNetworkScope: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetNetworkTelemetry(ctx context.Context, input *GetNetworkTelemetryRequest) (*GetNetworkTelemetryResponse, error) {
 	return nil, fmt.Errorf("GetNetworkTelemetry: %w", ErrNotImplemented)
 }
@@ -249,6 +317,22 @@ func (b *BaseProvider) GetSiteToSiteVpnAttachment(ctx context.Context, input *Ge
 
 func (b *BaseProvider) GetSites(ctx context.Context, input *GetSitesRequest) (*GetSitesResponse, error) {
 	return nil, fmt.Errorf("GetSites: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSseConnect(ctx context.Context, input *GetSseConnectRequest) (*GetSseConnectResponse, error) {
+	return nil, fmt.Errorf("GetSseConnect: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSseConnectAttachment(ctx context.Context, input *GetSseConnectAttachmentRequest) (*GetSseConnectAttachmentResponse, error) {
+	return nil, fmt.Errorf("GetSseConnectAttachment: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSseConnectRoutes(ctx context.Context, input *GetSseConnectRoutesRequest) (*GetSseConnectRoutesResponse, error) {
+	return nil, fmt.Errorf("GetSseConnectRoutes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetSseConnectTransitGatewayAttachment(ctx context.Context, input *GetSseConnectTransitGatewayAttachmentRequest) (*GetSseConnectTransitGatewayAttachmentResponse, error) {
+	return nil, fmt.Errorf("GetSseConnectTransitGatewayAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetTransitGatewayConnectPeerAssociations(ctx context.Context, input *GetTransitGatewayConnectPeerAssociationsRequest) (*GetTransitGatewayConnectPeerAssociationsResponse, error) {
@@ -271,6 +355,10 @@ func (b *BaseProvider) GetVpcAttachment(ctx context.Context, input *GetVpcAttach
 	return nil, fmt.Errorf("GetVpcAttachment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListAttachmentNatConfigurations(ctx context.Context, input *ListAttachmentNatConfigurationsRequest) (*ListAttachmentNatConfigurationsResponse, error) {
+	return nil, fmt.Errorf("ListAttachmentNatConfigurations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListAttachmentRoutingPolicyAssociations(ctx context.Context, input *ListAttachmentRoutingPolicyAssociationsRequest) (*ListAttachmentRoutingPolicyAssociationsResponse, error) {
 	return nil, fmt.Errorf("ListAttachmentRoutingPolicyAssociations: %w", ErrNotImplemented)
 }
@@ -281,6 +369,26 @@ func (b *BaseProvider) ListAttachments(ctx context.Context, input *ListAttachmen
 
 func (b *BaseProvider) ListConnectPeers(ctx context.Context, input *ListConnectPeersRequest) (*ListConnectPeersResponse, error) {
 	return nil, fmt.Errorf("ListConnectPeers: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContextChanges(ctx context.Context, input *ListContextChangesRequest) (*ListContextChangesResponse, error) {
+	return nil, fmt.Errorf("ListContextChanges: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContextStoreAssociations(ctx context.Context, input *ListContextStoreAssociationsRequest) (*ListContextStoreAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListContextStoreAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContextStores(ctx context.Context, input *ListContextStoresRequest) (*ListContextStoresResponse, error) {
+	return nil, fmt.Errorf("ListContextStores: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContexts(ctx context.Context, input *ListContextsRequest) (*ListContextsResponse, error) {
+	return nil, fmt.Errorf("ListContexts: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCoreNetworkDryRunRoutes(ctx context.Context, input *ListCoreNetworkDryRunRoutesRequest) (*ListCoreNetworkDryRunRoutesResponse, error) {
+	return nil, fmt.Errorf("ListCoreNetworkDryRunRoutes: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListCoreNetworkPolicyVersions(ctx context.Context, input *ListCoreNetworkPolicyVersionsRequest) (*ListCoreNetworkPolicyVersionsResponse, error) {
@@ -299,12 +407,32 @@ func (b *BaseProvider) ListCoreNetworks(ctx context.Context, input *ListCoreNetw
 	return nil, fmt.Errorf("ListCoreNetworks: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListNetworkScopePrincipals(ctx context.Context, input *ListNetworkScopePrincipalsRequest) (*ListNetworkScopePrincipalsResponse, error) {
+	return nil, fmt.Errorf("ListNetworkScopePrincipals: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListNetworkScopes(ctx context.Context, input *ListNetworkScopesRequest) (*ListNetworkScopesResponse, error) {
+	return nil, fmt.Errorf("ListNetworkScopes: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListOrganizationServiceAccessStatus(ctx context.Context, input *ListOrganizationServiceAccessStatusRequest) (*ListOrganizationServiceAccessStatusResponse, error) {
 	return nil, fmt.Errorf("ListOrganizationServiceAccessStatus: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListPeerings(ctx context.Context, input *ListPeeringsRequest) (*ListPeeringsResponse, error) {
 	return nil, fmt.Errorf("ListPeerings: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSSERegions(ctx context.Context, input *ListSSERegionsRequest) (*ListSSERegionsResponse, error) {
+	return nil, fmt.Errorf("ListSSERegions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSseConnectTransitGatewayAttachments(ctx context.Context, input *ListSseConnectTransitGatewayAttachmentsRequest) (*ListSseConnectTransitGatewayAttachmentsResponse, error) {
+	return nil, fmt.Errorf("ListSseConnectTransitGatewayAttachments: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSseConnects(ctx context.Context, input *ListSseConnectsRequest) (*ListSseConnectsResponse, error) {
+	return nil, fmt.Errorf("ListSseConnects: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
@@ -339,6 +467,10 @@ func (b *BaseProvider) RestoreCoreNetworkPolicyVersion(ctx context.Context, inpu
 	return nil, fmt.Errorf("RestoreCoreNetworkPolicyVersion: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StartCoreNetworkPolicyDryRun(ctx context.Context, input *StartCoreNetworkPolicyDryRunRequest) (*StartCoreNetworkPolicyDryRunResponse, error) {
+	return nil, fmt.Errorf("StartCoreNetworkPolicyDryRun: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartOrganizationServiceAccessUpdate(ctx context.Context, input *StartOrganizationServiceAccessUpdateRequest) (*StartOrganizationServiceAccessUpdateResponse, error) {
 	return nil, fmt.Errorf("StartOrganizationServiceAccessUpdate: %w", ErrNotImplemented)
 }
@@ -355,8 +487,16 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRe
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateAttachmentNatConfiguration(ctx context.Context, input *UpdateAttachmentNatConfigurationRequest) (*UpdateAttachmentNatConfigurationResponse, error) {
+	return nil, fmt.Errorf("UpdateAttachmentNatConfiguration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateConnection(ctx context.Context, input *UpdateConnectionRequest) (*UpdateConnectionResponse, error) {
 	return nil, fmt.Errorf("UpdateConnection: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateContextStore(ctx context.Context, input *UpdateContextStoreRequest) (*UpdateContextStoreResponse, error) {
+	return nil, fmt.Errorf("UpdateContextStore: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateCoreNetwork(ctx context.Context, input *UpdateCoreNetworkRequest) (*UpdateCoreNetworkResponse, error) {
@@ -383,8 +523,16 @@ func (b *BaseProvider) UpdateNetworkResourceMetadata(ctx context.Context, input 
 	return nil, fmt.Errorf("UpdateNetworkResourceMetadata: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateNetworkScope(ctx context.Context, input *UpdateNetworkScopeRequest) (*UpdateNetworkScopeResponse, error) {
+	return nil, fmt.Errorf("UpdateNetworkScope: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateSite(ctx context.Context, input *UpdateSiteRequest) (*UpdateSiteResponse, error) {
 	return nil, fmt.Errorf("UpdateSite: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateSseConnect(ctx context.Context, input *UpdateSseConnectRequest) (*UpdateSseConnectResponse, error) {
+	return nil, fmt.Errorf("UpdateSseConnect: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateVpcAttachment(ctx context.Context, input *UpdateVpcAttachmentRequest) (*UpdateVpcAttachmentResponse, error) {

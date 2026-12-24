@@ -255,6 +255,10 @@ func (b *BaseProvider) DeleteWorkloadIdentity(ctx context.Context, input *Delete
 	return nil, fmt.Errorf("DeleteWorkloadIdentity: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAgentInsightStore(ctx context.Context, input *GetAgentInsightStoreRequest) (*GetAgentInsightStoreResponse, error) {
+	return nil, fmt.Errorf("GetAgentInsightStore: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetAgentRuntime(ctx context.Context, input *GetAgentRuntimeRequest) (*GetAgentRuntimeResponse, error) {
 	return nil, fmt.Errorf("GetAgentRuntime: %w", ErrNotImplemented)
 }
@@ -393,6 +397,10 @@ func (b *BaseProvider) GetTokenVault(ctx context.Context, input *GetTokenVaultRe
 
 func (b *BaseProvider) GetWorkloadIdentity(ctx context.Context, input *GetWorkloadIdentityRequest) (*GetWorkloadIdentityResponse, error) {
 	return nil, fmt.Errorf("GetWorkloadIdentity: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAgentInsightStores(ctx context.Context, input *ListAgentInsightStoresRequest) (*ListAgentInsightStoresResponse, error) {
+	return nil, fmt.Errorf("ListAgentInsightStores: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListAgentRuntimeEndpoints(ctx context.Context, input *ListAgentRuntimeEndpointsRequest) (*ListAgentRuntimeEndpointsResponse, error) {
@@ -559,6 +567,14 @@ func (b *BaseProvider) PutResourcePolicy(ctx context.Context, input *PutResource
 	return nil, fmt.Errorf("PutResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ResetTokenVaultKeyMaterial(ctx context.Context, input *ResetTokenVaultKeyMaterialRequest) (*ResetTokenVaultKeyMaterialResponse, error) {
+	return nil, fmt.Errorf("ResetTokenVaultKeyMaterial: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RotatePaymentConnectorCredentials(ctx context.Context, input *RotatePaymentConnectorCredentialsRequest) (*RotatePaymentConnectorCredentialsResponse, error) {
+	return nil, fmt.Errorf("RotatePaymentConnectorCredentials: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) SetTokenVaultCMK(ctx context.Context, input *SetTokenVaultCMKRequest) (*SetTokenVaultCMKResponse, error) {
 	return nil, fmt.Errorf("SetTokenVaultCMK: %w", ErrNotImplemented)
 }
@@ -581,6 +597,10 @@ func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceReques
 
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAgentInsightStore(ctx context.Context, input *UpdateAgentInsightStoreRequest) (*UpdateAgentInsightStoreResponse, error) {
+	return nil, fmt.Errorf("UpdateAgentInsightStore: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateAgentRuntime(ctx context.Context, input *UpdateAgentRuntimeRequest) (*UpdateAgentRuntimeResponse, error) {

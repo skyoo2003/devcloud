@@ -116,6 +116,13 @@ type DeviceQueueInfo struct {
 	QueueSize     string `json:"queueSize" xml:"queueSize"`
 }
 
+type DeviceStatusReason struct {
+	EstimatedEndAt time.Time `json:"estimatedEndAt" xml:"estimatedEndAt"`
+	Reason         string    `json:"reason" xml:"reason"`
+	StartedAt      time.Time `json:"startedAt" xml:"startedAt"`
+	UpdatedAt      time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
 type DeviceSummary struct {
 	DeviceArn    string `json:"deviceArn" xml:"deviceArn"`
 	DeviceName   string `json:"deviceName" xml:"deviceName"`
@@ -134,6 +141,7 @@ type GetDeviceResponse struct {
 	DeviceName         string              `json:"deviceName" xml:"deviceName"`
 	DeviceQueueInfo    DeviceQueueInfoList `json:"deviceQueueInfo" xml:"deviceQueueInfo"`
 	DeviceStatus       string              `json:"deviceStatus" xml:"deviceStatus"`
+	DeviceStatusReason *DeviceStatusReason `json:"deviceStatusReason" xml:"deviceStatusReason"`
 	DeviceType         string              `json:"deviceType" xml:"deviceType"`
 	ProviderName       string              `json:"providerName" xml:"providerName"`
 }

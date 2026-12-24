@@ -7,11 +7,12 @@ import (
 )
 
 type AccountInfo struct {
-	AccountId            string    `json:"accountId" xml:"accountId"`
-	LastUpdatedTimestamp time.Time `json:"lastUpdatedTimestamp" xml:"lastUpdatedTimestamp"`
-	OrganizationRuleMode string    `json:"organizationRuleMode" xml:"organizationRuleMode"`
-	Status               string    `json:"status" xml:"status"`
-	StatusReason         string    `json:"statusReason" xml:"statusReason"`
+	AccountId                  string                      `json:"accountId" xml:"accountId"`
+	LastUpdatedTimestamp       time.Time                   `json:"lastUpdatedTimestamp" xml:"lastUpdatedTimestamp"`
+	OrganizationRuleMode       string                      `json:"organizationRuleMode" xml:"organizationRuleMode"`
+	OrganizationRuleModeSource *OrganizationRuleModeSource `json:"organizationRuleModeSource" xml:"organizationRuleModeSource"`
+	Status                     string                      `json:"status" xml:"status"`
+	StatusReason               string                      `json:"statusReason" xml:"statusReason"`
 }
 
 type AssociateAccountsRequest struct {
@@ -133,6 +134,15 @@ type DeleteAutomationRuleRequest struct {
 type DeleteAutomationRuleResponse struct {
 }
 
+type DeleteOrganizationEnrollmentConfigurationRequest struct {
+	ClientToken        string                                   `json:"clientToken" xml:"clientToken"`
+	ConfigurationTypes OrganizationEnrollmentConfigurationTypes `json:"configurationTypes" xml:"configurationTypes"`
+	Target             interface{}                              `json:"target" xml:"target"`
+}
+
+type DeleteOrganizationEnrollmentConfigurationResponse struct {
+}
+
 type DisassociateAccountsRequest struct {
 	AccountIds  AccountIdList `json:"accountIds" xml:"accountIds"`
 	ClientToken string        `json:"clientToken" xml:"clientToken"`
@@ -220,10 +230,11 @@ type GetEnrollmentConfigurationRequest struct {
 }
 
 type GetEnrollmentConfigurationResponse struct {
-	LastUpdatedTimestamp time.Time `json:"lastUpdatedTimestamp" xml:"lastUpdatedTimestamp"`
-	OrganizationRuleMode string    `json:"organizationRuleMode" xml:"organizationRuleMode"`
-	Status               string    `json:"status" xml:"status"`
-	StatusReason         string    `json:"statusReason" xml:"statusReason"`
+	LastUpdatedTimestamp                      time.Time `json:"lastUpdatedTimestamp" xml:"lastUpdatedTimestamp"`
+	OrganizationEnrollmentConfigurationStatus string    `json:"organizationEnrollmentConfigurationStatus" xml:"organizationEnrollmentConfigurationStatus"`
+	OrganizationRuleMode                      string    `json:"organizationRuleMode" xml:"organizationRuleMode"`
+	Status                                    string    `json:"status" xml:"status"`
+	StatusReason                              string    `json:"statusReason" xml:"statusReason"`
 }
 
 type IntegerCriteriaCondition struct {
@@ -253,11 +264,12 @@ type ListAutomationEventStepsResponse struct {
 }
 
 type ListAutomationEventSummariesRequest struct {
-	EndDateExclusive   string                    `json:"endDateExclusive" xml:"endDateExclusive"`
-	Filters            AutomationEventFilterList `json:"filters" xml:"filters"`
-	MaxResults         int32                     `json:"maxResults" xml:"maxResults"`
-	NextToken          string                    `json:"nextToken" xml:"nextToken"`
-	StartDateInclusive string                    `json:"startDateInclusive" xml:"startDateInclusive"`
+	EndDateExclusive      string                    `json:"endDateExclusive" xml:"endDateExclusive"`
+	Filters               AutomationEventFilterList `json:"filters" xml:"filters"`
+	MaxResults            int32                     `json:"maxResults" xml:"maxResults"`
+	NextToken             string                    `json:"nextToken" xml:"nextToken"`
+	OrganizationalUnitIds OrganizationalUnitIds     `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
+	StartDateInclusive    string                    `json:"startDateInclusive" xml:"startDateInclusive"`
 }
 
 type ListAutomationEventSummariesResponse struct {
@@ -266,11 +278,12 @@ type ListAutomationEventSummariesResponse struct {
 }
 
 type ListAutomationEventsRequest struct {
-	EndTimeExclusive   time.Time                 `json:"endTimeExclusive" xml:"endTimeExclusive"`
-	Filters            AutomationEventFilterList `json:"filters" xml:"filters"`
-	MaxResults         int32                     `json:"maxResults" xml:"maxResults"`
-	NextToken          string                    `json:"nextToken" xml:"nextToken"`
-	StartTimeInclusive time.Time                 `json:"startTimeInclusive" xml:"startTimeInclusive"`
+	EndTimeExclusive      time.Time                 `json:"endTimeExclusive" xml:"endTimeExclusive"`
+	Filters               AutomationEventFilterList `json:"filters" xml:"filters"`
+	MaxResults            int32                     `json:"maxResults" xml:"maxResults"`
+	NextToken             string                    `json:"nextToken" xml:"nextToken"`
+	OrganizationalUnitIds OrganizationalUnitIds     `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
+	StartTimeInclusive    time.Time                 `json:"startTimeInclusive" xml:"startTimeInclusive"`
 }
 
 type ListAutomationEventsResponse struct {
@@ -317,10 +330,33 @@ type ListAutomationRulesResponse struct {
 	NextToken       string          `json:"nextToken" xml:"nextToken"`
 }
 
+type ListOrganizationEnrollmentConfigurationsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+	TargetType string `json:"targetType" xml:"targetType"`
+}
+
+type ListOrganizationEnrollmentConfigurationsResponse struct {
+	NextToken                            string                               `json:"nextToken" xml:"nextToken"`
+	OrganizationEnrollmentConfigurations OrganizationEnrollmentConfigurations `json:"organizationEnrollmentConfigurations" xml:"organizationEnrollmentConfigurations"`
+}
+
+type ListOrganizationalUnitsRequest struct {
+	MaxResults            int32                 `json:"maxResults" xml:"maxResults"`
+	NextToken             string                `json:"nextToken" xml:"nextToken"`
+	OrganizationalUnitIds OrganizationalUnitIds `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
+}
+
+type ListOrganizationalUnitsResponse struct {
+	NextToken           string                     `json:"nextToken" xml:"nextToken"`
+	OrganizationalUnits OrganizationalUnitInfoList `json:"organizationalUnits" xml:"organizationalUnits"`
+}
+
 type ListRecommendedActionSummariesRequest struct {
-	Filters    RecommendedActionFilterList `json:"filters" xml:"filters"`
-	MaxResults int32                       `json:"maxResults" xml:"maxResults"`
-	NextToken  string                      `json:"nextToken" xml:"nextToken"`
+	Filters               RecommendedActionFilterList `json:"filters" xml:"filters"`
+	MaxResults            int32                       `json:"maxResults" xml:"maxResults"`
+	NextToken             string                      `json:"nextToken" xml:"nextToken"`
+	OrganizationalUnitIds OrganizationalUnitIds       `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
 }
 
 type ListRecommendedActionSummariesResponse struct {
@@ -329,9 +365,10 @@ type ListRecommendedActionSummariesResponse struct {
 }
 
 type ListRecommendedActionsRequest struct {
-	Filters    RecommendedActionFilterList `json:"filters" xml:"filters"`
-	MaxResults int32                       `json:"maxResults" xml:"maxResults"`
-	NextToken  string                      `json:"nextToken" xml:"nextToken"`
+	Filters               RecommendedActionFilterList `json:"filters" xml:"filters"`
+	MaxResults            int32                       `json:"maxResults" xml:"maxResults"`
+	NextToken             string                      `json:"nextToken" xml:"nextToken"`
+	OrganizationalUnitIds OrganizationalUnitIds       `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
 }
 
 type ListRecommendedActionsResponse struct {
@@ -348,12 +385,36 @@ type ListTagsForResourceResponse struct {
 }
 
 type OrganizationConfiguration struct {
-	AccountIds     OrganizationConfigurationAccountIds `json:"accountIds" xml:"accountIds"`
-	RuleApplyOrder string                              `json:"ruleApplyOrder" xml:"ruleApplyOrder"`
+	AccountIds                    OrganizationConfigurationAccountIds            `json:"accountIds" xml:"accountIds"`
+	ExcludedAccountIds            OrganizationConfigurationAccountIds            `json:"excludedAccountIds" xml:"excludedAccountIds"`
+	ExcludedOrganizationalUnitIds OrganizationConfigurationOrganizationalUnitIds `json:"excludedOrganizationalUnitIds" xml:"excludedOrganizationalUnitIds"`
+	OrganizationalUnitIds         OrganizationConfigurationOrganizationalUnitIds `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
+	RuleApplyOrder                string                                         `json:"ruleApplyOrder" xml:"ruleApplyOrder"`
+}
+
+type OrganizationEnrollmentConfiguration struct {
+	OrganizationRuleMode string `json:"organizationRuleMode" xml:"organizationRuleMode"`
+	TargetId             string `json:"targetId" xml:"targetId"`
+	TargetType           string `json:"targetType" xml:"targetType"`
+}
+
+type OrganizationRuleModeSource struct {
+	SourceTargetId string `json:"sourceTargetId" xml:"sourceTargetId"`
+	SourceType     string `json:"sourceType" xml:"sourceType"`
 }
 
 type OrganizationScope struct {
-	AccountIds OrganizationConfigurationAccountIds `json:"accountIds" xml:"accountIds"`
+	AccountIds                    OrganizationConfigurationAccountIds            `json:"accountIds" xml:"accountIds"`
+	ExcludedAccountIds            OrganizationConfigurationAccountIds            `json:"excludedAccountIds" xml:"excludedAccountIds"`
+	ExcludedOrganizationalUnitIds OrganizationConfigurationOrganizationalUnitIds `json:"excludedOrganizationalUnitIds" xml:"excludedOrganizationalUnitIds"`
+	OrganizationalUnitIds         OrganizationConfigurationOrganizationalUnitIds `json:"organizationalUnitIds" xml:"organizationalUnitIds"`
+}
+
+type OrganizationalUnitInfo struct {
+	AutoEnrollMemberAccounts   string                      `json:"autoEnrollMemberAccounts" xml:"autoEnrollMemberAccounts"`
+	OrganizationRuleMode       string                      `json:"organizationRuleMode" xml:"organizationRuleMode"`
+	OrganizationRuleModeSource *OrganizationRuleModeSource `json:"organizationRuleModeSource" xml:"organizationRuleModeSource"`
+	OrganizationalUnitId       string                      `json:"organizationalUnitId" xml:"organizationalUnitId"`
 }
 
 type PreviewResult struct {
@@ -377,6 +438,15 @@ type PreviewResult struct {
 type PreviewResultSummary struct {
 	Key   string            `json:"key" xml:"key"`
 	Total *RulePreviewTotal `json:"total" xml:"total"`
+}
+
+type PutOrganizationEnrollmentConfigurationRequest struct {
+	ClientToken          string      `json:"clientToken" xml:"clientToken"`
+	OrganizationRuleMode string      `json:"organizationRuleMode" xml:"organizationRuleMode"`
+	Target               interface{} `json:"target" xml:"target"`
+}
+
+type PutOrganizationEnrollmentConfigurationResponse struct {
 }
 
 type RecommendedAction struct {
@@ -565,6 +635,16 @@ type IntegerList []int32
 
 type OrganizationConfigurationAccountIds []string
 
+type OrganizationConfigurationOrganizationalUnitIds []string
+
+type OrganizationEnrollmentConfigurationTypes []string
+
+type OrganizationEnrollmentConfigurations []*OrganizationEnrollmentConfiguration
+
+type OrganizationalUnitIds []string
+
+type OrganizationalUnitInfoList []*OrganizationalUnitInfo
+
 type PreviewResultSummaries []*PreviewResultSummary
 
 type PreviewResults []*PreviewResult
@@ -590,5 +670,7 @@ type SummaryDimensions []*SummaryDimension
 type TagKeyList []string
 
 type TagList []*Tag
+
+type OrganizationTarget interface{}
 
 type ResourceDetails interface{}

@@ -23,6 +23,10 @@ func (b *BaseProvider) BatchWriteItem(ctx context.Context, input *BatchWriteItem
 	return nil, fmt.Errorf("BatchWriteItem: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelBulkOperation(ctx context.Context, input *CancelBulkOperationInput) (*CancelBulkOperationOutput, error) {
+	return nil, fmt.Errorf("CancelBulkOperation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateBackup(ctx context.Context, input *CreateBackupInput) (*CreateBackupOutput, error) {
 	return nil, fmt.Errorf("CreateBackup: %w", ErrNotImplemented)
 }
@@ -53,6 +57,10 @@ func (b *BaseProvider) DeleteTable(ctx context.Context, input *DeleteTableInput)
 
 func (b *BaseProvider) DescribeBackup(ctx context.Context, input *DescribeBackupInput) (*DescribeBackupOutput, error) {
 	return nil, fmt.Errorf("DescribeBackup: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeBulkOperation(ctx context.Context, input *DescribeBulkOperationInput) (*DescribeBulkOperationOutput, error) {
+	return nil, fmt.Errorf("DescribeBulkOperation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeContinuousBackups(ctx context.Context, input *DescribeContinuousBackupsInput) (*DescribeContinuousBackupsOutput, error) {
@@ -139,6 +147,10 @@ func (b *BaseProvider) ListBackups(ctx context.Context, input *ListBackupsInput)
 	return nil, fmt.Errorf("ListBackups: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListBulkOperations(ctx context.Context, input *ListBulkOperationsInput) (*ListBulkOperationsOutput, error) {
+	return nil, fmt.Errorf("ListBulkOperations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListContributorInsights(ctx context.Context, input *ListContributorInsightsInput) (*ListContributorInsightsOutput, error) {
 	return nil, fmt.Errorf("ListContributorInsights: %w", ErrNotImplemented)
 }
@@ -185,6 +197,14 @@ func (b *BaseProvider) RestoreTableToPointInTime(ctx context.Context, input *Res
 
 func (b *BaseProvider) Scan(ctx context.Context, input *ScanInput) (*ScanOutput, error) {
 	return nil, fmt.Errorf("Scan: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SearchVectors(ctx context.Context, input *SearchVectorsInput) (*SearchVectorsOutput, error) {
+	return nil, fmt.Errorf("SearchVectors: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartBulkPutItems(ctx context.Context, input *StartBulkPutItemsInput) (*StartBulkPutItemsOutput, error) {
+	return nil, fmt.Errorf("StartBulkPutItems: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceInput) (*SmithyUnit, error) {

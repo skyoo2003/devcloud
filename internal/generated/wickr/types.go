@@ -197,10 +197,12 @@ type CreateDataRetentionBotResponse struct {
 }
 
 type CreateNetworkRequest struct {
-	AccessLevel            string `json:"accessLevel" xml:"accessLevel"`
-	EnablePremiumFreeTrial bool   `json:"enablePremiumFreeTrial" xml:"enablePremiumFreeTrial"`
-	EncryptionKeyArn       string `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	NetworkName            string `json:"networkName" xml:"networkName"`
+	AccessLevel            string      `json:"accessLevel" xml:"accessLevel"`
+	ClientToken            string      `json:"clientToken" xml:"clientToken"`
+	EnablePremiumFreeTrial bool        `json:"enablePremiumFreeTrial" xml:"enablePremiumFreeTrial"`
+	EncryptionKeyArn       string      `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	NetworkName            string      `json:"networkName" xml:"networkName"`
+	Tags                   NetworkTags `json:"tags" xml:"tags"`
 }
 
 type CreateNetworkResponse struct {
@@ -316,15 +318,16 @@ type GetNetworkRequest struct {
 }
 
 type GetNetworkResponse struct {
-	AccessLevel         string `json:"accessLevel" xml:"accessLevel"`
-	AwsAccountId        string `json:"awsAccountId" xml:"awsAccountId"`
-	EncryptionKeyArn    string `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	FreeTrialExpiration string `json:"freeTrialExpiration" xml:"freeTrialExpiration"`
-	MigrationState      int32  `json:"migrationState" xml:"migrationState"`
-	NetworkArn          string `json:"networkArn" xml:"networkArn"`
-	NetworkId           string `json:"networkId" xml:"networkId"`
-	NetworkName         string `json:"networkName" xml:"networkName"`
-	Standing            int32  `json:"standing" xml:"standing"`
+	AccessLevel         string      `json:"accessLevel" xml:"accessLevel"`
+	AwsAccountId        string      `json:"awsAccountId" xml:"awsAccountId"`
+	EncryptionKeyArn    string      `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	FreeTrialExpiration string      `json:"freeTrialExpiration" xml:"freeTrialExpiration"`
+	MigrationState      int32       `json:"migrationState" xml:"migrationState"`
+	NetworkArn          string      `json:"networkArn" xml:"networkArn"`
+	NetworkId           string      `json:"networkId" xml:"networkId"`
+	NetworkName         string      `json:"networkName" xml:"networkName"`
+	Standing            int32       `json:"standing" xml:"standing"`
+	Tags                NetworkTags `json:"tags" xml:"tags"`
 }
 
 type GetNetworkSettingsRequest struct {
@@ -370,6 +373,16 @@ type GetSecurityGroupRequest struct {
 
 type GetSecurityGroupResponse struct {
 	SecurityGroup *SecurityGroup `json:"securityGroup" xml:"securityGroup"`
+}
+
+type GetServerlessDataRetentionResourcesRequest struct {
+	NetworkId string `json:"networkId" xml:"networkId"`
+}
+
+type GetServerlessDataRetentionResourcesResponse struct {
+	KmsKeyArn                 string `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	PasswordRecoveryKmsKeyArn string `json:"passwordRecoveryKmsKeyArn" xml:"passwordRecoveryKmsKeyArn"`
+	S3BucketName              string `json:"s3BucketName" xml:"s3BucketName"`
 }
 
 type GetUserRequest struct {
@@ -515,6 +528,14 @@ type ListSecurityGroupsResponse struct {
 	SecurityGroups SecurityGroupList `json:"securityGroups" xml:"securityGroups"`
 }
 
+type ListTagsForResourceRequest struct {
+	Arn string `json:"arn" xml:"arn"`
+}
+
+type ListTagsForResourceResponse struct {
+	Tags NetworkTags `json:"tags" xml:"tags"`
+}
+
 type ListUsersRequest struct {
 	FirstName     string `json:"firstName" xml:"firstName"`
 	GroupId       string `json:"groupId" xml:"groupId"`
@@ -534,15 +555,16 @@ type ListUsersResponse struct {
 }
 
 type Network struct {
-	AccessLevel         string `json:"accessLevel" xml:"accessLevel"`
-	AwsAccountId        string `json:"awsAccountId" xml:"awsAccountId"`
-	EncryptionKeyArn    string `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
-	FreeTrialExpiration string `json:"freeTrialExpiration" xml:"freeTrialExpiration"`
-	MigrationState      int32  `json:"migrationState" xml:"migrationState"`
-	NetworkArn          string `json:"networkArn" xml:"networkArn"`
-	NetworkId           string `json:"networkId" xml:"networkId"`
-	NetworkName         string `json:"networkName" xml:"networkName"`
-	Standing            int32  `json:"standing" xml:"standing"`
+	AccessLevel         string      `json:"accessLevel" xml:"accessLevel"`
+	AwsAccountId        string      `json:"awsAccountId" xml:"awsAccountId"`
+	EncryptionKeyArn    string      `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
+	FreeTrialExpiration string      `json:"freeTrialExpiration" xml:"freeTrialExpiration"`
+	MigrationState      int32       `json:"migrationState" xml:"migrationState"`
+	NetworkArn          string      `json:"networkArn" xml:"networkArn"`
+	NetworkId           string      `json:"networkId" xml:"networkId"`
+	NetworkName         string      `json:"networkName" xml:"networkName"`
+	Standing            int32       `json:"standing" xml:"standing"`
+	Tags                NetworkTags `json:"tags" xml:"tags"`
 }
 
 type NetworkSettings struct {
@@ -591,6 +613,17 @@ type PasswordRequirements struct {
 type PermittedWickrEnterpriseNetwork struct {
 	Domain    string `json:"domain" xml:"domain"`
 	NetworkId string `json:"networkId" xml:"networkId"`
+}
+
+type PutServerlessDataRetentionResourcesRequest struct {
+	KmsKeyArn                 string `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	NetworkId                 string `json:"networkId" xml:"networkId"`
+	PasswordRecoveryKmsKeyArn string `json:"passwordRecoveryKmsKeyArn" xml:"passwordRecoveryKmsKeyArn"`
+	S3BucketName              string `json:"s3BucketName" xml:"s3BucketName"`
+}
+
+type PutServerlessDataRetentionResourcesResponse struct {
+	Message string `json:"message" xml:"message"`
 }
 
 type ReadReceiptConfig struct {
@@ -665,6 +698,14 @@ type RegisterOpentdfConfigResponse struct {
 	Provider     string `json:"provider" xml:"provider"`
 }
 
+type RegisterServerlessDataRetentionPortfolioRequest struct {
+	NetworkId string `json:"networkId" xml:"networkId"`
+}
+
+type RegisterServerlessDataRetentionPortfolioResponse struct {
+	PortfolioId string `json:"portfolioId" xml:"portfolioId"`
+}
+
 type SecurityGroup struct {
 	ActiveDirectoryGuid   string                 `json:"activeDirectoryGuid" xml:"activeDirectoryGuid"`
 	ActiveMembers         int32                  `json:"activeMembers" xml:"activeMembers"`
@@ -735,6 +776,36 @@ type Setting struct {
 type ShredderSettings struct {
 	CanProcessManually bool  `json:"canProcessManually" xml:"canProcessManually"`
 	Intensity          int32 `json:"intensity" xml:"intensity"`
+}
+
+type SmithyUnit struct {
+}
+
+type StartServerlessDataRetentionBotDeviceRequest struct {
+	NetworkId string `json:"networkId" xml:"networkId"`
+}
+
+type StartServerlessDataRetentionBotDeviceResponse struct {
+	Message string `json:"message" xml:"message"`
+}
+
+type StopDataRetentionBotDeviceRequest struct {
+	DataRetentionType string `json:"dataRetentionType" xml:"dataRetentionType"`
+	NetworkId         string `json:"networkId" xml:"networkId"`
+}
+
+type StopDataRetentionBotDeviceResponse struct {
+	Message string `json:"message" xml:"message"`
+}
+
+type TagResourceRequest struct {
+	Arn  string      `json:"arn" xml:"arn"`
+	Tags NetworkTags `json:"tags" xml:"tags"`
+}
+
+type UntagResourceRequest struct {
+	Arn     string     `json:"arn" xml:"arn"`
+	TagKeys TagKeyList `json:"tagKeys" xml:"tagKeys"`
 }
 
 type UpdateBotRequest struct {
@@ -902,6 +973,8 @@ type SettingsList []*Setting
 
 type StringList []string
 
+type TagKeyList []string
+
 type Unames []string
 
 type UserIds []string
@@ -909,6 +982,8 @@ type UserIds []string
 type Users []*User
 
 type WickrAwsNetworksList []*WickrAwsNetworks
+
+type NetworkTags map[string]string
 
 type BotStatus int32
 

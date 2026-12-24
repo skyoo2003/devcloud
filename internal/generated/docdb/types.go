@@ -91,6 +91,7 @@ type CopyDBClusterSnapshotResult struct {
 type CreateDBClusterMessage struct {
 	AvailabilityZones                AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
 	BackupRetentionPeriod            int32                             `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
+	CopyTagsToSnapshot               bool                              `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	DBClusterIdentifier              string                            `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBClusterParameterGroupName      string                            `json:"dBClusterParameterGroupName" xml:"DBClusterParameterGroupName"`
 	DBSubnetGroupName                string                            `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
@@ -206,6 +207,7 @@ type DBCluster struct {
 	BackupRetentionPeriod                  int32                                 `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
 	CloneGroupId                           string                                `json:"cloneGroupId" xml:"CloneGroupId"`
 	ClusterCreateTime                      time.Time                             `json:"clusterCreateTime" xml:"ClusterCreateTime"`
+	CopyTagsToSnapshot                     bool                                  `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	DBClusterArn                           string                                `json:"dBClusterArn" xml:"DBClusterArn"`
 	DBClusterIdentifier                    string                                `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBClusterMembers                       DBClusterMemberList                   `json:"dBClusterMembers" xml:"DBClusterMembers"`
@@ -233,6 +235,7 @@ type DBCluster struct {
 	ReadReplicaIdentifiers                 ReadReplicaIdentifierList             `json:"readReplicaIdentifiers" xml:"ReadReplicaIdentifiers"`
 	ReaderEndpoint                         string                                `json:"readerEndpoint" xml:"ReaderEndpoint"`
 	ReplicationSourceIdentifier            string                                `json:"replicationSourceIdentifier" xml:"ReplicationSourceIdentifier"`
+	ServerlessV2PlatformVersion            string                                `json:"serverlessV2PlatformVersion" xml:"ServerlessV2PlatformVersion"`
 	ServerlessV2ScalingConfiguration       *ServerlessV2ScalingConfigurationInfo `json:"serverlessV2ScalingConfiguration" xml:"ServerlessV2ScalingConfiguration"`
 	Status                                 string                                `json:"status" xml:"Status"`
 	StorageEncrypted                       bool                                  `json:"storageEncrypted" xml:"StorageEncrypted"`
@@ -577,6 +580,16 @@ type DescribePendingMaintenanceActionsMessage struct {
 	ResourceIdentifier string     `json:"resourceIdentifier" xml:"ResourceIdentifier"`
 }
 
+type DescribeServerlessV2PlatformVersionsMessage struct {
+	DefaultOnly                 bool       `json:"defaultOnly" xml:"DefaultOnly"`
+	Engine                      string     `json:"engine" xml:"Engine"`
+	Filters                     FilterList `json:"filters" xml:"Filters"`
+	IncludeAll                  bool       `json:"includeAll" xml:"IncludeAll"`
+	Marker                      string     `json:"marker" xml:"Marker"`
+	MaxRecords                  int32      `json:"maxRecords" xml:"MaxRecords"`
+	ServerlessV2PlatformVersion string     `json:"serverlessV2PlatformVersion" xml:"ServerlessV2PlatformVersion"`
+}
+
 type Endpoint struct {
 	Address      string `json:"address" xml:"Address"`
 	HostedZoneId string `json:"hostedZoneId" xml:"HostedZoneId"`
@@ -699,6 +712,7 @@ type ModifyDBClusterMessage struct {
 	ApplyImmediately                  bool                               `json:"applyImmediately" xml:"ApplyImmediately"`
 	BackupRetentionPeriod             int32                              `json:"backupRetentionPeriod" xml:"BackupRetentionPeriod"`
 	CloudwatchLogsExportConfiguration *CloudwatchLogsExportConfiguration `json:"cloudwatchLogsExportConfiguration" xml:"CloudwatchLogsExportConfiguration"`
+	CopyTagsToSnapshot                bool                               `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	DBClusterIdentifier               string                             `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBClusterParameterGroupName       string                             `json:"dBClusterParameterGroupName" xml:"DBClusterParameterGroupName"`
 	DeletionProtection                bool                               `json:"deletionProtection" xml:"DeletionProtection"`
@@ -897,6 +911,7 @@ type ResourcePendingMaintenanceActions struct {
 
 type RestoreDBClusterFromSnapshotMessage struct {
 	AvailabilityZones                AvailabilityZones                 `json:"availabilityZones" xml:"AvailabilityZones"`
+	CopyTagsToSnapshot               bool                              `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	DBClusterIdentifier              string                            `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBClusterParameterGroupName      string                            `json:"dBClusterParameterGroupName" xml:"DBClusterParameterGroupName"`
 	DBSubnetGroupName                string                            `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
@@ -919,6 +934,7 @@ type RestoreDBClusterFromSnapshotResult struct {
 }
 
 type RestoreDBClusterToPointInTimeMessage struct {
+	CopyTagsToSnapshot               bool                              `json:"copyTagsToSnapshot" xml:"CopyTagsToSnapshot"`
 	DBClusterIdentifier              string                            `json:"dBClusterIdentifier" xml:"DBClusterIdentifier"`
 	DBSubnetGroupName                string                            `json:"dBSubnetGroupName" xml:"DBSubnetGroupName"`
 	DeletionProtection               bool                              `json:"deletionProtection" xml:"DeletionProtection"`
@@ -943,6 +959,20 @@ type RestoreDBClusterToPointInTimeResult struct {
 type ServerlessV2FeaturesSupport struct {
 	MaxCapacity float64 `json:"maxCapacity" xml:"MaxCapacity"`
 	MinCapacity float64 `json:"minCapacity" xml:"MinCapacity"`
+}
+
+type ServerlessV2PlatformVersionInfo struct {
+	Engine                                 string                       `json:"engine" xml:"Engine"`
+	IsDefault                              bool                         `json:"isDefault" xml:"IsDefault"`
+	ServerlessV2FeaturesSupport            *ServerlessV2FeaturesSupport `json:"serverlessV2FeaturesSupport" xml:"ServerlessV2FeaturesSupport"`
+	ServerlessV2PlatformVersion            string                       `json:"serverlessV2PlatformVersion" xml:"ServerlessV2PlatformVersion"`
+	ServerlessV2PlatformVersionDescription string                       `json:"serverlessV2PlatformVersionDescription" xml:"ServerlessV2PlatformVersionDescription"`
+	Status                                 string                       `json:"status" xml:"Status"`
+}
+
+type ServerlessV2PlatformVersionsMessage struct {
+	Marker                       string                          `json:"marker" xml:"Marker"`
+	ServerlessV2PlatformVersions ServerlessV2PlatformVersionList `json:"serverlessV2PlatformVersions" xml:"ServerlessV2PlatformVersions"`
 }
 
 type ServerlessV2ScalingConfiguration struct {
@@ -1074,6 +1104,8 @@ type PendingMaintenanceActions []*ResourcePendingMaintenanceActions
 type ReadReplicaIdentifierList []string
 
 type ReadersArnList []string
+
+type ServerlessV2PlatformVersionList []*ServerlessV2PlatformVersionInfo
 
 type SourceIdsList []string
 

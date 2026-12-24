@@ -45,18 +45,20 @@ type AssociateProtectConfigurationResult struct {
 }
 
 type CarrierLookupRequest struct {
-	PhoneNumber string `json:"phoneNumber" xml:"PhoneNumber"`
+	EnableCleansing bool   `json:"enableCleansing" xml:"EnableCleansing"`
+	PhoneNumber     string `json:"phoneNumber" xml:"PhoneNumber"`
 }
 
 type CarrierLookupResult struct {
-	Carrier            string `json:"carrier" xml:"Carrier"`
-	Country            string `json:"country" xml:"Country"`
-	DialingCountryCode string `json:"dialingCountryCode" xml:"DialingCountryCode"`
-	E164PhoneNumber    string `json:"e164PhoneNumber" xml:"E164PhoneNumber"`
-	IsoCountryCode     string `json:"isoCountryCode" xml:"IsoCountryCode"`
-	MCC                string `json:"mCC" xml:"MCC"`
-	MNC                string `json:"mNC" xml:"MNC"`
-	PhoneNumberType    string `json:"phoneNumberType" xml:"PhoneNumberType"`
+	Carrier             string `json:"carrier" xml:"Carrier"`
+	Country             string `json:"country" xml:"Country"`
+	DialingCountryCode  string `json:"dialingCountryCode" xml:"DialingCountryCode"`
+	E164PhoneNumber     string `json:"e164PhoneNumber" xml:"E164PhoneNumber"`
+	IsoCountryCode      string `json:"isoCountryCode" xml:"IsoCountryCode"`
+	MCC                 string `json:"mCC" xml:"MCC"`
+	MNC                 string `json:"mNC" xml:"MNC"`
+	OriginalPhoneNumber string `json:"originalPhoneNumber" xml:"OriginalPhoneNumber"`
+	PhoneNumberType     string `json:"phoneNumberType" xml:"PhoneNumberType"`
 }
 
 type CarrierStatusInformation struct {
@@ -1175,6 +1177,7 @@ type PhoneNumberInformation struct {
 	PhoneNumberArn              string               `json:"phoneNumberArn" xml:"PhoneNumberArn"`
 	PhoneNumberId               string               `json:"phoneNumberId" xml:"PhoneNumberId"`
 	PoolId                      string               `json:"poolId" xml:"PoolId"`
+	PricingTier                 string               `json:"pricingTier" xml:"PricingTier"`
 	RegistrationId              string               `json:"registrationId" xml:"RegistrationId"`
 	SelfManagedOptOutsEnabled   bool                 `json:"selfManagedOptOutsEnabled" xml:"SelfManagedOptOutsEnabled"`
 	Status                      string               `json:"status" xml:"Status"`
@@ -1839,6 +1842,7 @@ type SenderIdInformation struct {
 	MessageTypes              MessageTypeList  `json:"messageTypes" xml:"MessageTypes"`
 	MessagingLimits           *MessagingLimits `json:"messagingLimits" xml:"MessagingLimits"`
 	MonthlyLeasingPrice       string           `json:"monthlyLeasingPrice" xml:"MonthlyLeasingPrice"`
+	PricingTier               string           `json:"pricingTier" xml:"PricingTier"`
 	Registered                bool             `json:"registered" xml:"Registered"`
 	RegistrationId            string           `json:"registrationId" xml:"RegistrationId"`
 	SenderId                  string           `json:"senderId" xml:"SenderId"`

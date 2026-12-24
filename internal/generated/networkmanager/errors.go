@@ -55,6 +55,23 @@ func (e *CoreNetworkPolicyException) HTTPStatus() int {
 	return 400
 }
 
+// DryRunOperation is returned with HTTP status 412.
+type DryRunOperation struct {
+	Message string
+}
+
+func (e *DryRunOperation) Error() string {
+	return fmt.Sprintf("DryRunOperation: %s", e.Message)
+}
+
+func (e *DryRunOperation) ErrorCode() string {
+	return "DryRunOperation"
+}
+
+func (e *DryRunOperation) HTTPStatus() int {
+	return 412
+}
+
 // InternalServerException is returned with HTTP status 500.
 type InternalServerException struct {
 	Message string

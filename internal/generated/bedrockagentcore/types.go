@@ -44,6 +44,32 @@ type AgentCardDefinition struct {
 	SchemaVersion string `json:"schemaVersion" xml:"schemaVersion"`
 }
 
+type AgentCoreRuntimeInvocation struct {
+	AgentRuntimeEndpointArn string `json:"agentRuntimeEndpointArn" xml:"agentRuntimeEndpointArn"`
+	RequestTemplate         string `json:"requestTemplate" xml:"requestTemplate"`
+}
+
+type AgentCoreRuntimeInvocationDetails struct {
+	AgentRuntimeEndpointArn string `json:"agentRuntimeEndpointArn" xml:"agentRuntimeEndpointArn"`
+	AgentRuntimeVersion     string `json:"agentRuntimeVersion" xml:"agentRuntimeVersion"`
+	RequestTemplate         string `json:"requestTemplate" xml:"requestTemplate"`
+}
+
+type AgentInsightSummary struct {
+	AffectedSessionCount   int32     `json:"affectedSessionCount" xml:"affectedSessionCount"`
+	AgentInsightId         string    `json:"agentInsightId" xml:"agentInsightId"`
+	ApplicationName        string    `json:"applicationName" xml:"applicationName"`
+	ArchiveStatus          string    `json:"archiveStatus" xml:"archiveStatus"`
+	BatchEvaluationId      string    `json:"batchEvaluationId" xml:"batchEvaluationId"`
+	CreatedAt              time.Time `json:"createdAt" xml:"createdAt"`
+	CustomerMetadataStatus string    `json:"customerMetadataStatus" xml:"customerMetadataStatus"`
+	Description            string    `json:"description" xml:"description"`
+	LastSeenAt             time.Time `json:"lastSeenAt" xml:"lastSeenAt"`
+	Name                   string    `json:"name" xml:"name"`
+	Type                   string    `json:"type" xml:"type"`
+	UpdatedAt              time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
 type AgentSkillsDescriptor struct {
 	SkillDefinition *SkillDefinition   `json:"skillDefinition" xml:"skillDefinition"`
 	SkillMd         *SkillMdDefinition `json:"skillMd" xml:"skillMd"`
@@ -52,6 +78,20 @@ type AgentSkillsDescriptor struct {
 type Amount struct {
 	Currency string `json:"currency" xml:"currency"`
 	Value    string `json:"value" xml:"value"`
+}
+
+type AuthorizePaymentIntentRequest struct {
+	AgentName             string `json:"agentName" xml:"agentName"`
+	ClientToken           string `json:"clientToken" xml:"clientToken"`
+	PartnerCallbackResult string `json:"partnerCallbackResult" xml:"partnerCallbackResult"`
+	PaymentIntentId       string `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn     string `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	UserId                string `json:"userId" xml:"userId"`
+}
+
+type AuthorizePaymentIntentResponse struct {
+	Capture       *Capture       `json:"capture" xml:"capture"`
+	PaymentIntent *PaymentIntent `json:"paymentIntent" xml:"paymentIntent"`
 }
 
 type AutomationStream struct {
@@ -68,14 +108,30 @@ type AvailableLimits struct {
 	UpdatedAt            time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
+type AwsBillingPaymentOptions struct {
+	DpopJwk *DpopJwk `json:"dpopJwk" xml:"dpopJwk"`
+}
+
+type AwsBillingX402PaymentInput struct {
+	Options *AwsBillingPaymentOptions `json:"options" xml:"options"`
+	Payload interface{}               `json:"payload" xml:"payload"`
+	Version string                    `json:"version" xml:"version"`
+}
+
+type AwsBillingX402PaymentOutput struct {
+	PaymentToken string `json:"paymentToken" xml:"paymentToken"`
+	Version      string `json:"version" xml:"version"`
+}
+
 type BasicAuth struct {
 	SecretArn string `json:"secretArn" xml:"secretArn"`
 }
 
 type BatchCreateMemoryRecordsInput struct {
-	ClientToken string                       `json:"clientToken" xml:"clientToken"`
-	MemoryId    string                       `json:"memoryId" xml:"memoryId"`
-	Records     MemoryRecordsCreateInputList `json:"records" xml:"records"`
+	ClientToken               string                       `json:"clientToken" xml:"clientToken"`
+	MemoryId                  string                       `json:"memoryId" xml:"memoryId"`
+	RecordExpirySpecification interface{}                  `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
+	Records                   MemoryRecordsCreateInputList `json:"records" xml:"records"`
 }
 
 type BatchCreateMemoryRecordsOutput struct {
@@ -91,6 +147,10 @@ type BatchDeleteMemoryRecordsInput struct {
 type BatchDeleteMemoryRecordsOutput struct {
 	FailedRecords     MemoryRecordsOutputList `json:"failedRecords" xml:"failedRecords"`
 	SuccessfulRecords MemoryRecordsOutputList `json:"successfulRecords" xml:"successfulRecords"`
+}
+
+type BatchEvaluationSourceConfig struct {
+	BatchEvaluationArn string `json:"batchEvaluationArn" xml:"batchEvaluationArn"`
 }
 
 type BatchEvaluationSummary struct {
@@ -113,8 +173,9 @@ type BatchEvaluationTraceConfig struct {
 }
 
 type BatchUpdateMemoryRecordsInput struct {
-	MemoryId string                       `json:"memoryId" xml:"memoryId"`
-	Records  MemoryRecordsUpdateInputList `json:"records" xml:"records"`
+	MemoryId                  string                       `json:"memoryId" xml:"memoryId"`
+	RecordExpirySpecification interface{}                  `json:"recordExpirySpecification" xml:"recordExpirySpecification"`
+	Records                   MemoryRecordsUpdateInputList `json:"records" xml:"records"`
 }
 
 type BatchUpdateMemoryRecordsOutput struct {
@@ -159,13 +220,49 @@ type BrowserSessionSummary struct {
 	Status            string    `json:"status" xml:"status"`
 }
 
+type CancelPaymentIntentRequest struct {
+	AgentName         string `json:"agentName" xml:"agentName"`
+	ClientToken       string `json:"clientToken" xml:"clientToken"`
+	PaymentIntentId   string `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn string `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	UserId            string `json:"userId" xml:"userId"`
+}
+
+type CancelPaymentIntentResponse struct {
+	PaymentIntent *PaymentIntent `json:"paymentIntent" xml:"paymentIntent"`
+}
+
+type Capture struct {
+	CaptureAmount           *PaymentIntentAmount `json:"captureAmount" xml:"captureAmount"`
+	CaptureId               string               `json:"captureId" xml:"captureId"`
+	CreatedAt               time.Time            `json:"createdAt" xml:"createdAt"`
+	PartnerCaptureReference string               `json:"partnerCaptureReference" xml:"partnerCaptureReference"`
+	Status                  string               `json:"status" xml:"status"`
+	UpdatedAt               time.Time            `json:"updatedAt" xml:"updatedAt"`
+}
+
+type CapturePaymentIntentRequest struct {
+	AgentName         string               `json:"agentName" xml:"agentName"`
+	CaptureAmount     *PaymentIntentAmount `json:"captureAmount" xml:"captureAmount"`
+	ClientToken       string               `json:"clientToken" xml:"clientToken"`
+	PaymentIntentId   string               `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn string               `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	UserId            string               `json:"userId" xml:"userId"`
+}
+
+type CapturePaymentIntentResponse struct {
+	Capture       *Capture       `json:"capture" xml:"capture"`
+	PaymentIntent *PaymentIntent `json:"paymentIntent" xml:"paymentIntent"`
+}
+
 type Certificate struct {
 	Location interface{} `json:"location" xml:"location"`
 }
 
 type CloudWatchFilterConfig struct {
-	SessionIds EvaluationStringList `json:"sessionIds" xml:"sessionIds"`
-	TimeRange  *SessionFilterConfig `json:"timeRange" xml:"timeRange"`
+	SessionIds      EvaluationStringList `json:"sessionIds" xml:"sessionIds"`
+	SessionTraceIds SessionTraceIdsList  `json:"sessionTraceIds" xml:"sessionTraceIds"`
+	TimeRange       *SessionFilterConfig `json:"timeRange" xml:"timeRange"`
 }
 
 type CloudWatchLogsFilter struct {
@@ -183,6 +280,14 @@ type CloudWatchLogsSource struct {
 	LogGroupNamePrefixes LogGroupNamePrefixList  `json:"logGroupNamePrefixes" xml:"logGroupNamePrefixes"`
 	LogGroupNames        LogGroupNameList        `json:"logGroupNames" xml:"logGroupNames"`
 	ServiceNames         EvaluationStringList    `json:"serviceNames" xml:"serviceNames"`
+}
+
+type CloudWatchLogsSourceConfig struct {
+	EndTime              time.Time                                          `json:"endTime" xml:"endTime"`
+	LogGroupNamePrefixes CloudWatchLogsSourceConfigLogGroupNamePrefixesList `json:"logGroupNamePrefixes" xml:"logGroupNamePrefixes"`
+	LogGroupNames        CloudWatchLogsSourceConfigLogGroupNamesList        `json:"logGroupNames" xml:"logGroupNames"`
+	ServiceNames         ServiceNameList                                    `json:"serviceNames" xml:"serviceNames"`
+	StartTime            time.Time                                          `json:"startTime" xml:"startTime"`
 }
 
 type CloudWatchLogsTraceConfig struct {
@@ -309,6 +414,22 @@ type CreateABTestResponse struct {
 	Status          string    `json:"status" xml:"status"`
 }
 
+type CreateBuyerApprovalUrlRequest struct {
+	AgentName         string `json:"agentName" xml:"agentName"`
+	ClientToken       string `json:"clientToken" xml:"clientToken"`
+	ParentOrigin      string `json:"parentOrigin" xml:"parentOrigin"`
+	PaymentIntentId   string `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn string `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	UserId            string `json:"userId" xml:"userId"`
+}
+
+type CreateBuyerApprovalUrlResponse struct {
+	BuyerApprovalUrl     string    `json:"buyerApprovalUrl" xml:"buyerApprovalUrl"`
+	ExpiresAt            time.Time `json:"expiresAt" xml:"expiresAt"`
+	PaymentIntentId      string    `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentIntentVersion int32     `json:"paymentIntentVersion" xml:"paymentIntentVersion"`
+}
+
 type CreateEventInput struct {
 	ActorId          string            `json:"actorId" xml:"actorId"`
 	Branch           *Branch           `json:"branch" xml:"branch"`
@@ -340,6 +461,20 @@ type CreatePaymentInstrumentResponse struct {
 	PaymentInstrument *PaymentInstrument `json:"paymentInstrument" xml:"paymentInstrument"`
 }
 
+type CreatePaymentIntentRequest struct {
+	AgentName          string                        `json:"agentName" xml:"agentName"`
+	CaptureStrategy    string                        `json:"captureStrategy" xml:"captureStrategy"`
+	CheckoutDetails    *PaymentIntentCheckoutDetails `json:"checkoutDetails" xml:"checkoutDetails"`
+	ClientToken        string                        `json:"clientToken" xml:"clientToken"`
+	PaymentConnectorId string                        `json:"paymentConnectorId" xml:"paymentConnectorId"`
+	PaymentManagerArn  string                        `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	UserId             string                        `json:"userId" xml:"userId"`
+}
+
+type CreatePaymentIntentResponse struct {
+	PaymentIntent *PaymentIntent `json:"paymentIntent" xml:"paymentIntent"`
+}
+
 type CreatePaymentSessionRequest struct {
 	AgentName           string         `json:"agentName" xml:"agentName"`
 	ClientToken         string         `json:"clientToken" xml:"clientToken"`
@@ -364,8 +499,44 @@ type CryptoX402PaymentOutput struct {
 	Version string      `json:"version" xml:"version"`
 }
 
+type CustomDataIdentifier struct {
+	Name  string `json:"name" xml:"name"`
+	Regex string `json:"regex" xml:"regex"`
+}
+
 type CustomDescriptor struct {
 	InlineContent string `json:"inlineContent" xml:"inlineContent"`
+}
+
+type DatasetDetails struct {
+	DatasetId      string `json:"datasetId" xml:"datasetId"`
+	DatasetVersion string `json:"datasetVersion" xml:"datasetVersion"`
+}
+
+type DatasetExecutionConfig struct {
+	AgentInvocation interface{}    `json:"agentInvocation" xml:"agentInvocation"`
+	Dataset         *DatasetSource `json:"dataset" xml:"dataset"`
+}
+
+type DatasetExecutionDetails struct {
+	AgentInvocation interface{}     `json:"agentInvocation" xml:"agentInvocation"`
+	Dataset         *DatasetDetails `json:"dataset" xml:"dataset"`
+}
+
+type DatasetGenerationSummary struct {
+	CompletedAt  time.Time `json:"completedAt" xml:"completedAt"`
+	CreatedAt    time.Time `json:"createdAt" xml:"createdAt"`
+	DatasetId    string    `json:"datasetId" xml:"datasetId"`
+	Description  string    `json:"description" xml:"description"`
+	GenerationId string    `json:"generationId" xml:"generationId"`
+	Name         string    `json:"name" xml:"name"`
+	ScenarioType string    `json:"scenarioType" xml:"scenarioType"`
+	Status       string    `json:"status" xml:"status"`
+}
+
+type DatasetSource struct {
+	DatasetId      string `json:"datasetId" xml:"datasetId"`
+	DatasetVersion string `json:"datasetVersion" xml:"datasetVersion"`
 }
 
 type DeleteABTestRequest struct {
@@ -397,6 +568,16 @@ type DeleteCapacityProviderSessionResponse struct {
 	CapacityProviderArn string `json:"capacityProviderArn" xml:"capacityProviderArn"`
 	SessionId           string `json:"sessionId" xml:"sessionId"`
 	Status              string `json:"status" xml:"status"`
+}
+
+type DeleteDatasetGenerationRequest struct {
+	DatasetId    string `json:"datasetId" xml:"datasetId"`
+	GenerationId string `json:"generationId" xml:"generationId"`
+}
+
+type DeleteDatasetGenerationResponse struct {
+	GenerationId string `json:"generationId" xml:"generationId"`
+	Status       string `json:"status" xml:"status"`
 }
 
 type DeleteEventInput struct {
@@ -457,6 +638,18 @@ type Descriptors struct {
 	Mcp         *McpDescriptor         `json:"mcp" xml:"mcp"`
 }
 
+type DomainFilter struct {
+	Exclude DomainList `json:"exclude" xml:"exclude"`
+	Include DomainList `json:"include" xml:"include"`
+}
+
+type DpopJwk struct {
+	Crv string `json:"crv" xml:"crv"`
+	Kty string `json:"kty" xml:"kty"`
+	X   string `json:"x" xml:"x"`
+	Y   string `json:"y" xml:"y"`
+}
+
 type EfsConfiguration struct {
 	AccessPointArn string `json:"accessPointArn" xml:"accessPointArn"`
 	FileSystemArn  string `json:"fileSystemArn" xml:"fileSystemArn"`
@@ -505,6 +698,7 @@ type EvaluationResultContent struct {
 	Context                     interface{}                 `json:"context" xml:"context"`
 	ErrorCode                   string                      `json:"errorCode" xml:"errorCode"`
 	ErrorMessage                string                      `json:"errorMessage" xml:"errorMessage"`
+	EvaluationDimensionName     string                      `json:"evaluationDimensionName" xml:"evaluationDimensionName"`
 	EvaluatorArn                string                      `json:"evaluatorArn" xml:"evaluatorArn"`
 	EvaluatorId                 string                      `json:"evaluatorId" xml:"evaluatorId"`
 	EvaluatorName               string                      `json:"evaluatorName" xml:"evaluatorName"`
@@ -519,6 +713,14 @@ type Evaluator struct {
 	EvaluatorId string `json:"evaluatorId" xml:"evaluatorId"`
 }
 
+type EvaluatorFilter struct {
+	Aggregation             string      `json:"aggregation" xml:"aggregation"`
+	EvaluationDimensionName string      `json:"evaluationDimensionName" xml:"evaluationDimensionName"`
+	EvaluatorId             string      `json:"evaluatorId" xml:"evaluatorId"`
+	Operator                string      `json:"operator" xml:"operator"`
+	Value                   interface{} `json:"value" xml:"value"`
+}
+
 type EvaluatorMetric struct {
 	ControlStats   *ControlStats     `json:"controlStats" xml:"controlStats"`
 	EvaluatorArn   string            `json:"evaluatorArn" xml:"evaluatorArn"`
@@ -530,10 +732,11 @@ type EvaluatorStatistics struct {
 }
 
 type EvaluatorSummary struct {
-	EvaluatorId    string               `json:"evaluatorId" xml:"evaluatorId"`
-	Statistics     *EvaluatorStatistics `json:"statistics" xml:"statistics"`
-	TotalEvaluated int32                `json:"totalEvaluated" xml:"totalEvaluated"`
-	TotalFailed    int32                `json:"totalFailed" xml:"totalFailed"`
+	EvaluationDimensionName string               `json:"evaluationDimensionName" xml:"evaluationDimensionName"`
+	EvaluatorId             string               `json:"evaluatorId" xml:"evaluatorId"`
+	Statistics              *EvaluatorStatistics `json:"statistics" xml:"statistics"`
+	TotalEvaluated          int32                `json:"totalEvaluated" xml:"totalEvaluated"`
+	TotalFailed             int32                `json:"totalFailed" xml:"totalFailed"`
 }
 
 type Event struct {
@@ -638,6 +841,50 @@ type GatewayFilter struct {
 	TargetPaths TargetPathList `json:"targetPaths" xml:"targetPaths"`
 }
 
+type GenerationAttributeFilter struct {
+	Key      string      `json:"key" xml:"key"`
+	Operator string      `json:"operator" xml:"operator"`
+	Value    interface{} `json:"value" xml:"value"`
+}
+
+type GenerationErrorDetail struct {
+	Count        int32                        `json:"count" xml:"count"`
+	ErrorCode    string                       `json:"errorCode" xml:"errorCode"`
+	ErrorMessage string                       `json:"errorMessage" xml:"errorMessage"`
+	SessionIds   GenerationErrorSessionIdList `json:"sessionIds" xml:"sessionIds"`
+}
+
+type GenerationFilters struct {
+	AttributeFilters GenerationAttributeFilterList `json:"attributeFilters" xml:"attributeFilters"`
+	EvaluatorFilters EvaluatorFilterList           `json:"evaluatorFilters" xml:"evaluatorFilters"`
+	TurnCount        *TurnCountRange               `json:"turnCount" xml:"turnCount"`
+}
+
+type GenerationIdentifierCounts struct {
+	SessionIdCount int32 `json:"sessionIdCount" xml:"sessionIdCount"`
+	TraceIdCount   int32 `json:"traceIdCount" xml:"traceIdCount"`
+}
+
+type GenerationIdentifiers struct {
+	SessionIds GenerationSessionIdList `json:"sessionIds" xml:"sessionIds"`
+	TraceIds   GenerationTraceIdList   `json:"traceIds" xml:"traceIds"`
+}
+
+type GenerationResults struct {
+	ExamplesWithGroundTruth int32 `json:"examplesWithGroundTruth" xml:"examplesWithGroundTruth"`
+	ExamplesWritten         int32 `json:"examplesWritten" xml:"examplesWritten"`
+	ScenariosDeduplicated   int32 `json:"scenariosDeduplicated" xml:"scenariosDeduplicated"`
+	ScenariosGenerated      int32 `json:"scenariosGenerated" xml:"scenariosGenerated"`
+	SessionsFailed          int32 `json:"sessionsFailed" xml:"sessionsFailed"`
+	SessionsMatched         int32 `json:"sessionsMatched" xml:"sessionsMatched"`
+	SessionsSelected        int32 `json:"sessionsSelected" xml:"sessionsSelected"`
+	SessionsUnscored        int32 `json:"sessionsUnscored" xml:"sessionsUnscored"`
+}
+
+type GenerationSamplingConfig struct {
+	MaxScenarios int32 `json:"maxScenarios" xml:"maxScenarios"`
+}
+
 type GetABTestRequest struct {
 	AbTestId string `json:"abTestId" xml:"abTestId"`
 }
@@ -676,28 +923,52 @@ type GetAgentCardResponse struct {
 	StatusCode       int32       `json:"statusCode" xml:"statusCode"`
 }
 
+type GetAgentInsightRequest struct {
+	AgentInsightId  string `json:"agentInsightId" xml:"agentInsightId"`
+	ApplicationName string `json:"applicationName" xml:"applicationName"`
+}
+
+type GetAgentInsightResponse struct {
+	AffectedSessionCount   int32                    `json:"affectedSessionCount" xml:"affectedSessionCount"`
+	AgentInsightId         string                   `json:"agentInsightId" xml:"agentInsightId"`
+	ApplicationName        string                   `json:"applicationName" xml:"applicationName"`
+	ArchiveStatus          string                   `json:"archiveStatus" xml:"archiveStatus"`
+	BatchEvaluationId      string                   `json:"batchEvaluationId" xml:"batchEvaluationId"`
+	CreatedAt              time.Time                `json:"createdAt" xml:"createdAt"`
+	CustomerMetadataStatus string                   `json:"customerMetadataStatus" xml:"customerMetadataStatus"`
+	Description            string                   `json:"description" xml:"description"`
+	LastSeenAt             time.Time                `json:"lastSeenAt" xml:"lastSeenAt"`
+	Name                   string                   `json:"name" xml:"name"`
+	RootCauses             InsightRootCauseList     `json:"rootCauses" xml:"rootCauses"`
+	SampleSessions         InsightSampleSessionList `json:"sampleSessions" xml:"sampleSessions"`
+	Type                   string                   `json:"type" xml:"type"`
+	UpdatedAt              time.Time                `json:"updatedAt" xml:"updatedAt"`
+}
+
 type GetBatchEvaluationRequest struct {
 	BatchEvaluationId string `json:"batchEvaluationId" xml:"batchEvaluationId"`
 }
 
 type GetBatchEvaluationResponse struct {
-	BatchEvaluationArn     string                                   `json:"batchEvaluationArn" xml:"batchEvaluationArn"`
-	BatchEvaluationId      string                                   `json:"batchEvaluationId" xml:"batchEvaluationId"`
-	BatchEvaluationName    string                                   `json:"batchEvaluationName" xml:"batchEvaluationName"`
-	CreatedAt              time.Time                                `json:"createdAt" xml:"createdAt"`
-	DataSourceConfig       interface{}                              `json:"dataSourceConfig" xml:"dataSourceConfig"`
-	Description            string                                   `json:"description" xml:"description"`
-	ErrorDetails           ErrorDetailsList                         `json:"errorDetails" xml:"errorDetails"`
-	EvaluationResults      *EvaluationJobResults                    `json:"evaluationResults" xml:"evaluationResults"`
-	Evaluators             EvaluatorList                            `json:"evaluators" xml:"evaluators"`
-	ExecutionSummaryResult *ExecutionSummaryClusteringResultContent `json:"executionSummaryResult" xml:"executionSummaryResult"`
-	FailureAnalysisResult  *FailureAnalysisResultContent            `json:"failureAnalysisResult" xml:"failureAnalysisResult"`
-	Insights               InsightList                              `json:"insights" xml:"insights"`
-	KmsKeyArn              string                                   `json:"kmsKeyArn" xml:"kmsKeyArn"`
-	OutputConfig           interface{}                              `json:"outputConfig" xml:"outputConfig"`
-	Status                 string                                   `json:"status" xml:"status"`
-	UpdatedAt              time.Time                                `json:"updatedAt" xml:"updatedAt"`
-	UserIntentResult       *UserIntentClusteringResultContent       `json:"userIntentResult" xml:"userIntentResult"`
+	BatchEvaluationArn      string                                   `json:"batchEvaluationArn" xml:"batchEvaluationArn"`
+	BatchEvaluationId       string                                   `json:"batchEvaluationId" xml:"batchEvaluationId"`
+	BatchEvaluationName     string                                   `json:"batchEvaluationName" xml:"batchEvaluationName"`
+	CreatedAt               time.Time                                `json:"createdAt" xml:"createdAt"`
+	DataSourceConfig        interface{}                              `json:"dataSourceConfig" xml:"dataSourceConfig"`
+	DatasetExecutionDetails *DatasetExecutionDetails                 `json:"datasetExecutionDetails" xml:"datasetExecutionDetails"`
+	Description             string                                   `json:"description" xml:"description"`
+	ErrorDetails            ErrorDetailsList                         `json:"errorDetails" xml:"errorDetails"`
+	EvaluationResults       *EvaluationJobResults                    `json:"evaluationResults" xml:"evaluationResults"`
+	Evaluators              EvaluatorList                            `json:"evaluators" xml:"evaluators"`
+	ExecutionSummaryResult  *ExecutionSummaryClusteringResultContent `json:"executionSummaryResult" xml:"executionSummaryResult"`
+	FailureAnalysisResult   *FailureAnalysisResultContent            `json:"failureAnalysisResult" xml:"failureAnalysisResult"`
+	InsightResults          InsightResultList                        `json:"insightResults" xml:"insightResults"`
+	Insights                InsightList                              `json:"insights" xml:"insights"`
+	KmsKeyArn               string                                   `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	OutputConfig            interface{}                              `json:"outputConfig" xml:"outputConfig"`
+	Status                  string                                   `json:"status" xml:"status"`
+	UpdatedAt               time.Time                                `json:"updatedAt" xml:"updatedAt"`
+	UserIntentResult        *UserIntentClusteringResultContent       `json:"userIntentResult" xml:"userIntentResult"`
 }
 
 type GetBrowserSessionRequest struct {
@@ -738,6 +1009,28 @@ type GetCodeInterpreterSessionResponse struct {
 	SessionId                 string                        `json:"sessionId" xml:"sessionId"`
 	SessionTimeoutSeconds     int32                         `json:"sessionTimeoutSeconds" xml:"sessionTimeoutSeconds"`
 	Status                    string                        `json:"status" xml:"status"`
+}
+
+type GetDatasetGenerationRequest struct {
+	DatasetId    string `json:"datasetId" xml:"datasetId"`
+	GenerationId string `json:"generationId" xml:"generationId"`
+}
+
+type GetDatasetGenerationResponse struct {
+	CompletedAt       time.Time                  `json:"completedAt" xml:"completedAt"`
+	CreatedAt         time.Time                  `json:"createdAt" xml:"createdAt"`
+	DatasetId         string                     `json:"datasetId" xml:"datasetId"`
+	Description       string                     `json:"description" xml:"description"`
+	ErrorDetails      GenerationErrorDetailsList `json:"errorDetails" xml:"errorDetails"`
+	FailureReason     string                     `json:"failureReason" xml:"failureReason"`
+	GenerationId      string                     `json:"generationId" xml:"generationId"`
+	GenerationResults *GenerationResults         `json:"generationResults" xml:"generationResults"`
+	Name              string                     `json:"name" xml:"name"`
+	RedactionSummary  *RedactionSummary          `json:"redactionSummary" xml:"redactionSummary"`
+	ScenarioType      string                     `json:"scenarioType" xml:"scenarioType"`
+	Source            interface{}                `json:"source" xml:"source"`
+	Status            string                     `json:"status" xml:"status"`
+	UpdatedAt         time.Time                  `json:"updatedAt" xml:"updatedAt"`
 }
 
 type GetEventInput struct {
@@ -786,6 +1079,17 @@ type GetPaymentInstrumentRequest struct {
 
 type GetPaymentInstrumentResponse struct {
 	PaymentInstrument *PaymentInstrument `json:"paymentInstrument" xml:"paymentInstrument"`
+}
+
+type GetPaymentIntentRequest struct {
+	AgentName         string `json:"agentName" xml:"agentName"`
+	PaymentIntentId   string `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn string `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	UserId            string `json:"userId" xml:"userId"`
+}
+
+type GetPaymentIntentResponse struct {
+	PaymentIntent *PaymentIntent `json:"paymentIntent" xml:"paymentIntent"`
 }
 
 type GetPaymentSessionRequest struct {
@@ -883,6 +1187,11 @@ type GetWorkloadAccessTokenResponse struct {
 	WorkloadAccessToken string `json:"workloadAccessToken" xml:"workloadAccessToken"`
 }
 
+type GroundTruthConfig struct {
+	Fields         GroundTruthFieldList `json:"fields" xml:"fields"`
+	QualityFilters EvaluatorFilterList  `json:"qualityFilters" xml:"qualityFilters"`
+}
+
 type GroundTruthTurn struct {
 	ExpectedResponse interface{} `json:"expectedResponse" xml:"expectedResponse"`
 	Input            interface{} `json:"input" xml:"input"`
@@ -934,6 +1243,14 @@ type HarnessGeminiModelConfig struct {
 	TopP             float32     `json:"topP" xml:"topP"`
 }
 
+type HarnessHookEvent struct {
+	Decision    string `json:"decision" xml:"decision"`
+	HookEventId string `json:"hookEventId" xml:"hookEventId"`
+	Name        string `json:"name" xml:"name"`
+	Reason      string `json:"reason" xml:"reason"`
+	Type        string `json:"type" xml:"type"`
+}
+
 type HarnessInlineFunctionConfig struct {
 	Description string      `json:"description" xml:"description"`
 	InputSchema interface{} `json:"inputSchema" xml:"inputSchema"`
@@ -969,6 +1286,7 @@ type HarnessMetadataEvent struct {
 
 type HarnessOpenAiModelConfig struct {
 	AdditionalParams interface{} `json:"additionalParams" xml:"additionalParams"`
+	ApiBase          string      `json:"apiBase" xml:"apiBase"`
 	ApiFormat        string      `json:"apiFormat" xml:"apiFormat"`
 	ApiKeyArn        string      `json:"apiKeyArn" xml:"apiKeyArn"`
 	MaxTokens        int32       `json:"maxTokens" xml:"maxTokens"`
@@ -983,8 +1301,9 @@ type HarnessReasoningTextBlock struct {
 }
 
 type HarnessRemoteMcpConfig struct {
-	Headers HttpHeadersMap `json:"headers" xml:"headers"`
-	Url     string         `json:"url" xml:"url"`
+	Headers      HttpHeadersMap `json:"headers" xml:"headers"`
+	OutboundAuth interface{}    `json:"outboundAuth" xml:"outboundAuth"`
+	Url          string         `json:"url" xml:"url"`
 }
 
 type HarnessSkillAwsSkillsSource struct {
@@ -1059,6 +1378,11 @@ type HarnessToolUseBlockStart struct {
 	Type       string `json:"type" xml:"type"`
 }
 
+type IamCredentialProvider struct {
+	Region  string `json:"region" xml:"region"`
+	Service string `json:"service" xml:"service"`
+}
+
 type IngestDataInput struct {
 	ActorId          string            `json:"actorId" xml:"actorId"`
 	ClientToken      string            `json:"clientToken" xml:"clientToken"`
@@ -1072,6 +1396,22 @@ type IngestDataInput struct {
 
 type IngestDataOutput struct {
 	SessionId string `json:"sessionId" xml:"sessionId"`
+}
+
+type InitiatePaymentIntentRequest struct {
+	AgentName         string `json:"agentName" xml:"agentName"`
+	ClientToken       string `json:"clientToken" xml:"clientToken"`
+	PaymentIntentId   string `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn string `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	UserId            string `json:"userId" xml:"userId"`
+}
+
+type InitiatePaymentIntentResponse struct {
+	PartnerIntentData      interface{} `json:"partnerIntentData" xml:"partnerIntentData"`
+	PartnerIntentReference string      `json:"partnerIntentReference" xml:"partnerIntentReference"`
+	PaymentConnectorId     string      `json:"paymentConnectorId" xml:"paymentConnectorId"`
+	PaymentIntentId        string      `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn      string      `json:"paymentManagerArn" xml:"paymentManagerArn"`
 }
 
 type InlineGroundTruth struct {
@@ -1092,6 +1432,24 @@ type InputContentBlock struct {
 
 type Insight struct {
 	InsightId string `json:"insightId" xml:"insightId"`
+}
+
+type InsightResult struct {
+	AffectedSessionCount int32                    `json:"affectedSessionCount" xml:"affectedSessionCount"`
+	CreatedAt            time.Time                `json:"createdAt" xml:"createdAt"`
+	Description          string                   `json:"description" xml:"description"`
+	Name                 string                   `json:"name" xml:"name"`
+	RootCauses           InsightRootCauseList     `json:"rootCauses" xml:"rootCauses"`
+	SampleSessions       InsightSampleSessionList `json:"sampleSessions" xml:"sampleSessions"`
+	Type                 string                   `json:"type" xml:"type"`
+}
+
+type InsightRootCause struct {
+	AffectedSessionCount int32                    `json:"affectedSessionCount" xml:"affectedSessionCount"`
+	Explanation          string                   `json:"explanation" xml:"explanation"`
+	Name                 string                   `json:"name" xml:"name"`
+	SampleSessions       InsightSampleSessionList `json:"sampleSessions" xml:"sampleSessions"`
+	SuggestedFix         string                   `json:"suggestedFix" xml:"suggestedFix"`
 }
 
 type InsightsFailureSignal struct {
@@ -1156,6 +1514,7 @@ type InvokeAgentRuntimeResponse struct {
 	McpSessionId       string `json:"mcpSessionId" xml:"mcpSessionId"`
 	Response           []byte `json:"response" xml:"response"`
 	RuntimeSessionId   string `json:"runtimeSessionId" xml:"runtimeSessionId"`
+	SessionEndpointUrl string `json:"sessionEndpointUrl" xml:"sessionEndpointUrl"`
 	StatusCode         int32  `json:"statusCode" xml:"statusCode"`
 	TraceId            string `json:"traceId" xml:"traceId"`
 	TraceParent        string `json:"traceParent" xml:"traceParent"`
@@ -1210,6 +1569,18 @@ type InvokeHarnessRequest struct {
 
 type InvokeHarnessResponse struct {
 	Stream interface{} `json:"stream" xml:"stream"`
+}
+
+type InvokeWebSearchInput struct {
+	Filters      *WebSearchFilters      `json:"filters" xml:"filters"`
+	MaxResults   int32                  `json:"maxResults" xml:"maxResults"`
+	SearchQuery  string                 `json:"searchQuery" xml:"searchQuery"`
+	UserLocation *WebSearchUserLocation `json:"userLocation" xml:"userLocation"`
+	WebSearchId  string                 `json:"webSearchId" xml:"webSearchId"`
+}
+
+type InvokeWebSearchOutput struct {
+	Results WebSearchResultList `json:"results" xml:"results"`
 }
 
 type KeyPressArguments struct {
@@ -1274,6 +1645,19 @@ type ListActorsOutput struct {
 	NextToken      string           `json:"nextToken" xml:"nextToken"`
 }
 
+type ListAgentInsightsRequest struct {
+	ApplicationName   string `json:"applicationName" xml:"applicationName"`
+	ArchiveStatus     string `json:"archiveStatus" xml:"archiveStatus"`
+	BatchEvaluationId string `json:"batchEvaluationId" xml:"batchEvaluationId"`
+	MaxResults        int32  `json:"maxResults" xml:"maxResults"`
+	NextToken         string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListAgentInsightsResponse struct {
+	AgentInsights AgentInsightSummaryList `json:"agentInsights" xml:"agentInsights"`
+	NextToken     string                  `json:"nextToken" xml:"nextToken"`
+}
+
 type ListBatchEvaluationsRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"maxResults"`
 	NextToken  string `json:"nextToken" xml:"nextToken"`
@@ -1306,6 +1690,17 @@ type ListCodeInterpreterSessionsRequest struct {
 type ListCodeInterpreterSessionsResponse struct {
 	Items     CodeInterpreterSessionSummaries `json:"items" xml:"items"`
 	NextToken string                          `json:"nextToken" xml:"nextToken"`
+}
+
+type ListDatasetGenerationsRequest struct {
+	DatasetId  string `json:"datasetId" xml:"datasetId"`
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListDatasetGenerationsResponse struct {
+	DatasetGenerations DatasetGenerationSummaryList `json:"datasetGenerations" xml:"datasetGenerations"`
+	NextToken          string                       `json:"nextToken" xml:"nextToken"`
 }
 
 type ListEventsInput struct {
@@ -1423,10 +1818,12 @@ type MemoryMetadataFilterExpression struct {
 type MemoryRecord struct {
 	Content          interface{}             `json:"content" xml:"content"`
 	CreatedAt        time.Time               `json:"createdAt" xml:"createdAt"`
+	ExpiresAt        time.Time               `json:"expiresAt" xml:"expiresAt"`
 	MemoryRecordId   string                  `json:"memoryRecordId" xml:"memoryRecordId"`
 	MemoryStrategyId string                  `json:"memoryStrategyId" xml:"memoryStrategyId"`
 	Metadata         MemoryRecordMetadataMap `json:"metadata" xml:"metadata"`
 	Namespaces       NamespacesList          `json:"namespaces" xml:"namespaces"`
+	Timestamp        time.Time               `json:"timestamp" xml:"timestamp"`
 }
 
 type MemoryRecordCreateInput struct {
@@ -1459,6 +1856,7 @@ type MemoryRecordSummary struct {
 	Metadata         MemoryRecordMetadataMap `json:"metadata" xml:"metadata"`
 	Namespaces       NamespacesList          `json:"namespaces" xml:"namespaces"`
 	Score            float64                 `json:"score" xml:"score"`
+	Timestamp        time.Time               `json:"timestamp" xml:"timestamp"`
 }
 
 type MemoryRecordUpdateInput struct {
@@ -1469,6 +1867,11 @@ type MemoryRecordUpdateInput struct {
 	Namespaces       NamespacesList          `json:"namespaces" xml:"namespaces"`
 	SourceNamespaces NamespacesList          `json:"sourceNamespaces" xml:"sourceNamespaces"`
 	Timestamp        time.Time               `json:"timestamp" xml:"timestamp"`
+}
+
+type Merchant struct {
+	Name    string `json:"name" xml:"name"`
+	Website string `json:"website" xml:"website"`
 }
 
 type MessageMetadata struct {
@@ -1543,11 +1946,12 @@ type OAuth2Authentication struct {
 }
 
 type OAuthCredentialProvider struct {
-	CustomParameters OAuthCustomParameters `json:"customParameters" xml:"customParameters"`
-	DefaultReturnUrl string                `json:"defaultReturnUrl" xml:"defaultReturnUrl"`
-	GrantType        string                `json:"grantType" xml:"grantType"`
-	ProviderArn      string                `json:"providerArn" xml:"providerArn"`
-	Scopes           OAuthScopes           `json:"scopes" xml:"scopes"`
+	CustomParameters     OAuthCustomParameters `json:"customParameters" xml:"customParameters"`
+	DefaultReturnUrl     string                `json:"defaultReturnUrl" xml:"defaultReturnUrl"`
+	EnableScopeDiscovery bool                  `json:"enableScopeDiscovery" xml:"enableScopeDiscovery"`
+	GrantType            string                `json:"grantType" xml:"grantType"`
+	ProviderArn          string                `json:"providerArn" xml:"providerArn"`
+	Scopes               OAuthScopes           `json:"scopes" xml:"scopes"`
 }
 
 type OnlineEvaluationConfigSource struct {
@@ -1555,10 +1959,26 @@ type OnlineEvaluationConfigSource struct {
 	TimeRange                 *SessionFilterConfig `json:"timeRange" xml:"timeRange"`
 }
 
+type OnlineEvaluationSourceConfig struct {
+	EndTime                   time.Time `json:"endTime" xml:"endTime"`
+	OnlineEvaluationConfigArn string    `json:"onlineEvaluationConfigArn" xml:"onlineEvaluationConfigArn"`
+	StartTime                 time.Time `json:"startTime" xml:"startTime"`
+}
+
 type OnlineEvaluationTraceConfig struct {
 	EndTime                   time.Time `json:"endTime" xml:"endTime"`
 	OnlineEvaluationConfigArn string    `json:"onlineEvaluationConfigArn" xml:"onlineEvaluationConfigArn"`
 	StartTime                 time.Time `json:"startTime" xml:"startTime"`
+}
+
+type PayPalTokenRequestInput struct {
+}
+
+type PayPalTokenResponseOutput struct {
+	BearerToken string `json:"bearerToken" xml:"bearerToken"`
+	Environment string `json:"environment" xml:"environment"`
+	Scope       string `json:"scope" xml:"scope"`
+	TokenExpiry int64  `json:"tokenExpiry" xml:"tokenExpiry"`
 }
 
 type PaymentInstrument struct {
@@ -1582,6 +2002,51 @@ type PaymentInstrumentSummary struct {
 	Status                string    `json:"status" xml:"status"`
 	UpdatedAt             time.Time `json:"updatedAt" xml:"updatedAt"`
 	UserId                string    `json:"userId" xml:"userId"`
+}
+
+type PaymentIntent struct {
+	AuthorizedAmount              *PaymentIntentAmount          `json:"authorizedAmount" xml:"authorizedAmount"`
+	BuyerApprovalStatus           string                        `json:"buyerApprovalStatus" xml:"buyerApprovalStatus"`
+	CaptureStrategy               string                        `json:"captureStrategy" xml:"captureStrategy"`
+	CapturedAmount                *PaymentIntentAmount          `json:"capturedAmount" xml:"capturedAmount"`
+	Captures                      CaptureList                   `json:"captures" xml:"captures"`
+	CheckoutDetails               *PaymentIntentCheckoutDetails `json:"checkoutDetails" xml:"checkoutDetails"`
+	CreatedAt                     time.Time                     `json:"createdAt" xml:"createdAt"`
+	PartnerAuthorizationReference string                        `json:"partnerAuthorizationReference" xml:"partnerAuthorizationReference"`
+	PartnerIntentReference        string                        `json:"partnerIntentReference" xml:"partnerIntentReference"`
+	PaymentConnectorId            string                        `json:"paymentConnectorId" xml:"paymentConnectorId"`
+	PaymentIntentId               string                        `json:"paymentIntentId" xml:"paymentIntentId"`
+	PaymentManagerArn             string                        `json:"paymentManagerArn" xml:"paymentManagerArn"`
+	Status                        string                        `json:"status" xml:"status"`
+	UpdatedAt                     time.Time                     `json:"updatedAt" xml:"updatedAt"`
+	Version                       int32                         `json:"version" xml:"version"`
+}
+
+type PaymentIntentAmount struct {
+	Currency string `json:"currency" xml:"currency"`
+	Value    string `json:"value" xml:"value"`
+}
+
+type PaymentIntentAmountBreakdown struct {
+	Discount *PaymentIntentAmount `json:"discount" xml:"discount"`
+	Shipping *PaymentIntentAmount `json:"shipping" xml:"shipping"`
+	Tax      *PaymentIntentAmount `json:"tax" xml:"tax"`
+}
+
+type PaymentIntentCheckoutDetails struct {
+	AmountBreakdown *PaymentIntentAmountBreakdown `json:"amountBreakdown" xml:"amountBreakdown"`
+	AmountMode      string                        `json:"amountMode" xml:"amountMode"`
+	LineItems       PaymentLineItems              `json:"lineItems" xml:"lineItems"`
+	Merchant        *Merchant                     `json:"merchant" xml:"merchant"`
+	ReferenceId     string                        `json:"referenceId" xml:"referenceId"`
+	ReturnUrl       string                        `json:"returnUrl" xml:"returnUrl"`
+	TotalAmount     *PaymentIntentAmount          `json:"totalAmount" xml:"totalAmount"`
+}
+
+type PaymentLineItem struct {
+	Amount   *PaymentIntentAmount `json:"amount" xml:"amount"`
+	Quantity int32                `json:"quantity" xml:"quantity"`
+	Sku      string               `json:"sku" xml:"sku"`
 }
 
 type PaymentSession struct {
@@ -1641,6 +2106,11 @@ type ProxyConfiguration struct {
 	Proxies Proxies      `json:"proxies" xml:"proxies"`
 }
 
+type PublishedDateFilter struct {
+	PublishedAfter  time.Time `json:"publishedAfter" xml:"publishedAfter"`
+	PublishedBefore time.Time `json:"publishedBefore" xml:"publishedBefore"`
+}
+
 type RecommendationEvaluationConfig struct {
 	Evaluators RecommendationEvaluatorList `json:"evaluators" xml:"evaluators"`
 }
@@ -1663,6 +2133,16 @@ type RecommendationSummary struct {
 	Status            string    `json:"status" xml:"status"`
 	Type              string    `json:"type" xml:"type"`
 	UpdatedAt         time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type RedactionConfiguration struct {
+	CustomDataIdentifiers CustomDataIdentifierList `json:"customDataIdentifiers" xml:"customDataIdentifiers"`
+	Identifiers           RedactionIdentifierList  `json:"identifiers" xml:"identifiers"`
+}
+
+type RedactionSummary struct {
+	FindingCounts    FindingCountMap `json:"findingCounts" xml:"findingCounts"`
+	ScenariosScanned int32           `json:"scenariosScanned" xml:"scenariosScanned"`
 }
 
 type RegistryRecordSummary struct {
@@ -1728,6 +2208,12 @@ type S3Location struct {
 	VersionId string `json:"versionId" xml:"versionId"`
 }
 
+type SampleSession struct {
+	Findings   SessionFindingList `json:"findings" xml:"findings"`
+	LastSeenAt time.Time          `json:"lastSeenAt" xml:"lastSeenAt"`
+	SessionId  string             `json:"sessionId" xml:"sessionId"`
+}
+
 type SaveBrowserSessionProfileRequest struct {
 	BrowserIdentifier string `json:"browserIdentifier" xml:"browserIdentifier"`
 	ClientToken       string `json:"clientToken" xml:"clientToken"`
@@ -1790,6 +2276,14 @@ type SessionFilterConfig struct {
 	StartTime time.Time `json:"startTime" xml:"startTime"`
 }
 
+type SessionFinding struct {
+	Category    string  `json:"category" xml:"category"`
+	Confidence  float64 `json:"confidence" xml:"confidence"`
+	Description string  `json:"description" xml:"description"`
+	TargetId    string  `json:"targetId" xml:"targetId"`
+	TargetType  string  `json:"targetType" xml:"targetType"`
+}
+
 type SessionLimits struct {
 	MaxSpendAmount *Amount `json:"maxSpendAmount" xml:"maxSpendAmount"`
 }
@@ -1805,6 +2299,11 @@ type SessionSummary struct {
 	ActorId   string    `json:"actorId" xml:"actorId"`
 	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
 	SessionId string    `json:"sessionId" xml:"sessionId"`
+}
+
+type SessionTraceIds struct {
+	SessionId string      `json:"sessionId" xml:"sessionId"`
+	TraceIds  TraceIdList `json:"traceIds" xml:"traceIds"`
 }
 
 type SkillDefinition struct {
@@ -1823,16 +2322,17 @@ type SpanContext struct {
 }
 
 type StartBatchEvaluationRequest struct {
-	BatchEvaluationName string        `json:"batchEvaluationName" xml:"batchEvaluationName"`
-	ClientToken         string        `json:"clientToken" xml:"clientToken"`
-	DataSourceConfig    interface{}   `json:"dataSourceConfig" xml:"dataSourceConfig"`
-	Description         string        `json:"description" xml:"description"`
-	EvaluationMetadata  interface{}   `json:"evaluationMetadata" xml:"evaluationMetadata"`
-	Evaluators          EvaluatorList `json:"evaluators" xml:"evaluators"`
-	Insights            InsightList   `json:"insights" xml:"insights"`
-	KmsKeyArn           string        `json:"kmsKeyArn" xml:"kmsKeyArn"`
-	OutputConfig        interface{}   `json:"outputConfig" xml:"outputConfig"`
-	Tags                TagsMap       `json:"tags" xml:"tags"`
+	BatchEvaluationName    string                  `json:"batchEvaluationName" xml:"batchEvaluationName"`
+	ClientToken            string                  `json:"clientToken" xml:"clientToken"`
+	DataSourceConfig       interface{}             `json:"dataSourceConfig" xml:"dataSourceConfig"`
+	DatasetExecutionConfig *DatasetExecutionConfig `json:"datasetExecutionConfig" xml:"datasetExecutionConfig"`
+	Description            string                  `json:"description" xml:"description"`
+	EvaluationMetadata     interface{}             `json:"evaluationMetadata" xml:"evaluationMetadata"`
+	Evaluators             EvaluatorList           `json:"evaluators" xml:"evaluators"`
+	Insights               InsightList             `json:"insights" xml:"insights"`
+	KmsKeyArn              string                  `json:"kmsKeyArn" xml:"kmsKeyArn"`
+	OutputConfig           interface{}             `json:"outputConfig" xml:"outputConfig"`
+	Tags                   TagsMap                 `json:"tags" xml:"tags"`
 }
 
 type StartBatchEvaluationResponse struct {
@@ -1887,6 +2387,23 @@ type StartCodeInterpreterSessionResponse struct {
 	CodeInterpreterIdentifier string    `json:"codeInterpreterIdentifier" xml:"codeInterpreterIdentifier"`
 	CreatedAt                 time.Time `json:"createdAt" xml:"createdAt"`
 	SessionId                 string    `json:"sessionId" xml:"sessionId"`
+}
+
+type StartDatasetGenerationRequest struct {
+	ClientToken  string      `json:"clientToken" xml:"clientToken"`
+	DatasetId    string      `json:"datasetId" xml:"datasetId"`
+	Description  string      `json:"description" xml:"description"`
+	Name         string      `json:"name" xml:"name"`
+	ScenarioType string      `json:"scenarioType" xml:"scenarioType"`
+	Source       interface{} `json:"source" xml:"source"`
+}
+
+type StartDatasetGenerationResponse struct {
+	CreatedAt    time.Time `json:"createdAt" xml:"createdAt"`
+	DatasetId    string    `json:"datasetId" xml:"datasetId"`
+	GenerationId string    `json:"generationId" xml:"generationId"`
+	Name         string    `json:"name" xml:"name"`
+	Status       string    `json:"status" xml:"status"`
 }
 
 type StartMemoryExtractionJobInput struct {
@@ -1984,6 +2501,14 @@ type StripePrivyTokenResponseOutput struct {
 	AuthorizationSignature string `json:"authorizationSignature" xml:"authorizationSignature"`
 	BasicAuthToken         string `json:"basicAuthToken" xml:"basicAuthToken"`
 	RequestExpiry          int64  `json:"requestExpiry" xml:"requestExpiry"`
+}
+
+type StripeTokenRequestInput struct {
+}
+
+type StripeTokenResponseOutput struct {
+	BearerToken    string `json:"bearerToken" xml:"bearerToken"`
+	PublishableKey string `json:"publishableKey" xml:"publishableKey"`
 }
 
 type SystemPromptConfigurationBundle struct {
@@ -2084,6 +2609,27 @@ type ToolsDefinition struct {
 	ProtocolVersion string `json:"protocolVersion" xml:"protocolVersion"`
 }
 
+type TraceGenerationRecord struct {
+	GroundTruth            *GroundTruthConfig        `json:"groundTruth" xml:"groundTruth"`
+	RedactionConfiguration *RedactionConfiguration   `json:"redactionConfiguration" xml:"redactionConfiguration"`
+	Sampling               *GenerationSamplingConfig `json:"sampling" xml:"sampling"`
+	Selection              interface{}               `json:"selection" xml:"selection"`
+	SourceConfig           interface{}               `json:"sourceConfig" xml:"sourceConfig"`
+}
+
+type TraceGenerationSource struct {
+	GroundTruth            *GroundTruthConfig        `json:"groundTruth" xml:"groundTruth"`
+	RedactionConfiguration *RedactionConfiguration   `json:"redactionConfiguration" xml:"redactionConfiguration"`
+	Sampling               *GenerationSamplingConfig `json:"sampling" xml:"sampling"`
+	Selection              interface{}               `json:"selection" xml:"selection"`
+	SourceConfig           interface{}               `json:"sourceConfig" xml:"sourceConfig"`
+}
+
+type TurnCountRange struct {
+	Max int32 `json:"max" xml:"max"`
+	Min int32 `json:"min" xml:"min"`
+}
+
 type UpdateABTestRequest struct {
 	AbTestId         string         `json:"abTestId" xml:"abTestId"`
 	ClientToken      string         `json:"clientToken" xml:"clientToken"`
@@ -2102,6 +2648,18 @@ type UpdateABTestResponse struct {
 	ExecutionStatus string    `json:"executionStatus" xml:"executionStatus"`
 	Status          string    `json:"status" xml:"status"`
 	UpdatedAt       time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type UpdateAgentInsightRequest struct {
+	AgentInsightId  string `json:"agentInsightId" xml:"agentInsightId"`
+	ApplicationName string `json:"applicationName" xml:"applicationName"`
+	ArchiveStatus   string `json:"archiveStatus" xml:"archiveStatus"`
+}
+
+type UpdateAgentInsightResponse struct {
+	AgentInsightId string    `json:"agentInsightId" xml:"agentInsightId"`
+	ArchiveStatus  string    `json:"archiveStatus" xml:"archiveStatus"`
+	UpdatedAt      time.Time `json:"updatedAt" xml:"updatedAt"`
 }
 
 type UpdateBrowserStreamRequest struct {
@@ -2167,11 +2725,29 @@ type ViewPort struct {
 	Width  int32 `json:"width" xml:"width"`
 }
 
+type WebSearchFilters struct {
+	DomainFilter        *DomainFilter        `json:"domainFilter" xml:"domainFilter"`
+	PublishedDateFilter *PublishedDateFilter `json:"publishedDateFilter" xml:"publishedDateFilter"`
+}
+
+type WebSearchResult struct {
+	PublishedAt time.Time `json:"publishedAt" xml:"publishedAt"`
+	Text        string    `json:"text" xml:"text"`
+	Title       string    `json:"title" xml:"title"`
+	Url         string    `json:"url" xml:"url"`
+}
+
+type WebSearchUserLocation struct {
+	Country string `json:"country" xml:"country"`
+}
+
 type ABTestSummaryList []*ABTestSummary
 
 type ActorSummaryList []*ActorSummary
 
 type AffectedSessionList []*AffectedSession
+
+type AgentInsightSummaryList []*AgentInsightSummary
 
 type AudiencesListType []string
 
@@ -2183,15 +2759,27 @@ type BrowserExtensions []*BrowserExtension
 
 type BrowserSessionSummaries []*BrowserSessionSummary
 
+type CaptureList []*Capture
+
 type Certificates []*Certificate
 
 type CloudWatchLogsFilterList []*CloudWatchLogsFilter
+
+type CloudWatchLogsSourceConfigLogGroupNamePrefixesList []string
+
+type CloudWatchLogsSourceConfigLogGroupNamesList []string
 
 type CodeInterpreterSessionSummaries []*CodeInterpreterSessionSummary
 
 type ConfigurationBundleToolEntryList []*ConfigurationBundleToolEntry
 
 type ContentBlockList []*ContentBlock
+
+type CustomDataIdentifierList []*CustomDataIdentifier
+
+type DatasetGenerationSummaryList []*DatasetGenerationSummary
+
+type DomainList []string
 
 type DomainPatterns []string
 
@@ -2206,6 +2794,8 @@ type EvaluationResults []*EvaluationResultContent
 type EvaluationStringList []string
 
 type EvaluationToolNames []string
+
+type EvaluatorFilterList []*EvaluatorFilter
 
 type EvaluatorList []*Evaluator
 
@@ -2228,6 +2818,18 @@ type FailureCategoryClusterList []*FailureCategoryCluster
 type FailureSpanDetailList []*FailureSpanDetail
 
 type FailureSubCategoryClusterList []*FailureSubCategoryCluster
+
+type GenerationAttributeFilterList []*GenerationAttributeFilter
+
+type GenerationErrorDetailsList []*GenerationErrorDetail
+
+type GenerationErrorSessionIdList []string
+
+type GenerationSessionIdList []string
+
+type GenerationTraceIdList []string
+
+type GroundTruthFieldList []string
 
 type GroundTruthTurnList []*GroundTruthTurn
 
@@ -2256,6 +2858,12 @@ type IngestPayloadList []interface{}
 type InputContentBlockList []*InputContentBlock
 
 type InsightList []*Insight
+
+type InsightResultList []*InsightResult
+
+type InsightRootCauseList []*InsightRootCause
+
+type InsightSampleSessionList []*SampleSession
 
 type InsightsFailureSignalList []*InsightsFailureSignal
 
@@ -2291,6 +2899,8 @@ type PayloadTypeList []interface{}
 
 type PaymentInstrumentSummaryList []*PaymentInstrumentSummary
 
+type PaymentLineItems []*PaymentLineItem
+
 type PaymentSessionSummaryList []*PaymentSessionSummary
 
 type PerVariantOnlineEvaluationConfigList []*PerVariantOnlineEvaluationConfig
@@ -2300,6 +2910,8 @@ type Proxies []interface{}
 type RecommendationEvaluatorList []*RecommendationEvaluatorReference
 
 type RecommendationSummaryList []*RecommendationSummary
+
+type RedactionIdentifierList []string
 
 type RegistryIdList []string
 
@@ -2313,9 +2925,13 @@ type ScopesListType []string
 
 type ServiceNameList []string
 
+type SessionFindingList []*SessionFinding
+
 type SessionMetadataList []*SessionMetadataShape
 
 type SessionSummaryList []*SessionSummary
+
+type SessionTraceIdsList []*SessionTraceIds
 
 type SpanIds []string
 
@@ -2333,6 +2949,8 @@ type ToolDescriptionResultList []*ToolDescriptionOutput
 
 type ToolsFileSystemConfigurations []interface{}
 
+type TraceIdList []string
+
 type TraceIds []string
 
 type UserIntentAffectedSessionList []*UserIntentAffectedSession
@@ -2347,9 +2965,13 @@ type VariantList []*Variant
 
 type VariantResultList []*VariantResult
 
+type WebSearchResultList []*WebSearchResult
+
 type WwwAuthenticateHeaderList []string
 
 type CustomRequestParametersType map[string]string
+
+type FindingCountMap map[string]int32
 
 type HttpHeadersMap map[string]string
 
@@ -2368,6 +2990,10 @@ type TagsMap map[string]string
 type ABTestEvaluationConfig interface{}
 
 type AgentCard interface{}
+
+type AgentInvocationConfig interface{}
+
+type AgentInvocationDetails interface{}
 
 type AgentTracesConfig interface{}
 
@@ -2399,6 +3025,16 @@ type ExtractionJobMessages interface{}
 
 type FilterValue interface{}
 
+type GenerationFilterValue interface{}
+
+type GenerationSelection interface{}
+
+type GenerationSelectionRecord interface{}
+
+type GenerationSource interface{}
+
+type GenerationSourceRecord interface{}
+
 type GroundTruthSource interface{}
 
 type GroundTruthTurnInput interface{}
@@ -2416,6 +3052,8 @@ type HarnessModelConfiguration interface{}
 type HarnessReasoningContentBlock interface{}
 
 type HarnessReasoningContentBlockDelta interface{}
+
+type HarnessRemoteMcpOutboundAuth interface{}
 
 type HarnessSkill interface{}
 
@@ -2457,6 +3095,8 @@ type MetadataValue interface{}
 
 type OutputConfig interface{}
 
+type PartnerIntentData interface{}
+
 type PayloadType interface{}
 
 type PaymentDocument interface{}
@@ -2479,6 +3119,8 @@ type RecommendationConfig interface{}
 
 type RecommendationResult interface{}
 
+type RecordExpirySpecification interface{}
+
 type ResourceLocation interface{}
 
 type RightExpression interface{}
@@ -2496,5 +3138,7 @@ type ToolDescriptionConfig interface{}
 type ToolDescriptionSource interface{}
 
 type ToolsFileSystemConfiguration interface{}
+
+type TraceSourceConfig interface{}
 
 type UserIdentifier interface{}

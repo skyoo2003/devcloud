@@ -11,12 +11,24 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) BatchRevokeSessions(ctx context.Context, input *BatchRevokeSessionsInput) (*BatchRevokeSessionsOutput, error) {
+	return nil, fmt.Errorf("BatchRevokeSessions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateBearerToken(ctx context.Context, input *CreateBearerTokenRequest) (*CreateBearerTokenResponse, error) {
+	return nil, fmt.Errorf("CreateBearerToken: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateOAuth2Token(ctx context.Context, input *CreateOAuth2TokenRequest) (*CreateOAuth2TokenResponse, error) {
 	return nil, fmt.Errorf("CreateOAuth2Token: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateOAuth2TokenWithIAM(ctx context.Context, input *CreateOAuth2TokenWithIAMRequest) (*CreateOAuth2TokenWithIAMResponse, error) {
 	return nil, fmt.Errorf("CreateOAuth2TokenWithIAM: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateOAuth2TokenWithTokenExchange(ctx context.Context, input *CreateOAuth2TokenWithTokenExchangeRequest) (*CreateOAuth2TokenWithTokenExchangeResponse, error) {
+	return nil, fmt.Errorf("CreateOAuth2TokenWithTokenExchange: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteConsoleAuthorizationConfiguration(ctx context.Context, input *DeleteConsoleAuthorizationConfigurationInput) (*DeleteConsoleAuthorizationConfigurationOutput, error) {
@@ -35,12 +47,20 @@ func (b *BaseProvider) GetResourcePolicy(ctx context.Context, input *GetResource
 	return nil, fmt.Errorf("GetResourcePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetSession(ctx context.Context, input *GetSessionInput) (*GetSessionOutput, error) {
+	return nil, fmt.Errorf("GetSession: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) IntrospectOAuth2TokenWithIAM(ctx context.Context, input *IntrospectOAuth2TokenWithIAMRequest) (*IntrospectOAuth2TokenWithIAMResponse, error) {
 	return nil, fmt.Errorf("IntrospectOAuth2TokenWithIAM: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListResourcePermissionStatements(ctx context.Context, input *ListResourcePermissionStatementsInput) (*ListResourcePermissionStatementsOutput, error) {
 	return nil, fmt.Errorf("ListResourcePermissionStatements: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSessions(ctx context.Context, input *ListSessionsInput) (*ListSessionsOutput, error) {
+	return nil, fmt.Errorf("ListSessions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PutConsoleAuthorizationConfiguration(ctx context.Context, input *PutConsoleAuthorizationConfigurationInput) (*PutConsoleAuthorizationConfigurationOutput, error) {

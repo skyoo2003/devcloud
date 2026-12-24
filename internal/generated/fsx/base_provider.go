@@ -35,6 +35,10 @@ func (b *BaseProvider) CreateBackup(ctx context.Context, input *CreateBackupRequ
 	return nil, fmt.Errorf("CreateBackup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateClusterPeer(ctx context.Context, input *CreateClusterPeerRequest) (*CreateClusterPeerResponse, error) {
+	return nil, fmt.Errorf("CreateClusterPeer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateDataRepositoryAssociation(ctx context.Context, input *CreateDataRepositoryAssociationRequest) (*CreateDataRepositoryAssociationResponse, error) {
 	return nil, fmt.Errorf("CreateDataRepositoryAssociation: %w", ErrNotImplemented)
 }
@@ -55,12 +59,28 @@ func (b *BaseProvider) CreateFileSystemFromBackup(ctx context.Context, input *Cr
 	return nil, fmt.Errorf("CreateFileSystemFromBackup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateSnapmirrorPolicy(ctx context.Context, input *CreateSnapmirrorPolicyRequest) (*CreateSnapmirrorPolicyResponse, error) {
+	return nil, fmt.Errorf("CreateSnapmirrorPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateSnapmirrorRelationship(ctx context.Context, input *CreateSnapmirrorRelationshipRequest) (*CreateSnapmirrorRelationshipResponse, error) {
+	return nil, fmt.Errorf("CreateSnapmirrorRelationship: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateSnapshot(ctx context.Context, input *CreateSnapshotRequest) (*CreateSnapshotResponse, error) {
 	return nil, fmt.Errorf("CreateSnapshot: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateSnapshotPolicy(ctx context.Context, input *CreateSnapshotPolicyRequest) (*CreateSnapshotPolicyResponse, error) {
+	return nil, fmt.Errorf("CreateSnapshotPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateStorageVirtualMachine(ctx context.Context, input *CreateStorageVirtualMachineRequest) (*CreateStorageVirtualMachineResponse, error) {
 	return nil, fmt.Errorf("CreateStorageVirtualMachine: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateStorageVirtualMachinePeer(ctx context.Context, input *CreateStorageVirtualMachinePeerRequest) (*CreateStorageVirtualMachinePeerResponse, error) {
+	return nil, fmt.Errorf("CreateStorageVirtualMachinePeer: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateVolume(ctx context.Context, input *CreateVolumeRequest) (*CreateVolumeResponse, error) {
@@ -75,6 +95,10 @@ func (b *BaseProvider) DeleteBackup(ctx context.Context, input *DeleteBackupRequ
 	return nil, fmt.Errorf("DeleteBackup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteClusterPeer(ctx context.Context, input *DeleteClusterPeerRequest) (*DeleteClusterPeerResponse, error) {
+	return nil, fmt.Errorf("DeleteClusterPeer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteDataRepositoryAssociation(ctx context.Context, input *DeleteDataRepositoryAssociationRequest) (*DeleteDataRepositoryAssociationResponse, error) {
 	return nil, fmt.Errorf("DeleteDataRepositoryAssociation: %w", ErrNotImplemented)
 }
@@ -87,12 +111,28 @@ func (b *BaseProvider) DeleteFileSystem(ctx context.Context, input *DeleteFileSy
 	return nil, fmt.Errorf("DeleteFileSystem: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteSnapmirrorPolicy(ctx context.Context, input *DeleteSnapmirrorPolicyRequest) (*DeleteSnapmirrorPolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteSnapmirrorPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteSnapmirrorRelationship(ctx context.Context, input *DeleteSnapmirrorRelationshipRequest) (*DeleteSnapmirrorRelationshipResponse, error) {
+	return nil, fmt.Errorf("DeleteSnapmirrorRelationship: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteSnapshot(ctx context.Context, input *DeleteSnapshotRequest) (*DeleteSnapshotResponse, error) {
 	return nil, fmt.Errorf("DeleteSnapshot: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteSnapshotPolicy(ctx context.Context, input *DeleteSnapshotPolicyRequest) (*DeleteSnapshotPolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteSnapshotPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteStorageVirtualMachine(ctx context.Context, input *DeleteStorageVirtualMachineRequest) (*DeleteStorageVirtualMachineResponse, error) {
 	return nil, fmt.Errorf("DeleteStorageVirtualMachine: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteStorageVirtualMachinePeer(ctx context.Context, input *DeleteStorageVirtualMachinePeerRequest) (*DeleteStorageVirtualMachinePeerResponse, error) {
+	return nil, fmt.Errorf("DeleteStorageVirtualMachinePeer: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteVolume(ctx context.Context, input *DeleteVolumeRequest) (*DeleteVolumeResponse, error) {
@@ -101,6 +141,10 @@ func (b *BaseProvider) DeleteVolume(ctx context.Context, input *DeleteVolumeRequ
 
 func (b *BaseProvider) DescribeBackups(ctx context.Context, input *DescribeBackupsRequest) (*DescribeBackupsResponse, error) {
 	return nil, fmt.Errorf("DescribeBackups: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeClusterPeers(ctx context.Context, input *DescribeClusterPeersRequest) (*DescribeClusterPeersResponse, error) {
+	return nil, fmt.Errorf("DescribeClusterPeers: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeDataRepositoryAssociations(ctx context.Context, input *DescribeDataRepositoryAssociationsRequest) (*DescribeDataRepositoryAssociationsResponse, error) {
@@ -131,8 +175,24 @@ func (b *BaseProvider) DescribeSharedVpcConfiguration(ctx context.Context, input
 	return nil, fmt.Errorf("DescribeSharedVpcConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeSnapmirrorPolicies(ctx context.Context, input *DescribeSnapmirrorPoliciesRequest) (*DescribeSnapmirrorPoliciesResponse, error) {
+	return nil, fmt.Errorf("DescribeSnapmirrorPolicies: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeSnapmirrorRelationships(ctx context.Context, input *DescribeSnapmirrorRelationshipsRequest) (*DescribeSnapmirrorRelationshipsResponse, error) {
+	return nil, fmt.Errorf("DescribeSnapmirrorRelationships: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeSnapshotPolicies(ctx context.Context, input *DescribeSnapshotPoliciesRequest) (*DescribeSnapshotPoliciesResponse, error) {
+	return nil, fmt.Errorf("DescribeSnapshotPolicies: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeSnapshots(ctx context.Context, input *DescribeSnapshotsRequest) (*DescribeSnapshotsResponse, error) {
 	return nil, fmt.Errorf("DescribeSnapshots: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeStorageVirtualMachinePeers(ctx context.Context, input *DescribeStorageVirtualMachinePeersRequest) (*DescribeStorageVirtualMachinePeersResponse, error) {
+	return nil, fmt.Errorf("DescribeStorageVirtualMachinePeers: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeStorageVirtualMachines(ctx context.Context, input *DescribeStorageVirtualMachinesRequest) (*DescribeStorageVirtualMachinesResponse, error) {
@@ -175,6 +235,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRe
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateClusterPeer(ctx context.Context, input *UpdateClusterPeerRequest) (*UpdateClusterPeerResponse, error) {
+	return nil, fmt.Errorf("UpdateClusterPeer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateDataRepositoryAssociation(ctx context.Context, input *UpdateDataRepositoryAssociationRequest) (*UpdateDataRepositoryAssociationResponse, error) {
 	return nil, fmt.Errorf("UpdateDataRepositoryAssociation: %w", ErrNotImplemented)
 }
@@ -191,12 +255,28 @@ func (b *BaseProvider) UpdateSharedVpcConfiguration(ctx context.Context, input *
 	return nil, fmt.Errorf("UpdateSharedVpcConfiguration: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateSnapmirrorPolicy(ctx context.Context, input *UpdateSnapmirrorPolicyRequest) (*UpdateSnapmirrorPolicyResponse, error) {
+	return nil, fmt.Errorf("UpdateSnapmirrorPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateSnapmirrorRelationship(ctx context.Context, input *UpdateSnapmirrorRelationshipRequest) (*UpdateSnapmirrorRelationshipResponse, error) {
+	return nil, fmt.Errorf("UpdateSnapmirrorRelationship: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateSnapshot(ctx context.Context, input *UpdateSnapshotRequest) (*UpdateSnapshotResponse, error) {
 	return nil, fmt.Errorf("UpdateSnapshot: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateSnapshotPolicy(ctx context.Context, input *UpdateSnapshotPolicyRequest) (*UpdateSnapshotPolicyResponse, error) {
+	return nil, fmt.Errorf("UpdateSnapshotPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateStorageVirtualMachine(ctx context.Context, input *UpdateStorageVirtualMachineRequest) (*UpdateStorageVirtualMachineResponse, error) {
 	return nil, fmt.Errorf("UpdateStorageVirtualMachine: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateStorageVirtualMachinePeer(ctx context.Context, input *UpdateStorageVirtualMachinePeerRequest) (*UpdateStorageVirtualMachinePeerResponse, error) {
+	return nil, fmt.Errorf("UpdateStorageVirtualMachinePeer: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateVolume(ctx context.Context, input *UpdateVolumeRequest) (*UpdateVolumeResponse, error) {

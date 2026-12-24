@@ -42,6 +42,7 @@ type CancelQueryInput struct {
 }
 
 type CreateGraphInput struct {
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	GraphName                 string                     `json:"graphName" xml:"graphName"`
 	KmsKeyIdentifier          string                     `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
@@ -55,6 +56,7 @@ type CreateGraphInput struct {
 type CreateGraphOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -138,6 +140,7 @@ type DeleteGraphInput struct {
 type DeleteGraphOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -258,6 +261,7 @@ type GetGraphInput struct {
 type GetGraphOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -358,6 +362,10 @@ type GraphDataSummary struct {
 	TotalNodePropertyValues int64             `json:"totalNodePropertyValues" xml:"totalNodePropertyValues"`
 }
 
+type GraphSessionConfiguration struct {
+	MinMemory int32 `json:"minMemory" xml:"minMemory"`
+}
+
 type GraphSnapshotSummary struct {
 	Arn                string    `json:"arn" xml:"arn"`
 	Id                 string    `json:"id" xml:"id"`
@@ -369,16 +377,17 @@ type GraphSnapshotSummary struct {
 }
 
 type GraphSummary struct {
-	Arn                string `json:"arn" xml:"arn"`
-	DeletionProtection bool   `json:"deletionProtection" xml:"deletionProtection"`
-	Endpoint           string `json:"endpoint" xml:"endpoint"`
-	Id                 string `json:"id" xml:"id"`
-	KmsKeyIdentifier   string `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
-	Name               string `json:"name" xml:"name"`
-	ProvisionedMemory  int32  `json:"provisionedMemory" xml:"provisionedMemory"`
-	PublicConnectivity bool   `json:"publicConnectivity" xml:"publicConnectivity"`
-	ReplicaCount       int32  `json:"replicaCount" xml:"replicaCount"`
-	Status             string `json:"status" xml:"status"`
+	Arn                  string      `json:"arn" xml:"arn"`
+	ComputeConfiguration interface{} `json:"computeConfiguration" xml:"computeConfiguration"`
+	DeletionProtection   bool        `json:"deletionProtection" xml:"deletionProtection"`
+	Endpoint             string      `json:"endpoint" xml:"endpoint"`
+	Id                   string      `json:"id" xml:"id"`
+	KmsKeyIdentifier     string      `json:"kmsKeyIdentifier" xml:"kmsKeyIdentifier"`
+	Name                 string      `json:"name" xml:"name"`
+	ProvisionedMemory    int32       `json:"provisionedMemory" xml:"provisionedMemory"`
+	PublicConnectivity   bool        `json:"publicConnectivity" xml:"publicConnectivity"`
+	ReplicaCount         int32       `json:"replicaCount" xml:"replicaCount"`
+	Status               string      `json:"status" xml:"status"`
 }
 
 type ImportTaskDetails struct {
@@ -435,8 +444,9 @@ type ListGraphsOutput struct {
 }
 
 type ListImportTasksInput struct {
-	MaxResults int32  `json:"maxResults" xml:"maxResults"`
-	NextToken  string `json:"nextToken" xml:"nextToken"`
+	GraphIdentifier string `json:"graphIdentifier" xml:"graphIdentifier"`
+	MaxResults      int32  `json:"maxResults" xml:"maxResults"`
+	NextToken       string `json:"nextToken" xml:"nextToken"`
 }
 
 type ListImportTasksOutput struct {
@@ -493,6 +503,10 @@ type PrivateGraphEndpointSummary struct {
 	VpcId         string    `json:"vpcId" xml:"vpcId"`
 }
 
+type ProvisionedGraphConfiguration struct {
+	Memory int32 `json:"memory" xml:"memory"`
+}
+
 type QuerySummary struct {
 	Elapsed     int32  `json:"elapsed" xml:"elapsed"`
 	Id          string `json:"id" xml:"id"`
@@ -509,6 +523,7 @@ type ResetGraphInput struct {
 type ResetGraphOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -525,18 +540,20 @@ type ResetGraphOutput struct {
 }
 
 type RestoreGraphFromSnapshotInput struct {
-	DeletionProtection bool   `json:"deletionProtection" xml:"deletionProtection"`
-	GraphName          string `json:"graphName" xml:"graphName"`
-	ProvisionedMemory  int32  `json:"provisionedMemory" xml:"provisionedMemory"`
-	PublicConnectivity bool   `json:"publicConnectivity" xml:"publicConnectivity"`
-	ReplicaCount       int32  `json:"replicaCount" xml:"replicaCount"`
-	SnapshotIdentifier string `json:"snapshotIdentifier" xml:"snapshotIdentifier"`
-	Tags               TagMap `json:"tags" xml:"tags"`
+	ComputeConfiguration interface{} `json:"computeConfiguration" xml:"computeConfiguration"`
+	DeletionProtection   bool        `json:"deletionProtection" xml:"deletionProtection"`
+	GraphName            string      `json:"graphName" xml:"graphName"`
+	ProvisionedMemory    int32       `json:"provisionedMemory" xml:"provisionedMemory"`
+	PublicConnectivity   bool        `json:"publicConnectivity" xml:"publicConnectivity"`
+	ReplicaCount         int32       `json:"replicaCount" xml:"replicaCount"`
+	SnapshotIdentifier   string      `json:"snapshotIdentifier" xml:"snapshotIdentifier"`
+	Tags                 TagMap      `json:"tags" xml:"tags"`
 }
 
 type RestoreGraphFromSnapshotOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -586,6 +603,7 @@ type StartGraphInput struct {
 type StartGraphOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -630,6 +648,7 @@ type StopGraphInput struct {
 type StopGraphOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -662,15 +681,17 @@ type UntagResourceOutput struct {
 }
 
 type UpdateGraphInput struct {
-	DeletionProtection bool   `json:"deletionProtection" xml:"deletionProtection"`
-	GraphIdentifier    string `json:"graphIdentifier" xml:"graphIdentifier"`
-	ProvisionedMemory  int32  `json:"provisionedMemory" xml:"provisionedMemory"`
-	PublicConnectivity bool   `json:"publicConnectivity" xml:"publicConnectivity"`
+	ComputeConfiguration interface{} `json:"computeConfiguration" xml:"computeConfiguration"`
+	DeletionProtection   bool        `json:"deletionProtection" xml:"deletionProtection"`
+	GraphIdentifier      string      `json:"graphIdentifier" xml:"graphIdentifier"`
+	ProvisionedMemory    int32       `json:"provisionedMemory" xml:"provisionedMemory"`
+	PublicConnectivity   bool        `json:"publicConnectivity" xml:"publicConnectivity"`
 }
 
 type UpdateGraphOutput struct {
 	Arn                       string                     `json:"arn" xml:"arn"`
 	BuildNumber               string                     `json:"buildNumber" xml:"buildNumber"`
+	ComputeConfiguration      interface{}                `json:"computeConfiguration" xml:"computeConfiguration"`
 	CreateTime                time.Time                  `json:"createTime" xml:"createTime"`
 	DeletionProtection        bool                       `json:"deletionProtection" xml:"deletionProtection"`
 	Endpoint                  string                     `json:"endpoint" xml:"endpoint"`
@@ -733,5 +754,7 @@ type ExportFilterPropertyMap map[string]*ExportFilterPropertyAttributes
 type LongValuedMap map[string]int64
 
 type TagMap map[string]string
+
+type ComputeConfiguration interface{}
 
 type ImportOptions interface{}

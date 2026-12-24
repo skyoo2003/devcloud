@@ -18,6 +18,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/AttachInstancesToLoadBalancer", Operation: "AttachInstancesToLoadBalancer"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/AttachLoadBalancerTlsCertificate", Operation: "AttachLoadBalancerTlsCertificate"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/AttachStaticIp", Operation: "AttachStaticIp"},
+	{Method: "POST", Pattern: "/ls/api/2016-11-28/CheckSubdomainAvailability", Operation: "CheckSubdomainAvailability"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/CloseInstancePublicPorts", Operation: "CloseInstancePublicPorts"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/CopySnapshot", Operation: "CopySnapshot"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/CreateBucket", Operation: "CreateBucket"},
@@ -44,6 +45,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/CreateRelationalDatabase", Operation: "CreateRelationalDatabase"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/CreateRelationalDatabaseFromSnapshot", Operation: "CreateRelationalDatabaseFromSnapshot"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/CreateRelationalDatabaseSnapshot", Operation: "CreateRelationalDatabaseSnapshot"},
+	{Method: "POST", Pattern: "/ls/api/2016-11-28/CreateSubdomain", Operation: "CreateSubdomain"},
 	{Method: "DELETE", Pattern: "/ls/api/2016-11-28/DeleteAlarm/{alarmName}", Operation: "DeleteAlarm"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DeleteAutoSnapshot", Operation: "DeleteAutoSnapshot"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DeleteBucket", Operation: "DeleteBucket"},
@@ -65,6 +67,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DeleteLoadBalancerTlsCertificate", Operation: "DeleteLoadBalancerTlsCertificate"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DeleteRelationalDatabase", Operation: "DeleteRelationalDatabase"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DeleteRelationalDatabaseSnapshot", Operation: "DeleteRelationalDatabaseSnapshot"},
+	{Method: "POST", Pattern: "/ls/api/2016-11-28/DeleteSubdomain", Operation: "DeleteSubdomain"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DetachCertificateFromDistribution", Operation: "DetachCertificateFromDistribution"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DetachDisk", Operation: "DetachDisk"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/DetachInstancesFromLoadBalancer", Operation: "DetachInstancesFromLoadBalancer"},
@@ -139,6 +142,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/get-setup-history", Operation: "GetSetupHistory"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/GetStaticIp", Operation: "GetStaticIp"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/GetStaticIps", Operation: "GetStaticIps"},
+	{Method: "POST", Pattern: "/ls/api/2016-11-28/GetSubdomains", Operation: "GetSubdomains"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/ImportKeyPair", Operation: "ImportKeyPair"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/IsVpcPeered", Operation: "IsVpcPeered"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/OpenInstancePublicPorts", Operation: "OpenInstancePublicPorts"},
@@ -174,6 +178,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/UpdateLoadBalancerAttribute", Operation: "UpdateLoadBalancerAttribute"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/UpdateRelationalDatabase", Operation: "UpdateRelationalDatabase"},
 	{Method: "POST", Pattern: "/ls/api/2016-11-28/UpdateRelationalDatabaseParameters", Operation: "UpdateRelationalDatabaseParameters"},
+	{Method: "POST", Pattern: "/ls/api/2016-11-28/UpdateSubdomainAssociation", Operation: "UpdateSubdomainAssociation"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

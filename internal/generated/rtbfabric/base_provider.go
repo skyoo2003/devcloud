@@ -71,6 +71,14 @@ func (b *BaseProvider) DisassociateCertificate(ctx context.Context, input *Disas
 	return nil, fmt.Errorf("DisassociateCertificate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetAvailableModule(ctx context.Context, input *GetAvailableModuleRequest) (*GetAvailableModuleResponse, error) {
+	return nil, fmt.Errorf("GetAvailableModule: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAvailableModuleVersion(ctx context.Context, input *GetAvailableModuleVersionRequest) (*GetAvailableModuleVersionResponse, error) {
+	return nil, fmt.Errorf("GetAvailableModuleVersion: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetCertificateAssociation(ctx context.Context, input *GetCertificateAssociationRequest) (*GetCertificateAssociationResponse, error) {
 	return nil, fmt.Errorf("GetCertificateAssociation: %w", ErrNotImplemented)
 }
@@ -99,6 +107,18 @@ func (b *BaseProvider) GetResponderGateway(ctx context.Context, input *GetRespon
 	return nil, fmt.Errorf("GetResponderGateway: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetUpdate(ctx context.Context, input *GetUpdateRequest) (*GetUpdateResponse, error) {
+	return nil, fmt.Errorf("GetUpdate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAvailableModuleVersions(ctx context.Context, input *ListAvailableModuleVersionsRequest) (*ListAvailableModuleVersionsResponse, error) {
+	return nil, fmt.Errorf("ListAvailableModuleVersions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAvailableModules(ctx context.Context, input *ListAvailableModulesRequest) (*ListAvailableModulesResponse, error) {
+	return nil, fmt.Errorf("ListAvailableModules: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListCertificateAssociations(ctx context.Context, input *ListCertificateAssociationsRequest) (*ListCertificateAssociationsResponse, error) {
 	return nil, fmt.Errorf("ListCertificateAssociations: %w", ErrNotImplemented)
 }
@@ -121,6 +141,14 @@ func (b *BaseProvider) ListResponderGateways(ctx context.Context, input *ListRes
 
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListUpdates(ctx context.Context, input *ListUpdatesRequest) (*ListUpdatesResponse, error) {
+	return nil, fmt.Errorf("ListUpdates: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutLinkFlows(ctx context.Context, input *PutLinkFlowsRequest) (*PutLinkFlowsResponse, error) {
+	return nil, fmt.Errorf("PutLinkFlows: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RejectLink(ctx context.Context, input *RejectLinkRequest) (*RejectLinkResponse, error) {

@@ -144,6 +144,19 @@ type BatchGetCalculatedAttributeForProfileResponse struct {
 	Errors                    BatchGetCalculatedAttributeForProfileErrorList `json:"errors" xml:"Errors"`
 }
 
+type BatchGetIntentForProfileRequest struct {
+	DomainName   string         `json:"domainName" xml:"DomainName"`
+	IntentDomain string         `json:"intentDomain" xml:"IntentDomain"`
+	Intents      IntentTypeList `json:"intents" xml:"Intents"`
+	KeyName      string         `json:"keyName" xml:"KeyName"`
+	KeyValues    KeyValues      `json:"keyValues" xml:"KeyValues"`
+}
+
+type BatchGetIntentForProfileResponse struct {
+	Errors  IntentErrorList  `json:"errors" xml:"Errors"`
+	Intents IntentResultList `json:"intents" xml:"Intents"`
+}
+
 type BatchGetProfileError struct {
 	Code      string `json:"code" xml:"Code"`
 	Message   string `json:"message" xml:"Message"`
@@ -305,6 +318,17 @@ type CreateDomainLayoutResponse struct {
 	Version              string    `json:"version" xml:"Version"`
 }
 
+type CreateDomainReplicaDefinitionRequest struct {
+	DeadLetterQueueUrl string `json:"deadLetterQueueUrl" xml:"DeadLetterQueueUrl"`
+	DomainName         string `json:"domainName" xml:"DomainName"`
+	KmsKey             string `json:"kmsKey" xml:"KmsKey"`
+	Region             string `json:"region" xml:"Region"`
+}
+
+type CreateDomainReplicaDefinitionResponse struct {
+	DomainReplicaDefinition *DomainReplicaDefinition `json:"domainReplicaDefinition" xml:"DomainReplicaDefinition"`
+}
+
 type CreateDomainRequest struct {
 	DataStore             *DataStoreRequest         `json:"dataStore" xml:"DataStore"`
 	DeadLetterQueueUrl    string                    `json:"deadLetterQueueUrl" xml:"DeadLetterQueueUrl"`
@@ -342,26 +366,28 @@ type CreateEventStreamResponse struct {
 }
 
 type CreateEventTriggerRequest struct {
-	Description            string                 `json:"description" xml:"Description"`
-	DomainName             string                 `json:"domainName" xml:"DomainName"`
-	EventTriggerConditions EventTriggerConditions `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
-	EventTriggerLimits     *EventTriggerLimits    `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
-	EventTriggerName       string                 `json:"eventTriggerName" xml:"EventTriggerName"`
-	ObjectTypeName         string                 `json:"objectTypeName" xml:"ObjectTypeName"`
-	SegmentFilter          string                 `json:"segmentFilter" xml:"SegmentFilter"`
-	Tags                   TagMap                 `json:"tags" xml:"Tags"`
+	Description            string                  `json:"description" xml:"Description"`
+	DomainName             string                  `json:"domainName" xml:"DomainName"`
+	EventTriggerConditions EventTriggerConditions  `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
+	EventTriggerLimits     *EventTriggerLimits     `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
+	EventTriggerName       string                  `json:"eventTriggerName" xml:"EventTriggerName"`
+	IntentFilterDefinition *IntentFilterDefinition `json:"intentFilterDefinition" xml:"IntentFilterDefinition"`
+	ObjectTypeName         string                  `json:"objectTypeName" xml:"ObjectTypeName"`
+	SegmentFilter          string                  `json:"segmentFilter" xml:"SegmentFilter"`
+	Tags                   TagMap                  `json:"tags" xml:"Tags"`
 }
 
 type CreateEventTriggerResponse struct {
-	CreatedAt              time.Time              `json:"createdAt" xml:"CreatedAt"`
-	Description            string                 `json:"description" xml:"Description"`
-	EventTriggerConditions EventTriggerConditions `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
-	EventTriggerLimits     *EventTriggerLimits    `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
-	EventTriggerName       string                 `json:"eventTriggerName" xml:"EventTriggerName"`
-	LastUpdatedAt          time.Time              `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
-	ObjectTypeName         string                 `json:"objectTypeName" xml:"ObjectTypeName"`
-	SegmentFilter          string                 `json:"segmentFilter" xml:"SegmentFilter"`
-	Tags                   TagMap                 `json:"tags" xml:"Tags"`
+	CreatedAt              time.Time               `json:"createdAt" xml:"CreatedAt"`
+	Description            string                  `json:"description" xml:"Description"`
+	EventTriggerConditions EventTriggerConditions  `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
+	EventTriggerLimits     *EventTriggerLimits     `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
+	EventTriggerName       string                  `json:"eventTriggerName" xml:"EventTriggerName"`
+	IntentFilterDefinition *IntentFilterDefinition `json:"intentFilterDefinition" xml:"IntentFilterDefinition"`
+	LastUpdatedAt          time.Time               `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
+	ObjectTypeName         string                  `json:"objectTypeName" xml:"ObjectTypeName"`
+	SegmentFilter          string                  `json:"segmentFilter" xml:"SegmentFilter"`
+	Tags                   TagMap                  `json:"tags" xml:"Tags"`
 }
 
 type CreateIntegrationWorkflowRequest struct {
@@ -586,6 +612,14 @@ type DeleteIntegrationResponse struct {
 	Message string `json:"message" xml:"Message"`
 }
 
+type DeleteIntentDefinitionRequest struct {
+	DomainName   string `json:"domainName" xml:"DomainName"`
+	IntentDomain string `json:"intentDomain" xml:"IntentDomain"`
+}
+
+type DeleteIntentDefinitionResponse struct {
+}
+
 type DeleteProfileKeyRequest struct {
 	DomainName string           `json:"domainName" xml:"DomainName"`
 	KeyName    string           `json:"keyName" xml:"KeyName"`
@@ -729,6 +763,14 @@ type DomainObjectTypesListItem struct {
 	LastUpdatedAt  time.Time `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
 	ObjectTypeName string    `json:"objectTypeName" xml:"ObjectTypeName"`
 	Tags           TagMap    `json:"tags" xml:"Tags"`
+}
+
+type DomainReplicaDefinition struct {
+	CreatedAt          time.Time `json:"createdAt" xml:"CreatedAt"`
+	DeadLetterQueueUrl string    `json:"deadLetterQueueUrl" xml:"DeadLetterQueueUrl"`
+	KmsKey             string    `json:"kmsKey" xml:"KmsKey"`
+	LastUpdatedAt      time.Time `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
+	Region             string    `json:"region" xml:"Region"`
 }
 
 type DomainStats struct {
@@ -947,6 +989,15 @@ type GetDomainObjectTypeResponse struct {
 	Tags           TagMap                 `json:"tags" xml:"Tags"`
 }
 
+type GetDomainReplicaDefinitionRequest struct {
+	DomainName string `json:"domainName" xml:"DomainName"`
+	Region     string `json:"region" xml:"Region"`
+}
+
+type GetDomainReplicaDefinitionResponse struct {
+	DomainReplicaDefinition *DomainReplicaDefinition `json:"domainReplicaDefinition" xml:"DomainReplicaDefinition"`
+}
+
 type GetDomainRequest struct {
 	DomainName string `json:"domainName" xml:"DomainName"`
 }
@@ -986,15 +1037,16 @@ type GetEventTriggerRequest struct {
 }
 
 type GetEventTriggerResponse struct {
-	CreatedAt              time.Time              `json:"createdAt" xml:"CreatedAt"`
-	Description            string                 `json:"description" xml:"Description"`
-	EventTriggerConditions EventTriggerConditions `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
-	EventTriggerLimits     *EventTriggerLimits    `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
-	EventTriggerName       string                 `json:"eventTriggerName" xml:"EventTriggerName"`
-	LastUpdatedAt          time.Time              `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
-	ObjectTypeName         string                 `json:"objectTypeName" xml:"ObjectTypeName"`
-	SegmentFilter          string                 `json:"segmentFilter" xml:"SegmentFilter"`
-	Tags                   TagMap                 `json:"tags" xml:"Tags"`
+	CreatedAt              time.Time               `json:"createdAt" xml:"CreatedAt"`
+	Description            string                  `json:"description" xml:"Description"`
+	EventTriggerConditions EventTriggerConditions  `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
+	EventTriggerLimits     *EventTriggerLimits     `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
+	EventTriggerName       string                  `json:"eventTriggerName" xml:"EventTriggerName"`
+	IntentFilterDefinition *IntentFilterDefinition `json:"intentFilterDefinition" xml:"IntentFilterDefinition"`
+	LastUpdatedAt          time.Time               `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
+	ObjectTypeName         string                  `json:"objectTypeName" xml:"ObjectTypeName"`
+	SegmentFilter          string                  `json:"segmentFilter" xml:"SegmentFilter"`
+	Tags                   TagMap                  `json:"tags" xml:"Tags"`
 }
 
 type GetIdentityResolutionJobRequest struct {
@@ -1034,6 +1086,19 @@ type GetIntegrationResponse struct {
 	Tags              TagMap            `json:"tags" xml:"Tags"`
 	Uri               string            `json:"uri" xml:"Uri"`
 	WorkflowId        string            `json:"workflowId" xml:"WorkflowId"`
+}
+
+type GetIntentDefinitionRequest struct {
+	DomainName   string `json:"domainName" xml:"DomainName"`
+	IntentDomain string `json:"intentDomain" xml:"IntentDomain"`
+}
+
+type GetIntentDefinitionResponse struct {
+	CreatedAt     time.Time        `json:"createdAt" xml:"CreatedAt"`
+	DomainName    string           `json:"domainName" xml:"DomainName"`
+	IntentDomain  string           `json:"intentDomain" xml:"IntentDomain"`
+	Intents       IntentConfigList `json:"intents" xml:"Intents"`
+	LastUpdatedAt time.Time        `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
 }
 
 type GetMatchesRequest struct {
@@ -1121,13 +1186,16 @@ type GetProfileObjectTypeTemplateRequest struct {
 }
 
 type GetProfileObjectTypeTemplateResponse struct {
-	AllowProfileCreation             bool     `json:"allowProfileCreation" xml:"AllowProfileCreation"`
-	Fields                           FieldMap `json:"fields" xml:"Fields"`
-	Keys                             KeyMap   `json:"keys" xml:"Keys"`
-	SourceLastUpdatedTimestampFormat string   `json:"sourceLastUpdatedTimestampFormat" xml:"SourceLastUpdatedTimestampFormat"`
-	SourceName                       string   `json:"sourceName" xml:"SourceName"`
-	SourceObject                     string   `json:"sourceObject" xml:"SourceObject"`
-	TemplateId                       string   `json:"templateId" xml:"TemplateId"`
+	AllowProfileCreation                       bool      `json:"allowProfileCreation" xml:"AllowProfileCreation"`
+	DefaultMaxProfileObjectCount               int32     `json:"defaultMaxProfileObjectCount" xml:"DefaultMaxProfileObjectCount"`
+	DefaultMaxProfileObjectCountEffectiveAfter time.Time `json:"defaultMaxProfileObjectCountEffectiveAfter" xml:"DefaultMaxProfileObjectCountEffectiveAfter"`
+	Fields                                     FieldMap  `json:"fields" xml:"Fields"`
+	Keys                                       KeyMap    `json:"keys" xml:"Keys"`
+	SourceLastUpdatedTimestampFormat           string    `json:"sourceLastUpdatedTimestampFormat" xml:"SourceLastUpdatedTimestampFormat"`
+	SourceName                                 string    `json:"sourceName" xml:"SourceName"`
+	SourceObject                               string    `json:"sourceObject" xml:"SourceObject"`
+	StoreOnly                                  bool      `json:"storeOnly" xml:"StoreOnly"`
+	TemplateId                                 string    `json:"templateId" xml:"TemplateId"`
 }
 
 type GetProfileRecommendationsRequest struct {
@@ -1394,6 +1462,49 @@ type IntegrationConfig struct {
 	AppflowIntegration *AppflowIntegration `json:"appflowIntegration" xml:"AppflowIntegration"`
 }
 
+type Intent struct {
+	IntentDomain string `json:"intentDomain" xml:"IntentDomain"`
+	Type         string `json:"type" xml:"Type"`
+}
+
+type IntentError struct {
+	Code       string `json:"code" xml:"Code"`
+	IntentType string `json:"intentType" xml:"IntentType"`
+	Message    string `json:"message" xml:"Message"`
+}
+
+type IntentFilterCondition struct {
+	ComparisonOperator string             `json:"comparisonOperator" xml:"ComparisonOperator"`
+	Intent             *Intent            `json:"intent" xml:"Intent"`
+	Values             IntentFilterValues `json:"values" xml:"Values"`
+}
+
+type IntentFilterDefinition struct {
+	Groups          IntentFilterGroups `json:"groups" xml:"Groups"`
+	LogicalOperator string             `json:"logicalOperator" xml:"LogicalOperator"`
+}
+
+type IntentFilterGroup struct {
+	Conditions      IntentFilterConditions `json:"conditions" xml:"Conditions"`
+	LogicalOperator string                 `json:"logicalOperator" xml:"LogicalOperator"`
+}
+
+type IntentResult struct {
+	IntentType string `json:"intentType" xml:"IntentType"`
+	Summary    string `json:"summary" xml:"Summary"`
+	Value      string `json:"value" xml:"Value"`
+}
+
+type IntentTypeGroup struct {
+	IntentDomain string             `json:"intentDomain" xml:"IntentDomain"`
+	Types        IntentTypeInfoList `json:"types" xml:"Types"`
+}
+
+type IntentTypeInfo struct {
+	Description string `json:"description" xml:"Description"`
+	IntentType  string `json:"intentType" xml:"IntentType"`
+}
+
 type JobSchedule struct {
 	DayOfTheWeek string `json:"dayOfTheWeek" xml:"DayOfTheWeek"`
 	Time         string `json:"time" xml:"Time"`
@@ -1403,6 +1514,10 @@ type JobStats struct {
 	NumberOfMatchesFound     int64 `json:"numberOfMatchesFound" xml:"NumberOfMatchesFound"`
 	NumberOfMergesDone       int64 `json:"numberOfMergesDone" xml:"NumberOfMergesDone"`
 	NumberOfProfilesReviewed int64 `json:"numberOfProfilesReviewed" xml:"NumberOfProfilesReviewed"`
+}
+
+type LastSearchIntentConfig struct {
+	Enabled bool `json:"enabled" xml:"Enabled"`
 }
 
 type LayoutItem struct {
@@ -1499,6 +1614,17 @@ type ListDomainObjectTypesResponse struct {
 	NextToken string                `json:"nextToken" xml:"NextToken"`
 }
 
+type ListDomainReplicaDefinitionsRequest struct {
+	DomainName string `json:"domainName" xml:"DomainName"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListDomainReplicaDefinitionsResponse struct {
+	DomainReplicaDefinitions DomainReplicaDefinitionList `json:"domainReplicaDefinitions" xml:"DomainReplicaDefinitions"`
+	NextToken                string                      `json:"nextToken" xml:"NextToken"`
+}
+
 type ListDomainsRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
@@ -1567,6 +1693,17 @@ type ListIntegrationsRequest struct {
 type ListIntegrationsResponse struct {
 	Items     IntegrationList `json:"items" xml:"Items"`
 	NextToken string          `json:"nextToken" xml:"NextToken"`
+}
+
+type ListIntentTypesRequest struct {
+	IntentDomain string `json:"intentDomain" xml:"IntentDomain"`
+	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListIntentTypesResponse struct {
+	Items     IntentTypeGroupList `json:"items" xml:"Items"`
+	NextToken string              `json:"nextToken" xml:"NextToken"`
 }
 
 type ListObjectTypeAttributeItem struct {
@@ -1870,6 +2007,10 @@ type Period struct {
 	Value                    int32  `json:"value" xml:"Value"`
 }
 
+type PriceSensitivityConfig struct {
+	Enabled bool `json:"enabled" xml:"Enabled"`
+}
+
 type Profile struct {
 	AccountNumber         string                 `json:"accountNumber" xml:"AccountNumber"`
 	AdditionalInformation string                 `json:"additionalInformation" xml:"AdditionalInformation"`
@@ -2015,6 +2156,23 @@ type PutIntegrationResponse struct {
 	WorkflowId        string            `json:"workflowId" xml:"WorkflowId"`
 }
 
+type PutIntentDefinitionRequest struct {
+	DomainName   string           `json:"domainName" xml:"DomainName"`
+	IntentDomain string           `json:"intentDomain" xml:"IntentDomain"`
+	Intents      IntentConfigList `json:"intents" xml:"Intents"`
+	Tags         TagMap           `json:"tags" xml:"Tags"`
+}
+
+type PutIntentDefinitionResponse struct {
+	CreatedAt           time.Time        `json:"createdAt" xml:"CreatedAt"`
+	DomainName          string           `json:"domainName" xml:"DomainName"`
+	IntentDefinitionArn string           `json:"intentDefinitionArn" xml:"IntentDefinitionArn"`
+	IntentDomain        string           `json:"intentDomain" xml:"IntentDomain"`
+	Intents             IntentConfigList `json:"intents" xml:"Intents"`
+	LastUpdatedAt       time.Time        `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
+	Tags                TagMap           `json:"tags" xml:"Tags"`
+}
+
 type PutProfileObjectRequest struct {
 	DomainName     string `json:"domainName" xml:"DomainName"`
 	Object         string `json:"object" xml:"Object"`
@@ -2098,6 +2256,16 @@ type Recommendation struct {
 type RecommendationDiversityConfig struct {
 	Enabled bool               `json:"enabled" xml:"Enabled"`
 	Values  DiversityValuesMap `json:"values" xml:"Values"`
+}
+
+type RecommendationMetadata struct {
+	Columns MetadataColumnsList `json:"columns" xml:"Columns"`
+}
+
+type Recommender struct {
+	Filters            RecommenderFilters            `json:"filters" xml:"Filters"`
+	Name               string                        `json:"name" xml:"Name"`
+	PromotionalFilters RecommenderPromotionalFilters `json:"promotionalFilters" xml:"PromotionalFilters"`
 }
 
 type RecommenderConfig struct {
@@ -2254,6 +2422,23 @@ type SearchProfilesRequest struct {
 type SearchProfilesResponse struct {
 	Items     ProfileList `json:"items" xml:"Items"`
 	NextToken string      `json:"nextToken" xml:"NextToken"`
+}
+
+type SearchRecommendationsRequest struct {
+	CandidateIds       CandidateIdList                `json:"candidateIds" xml:"CandidateIds"`
+	Context            RecommenderContext             `json:"context" xml:"Context"`
+	Diversity          *RecommendationDiversityConfig `json:"diversity" xml:"Diversity"`
+	DomainName         string                         `json:"domainName" xml:"DomainName"`
+	KeyName            string                         `json:"keyName" xml:"KeyName"`
+	KeyValues          KeyValuesList                  `json:"keyValues" xml:"KeyValues"`
+	MaxRecommendations int32                          `json:"maxRecommendations" xml:"MaxRecommendations"`
+	Metadata           *RecommendationMetadata        `json:"metadata" xml:"Metadata"`
+	Recommender        *Recommender                   `json:"recommender" xml:"Recommender"`
+}
+
+type SearchRecommendationsResponse struct {
+	ProfileId       string          `json:"profileId" xml:"ProfileId"`
+	Recommendations Recommendations `json:"recommendations" xml:"Recommendations"`
 }
 
 type SegmentDefinitionItem struct {
@@ -2452,6 +2637,16 @@ type UpdateDomainLayoutResponse struct {
 	Version              string    `json:"version" xml:"Version"`
 }
 
+type UpdateDomainReplicaDefinitionRequest struct {
+	DeadLetterQueueUrl string `json:"deadLetterQueueUrl" xml:"DeadLetterQueueUrl"`
+	DomainName         string `json:"domainName" xml:"DomainName"`
+	Region             string `json:"region" xml:"Region"`
+}
+
+type UpdateDomainReplicaDefinitionResponse struct {
+	DomainReplicaDefinition *DomainReplicaDefinition `json:"domainReplicaDefinition" xml:"DomainReplicaDefinition"`
+}
+
 type UpdateDomainRequest struct {
 	DataStore             *DataStoreRequest         `json:"dataStore" xml:"DataStore"`
 	DeadLetterQueueUrl    string                    `json:"deadLetterQueueUrl" xml:"DeadLetterQueueUrl"`
@@ -2477,25 +2672,27 @@ type UpdateDomainResponse struct {
 }
 
 type UpdateEventTriggerRequest struct {
-	Description            string                 `json:"description" xml:"Description"`
-	DomainName             string                 `json:"domainName" xml:"DomainName"`
-	EventTriggerConditions EventTriggerConditions `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
-	EventTriggerLimits     *EventTriggerLimits    `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
-	EventTriggerName       string                 `json:"eventTriggerName" xml:"EventTriggerName"`
-	ObjectTypeName         string                 `json:"objectTypeName" xml:"ObjectTypeName"`
-	SegmentFilter          string                 `json:"segmentFilter" xml:"SegmentFilter"`
+	Description            string                  `json:"description" xml:"Description"`
+	DomainName             string                  `json:"domainName" xml:"DomainName"`
+	EventTriggerConditions EventTriggerConditions  `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
+	EventTriggerLimits     *EventTriggerLimits     `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
+	EventTriggerName       string                  `json:"eventTriggerName" xml:"EventTriggerName"`
+	IntentFilterDefinition *IntentFilterDefinition `json:"intentFilterDefinition" xml:"IntentFilterDefinition"`
+	ObjectTypeName         string                  `json:"objectTypeName" xml:"ObjectTypeName"`
+	SegmentFilter          string                  `json:"segmentFilter" xml:"SegmentFilter"`
 }
 
 type UpdateEventTriggerResponse struct {
-	CreatedAt              time.Time              `json:"createdAt" xml:"CreatedAt"`
-	Description            string                 `json:"description" xml:"Description"`
-	EventTriggerConditions EventTriggerConditions `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
-	EventTriggerLimits     *EventTriggerLimits    `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
-	EventTriggerName       string                 `json:"eventTriggerName" xml:"EventTriggerName"`
-	LastUpdatedAt          time.Time              `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
-	ObjectTypeName         string                 `json:"objectTypeName" xml:"ObjectTypeName"`
-	SegmentFilter          string                 `json:"segmentFilter" xml:"SegmentFilter"`
-	Tags                   TagMap                 `json:"tags" xml:"Tags"`
+	CreatedAt              time.Time               `json:"createdAt" xml:"CreatedAt"`
+	Description            string                  `json:"description" xml:"Description"`
+	EventTriggerConditions EventTriggerConditions  `json:"eventTriggerConditions" xml:"EventTriggerConditions"`
+	EventTriggerLimits     *EventTriggerLimits     `json:"eventTriggerLimits" xml:"EventTriggerLimits"`
+	EventTriggerName       string                  `json:"eventTriggerName" xml:"EventTriggerName"`
+	IntentFilterDefinition *IntentFilterDefinition `json:"intentFilterDefinition" xml:"IntentFilterDefinition"`
+	LastUpdatedAt          time.Time               `json:"lastUpdatedAt" xml:"LastUpdatedAt"`
+	ObjectTypeName         string                  `json:"objectTypeName" xml:"ObjectTypeName"`
+	SegmentFilter          string                  `json:"segmentFilter" xml:"SegmentFilter"`
+	Tags                   TagMap                  `json:"tags" xml:"Tags"`
 }
 
 type UpdateProfileRequest struct {
@@ -2544,6 +2741,10 @@ type UpdateRecommenderResponse struct {
 	RecommenderName string `json:"recommenderName" xml:"RecommenderName"`
 }
 
+type UpgradeUpsellPropensityConfig struct {
+	Enabled bool `json:"enabled" xml:"Enabled"`
+}
+
 type UploadJobItem struct {
 	CompletedAt  time.Time `json:"completedAt" xml:"CompletedAt"`
 	CreatedAt    time.Time `json:"createdAt" xml:"CreatedAt"`
@@ -2557,6 +2758,10 @@ type UploadJobItem struct {
 type ValueRange struct {
 	End   int32 `json:"end" xml:"End"`
 	Start int32 `json:"start" xml:"Start"`
+}
+
+type WebSessionSummaryConfig struct {
+	Enabled bool `json:"enabled" xml:"Enabled"`
 }
 
 type WorkflowAttributes struct {
@@ -2621,6 +2826,8 @@ type DomainList []*ListDomainItem
 
 type DomainObjectTypesList []*DomainObjectTypesListItem
 
+type DomainReplicaDefinitionList []*DomainReplicaDefinition
+
 type EmailList []string
 
 type EmailPreferenceList []*ContactPreference
@@ -2652,6 +2859,28 @@ type GroupList []*FilterGroup
 type IdentityResolutionJobsList []*IdentityResolutionJob
 
 type IntegrationList []*ListIntegrationItem
+
+type IntentConfigList []interface{}
+
+type IntentErrorList []*IntentError
+
+type IntentFilterConditions []*IntentFilterCondition
+
+type IntentFilterGroups []*IntentFilterGroup
+
+type IntentFilterValues []string
+
+type IntentResultList []*IntentResult
+
+type IntentTypeGroupList []*IntentTypeGroup
+
+type IntentTypeInfoList []*IntentTypeInfo
+
+type IntentTypeList []string
+
+type KeyValues []string
+
+type KeyValuesList []string
 
 type LayoutList []*LayoutItem
 
@@ -2794,3 +3023,5 @@ type TaskPropertiesMap map[string]string
 type UpdateAttributes map[string]string
 
 type Dimension interface{}
+
+type IntentConfig interface{}

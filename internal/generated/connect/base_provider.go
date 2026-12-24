@@ -143,6 +143,14 @@ func (b *BaseProvider) CreateAgentStatus(ctx context.Context, input *CreateAgent
 	return nil, fmt.Errorf("CreateAgentStatus: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateAnalyticsDashboard(ctx context.Context, input *CreateAnalyticsDashboardRequest) (*CreateAnalyticsDashboardResponse, error) {
+	return nil, fmt.Errorf("CreateAnalyticsDashboard: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAnalyticsWidget(ctx context.Context, input *CreateAnalyticsWidgetRequest) (*CreateAnalyticsWidgetResponse, error) {
+	return nil, fmt.Errorf("CreateAnalyticsWidget: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateAttachedFile(ctx context.Context, input *CreateAttachedFileRequest) (*CreateAttachedFileResponse, error) {
 	return nil, fmt.Errorf("CreateAttachedFile: %w", ErrNotImplemented)
 }
@@ -157,6 +165,10 @@ func (b *BaseProvider) CreateContact(ctx context.Context, input *CreateContactRe
 
 func (b *BaseProvider) CreateContactFlow(ctx context.Context, input *CreateContactFlowRequest) (*CreateContactFlowResponse, error) {
 	return nil, fmt.Errorf("CreateContactFlow: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateContactFlowAlias(ctx context.Context, input *CreateContactFlowAliasRequest) (*CreateContactFlowAliasResponse, error) {
+	return nil, fmt.Errorf("CreateContactFlowAlias: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateContactFlowModule(ctx context.Context, input *CreateContactFlowModuleRequest) (*CreateContactFlowModuleResponse, error) {
@@ -307,6 +319,18 @@ func (b *BaseProvider) DeactivateEvaluationForm(ctx context.Context, input *Deac
 	return nil, fmt.Errorf("DeactivateEvaluationForm: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteAllEntitySessions(ctx context.Context, input *DeleteAllEntitySessionsRequest) (*DeleteAllEntitySessionsResponse, error) {
+	return nil, fmt.Errorf("DeleteAllEntitySessions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAnalyticsDashboard(ctx context.Context, input *DeleteAnalyticsDashboardRequest) (*DeleteAnalyticsDashboardResponse, error) {
+	return nil, fmt.Errorf("DeleteAnalyticsDashboard: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAnalyticsWidget(ctx context.Context, input *DeleteAnalyticsWidgetRequest) (*DeleteAnalyticsWidgetResponse, error) {
+	return nil, fmt.Errorf("DeleteAnalyticsWidget: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteAttachedFile(ctx context.Context, input *DeleteAttachedFileRequest) (*DeleteAttachedFileResponse, error) {
 	return nil, fmt.Errorf("DeleteAttachedFile: %w", ErrNotImplemented)
 }
@@ -321,6 +345,10 @@ func (b *BaseProvider) DeleteContactEvaluation(ctx context.Context, input *Delet
 
 func (b *BaseProvider) DeleteContactFlow(ctx context.Context, input *DeleteContactFlowRequest) (*DeleteContactFlowResponse, error) {
 	return nil, fmt.Errorf("DeleteContactFlow: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteContactFlowAlias(ctx context.Context, input *DeleteContactFlowAliasRequest) (*DeleteContactFlowAliasResponse, error) {
+	return nil, fmt.Errorf("DeleteContactFlowAlias: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteContactFlowModule(ctx context.Context, input *DeleteContactFlowModuleRequest) (*DeleteContactFlowModuleResponse, error) {
@@ -471,6 +499,14 @@ func (b *BaseProvider) DescribeAgentStatus(ctx context.Context, input *DescribeA
 	return nil, fmt.Errorf("DescribeAgentStatus: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeAnalyticsDashboard(ctx context.Context, input *DescribeAnalyticsDashboardRequest) (*DescribeAnalyticsDashboardResponse, error) {
+	return nil, fmt.Errorf("DescribeAnalyticsDashboard: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAnalyticsWidget(ctx context.Context, input *DescribeAnalyticsWidgetRequest) (*DescribeAnalyticsWidgetResponse, error) {
+	return nil, fmt.Errorf("DescribeAnalyticsWidget: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeAttachedFilesConfiguration(ctx context.Context, input *DescribeAttachedFilesConfigurationRequest) (*DescribeAttachedFilesConfigurationResponse, error) {
 	return nil, fmt.Errorf("DescribeAttachedFilesConfiguration: %w", ErrNotImplemented)
 }
@@ -489,6 +525,10 @@ func (b *BaseProvider) DescribeContactEvaluation(ctx context.Context, input *Des
 
 func (b *BaseProvider) DescribeContactFlow(ctx context.Context, input *DescribeContactFlowRequest) (*DescribeContactFlowResponse, error) {
 	return nil, fmt.Errorf("DescribeContactFlow: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeContactFlowAlias(ctx context.Context, input *DescribeContactFlowAliasRequest) (*DescribeContactFlowAliasResponse, error) {
+	return nil, fmt.Errorf("DescribeContactFlowAlias: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeContactFlowModule(ctx context.Context, input *DescribeContactFlowModuleRequest) (*DescribeContactFlowModuleResponse, error) {
@@ -767,12 +807,20 @@ func (b *BaseProvider) ListAgentStatuses(ctx context.Context, input *ListAgentSt
 	return nil, fmt.Errorf("ListAgentStatuses: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListAnalyticsDashboards(ctx context.Context, input *ListAnalyticsDashboardsRequest) (*ListAnalyticsDashboardsResponse, error) {
+	return nil, fmt.Errorf("ListAnalyticsDashboards: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListAnalyticsDataAssociations(ctx context.Context, input *ListAnalyticsDataAssociationsRequest) (*ListAnalyticsDataAssociationsResponse, error) {
 	return nil, fmt.Errorf("ListAnalyticsDataAssociations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListAnalyticsDataLakeDataSets(ctx context.Context, input *ListAnalyticsDataLakeDataSetsRequest) (*ListAnalyticsDataLakeDataSetsResponse, error) {
 	return nil, fmt.Errorf("ListAnalyticsDataLakeDataSets: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAnalyticsWidgets(ctx context.Context, input *ListAnalyticsWidgetsRequest) (*ListAnalyticsWidgetsResponse, error) {
+	return nil, fmt.Errorf("ListAnalyticsWidgets: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListApprovedOrigins(ctx context.Context, input *ListApprovedOriginsRequest) (*ListApprovedOriginsResponse, error) {
@@ -801,6 +849,10 @@ func (b *BaseProvider) ListChildHoursOfOperations(ctx context.Context, input *Li
 
 func (b *BaseProvider) ListContactEvaluations(ctx context.Context, input *ListContactEvaluationsRequest) (*ListContactEvaluationsResponse, error) {
 	return nil, fmt.Errorf("ListContactEvaluations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListContactFlowAliases(ctx context.Context, input *ListContactFlowAliasesRequest) (*ListContactFlowAliasesResponse, error) {
+	return nil, fmt.Errorf("ListContactFlowAliases: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListContactFlowModuleAliases(ctx context.Context, input *ListContactFlowModuleAliasesRequest) (*ListContactFlowModuleAliasesResponse, error) {
@@ -849,6 +901,10 @@ func (b *BaseProvider) ListDefaultVocabularies(ctx context.Context, input *ListD
 
 func (b *BaseProvider) ListEntitySecurityProfiles(ctx context.Context, input *ListEntitySecurityProfilesRequest) (*ListEntitySecurityProfilesResponse, error) {
 	return nil, fmt.Errorf("ListEntitySecurityProfiles: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListEvaluationFormAIVersions(ctx context.Context, input *ListEvaluationFormAIVersionsRequest) (*ListEvaluationFormAIVersionsResponse, error) {
+	return nil, fmt.Errorf("ListEvaluationFormAIVersions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListEvaluationFormVersions(ctx context.Context, input *ListEvaluationFormVersionsRequest) (*ListEvaluationFormVersionsResponse, error) {
@@ -943,6 +999,10 @@ func (b *BaseProvider) ListRealtimeContactAnalysisSegmentsV2(ctx context.Context
 	return nil, fmt.Errorf("ListRealtimeContactAnalysisSegmentsV2: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListReplicationFindings(ctx context.Context, input *ListReplicationFindingsRequest) (*ListReplicationFindingsResponse, error) {
+	return nil, fmt.Errorf("ListReplicationFindings: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListRoutingProfileManualAssignmentQueues(ctx context.Context, input *ListRoutingProfileManualAssignmentQueuesRequest) (*ListRoutingProfileManualAssignmentQueuesResponse, error) {
 	return nil, fmt.Errorf("ListRoutingProfileManualAssignmentQueues: %w", ErrNotImplemented)
 }
@@ -961,6 +1021,10 @@ func (b *BaseProvider) ListRules(ctx context.Context, input *ListRulesRequest) (
 
 func (b *BaseProvider) ListSecurityKeys(ctx context.Context, input *ListSecurityKeysRequest) (*ListSecurityKeysResponse, error) {
 	return nil, fmt.Errorf("ListSecurityKeys: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListSecurityProfileAIAgents(ctx context.Context, input *ListSecurityProfileAIAgentsRequest) (*ListSecurityProfileAIAgentsResponse, error) {
+	return nil, fmt.Errorf("ListSecurityProfileAIAgents: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListSecurityProfileApplications(ctx context.Context, input *ListSecurityProfileApplicationsRequest) (*ListSecurityProfileApplicationsResponse, error) {
@@ -1077,6 +1141,14 @@ func (b *BaseProvider) ResumeContactRecording(ctx context.Context, input *Resume
 
 func (b *BaseProvider) SearchAgentStatuses(ctx context.Context, input *SearchAgentStatusesRequest) (*SearchAgentStatusesResponse, error) {
 	return nil, fmt.Errorf("SearchAgentStatuses: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SearchAnalyticsDashboards(ctx context.Context, input *SearchAnalyticsDashboardsRequest) (*SearchAnalyticsDashboardsResponse, error) {
+	return nil, fmt.Errorf("SearchAnalyticsDashboards: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SearchAnalyticsWidgets(ctx context.Context, input *SearchAnalyticsWidgetsRequest) (*SearchAnalyticsWidgetsResponse, error) {
+	return nil, fmt.Errorf("SearchAnalyticsWidgets: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SearchAvailablePhoneNumbers(ctx context.Context, input *SearchAvailablePhoneNumbersRequest) (*SearchAvailablePhoneNumbersResponse, error) {
@@ -1319,6 +1391,22 @@ func (b *BaseProvider) UpdateAgentStatus(ctx context.Context, input *UpdateAgent
 	return nil, fmt.Errorf("UpdateAgentStatus: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateAnalyticsDashboardContent(ctx context.Context, input *UpdateAnalyticsDashboardContentRequest) (*UpdateAnalyticsDashboardContentResponse, error) {
+	return nil, fmt.Errorf("UpdateAnalyticsDashboardContent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAnalyticsDashboardMetadata(ctx context.Context, input *UpdateAnalyticsDashboardMetadataRequest) (*UpdateAnalyticsDashboardMetadataResponse, error) {
+	return nil, fmt.Errorf("UpdateAnalyticsDashboardMetadata: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAnalyticsWidgetContent(ctx context.Context, input *UpdateAnalyticsWidgetContentRequest) (*UpdateAnalyticsWidgetContentResponse, error) {
+	return nil, fmt.Errorf("UpdateAnalyticsWidgetContent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateAnalyticsWidgetMetadata(ctx context.Context, input *UpdateAnalyticsWidgetMetadataRequest) (*UpdateAnalyticsWidgetMetadataResponse, error) {
+	return nil, fmt.Errorf("UpdateAnalyticsWidgetMetadata: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateAttachedFilesConfiguration(ctx context.Context, input *UpdateAttachedFilesConfigurationRequest) (*UpdateAttachedFilesConfigurationResponse, error) {
 	return nil, fmt.Errorf("UpdateAttachedFilesConfiguration: %w", ErrNotImplemented)
 }
@@ -1337,6 +1425,10 @@ func (b *BaseProvider) UpdateContactAttributes(ctx context.Context, input *Updat
 
 func (b *BaseProvider) UpdateContactEvaluation(ctx context.Context, input *UpdateContactEvaluationRequest) (*UpdateContactEvaluationResponse, error) {
 	return nil, fmt.Errorf("UpdateContactEvaluation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateContactFlowAlias(ctx context.Context, input *UpdateContactFlowAliasRequest) (*UpdateContactFlowAliasResponse, error) {
+	return nil, fmt.Errorf("UpdateContactFlowAlias: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateContactFlowContent(ctx context.Context, input *UpdateContactFlowContentRequest) (*UpdateContactFlowContentResponse, error) {
@@ -1429,6 +1521,10 @@ func (b *BaseProvider) UpdateMetricMetadata(ctx context.Context, input *UpdateMe
 
 func (b *BaseProvider) UpdateNotificationContent(ctx context.Context, input *UpdateNotificationContentRequest) (*UpdateNotificationContentResponse, error) {
 	return nil, fmt.Errorf("UpdateNotificationContent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateOutboundEmailContactMessage(ctx context.Context, input *UpdateOutboundEmailContactMessageRequest) (*UpdateOutboundEmailContactMessageResponse, error) {
+	return nil, fmt.Errorf("UpdateOutboundEmailContactMessage: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateParticipantAuthentication(ctx context.Context, input *UpdateParticipantAuthenticationRequest) (*UpdateParticipantAuthenticationResponse, error) {

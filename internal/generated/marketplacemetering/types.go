@@ -16,14 +16,19 @@ type BatchMeterUsageResult struct {
 	UnprocessedRecords UsageRecordList       `json:"unprocessedRecords" xml:"UnprocessedRecords"`
 }
 
+type Metadata struct {
+	AgreementId string `json:"agreementId" xml:"AgreementId"`
+}
+
 type MeterUsageRequest struct {
-	ClientToken      string           `json:"clientToken" xml:"ClientToken"`
-	DryRun           bool             `json:"dryRun" xml:"DryRun"`
-	ProductCode      string           `json:"productCode" xml:"ProductCode"`
-	Timestamp        time.Time        `json:"timestamp" xml:"Timestamp"`
-	UsageAllocations UsageAllocations `json:"usageAllocations" xml:"UsageAllocations"`
-	UsageDimension   string           `json:"usageDimension" xml:"UsageDimension"`
-	UsageQuantity    int32            `json:"usageQuantity" xml:"UsageQuantity"`
+	ClientToken            string           `json:"clientToken" xml:"ClientToken"`
+	DryRun                 bool             `json:"dryRun" xml:"DryRun"`
+	ProductCode            string           `json:"productCode" xml:"ProductCode"`
+	Timestamp              time.Time        `json:"timestamp" xml:"Timestamp"`
+	UsageAllocations       UsageAllocations `json:"usageAllocations" xml:"UsageAllocations"`
+	UsageDimension         string           `json:"usageDimension" xml:"UsageDimension"`
+	UsageQuantity          int32            `json:"usageQuantity" xml:"UsageQuantity"`
+	UsageQuantityAsDecimal string           `json:"usageQuantityAsDecimal" xml:"UsageQuantityAsDecimal"`
 }
 
 type MeterUsageResult struct {
@@ -46,10 +51,11 @@ type ResolveCustomerRequest struct {
 }
 
 type ResolveCustomerResult struct {
-	CustomerAWSAccountId string `json:"customerAWSAccountId" xml:"CustomerAWSAccountId"`
-	CustomerIdentifier   string `json:"customerIdentifier" xml:"CustomerIdentifier"`
-	LicenseArn           string `json:"licenseArn" xml:"LicenseArn"`
-	ProductCode          string `json:"productCode" xml:"ProductCode"`
+	CustomerAWSAccountId string    `json:"customerAWSAccountId" xml:"CustomerAWSAccountId"`
+	CustomerIdentifier   string    `json:"customerIdentifier" xml:"CustomerIdentifier"`
+	LicenseArn           string    `json:"licenseArn" xml:"LicenseArn"`
+	Metadata             *Metadata `json:"metadata" xml:"Metadata"`
+	ProductCode          string    `json:"productCode" xml:"ProductCode"`
 }
 
 type Tag struct {
@@ -58,8 +64,9 @@ type Tag struct {
 }
 
 type UsageAllocation struct {
-	AllocatedUsageQuantity int32   `json:"allocatedUsageQuantity" xml:"AllocatedUsageQuantity"`
-	Tags                   TagList `json:"tags" xml:"Tags"`
+	AllocatedUsageQuantity          int32   `json:"allocatedUsageQuantity" xml:"AllocatedUsageQuantity"`
+	AllocatedUsageQuantityAsDecimal string  `json:"allocatedUsageQuantityAsDecimal" xml:"AllocatedUsageQuantityAsDecimal"`
+	Tags                            TagList `json:"tags" xml:"Tags"`
 }
 
 type UsageRecord struct {
@@ -68,6 +75,7 @@ type UsageRecord struct {
 	Dimension            string           `json:"dimension" xml:"Dimension"`
 	LicenseArn           string           `json:"licenseArn" xml:"LicenseArn"`
 	Quantity             int32            `json:"quantity" xml:"Quantity"`
+	QuantityAsDecimal    string           `json:"quantityAsDecimal" xml:"QuantityAsDecimal"`
 	Timestamp            time.Time        `json:"timestamp" xml:"Timestamp"`
 	UsageAllocations     UsageAllocations `json:"usageAllocations" xml:"UsageAllocations"`
 }

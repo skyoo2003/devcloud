@@ -463,6 +463,57 @@ func (e *RegistryPolicyNotFoundException) HTTPStatus() int {
 	return 0
 }
 
+// ReplicationBackfillInProgressException is returned with HTTP status 0.
+type ReplicationBackfillInProgressException struct {
+	Message string
+}
+
+func (e *ReplicationBackfillInProgressException) Error() string {
+	return fmt.Sprintf("ReplicationBackfillInProgressException: %s", e.Message)
+}
+
+func (e *ReplicationBackfillInProgressException) ErrorCode() string {
+	return "ReplicationBackfillInProgressException"
+}
+
+func (e *ReplicationBackfillInProgressException) HTTPStatus() int {
+	return 0
+}
+
+// ReplicationBackfillInvalidStatusException is returned with HTTP status 0.
+type ReplicationBackfillInvalidStatusException struct {
+	Message string
+}
+
+func (e *ReplicationBackfillInvalidStatusException) Error() string {
+	return fmt.Sprintf("ReplicationBackfillInvalidStatusException: %s", e.Message)
+}
+
+func (e *ReplicationBackfillInvalidStatusException) ErrorCode() string {
+	return "ReplicationBackfillInvalidStatusException"
+}
+
+func (e *ReplicationBackfillInvalidStatusException) HTTPStatus() int {
+	return 0
+}
+
+// ReplicationBackfillNotFoundException is returned with HTTP status 0.
+type ReplicationBackfillNotFoundException struct {
+	Message string
+}
+
+func (e *ReplicationBackfillNotFoundException) Error() string {
+	return fmt.Sprintf("ReplicationBackfillNotFoundException: %s", e.Message)
+}
+
+func (e *ReplicationBackfillNotFoundException) ErrorCode() string {
+	return "ReplicationBackfillNotFoundException"
+}
+
+func (e *ReplicationBackfillNotFoundException) HTTPStatus() int {
+	return 0
+}
+
 // RepositoryAlreadyExistsException is returned with HTTP status 0.
 type RepositoryAlreadyExistsException struct {
 	Message string
@@ -715,6 +766,23 @@ func (e *UnableToGetUpstreamLayerException) ErrorCode() string {
 }
 
 func (e *UnableToGetUpstreamLayerException) HTTPStatus() int {
+	return 0
+}
+
+// UnableToListUpstreamImageReferrersException is returned with HTTP status 0.
+type UnableToListUpstreamImageReferrersException struct {
+	Message string
+}
+
+func (e *UnableToListUpstreamImageReferrersException) Error() string {
+	return fmt.Sprintf("UnableToListUpstreamImageReferrersException: %s", e.Message)
+}
+
+func (e *UnableToListUpstreamImageReferrersException) ErrorCode() string {
+	return "UnableToListUpstreamImageReferrersException"
+}
+
+func (e *UnableToListUpstreamImageReferrersException) HTTPStatus() int {
 	return 0
 }
 

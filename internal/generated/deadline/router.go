@@ -94,6 +94,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "GET", Pattern: "/2023-10-12/farms/{farmId}/queues/{queueId}/jobs", Operation: "ListJobs"},
 	{Method: "GET", Pattern: "/2023-10-12/license-endpoints", Operation: "ListLicenseEndpoints"},
 	{Method: "GET", Pattern: "/2023-10-12/farms/{farmId}/limits", Operation: "ListLimits"},
+	{Method: "GET", Pattern: "/2023-10-12/memberships", Operation: "ListMemberships"},
 	{Method: "GET", Pattern: "/2023-10-12/license-endpoints/{licenseEndpointId}/metered-products", Operation: "ListMeteredProducts"},
 	{Method: "GET", Pattern: "/2023-10-12/monitors", Operation: "ListMonitors"},
 	{Method: "GET", Pattern: "/2023-10-12/farms/{farmId}/queues/{queueId}/environments", Operation: "ListQueueEnvironments"},

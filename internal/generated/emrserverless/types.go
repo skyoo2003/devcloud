@@ -128,6 +128,10 @@ type DiskEncryptionConfiguration struct {
 	EncryptionKeyArn  string            `json:"encryptionKeyArn" xml:"encryptionKeyArn"`
 }
 
+type FlexExecution struct {
+	Enabled bool `json:"enabled" xml:"enabled"`
+}
+
 type GetApplicationRequest struct {
 	ApplicationId string `json:"applicationId" xml:"applicationId"`
 }
@@ -158,9 +162,10 @@ type GetJobRunResponse struct {
 }
 
 type GetResourceDashboardRequest struct {
-	ApplicationId string `json:"applicationId" xml:"applicationId"`
-	ResourceId    string `json:"resourceId" xml:"resourceId"`
-	ResourceType  string `json:"resourceType" xml:"resourceType"`
+	AccessSystemProfileLogs bool   `json:"accessSystemProfileLogs" xml:"accessSystemProfileLogs"`
+	ApplicationId           string `json:"applicationId" xml:"applicationId"`
+	ResourceId              string `json:"resourceId" xml:"resourceId"`
+	ResourceType            string `json:"resourceType" xml:"resourceType"`
 }
 
 type GetResourceDashboardResponse struct {
@@ -246,6 +251,7 @@ type JobRun struct {
 	ExecutionIamPolicy            *JobRunExecutionIamPolicy  `json:"executionIamPolicy" xml:"executionIamPolicy"`
 	ExecutionRole                 string                     `json:"executionRole" xml:"executionRole"`
 	ExecutionTimeoutMinutes       int64                      `json:"executionTimeoutMinutes" xml:"executionTimeoutMinutes"`
+	FlexExecution                 *FlexExecution             `json:"flexExecution" xml:"flexExecution"`
 	ImageConfiguration            *ImageConfiguration        `json:"imageConfiguration" xml:"imageConfiguration"`
 	JobDriver                     interface{}                `json:"jobDriver" xml:"jobDriver"`
 	JobRunId                      string                     `json:"jobRunId" xml:"jobRunId"`
@@ -266,21 +272,22 @@ type JobRun struct {
 }
 
 type JobRunAttemptSummary struct {
-	ApplicationId string    `json:"applicationId" xml:"applicationId"`
-	Arn           string    `json:"arn" xml:"arn"`
-	Attempt       int32     `json:"attempt" xml:"attempt"`
-	CreatedAt     time.Time `json:"createdAt" xml:"createdAt"`
-	CreatedBy     string    `json:"createdBy" xml:"createdBy"`
-	ExecutionRole string    `json:"executionRole" xml:"executionRole"`
-	Id            string    `json:"id" xml:"id"`
-	JobCreatedAt  time.Time `json:"jobCreatedAt" xml:"jobCreatedAt"`
-	Mode          string    `json:"mode" xml:"mode"`
-	Name          string    `json:"name" xml:"name"`
-	ReleaseLabel  string    `json:"releaseLabel" xml:"releaseLabel"`
-	State         string    `json:"state" xml:"state"`
-	StateDetails  string    `json:"stateDetails" xml:"stateDetails"`
-	Type          string    `json:"type" xml:"type"`
-	UpdatedAt     time.Time `json:"updatedAt" xml:"updatedAt"`
+	ApplicationId string         `json:"applicationId" xml:"applicationId"`
+	Arn           string         `json:"arn" xml:"arn"`
+	Attempt       int32          `json:"attempt" xml:"attempt"`
+	CreatedAt     time.Time      `json:"createdAt" xml:"createdAt"`
+	CreatedBy     string         `json:"createdBy" xml:"createdBy"`
+	ExecutionRole string         `json:"executionRole" xml:"executionRole"`
+	FlexExecution *FlexExecution `json:"flexExecution" xml:"flexExecution"`
+	Id            string         `json:"id" xml:"id"`
+	JobCreatedAt  time.Time      `json:"jobCreatedAt" xml:"jobCreatedAt"`
+	Mode          string         `json:"mode" xml:"mode"`
+	Name          string         `json:"name" xml:"name"`
+	ReleaseLabel  string         `json:"releaseLabel" xml:"releaseLabel"`
+	State         string         `json:"state" xml:"state"`
+	StateDetails  string         `json:"stateDetails" xml:"stateDetails"`
+	Type          string         `json:"type" xml:"type"`
+	UpdatedAt     time.Time      `json:"updatedAt" xml:"updatedAt"`
 }
 
 type JobRunExecutionIamPolicy struct {
@@ -289,22 +296,23 @@ type JobRunExecutionIamPolicy struct {
 }
 
 type JobRunSummary struct {
-	ApplicationId    string    `json:"applicationId" xml:"applicationId"`
-	Arn              string    `json:"arn" xml:"arn"`
-	Attempt          int32     `json:"attempt" xml:"attempt"`
-	AttemptCreatedAt time.Time `json:"attemptCreatedAt" xml:"attemptCreatedAt"`
-	AttemptUpdatedAt time.Time `json:"attemptUpdatedAt" xml:"attemptUpdatedAt"`
-	CreatedAt        time.Time `json:"createdAt" xml:"createdAt"`
-	CreatedBy        string    `json:"createdBy" xml:"createdBy"`
-	ExecutionRole    string    `json:"executionRole" xml:"executionRole"`
-	Id               string    `json:"id" xml:"id"`
-	Mode             string    `json:"mode" xml:"mode"`
-	Name             string    `json:"name" xml:"name"`
-	ReleaseLabel     string    `json:"releaseLabel" xml:"releaseLabel"`
-	State            string    `json:"state" xml:"state"`
-	StateDetails     string    `json:"stateDetails" xml:"stateDetails"`
-	Type             string    `json:"type" xml:"type"`
-	UpdatedAt        time.Time `json:"updatedAt" xml:"updatedAt"`
+	ApplicationId    string         `json:"applicationId" xml:"applicationId"`
+	Arn              string         `json:"arn" xml:"arn"`
+	Attempt          int32          `json:"attempt" xml:"attempt"`
+	AttemptCreatedAt time.Time      `json:"attemptCreatedAt" xml:"attemptCreatedAt"`
+	AttemptUpdatedAt time.Time      `json:"attemptUpdatedAt" xml:"attemptUpdatedAt"`
+	CreatedAt        time.Time      `json:"createdAt" xml:"createdAt"`
+	CreatedBy        string         `json:"createdBy" xml:"createdBy"`
+	ExecutionRole    string         `json:"executionRole" xml:"executionRole"`
+	FlexExecution    *FlexExecution `json:"flexExecution" xml:"flexExecution"`
+	Id               string         `json:"id" xml:"id"`
+	Mode             string         `json:"mode" xml:"mode"`
+	Name             string         `json:"name" xml:"name"`
+	ReleaseLabel     string         `json:"releaseLabel" xml:"releaseLabel"`
+	State            string         `json:"state" xml:"state"`
+	StateDetails     string         `json:"stateDetails" xml:"stateDetails"`
+	Type             string         `json:"type" xml:"type"`
+	UpdatedAt        time.Time      `json:"updatedAt" xml:"updatedAt"`
 }
 
 type ListApplicationsRequest struct {
@@ -477,6 +485,7 @@ type StartJobRunRequest struct {
 	ExecutionIamPolicy      *JobRunExecutionIamPolicy `json:"executionIamPolicy" xml:"executionIamPolicy"`
 	ExecutionRoleArn        string                    `json:"executionRoleArn" xml:"executionRoleArn"`
 	ExecutionTimeoutMinutes int64                     `json:"executionTimeoutMinutes" xml:"executionTimeoutMinutes"`
+	FlexExecution           *FlexExecution            `json:"flexExecution" xml:"flexExecution"`
 	JobDriver               interface{}               `json:"jobDriver" xml:"jobDriver"`
 	Mode                    string                    `json:"mode" xml:"mode"`
 	Name                    string                    `json:"name" xml:"name"`

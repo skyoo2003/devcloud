@@ -21,6 +21,23 @@ func (e *ConflictException) HTTPStatus() int {
 	return 0
 }
 
+// ResourceAlreadyExists is returned with HTTP status 0.
+type ResourceAlreadyExists struct {
+	Message string
+}
+
+func (e *ResourceAlreadyExists) Error() string {
+	return fmt.Sprintf("ResourceAlreadyExists: %s", e.Message)
+}
+
+func (e *ResourceAlreadyExists) ErrorCode() string {
+	return "ResourceAlreadyExists"
+}
+
+func (e *ResourceAlreadyExists) HTTPStatus() int {
+	return 0
+}
+
 // ResourceInUse is returned with HTTP status 0.
 type ResourceInUse struct {
 	Message string

@@ -12,6 +12,19 @@ type APIErrorType struct {
 	SecretId  string `json:"secretId" xml:"SecretId"`
 }
 
+type AssociateCrossAccountReplicaRequest struct {
+	CrossAccountReplicaARN string `json:"crossAccountReplicaARN" xml:"CrossAccountReplicaARN"`
+	ReplicaRestriction     string `json:"replicaRestriction" xml:"ReplicaRestriction"`
+	ReplicationRoleARN     string `json:"replicationRoleARN" xml:"ReplicationRoleARN"`
+	SecretId               string `json:"secretId" xml:"SecretId"`
+}
+
+type AssociateCrossAccountReplicaResponse struct {
+	ARN                    string `json:"aRN" xml:"ARN"`
+	CrossAccountReplicaARN string `json:"crossAccountReplicaARN" xml:"CrossAccountReplicaARN"`
+	ReplicationStatus      string `json:"replicationStatus" xml:"ReplicationStatus"`
+}
+
 type BatchGetSecretValueRequest struct {
 	Filters      FiltersListType  `json:"filters" xml:"Filters"`
 	MaxResults   int32            `json:"maxResults" xml:"MaxResults"`
@@ -38,6 +51,7 @@ type CancelRotateSecretResponse struct {
 type CreateSecretRequest struct {
 	AddReplicaRegions           AddReplicaRegionListType `json:"addReplicaRegions" xml:"AddReplicaRegions"`
 	ClientRequestToken          string                   `json:"clientRequestToken" xml:"ClientRequestToken"`
+	CrossAccountPrimaryARN      string                   `json:"crossAccountPrimaryARN" xml:"CrossAccountPrimaryARN"`
 	Description                 string                   `json:"description" xml:"Description"`
 	ForceOverwriteReplicaSecret bool                     `json:"forceOverwriteReplicaSecret" xml:"ForceOverwriteReplicaSecret"`
 	KmsKeyId                    string                   `json:"kmsKeyId" xml:"KmsKeyId"`
@@ -55,13 +69,28 @@ type CreateSecretResponse struct {
 	VersionId         string                    `json:"versionId" xml:"VersionId"`
 }
 
+type CrossAccountPrimaryType struct {
+	PrimarySecretARN  string `json:"primarySecretARN" xml:"PrimarySecretARN"`
+	ReplicationStatus string `json:"replicationStatus" xml:"ReplicationStatus"`
+	StatusMessage     string `json:"statusMessage" xml:"StatusMessage"`
+}
+
+type CrossAccountReplicaEntry struct {
+	ReplicaSecretARN   string `json:"replicaSecretARN" xml:"ReplicaSecretARN"`
+	ReplicationRoleARN string `json:"replicationRoleARN" xml:"ReplicationRoleARN"`
+	ReplicationStatus  string `json:"replicationStatus" xml:"ReplicationStatus"`
+	StatusMessage      string `json:"statusMessage" xml:"StatusMessage"`
+}
+
 type DeleteResourcePolicyRequest struct {
-	SecretId string `json:"secretId" xml:"SecretId"`
+	PolicyName string `json:"policyName" xml:"PolicyName"`
+	SecretId   string `json:"secretId" xml:"SecretId"`
 }
 
 type DeleteResourcePolicyResponse struct {
-	ARN  string `json:"aRN" xml:"ARN"`
-	Name string `json:"name" xml:"Name"`
+	ARN        string `json:"aRN" xml:"ARN"`
+	Name       string `json:"name" xml:"Name"`
+	PolicyName string `json:"policyName" xml:"PolicyName"`
 }
 
 type DeleteSecretRequest struct {
@@ -83,6 +112,8 @@ type DescribeSecretRequest struct {
 type DescribeSecretResponse struct {
 	ARN                            string                             `json:"aRN" xml:"ARN"`
 	CreatedDate                    time.Time                          `json:"createdDate" xml:"CreatedDate"`
+	CrossAccountPrimary            *CrossAccountPrimaryType           `json:"crossAccountPrimary" xml:"CrossAccountPrimary"`
+	CrossAccountReplicas           CrossAccountReplicaListType        `json:"crossAccountReplicas" xml:"CrossAccountReplicas"`
 	DeletedDate                    time.Time                          `json:"deletedDate" xml:"DeletedDate"`
 	Description                    string                             `json:"description" xml:"Description"`
 	ExternalSecretRotationMetadata ExternalSecretRotationMetadataType `json:"externalSecretRotationMetadata" xml:"ExternalSecretRotationMetadata"`
@@ -102,6 +133,16 @@ type DescribeSecretResponse struct {
 	Tags                           TagListType                        `json:"tags" xml:"Tags"`
 	Type                           string                             `json:"type" xml:"Type"`
 	VersionIdsToStages             SecretVersionsToStagesMapType      `json:"versionIdsToStages" xml:"VersionIdsToStages"`
+}
+
+type DisassociateCrossAccountReplicaRequest struct {
+	CrossAccountReplicaARN string `json:"crossAccountReplicaARN" xml:"CrossAccountReplicaARN"`
+	SecretId               string `json:"secretId" xml:"SecretId"`
+}
+
+type DisassociateCrossAccountReplicaResponse struct {
+	ARN                    string `json:"aRN" xml:"ARN"`
+	CrossAccountReplicaARN string `json:"crossAccountReplicaARN" xml:"CrossAccountReplicaARN"`
 }
 
 type ExternalSecretRotationMetadataItem struct {
@@ -130,12 +171,14 @@ type GetRandomPasswordResponse struct {
 }
 
 type GetResourcePolicyRequest struct {
-	SecretId string `json:"secretId" xml:"SecretId"`
+	PolicyName string `json:"policyName" xml:"PolicyName"`
+	SecretId   string `json:"secretId" xml:"SecretId"`
 }
 
 type GetResourcePolicyResponse struct {
 	ARN            string `json:"aRN" xml:"ARN"`
 	Name           string `json:"name" xml:"Name"`
+	PolicyName     string `json:"policyName" xml:"PolicyName"`
 	ResourcePolicy string `json:"resourcePolicy" xml:"ResourcePolicy"`
 }
 
@@ -153,6 +196,17 @@ type GetSecretValueResponse struct {
 	SecretString  string                  `json:"secretString" xml:"SecretString"`
 	VersionId     string                  `json:"versionId" xml:"VersionId"`
 	VersionStages SecretVersionStagesType `json:"versionStages" xml:"VersionStages"`
+}
+
+type ListResourcePoliciesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	SecretId   string `json:"secretId" xml:"SecretId"`
+}
+
+type ListResourcePoliciesResponse struct {
+	NextToken        string                        `json:"nextToken" xml:"NextToken"`
+	ResourcePolicies ResourcePolicySummaryListType `json:"resourcePolicies" xml:"ResourcePolicies"`
 }
 
 type ListSecretVersionIdsRequest struct {
@@ -185,13 +239,15 @@ type ListSecretsResponse struct {
 
 type PutResourcePolicyRequest struct {
 	BlockPublicPolicy bool   `json:"blockPublicPolicy" xml:"BlockPublicPolicy"`
+	PolicyName        string `json:"policyName" xml:"PolicyName"`
 	ResourcePolicy    string `json:"resourcePolicy" xml:"ResourcePolicy"`
 	SecretId          string `json:"secretId" xml:"SecretId"`
 }
 
 type PutResourcePolicyResponse struct {
-	ARN  string `json:"aRN" xml:"ARN"`
-	Name string `json:"name" xml:"Name"`
+	ARN        string `json:"aRN" xml:"ARN"`
+	Name       string `json:"name" xml:"Name"`
+	PolicyName string `json:"policyName" xml:"PolicyName"`
 }
 
 type PutSecretValueRequest struct {
@@ -242,6 +298,10 @@ type ReplicationStatusType struct {
 	Region           string    `json:"region" xml:"Region"`
 	Status           string    `json:"status" xml:"Status"`
 	StatusMessage    string    `json:"statusMessage" xml:"StatusMessage"`
+}
+
+type ResourcePolicySummary struct {
+	PolicyName string `json:"policyName" xml:"PolicyName"`
 }
 
 type RestoreSecretRequest struct {
@@ -389,6 +449,8 @@ type APIErrorListType []*APIErrorType
 
 type AddReplicaRegionListType []*ReplicaRegionType
 
+type CrossAccountReplicaListType []*CrossAccountReplicaEntry
+
 type ExternalSecretRotationMetadataType []*ExternalSecretRotationMetadataItem
 
 type FilterValuesStringList []string
@@ -400,6 +462,8 @@ type KmsKeyIdListType []string
 type RemoveReplicaRegionListType []string
 
 type ReplicationStatusListType []*ReplicationStatusType
+
+type ResourcePolicySummaryListType []*ResourcePolicySummary
 
 type SecretIdListType []string
 

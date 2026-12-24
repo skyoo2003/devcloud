@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+type AIAgent struct {
+	Arn  string `json:"arn" xml:"Arn"`
+	Type string `json:"type" xml:"Type"`
+}
+
 type ActionSummary struct {
 	ActionType string `json:"actionType" xml:"ActionType"`
 }
@@ -170,12 +175,83 @@ type AllowedExtension struct {
 	Extension string `json:"extension" xml:"Extension"`
 }
 
+type AnalyticsBooleanFilterCondition struct {
+	Comparison string `json:"comparison" xml:"Comparison"`
+	Key        string `json:"key" xml:"Key"`
+}
+
 type AnalyticsConfiguration struct {
 	LanguageConfiguration  *LanguageConfiguration  `json:"languageConfiguration" xml:"LanguageConfiguration"`
 	RedactionConfiguration *RedactionConfiguration `json:"redactionConfiguration" xml:"RedactionConfiguration"`
 	RulesConfiguration     *RulesConfiguration     `json:"rulesConfiguration" xml:"RulesConfiguration"`
 	SentimentConfiguration *SentimentConfiguration `json:"sentimentConfiguration" xml:"SentimentConfiguration"`
 	SummaryConfiguration   *SummaryConfiguration   `json:"summaryConfiguration" xml:"SummaryConfiguration"`
+}
+
+type AnalyticsDashboardDefinition struct {
+	Arn                string                         `json:"arn" xml:"Arn"`
+	CreatedTime        time.Time                      `json:"createdTime" xml:"CreatedTime"`
+	CreatedUser        interface{}                    `json:"createdUser" xml:"CreatedUser"`
+	DataSegments       AnalyticsDataSegmentList       `json:"dataSegments" xml:"DataSegments"`
+	Description        string                         `json:"description" xml:"Description"`
+	FilterOptions      AnalyticsFilterOptionList      `json:"filterOptions" xml:"FilterOptions"`
+	Filters            *AnalyticsFilterSearchCriteria `json:"filters" xml:"Filters"`
+	Id                 string                         `json:"id" xml:"Id"`
+	LastModifiedRegion string                         `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time                      `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	LastModifiedUser   interface{}                    `json:"lastModifiedUser" xml:"LastModifiedUser"`
+	Name               string                         `json:"name" xml:"Name"`
+	OwnerId            string                         `json:"ownerId" xml:"OwnerId"`
+	Status             string                         `json:"status" xml:"Status"`
+	Tags               TagMap                         `json:"tags" xml:"Tags"`
+	TemplateType       string                         `json:"templateType" xml:"TemplateType"`
+	TemplateVersion    int32                          `json:"templateVersion" xml:"TemplateVersion"`
+	Type               string                         `json:"type" xml:"Type"`
+	Widgets            AnalyticsDashboardWidgetList   `json:"widgets" xml:"Widgets"`
+}
+
+type AnalyticsDashboardMetricConfiguration struct {
+	DataSegments        AnalyticsDataSegmentList               `json:"dataSegments" xml:"DataSegments"`
+	DefaultResourceType string                                 `json:"defaultResourceType" xml:"DefaultResourceType"`
+	Filters             *AnalyticsFilterSearchCriteria         `json:"filters" xml:"Filters"`
+	Groupings           AnalyticsWidgetGroupingList            `json:"groupings" xml:"Groupings"`
+	Metrics             AnalyticsWidgetMetricList              `json:"metrics" xml:"Metrics"`
+	Overrides           *AnalyticsMetricConfigurationOverrides `json:"overrides" xml:"Overrides"`
+	SortOrder           *AnalyticsWidgetSortOrder              `json:"sortOrder" xml:"SortOrder"`
+}
+
+type AnalyticsDashboardSearchCriteria struct {
+	AndConditions     AnalyticsDashboardSearchCriteriaList `json:"andConditions" xml:"AndConditions"`
+	DateTimeCondition *DateTimeCondition                   `json:"dateTimeCondition" xml:"DateTimeCondition"`
+	OrConditions      AnalyticsDashboardSearchCriteriaList `json:"orConditions" xml:"OrConditions"`
+	StringCondition   *StringCondition                     `json:"stringCondition" xml:"StringCondition"`
+}
+
+type AnalyticsDashboardSearchFilter struct {
+	TagFilter *ControlPlaneTagFilter `json:"tagFilter" xml:"TagFilter"`
+}
+
+type AnalyticsDashboardSummary struct {
+	Arn                string    `json:"arn" xml:"Arn"`
+	Id                 string    `json:"id" xml:"Id"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name               string    `json:"name" xml:"Name"`
+	Status             string    `json:"status" xml:"Status"`
+	Type               string    `json:"type" xml:"Type"`
+}
+
+type AnalyticsDashboardWidget struct {
+	Description         string                                 `json:"description" xml:"Description"`
+	FilterOptions       AnalyticsFilterOptionList              `json:"filterOptions" xml:"FilterOptions"`
+	Id                  string                                 `json:"id" xml:"Id"`
+	MetricConfiguration *AnalyticsDashboardMetricConfiguration `json:"metricConfiguration" xml:"MetricConfiguration"`
+	Name                string                                 `json:"name" xml:"Name"`
+	Overrides           string                                 `json:"overrides" xml:"Overrides"`
+	Presentation        string                                 `json:"presentation" xml:"Presentation"`
+	RefId               string                                 `json:"refId" xml:"RefId"`
+	TemplateType        string                                 `json:"templateType" xml:"TemplateType"`
+	TemplateVersion     int32                                  `json:"templateVersion" xml:"TemplateVersion"`
 }
 
 type AnalyticsDataAssociationResult struct {
@@ -186,9 +262,161 @@ type AnalyticsDataAssociationResult struct {
 	TargetAccountId     string `json:"targetAccountId" xml:"TargetAccountId"`
 }
 
+type AnalyticsDataSegment struct {
+	Filters   *AnalyticsFilterSearchCriteria `json:"filters" xml:"Filters"`
+	Id        string                         `json:"id" xml:"Id"`
+	TimeRange *AnalyticsTimeRangeSegment     `json:"timeRange" xml:"TimeRange"`
+}
+
 type AnalyticsDataSetsResult struct {
 	DataSetId   string `json:"dataSetId" xml:"DataSetId"`
 	DataSetName string `json:"dataSetName" xml:"DataSetName"`
+}
+
+type AnalyticsFilterOption struct {
+	Id string `json:"id" xml:"Id"`
+}
+
+type AnalyticsFilterSearchCriteria struct {
+	AndConditions    AnalyticsFilterSearchCriteriaList `json:"andConditions" xml:"AndConditions"`
+	BooleanCondition *AnalyticsBooleanFilterCondition  `json:"booleanCondition" xml:"BooleanCondition"`
+	MetricCondition  *AnalyticsMetricFilterCondition   `json:"metricCondition" xml:"MetricCondition"`
+	NumberCondition  *AnalyticsNumberFilterCondition   `json:"numberCondition" xml:"NumberCondition"`
+	OrConditions     AnalyticsFilterSearchCriteriaList `json:"orConditions" xml:"OrConditions"`
+	StringCondition  *AnalyticsStringFilterCondition   `json:"stringCondition" xml:"StringCondition"`
+	TagCondition     *AnalyticsTagFilterCondition      `json:"tagCondition" xml:"TagCondition"`
+}
+
+type AnalyticsMetricConfigurationOverrides struct {
+	Filters   *AnalyticsFilterSearchCriteria `json:"filters" xml:"Filters"`
+	SortOrder *AnalyticsWidgetSortOrder      `json:"sortOrder" xml:"SortOrder"`
+}
+
+type AnalyticsMetricDefinition struct {
+	Alias                      string                                  `json:"alias" xml:"Alias"`
+	MetricExpression           string                                  `json:"metricExpression" xml:"MetricExpression"`
+	MetricExpressionComponents AnalyticsMetricExpressionComponentsList `json:"metricExpressionComponents" xml:"MetricExpressionComponents"`
+	MetricFilters              MetricFiltersV2List                     `json:"metricFilters" xml:"MetricFilters"`
+	MetricId                   string                                  `json:"metricId" xml:"MetricId"`
+	SegmentId                  string                                  `json:"segmentId" xml:"SegmentId"`
+	Thresholds                 MetricThresholdList                     `json:"thresholds" xml:"Thresholds"`
+}
+
+type AnalyticsMetricExpressionComponent struct {
+	Alias            string              `json:"alias" xml:"Alias"`
+	DropLastGrouping bool                `json:"dropLastGrouping" xml:"DropLastGrouping"`
+	MetricFilters    MetricFiltersV2List `json:"metricFilters" xml:"MetricFilters"`
+	MetricId         string              `json:"metricId" xml:"MetricId"`
+	SegmentId        string              `json:"segmentId" xml:"SegmentId"`
+	Thresholds       MetricThresholdList `json:"thresholds" xml:"Thresholds"`
+}
+
+type AnalyticsMetricFilterCondition struct {
+	Comparison  string                    `json:"comparison" xml:"Comparison"`
+	MetricAlias string                    `json:"metricAlias" xml:"MetricAlias"`
+	Values      AnalyticsWidgetDoubleList `json:"values" xml:"Values"`
+}
+
+type AnalyticsNumberFilterCondition struct {
+	Comparison    string                    `json:"comparison" xml:"Comparison"`
+	FilterKeyType string                    `json:"filterKeyType" xml:"FilterKeyType"`
+	Key           string                    `json:"key" xml:"Key"`
+	Unit          string                    `json:"unit" xml:"Unit"`
+	Values        AnalyticsWidgetDoubleList `json:"values" xml:"Values"`
+}
+
+type AnalyticsStringFilterCondition struct {
+	Comparison    string                    `json:"comparison" xml:"Comparison"`
+	FilterKeyType string                    `json:"filterKeyType" xml:"FilterKeyType"`
+	Key           string                    `json:"key" xml:"Key"`
+	Values        AnalyticsWidgetStringList `json:"values" xml:"Values"`
+}
+
+type AnalyticsTagFilterCondition struct {
+	ResourceType string                      `json:"resourceType" xml:"ResourceType"`
+	Values       AnalyticsTagFilterValueList `json:"values" xml:"Values"`
+}
+
+type AnalyticsTagFilterValue struct {
+	Key   string `json:"key" xml:"Key"`
+	Value string `json:"value" xml:"Value"`
+}
+
+type AnalyticsTimeRangeSegment struct {
+	End      string `json:"end" xml:"End"`
+	Start    string `json:"start" xml:"Start"`
+	Timezone string `json:"timezone" xml:"Timezone"`
+}
+
+type AnalyticsWidgetDefinition struct {
+	Arn                 string                              `json:"arn" xml:"Arn"`
+	Category            string                              `json:"category" xml:"Category"`
+	CreatedTime         time.Time                           `json:"createdTime" xml:"CreatedTime"`
+	CreatedUser         interface{}                         `json:"createdUser" xml:"CreatedUser"`
+	Description         string                              `json:"description" xml:"Description"`
+	Id                  string                              `json:"id" xml:"Id"`
+	LastModifiedRegion  string                              `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime    time.Time                           `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	LastModifiedUser    interface{}                         `json:"lastModifiedUser" xml:"LastModifiedUser"`
+	MetricConfiguration *AnalyticsWidgetMetricConfiguration `json:"metricConfiguration" xml:"MetricConfiguration"`
+	Name                string                              `json:"name" xml:"Name"`
+	Presentation        string                              `json:"presentation" xml:"Presentation"`
+	Status              string                              `json:"status" xml:"Status"`
+	Tags                TagMap                              `json:"tags" xml:"Tags"`
+	TemplateType        string                              `json:"templateType" xml:"TemplateType"`
+	TemplateVersion     int32                               `json:"templateVersion" xml:"TemplateVersion"`
+	Type                string                              `json:"type" xml:"Type"`
+}
+
+type AnalyticsWidgetGrouping struct {
+	DisplayProperties string `json:"displayProperties" xml:"DisplayProperties"`
+	Id                string `json:"id" xml:"Id"`
+}
+
+type AnalyticsWidgetMetric struct {
+	DisplayProperties string                          `json:"displayProperties" xml:"DisplayProperties"`
+	MetricDefinition  *AnalyticsMetricDefinition      `json:"metricDefinition" xml:"MetricDefinition"`
+	Overrides         *AnalyticsWidgetMetricOverrides `json:"overrides" xml:"Overrides"`
+	Visibility        string                          `json:"visibility" xml:"Visibility"`
+}
+
+type AnalyticsWidgetMetricConfiguration struct {
+	DataSegments        AnalyticsDataSegmentList       `json:"dataSegments" xml:"DataSegments"`
+	DefaultResourceType string                         `json:"defaultResourceType" xml:"DefaultResourceType"`
+	Filters             *AnalyticsFilterSearchCriteria `json:"filters" xml:"Filters"`
+	Groupings           AnalyticsWidgetGroupingList    `json:"groupings" xml:"Groupings"`
+	Metrics             AnalyticsWidgetMetricList      `json:"metrics" xml:"Metrics"`
+	SortOrder           *AnalyticsWidgetSortOrder      `json:"sortOrder" xml:"SortOrder"`
+}
+
+type AnalyticsWidgetMetricOverrides struct {
+	Name string `json:"name" xml:"Name"`
+}
+
+type AnalyticsWidgetSearchCriteria struct {
+	AndConditions     AnalyticsWidgetSearchCriteriaList `json:"andConditions" xml:"AndConditions"`
+	DateTimeCondition *DateTimeCondition                `json:"dateTimeCondition" xml:"DateTimeCondition"`
+	OrConditions      AnalyticsWidgetSearchCriteriaList `json:"orConditions" xml:"OrConditions"`
+	StringCondition   *StringCondition                  `json:"stringCondition" xml:"StringCondition"`
+}
+
+type AnalyticsWidgetSearchFilter struct {
+	TagFilter *ControlPlaneTagFilter `json:"tagFilter" xml:"TagFilter"`
+}
+
+type AnalyticsWidgetSortOrder struct {
+	Direction   string `json:"direction" xml:"Direction"`
+	MetricAlias string `json:"metricAlias" xml:"MetricAlias"`
+}
+
+type AnalyticsWidgetSummary struct {
+	Arn                string    `json:"arn" xml:"Arn"`
+	Id                 string    `json:"id" xml:"Id"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name               string    `json:"name" xml:"Name"`
+	Status             string    `json:"status" xml:"Status"`
+	Type               string    `json:"type" xml:"Type"`
 }
 
 type AnswerMachineDetectionConfig struct {
@@ -200,6 +428,12 @@ type Application struct {
 	ApplicationPermissions ApplicationPermissions `json:"applicationPermissions" xml:"ApplicationPermissions"`
 	Namespace              string                 `json:"namespace" xml:"Namespace"`
 	Type                   string                 `json:"type" xml:"Type"`
+}
+
+type ApproximateDriftedResourceCount struct {
+	Count     int64     `json:"count" xml:"Count"`
+	Region    string    `json:"region" xml:"Region"`
+	Timestamp time.Time `json:"timestamp" xml:"Timestamp"`
 }
 
 type AssignContactCategoryActionDefinition struct {
@@ -506,6 +740,12 @@ type AutoEvaluationDetails struct {
 	AutoEvaluationStatus  string `json:"autoEvaluationStatus" xml:"AutoEvaluationStatus"`
 }
 
+type AutoEvaluationParticipantSelection struct {
+	ParticipantIdentifiers AutoEvaluationParticipantIdentifierList `json:"participantIdentifiers" xml:"ParticipantIdentifiers"`
+	ParticipantType        string                                  `json:"participantType" xml:"ParticipantType"`
+	SelectionMode          string                                  `json:"selectionMode" xml:"SelectionMode"`
+}
+
 type AutomaticFailConfiguration struct {
 	TargetSection string `json:"targetSection" xml:"TargetSection"`
 }
@@ -689,12 +929,37 @@ type Campaign struct {
 	CampaignId string `json:"campaignId" xml:"CampaignId"`
 }
 
+type CaseEntry struct {
+	CaseId              string `json:"caseId" xml:"CaseId"`
+	CaseReferenceId     string `json:"caseReferenceId" xml:"CaseReferenceId"`
+	CaseReferenceNumber string `json:"caseReferenceNumber" xml:"CaseReferenceNumber"`
+}
+
 type CaseSlaConfiguration struct {
 	FieldId           string                 `json:"fieldId" xml:"FieldId"`
 	Name              string                 `json:"name" xml:"Name"`
 	TargetFieldValues SlaFieldValueUnionList `json:"targetFieldValues" xml:"TargetFieldValues"`
 	TargetSlaMinutes  int64                  `json:"targetSlaMinutes" xml:"TargetSlaMinutes"`
 	Type              string                 `json:"type" xml:"Type"`
+}
+
+type CategoriesAttributeAndCondition struct {
+	TagConditions TagAndConditionList `json:"tagConditions" xml:"TagConditions"`
+}
+
+type CategoriesAttributeFilter struct {
+	AndCondition *CategoriesAttributeAndCondition   `json:"andCondition" xml:"AndCondition"`
+	OrConditions CategoriesAttributeOrConditionList `json:"orConditions" xml:"OrConditions"`
+	TagCondition *TagCondition                      `json:"tagCondition" xml:"TagCondition"`
+}
+
+type ChannelsConfig struct {
+	Distributions ChannelsDistributionList `json:"distributions" xml:"Distributions"`
+}
+
+type ChannelsDistribution struct {
+	Enabled bool   `json:"enabled" xml:"Enabled"`
+	Region  string `json:"region" xml:"Region"`
 }
 
 type ChatContactMetrics struct {
@@ -783,6 +1048,11 @@ type Condition struct {
 	StringCondition *StringCondition `json:"stringCondition" xml:"StringCondition"`
 }
 
+type ConnectionCredentials struct {
+	ConnectionToken string `json:"connectionToken" xml:"ConnectionToken"`
+	Expiry          string `json:"expiry" xml:"Expiry"`
+}
+
 type ConnectionData struct {
 	Attendee *Attendee `json:"attendee" xml:"Attendee"`
 	Meeting  *Meeting  `json:"meeting" xml:"Meeting"`
@@ -795,12 +1065,14 @@ type Contact struct {
 	Arn                             string                     `json:"arn" xml:"Arn"`
 	Attributes                      Attributes                 `json:"attributes" xml:"Attributes"`
 	Campaign                        *Campaign                  `json:"campaign" xml:"Campaign"`
+	Cases                           CaseEntries                `json:"cases" xml:"Cases"`
 	Channel                         string                     `json:"channel" xml:"Channel"`
 	ChatMetrics                     *ChatMetrics               `json:"chatMetrics" xml:"ChatMetrics"`
 	ConnectedToSystemTimestamp      time.Time                  `json:"connectedToSystemTimestamp" xml:"ConnectedToSystemTimestamp"`
 	ContactAssociationId            string                     `json:"contactAssociationId" xml:"ContactAssociationId"`
 	ContactDetails                  *ContactDetails            `json:"contactDetails" xml:"ContactDetails"`
 	ContactEvaluations              ContactEvaluations         `json:"contactEvaluations" xml:"ContactEvaluations"`
+	ContactLens                     *ContactLens               `json:"contactLens" xml:"ContactLens"`
 	Customer                        *Customer                  `json:"customer" xml:"Customer"`
 	CustomerEndpoint                *EndpointInfo              `json:"customerEndpoint" xml:"CustomerEndpoint"`
 	CustomerId                      string                     `json:"customerId" xml:"CustomerId"`
@@ -836,11 +1108,26 @@ type Contact struct {
 	TaskTemplateInfo                *TaskTemplateInfoV2        `json:"taskTemplateInfo" xml:"TaskTemplateInfo"`
 	TotalPauseCount                 int32                      `json:"totalPauseCount" xml:"TotalPauseCount"`
 	TotalPauseDurationInSeconds     int32                      `json:"totalPauseDurationInSeconds" xml:"TotalPauseDurationInSeconds"`
+	VoicemailInfo                   *VoicemailInfo             `json:"voicemailInfo" xml:"VoicemailInfo"`
 	WisdomInfo                      *WisdomInfo                `json:"wisdomInfo" xml:"WisdomInfo"`
 }
 
 type ContactAnalysis struct {
 	Transcript *Transcript `json:"transcript" xml:"Transcript"`
+}
+
+type ContactAnalysisReference struct {
+	AnalyticsMode string `json:"analyticsMode" xml:"AnalyticsMode"`
+	Arn           string `json:"arn" xml:"Arn"`
+	IsRedacted    bool   `json:"isRedacted" xml:"IsRedacted"`
+	Name          string `json:"name" xml:"Name"`
+	Status        string `json:"status" xml:"Status"`
+	Value         string `json:"value" xml:"Value"`
+}
+
+type ContactAnalysisReferenceState struct {
+	Status       string `json:"status" xml:"Status"`
+	StatusReason string `json:"statusReason" xml:"StatusReason"`
 }
 
 type ContactConfiguration struct {
@@ -915,6 +1202,27 @@ type ContactFlow struct {
 	Type               string    `json:"type" xml:"Type"`
 	Version            int64     `json:"version" xml:"Version"`
 	VersionDescription string    `json:"versionDescription" xml:"VersionDescription"`
+}
+
+type ContactFlowAliasInfo struct {
+	AliasId            string    `json:"aliasId" xml:"AliasId"`
+	ContactFlowArn     string    `json:"contactFlowArn" xml:"ContactFlowArn"`
+	ContactFlowId      string    `json:"contactFlowId" xml:"ContactFlowId"`
+	Description        string    `json:"description" xml:"Description"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name               string    `json:"name" xml:"Name"`
+	Version            int64     `json:"version" xml:"Version"`
+}
+
+type ContactFlowAliasSummary struct {
+	AliasDescription   string    `json:"aliasDescription" xml:"AliasDescription"`
+	AliasId            string    `json:"aliasId" xml:"AliasId"`
+	AliasName          string    `json:"aliasName" xml:"AliasName"`
+	Arn                string    `json:"arn" xml:"Arn"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Version            int64     `json:"version" xml:"Version"`
 }
 
 type ContactFlowAttributeAndCondition struct {
@@ -1018,9 +1326,34 @@ type ContactFlowTypeCondition struct {
 }
 
 type ContactFlowVersionSummary struct {
-	Arn                string `json:"arn" xml:"Arn"`
-	Version            int64  `json:"version" xml:"Version"`
-	VersionDescription string `json:"versionDescription" xml:"VersionDescription"`
+	Arn                string    `json:"arn" xml:"Arn"`
+	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Version            int64     `json:"version" xml:"Version"`
+	VersionDescription string    `json:"versionDescription" xml:"VersionDescription"`
+}
+
+type ContactLens struct {
+	ConversationalAnalytics *ConversationalAnalytics `json:"conversationalAnalytics" xml:"ConversationalAnalytics"`
+}
+
+type ContactLensChannelConfiguration struct {
+	AnalyticsModes ContactLensAnalyticsModeList `json:"analyticsModes" xml:"AnalyticsModes"`
+}
+
+type ContactLensRedactionConfiguration struct {
+	Behavior string                           `json:"behavior" xml:"Behavior"`
+	Entities ContactLensRedactionEntitiesList `json:"entities" xml:"Entities"`
+	MaskMode string                           `json:"maskMode" xml:"MaskMode"`
+	Policy   string                           `json:"policy" xml:"Policy"`
+}
+
+type ContactLensSentimentConfiguration struct {
+	Behavior string `json:"behavior" xml:"Behavior"`
+}
+
+type ContactLensSummaryConfiguration struct {
+	SummaryModes ContactLensSummaryModeList `json:"summaryModes" xml:"SummaryModes"`
 }
 
 type ContactMetricInfo struct {
@@ -1096,6 +1429,21 @@ type ControlPlaneUserAttributeFilter struct {
 	TagCondition            *TagCondition            `json:"tagCondition" xml:"TagCondition"`
 }
 
+type ConversationalAnalytics struct {
+	Configuration                 *ConversationalAnalyticsConfiguration `json:"configuration" xml:"Configuration"`
+	ContactAnalysisReferenceState *ContactAnalysisReferenceState        `json:"contactAnalysisReferenceState" xml:"ContactAnalysisReferenceState"`
+}
+
+type ConversationalAnalyticsConfiguration struct {
+	ChannelConfiguration   *ContactLensChannelConfiguration   `json:"channelConfiguration" xml:"ChannelConfiguration"`
+	Enabled                bool                               `json:"enabled" xml:"Enabled"`
+	LanguageLocale         string                             `json:"languageLocale" xml:"LanguageLocale"`
+	LanguageLocales        LanguageLocales                    `json:"languageLocales" xml:"LanguageLocales"`
+	RedactionConfiguration *ContactLensRedactionConfiguration `json:"redactionConfiguration" xml:"RedactionConfiguration"`
+	SentimentConfiguration *ContactLensSentimentConfiguration `json:"sentimentConfiguration" xml:"SentimentConfiguration"`
+	SummaryConfiguration   *ContactLensSummaryConfiguration   `json:"summaryConfiguration" xml:"SummaryConfiguration"`
+}
+
 type CreateAgentStatusRequest struct {
 	Description  string `json:"description" xml:"Description"`
 	DisplayOrder int32  `json:"displayOrder" xml:"DisplayOrder"`
@@ -1108,6 +1456,45 @@ type CreateAgentStatusRequest struct {
 type CreateAgentStatusResponse struct {
 	AgentStatusARN string `json:"agentStatusARN" xml:"AgentStatusARN"`
 	AgentStatusId  string `json:"agentStatusId" xml:"AgentStatusId"`
+}
+
+type CreateAnalyticsDashboardRequest struct {
+	ClientToken     string                         `json:"clientToken" xml:"ClientToken"`
+	DataSegments    AnalyticsDataSegmentList       `json:"dataSegments" xml:"DataSegments"`
+	Description     string                         `json:"description" xml:"Description"`
+	FilterOptions   AnalyticsFilterOptionList      `json:"filterOptions" xml:"FilterOptions"`
+	Filters         *AnalyticsFilterSearchCriteria `json:"filters" xml:"Filters"`
+	InstanceId      string                         `json:"instanceId" xml:"InstanceId"`
+	Name            string                         `json:"name" xml:"Name"`
+	OwnerId         string                         `json:"ownerId" xml:"OwnerId"`
+	Status          string                         `json:"status" xml:"Status"`
+	Tags            TagMap                         `json:"tags" xml:"Tags"`
+	TemplateType    string                         `json:"templateType" xml:"TemplateType"`
+	TemplateVersion int32                          `json:"templateVersion" xml:"TemplateVersion"`
+	Widgets         AnalyticsDashboardWidgetList   `json:"widgets" xml:"Widgets"`
+}
+
+type CreateAnalyticsDashboardResponse struct {
+	DashboardArn string `json:"dashboardArn" xml:"DashboardArn"`
+	DashboardId  string `json:"dashboardId" xml:"DashboardId"`
+}
+
+type CreateAnalyticsWidgetRequest struct {
+	ClientToken         string                              `json:"clientToken" xml:"ClientToken"`
+	Description         string                              `json:"description" xml:"Description"`
+	InstanceId          string                              `json:"instanceId" xml:"InstanceId"`
+	MetricConfiguration *AnalyticsWidgetMetricConfiguration `json:"metricConfiguration" xml:"MetricConfiguration"`
+	Name                string                              `json:"name" xml:"Name"`
+	Presentation        string                              `json:"presentation" xml:"Presentation"`
+	Status              string                              `json:"status" xml:"Status"`
+	Tags                TagMap                              `json:"tags" xml:"Tags"`
+	TemplateType        string                              `json:"templateType" xml:"TemplateType"`
+	TemplateVersion     int32                               `json:"templateVersion" xml:"TemplateVersion"`
+}
+
+type CreateAnalyticsWidgetResponse struct {
+	WidgetArn string `json:"widgetArn" xml:"WidgetArn"`
+	WidgetId  string `json:"widgetId" xml:"WidgetId"`
 }
 
 type CreateAttachedFileRequest struct {
@@ -1143,6 +1530,19 @@ type CreateAuthCodeResponse struct {
 type CreateCaseActionDefinition struct {
 	Fields     FieldValues `json:"fields" xml:"Fields"`
 	TemplateId string      `json:"templateId" xml:"TemplateId"`
+}
+
+type CreateContactFlowAliasRequest struct {
+	AliasName          string `json:"aliasName" xml:"AliasName"`
+	ContactFlowId      string `json:"contactFlowId" xml:"ContactFlowId"`
+	ContactFlowVersion int64  `json:"contactFlowVersion" xml:"ContactFlowVersion"`
+	Description        string `json:"description" xml:"Description"`
+	InstanceId         string `json:"instanceId" xml:"InstanceId"`
+}
+
+type CreateContactFlowAliasResponse struct {
+	ContactFlowArn string `json:"contactFlowArn" xml:"ContactFlowArn"`
+	Id             string `json:"id" xml:"Id"`
 }
 
 type CreateContactFlowModuleAliasRequest struct {
@@ -1286,6 +1686,7 @@ type CreateEmailAddressResponse struct {
 }
 
 type CreateEvaluationFormRequest struct {
+	AIVersion                   string                                     `json:"aIVersion" xml:"AIVersion"`
 	AsDraft                     bool                                       `json:"asDraft" xml:"AsDraft"`
 	AutoEvaluationConfiguration *EvaluationFormAutoEvaluationConfiguration `json:"autoEvaluationConfiguration" xml:"AutoEvaluationConfiguration"`
 	ClientToken                 string                                     `json:"clientToken" xml:"ClientToken"`
@@ -1537,6 +1938,7 @@ type CreateRuleResponse struct {
 }
 
 type CreateSecurityProfileRequest struct {
+	AllowedAIAgents                      AllowedAIAgents                     `json:"allowedAIAgents" xml:"AllowedAIAgents"`
 	AllowedAccessControlHierarchyGroupId string                              `json:"allowedAccessControlHierarchyGroupId" xml:"AllowedAccessControlHierarchyGroupId"`
 	AllowedAccessControlTags             AllowedAccessControlTags            `json:"allowedAccessControlTags" xml:"AllowedAccessControlTags"`
 	AllowedFlowModules                   AllowedFlowModules                  `json:"allowedFlowModules" xml:"AllowedFlowModules"`
@@ -1557,16 +1959,17 @@ type CreateSecurityProfileResponse struct {
 }
 
 type CreateTaskTemplateRequest struct {
-	ClientToken      string                   `json:"clientToken" xml:"ClientToken"`
-	Constraints      *TaskTemplateConstraints `json:"constraints" xml:"Constraints"`
-	ContactFlowId    string                   `json:"contactFlowId" xml:"ContactFlowId"`
-	Defaults         *TaskTemplateDefaults    `json:"defaults" xml:"Defaults"`
-	Description      string                   `json:"description" xml:"Description"`
-	Fields           TaskTemplateFields       `json:"fields" xml:"Fields"`
-	InstanceId       string                   `json:"instanceId" xml:"InstanceId"`
-	Name             string                   `json:"name" xml:"Name"`
-	SelfAssignFlowId string                   `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
-	Status           string                   `json:"status" xml:"Status"`
+	ClientToken      string                    `json:"clientToken" xml:"ClientToken"`
+	Constraints      *TaskTemplateConstraints  `json:"constraints" xml:"Constraints"`
+	ContactFlowId    string                    `json:"contactFlowId" xml:"ContactFlowId"`
+	ContactHooks     *TaskTemplateContactHooks `json:"contactHooks" xml:"ContactHooks"`
+	Defaults         *TaskTemplateDefaults     `json:"defaults" xml:"Defaults"`
+	Description      string                    `json:"description" xml:"Description"`
+	Fields           TaskTemplateFields        `json:"fields" xml:"Fields"`
+	InstanceId       string                    `json:"instanceId" xml:"InstanceId"`
+	Name             string                    `json:"name" xml:"Name"`
+	SelfAssignFlowId string                    `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
+	Status           string                    `json:"status" xml:"Status"`
 }
 
 type CreateTaskTemplateResponse struct {
@@ -1575,17 +1978,18 @@ type CreateTaskTemplateResponse struct {
 }
 
 type CreateTestCaseRequest struct {
-	Content            string              `json:"content" xml:"Content"`
-	Description        string              `json:"description" xml:"Description"`
-	EntryPoint         *TestCaseEntryPoint `json:"entryPoint" xml:"EntryPoint"`
-	InitializationData string              `json:"initializationData" xml:"InitializationData"`
-	InstanceId         string              `json:"instanceId" xml:"InstanceId"`
-	LastModifiedRegion string              `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
-	LastModifiedTime   time.Time           `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name               string              `json:"name" xml:"Name"`
-	Status             string              `json:"status" xml:"Status"`
-	Tags               TagMap              `json:"tags" xml:"Tags"`
-	TestCaseId         string              `json:"testCaseId" xml:"TestCaseId"`
+	Content                        string                          `json:"content" xml:"Content"`
+	Description                    string                          `json:"description" xml:"Description"`
+	EntryPoint                     *TestCaseEntryPoint             `json:"entryPoint" xml:"EntryPoint"`
+	InitializationData             string                          `json:"initializationData" xml:"InitializationData"`
+	InstanceId                     string                          `json:"instanceId" xml:"InstanceId"`
+	LastModifiedRegion             string                          `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime               time.Time                       `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name                           string                          `json:"name" xml:"Name"`
+	Status                         string                          `json:"status" xml:"Status"`
+	SyntheticCustomerConfiguration *SyntheticCustomerConfiguration `json:"syntheticCustomerConfiguration" xml:"SyntheticCustomerConfiguration"`
+	Tags                           TagMap                          `json:"tags" xml:"Tags"`
+	TestCaseId                     string                          `json:"testCaseId" xml:"TestCaseId"`
 }
 
 type CreateTestCaseResponse struct {
@@ -1728,6 +2132,10 @@ type Credentials struct {
 
 type CrossChannelBehavior struct {
 	BehaviorType string `json:"behaviorType" xml:"BehaviorType"`
+}
+
+type CrossChannelWorkloadBehavior struct {
+	ChannelWorkloadBehaviorType string `json:"channelWorkloadBehaviorType" xml:"ChannelWorkloadBehaviorType"`
 }
 
 type CurrentMetric struct {
@@ -1917,6 +2325,31 @@ type DefaultVocabulary struct {
 	VocabularyName string `json:"vocabularyName" xml:"VocabularyName"`
 }
 
+type DeleteAllEntitySessionsRequest struct {
+	EntityId   string `json:"entityId" xml:"EntityId"`
+	EntityType string `json:"entityType" xml:"EntityType"`
+	InstanceId string `json:"instanceId" xml:"InstanceId"`
+}
+
+type DeleteAllEntitySessionsResponse struct {
+}
+
+type DeleteAnalyticsDashboardRequest struct {
+	DashboardId string `json:"dashboardId" xml:"DashboardId"`
+	InstanceId  string `json:"instanceId" xml:"InstanceId"`
+}
+
+type DeleteAnalyticsDashboardResponse struct {
+}
+
+type DeleteAnalyticsWidgetRequest struct {
+	InstanceId string `json:"instanceId" xml:"InstanceId"`
+	WidgetId   string `json:"widgetId" xml:"WidgetId"`
+}
+
+type DeleteAnalyticsWidgetResponse struct {
+}
+
 type DeleteAttachedFileRequest struct {
 	AssociatedResourceArn string `json:"associatedResourceArn" xml:"AssociatedResourceArn"`
 	FileId                string `json:"fileId" xml:"FileId"`
@@ -1938,6 +2371,15 @@ type DeleteContactDataResponse struct {
 type DeleteContactEvaluationRequest struct {
 	EvaluationId string `json:"evaluationId" xml:"EvaluationId"`
 	InstanceId   string `json:"instanceId" xml:"InstanceId"`
+}
+
+type DeleteContactFlowAliasRequest struct {
+	AliasId       string `json:"aliasId" xml:"AliasId"`
+	ContactFlowId string `json:"contactFlowId" xml:"ContactFlowId"`
+	InstanceId    string `json:"instanceId" xml:"InstanceId"`
+}
+
+type DeleteContactFlowAliasResponse struct {
 }
 
 type DeleteContactFlowModuleAliasRequest struct {
@@ -2214,6 +2656,24 @@ type DescribeAgentStatusResponse struct {
 	AgentStatus *AgentStatus `json:"agentStatus" xml:"AgentStatus"`
 }
 
+type DescribeAnalyticsDashboardRequest struct {
+	DashboardId string `json:"dashboardId" xml:"DashboardId"`
+	InstanceId  string `json:"instanceId" xml:"InstanceId"`
+}
+
+type DescribeAnalyticsDashboardResponse struct {
+	Dashboard *AnalyticsDashboardDefinition `json:"dashboard" xml:"Dashboard"`
+}
+
+type DescribeAnalyticsWidgetRequest struct {
+	InstanceId string `json:"instanceId" xml:"InstanceId"`
+	WidgetId   string `json:"widgetId" xml:"WidgetId"`
+}
+
+type DescribeAnalyticsWidgetResponse struct {
+	Widget *AnalyticsWidgetDefinition `json:"widget" xml:"Widget"`
+}
+
 type DescribeAttachedFilesConfigurationRequest struct {
 	AttachmentScope string `json:"attachmentScope" xml:"AttachmentScope"`
 	InstanceId      string `json:"instanceId" xml:"InstanceId"`
@@ -2240,6 +2700,16 @@ type DescribeContactEvaluationRequest struct {
 type DescribeContactEvaluationResponse struct {
 	Evaluation     *Evaluation            `json:"evaluation" xml:"Evaluation"`
 	EvaluationForm *EvaluationFormContent `json:"evaluationForm" xml:"EvaluationForm"`
+}
+
+type DescribeContactFlowAliasRequest struct {
+	AliasId       string `json:"aliasId" xml:"AliasId"`
+	ContactFlowId string `json:"contactFlowId" xml:"ContactFlowId"`
+	InstanceId    string `json:"instanceId" xml:"InstanceId"`
+}
+
+type DescribeContactFlowAliasResponse struct {
+	ContactFlowAlias *ContactFlowAliasInfo `json:"contactFlowAlias" xml:"ContactFlowAlias"`
 }
 
 type DescribeContactFlowModuleAliasRequest struct {
@@ -2784,6 +3254,9 @@ type EncryptionConfig struct {
 	KeyId          string `json:"keyId" xml:"KeyId"`
 }
 
+type EndAssociatedEmailsActionDefinition struct {
+}
+
 type EndAssociatedTasksActionDefinition struct {
 }
 
@@ -2818,17 +3291,20 @@ type EvaluateDataTableValuesResponse struct {
 }
 
 type Evaluation struct {
-	Answers          EvaluationAnswersOutputMap `json:"answers" xml:"Answers"`
-	CreatedTime      time.Time                  `json:"createdTime" xml:"CreatedTime"`
-	EvaluationArn    string                     `json:"evaluationArn" xml:"EvaluationArn"`
-	EvaluationId     string                     `json:"evaluationId" xml:"EvaluationId"`
-	EvaluationType   string                     `json:"evaluationType" xml:"EvaluationType"`
-	LastModifiedTime time.Time                  `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Metadata         *EvaluationMetadata        `json:"metadata" xml:"Metadata"`
-	Notes            EvaluationNotesMap         `json:"notes" xml:"Notes"`
-	Scores           EvaluationScoresMap        `json:"scores" xml:"Scores"`
-	Status           string                     `json:"status" xml:"Status"`
-	Tags             TagMap                     `json:"tags" xml:"Tags"`
+	Answers                EvaluationAnswersOutputMap    `json:"answers" xml:"Answers"`
+	CreatedTime            time.Time                     `json:"createdTime" xml:"CreatedTime"`
+	EvaluationArn          string                        `json:"evaluationArn" xml:"EvaluationArn"`
+	EvaluationId           string                        `json:"evaluationId" xml:"EvaluationId"`
+	EvaluationType         string                        `json:"evaluationType" xml:"EvaluationType"`
+	ItemEnablementStatus   EvaluationEnablementStatusMap `json:"itemEnablementStatus" xml:"ItemEnablementStatus"`
+	LastModifiedTime       time.Time                     `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Metadata               *EvaluationMetadata           `json:"metadata" xml:"Metadata"`
+	Notes                  EvaluationNotesMap            `json:"notes" xml:"Notes"`
+	Scores                 EvaluationScoresMap           `json:"scores" xml:"Scores"`
+	SourceResolutionStatus string                        `json:"sourceResolutionStatus" xml:"SourceResolutionStatus"`
+	SourceValues           EvaluationResolvedSourceList  `json:"sourceValues" xml:"SourceValues"`
+	Status                 string                        `json:"status" xml:"Status"`
+	Tags                   TagMap                        `json:"tags" xml:"Tags"`
 }
 
 type EvaluationAcknowledgement struct {
@@ -2869,6 +3345,7 @@ type EvaluationContactParticipant struct {
 }
 
 type EvaluationForm struct {
+	AIVersion                   string                                     `json:"aIVersion" xml:"AIVersion"`
 	AutoEvaluationConfiguration *EvaluationFormAutoEvaluationConfiguration `json:"autoEvaluationConfiguration" xml:"AutoEvaluationConfiguration"`
 	CreatedBy                   string                                     `json:"createdBy" xml:"CreatedBy"`
 	CreatedTime                 time.Time                                  `json:"createdTime" xml:"CreatedTime"`
@@ -2891,11 +3368,23 @@ type EvaluationForm struct {
 	Title                       string                                     `json:"title" xml:"Title"`
 }
 
+type EvaluationFormAIVersionLifecycle struct {
+	EndOfLifeTime   time.Time `json:"endOfLifeTime" xml:"EndOfLifeTime"`
+	StartOfLifeTime time.Time `json:"startOfLifeTime" xml:"StartOfLifeTime"`
+	Status          string    `json:"status" xml:"Status"`
+}
+
+type EvaluationFormAIVersionSummary struct {
+	AIVersionLifecycle *EvaluationFormAIVersionLifecycle `json:"aIVersionLifecycle" xml:"AIVersionLifecycle"`
+	AIVersionName      string                            `json:"aIVersionName" xml:"AIVersionName"`
+}
+
 type EvaluationFormAutoEvaluationConfiguration struct {
 	Enabled bool `json:"enabled" xml:"Enabled"`
 }
 
 type EvaluationFormContent struct {
+	AIVersion                   string                                     `json:"aIVersion" xml:"AIVersion"`
 	AutoEvaluationConfiguration *EvaluationFormAutoEvaluationConfiguration `json:"autoEvaluationConfiguration" xml:"AutoEvaluationConfiguration"`
 	Description                 string                                     `json:"description" xml:"Description"`
 	EvaluationFormArn           string                                     `json:"evaluationFormArn" xml:"EvaluationFormArn"`
@@ -2927,17 +3416,31 @@ type EvaluationFormItemEnablementExpression struct {
 }
 
 type EvaluationFormItemEnablementSource struct {
-	RefId string `json:"refId" xml:"RefId"`
-	Type  string `json:"type" xml:"Type"`
+	AiMetricsField          string `json:"aiMetricsField" xml:"AiMetricsField"`
+	ContactAttributeKey     string `json:"contactAttributeKey" xml:"ContactAttributeKey"`
+	ContactField            string `json:"contactField" xml:"ContactField"`
+	EvaluationMetadataField string `json:"evaluationMetadataField" xml:"EvaluationMetadataField"`
+	RefId                   string `json:"refId" xml:"RefId"`
+	SegmentAttributeKey     string `json:"segmentAttributeKey" xml:"SegmentAttributeKey"`
+	Type                    string `json:"type" xml:"Type"`
 }
 
 type EvaluationFormItemEnablementSourceValue struct {
-	RefId string `json:"refId" xml:"RefId"`
-	Type  string `json:"type" xml:"Type"`
+	BooleanValue  bool      `json:"booleanValue" xml:"BooleanValue"`
+	DateTimeValue time.Time `json:"dateTimeValue" xml:"DateTimeValue"`
+	NumericValue  float64   `json:"numericValue" xml:"NumericValue"`
+	RefId         string    `json:"refId" xml:"RefId"`
+	StringValue   string    `json:"stringValue" xml:"StringValue"`
+	Type          string    `json:"type" xml:"Type"`
 }
 
 type EvaluationFormLanguageConfiguration struct {
 	FormLanguage string `json:"formLanguage" xml:"FormLanguage"`
+}
+
+type EvaluationFormMetricConfiguration struct {
+	MetricName string `json:"metricName" xml:"MetricName"`
+	MetricType string `json:"metricType" xml:"MetricType"`
 }
 
 type EvaluationFormMultiSelectQuestionAutomation struct {
@@ -2980,6 +3483,7 @@ type EvaluationFormNumericQuestionProperties struct {
 type EvaluationFormQuestion struct {
 	Enablement             *EvaluationFormItemEnablementConfiguration  `json:"enablement" xml:"Enablement"`
 	Instructions           string                                      `json:"instructions" xml:"Instructions"`
+	MetricConfiguration    *EvaluationFormMetricConfiguration          `json:"metricConfiguration" xml:"MetricConfiguration"`
 	NotApplicableEnabled   bool                                        `json:"notApplicableEnabled" xml:"NotApplicableEnabled"`
 	QuestionType           string                                      `json:"questionType" xml:"QuestionType"`
 	QuestionTypeProperties interface{}                                 `json:"questionTypeProperties" xml:"QuestionTypeProperties"`
@@ -3025,33 +3529,36 @@ type EvaluationFormSearchFilter struct {
 }
 
 type EvaluationFormSearchSummary struct {
-	ActiveVersion          int32     `json:"activeVersion" xml:"ActiveVersion"`
-	AutoEvaluationEnabled  bool      `json:"autoEvaluationEnabled" xml:"AutoEvaluationEnabled"`
-	ContactInteractionType string    `json:"contactInteractionType" xml:"ContactInteractionType"`
-	CreatedBy              string    `json:"createdBy" xml:"CreatedBy"`
-	CreatedTime            time.Time `json:"createdTime" xml:"CreatedTime"`
-	Description            string    `json:"description" xml:"Description"`
-	EvaluationFormArn      string    `json:"evaluationFormArn" xml:"EvaluationFormArn"`
-	EvaluationFormId       string    `json:"evaluationFormId" xml:"EvaluationFormId"`
-	EvaluationFormLanguage string    `json:"evaluationFormLanguage" xml:"EvaluationFormLanguage"`
-	LastActivatedBy        string    `json:"lastActivatedBy" xml:"LastActivatedBy"`
-	LastActivatedTime      time.Time `json:"lastActivatedTime" xml:"LastActivatedTime"`
-	LastModifiedBy         string    `json:"lastModifiedBy" xml:"LastModifiedBy"`
-	LastModifiedTime       time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	LatestVersion          int32     `json:"latestVersion" xml:"LatestVersion"`
-	Status                 string    `json:"status" xml:"Status"`
-	Tags                   TagMap    `json:"tags" xml:"Tags"`
-	Title                  string    `json:"title" xml:"Title"`
+	AIVersion                string    `json:"aIVersion" xml:"AIVersion"`
+	ActiveVersion            int32     `json:"activeVersion" xml:"ActiveVersion"`
+	AutoEvaluationEnabled    bool      `json:"autoEvaluationEnabled" xml:"AutoEvaluationEnabled"`
+	AutomatedParticipantRole string    `json:"automatedParticipantRole" xml:"AutomatedParticipantRole"`
+	ContactInteractionType   string    `json:"contactInteractionType" xml:"ContactInteractionType"`
+	CreatedBy                string    `json:"createdBy" xml:"CreatedBy"`
+	CreatedTime              time.Time `json:"createdTime" xml:"CreatedTime"`
+	Description              string    `json:"description" xml:"Description"`
+	EvaluationFormArn        string    `json:"evaluationFormArn" xml:"EvaluationFormArn"`
+	EvaluationFormId         string    `json:"evaluationFormId" xml:"EvaluationFormId"`
+	EvaluationFormLanguage   string    `json:"evaluationFormLanguage" xml:"EvaluationFormLanguage"`
+	LastActivatedBy          string    `json:"lastActivatedBy" xml:"LastActivatedBy"`
+	LastActivatedTime        time.Time `json:"lastActivatedTime" xml:"LastActivatedTime"`
+	LastModifiedBy           string    `json:"lastModifiedBy" xml:"LastModifiedBy"`
+	LastModifiedTime         time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	LatestVersion            int32     `json:"latestVersion" xml:"LatestVersion"`
+	Status                   string    `json:"status" xml:"Status"`
+	Tags                     TagMap    `json:"tags" xml:"Tags"`
+	Title                    string    `json:"title" xml:"Title"`
 }
 
 type EvaluationFormSection struct {
-	Instructions          string                           `json:"instructions" xml:"Instructions"`
-	IsExcludedFromScoring bool                             `json:"isExcludedFromScoring" xml:"IsExcludedFromScoring"`
-	Items                 EvaluationFormItemsList          `json:"items" xml:"Items"`
-	RefId                 string                           `json:"refId" xml:"RefId"`
-	ScoreThresholds       EvaluationFormScoreThresholdList `json:"scoreThresholds" xml:"ScoreThresholds"`
-	Title                 string                           `json:"title" xml:"Title"`
-	Weight                float64                          `json:"weight" xml:"Weight"`
+	Enablement            *EvaluationFormItemEnablementConfiguration `json:"enablement" xml:"Enablement"`
+	Instructions          string                                     `json:"instructions" xml:"Instructions"`
+	IsExcludedFromScoring bool                                       `json:"isExcludedFromScoring" xml:"IsExcludedFromScoring"`
+	Items                 EvaluationFormItemsList                    `json:"items" xml:"Items"`
+	RefId                 string                                     `json:"refId" xml:"RefId"`
+	ScoreThresholds       EvaluationFormScoreThresholdList           `json:"scoreThresholds" xml:"ScoreThresholds"`
+	Title                 string                                     `json:"title" xml:"Title"`
+	Weight                float64                                    `json:"weight" xml:"Weight"`
 }
 
 type EvaluationFormSingleSelectQuestionAutomation struct {
@@ -3090,7 +3597,8 @@ type EvaluationFormSummary struct {
 }
 
 type EvaluationFormTargetConfiguration struct {
-	ContactInteractionType string `json:"contactInteractionType" xml:"ContactInteractionType"`
+	AutomatedParticipantRole string `json:"automatedParticipantRole" xml:"AutomatedParticipantRole"`
+	ContactInteractionType   string `json:"contactInteractionType" xml:"ContactInteractionType"`
 }
 
 type EvaluationFormTextQuestionAutomation struct {
@@ -3150,6 +3658,12 @@ type EvaluationNote struct {
 
 type EvaluationQuestionInputDetails struct {
 	TranscriptType string `json:"transcriptType" xml:"TranscriptType"`
+}
+
+type EvaluationResolvedSource struct {
+	Source *EvaluationFormItemEnablementSource `json:"source" xml:"Source"`
+	Status string                              `json:"status" xml:"Status"`
+	Values EvaluationResolvedSourceValueList   `json:"values" xml:"Values"`
 }
 
 type EvaluationReviewConfiguration struct {
@@ -3284,6 +3798,7 @@ type EventBridgeActionDefinition struct {
 type ExecutionRecord struct {
 	ObservationId string    `json:"observationId" xml:"ObservationId"`
 	Record        string    `json:"record" xml:"Record"`
+	RecordType    string    `json:"recordType" xml:"RecordType"`
 	Status        string    `json:"status" xml:"Status"`
 	Timestamp     time.Time `json:"timestamp" xml:"Timestamp"`
 }
@@ -3414,6 +3929,7 @@ type GetAttachedFileRequest struct {
 	AssociatedResourceArn string `json:"associatedResourceArn" xml:"AssociatedResourceArn"`
 	FileId                string `json:"fileId" xml:"FileId"`
 	InstanceId            string `json:"instanceId" xml:"InstanceId"`
+	UrlContentDisposition string `json:"urlContentDisposition" xml:"UrlContentDisposition"`
 	UrlExpiryInSeconds    int32  `json:"urlExpiryInSeconds" xml:"UrlExpiryInSeconds"`
 }
 
@@ -3592,20 +4108,21 @@ type GetTaskTemplateRequest struct {
 }
 
 type GetTaskTemplateResponse struct {
-	Arn              string                   `json:"arn" xml:"Arn"`
-	Constraints      *TaskTemplateConstraints `json:"constraints" xml:"Constraints"`
-	ContactFlowId    string                   `json:"contactFlowId" xml:"ContactFlowId"`
-	CreatedTime      time.Time                `json:"createdTime" xml:"CreatedTime"`
-	Defaults         *TaskTemplateDefaults    `json:"defaults" xml:"Defaults"`
-	Description      string                   `json:"description" xml:"Description"`
-	Fields           TaskTemplateFields       `json:"fields" xml:"Fields"`
-	Id               string                   `json:"id" xml:"Id"`
-	InstanceId       string                   `json:"instanceId" xml:"InstanceId"`
-	LastModifiedTime time.Time                `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name             string                   `json:"name" xml:"Name"`
-	SelfAssignFlowId string                   `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
-	Status           string                   `json:"status" xml:"Status"`
-	Tags             TagMap                   `json:"tags" xml:"Tags"`
+	Arn              string                    `json:"arn" xml:"Arn"`
+	Constraints      *TaskTemplateConstraints  `json:"constraints" xml:"Constraints"`
+	ContactFlowId    string                    `json:"contactFlowId" xml:"ContactFlowId"`
+	ContactHooks     *TaskTemplateContactHooks `json:"contactHooks" xml:"ContactHooks"`
+	CreatedTime      time.Time                 `json:"createdTime" xml:"CreatedTime"`
+	Defaults         *TaskTemplateDefaults     `json:"defaults" xml:"Defaults"`
+	Description      string                    `json:"description" xml:"Description"`
+	Fields           TaskTemplateFields        `json:"fields" xml:"Fields"`
+	Id               string                    `json:"id" xml:"Id"`
+	InstanceId       string                    `json:"instanceId" xml:"InstanceId"`
+	LastModifiedTime time.Time                 `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name             string                    `json:"name" xml:"Name"`
+	SelfAssignFlowId string                    `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
+	Status           string                    `json:"status" xml:"Status"`
+	Tags             TagMap                    `json:"tags" xml:"Tags"`
 }
 
 type GetTestCaseExecutionSummaryRequest struct {
@@ -3626,11 +4143,13 @@ type GetTrafficDistributionRequest struct {
 }
 
 type GetTrafficDistributionResponse struct {
-	AgentConfig     *AgentConfig     `json:"agentConfig" xml:"AgentConfig"`
-	Arn             string           `json:"arn" xml:"Arn"`
-	Id              string           `json:"id" xml:"Id"`
-	SignInConfig    *SignInConfig    `json:"signInConfig" xml:"SignInConfig"`
-	TelephonyConfig *TelephonyConfig `json:"telephonyConfig" xml:"TelephonyConfig"`
+	AgentConfig      *AgentConfig     `json:"agentConfig" xml:"AgentConfig"`
+	Arn              string           `json:"arn" xml:"Arn"`
+	ChannelsConfig   *ChannelsConfig  `json:"channelsConfig" xml:"ChannelsConfig"`
+	Id               string           `json:"id" xml:"Id"`
+	LastFailoverTime time.Time        `json:"lastFailoverTime" xml:"LastFailoverTime"`
+	SignInConfig     *SignInConfig    `json:"signInConfig" xml:"SignInConfig"`
+	TelephonyConfig  *TelephonyConfig `json:"telephonyConfig" xml:"TelephonyConfig"`
 }
 
 type GlobalResiliencyMetadata struct {
@@ -3906,14 +4425,16 @@ type InstanceSummary struct {
 }
 
 type IntegrationAssociationSummary struct {
-	InstanceId                string `json:"instanceId" xml:"InstanceId"`
-	IntegrationArn            string `json:"integrationArn" xml:"IntegrationArn"`
-	IntegrationAssociationArn string `json:"integrationAssociationArn" xml:"IntegrationAssociationArn"`
-	IntegrationAssociationId  string `json:"integrationAssociationId" xml:"IntegrationAssociationId"`
-	IntegrationType           string `json:"integrationType" xml:"IntegrationType"`
-	SourceApplicationName     string `json:"sourceApplicationName" xml:"SourceApplicationName"`
-	SourceApplicationUrl      string `json:"sourceApplicationUrl" xml:"SourceApplicationUrl"`
-	SourceType                string `json:"sourceType" xml:"SourceType"`
+	InstanceId                string    `json:"instanceId" xml:"InstanceId"`
+	IntegrationArn            string    `json:"integrationArn" xml:"IntegrationArn"`
+	IntegrationAssociationArn string    `json:"integrationAssociationArn" xml:"IntegrationAssociationArn"`
+	IntegrationAssociationId  string    `json:"integrationAssociationId" xml:"IntegrationAssociationId"`
+	IntegrationType           string    `json:"integrationType" xml:"IntegrationType"`
+	LastModifiedRegion        string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime          time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	SourceApplicationName     string    `json:"sourceApplicationName" xml:"SourceApplicationName"`
+	SourceApplicationUrl      string    `json:"sourceApplicationUrl" xml:"SourceApplicationUrl"`
+	SourceType                string    `json:"sourceType" xml:"SourceType"`
 }
 
 type IntervalDetails struct {
@@ -3969,6 +4490,18 @@ type ListAgentStatusResponse struct {
 	NextToken              string                 `json:"nextToken" xml:"NextToken"`
 }
 
+type ListAnalyticsDashboardsRequest struct {
+	InstanceId string `json:"instanceId" xml:"InstanceId"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Type       string `json:"type" xml:"Type"`
+}
+
+type ListAnalyticsDashboardsResponse struct {
+	DashboardSummaryList AnalyticsDashboardSummaryList `json:"dashboardSummaryList" xml:"DashboardSummaryList"`
+	NextToken            string                        `json:"nextToken" xml:"NextToken"`
+}
+
 type ListAnalyticsDataAssociationsRequest struct {
 	DataSetId  string `json:"dataSetId" xml:"DataSetId"`
 	InstanceId string `json:"instanceId" xml:"InstanceId"`
@@ -3990,6 +4523,18 @@ type ListAnalyticsDataLakeDataSetsRequest struct {
 type ListAnalyticsDataLakeDataSetsResponse struct {
 	NextToken string                   `json:"nextToken" xml:"NextToken"`
 	Results   AnalyticsDataSetsResults `json:"results" xml:"Results"`
+}
+
+type ListAnalyticsWidgetsRequest struct {
+	InstanceId string `json:"instanceId" xml:"InstanceId"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Type       string `json:"type" xml:"Type"`
+}
+
+type ListAnalyticsWidgetsResponse struct {
+	NextToken         string                     `json:"nextToken" xml:"NextToken"`
+	WidgetSummaryList AnalyticsWidgetSummaryList `json:"widgetSummaryList" xml:"WidgetSummaryList"`
 }
 
 type ListApprovedOriginsRequest struct {
@@ -4077,6 +4622,18 @@ type ListContactEvaluationsRequest struct {
 type ListContactEvaluationsResponse struct {
 	EvaluationSummaryList EvaluationSummaryList `json:"evaluationSummaryList" xml:"EvaluationSummaryList"`
 	NextToken             string                `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContactFlowAliasesRequest struct {
+	ContactFlowId string `json:"contactFlowId" xml:"ContactFlowId"`
+	InstanceId    string `json:"instanceId" xml:"InstanceId"`
+	MaxResults    int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken     string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListContactFlowAliasesResponse struct {
+	ContactFlowAliasSummaryList ContactFlowAliasSummaryList `json:"contactFlowAliasSummaryList" xml:"ContactFlowAliasSummaryList"`
+	NextToken                   string                      `json:"nextToken" xml:"NextToken"`
 }
 
 type ListContactFlowModuleAliasesRequest struct {
@@ -4226,6 +4783,18 @@ type ListEntitySecurityProfilesRequest struct {
 type ListEntitySecurityProfilesResponse struct {
 	NextToken        string              `json:"nextToken" xml:"NextToken"`
 	SecurityProfiles SecurityProfiles100 `json:"securityProfiles" xml:"SecurityProfiles"`
+}
+
+type ListEvaluationFormAIVersionsRequest struct {
+	ContactInteractionType string `json:"contactInteractionType" xml:"ContactInteractionType"`
+	InstanceId             string `json:"instanceId" xml:"InstanceId"`
+	MaxResults             int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken              string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListEvaluationFormAIVersionsResponse struct {
+	AIVersionSummaries EvaluationFormAIVersionSummaryList `json:"aIVersionSummaries" xml:"AIVersionSummaries"`
+	NextToken          string                             `json:"nextToken" xml:"NextToken"`
 }
 
 type ListEvaluationFormVersionsRequest struct {
@@ -4505,12 +5074,13 @@ type ListQuickConnectsResponse struct {
 }
 
 type ListRealtimeContactAnalysisSegmentsV2Request struct {
-	ContactId    string                              `json:"contactId" xml:"ContactId"`
-	InstanceId   string                              `json:"instanceId" xml:"InstanceId"`
-	MaxResults   int32                               `json:"maxResults" xml:"MaxResults"`
-	NextToken    string                              `json:"nextToken" xml:"NextToken"`
-	OutputType   string                              `json:"outputType" xml:"OutputType"`
-	SegmentTypes RealTimeContactAnalysisSegmentTypes `json:"segmentTypes" xml:"SegmentTypes"`
+	ContactId    string                                 `json:"contactId" xml:"ContactId"`
+	InstanceId   string                                 `json:"instanceId" xml:"InstanceId"`
+	ListFilter   *RealTimeContactAnalysisSegmentsFilter `json:"listFilter" xml:"ListFilter"`
+	MaxResults   int32                                  `json:"maxResults" xml:"MaxResults"`
+	NextToken    string                                 `json:"nextToken" xml:"NextToken"`
+	OutputType   string                                 `json:"outputType" xml:"OutputType"`
+	SegmentTypes RealTimeContactAnalysisSegmentTypes    `json:"segmentTypes" xml:"SegmentTypes"`
 }
 
 type ListRealtimeContactAnalysisSegmentsV2Response struct {
@@ -4518,6 +5088,20 @@ type ListRealtimeContactAnalysisSegmentsV2Response struct {
 	NextToken string                          `json:"nextToken" xml:"NextToken"`
 	Segments  RealtimeContactAnalysisSegments `json:"segments" xml:"Segments"`
 	Status    string                          `json:"status" xml:"Status"`
+}
+
+type ListReplicationFindingsRequest struct {
+	InstanceId   string `json:"instanceId" xml:"InstanceId"`
+	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+	ResourceType string `json:"resourceType" xml:"ResourceType"`
+}
+
+type ListReplicationFindingsResponse struct {
+	ApproximateDriftedResourceCounts ApproximateDriftedResourceCounts `json:"approximateDriftedResourceCounts" xml:"ApproximateDriftedResourceCounts"`
+	NextToken                        string                           `json:"nextToken" xml:"NextToken"`
+	ReplicationFindingsList          ReplicationFindingsList          `json:"replicationFindingsList" xml:"ReplicationFindingsList"`
+	ResourceReplicationStatuses      ResourceReplicationStatuses      `json:"resourceReplicationStatuses" xml:"ResourceReplicationStatuses"`
 }
 
 type ListRoutingProfileManualAssignmentQueuesRequest struct {
@@ -4581,6 +5165,20 @@ type ListSecurityKeysRequest struct {
 type ListSecurityKeysResponse struct {
 	NextToken    string           `json:"nextToken" xml:"NextToken"`
 	SecurityKeys SecurityKeysList `json:"securityKeys" xml:"SecurityKeys"`
+}
+
+type ListSecurityProfileAIAgentsRequest struct {
+	InstanceId        string `json:"instanceId" xml:"InstanceId"`
+	MaxResults        int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken         string `json:"nextToken" xml:"NextToken"`
+	SecurityProfileId string `json:"securityProfileId" xml:"SecurityProfileId"`
+}
+
+type ListSecurityProfileAIAgentsResponse struct {
+	AllowedAIAgents    AllowedAIAgents `json:"allowedAIAgents" xml:"AllowedAIAgents"`
+	LastModifiedRegion string          `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime   time.Time       `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	NextToken          string          `json:"nextToken" xml:"NextToken"`
 }
 
 type ListSecurityProfileApplicationsRequest struct {
@@ -4841,9 +5439,10 @@ type MatchCriteria struct {
 }
 
 type MediaConcurrency struct {
-	Channel              string                `json:"channel" xml:"Channel"`
-	Concurrency          int32                 `json:"concurrency" xml:"Concurrency"`
-	CrossChannelBehavior *CrossChannelBehavior `json:"crossChannelBehavior" xml:"CrossChannelBehavior"`
+	Channel                   string                    `json:"channel" xml:"Channel"`
+	Concurrency               int32                     `json:"concurrency" xml:"Concurrency"`
+	CrossChannelBehavior      *CrossChannelBehavior     `json:"crossChannelBehavior" xml:"CrossChannelBehavior"`
+	WorkloadTypeConcurrencies WorkloadTypeConcurrencies `json:"workloadTypeConcurrencies" xml:"WorkloadTypeConcurrencies"`
 }
 
 type MediaItem struct {
@@ -4971,6 +5570,12 @@ type MetricSummary struct {
 	Type               string    `json:"type" xml:"Type"`
 }
 
+type MetricThreshold struct {
+	Comparison     string  `json:"comparison" xml:"Comparison"`
+	ThresholdValue float64 `json:"thresholdValue" xml:"ThresholdValue"`
+	Unit           string  `json:"unit" xml:"Unit"`
+}
+
 type MetricV2 struct {
 	MetricFilters MetricFiltersV2List  `json:"metricFilters" xml:"MetricFilters"`
 	MetricId      string               `json:"metricId" xml:"MetricId"`
@@ -5054,6 +5659,10 @@ type NotificationSearchSummary struct {
 	Priority           string              `json:"priority" xml:"Priority"`
 	Recipients         RecipientList       `json:"recipients" xml:"Recipients"`
 	Tags               TagMap              `json:"tags" xml:"Tags"`
+}
+
+type NullableAdditionalRecipients struct {
+	CcEmailAddresses OptionalEmailAddressRecipientList `json:"ccEmailAddresses" xml:"CcEmailAddresses"`
 }
 
 type NumberCondition struct {
@@ -5501,6 +6110,7 @@ type RealTimeContactAnalysisAttachment struct {
 
 type RealTimeContactAnalysisCategoryDetails struct {
 	PointsOfInterest RealTimeContactAnalysisPointsOfInterest `json:"pointsOfInterest" xml:"PointsOfInterest"`
+	RuleId           string                                  `json:"ruleId" xml:"RuleId"`
 }
 
 type RealTimeContactAnalysisCharacterInterval struct {
@@ -5571,6 +6181,10 @@ type RealTimeContactAnalysisSegmentTranscript struct {
 	Redaction       *RealTimeContactAnalysisTranscriptItemRedaction `json:"redaction" xml:"Redaction"`
 	Sentiment       string                                          `json:"sentiment" xml:"Sentiment"`
 	Time            interface{}                                     `json:"time" xml:"Time"`
+}
+
+type RealTimeContactAnalysisSegmentsFilter struct {
+	CategoriesAttributeFilter *CategoriesAttributeFilter `json:"categoriesAttributeFilter" xml:"CategoriesAttributeFilter"`
 }
 
 type RealTimeContactAnalysisTranscriptItemRedaction struct {
@@ -5665,14 +6279,31 @@ type ReplicationConfiguration struct {
 	SourceRegion                 string                       `json:"sourceRegion" xml:"SourceRegion"`
 }
 
+type ReplicationFinding struct {
+	Arn           string `json:"arn" xml:"Arn"`
+	Id            string `json:"id" xml:"Id"`
+	Message       string `json:"message" xml:"Message"`
+	Name          string `json:"name" xml:"Name"`
+	Operation     string `json:"operation" xml:"Operation"`
+	ReferenceCode string `json:"referenceCode" xml:"ReferenceCode"`
+	Region        string `json:"region" xml:"Region"`
+	ResourceType  string `json:"resourceType" xml:"ResourceType"`
+}
+
 type ReplicationStatusSummary struct {
 	Region                  string `json:"region" xml:"Region"`
+	RegionalAccessUrl       string `json:"regionalAccessUrl" xml:"RegionalAccessUrl"`
 	ReplicationStatus       string `json:"replicationStatus" xml:"ReplicationStatus"`
 	ReplicationStatusReason string `json:"replicationStatusReason" xml:"ReplicationStatusReason"`
 }
 
 type RequiredFieldInfo struct {
 	Id *TaskTemplateFieldIdentifier `json:"id" xml:"Id"`
+}
+
+type ResourceReplicationStatus struct {
+	Region string `json:"region" xml:"Region"`
+	Status string `json:"status" xml:"Status"`
 }
 
 type ResourceTagsSearchCriteria struct {
@@ -5812,9 +6443,11 @@ type RuleAction struct {
 	AssignContactCategoryAction *AssignContactCategoryActionDefinition `json:"assignContactCategoryAction" xml:"AssignContactCategoryAction"`
 	AssignSlaAction             *AssignSlaActionDefinition             `json:"assignSlaAction" xml:"AssignSlaAction"`
 	CreateCaseAction            *CreateCaseActionDefinition            `json:"createCaseAction" xml:"CreateCaseAction"`
+	EndAssociatedEmailsAction   *EndAssociatedEmailsActionDefinition   `json:"endAssociatedEmailsAction" xml:"EndAssociatedEmailsAction"`
 	EndAssociatedTasksAction    *EndAssociatedTasksActionDefinition    `json:"endAssociatedTasksAction" xml:"EndAssociatedTasksAction"`
 	EventBridgeAction           *EventBridgeActionDefinition           `json:"eventBridgeAction" xml:"EventBridgeAction"`
 	ExtractInformationAction    *ExtractInformationActionDefinition    `json:"extractInformationAction" xml:"ExtractInformationAction"`
+	SendInAppNotificationAction *SendInAppNotificationActionDefinition `json:"sendInAppNotificationAction" xml:"SendInAppNotificationAction"`
 	SendNotificationAction      *SendNotificationActionDefinition      `json:"sendNotificationAction" xml:"SendNotificationAction"`
 	SubmitAutoEvaluationAction  *SubmitAutoEvaluationActionDefinition  `json:"submitAutoEvaluationAction" xml:"SubmitAutoEvaluationAction"`
 	TaskAction                  *TaskActionDefinition                  `json:"taskAction" xml:"TaskAction"`
@@ -5887,6 +6520,15 @@ type S3Config struct {
 	EncryptionConfig *EncryptionConfig `json:"encryptionConfig" xml:"EncryptionConfig"`
 }
 
+type ScenarioKnownInput struct {
+	InputName  string `json:"inputName" xml:"InputName"`
+	InputValue string `json:"inputValue" xml:"InputValue"`
+}
+
+type ScenarioStopConditions struct {
+	MaxTurns int32 `json:"maxTurns" xml:"MaxTurns"`
+}
+
 type SearchAgentStatusesRequest struct {
 	InstanceId     string                     `json:"instanceId" xml:"InstanceId"`
 	MaxResults     int32                      `json:"maxResults" xml:"MaxResults"`
@@ -5899,6 +6541,34 @@ type SearchAgentStatusesResponse struct {
 	AgentStatuses         AgentStatusList `json:"agentStatuses" xml:"AgentStatuses"`
 	ApproximateTotalCount int64           `json:"approximateTotalCount" xml:"ApproximateTotalCount"`
 	NextToken             string          `json:"nextToken" xml:"NextToken"`
+}
+
+type SearchAnalyticsDashboardsRequest struct {
+	InstanceId     string                            `json:"instanceId" xml:"InstanceId"`
+	MaxResults     int32                             `json:"maxResults" xml:"MaxResults"`
+	NextToken      string                            `json:"nextToken" xml:"NextToken"`
+	SearchCriteria *AnalyticsDashboardSearchCriteria `json:"searchCriteria" xml:"SearchCriteria"`
+	SearchFilter   *AnalyticsDashboardSearchFilter   `json:"searchFilter" xml:"SearchFilter"`
+}
+
+type SearchAnalyticsDashboardsResponse struct {
+	ApproximateTotalCount int64                            `json:"approximateTotalCount" xml:"ApproximateTotalCount"`
+	Dashboards            AnalyticsDashboardDefinitionList `json:"dashboards" xml:"Dashboards"`
+	NextToken             string                           `json:"nextToken" xml:"NextToken"`
+}
+
+type SearchAnalyticsWidgetsRequest struct {
+	InstanceId     string                         `json:"instanceId" xml:"InstanceId"`
+	MaxResults     int32                          `json:"maxResults" xml:"MaxResults"`
+	NextToken      string                         `json:"nextToken" xml:"NextToken"`
+	SearchCriteria *AnalyticsWidgetSearchCriteria `json:"searchCriteria" xml:"SearchCriteria"`
+	SearchFilter   *AnalyticsWidgetSearchFilter   `json:"searchFilter" xml:"SearchFilter"`
+}
+
+type SearchAnalyticsWidgetsResponse struct {
+	ApproximateTotalCount int64                         `json:"approximateTotalCount" xml:"ApproximateTotalCount"`
+	NextToken             string                        `json:"nextToken" xml:"NextToken"`
+	Widgets               AnalyticsWidgetDefinitionList `json:"widgets" xml:"Widgets"`
 }
 
 type SearchAvailablePhoneNumbersRequest struct {
@@ -6370,6 +7040,7 @@ type SecurityProfile struct {
 	SecurityProfileName                  string                              `json:"securityProfileName" xml:"SecurityProfileName"`
 	TagRestrictedResources               TagRestrictedResourceList           `json:"tagRestrictedResources" xml:"TagRestrictedResources"`
 	Tags                                 TagMap                              `json:"tags" xml:"Tags"`
+	Type                                 string                              `json:"type" xml:"Type"`
 }
 
 type SecurityProfileItem struct {
@@ -6389,6 +7060,7 @@ type SecurityProfileSearchSummary struct {
 	OrganizationResourceId string `json:"organizationResourceId" xml:"OrganizationResourceId"`
 	SecurityProfileName    string `json:"securityProfileName" xml:"SecurityProfileName"`
 	Tags                   TagMap `json:"tags" xml:"Tags"`
+	Type                   string `json:"type" xml:"Type"`
 }
 
 type SecurityProfileSummary struct {
@@ -6397,6 +7069,7 @@ type SecurityProfileSummary struct {
 	LastModifiedRegion string    `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
 	LastModifiedTime   time.Time `json:"lastModifiedTime" xml:"LastModifiedTime"`
 	Name               string    `json:"name" xml:"Name"`
+	Type               string    `json:"type" xml:"Type"`
 }
 
 type SecurityProfilesSearchFilter struct {
@@ -6422,6 +7095,13 @@ type SendChatIntegrationEventRequest struct {
 type SendChatIntegrationEventResponse struct {
 	InitialContactId string `json:"initialContactId" xml:"InitialContactId"`
 	NewChatCreated   bool   `json:"newChatCreated" xml:"NewChatCreated"`
+}
+
+type SendInAppNotificationActionDefinition struct {
+	Content   NotificationContent        `json:"content" xml:"Content"`
+	Exclusion *NotificationRecipientType `json:"exclusion" xml:"Exclusion"`
+	Priority  string                     `json:"priority" xml:"Priority"`
+	Recipient *NotificationRecipientType `json:"recipient" xml:"Recipient"`
 }
 
 type SendNotificationActionDefinition struct {
@@ -6472,6 +7152,11 @@ type SignInConfig struct {
 type SignInDistribution struct {
 	Enabled bool   `json:"enabled" xml:"Enabled"`
 	Region  string `json:"region" xml:"Region"`
+}
+
+type SingleSelectQuestionAutomationRule struct {
+	Condition   *EvaluationFormItemEnablementCondition `json:"condition" xml:"Condition"`
+	OptionRefId string                                 `json:"optionRefId" xml:"OptionRefId"`
 }
 
 type SingleSelectQuestionRuleCategoryAutomation struct {
@@ -6535,7 +7220,9 @@ type StartAttachedFileUploadResponse struct {
 type StartChatContactRequest struct {
 	Attributes                     Attributes                     `json:"attributes" xml:"Attributes"`
 	ChatDurationInMinutes          int32                          `json:"chatDurationInMinutes" xml:"ChatDurationInMinutes"`
+	ChatStreamingConfiguration     *ChatStreamingConfiguration    `json:"chatStreamingConfiguration" xml:"ChatStreamingConfiguration"`
 	ClientToken                    string                         `json:"clientToken" xml:"ClientToken"`
+	ConnectionTypes                ConnectionTypeList             `json:"connectionTypes" xml:"ConnectionTypes"`
 	ContactFlowId                  string                         `json:"contactFlowId" xml:"ContactFlowId"`
 	CustomerId                     string                         `json:"customerId" xml:"CustomerId"`
 	DisconnectOnCustomerExit       DisconnectOnCustomerExit       `json:"disconnectOnCustomerExit" xml:"DisconnectOnCustomerExit"`
@@ -6550,10 +7237,13 @@ type StartChatContactRequest struct {
 }
 
 type StartChatContactResponse struct {
-	ContactId              string `json:"contactId" xml:"ContactId"`
-	ContinuedFromContactId string `json:"continuedFromContactId" xml:"ContinuedFromContactId"`
-	ParticipantId          string `json:"participantId" xml:"ParticipantId"`
-	ParticipantToken       string `json:"participantToken" xml:"ParticipantToken"`
+	ConnectionCredentials  *ConnectionCredentials `json:"connectionCredentials" xml:"ConnectionCredentials"`
+	ContactId              string                 `json:"contactId" xml:"ContactId"`
+	ContinuedFromContactId string                 `json:"continuedFromContactId" xml:"ContinuedFromContactId"`
+	ParticipantId          string                 `json:"participantId" xml:"ParticipantId"`
+	ParticipantToken       string                 `json:"participantToken" xml:"ParticipantToken"`
+	StreamingId            string                 `json:"streamingId" xml:"StreamingId"`
+	Websocket              *Websocket             `json:"websocket" xml:"Websocket"`
 }
 
 type StartContactConversationalAnalyticsJobRequest struct {
@@ -6570,12 +7260,13 @@ type StartContactConversationalAnalyticsJobResponse struct {
 }
 
 type StartContactEvaluationRequest struct {
-	AutoEvaluationConfiguration *AutoEvaluationConfiguration `json:"autoEvaluationConfiguration" xml:"AutoEvaluationConfiguration"`
-	ClientToken                 string                       `json:"clientToken" xml:"ClientToken"`
-	ContactId                   string                       `json:"contactId" xml:"ContactId"`
-	EvaluationFormId            string                       `json:"evaluationFormId" xml:"EvaluationFormId"`
-	InstanceId                  string                       `json:"instanceId" xml:"InstanceId"`
-	Tags                        TagMap                       `json:"tags" xml:"Tags"`
+	AutoEvaluationConfiguration *AutoEvaluationConfiguration  `json:"autoEvaluationConfiguration" xml:"AutoEvaluationConfiguration"`
+	ClientToken                 string                        `json:"clientToken" xml:"ClientToken"`
+	ContactId                   string                        `json:"contactId" xml:"ContactId"`
+	ContactParticipant          *EvaluationContactParticipant `json:"contactParticipant" xml:"ContactParticipant"`
+	EvaluationFormId            string                        `json:"evaluationFormId" xml:"EvaluationFormId"`
+	InstanceId                  string                        `json:"instanceId" xml:"InstanceId"`
+	Tags                        TagMap                        `json:"tags" xml:"Tags"`
 }
 
 type StartContactEvaluationResponse struct {
@@ -6836,7 +7527,8 @@ type StringReference struct {
 }
 
 type SubmitAutoEvaluationActionDefinition struct {
-	EvaluationFormId string `json:"evaluationFormId" xml:"EvaluationFormId"`
+	EvaluationFormId     string                              `json:"evaluationFormId" xml:"EvaluationFormId"`
+	ParticipantSelection *AutoEvaluationParticipantSelection `json:"participantSelection" xml:"ParticipantSelection"`
 }
 
 type SubmitContactEvaluationRequest struct {
@@ -6873,6 +7565,32 @@ type SuspendContactRecordingRequest struct {
 }
 
 type SuspendContactRecordingResponse struct {
+}
+
+type SyntheticCustomerConfiguration struct {
+	Enabled  bool                       `json:"enabled" xml:"Enabled"`
+	Persona  *SyntheticCustomerPersona  `json:"persona" xml:"Persona"`
+	Scenario *SyntheticCustomerScenario `json:"scenario" xml:"Scenario"`
+}
+
+type SyntheticCustomerPersona struct {
+	CommunicationStyle string `json:"communicationStyle" xml:"CommunicationStyle"`
+	Cooperativeness    string `json:"cooperativeness" xml:"Cooperativeness"`
+	DomainKnowledge    string `json:"domainKnowledge" xml:"DomainKnowledge"`
+	EmotionalState     string `json:"emotionalState" xml:"EmotionalState"`
+	Language           string `json:"language" xml:"Language"`
+	Name               string `json:"name" xml:"Name"`
+	Voice              string `json:"voice" xml:"Voice"`
+	VoiceEngine        string `json:"voiceEngine" xml:"VoiceEngine"`
+}
+
+type SyntheticCustomerScenario struct {
+	ExpectedOutcome string                  `json:"expectedOutcome" xml:"ExpectedOutcome"`
+	Goal            string                  `json:"goal" xml:"Goal"`
+	InitialQuery    string                  `json:"initialQuery" xml:"InitialQuery"`
+	KnownInputs     ScenarioKnownInputsList `json:"knownInputs" xml:"KnownInputs"`
+	Name            string                  `json:"name" xml:"Name"`
+	StopConditions  *ScenarioStopConditions `json:"stopConditions" xml:"StopConditions"`
 }
 
 type TagCondition struct {
@@ -6922,6 +7640,10 @@ type TaskTemplateConstraints struct {
 	InvisibleFields InvisibleTaskTemplateFields `json:"invisibleFields" xml:"InvisibleFields"`
 	ReadOnlyFields  ReadOnlyTaskTemplateFields  `json:"readOnlyFields" xml:"ReadOnlyFields"`
 	RequiredFields  RequiredTaskTemplateFields  `json:"requiredFields" xml:"RequiredFields"`
+}
+
+type TaskTemplateContactHooks struct {
+	WrapUpFlowId string `json:"wrapUpFlowId" xml:"WrapUpFlowId"`
 }
 
 type TaskTemplateDefaultFieldValue struct {
@@ -6975,18 +7697,19 @@ type TemplatedMessageConfig struct {
 }
 
 type TestCase struct {
-	Arn                string              `json:"arn" xml:"Arn"`
-	Content            string              `json:"content" xml:"Content"`
-	Description        string              `json:"description" xml:"Description"`
-	EntryPoint         *TestCaseEntryPoint `json:"entryPoint" xml:"EntryPoint"`
-	Id                 string              `json:"id" xml:"Id"`
-	InitializationData string              `json:"initializationData" xml:"InitializationData"`
-	LastModifiedRegion string              `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
-	LastModifiedTime   time.Time           `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name               string              `json:"name" xml:"Name"`
-	Status             string              `json:"status" xml:"Status"`
-	Tags               TagMap              `json:"tags" xml:"Tags"`
-	TestCaseSha256     string              `json:"testCaseSha256" xml:"TestCaseSha256"`
+	Arn                            string                          `json:"arn" xml:"Arn"`
+	Content                        string                          `json:"content" xml:"Content"`
+	Description                    string                          `json:"description" xml:"Description"`
+	EntryPoint                     *TestCaseEntryPoint             `json:"entryPoint" xml:"EntryPoint"`
+	Id                             string                          `json:"id" xml:"Id"`
+	InitializationData             string                          `json:"initializationData" xml:"InitializationData"`
+	LastModifiedRegion             string                          `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime               time.Time                       `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name                           string                          `json:"name" xml:"Name"`
+	Status                         string                          `json:"status" xml:"Status"`
+	SyntheticCustomerConfiguration *SyntheticCustomerConfiguration `json:"syntheticCustomerConfiguration" xml:"SyntheticCustomerConfiguration"`
+	Tags                           TagMap                          `json:"tags" xml:"Tags"`
+	TestCaseSha256                 string                          `json:"testCaseSha256" xml:"TestCaseSha256"`
 }
 
 type TestCaseEntryPoint struct {
@@ -7107,6 +7830,55 @@ type UpdateAgentStatusRequest struct {
 	State            string `json:"state" xml:"State"`
 }
 
+type UpdateAnalyticsDashboardContentRequest struct {
+	DashboardId     string                         `json:"dashboardId" xml:"DashboardId"`
+	DataSegments    AnalyticsDataSegmentList       `json:"dataSegments" xml:"DataSegments"`
+	FilterOptions   AnalyticsFilterOptionList      `json:"filterOptions" xml:"FilterOptions"`
+	Filters         *AnalyticsFilterSearchCriteria `json:"filters" xml:"Filters"`
+	InstanceId      string                         `json:"instanceId" xml:"InstanceId"`
+	TemplateType    string                         `json:"templateType" xml:"TemplateType"`
+	TemplateVersion int32                          `json:"templateVersion" xml:"TemplateVersion"`
+	Widgets         AnalyticsDashboardWidgetList   `json:"widgets" xml:"Widgets"`
+}
+
+type UpdateAnalyticsDashboardContentResponse struct {
+}
+
+type UpdateAnalyticsDashboardMetadataRequest struct {
+	DashboardId string `json:"dashboardId" xml:"DashboardId"`
+	Description string `json:"description" xml:"Description"`
+	InstanceId  string `json:"instanceId" xml:"InstanceId"`
+	Name        string `json:"name" xml:"Name"`
+	OwnerId     string `json:"ownerId" xml:"OwnerId"`
+	Status      string `json:"status" xml:"Status"`
+}
+
+type UpdateAnalyticsDashboardMetadataResponse struct {
+}
+
+type UpdateAnalyticsWidgetContentRequest struct {
+	InstanceId          string                              `json:"instanceId" xml:"InstanceId"`
+	MetricConfiguration *AnalyticsWidgetMetricConfiguration `json:"metricConfiguration" xml:"MetricConfiguration"`
+	Presentation        string                              `json:"presentation" xml:"Presentation"`
+	TemplateType        string                              `json:"templateType" xml:"TemplateType"`
+	TemplateVersion     int32                               `json:"templateVersion" xml:"TemplateVersion"`
+	WidgetId            string                              `json:"widgetId" xml:"WidgetId"`
+}
+
+type UpdateAnalyticsWidgetContentResponse struct {
+}
+
+type UpdateAnalyticsWidgetMetadataRequest struct {
+	Description string `json:"description" xml:"Description"`
+	InstanceId  string `json:"instanceId" xml:"InstanceId"`
+	Name        string `json:"name" xml:"Name"`
+	Status      string `json:"status" xml:"Status"`
+	WidgetId    string `json:"widgetId" xml:"WidgetId"`
+}
+
+type UpdateAnalyticsWidgetMetadataResponse struct {
+}
+
 type UpdateAttachedFilesConfigurationRequest struct {
 	AttachmentScope         string                  `json:"attachmentScope" xml:"AttachmentScope"`
 	ExtensionConfiguration  *ExtensionConfiguration `json:"extensionConfiguration" xml:"ExtensionConfiguration"`
@@ -7158,6 +7930,18 @@ type UpdateContactEvaluationRequest struct {
 type UpdateContactEvaluationResponse struct {
 	EvaluationArn string `json:"evaluationArn" xml:"EvaluationArn"`
 	EvaluationId  string `json:"evaluationId" xml:"EvaluationId"`
+}
+
+type UpdateContactFlowAliasRequest struct {
+	AliasId            string `json:"aliasId" xml:"AliasId"`
+	ContactFlowId      string `json:"contactFlowId" xml:"ContactFlowId"`
+	ContactFlowVersion int64  `json:"contactFlowVersion" xml:"ContactFlowVersion"`
+	Description        string `json:"description" xml:"Description"`
+	InstanceId         string `json:"instanceId" xml:"InstanceId"`
+	Name               string `json:"name" xml:"Name"`
+}
+
+type UpdateContactFlowAliasResponse struct {
 }
 
 type UpdateContactFlowContentRequest struct {
@@ -7224,16 +8008,17 @@ type UpdateContactFlowNameResponse struct {
 }
 
 type UpdateContactRequest struct {
-	ContactId         string            `json:"contactId" xml:"ContactId"`
-	CustomerEndpoint  *Endpoint         `json:"customerEndpoint" xml:"CustomerEndpoint"`
-	Description       string            `json:"description" xml:"Description"`
-	InstanceId        string            `json:"instanceId" xml:"InstanceId"`
-	Name              string            `json:"name" xml:"Name"`
-	QueueInfo         *QueueInfoInput   `json:"queueInfo" xml:"QueueInfo"`
-	References        ContactReferences `json:"references" xml:"References"`
-	SegmentAttributes SegmentAttributes `json:"segmentAttributes" xml:"SegmentAttributes"`
-	SystemEndpoint    *Endpoint         `json:"systemEndpoint" xml:"SystemEndpoint"`
-	UserInfo          *UserInfo         `json:"userInfo" xml:"UserInfo"`
+	AdditionalRecipients *NullableAdditionalRecipients `json:"additionalRecipients" xml:"AdditionalRecipients"`
+	ContactId            string                        `json:"contactId" xml:"ContactId"`
+	CustomerEndpoint     *Endpoint                     `json:"customerEndpoint" xml:"CustomerEndpoint"`
+	Description          string                        `json:"description" xml:"Description"`
+	InstanceId           string                        `json:"instanceId" xml:"InstanceId"`
+	Name                 string                        `json:"name" xml:"Name"`
+	QueueInfo            *QueueInfoInput               `json:"queueInfo" xml:"QueueInfo"`
+	References           ContactReferences             `json:"references" xml:"References"`
+	SegmentAttributes    SegmentAttributes             `json:"segmentAttributes" xml:"SegmentAttributes"`
+	SystemEndpoint       *Endpoint                     `json:"systemEndpoint" xml:"SystemEndpoint"`
+	UserInfo             *UserInfo                     `json:"userInfo" xml:"UserInfo"`
 }
 
 type UpdateContactResponse struct {
@@ -7331,6 +8116,7 @@ type UpdateEmailAddressMetadataResponse struct {
 }
 
 type UpdateEvaluationFormRequest struct {
+	AIVersion                   string                                     `json:"aIVersion" xml:"AIVersion"`
 	AsDraft                     bool                                       `json:"asDraft" xml:"AsDraft"`
 	AutoEvaluationConfiguration *EvaluationFormAutoEvaluationConfiguration `json:"autoEvaluationConfiguration" xml:"AutoEvaluationConfiguration"`
 	ClientToken                 string                                     `json:"clientToken" xml:"ClientToken"`
@@ -7430,6 +8216,26 @@ type UpdateNotificationContentRequest struct {
 }
 
 type UpdateNotificationContentResponse struct {
+}
+
+type UpdateOutboundEmailContactMessageRequest struct {
+	ContactId    string                      `json:"contactId" xml:"ContactId"`
+	EmailMessage *UpdateOutboundEmailContent `json:"emailMessage" xml:"EmailMessage"`
+	InstanceId   string                      `json:"instanceId" xml:"InstanceId"`
+}
+
+type UpdateOutboundEmailContactMessageResponse struct {
+	ContactId string `json:"contactId" xml:"ContactId"`
+}
+
+type UpdateOutboundEmailContent struct {
+	MessageSourceType string                    `json:"messageSourceType" xml:"MessageSourceType"`
+	RawMessage        *UpdateOutboundRawMessage `json:"rawMessage" xml:"RawMessage"`
+}
+
+type UpdateOutboundRawMessage struct {
+	Body        string `json:"body" xml:"Body"`
+	ContentType string `json:"contentType" xml:"ContentType"`
 }
 
 type UpdateParticipantAuthenticationRequest struct {
@@ -7583,6 +8389,7 @@ type UpdateRuleRequest struct {
 }
 
 type UpdateSecurityProfileRequest struct {
+	AllowedAIAgents                      AllowedAIAgents                     `json:"allowedAIAgents" xml:"AllowedAIAgents"`
 	AllowedAccessControlHierarchyGroupId string                              `json:"allowedAccessControlHierarchyGroupId" xml:"AllowedAccessControlHierarchyGroupId"`
 	AllowedAccessControlTags             AllowedAccessControlTags            `json:"allowedAccessControlTags" xml:"AllowedAccessControlTags"`
 	AllowedFlowModules                   AllowedFlowModules                  `json:"allowedFlowModules" xml:"AllowedFlowModules"`
@@ -7597,45 +8404,48 @@ type UpdateSecurityProfileRequest struct {
 }
 
 type UpdateTaskTemplateRequest struct {
-	Constraints      *TaskTemplateConstraints `json:"constraints" xml:"Constraints"`
-	ContactFlowId    string                   `json:"contactFlowId" xml:"ContactFlowId"`
-	Defaults         *TaskTemplateDefaults    `json:"defaults" xml:"Defaults"`
-	Description      string                   `json:"description" xml:"Description"`
-	Fields           TaskTemplateFields       `json:"fields" xml:"Fields"`
-	InstanceId       string                   `json:"instanceId" xml:"InstanceId"`
-	Name             string                   `json:"name" xml:"Name"`
-	SelfAssignFlowId string                   `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
-	Status           string                   `json:"status" xml:"Status"`
-	TaskTemplateId   string                   `json:"taskTemplateId" xml:"TaskTemplateId"`
+	Constraints      *TaskTemplateConstraints  `json:"constraints" xml:"Constraints"`
+	ContactFlowId    string                    `json:"contactFlowId" xml:"ContactFlowId"`
+	ContactHooks     *TaskTemplateContactHooks `json:"contactHooks" xml:"ContactHooks"`
+	Defaults         *TaskTemplateDefaults     `json:"defaults" xml:"Defaults"`
+	Description      string                    `json:"description" xml:"Description"`
+	Fields           TaskTemplateFields        `json:"fields" xml:"Fields"`
+	InstanceId       string                    `json:"instanceId" xml:"InstanceId"`
+	Name             string                    `json:"name" xml:"Name"`
+	SelfAssignFlowId string                    `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
+	Status           string                    `json:"status" xml:"Status"`
+	TaskTemplateId   string                    `json:"taskTemplateId" xml:"TaskTemplateId"`
 }
 
 type UpdateTaskTemplateResponse struct {
-	Arn              string                   `json:"arn" xml:"Arn"`
-	Constraints      *TaskTemplateConstraints `json:"constraints" xml:"Constraints"`
-	ContactFlowId    string                   `json:"contactFlowId" xml:"ContactFlowId"`
-	CreatedTime      time.Time                `json:"createdTime" xml:"CreatedTime"`
-	Defaults         *TaskTemplateDefaults    `json:"defaults" xml:"Defaults"`
-	Description      string                   `json:"description" xml:"Description"`
-	Fields           TaskTemplateFields       `json:"fields" xml:"Fields"`
-	Id               string                   `json:"id" xml:"Id"`
-	InstanceId       string                   `json:"instanceId" xml:"InstanceId"`
-	LastModifiedTime time.Time                `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name             string                   `json:"name" xml:"Name"`
-	SelfAssignFlowId string                   `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
-	Status           string                   `json:"status" xml:"Status"`
+	Arn              string                    `json:"arn" xml:"Arn"`
+	Constraints      *TaskTemplateConstraints  `json:"constraints" xml:"Constraints"`
+	ContactFlowId    string                    `json:"contactFlowId" xml:"ContactFlowId"`
+	ContactHooks     *TaskTemplateContactHooks `json:"contactHooks" xml:"ContactHooks"`
+	CreatedTime      time.Time                 `json:"createdTime" xml:"CreatedTime"`
+	Defaults         *TaskTemplateDefaults     `json:"defaults" xml:"Defaults"`
+	Description      string                    `json:"description" xml:"Description"`
+	Fields           TaskTemplateFields        `json:"fields" xml:"Fields"`
+	Id               string                    `json:"id" xml:"Id"`
+	InstanceId       string                    `json:"instanceId" xml:"InstanceId"`
+	LastModifiedTime time.Time                 `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name             string                    `json:"name" xml:"Name"`
+	SelfAssignFlowId string                    `json:"selfAssignFlowId" xml:"SelfAssignFlowId"`
+	Status           string                    `json:"status" xml:"Status"`
 }
 
 type UpdateTestCaseRequest struct {
-	Content            string              `json:"content" xml:"Content"`
-	Description        string              `json:"description" xml:"Description"`
-	EntryPoint         *TestCaseEntryPoint `json:"entryPoint" xml:"EntryPoint"`
-	InitializationData string              `json:"initializationData" xml:"InitializationData"`
-	InstanceId         string              `json:"instanceId" xml:"InstanceId"`
-	LastModifiedRegion string              `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
-	LastModifiedTime   time.Time           `json:"lastModifiedTime" xml:"LastModifiedTime"`
-	Name               string              `json:"name" xml:"Name"`
-	Status             string              `json:"status" xml:"Status"`
-	TestCaseId         string              `json:"testCaseId" xml:"TestCaseId"`
+	Content                        string                          `json:"content" xml:"Content"`
+	Description                    string                          `json:"description" xml:"Description"`
+	EntryPoint                     *TestCaseEntryPoint             `json:"entryPoint" xml:"EntryPoint"`
+	InitializationData             string                          `json:"initializationData" xml:"InitializationData"`
+	InstanceId                     string                          `json:"instanceId" xml:"InstanceId"`
+	LastModifiedRegion             string                          `json:"lastModifiedRegion" xml:"LastModifiedRegion"`
+	LastModifiedTime               time.Time                       `json:"lastModifiedTime" xml:"LastModifiedTime"`
+	Name                           string                          `json:"name" xml:"Name"`
+	Status                         string                          `json:"status" xml:"Status"`
+	SyntheticCustomerConfiguration *SyntheticCustomerConfiguration `json:"syntheticCustomerConfiguration" xml:"SyntheticCustomerConfiguration"`
+	TestCaseId                     string                          `json:"testCaseId" xml:"TestCaseId"`
 }
 
 type UpdateTestCaseResponse struct {
@@ -7643,6 +8453,7 @@ type UpdateTestCaseResponse struct {
 
 type UpdateTrafficDistributionRequest struct {
 	AgentConfig     *AgentConfig     `json:"agentConfig" xml:"AgentConfig"`
+	ChannelsConfig  *ChannelsConfig  `json:"channelsConfig" xml:"ChannelsConfig"`
 	Id              string           `json:"id" xml:"Id"`
 	SignInConfig    *SignInConfig    `json:"signInConfig" xml:"SignInConfig"`
 	TelephonyConfig *TelephonyConfig `json:"telephonyConfig" xml:"TelephonyConfig"`
@@ -8047,9 +8858,10 @@ type VocabularySummary struct {
 }
 
 type VoiceCallEntryPointParameters struct {
-	DestinationPhoneNumber string `json:"destinationPhoneNumber" xml:"DestinationPhoneNumber"`
-	FlowId                 string `json:"flowId" xml:"FlowId"`
-	SourcePhoneNumber      string `json:"sourcePhoneNumber" xml:"SourcePhoneNumber"`
+	DestinationPhoneNumber     string                        `json:"destinationPhoneNumber" xml:"DestinationPhoneNumber"`
+	FlowId                     string                        `json:"flowId" xml:"FlowId"`
+	SourcePhoneNumber          string                        `json:"sourcePhoneNumber" xml:"SourcePhoneNumber"`
+	TranscriptionLanguageCodes TranscriptionLanguageCodeList `json:"transcriptionLanguageCodes" xml:"TranscriptionLanguageCodes"`
 }
 
 type VoiceEnhancementConfig struct {
@@ -8062,6 +8874,24 @@ type VoiceRecordingConfiguration struct {
 	VoiceRecordingTrack string `json:"voiceRecordingTrack" xml:"VoiceRecordingTrack"`
 }
 
+type VoicemailAnalysisReference struct {
+	Arn    string `json:"arn" xml:"Arn"`
+	Name   string `json:"name" xml:"Name"`
+	Status string `json:"status" xml:"Status"`
+	Value  string `json:"value" xml:"Value"`
+}
+
+type VoicemailInfo struct {
+	NumberOfVoicemails int32 `json:"numberOfVoicemails" xml:"NumberOfVoicemails"`
+}
+
+type VoicemailRecordingReference struct {
+	Arn    string `json:"arn" xml:"Arn"`
+	Name   string `json:"name" xml:"Name"`
+	Status string `json:"status" xml:"Status"`
+	Value  string `json:"value" xml:"Value"`
+}
+
 type WebNotificationContent struct {
 	Attributes *ContentAttributes `json:"attributes" xml:"Attributes"`
 	Type       string             `json:"type" xml:"Type"`
@@ -8072,6 +8902,11 @@ type WebNotificationSource struct {
 	SourceCampaign *SourceCampaign `json:"sourceCampaign" xml:"SourceCampaign"`
 }
 
+type Websocket struct {
+	ConnectionExpiry string `json:"connectionExpiry" xml:"ConnectionExpiry"`
+	Url              string `json:"url" xml:"Url"`
+}
+
 type WidgetDestination struct {
 	ProfileId string `json:"profileId" xml:"ProfileId"`
 	WidgetId  string `json:"widgetId" xml:"WidgetId"`
@@ -8080,6 +8915,12 @@ type WidgetDestination struct {
 type WisdomInfo struct {
 	AiAgents   AiAgents `json:"aiAgents" xml:"AiAgents"`
 	SessionArn string   `json:"sessionArn" xml:"SessionArn"`
+}
+
+type WorkloadTypeConcurrency struct {
+	Concurrency                  int32                         `json:"concurrency" xml:"Concurrency"`
+	CrossChannelWorkloadBehavior *CrossChannelWorkloadBehavior `json:"crossChannelWorkloadBehavior" xml:"CrossChannelWorkloadBehavior"`
+	WorkloadType                 string                        `json:"workloadType" xml:"WorkloadType"`
 }
 
 type Workspace struct {
@@ -8206,6 +9047,8 @@ type AiAgents []*AiAgentInfo
 
 type AliasConfigurationList []*AliasConfiguration
 
+type AllowedAIAgents []*AIAgent
+
 type AllowedExtensionsList []*AllowedExtension
 
 type AllowedFlowModules []*FlowModule
@@ -8214,15 +9057,49 @@ type AllowedMonitorCapabilities []string
 
 type AllowedUserActions []string
 
+type AnalyticsDashboardDefinitionList []*AnalyticsDashboardDefinition
+
+type AnalyticsDashboardSearchCriteriaList []*AnalyticsDashboardSearchCriteria
+
+type AnalyticsDashboardSummaryList []*AnalyticsDashboardSummary
+
+type AnalyticsDashboardWidgetList []*AnalyticsDashboardWidget
+
 type AnalyticsDataAssociationResults []*AnalyticsDataAssociationResult
+
+type AnalyticsDataSegmentList []*AnalyticsDataSegment
 
 type AnalyticsDataSetsResults []*AnalyticsDataSetsResult
 
+type AnalyticsFilterOptionList []*AnalyticsFilterOption
+
+type AnalyticsFilterSearchCriteriaList []*AnalyticsFilterSearchCriteria
+
+type AnalyticsMetricExpressionComponentsList []*AnalyticsMetricExpressionComponent
+
 type AnalyticsModes []string
+
+type AnalyticsTagFilterValueList []*AnalyticsTagFilterValue
+
+type AnalyticsWidgetDefinitionList []*AnalyticsWidgetDefinition
+
+type AnalyticsWidgetDoubleList []float64
+
+type AnalyticsWidgetGroupingList []*AnalyticsWidgetGrouping
+
+type AnalyticsWidgetMetricList []*AnalyticsWidgetMetric
+
+type AnalyticsWidgetSearchCriteriaList []*AnalyticsWidgetSearchCriteria
+
+type AnalyticsWidgetStringList []string
+
+type AnalyticsWidgetSummaryList []*AnalyticsWidgetSummary
 
 type ApplicationPermissions []string
 
 type Applications []*Application
+
+type ApproximateDriftedResourceCounts []*ApproximateDriftedResourceCount
 
 type AssociatedContactSummaryList []*AssociatedContactSummary
 
@@ -8248,6 +9125,8 @@ type AuthenticationProfileSummaryList []*AuthenticationProfileSummary
 
 type AutoAcceptConfigs []*AutoAcceptConfig
 
+type AutoEvaluationParticipantIdentifierList []string
+
 type AvailableFilterList []*AvailableFilter
 
 type AvailableNumbersList []*AvailableNumberSummary
@@ -8270,15 +9149,23 @@ type BatchUpdateDataTableValueSuccessResultList []*BatchUpdateDataTableValueSucc
 
 type CalculationComponentList []*CalculationComponent
 
+type CaseEntries []*CaseEntry
+
+type CategoriesAttributeOrConditionList []*CategoriesAttributeAndCondition
+
 type ChannelList []string
 
 type Channels []string
+
+type ChannelsDistributionList []*ChannelsDistribution
 
 type ChildHoursOfOperationsList []*HoursOfOperationsIdentifier
 
 type CommonAttributeOrConditionList []*CommonAttributeAndCondition
 
 type Conditions []*Condition
+
+type ConnectionTypeList []string
 
 type ContactDataRequestList []*ContactDataRequest
 
@@ -8287,6 +9174,8 @@ type ContactEvaluationAttributeConditionList []*ContactEvaluationAttributeCondit
 type ContactEvaluationAttributeOrConditionList []*ContactEvaluationAttributeAndCondition
 
 type ContactFields []string
+
+type ContactFlowAliasSummaryList []*ContactFlowAliasSummary
 
 type ContactFlowAttributeOrConditionList []*ContactFlowAttributeAndCondition
 
@@ -8309,6 +9198,12 @@ type ContactFlowSummaryList []*ContactFlowSummary
 type ContactFlowTypes []string
 
 type ContactFlowVersionSummaryList []*ContactFlowVersionSummary
+
+type ContactLensAnalyticsModeList []string
+
+type ContactLensRedactionEntitiesList []string
+
+type ContactLensSummaryModeList []string
 
 type ContactMetricResults []*ContactMetricResult
 
@@ -8384,6 +9279,8 @@ type EvaluationAnswerDataStringValueList []string
 
 type EvaluationAutomationRuleCategoryList []*EvaluationAutomationRuleCategory
 
+type EvaluationFormAIVersionSummaryList []*EvaluationFormAIVersionSummary
+
 type EvaluationFormItemEnablementConditionOperandList []interface{}
 
 type EvaluationFormItemEnablementSourceValueList []*EvaluationFormItemEnablementSourceValue
@@ -8413,6 +9310,10 @@ type EvaluationFormValidationFindingItemList []*EvaluationFormValidationFindingI
 type EvaluationFormValidationFindingList []*EvaluationFormValidationFinding
 
 type EvaluationFormVersionSummaryList []*EvaluationFormVersionSummary
+
+type EvaluationResolvedSourceList []*EvaluationResolvedSource
+
+type EvaluationResolvedSourceValueList []*EvaluationFormItemEnablementSourceValue
 
 type EvaluationReviewNotificationRecipientList []*EvaluationReviewNotificationRecipient
 
@@ -8494,6 +9395,8 @@ type IpCidrList []string
 
 type IsolatedRegionsList []string
 
+type LanguageLocales []string
+
 type LexBotConfigList []*LexBotConfig
 
 type LexBotsList []*LexBot
@@ -8522,6 +9425,8 @@ type MetricSearchSummaryList []*MetricDefinition
 
 type MetricSummaryList []*MetricSummary
 
+type MetricThresholdList []*MetricThreshold
+
 type MetricsV2 []*MetricV2
 
 type MonthDayList []int32
@@ -8539,6 +9444,8 @@ type NotificationSummaryList []*Notification
 type NumberValueList []float64
 
 type OperationalHours []*OperationalHour
+
+type OptionalEmailAddressRecipientList []*EmailAddressInfo
 
 type OriginsList []string
 
@@ -8654,9 +9561,13 @@ type ReferenceSummaryList []interface{}
 
 type ReferenceTypes []string
 
+type ReplicationFindingsList []*ReplicationFinding
+
 type ReplicationStatusSummaryList []*ReplicationStatusSummary
 
 type RequiredTaskTemplateFields []*RequiredFieldInfo
+
+type ResourceReplicationStatuses []*ResourceReplicationStatus
 
 type ResourceTypeList []string
 
@@ -8695,6 +9606,8 @@ type RuleSummaryList []*RuleSummary
 type RulesExtractionDefinitionIdentifierList []*RulesExtractionDefinitionIdentifier
 
 type RulesSearchConditionList []*RulesSearchCriteria
+
+type ScenarioKnownInputsList []*ScenarioKnownInput
 
 type SearchContactsAdditionalTimeRangeCriteriaList []*SearchContactsAdditionalTimeRangeCriteria
 
@@ -8784,6 +9697,8 @@ type TrafficDistributionGroupUserSummaryList []*TrafficDistributionGroupUserSumm
 
 type TranscriptCriteriaList []*TranscriptCriteria
 
+type TranscriptionLanguageCodeList []string
+
 type UseCaseSummaryList []*UseCase
 
 type UserDataHierarchyGroups []string
@@ -8830,6 +9745,8 @@ type VoiceEnhancementConfigs []*VoiceEnhancementConfig
 
 type WeekdayOccurrenceList []int32
 
+type WorkloadTypeConcurrencies []*WorkloadTypeConcurrency
+
 type WorkspaceAssociationSearchConditionList []*WorkspaceAssociationSearchCriteria
 
 type WorkspaceAssociationSearchSummaryList []*WorkspaceAssociationSearchSummary
@@ -8867,6 +9784,8 @@ type EmailHeaders map[string]string
 type EvaluationAnswersInputMap map[string]*EvaluationAnswerInput
 
 type EvaluationAnswersOutputMap map[string]*EvaluationAnswerOutput
+
+type EvaluationEnablementStatusMap map[string]string
 
 type EvaluationNotesMap map[string]*EvaluationNote
 

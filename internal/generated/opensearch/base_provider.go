@@ -23,6 +23,10 @@ func (b *BaseProvider) AddDirectQueryDataSource(ctx context.Context, input *AddD
 	return nil, fmt.Errorf("AddDirectQueryDataSource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AddReplicationPeer(ctx context.Context, input *AddReplicationPeerRequest) (*AddReplicationPeerResponse, error) {
+	return nil, fmt.Errorf("AddReplicationPeer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AddTags(ctx context.Context, input *AddTagsRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("AddTags: %w", ErrNotImplemented)
 }
@@ -35,6 +39,10 @@ func (b *BaseProvider) AssociatePackages(ctx context.Context, input *AssociatePa
 	return nil, fmt.Errorf("AssociatePackages: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AttachDataSource(ctx context.Context, input *AttachDataSourceRequest) (*AttachDataSourceResponse, error) {
+	return nil, fmt.Errorf("AttachDataSource: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AuthorizeVpcEndpointAccess(ctx context.Context, input *AuthorizeVpcEndpointAccessRequest) (*AuthorizeVpcEndpointAccessResponse, error) {
 	return nil, fmt.Errorf("AuthorizeVpcEndpointAccess: %w", ErrNotImplemented)
 }
@@ -43,8 +51,16 @@ func (b *BaseProvider) CancelDomainConfigChange(ctx context.Context, input *Canc
 	return nil, fmt.Errorf("CancelDomainConfigChange: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CancelIngestionJob(ctx context.Context, input *CancelIngestionJobRequest) (*CancelIngestionJobResponse, error) {
+	return nil, fmt.Errorf("CancelIngestionJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CancelServiceSoftwareUpdate(ctx context.Context, input *CancelServiceSoftwareUpdateRequest) (*CancelServiceSoftwareUpdateResponse, error) {
 	return nil, fmt.Errorf("CancelServiceSoftwareUpdate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CompareDomainConfiguration(ctx context.Context, input *CompareDomainConfigurationRequest) (*CompareDomainConfigurationResponse, error) {
+	return nil, fmt.Errorf("CompareDomainConfiguration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateApplication(ctx context.Context, input *CreateApplicationRequest) (*CreateApplicationResponse, error) {
@@ -57,6 +73,14 @@ func (b *BaseProvider) CreateDomain(ctx context.Context, input *CreateDomainRequ
 
 func (b *BaseProvider) CreateIndex(ctx context.Context, input *CreateIndexRequest) (*CreateIndexResponse, error) {
 	return nil, fmt.Errorf("CreateIndex: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateIngestionJob(ctx context.Context, input *CreateIngestionJobRequest) (*CreateIngestionJobResponse, error) {
+	return nil, fmt.Errorf("CreateIngestionJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateIngestionStream(ctx context.Context, input *CreateIngestionStreamRequest) (*CreateIngestionStreamResponse, error) {
+	return nil, fmt.Errorf("CreateIngestionStream: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateOutboundConnection(ctx context.Context, input *CreateOutboundConnectionRequest) (*CreateOutboundConnectionResponse, error) {
@@ -95,6 +119,10 @@ func (b *BaseProvider) DeleteIndex(ctx context.Context, input *DeleteIndexReques
 	return nil, fmt.Errorf("DeleteIndex: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteIngestionStream(ctx context.Context, input *DeleteIngestionStreamRequest) (*DeleteIngestionStreamResponse, error) {
+	return nil, fmt.Errorf("DeleteIngestionStream: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteOutboundConnection(ctx context.Context, input *DeleteOutboundConnectionRequest) (*DeleteOutboundConnectionResponse, error) {
 	return nil, fmt.Errorf("DeleteOutboundConnection: %w", ErrNotImplemented)
 }
@@ -109,6 +137,10 @@ func (b *BaseProvider) DeleteVpcEndpoint(ctx context.Context, input *DeleteVpcEn
 
 func (b *BaseProvider) DeregisterCapability(ctx context.Context, input *DeregisterCapabilityRequest) (*DeregisterCapabilityResponse, error) {
 	return nil, fmt.Errorf("DeregisterCapability: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDataSourceAttachment(ctx context.Context, input *DescribeDataSourceAttachmentRequest) (*DescribeDataSourceAttachmentResponse, error) {
+	return nil, fmt.Errorf("DescribeDataSourceAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeDomain(ctx context.Context, input *DescribeDomainRequest) (*DescribeDomainResponse, error) {
@@ -133,6 +165,10 @@ func (b *BaseProvider) DescribeDomainHealth(ctx context.Context, input *Describe
 
 func (b *BaseProvider) DescribeDomainNodes(ctx context.Context, input *DescribeDomainNodesRequest) (*DescribeDomainNodesResponse, error) {
 	return nil, fmt.Errorf("DescribeDomainNodes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDomainReplication(ctx context.Context, input *DescribeDomainReplicationRequest) (*DescribeDomainReplicationResponse, error) {
+	return nil, fmt.Errorf("DescribeDomainReplication: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeDomains(ctx context.Context, input *DescribeDomainsRequest) (*DescribeDomainsResponse, error) {
@@ -175,12 +211,20 @@ func (b *BaseProvider) DescribeVpcEndpoints(ctx context.Context, input *Describe
 	return nil, fmt.Errorf("DescribeVpcEndpoints: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DetachDataSource(ctx context.Context, input *DetachDataSourceRequest) (*DetachDataSourceResponse, error) {
+	return nil, fmt.Errorf("DetachDataSource: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DissociatePackage(ctx context.Context, input *DissociatePackageRequest) (*DissociatePackageResponse, error) {
 	return nil, fmt.Errorf("DissociatePackage: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DissociatePackages(ctx context.Context, input *DissociatePackagesRequest) (*DissociatePackagesResponse, error) {
 	return nil, fmt.Errorf("DissociatePackages: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) FailoverReplication(ctx context.Context, input *FailoverReplicationRequest) (*FailoverReplicationResponse, error) {
+	return nil, fmt.Errorf("FailoverReplication: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetApplication(ctx context.Context, input *GetApplicationRequest) (*GetApplicationResponse, error) {
@@ -215,6 +259,18 @@ func (b *BaseProvider) GetIndex(ctx context.Context, input *GetIndexRequest) (*G
 	return nil, fmt.Errorf("GetIndex: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetIngestionJob(ctx context.Context, input *GetIngestionJobRequest) (*GetIngestionJobResponse, error) {
+	return nil, fmt.Errorf("GetIngestionJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetIngestionStream(ctx context.Context, input *GetIngestionStreamRequest) (*GetIngestionStreamResponse, error) {
+	return nil, fmt.Errorf("GetIngestionStream: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetMigration(ctx context.Context, input *GetMigrationRequest) (*GetMigrationResponse, error) {
+	return nil, fmt.Errorf("GetMigration: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetPackageVersionHistory(ctx context.Context, input *GetPackageVersionHistoryRequest) (*GetPackageVersionHistoryResponse, error) {
 	return nil, fmt.Errorf("GetPackageVersionHistory: %w", ErrNotImplemented)
 }
@@ -227,8 +283,16 @@ func (b *BaseProvider) GetUpgradeStatus(ctx context.Context, input *GetUpgradeSt
 	return nil, fmt.Errorf("GetUpgradeStatus: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) InsightFeedback(ctx context.Context, input *InsightFeedbackRequest) (*InsightFeedbackResponse, error) {
+	return nil, fmt.Errorf("InsightFeedback: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListApplications(ctx context.Context, input *ListApplicationsRequest) (*ListApplicationsResponse, error) {
 	return nil, fmt.Errorf("ListApplications: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDataSourceAttachments(ctx context.Context, input *ListDataSourceAttachmentsRequest) (*ListDataSourceAttachmentsResponse, error) {
+	return nil, fmt.Errorf("ListDataSourceAttachments: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListDataSources(ctx context.Context, input *ListDataSourcesRequest) (*ListDataSourcesResponse, error) {
@@ -251,12 +315,24 @@ func (b *BaseProvider) ListDomainsForPackage(ctx context.Context, input *ListDom
 	return nil, fmt.Errorf("ListDomainsForPackage: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListIngestionJobs(ctx context.Context, input *ListIngestionJobsRequest) (*ListIngestionJobsResponse, error) {
+	return nil, fmt.Errorf("ListIngestionJobs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListIngestionStreams(ctx context.Context, input *ListIngestionStreamsRequest) (*ListIngestionStreamsResponse, error) {
+	return nil, fmt.Errorf("ListIngestionStreams: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListInsights(ctx context.Context, input *ListInsightsRequest) (*ListInsightsResponse, error) {
 	return nil, fmt.Errorf("ListInsights: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListInstanceTypeDetails(ctx context.Context, input *ListInstanceTypeDetailsRequest) (*ListInstanceTypeDetailsResponse, error) {
 	return nil, fmt.Errorf("ListInstanceTypeDetails: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListMigrations(ctx context.Context, input *ListMigrationsRequest) (*ListMigrationsResponse, error) {
+	return nil, fmt.Errorf("ListMigrations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListPackagesForDomain(ctx context.Context, input *ListPackagesForDomainRequest) (*ListPackagesForDomainResponse, error) {
@@ -303,6 +379,10 @@ func (b *BaseProvider) RejectInboundConnection(ctx context.Context, input *Rejec
 	return nil, fmt.Errorf("RejectInboundConnection: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RemoveReplicationPeer(ctx context.Context, input *RemoveReplicationPeerRequest) (*RemoveReplicationPeerResponse, error) {
+	return nil, fmt.Errorf("RemoveReplicationPeer: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RemoveTags(ctx context.Context, input *RemoveTagsRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("RemoveTags: %w", ErrNotImplemented)
 }
@@ -311,16 +391,32 @@ func (b *BaseProvider) RevokeVpcEndpointAccess(ctx context.Context, input *Revok
 	return nil, fmt.Errorf("RevokeVpcEndpointAccess: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RollbackServiceSoftwareUpdate(ctx context.Context, input *RollbackServiceSoftwareUpdateRequest) (*RollbackServiceSoftwareUpdateResponse, error) {
+	return nil, fmt.Errorf("RollbackServiceSoftwareUpdate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StartDomainMaintenance(ctx context.Context, input *StartDomainMaintenanceRequest) (*StartDomainMaintenanceResponse, error) {
 	return nil, fmt.Errorf("StartDomainMaintenance: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartMigration(ctx context.Context, input *StartMigrationRequest) (*StartMigrationResponse, error) {
+	return nil, fmt.Errorf("StartMigration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartServiceSoftwareUpdate(ctx context.Context, input *StartServiceSoftwareUpdateRequest) (*StartServiceSoftwareUpdateResponse, error) {
 	return nil, fmt.Errorf("StartServiceSoftwareUpdate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) SwitchoverReplication(ctx context.Context, input *SwitchoverReplicationRequest) (*SwitchoverReplicationResponse, error) {
+	return nil, fmt.Errorf("SwitchoverReplication: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateApplication(ctx context.Context, input *UpdateApplicationRequest) (*UpdateApplicationResponse, error) {
 	return nil, fmt.Errorf("UpdateApplication: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateClone(ctx context.Context, input *UpdateCloneRequest) (*UpdateCloneResponse, error) {
+	return nil, fmt.Errorf("UpdateClone: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateDataSource(ctx context.Context, input *UpdateDataSourceRequest) (*UpdateDataSourceResponse, error) {

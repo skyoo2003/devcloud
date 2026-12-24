@@ -15,12 +15,24 @@ func (b *BaseProvider) AddAssociation(ctx context.Context, input *AddAssociation
 	return nil, fmt.Errorf("AddAssociation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AddCandidate(ctx context.Context, input *AddCandidateRequest) (*AddCandidateResponse, error) {
+	return nil, fmt.Errorf("AddCandidate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AddInferenceGateway(ctx context.Context, input *AddInferenceGatewayRequest) (*AddInferenceGatewayResponse, error) {
+	return nil, fmt.Errorf("AddInferenceGateway: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AddTags(ctx context.Context, input *AddTagsInput) (*AddTagsOutput, error) {
 	return nil, fmt.Errorf("AddTags: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AssociateTrialComponent(ctx context.Context, input *AssociateTrialComponentRequest) (*AssociateTrialComponentResponse, error) {
 	return nil, fmt.Errorf("AssociateTrialComponent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) AttachClusterNodeNetworkInterface(ctx context.Context, input *AttachClusterNodeNetworkInterfaceRequest) (*AttachClusterNodeNetworkInterfaceResponse, error) {
+	return nil, fmt.Errorf("AttachClusterNodeNetworkInterface: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) AttachClusterNodeVolume(ctx context.Context, input *AttachClusterNodeVolumeRequest) (*AttachClusterNodeVolumeResponse, error) {
@@ -45,6 +57,18 @@ func (b *BaseProvider) BatchRebootClusterNodes(ctx context.Context, input *Batch
 
 func (b *BaseProvider) BatchReplaceClusterNodes(ctx context.Context, input *BatchReplaceClusterNodesRequest) (*BatchReplaceClusterNodesResponse, error) {
 	return nil, fmt.Errorf("BatchReplaceClusterNodes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAIBenchmarkJob(ctx context.Context, input *CreateAIBenchmarkJobRequest) (*CreateAIBenchmarkJobResponse, error) {
+	return nil, fmt.Errorf("CreateAIBenchmarkJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAIRecommendationJob(ctx context.Context, input *CreateAIRecommendationJobRequest) (*CreateAIRecommendationJobResponse, error) {
+	return nil, fmt.Errorf("CreateAIRecommendationJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateAIWorkloadConfig(ctx context.Context, input *CreateAIWorkloadConfigRequest) (*CreateAIWorkloadConfigResponse, error) {
+	return nil, fmt.Errorf("CreateAIWorkloadConfig: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateAction(ctx context.Context, input *CreateActionRequest) (*CreateActionResponse, error) {
@@ -77,6 +101,10 @@ func (b *BaseProvider) CreateAutoMLJobV2(ctx context.Context, input *CreateAutoM
 
 func (b *BaseProvider) CreateCluster(ctx context.Context, input *CreateClusterRequest) (*CreateClusterResponse, error) {
 	return nil, fmt.Errorf("CreateCluster: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateClusterExtension(ctx context.Context, input *CreateClusterExtensionRequest) (*CreateClusterExtensionResponse, error) {
+	return nil, fmt.Errorf("CreateClusterExtension: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateClusterSchedulerConfig(ctx context.Context, input *CreateClusterSchedulerConfigRequest) (*CreateClusterSchedulerConfigResponse, error) {
@@ -143,6 +171,10 @@ func (b *BaseProvider) CreateFlowDefinition(ctx context.Context, input *CreateFl
 	return nil, fmt.Errorf("CreateFlowDefinition: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateGlobalInferenceGateway(ctx context.Context, input *CreateGlobalInferenceGatewayRequest) (*CreateGlobalInferenceGatewayResponse, error) {
+	return nil, fmt.Errorf("CreateGlobalInferenceGateway: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateHub(ctx context.Context, input *CreateHubRequest) (*CreateHubResponse, error) {
 	return nil, fmt.Errorf("CreateHub: %w", ErrNotImplemented)
 }
@@ -183,8 +215,20 @@ func (b *BaseProvider) CreateInferenceRecommendationsJob(ctx context.Context, in
 	return nil, fmt.Errorf("CreateInferenceRecommendationsJob: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateInferenceRouter(ctx context.Context, input *CreateInferenceRouterInput) (*CreateInferenceRouterOutput, error) {
+	return nil, fmt.Errorf("CreateInferenceRouter: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateJob(ctx context.Context, input *CreateJobRequest) (*CreateJobResponse, error) {
+	return nil, fmt.Errorf("CreateJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateLabelingJob(ctx context.Context, input *CreateLabelingJobRequest) (*CreateLabelingJobResponse, error) {
 	return nil, fmt.Errorf("CreateLabelingJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateLeaderboard(ctx context.Context, input *CreateLeaderboardRequest) (*CreateLeaderboardResponse, error) {
+	return nil, fmt.Errorf("CreateLeaderboard: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateMlflowApp(ctx context.Context, input *CreateMlflowAppRequest) (*CreateMlflowAppResponse, error) {
@@ -213,6 +257,10 @@ func (b *BaseProvider) CreateModelCardExportJob(ctx context.Context, input *Crea
 
 func (b *BaseProvider) CreateModelExplainabilityJobDefinition(ctx context.Context, input *CreateModelExplainabilityJobDefinitionRequest) (*CreateModelExplainabilityJobDefinitionResponse, error) {
 	return nil, fmt.Errorf("CreateModelExplainabilityJobDefinition: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateModelMonitorConfig(ctx context.Context, input *CreateModelMonitorConfigRequest) (*CreateModelMonitorConfigResponse, error) {
+	return nil, fmt.Errorf("CreateModelMonitorConfig: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateModelPackage(ctx context.Context, input *CreateModelPackageInput) (*CreateModelPackageOutput, error) {
@@ -295,6 +343,10 @@ func (b *BaseProvider) CreateTrainingPlan(ctx context.Context, input *CreateTrai
 	return nil, fmt.Errorf("CreateTrainingPlan: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateTrainingSession(ctx context.Context, input *CreateTrainingSessionRequest) (*CreateTrainingSessionResponse, error) {
+	return nil, fmt.Errorf("CreateTrainingSession: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateTransformJob(ctx context.Context, input *CreateTransformJobRequest) (*CreateTransformJobResponse, error) {
 	return nil, fmt.Errorf("CreateTransformJob: %w", ErrNotImplemented)
 }
@@ -317,6 +369,18 @@ func (b *BaseProvider) CreateWorkforce(ctx context.Context, input *CreateWorkfor
 
 func (b *BaseProvider) CreateWorkteam(ctx context.Context, input *CreateWorkteamRequest) (*CreateWorkteamResponse, error) {
 	return nil, fmt.Errorf("CreateWorkteam: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAIBenchmarkJob(ctx context.Context, input *DeleteAIBenchmarkJobRequest) (*DeleteAIBenchmarkJobResponse, error) {
+	return nil, fmt.Errorf("DeleteAIBenchmarkJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAIRecommendationJob(ctx context.Context, input *DeleteAIRecommendationJobRequest) (*DeleteAIRecommendationJobResponse, error) {
+	return nil, fmt.Errorf("DeleteAIRecommendationJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteAIWorkloadConfig(ctx context.Context, input *DeleteAIWorkloadConfigRequest) (*DeleteAIWorkloadConfigResponse, error) {
+	return nil, fmt.Errorf("DeleteAIWorkloadConfig: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteAction(ctx context.Context, input *DeleteActionRequest) (*DeleteActionResponse, error) {
@@ -343,8 +407,16 @@ func (b *BaseProvider) DeleteAssociation(ctx context.Context, input *DeleteAssoc
 	return nil, fmt.Errorf("DeleteAssociation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteCandidate(ctx context.Context, input *DeleteCandidateRequest) (*DeleteCandidateResponse, error) {
+	return nil, fmt.Errorf("DeleteCandidate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteCluster(ctx context.Context, input *DeleteClusterRequest) (*DeleteClusterResponse, error) {
 	return nil, fmt.Errorf("DeleteCluster: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteClusterExtension(ctx context.Context, input *DeleteClusterExtensionRequest) (*DeleteClusterExtensionResponse, error) {
+	return nil, fmt.Errorf("DeleteClusterExtension: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteClusterSchedulerConfig(ctx context.Context, input *DeleteClusterSchedulerConfigRequest) (*SmithyUnit, error) {
@@ -395,6 +467,10 @@ func (b *BaseProvider) DeleteEndpointConfig(ctx context.Context, input *DeleteEn
 	return nil, fmt.Errorf("DeleteEndpointConfig: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteEndpointPolicy(ctx context.Context, input *DeleteEndpointPolicyRequest) (*DeleteEndpointPolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteEndpointPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteExperiment(ctx context.Context, input *DeleteExperimentRequest) (*DeleteExperimentResponse, error) {
 	return nil, fmt.Errorf("DeleteExperiment: %w", ErrNotImplemented)
 }
@@ -405,6 +481,10 @@ func (b *BaseProvider) DeleteFeatureGroup(ctx context.Context, input *DeleteFeat
 
 func (b *BaseProvider) DeleteFlowDefinition(ctx context.Context, input *DeleteFlowDefinitionRequest) (*DeleteFlowDefinitionResponse, error) {
 	return nil, fmt.Errorf("DeleteFlowDefinition: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteGlobalInferenceGateway(ctx context.Context, input *DeleteGlobalInferenceGatewayRequest) (*DeleteGlobalInferenceGatewayResponse, error) {
+	return nil, fmt.Errorf("DeleteGlobalInferenceGateway: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteHub(ctx context.Context, input *DeleteHubRequest) (*SmithyUnit, error) {
@@ -443,6 +523,18 @@ func (b *BaseProvider) DeleteInferenceExperiment(ctx context.Context, input *Del
 	return nil, fmt.Errorf("DeleteInferenceExperiment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteInferenceRouter(ctx context.Context, input *DeleteInferenceRouterInput) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteInferenceRouter: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteJob(ctx context.Context, input *DeleteJobRequest) (*DeleteJobResponse, error) {
+	return nil, fmt.Errorf("DeleteJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteLeaderboard(ctx context.Context, input *DeleteLeaderboardRequest) (*DeleteLeaderboardResponse, error) {
+	return nil, fmt.Errorf("DeleteLeaderboard: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteMlflowApp(ctx context.Context, input *DeleteMlflowAppRequest) (*DeleteMlflowAppResponse, error) {
 	return nil, fmt.Errorf("DeleteMlflowApp: %w", ErrNotImplemented)
 }
@@ -465,6 +557,10 @@ func (b *BaseProvider) DeleteModelCard(ctx context.Context, input *DeleteModelCa
 
 func (b *BaseProvider) DeleteModelExplainabilityJobDefinition(ctx context.Context, input *DeleteModelExplainabilityJobDefinitionRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteModelExplainabilityJobDefinition: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteModelMonitorConfig(ctx context.Context, input *DeleteModelMonitorConfigRequest) (*DeleteModelMonitorConfigResponse, error) {
+	return nil, fmt.Errorf("DeleteModelMonitorConfig: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteModelPackage(ctx context.Context, input *DeleteModelPackageInput) (*SmithyUnit, error) {
@@ -531,6 +627,10 @@ func (b *BaseProvider) DeleteTrainingJob(ctx context.Context, input *DeleteTrain
 	return nil, fmt.Errorf("DeleteTrainingJob: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteTrainingSession(ctx context.Context, input *DeleteTrainingSessionRequest) (*DeleteTrainingSessionResponse, error) {
+	return nil, fmt.Errorf("DeleteTrainingSession: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteTrial(ctx context.Context, input *DeleteTrialRequest) (*DeleteTrialResponse, error) {
 	return nil, fmt.Errorf("DeleteTrial: %w", ErrNotImplemented)
 }
@@ -553,6 +653,18 @@ func (b *BaseProvider) DeleteWorkteam(ctx context.Context, input *DeleteWorkteam
 
 func (b *BaseProvider) DeregisterDevices(ctx context.Context, input *DeregisterDevicesRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeregisterDevices: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAIBenchmarkJob(ctx context.Context, input *DescribeAIBenchmarkJobRequest) (*DescribeAIBenchmarkJobResponse, error) {
+	return nil, fmt.Errorf("DescribeAIBenchmarkJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAIRecommendationJob(ctx context.Context, input *DescribeAIRecommendationJobRequest) (*DescribeAIRecommendationJobResponse, error) {
+	return nil, fmt.Errorf("DescribeAIRecommendationJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeAIWorkloadConfig(ctx context.Context, input *DescribeAIWorkloadConfigRequest) (*DescribeAIWorkloadConfigResponse, error) {
+	return nil, fmt.Errorf("DescribeAIWorkloadConfig: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeAction(ctx context.Context, input *DescribeActionRequest) (*DescribeActionResponse, error) {
@@ -583,6 +695,10 @@ func (b *BaseProvider) DescribeAutoMLJobV2(ctx context.Context, input *DescribeA
 	return nil, fmt.Errorf("DescribeAutoMLJobV2: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeCapacityReservation(ctx context.Context, input *DescribeCapacityReservationRequest) (*DescribeCapacityReservationResponse, error) {
+	return nil, fmt.Errorf("DescribeCapacityReservation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeCluster(ctx context.Context, input *DescribeClusterRequest) (*DescribeClusterResponse, error) {
 	return nil, fmt.Errorf("DescribeCluster: %w", ErrNotImplemented)
 }
@@ -591,8 +707,16 @@ func (b *BaseProvider) DescribeClusterEvent(ctx context.Context, input *Describe
 	return nil, fmt.Errorf("DescribeClusterEvent: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeClusterExtension(ctx context.Context, input *DescribeClusterExtensionRequest) (*DescribeClusterExtensionResponse, error) {
+	return nil, fmt.Errorf("DescribeClusterExtension: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeClusterNode(ctx context.Context, input *DescribeClusterNodeRequest) (*DescribeClusterNodeResponse, error) {
 	return nil, fmt.Errorf("DescribeClusterNode: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeClusterOperation(ctx context.Context, input *DescribeClusterOperationRequest) (*DescribeClusterOperationResponse, error) {
+	return nil, fmt.Errorf("DescribeClusterOperation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeClusterSchedulerConfig(ctx context.Context, input *DescribeClusterSchedulerConfigRequest) (*DescribeClusterSchedulerConfigResponse, error) {
@@ -663,6 +787,10 @@ func (b *BaseProvider) DescribeFlowDefinition(ctx context.Context, input *Descri
 	return nil, fmt.Errorf("DescribeFlowDefinition: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeGlobalInferenceGateway(ctx context.Context, input *DescribeGlobalInferenceGatewayRequest) (*DescribeGlobalInferenceGatewayResponse, error) {
+	return nil, fmt.Errorf("DescribeGlobalInferenceGateway: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeHub(ctx context.Context, input *DescribeHubRequest) (*DescribeHubResponse, error) {
 	return nil, fmt.Errorf("DescribeHub: %w", ErrNotImplemented)
 }
@@ -697,6 +825,18 @@ func (b *BaseProvider) DescribeInferenceExperiment(ctx context.Context, input *D
 
 func (b *BaseProvider) DescribeInferenceRecommendationsJob(ctx context.Context, input *DescribeInferenceRecommendationsJobRequest) (*DescribeInferenceRecommendationsJobResponse, error) {
 	return nil, fmt.Errorf("DescribeInferenceRecommendationsJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeInferenceRouter(ctx context.Context, input *DescribeInferenceRouterInput) (*DescribeInferenceRouterOutput, error) {
+	return nil, fmt.Errorf("DescribeInferenceRouter: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeJob(ctx context.Context, input *DescribeJobRequest) (*DescribeJobResponse, error) {
+	return nil, fmt.Errorf("DescribeJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeJobSchemaVersion(ctx context.Context, input *DescribeJobSchemaVersionRequest) (*DescribeJobSchemaVersionResponse, error) {
+	return nil, fmt.Errorf("DescribeJobSchemaVersion: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeLabelingJob(ctx context.Context, input *DescribeLabelingJobRequest) (*DescribeLabelingJobResponse, error) {
@@ -791,6 +931,10 @@ func (b *BaseProvider) DescribeReservedCapacity(ctx context.Context, input *Desc
 	return nil, fmt.Errorf("DescribeReservedCapacity: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeResourceAssociations(ctx context.Context, input *DescribeResourceAssociationsRequest) (*DescribeResourceAssociationsResponse, error) {
+	return nil, fmt.Errorf("DescribeResourceAssociations: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeSpace(ctx context.Context, input *DescribeSpaceRequest) (*DescribeSpaceResponse, error) {
 	return nil, fmt.Errorf("DescribeSpace: %w", ErrNotImplemented)
 }
@@ -813,6 +957,10 @@ func (b *BaseProvider) DescribeTrainingPlan(ctx context.Context, input *Describe
 
 func (b *BaseProvider) DescribeTrainingPlanExtensionHistory(ctx context.Context, input *DescribeTrainingPlanExtensionHistoryRequest) (*DescribeTrainingPlanExtensionHistoryResponse, error) {
 	return nil, fmt.Errorf("DescribeTrainingPlanExtensionHistory: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeTrainingSession(ctx context.Context, input *DescribeTrainingSessionRequest) (*DescribeTrainingSessionResponse, error) {
+	return nil, fmt.Errorf("DescribeTrainingSession: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeTransformJob(ctx context.Context, input *DescribeTransformJobRequest) (*DescribeTransformJobResponse, error) {
@@ -859,12 +1007,36 @@ func (b *BaseProvider) ExtendTrainingPlan(ctx context.Context, input *ExtendTrai
 	return nil, fmt.Errorf("ExtendTrainingPlan: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetCandidate(ctx context.Context, input *GetCandidateRequest) (*GetCandidateResponse, error) {
+	return nil, fmt.Errorf("GetCandidate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetCapacityReservationUsage(ctx context.Context, input *GetCapacityReservationUsageRequest) (*GetCapacityReservationUsageResponse, error) {
+	return nil, fmt.Errorf("GetCapacityReservationUsage: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetDeviceFleetReport(ctx context.Context, input *GetDeviceFleetReportRequest) (*GetDeviceFleetReportResponse, error) {
 	return nil, fmt.Errorf("GetDeviceFleetReport: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetEndpointPolicy(ctx context.Context, input *GetEndpointPolicyRequest) (*GetEndpointPolicyResponse, error) {
+	return nil, fmt.Errorf("GetEndpointPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetLeaderboard(ctx context.Context, input *GetLeaderboardRequest) (*GetLeaderboardResponse, error) {
+	return nil, fmt.Errorf("GetLeaderboard: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetLineageGroupPolicy(ctx context.Context, input *GetLineageGroupPolicyRequest) (*GetLineageGroupPolicyResponse, error) {
 	return nil, fmt.Errorf("GetLineageGroupPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetModelMonitorConfig(ctx context.Context, input *GetModelMonitorConfigRequest) (*GetModelMonitorConfigResponse, error) {
+	return nil, fmt.Errorf("GetModelMonitorConfig: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetModelMonitorExecution(ctx context.Context, input *GetModelMonitorExecutionRequest) (*GetModelMonitorExecutionResponse, error) {
+	return nil, fmt.Errorf("GetModelMonitorExecution: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetModelPackageGroupPolicy(ctx context.Context, input *GetModelPackageGroupPolicyInput) (*GetModelPackageGroupPolicyOutput, error) {
@@ -885,6 +1057,18 @@ func (b *BaseProvider) GetSearchSuggestions(ctx context.Context, input *GetSearc
 
 func (b *BaseProvider) ImportHubContent(ctx context.Context, input *ImportHubContentRequest) (*ImportHubContentResponse, error) {
 	return nil, fmt.Errorf("ImportHubContent: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAIBenchmarkJobs(ctx context.Context, input *ListAIBenchmarkJobsRequest) (*ListAIBenchmarkJobsResponse, error) {
+	return nil, fmt.Errorf("ListAIBenchmarkJobs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAIRecommendationJobs(ctx context.Context, input *ListAIRecommendationJobsRequest) (*ListAIRecommendationJobsResponse, error) {
+	return nil, fmt.Errorf("ListAIRecommendationJobs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListAIWorkloadConfigs(ctx context.Context, input *ListAIWorkloadConfigsRequest) (*ListAIWorkloadConfigsResponse, error) {
+	return nil, fmt.Errorf("ListAIWorkloadConfigs: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListActions(ctx context.Context, input *ListActionsRequest) (*ListActionsResponse, error) {
@@ -919,16 +1103,36 @@ func (b *BaseProvider) ListAutoMLJobs(ctx context.Context, input *ListAutoMLJobs
 	return nil, fmt.Errorf("ListAutoMLJobs: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListCandidates(ctx context.Context, input *ListCandidatesRequest) (*ListCandidatesResponse, error) {
+	return nil, fmt.Errorf("ListCandidates: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListCandidatesForAutoMLJob(ctx context.Context, input *ListCandidatesForAutoMLJobRequest) (*ListCandidatesForAutoMLJobResponse, error) {
 	return nil, fmt.Errorf("ListCandidatesForAutoMLJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCapacityReservations(ctx context.Context, input *ListCapacityReservationsRequest) (*ListCapacityReservationsResponse, error) {
+	return nil, fmt.Errorf("ListCapacityReservations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListClusterEvents(ctx context.Context, input *ListClusterEventsRequest) (*ListClusterEventsResponse, error) {
 	return nil, fmt.Errorf("ListClusterEvents: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListClusterExtensionVersions(ctx context.Context, input *ListClusterExtensionVersionsRequest) (*ListClusterExtensionVersionsResponse, error) {
+	return nil, fmt.Errorf("ListClusterExtensionVersions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListClusterExtensions(ctx context.Context, input *ListClusterExtensionsRequest) (*ListClusterExtensionsResponse, error) {
+	return nil, fmt.Errorf("ListClusterExtensions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListClusterNodes(ctx context.Context, input *ListClusterNodesRequest) (*ListClusterNodesResponse, error) {
 	return nil, fmt.Errorf("ListClusterNodes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListClusterOperations(ctx context.Context, input *ListClusterOperationsRequest) (*ListClusterOperationsResponse, error) {
+	return nil, fmt.Errorf("ListClusterOperations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListClusterSchedulerConfigs(ctx context.Context, input *ListClusterSchedulerConfigsRequest) (*ListClusterSchedulerConfigsResponse, error) {
@@ -999,6 +1203,10 @@ func (b *BaseProvider) ListFlowDefinitions(ctx context.Context, input *ListFlowD
 	return nil, fmt.Errorf("ListFlowDefinitions: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListGlobalInferenceGateways(ctx context.Context, input *ListGlobalInferenceGatewaysRequest) (*ListGlobalInferenceGatewaysResponse, error) {
+	return nil, fmt.Errorf("ListGlobalInferenceGateways: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListHubContentVersions(ctx context.Context, input *ListHubContentVersionsRequest) (*ListHubContentVersionsResponse, error) {
 	return nil, fmt.Errorf("ListHubContentVersions: %w", ErrNotImplemented)
 }
@@ -1035,6 +1243,10 @@ func (b *BaseProvider) ListInferenceExperiments(ctx context.Context, input *List
 	return nil, fmt.Errorf("ListInferenceExperiments: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListInferenceGateways(ctx context.Context, input *ListInferenceGatewaysRequest) (*ListInferenceGatewaysResponse, error) {
+	return nil, fmt.Errorf("ListInferenceGateways: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListInferenceRecommendationsJobSteps(ctx context.Context, input *ListInferenceRecommendationsJobStepsRequest) (*ListInferenceRecommendationsJobStepsResponse, error) {
 	return nil, fmt.Errorf("ListInferenceRecommendationsJobSteps: %w", ErrNotImplemented)
 }
@@ -1043,12 +1255,28 @@ func (b *BaseProvider) ListInferenceRecommendationsJobs(ctx context.Context, inp
 	return nil, fmt.Errorf("ListInferenceRecommendationsJobs: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListInferenceRouters(ctx context.Context, input *ListInferenceRoutersInput) (*ListInferenceRoutersOutput, error) {
+	return nil, fmt.Errorf("ListInferenceRouters: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListJobSchemaVersions(ctx context.Context, input *ListJobSchemaVersionsRequest) (*ListJobSchemaVersionsResponse, error) {
+	return nil, fmt.Errorf("ListJobSchemaVersions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListJobs(ctx context.Context, input *ListJobsRequest) (*ListJobsResponse, error) {
+	return nil, fmt.Errorf("ListJobs: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListLabelingJobs(ctx context.Context, input *ListLabelingJobsRequest) (*ListLabelingJobsResponse, error) {
 	return nil, fmt.Errorf("ListLabelingJobs: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListLabelingJobsForWorkteam(ctx context.Context, input *ListLabelingJobsForWorkteamRequest) (*ListLabelingJobsForWorkteamResponse, error) {
 	return nil, fmt.Errorf("ListLabelingJobsForWorkteam: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListLeaderboards(ctx context.Context, input *ListLeaderboardsRequest) (*ListLeaderboardsResponse, error) {
+	return nil, fmt.Errorf("ListLeaderboards: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListLineageGroups(ctx context.Context, input *ListLineageGroupsRequest) (*ListLineageGroupsResponse, error) {
@@ -1085,6 +1313,14 @@ func (b *BaseProvider) ListModelExplainabilityJobDefinitions(ctx context.Context
 
 func (b *BaseProvider) ListModelMetadata(ctx context.Context, input *ListModelMetadataRequest) (*ListModelMetadataResponse, error) {
 	return nil, fmt.Errorf("ListModelMetadata: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListModelMonitorConfigs(ctx context.Context, input *ListModelMonitorConfigsRequest) (*ListModelMonitorConfigsResponse, error) {
+	return nil, fmt.Errorf("ListModelMonitorConfigs: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListModelMonitorExecutions(ctx context.Context, input *ListModelMonitorExecutionsRequest) (*ListModelMonitorExecutionsResponse, error) {
+	return nil, fmt.Errorf("ListModelMonitorExecutions: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListModelPackageGroups(ctx context.Context, input *ListModelPackageGroupsInput) (*ListModelPackageGroupsOutput, error) {
@@ -1199,6 +1435,10 @@ func (b *BaseProvider) ListTrainingPlans(ctx context.Context, input *ListTrainin
 	return nil, fmt.Errorf("ListTrainingPlans: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListTrainingSessions(ctx context.Context, input *ListTrainingSessionsRequest) (*ListTrainingSessionsResponse, error) {
+	return nil, fmt.Errorf("ListTrainingSessions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTransformJobs(ctx context.Context, input *ListTransformJobsRequest) (*ListTransformJobsResponse, error) {
 	return nil, fmt.Errorf("ListTransformJobs: %w", ErrNotImplemented)
 }
@@ -1227,6 +1467,14 @@ func (b *BaseProvider) ListWorkteams(ctx context.Context, input *ListWorkteamsRe
 	return nil, fmt.Errorf("ListWorkteams: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) MoveClusterNodes(ctx context.Context, input *MoveClusterNodesRequest) (*MoveClusterNodesResponse, error) {
+	return nil, fmt.Errorf("MoveClusterNodes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutEndpointPolicy(ctx context.Context, input *PutEndpointPolicyRequest) (*PutEndpointPolicyResponse, error) {
+	return nil, fmt.Errorf("PutEndpointPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutModelPackageGroupPolicy(ctx context.Context, input *PutModelPackageGroupPolicyInput) (*PutModelPackageGroupPolicyOutput, error) {
 	return nil, fmt.Errorf("PutModelPackageGroupPolicy: %w", ErrNotImplemented)
 }
@@ -1237,6 +1485,10 @@ func (b *BaseProvider) QueryLineage(ctx context.Context, input *QueryLineageRequ
 
 func (b *BaseProvider) RegisterDevices(ctx context.Context, input *RegisterDevicesRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("RegisterDevices: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RemoveInferenceGateway(ctx context.Context, input *RemoveInferenceGatewayRequest) (*RemoveInferenceGatewayResponse, error) {
+	return nil, fmt.Errorf("RemoveInferenceGateway: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RenderUiTemplate(ctx context.Context, input *RenderUiTemplateRequest) (*RenderUiTemplateResponse, error) {
@@ -1261,6 +1513,10 @@ func (b *BaseProvider) SendPipelineExecutionStepFailure(ctx context.Context, inp
 
 func (b *BaseProvider) SendPipelineExecutionStepSuccess(ctx context.Context, input *SendPipelineExecutionStepSuccessRequest) (*SendPipelineExecutionStepSuccessResponse, error) {
 	return nil, fmt.Errorf("SendPipelineExecutionStepSuccess: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartClusterHealthCheck(ctx context.Context, input *StartClusterHealthCheckRequest) (*StartClusterHealthCheckResponse, error) {
+	return nil, fmt.Errorf("StartClusterHealthCheck: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StartEdgeDeploymentStage(ctx context.Context, input *StartEdgeDeploymentStageRequest) (*SmithyUnit, error) {
@@ -1291,6 +1547,14 @@ func (b *BaseProvider) StartSession(ctx context.Context, input *StartSessionRequ
 	return nil, fmt.Errorf("StartSession: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StopAIBenchmarkJob(ctx context.Context, input *StopAIBenchmarkJobRequest) (*StopAIBenchmarkJobResponse, error) {
+	return nil, fmt.Errorf("StopAIBenchmarkJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopAIRecommendationJob(ctx context.Context, input *StopAIRecommendationJobRequest) (*StopAIRecommendationJobResponse, error) {
+	return nil, fmt.Errorf("StopAIRecommendationJob: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StopAutoMLJob(ctx context.Context, input *StopAutoMLJobRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("StopAutoMLJob: %w", ErrNotImplemented)
 }
@@ -1317,6 +1581,10 @@ func (b *BaseProvider) StopInferenceExperiment(ctx context.Context, input *StopI
 
 func (b *BaseProvider) StopInferenceRecommendationsJob(ctx context.Context, input *StopInferenceRecommendationsJobRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("StopInferenceRecommendationsJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StopJob(ctx context.Context, input *StopJobRequest) (*StopJobResponse, error) {
+	return nil, fmt.Errorf("StopJob: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StopLabelingJob(ctx context.Context, input *StopLabelingJobRequest) (*SmithyUnit, error) {
@@ -1351,6 +1619,10 @@ func (b *BaseProvider) StopTrainingJob(ctx context.Context, input *StopTrainingJ
 	return nil, fmt.Errorf("StopTrainingJob: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) StopTrainingSession(ctx context.Context, input *StopTrainingSessionRequest) (*StopTrainingSessionResponse, error) {
+	return nil, fmt.Errorf("StopTrainingSession: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) StopTransformJob(ctx context.Context, input *StopTransformJobRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("StopTransformJob: %w", ErrNotImplemented)
 }
@@ -1369,6 +1641,10 @@ func (b *BaseProvider) UpdateArtifact(ctx context.Context, input *UpdateArtifact
 
 func (b *BaseProvider) UpdateCluster(ctx context.Context, input *UpdateClusterRequest) (*UpdateClusterResponse, error) {
 	return nil, fmt.Errorf("UpdateCluster: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateClusterExtension(ctx context.Context, input *UpdateClusterExtensionRequest) (*UpdateClusterExtensionResponse, error) {
+	return nil, fmt.Errorf("UpdateClusterExtension: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateClusterSchedulerConfig(ctx context.Context, input *UpdateClusterSchedulerConfigRequest) (*UpdateClusterSchedulerConfigResponse, error) {
@@ -1423,6 +1699,10 @@ func (b *BaseProvider) UpdateFeatureMetadata(ctx context.Context, input *UpdateF
 	return nil, fmt.Errorf("UpdateFeatureMetadata: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateGlobalInferenceGateway(ctx context.Context, input *UpdateGlobalInferenceGatewayRequest) (*UpdateGlobalInferenceGatewayResponse, error) {
+	return nil, fmt.Errorf("UpdateGlobalInferenceGateway: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateHub(ctx context.Context, input *UpdateHubRequest) (*UpdateHubResponse, error) {
 	return nil, fmt.Errorf("UpdateHub: %w", ErrNotImplemented)
 }
@@ -1455,6 +1735,10 @@ func (b *BaseProvider) UpdateInferenceExperiment(ctx context.Context, input *Upd
 	return nil, fmt.Errorf("UpdateInferenceExperiment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateInferenceRouter(ctx context.Context, input *UpdateInferenceRouterInput) (*UpdateInferenceRouterOutput, error) {
+	return nil, fmt.Errorf("UpdateInferenceRouter: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateMlflowApp(ctx context.Context, input *UpdateMlflowAppRequest) (*UpdateMlflowAppResponse, error) {
 	return nil, fmt.Errorf("UpdateMlflowApp: %w", ErrNotImplemented)
 }
@@ -1465,6 +1749,10 @@ func (b *BaseProvider) UpdateMlflowTrackingServer(ctx context.Context, input *Up
 
 func (b *BaseProvider) UpdateModelCard(ctx context.Context, input *UpdateModelCardRequest) (*UpdateModelCardResponse, error) {
 	return nil, fmt.Errorf("UpdateModelCard: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateModelMonitorConfig(ctx context.Context, input *UpdateModelMonitorConfigRequest) (*UpdateModelMonitorConfigResponse, error) {
+	return nil, fmt.Errorf("UpdateModelMonitorConfig: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateModelPackage(ctx context.Context, input *UpdateModelPackageInput) (*UpdateModelPackageOutput, error) {
@@ -1513,6 +1801,10 @@ func (b *BaseProvider) UpdateSpace(ctx context.Context, input *UpdateSpaceReques
 
 func (b *BaseProvider) UpdateTrainingJob(ctx context.Context, input *UpdateTrainingJobRequest) (*UpdateTrainingJobResponse, error) {
 	return nil, fmt.Errorf("UpdateTrainingJob: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateTrainingPlan(ctx context.Context, input *UpdateTrainingPlanRequest) (*UpdateTrainingPlanResponse, error) {
+	return nil, fmt.Errorf("UpdateTrainingPlan: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateTrial(ctx context.Context, input *UpdateTrialRequest) (*UpdateTrialResponse, error) {

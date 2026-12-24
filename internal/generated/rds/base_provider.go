@@ -11,6 +11,10 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AddDBClusterToDBClusterGroup(ctx context.Context, input *AddDBClusterToDBClusterGroupMessage) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("AddDBClusterToDBClusterGroup: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AddRoleToDBCluster(ctx context.Context, input *AddRoleToDBClusterMessage) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("AddRoleToDBCluster: %w", ErrNotImplemented)
 }
@@ -37,6 +41,10 @@ func (b *BaseProvider) AuthorizeDBSecurityGroupIngress(ctx context.Context, inpu
 
 func (b *BaseProvider) BacktrackDBCluster(ctx context.Context, input *BacktrackDBClusterMessage) (*DBClusterBacktrack, error) {
 	return nil, fmt.Errorf("BacktrackDBCluster: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CancelDBCapacityReservation(ctx context.Context, input *CancelDBCapacityReservationRequest) (*CancelDBCapacityReservationResponse, error) {
+	return nil, fmt.Errorf("CancelDBCapacityReservation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CancelExportTask(ctx context.Context, input *CancelExportTaskMessage) (*ExportTask, error) {
@@ -67,8 +75,16 @@ func (b *BaseProvider) CreateBlueGreenDeployment(ctx context.Context, input *Cre
 	return nil, fmt.Errorf("CreateBlueGreenDeployment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateBranch(ctx context.Context, input *CreateBranchMessage) (*CreateBranchResult, error) {
+	return nil, fmt.Errorf("CreateBranch: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateCustomDBEngineVersion(ctx context.Context, input *CreateCustomDBEngineVersionMessage) (*DBEngineVersion, error) {
 	return nil, fmt.Errorf("CreateCustomDBEngineVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateDBCapacityReservation(ctx context.Context, input *CreateDBCapacityReservationRequest) (*CreateDBCapacityReservationResponse, error) {
+	return nil, fmt.Errorf("CreateDBCapacityReservation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateDBCluster(ctx context.Context, input *CreateDBClusterMessage) (*CreateDBClusterResult, error) {
@@ -77,6 +93,14 @@ func (b *BaseProvider) CreateDBCluster(ctx context.Context, input *CreateDBClust
 
 func (b *BaseProvider) CreateDBClusterEndpoint(ctx context.Context, input *CreateDBClusterEndpointMessage) (*DBClusterEndpoint, error) {
 	return nil, fmt.Errorf("CreateDBClusterEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateDBClusterGroup(ctx context.Context, input *CreateDBClusterGroupMessage) (*CreateDBClusterGroupResult, error) {
+	return nil, fmt.Errorf("CreateDBClusterGroup: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateDBClusterGroupSnapshot(ctx context.Context, input *CreateDBClusterGroupSnapshotMessage) (*CreateDBClusterGroupSnapshotResult, error) {
+	return nil, fmt.Errorf("CreateDBClusterGroupSnapshot: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateDBClusterParameterGroup(ctx context.Context, input *CreateDBClusterParameterGroupMessage) (*CreateDBClusterParameterGroupResult, error) {
@@ -123,6 +147,10 @@ func (b *BaseProvider) CreateDBSubnetGroup(ctx context.Context, input *CreateDBS
 	return nil, fmt.Errorf("CreateDBSubnetGroup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateDataGroup(ctx context.Context, input *CreateDataGroupMessage) (*CreateDataGroupResult, error) {
+	return nil, fmt.Errorf("CreateDataGroup: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateEventSubscription(ctx context.Context, input *CreateEventSubscriptionMessage) (*CreateEventSubscriptionResult, error) {
 	return nil, fmt.Errorf("CreateEventSubscription: %w", ErrNotImplemented)
 }
@@ -147,6 +175,10 @@ func (b *BaseProvider) DeleteBlueGreenDeployment(ctx context.Context, input *Del
 	return nil, fmt.Errorf("DeleteBlueGreenDeployment: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteBranch(ctx context.Context, input *DeleteBranchMessage) (*DeleteBranchResult, error) {
+	return nil, fmt.Errorf("DeleteBranch: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteCustomDBEngineVersion(ctx context.Context, input *DeleteCustomDBEngineVersionMessage) (*DBEngineVersion, error) {
 	return nil, fmt.Errorf("DeleteCustomDBEngineVersion: %w", ErrNotImplemented)
 }
@@ -161,6 +193,18 @@ func (b *BaseProvider) DeleteDBClusterAutomatedBackup(ctx context.Context, input
 
 func (b *BaseProvider) DeleteDBClusterEndpoint(ctx context.Context, input *DeleteDBClusterEndpointMessage) (*DBClusterEndpoint, error) {
 	return nil, fmt.Errorf("DeleteDBClusterEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDBClusterGroup(ctx context.Context, input *DeleteDBClusterGroupMessage) (*DeleteDBClusterGroupResult, error) {
+	return nil, fmt.Errorf("DeleteDBClusterGroup: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDBClusterGroupAutomatedBackup(ctx context.Context, input *DeleteDBClusterGroupAutomatedBackupMessage) (*DeleteDBClusterGroupAutomatedBackupResult, error) {
+	return nil, fmt.Errorf("DeleteDBClusterGroupAutomatedBackup: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDBClusterGroupSnapshot(ctx context.Context, input *DeleteDBClusterGroupSnapshotMessage) (*DeleteDBClusterGroupSnapshotResult, error) {
+	return nil, fmt.Errorf("DeleteDBClusterGroupSnapshot: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteDBClusterParameterGroup(ctx context.Context, input *DeleteDBClusterParameterGroupMessage) (*SmithyUnit, error) {
@@ -207,6 +251,10 @@ func (b *BaseProvider) DeleteDBSubnetGroup(ctx context.Context, input *DeleteDBS
 	return nil, fmt.Errorf("DeleteDBSubnetGroup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteDataGroup(ctx context.Context, input *DeleteDataGroupMessage) (*DeleteDataGroupResult, error) {
+	return nil, fmt.Errorf("DeleteDataGroup: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteEventSubscription(ctx context.Context, input *DeleteEventSubscriptionMessage) (*DeleteEventSubscriptionResult, error) {
 	return nil, fmt.Errorf("DeleteEventSubscription: %w", ErrNotImplemented)
 }
@@ -239,8 +287,16 @@ func (b *BaseProvider) DescribeBlueGreenDeployments(ctx context.Context, input *
 	return nil, fmt.Errorf("DescribeBlueGreenDeployments: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeBranches(ctx context.Context, input *DescribeBranchesMessage) (*DescribeBranchesResponse, error) {
+	return nil, fmt.Errorf("DescribeBranches: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeCertificates(ctx context.Context, input *DescribeCertificatesMessage) (*CertificateMessage, error) {
 	return nil, fmt.Errorf("DescribeCertificates: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDBCapacityReservations(ctx context.Context, input *DescribeDBCapacityReservationsRequest) (*DescribeDBCapacityReservationsResponse, error) {
+	return nil, fmt.Errorf("DescribeDBCapacityReservations: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeDBClusterAutomatedBackups(ctx context.Context, input *DescribeDBClusterAutomatedBackupsMessage) (*DBClusterAutomatedBackupMessage, error) {
@@ -255,6 +311,22 @@ func (b *BaseProvider) DescribeDBClusterEndpoints(ctx context.Context, input *De
 	return nil, fmt.Errorf("DescribeDBClusterEndpoints: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeDBClusterGroupAutomatedBackupMembers(ctx context.Context, input *DescribeDBClusterGroupAutomatedBackupMembersMessage) (*DescribeDBClusterGroupAutomatedBackupMembersResponse, error) {
+	return nil, fmt.Errorf("DescribeDBClusterGroupAutomatedBackupMembers: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDBClusterGroupAutomatedBackups(ctx context.Context, input *DescribeDBClusterGroupAutomatedBackupsMessage) (*DescribeDBClusterGroupAutomatedBackupsResponse, error) {
+	return nil, fmt.Errorf("DescribeDBClusterGroupAutomatedBackups: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDBClusterGroupSnapshots(ctx context.Context, input *DescribeDBClusterGroupSnapshotsMessage) (*DescribeDBClusterGroupSnapshotsResponse, error) {
+	return nil, fmt.Errorf("DescribeDBClusterGroupSnapshots: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDBClusterGroups(ctx context.Context, input *DescribeDBClusterGroupsMessage) (*DescribeDBClusterGroupsResponse, error) {
+	return nil, fmt.Errorf("DescribeDBClusterGroups: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeDBClusterParameterGroups(ctx context.Context, input *DescribeDBClusterParameterGroupsMessage) (*DBClusterParameterGroupsMessage, error) {
 	return nil, fmt.Errorf("DescribeDBClusterParameterGroups: %w", ErrNotImplemented)
 }
@@ -265,6 +337,10 @@ func (b *BaseProvider) DescribeDBClusterParameters(ctx context.Context, input *D
 
 func (b *BaseProvider) DescribeDBClusterSnapshotAttributes(ctx context.Context, input *DescribeDBClusterSnapshotAttributesMessage) (*DescribeDBClusterSnapshotAttributesResult, error) {
 	return nil, fmt.Errorf("DescribeDBClusterSnapshotAttributes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDBClusterSnapshotDataGroups(ctx context.Context, input *DescribeDBClusterSnapshotDataGroupsMessage) (*DescribeDBClusterSnapshotDataGroupsResponse, error) {
+	return nil, fmt.Errorf("DescribeDBClusterSnapshotDataGroups: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeDBClusterSnapshots(ctx context.Context, input *DescribeDBClusterSnapshotsMessage) (*DBClusterSnapshotMessage, error) {
@@ -347,6 +423,14 @@ func (b *BaseProvider) DescribeDBSubnetGroups(ctx context.Context, input *Descri
 	return nil, fmt.Errorf("DescribeDBSubnetGroups: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeDataGroupRestoreWindows(ctx context.Context, input *DescribeDataGroupRestoreWindowsMessage) (*DescribeDataGroupRestoreWindowsResponse, error) {
+	return nil, fmt.Errorf("DescribeDataGroupRestoreWindows: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeDataGroups(ctx context.Context, input *DescribeDataGroupsMessage) (*DescribeDataGroupsResponse, error) {
+	return nil, fmt.Errorf("DescribeDataGroups: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeEngineDefaultClusterParameters(ctx context.Context, input *DescribeEngineDefaultClusterParametersMessage) (*DescribeEngineDefaultClusterParametersResult, error) {
 	return nil, fmt.Errorf("DescribeEngineDefaultClusterParameters: %w", ErrNotImplemented)
 }
@@ -403,6 +487,10 @@ func (b *BaseProvider) DescribeReservedDBInstancesOfferings(ctx context.Context,
 	return nil, fmt.Errorf("DescribeReservedDBInstancesOfferings: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeServerlessV2PlatformVersions(ctx context.Context, input *DescribeServerlessV2PlatformVersionsMessage) (*ServerlessV2PlatformVersionsMessage, error) {
+	return nil, fmt.Errorf("DescribeServerlessV2PlatformVersions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeSourceRegions(ctx context.Context, input *DescribeSourceRegionsMessage) (*SourceRegionMessage, error) {
 	return nil, fmt.Errorf("DescribeSourceRegions: %w", ErrNotImplemented)
 }
@@ -455,12 +543,20 @@ func (b *BaseProvider) ModifyCustomDBEngineVersion(ctx context.Context, input *M
 	return nil, fmt.Errorf("ModifyCustomDBEngineVersion: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ModifyDBCapacityReservation(ctx context.Context, input *ModifyDBCapacityReservationRequest) (*ModifyDBCapacityReservationResponse, error) {
+	return nil, fmt.Errorf("ModifyDBCapacityReservation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ModifyDBCluster(ctx context.Context, input *ModifyDBClusterMessage) (*ModifyDBClusterResult, error) {
 	return nil, fmt.Errorf("ModifyDBCluster: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyDBClusterEndpoint(ctx context.Context, input *ModifyDBClusterEndpointMessage) (*DBClusterEndpoint, error) {
 	return nil, fmt.Errorf("ModifyDBClusterEndpoint: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ModifyDBClusterGroup(ctx context.Context, input *ModifyDBClusterGroupMessage) (*ModifyDBClusterGroupResult, error) {
+	return nil, fmt.Errorf("ModifyDBClusterGroup: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ModifyDBClusterParameterGroup(ctx context.Context, input *ModifyDBClusterParameterGroupMessage) (*DBClusterParameterGroupNameMessage, error) {
@@ -511,6 +607,10 @@ func (b *BaseProvider) ModifyDBSubnetGroup(ctx context.Context, input *ModifyDBS
 	return nil, fmt.Errorf("ModifyDBSubnetGroup: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ModifyDataGroup(ctx context.Context, input *ModifyDataGroupMessage) (*ModifyDataGroupResult, error) {
+	return nil, fmt.Errorf("ModifyDataGroup: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ModifyEventSubscription(ctx context.Context, input *ModifyEventSubscriptionMessage) (*ModifyEventSubscriptionResult, error) {
 	return nil, fmt.Errorf("ModifyEventSubscription: %w", ErrNotImplemented)
 }
@@ -529,6 +629,10 @@ func (b *BaseProvider) ModifyOptionGroup(ctx context.Context, input *ModifyOptio
 
 func (b *BaseProvider) ModifyTenantDatabase(ctx context.Context, input *ModifyTenantDatabaseMessage) (*ModifyTenantDatabaseResult, error) {
 	return nil, fmt.Errorf("ModifyTenantDatabase: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) MoveDataGroup(ctx context.Context, input *MoveDataGroupMessage) (*MoveDataGroupResult, error) {
+	return nil, fmt.Errorf("MoveDataGroup: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) PromoteReadReplica(ctx context.Context, input *PromoteReadReplicaMessage) (*PromoteReadReplicaResult, error) {
@@ -557,6 +661,10 @@ func (b *BaseProvider) RebootDBShardGroup(ctx context.Context, input *RebootDBSh
 
 func (b *BaseProvider) RegisterDBProxyTargets(ctx context.Context, input *RegisterDBProxyTargetsRequest) (*RegisterDBProxyTargetsResponse, error) {
 	return nil, fmt.Errorf("RegisterDBProxyTargets: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RemoveDBClusterFromDBClusterGroup(ctx context.Context, input *RemoveDBClusterFromDBClusterGroupMessage) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("RemoveDBClusterFromDBClusterGroup: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RemoveFromGlobalCluster(ctx context.Context, input *RemoveFromGlobalClusterMessage) (*RemoveFromGlobalClusterResult, error) {
@@ -595,6 +703,14 @@ func (b *BaseProvider) RestoreDBClusterFromSnapshot(ctx context.Context, input *
 	return nil, fmt.Errorf("RestoreDBClusterFromSnapshot: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RestoreDBClusterGroupFromSnapshot(ctx context.Context, input *RestoreDBClusterGroupFromSnapshotMessage) (*RestoreDBClusterGroupFromSnapshotResult, error) {
+	return nil, fmt.Errorf("RestoreDBClusterGroupFromSnapshot: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RestoreDBClusterGroupToPointInTime(ctx context.Context, input *RestoreDBClusterGroupToPointInTimeMessage) (*RestoreDBClusterGroupToPointInTimeResult, error) {
+	return nil, fmt.Errorf("RestoreDBClusterGroupToPointInTime: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RestoreDBClusterToPointInTime(ctx context.Context, input *RestoreDBClusterToPointInTimeMessage) (*RestoreDBClusterToPointInTimeResult, error) {
 	return nil, fmt.Errorf("RestoreDBClusterToPointInTime: %w", ErrNotImplemented)
 }
@@ -609,6 +725,10 @@ func (b *BaseProvider) RestoreDBInstanceFromS3(ctx context.Context, input *Resto
 
 func (b *BaseProvider) RestoreDBInstanceToPointInTime(ctx context.Context, input *RestoreDBInstanceToPointInTimeMessage) (*RestoreDBInstanceToPointInTimeResult, error) {
 	return nil, fmt.Errorf("RestoreDBInstanceToPointInTime: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ResyncIntegration(ctx context.Context, input *ResyncIntegrationMessage) (*Integration, error) {
+	return nil, fmt.Errorf("ResyncIntegration: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RevokeDBSecurityGroupIngress(ctx context.Context, input *RevokeDBSecurityGroupIngressMessage) (*RevokeDBSecurityGroupIngressResult, error) {

@@ -98,6 +98,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "UpdateDirectoryConfig"},
 	{Method: "", Pattern: "", Operation: "UpdateEntitlement"},
 	{Method: "", Pattern: "", Operation: "UpdateFleet"},
+	{Method: "", Pattern: "", Operation: "UpdateImageBuilder"},
 	{Method: "", Pattern: "", Operation: "UpdateImagePermissions"},
 	{Method: "", Pattern: "", Operation: "UpdateStack"},
 	{Method: "", Pattern: "", Operation: "UpdateThemeForStack"},

@@ -13,11 +13,37 @@ type AudioEvent struct {
 type CloseStreamEvent struct {
 }
 
+type CreateVoiceInput struct {
+	ClientToken               string                     `json:"clientToken" xml:"ClientToken"`
+	CustomerManagedEncryption *CustomerManagedEncryption `json:"customerManagedEncryption" xml:"CustomerManagedEncryption"`
+	LanguageCode              string                     `json:"languageCode" xml:"LanguageCode"`
+	Name                      string                     `json:"name" xml:"Name"`
+	Tags                      TagMap                     `json:"tags" xml:"Tags"`
+	TermsAccepted             bool                       `json:"termsAccepted" xml:"TermsAccepted"`
+	VoiceCreationData         *VoiceCreationData         `json:"voiceCreationData" xml:"VoiceCreationData"`
+}
+
+type CreateVoiceOutput struct {
+	Voice *Voice `json:"voice" xml:"Voice"`
+}
+
+type CustomerManagedEncryption struct {
+	EncryptionContext EncryptionContext `json:"encryptionContext" xml:"EncryptionContext"`
+	KmsKeyArn         string            `json:"kmsKeyArn" xml:"KmsKeyArn"`
+}
+
 type DeleteLexiconInput struct {
 	Name string `json:"name" xml:"Name"`
 }
 
 type DeleteLexiconOutput struct {
+}
+
+type DeleteVoiceInput struct {
+	VoiceId string `json:"voiceId" xml:"VoiceId"`
+}
+
+type DeleteVoiceOutput struct {
 }
 
 type DescribeVoicesInput struct {
@@ -51,6 +77,14 @@ type GetSpeechSynthesisTaskInput struct {
 
 type GetSpeechSynthesisTaskOutput struct {
 	SynthesisTask *SynthesisTask `json:"synthesisTask" xml:"SynthesisTask"`
+}
+
+type GetVoiceInput struct {
+	VoiceId string `json:"voiceId" xml:"VoiceId"`
+}
+
+type GetVoiceOutput struct {
+	Voice *Voice `json:"voice" xml:"Voice"`
 }
 
 type Lexicon struct {
@@ -92,12 +126,31 @@ type ListSpeechSynthesisTasksOutput struct {
 	SynthesisTasks SynthesisTasks `json:"synthesisTasks" xml:"SynthesisTasks"`
 }
 
+type ListTagsForResourceInput struct {
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+}
+
+type ListTagsForResourceOutput struct {
+	Tags TagMap `json:"tags" xml:"Tags"`
+}
+
 type PutLexiconInput struct {
 	Content string `json:"content" xml:"Content"`
 	Name    string `json:"name" xml:"Name"`
+	Tags    TagMap `json:"tags" xml:"Tags"`
 }
 
 type PutLexiconOutput struct {
+}
+
+type Recording struct {
+	Data   *RecordingData `json:"data" xml:"Data"`
+	Format string         `json:"format" xml:"Format"`
+}
+
+type RecordingData struct {
+	Bytes []byte `json:"bytes" xml:"Bytes"`
+	S3Url string `json:"s3Url" xml:"S3Url"`
 }
 
 type StartSpeechSynthesisStreamInput struct {
@@ -173,6 +226,14 @@ type SynthesizeSpeechOutput struct {
 	RequestCharacters int32  `json:"requestCharacters" xml:"RequestCharacters"`
 }
 
+type TagResourceInput struct {
+	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+	Tags        TagMap `json:"tags" xml:"Tags"`
+}
+
+type TagResourceOutput struct {
+}
+
 type TextEvent struct {
 	FlushStreamConfiguration *FlushStreamConfiguration `json:"flushStreamConfiguration" xml:"FlushStreamConfiguration"`
 	Text                     string                    `json:"text" xml:"Text"`
@@ -184,19 +245,38 @@ type ThrottlingReason struct {
 	Resource string `json:"resource" xml:"resource"`
 }
 
+type UntagResourceInput struct {
+	ResourceArn string     `json:"resourceArn" xml:"ResourceArn"`
+	TagKeys     TagKeyList `json:"tagKeys" xml:"TagKeys"`
+}
+
+type UntagResourceOutput struct {
+}
+
 type ValidationExceptionField struct {
 	Message string `json:"message" xml:"message"`
 	Name    string `json:"name" xml:"name"`
 }
 
 type Voice struct {
-	AdditionalLanguageCodes LanguageCodeList `json:"additionalLanguageCodes" xml:"AdditionalLanguageCodes"`
-	Gender                  string           `json:"gender" xml:"Gender"`
-	Id                      string           `json:"id" xml:"Id"`
-	LanguageCode            string           `json:"languageCode" xml:"LanguageCode"`
-	LanguageName            string           `json:"languageName" xml:"LanguageName"`
-	Name                    string           `json:"name" xml:"Name"`
-	SupportedEngines        EngineList       `json:"supportedEngines" xml:"SupportedEngines"`
+	AdditionalLanguageCodes   LanguageCodeList           `json:"additionalLanguageCodes" xml:"AdditionalLanguageCodes"`
+	Arn                       string                     `json:"arn" xml:"Arn"`
+	CreationTime              time.Time                  `json:"creationTime" xml:"CreationTime"`
+	CustomerManagedEncryption *CustomerManagedEncryption `json:"customerManagedEncryption" xml:"CustomerManagedEncryption"`
+	Gender                    string                     `json:"gender" xml:"Gender"`
+	Id                        string                     `json:"id" xml:"Id"`
+	LanguageCode              string                     `json:"languageCode" xml:"LanguageCode"`
+	LanguageName              string                     `json:"languageName" xml:"LanguageName"`
+	Name                      string                     `json:"name" xml:"Name"`
+	Origin                    string                     `json:"origin" xml:"Origin"`
+	Status                    string                     `json:"status" xml:"Status"`
+	StatusReason              string                     `json:"statusReason" xml:"StatusReason"`
+	SupportedEngines          EngineList                 `json:"supportedEngines" xml:"SupportedEngines"`
+	VoiceCreationData         *VoiceCreationData         `json:"voiceCreationData" xml:"VoiceCreationData"`
+}
+
+type VoiceCreationData struct {
+	Recordings RecordingList `json:"recordings" xml:"Recordings"`
 }
 
 type EngineList []string
@@ -207,15 +287,23 @@ type LexiconDescriptionList []*LexiconDescription
 
 type LexiconNameList []string
 
+type RecordingList []*Recording
+
 type SpeechMarkTypeList []string
 
 type SynthesisTasks []*SynthesisTask
+
+type TagKeyList []string
 
 type ThrottlingReasonList []*ThrottlingReason
 
 type ValidationExceptionFieldList []*ValidationExceptionField
 
 type VoiceList []*Voice
+
+type EncryptionContext map[string]string
+
+type TagMap map[string]string
 
 type StartSpeechSynthesisStreamActionStream interface{}
 

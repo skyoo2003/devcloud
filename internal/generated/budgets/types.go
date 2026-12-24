@@ -42,22 +42,34 @@ type AutoAdjustData struct {
 	LastAutoAdjustTime time.Time          `json:"lastAutoAdjustTime" xml:"LastAutoAdjustTime"`
 }
 
+type BlockServiceActionDefinition struct {
+	Service string `json:"service" xml:"Service"`
+}
+
 type Budget struct {
-	AutoAdjustData      *AutoAdjustData     `json:"autoAdjustData" xml:"AutoAdjustData"`
-	BillingViewArn      string              `json:"billingViewArn" xml:"BillingViewArn"`
-	BudgetLimit         *Spend              `json:"budgetLimit" xml:"BudgetLimit"`
-	BudgetName          string              `json:"budgetName" xml:"BudgetName"`
-	BudgetType          string              `json:"budgetType" xml:"BudgetType"`
-	CalculatedSpend     *CalculatedSpend    `json:"calculatedSpend" xml:"CalculatedSpend"`
-	CostFilters         CostFilters         `json:"costFilters" xml:"CostFilters"`
-	CostTypes           *CostTypes          `json:"costTypes" xml:"CostTypes"`
-	FilterExpression    *Expression         `json:"filterExpression" xml:"FilterExpression"`
-	HealthStatus        *HealthStatus       `json:"healthStatus" xml:"HealthStatus"`
-	LastUpdatedTime     time.Time           `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
-	Metrics             Metrics             `json:"metrics" xml:"Metrics"`
-	PlannedBudgetLimits PlannedBudgetLimits `json:"plannedBudgetLimits" xml:"PlannedBudgetLimits"`
-	TimePeriod          *TimePeriod         `json:"timePeriod" xml:"TimePeriod"`
-	TimeUnit            string              `json:"timeUnit" xml:"TimeUnit"`
+	AutoAdjustData        *AutoAdjustData       `json:"autoAdjustData" xml:"AutoAdjustData"`
+	BillingViewArn        string                `json:"billingViewArn" xml:"BillingViewArn"`
+	BudgetLimit           *Spend                `json:"budgetLimit" xml:"BudgetLimit"`
+	BudgetLimitDimensions BudgetLimitDimensions `json:"budgetLimitDimensions" xml:"BudgetLimitDimensions"`
+	BudgetName            string                `json:"budgetName" xml:"BudgetName"`
+	BudgetType            string                `json:"budgetType" xml:"BudgetType"`
+	CalculatedSpend       *CalculatedSpend      `json:"calculatedSpend" xml:"CalculatedSpend"`
+	CostFilters           CostFilters           `json:"costFilters" xml:"CostFilters"`
+	CostTypes             *CostTypes            `json:"costTypes" xml:"CostTypes"`
+	FilterExpression      *Expression           `json:"filterExpression" xml:"FilterExpression"`
+	HealthStatus          *HealthStatus         `json:"healthStatus" xml:"HealthStatus"`
+	LastUpdatedTime       time.Time             `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	Metrics               Metrics               `json:"metrics" xml:"Metrics"`
+	PlannedBudgetLimits   PlannedBudgetLimits   `json:"plannedBudgetLimits" xml:"PlannedBudgetLimits"`
+	SpendAttributions     SpendAttributions     `json:"spendAttributions" xml:"SpendAttributions"`
+	SpendSummary          *SpendSummary         `json:"spendSummary" xml:"SpendSummary"`
+	TimePeriod            *TimePeriod           `json:"timePeriod" xml:"TimePeriod"`
+	TimeUnit              string                `json:"timeUnit" xml:"TimeUnit"`
+}
+
+type BudgetLimitDimension struct {
+	Key  string `json:"key" xml:"Key"`
+	Type string `json:"type" xml:"Type"`
 }
 
 type BudgetNotificationsForAccount struct {
@@ -158,9 +170,10 @@ type CreateSubscriberResponse struct {
 }
 
 type Definition struct {
-	IamActionDefinition *IamActionDefinition `json:"iamActionDefinition" xml:"IamActionDefinition"`
-	ScpActionDefinition *ScpActionDefinition `json:"scpActionDefinition" xml:"ScpActionDefinition"`
-	SsmActionDefinition *SsmActionDefinition `json:"ssmActionDefinition" xml:"SsmActionDefinition"`
+	BlockServiceActionDefinition *BlockServiceActionDefinition `json:"blockServiceActionDefinition" xml:"BlockServiceActionDefinition"`
+	IamActionDefinition          *IamActionDefinition          `json:"iamActionDefinition" xml:"IamActionDefinition"`
+	ScpActionDefinition          *ScpActionDefinition          `json:"scpActionDefinition" xml:"ScpActionDefinition"`
+	SsmActionDefinition          *SsmActionDefinition          `json:"ssmActionDefinition" xml:"SsmActionDefinition"`
 }
 
 type DeleteBudgetActionRequest struct {
@@ -229,9 +242,10 @@ type DescribeBudgetActionResponse struct {
 }
 
 type DescribeBudgetActionsForAccountRequest struct {
-	AccountId  string `json:"accountId" xml:"AccountId"`
-	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken  string `json:"nextToken" xml:"NextToken"`
+	AccountId  string        `json:"accountId" xml:"AccountId"`
+	MaxResults int32         `json:"maxResults" xml:"MaxResults"`
+	Metrics    MetricsFilter `json:"metrics" xml:"Metrics"`
+	NextToken  string        `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeBudgetActionsForAccountResponse struct {
@@ -252,9 +266,10 @@ type DescribeBudgetActionsForBudgetResponse struct {
 }
 
 type DescribeBudgetNotificationsForAccountRequest struct {
-	AccountId  string `json:"accountId" xml:"AccountId"`
-	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken  string `json:"nextToken" xml:"NextToken"`
+	AccountId  string        `json:"accountId" xml:"AccountId"`
+	MaxResults int32         `json:"maxResults" xml:"MaxResults"`
+	Metrics    MetricsFilter `json:"metrics" xml:"Metrics"`
+	NextToken  string        `json:"nextToken" xml:"NextToken"`
 }
 
 type DescribeBudgetNotificationsForAccountResponse struct {
@@ -285,11 +300,43 @@ type DescribeBudgetResponse struct {
 	Budget *Budget `json:"budget" xml:"Budget"`
 }
 
+type DescribeBudgetSpendForPrincipalRequest struct {
+	AccountId  string          `json:"accountId" xml:"AccountId"`
+	MaxResults int32           `json:"maxResults" xml:"MaxResults"`
+	NextToken  string          `json:"nextToken" xml:"NextToken"`
+	Principal  *SpendPrincipal `json:"principal" xml:"Principal"`
+}
+
+type DescribeBudgetSpendForPrincipalResponse struct {
+	NextToken     string                 `json:"nextToken" xml:"NextToken"`
+	SpendByBudget PerBudgetSpendItemList `json:"spendByBudget" xml:"SpendByBudget"`
+}
+
+type DescribeBudgetSpendRequest struct {
+	AccountId        string           `json:"accountId" xml:"AccountId"`
+	BudgetName       string           `json:"budgetName" xml:"BudgetName"`
+	FilterExpression *Expression      `json:"filterExpression" xml:"FilterExpression"`
+	GroupBy          GroupDefinitions `json:"groupBy" xml:"GroupBy"`
+	MaxResults       int32            `json:"maxResults" xml:"MaxResults"`
+	NextToken        string           `json:"nextToken" xml:"NextToken"`
+}
+
+type DescribeBudgetSpendResponse struct {
+	BudgetLimit           *Spend                `json:"budgetLimit" xml:"BudgetLimit"`
+	BudgetLimitDimensions BudgetLimitDimensions `json:"budgetLimitDimensions" xml:"BudgetLimitDimensions"`
+	GroupDefinitions      GroupDefinitions      `json:"groupDefinitions" xml:"GroupDefinitions"`
+	LastUpdatedTime       time.Time             `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	NextToken             string                `json:"nextToken" xml:"NextToken"`
+	SpendByGroup          SpendGroupList        `json:"spendByGroup" xml:"SpendByGroup"`
+	TimePeriod            *TimePeriod           `json:"timePeriod" xml:"TimePeriod"`
+}
+
 type DescribeBudgetsRequest struct {
-	AccountId            string `json:"accountId" xml:"AccountId"`
-	MaxResults           int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken            string `json:"nextToken" xml:"NextToken"`
-	ShowFilterExpression bool   `json:"showFilterExpression" xml:"ShowFilterExpression"`
+	AccountId            string        `json:"accountId" xml:"AccountId"`
+	MaxResults           int32         `json:"maxResults" xml:"MaxResults"`
+	Metrics              MetricsFilter `json:"metrics" xml:"Metrics"`
+	NextToken            string        `json:"nextToken" xml:"NextToken"`
+	ShowFilterExpression bool          `json:"showFilterExpression" xml:"ShowFilterExpression"`
 }
 
 type DescribeBudgetsResponse struct {
@@ -337,18 +384,25 @@ type ExecuteBudgetActionResponse struct {
 }
 
 type Expression struct {
-	And            Expressions                `json:"and" xml:"And"`
-	CostCategories *CostCategoryValues        `json:"costCategories" xml:"CostCategories"`
-	Dimensions     *ExpressionDimensionValues `json:"dimensions" xml:"Dimensions"`
-	Not            *Expression                `json:"not" xml:"Not"`
-	Or             Expressions                `json:"or" xml:"Or"`
-	Tags           *TagValues                 `json:"tags" xml:"Tags"`
+	And                      Expressions                    `json:"and" xml:"And"`
+	CostCategories           *CostCategoryValues            `json:"costCategories" xml:"CostCategories"`
+	Dimensions               *ExpressionDimensionValues     `json:"dimensions" xml:"Dimensions"`
+	IdentityCenterAttributes *IdentityCenterAttributeValues `json:"identityCenterAttributes" xml:"IdentityCenterAttributes"`
+	Not                      *Expression                    `json:"not" xml:"Not"`
+	Or                       Expressions                    `json:"or" xml:"Or"`
+	ProductAttributes        *ProductAttributeValues        `json:"productAttributes" xml:"ProductAttributes"`
+	Tags                     *TagValues                     `json:"tags" xml:"Tags"`
 }
 
 type ExpressionDimensionValues struct {
 	Key          string       `json:"key" xml:"Key"`
 	MatchOptions MatchOptions `json:"matchOptions" xml:"MatchOptions"`
 	Values       Values       `json:"values" xml:"Values"`
+}
+
+type GroupDefinition struct {
+	Key  string `json:"key" xml:"Key"`
+	Type string `json:"type" xml:"Type"`
 }
 
 type HealthStatus struct {
@@ -369,6 +423,12 @@ type IamActionDefinition struct {
 	Users     Users  `json:"users" xml:"Users"`
 }
 
+type IdentityCenterAttributeValues struct {
+	Key          string                           `json:"key" xml:"Key"`
+	MatchOptions MatchOptions                     `json:"matchOptions" xml:"MatchOptions"`
+	Values       IdentityCenterAttributeValueList `json:"values" xml:"Values"`
+}
+
 type ListTagsForResourceRequest struct {
 	ResourceARN string `json:"resourceARN" xml:"ResourceARN"`
 }
@@ -379,6 +439,7 @@ type ListTagsForResourceResponse struct {
 
 type Notification struct {
 	ComparisonOperator string  `json:"comparisonOperator" xml:"ComparisonOperator"`
+	InAlarmCount       int32   `json:"inAlarmCount" xml:"InAlarmCount"`
 	NotificationState  string  `json:"notificationState" xml:"NotificationState"`
 	NotificationType   string  `json:"notificationType" xml:"NotificationType"`
 	Threshold          float64 `json:"threshold" xml:"Threshold"`
@@ -388,6 +449,24 @@ type Notification struct {
 type NotificationWithSubscribers struct {
 	Notification *Notification `json:"notification" xml:"Notification"`
 	Subscribers  Subscribers   `json:"subscribers" xml:"Subscribers"`
+}
+
+type PerBudgetSpendItem struct {
+	BudgetLimit           *Spend                `json:"budgetLimit" xml:"BudgetLimit"`
+	BudgetLimitDimensions BudgetLimitDimensions `json:"budgetLimitDimensions" xml:"BudgetLimitDimensions"`
+	BudgetName            string                `json:"budgetName" xml:"BudgetName"`
+	Keys                  SpendGroupKeys        `json:"keys" xml:"Keys"`
+	LastUpdatedTime       time.Time             `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	LastUsageTime         time.Time             `json:"lastUsageTime" xml:"LastUsageTime"`
+	LimitStatus           string                `json:"limitStatus" xml:"LimitStatus"`
+	Spend                 *Spend                `json:"spend" xml:"Spend"`
+	TimePeriod            *TimePeriod           `json:"timePeriod" xml:"TimePeriod"`
+}
+
+type ProductAttributeValues struct {
+	Key          string       `json:"key" xml:"Key"`
+	MatchOptions MatchOptions `json:"matchOptions" xml:"MatchOptions"`
+	Values       Values       `json:"values" xml:"Values"`
 }
 
 type ResourceTag struct {
@@ -403,6 +482,25 @@ type ScpActionDefinition struct {
 type Spend struct {
 	Amount string `json:"amount" xml:"Amount"`
 	Unit   string `json:"unit" xml:"Unit"`
+}
+
+type SpendGroup struct {
+	Keys          SpendGroupKeys `json:"keys" xml:"Keys"`
+	LastUsageTime time.Time      `json:"lastUsageTime" xml:"LastUsageTime"`
+	LimitStatus   string         `json:"limitStatus" xml:"LimitStatus"`
+	Spend         *Spend         `json:"spend" xml:"Spend"`
+}
+
+type SpendPrincipal struct {
+	Id   string `json:"id" xml:"Id"`
+	Type string `json:"type" xml:"Type"`
+}
+
+type SpendSummary struct {
+	LastUpdatedTime     time.Time `json:"lastUpdatedTime" xml:"LastUpdatedTime"`
+	LimitsReached       int32     `json:"limitsReached" xml:"LimitsReached"`
+	PrincipalsWithSpend int32     `json:"principalsWithSpend" xml:"PrincipalsWithSpend"`
+	TotalSpend          *Spend    `json:"totalSpend" xml:"TotalSpend"`
 }
 
 type SsmActionDefinition struct {
@@ -495,6 +593,8 @@ type ActionHistories []*ActionHistory
 
 type Actions []*Action
 
+type BudgetLimitDimensions []*BudgetLimitDimension
+
 type BudgetNotificationsForAccountList []*BudgetNotificationsForAccount
 
 type BudgetedAndActualAmountsList []*BudgetedAndActualAmounts
@@ -505,7 +605,11 @@ type DimensionValues []string
 
 type Expressions []*Expression
 
+type GroupDefinitions []*GroupDefinition
+
 type Groups []string
+
+type IdentityCenterAttributeValueList []string
 
 type InstanceIds []string
 
@@ -513,15 +617,25 @@ type MatchOptions []string
 
 type Metrics []string
 
+type MetricsFilter []string
+
 type NotificationWithSubscribersList []*NotificationWithSubscribers
 
 type Notifications []*Notification
+
+type PerBudgetSpendItemList []*PerBudgetSpendItem
 
 type ResourceTagKeyList []string
 
 type ResourceTagList []*ResourceTag
 
 type Roles []string
+
+type SpendAttributions []string
+
+type SpendGroupKeys []string
+
+type SpendGroupList []*SpendGroup
 
 type Subscribers []*Subscriber
 

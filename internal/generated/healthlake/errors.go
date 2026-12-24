@@ -21,23 +21,6 @@ func (e *AccessDeniedException) HTTPStatus() int {
 	return 403
 }
 
-// AgentMessageOutOfContextException is returned with HTTP status 0.
-type AgentMessageOutOfContextException struct {
-	Message string
-}
-
-func (e *AgentMessageOutOfContextException) Error() string {
-	return fmt.Sprintf("AgentMessageOutOfContextException: %s", e.Message)
-}
-
-func (e *AgentMessageOutOfContextException) ErrorCode() string {
-	return "AgentMessageOutOfContextException"
-}
-
-func (e *AgentMessageOutOfContextException) HTTPStatus() int {
-	return 0
-}
-
 // ConflictException is returned with HTTP status 409.
 type ConflictException struct {
 	Message string
@@ -53,23 +36,6 @@ func (e *ConflictException) ErrorCode() string {
 
 func (e *ConflictException) HTTPStatus() int {
 	return 409
-}
-
-// ConversationNotFoundException is returned with HTTP status 404.
-type ConversationNotFoundException struct {
-	Message string
-}
-
-func (e *ConversationNotFoundException) Error() string {
-	return fmt.Sprintf("ConversationNotFoundException: %s", e.Message)
-}
-
-func (e *ConversationNotFoundException) ErrorCode() string {
-	return "ConversationNotFoundException"
-}
-
-func (e *ConversationNotFoundException) HTTPStatus() int {
-	return 404
 }
 
 // FailedDependencyException is returned with HTTP status 424.
@@ -104,23 +70,6 @@ func (e *InternalServerException) ErrorCode() string {
 
 func (e *InternalServerException) HTTPStatus() int {
 	return 500
-}
-
-// NotImplementedOperationException is returned with HTTP status 501.
-type NotImplementedOperationException struct {
-	Message string
-}
-
-func (e *NotImplementedOperationException) Error() string {
-	return fmt.Sprintf("NotImplementedOperationException: %s", e.Message)
-}
-
-func (e *NotImplementedOperationException) ErrorCode() string {
-	return "NotImplementedOperationException"
-}
-
-func (e *NotImplementedOperationException) HTTPStatus() int {
-	return 501
 }
 
 // ResourceNotFoundException is returned with HTTP status 404.
@@ -172,40 +121,6 @@ func (e *ThrottlingException) ErrorCode() string {
 
 func (e *ThrottlingException) HTTPStatus() int {
 	return 429
-}
-
-// UnauthorizedException is returned with HTTP status 401.
-type UnauthorizedException struct {
-	Message string
-}
-
-func (e *UnauthorizedException) Error() string {
-	return fmt.Sprintf("UnauthorizedException: %s", e.Message)
-}
-
-func (e *UnauthorizedException) ErrorCode() string {
-	return "UnauthorizedException"
-}
-
-func (e *UnauthorizedException) HTTPStatus() int {
-	return 401
-}
-
-// UnsupportedMIMETypeException is returned with HTTP status 415.
-type UnsupportedMIMETypeException struct {
-	Message string
-}
-
-func (e *UnsupportedMIMETypeException) Error() string {
-	return fmt.Sprintf("UnsupportedMIMETypeException: %s", e.Message)
-}
-
-func (e *UnsupportedMIMETypeException) ErrorCode() string {
-	return "UnsupportedMIMETypeException"
-}
-
-func (e *UnsupportedMIMETypeException) HTTPStatus() int {
-	return 415
 }
 
 // ValidationException is returned with HTTP status 400.

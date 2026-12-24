@@ -15,18 +15,86 @@ func (b *BaseProvider) CreateNetworkConnector(ctx context.Context, input *Create
 	return nil, fmt.Errorf("CreateNetworkConnector: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateRuntime(ctx context.Context, input *CreateRuntimeRequest) (*CreateRuntimeResponse, error) {
+	return nil, fmt.Errorf("CreateRuntime: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateRuntimeAlias(ctx context.Context, input *CreateRuntimeAliasRequest) (*CreateRuntimeAliasResponse, error) {
+	return nil, fmt.Errorf("CreateRuntimeAlias: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateRuntimeVersion(ctx context.Context, input *CreateRuntimeVersionRequest) (*CreateRuntimeVersionResponse, error) {
+	return nil, fmt.Errorf("CreateRuntimeVersion: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteNetworkConnector(ctx context.Context, input *DeleteNetworkConnectorRequest) (*DeleteNetworkConnectorResponse, error) {
 	return nil, fmt.Errorf("DeleteNetworkConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteRuntime(ctx context.Context, input *DeleteRuntimeRequest) (*DeleteRuntimeResponse, error) {
+	return nil, fmt.Errorf("DeleteRuntime: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteRuntimeAlias(ctx context.Context, input *DeleteRuntimeAliasRequest) (*DeleteRuntimeAliasResponse, error) {
+	return nil, fmt.Errorf("DeleteRuntimeAlias: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteRuntimeVersion(ctx context.Context, input *DeleteRuntimeVersionRequest) (*DeleteRuntimeVersionResponse, error) {
+	return nil, fmt.Errorf("DeleteRuntimeVersion: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetNetworkConnector(ctx context.Context, input *GetNetworkConnectorRequest) (*GetNetworkConnectorResponse, error) {
 	return nil, fmt.Errorf("GetNetworkConnector: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetRuntime(ctx context.Context, input *GetRuntimeRequest) (*GetRuntimeResponse, error) {
+	return nil, fmt.Errorf("GetRuntime: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetRuntimeAlias(ctx context.Context, input *GetRuntimeAliasRequest) (*GetRuntimeAliasResponse, error) {
+	return nil, fmt.Errorf("GetRuntimeAlias: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetRuntimeVersion(ctx context.Context, input *GetRuntimeVersionRequest) (*GetRuntimeVersionResponse, error) {
+	return nil, fmt.Errorf("GetRuntimeVersion: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListNetworkConnectorVersions(ctx context.Context, input *ListNetworkConnectorVersionsRequest) (*ListNetworkConnectorVersionsResponse, error) {
+	return nil, fmt.Errorf("ListNetworkConnectorVersions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListNetworkConnectors(ctx context.Context, input *ListNetworkConnectorsRequest) (*ListNetworkConnectorsResponse, error) {
 	return nil, fmt.Errorf("ListNetworkConnectors: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListRuntimeAliases(ctx context.Context, input *ListRuntimeAliasesRequest) (*ListRuntimeAliasesResponse, error) {
+	return nil, fmt.Errorf("ListRuntimeAliases: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRuntimeVersions(ctx context.Context, input *ListRuntimeVersionsRequest) (*ListRuntimeVersionsResponse, error) {
+	return nil, fmt.Errorf("ListRuntimeVersions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListRuntimes(ctx context.Context, input *ListRuntimesRequest) (*ListRuntimesResponse, error) {
+	return nil, fmt.Errorf("ListRuntimes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) RestoreRuntime(ctx context.Context, input *RestoreRuntimeRequest) (*RestoreRuntimeResponse, error) {
+	return nil, fmt.Errorf("RestoreRuntime: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateNetworkConnector(ctx context.Context, input *UpdateNetworkConnectorRequest) (*UpdateNetworkConnectorResponse, error) {
 	return nil, fmt.Errorf("UpdateNetworkConnector: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateRuntime(ctx context.Context, input *UpdateRuntimeRequest) (*UpdateRuntimeResponse, error) {
+	return nil, fmt.Errorf("UpdateRuntime: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateRuntimeAlias(ctx context.Context, input *UpdateRuntimeAliasRequest) (*UpdateRuntimeAliasResponse, error) {
+	return nil, fmt.Errorf("UpdateRuntimeAlias: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateRuntimeVersion(ctx context.Context, input *UpdateRuntimeVersionRequest) (*UpdateRuntimeVersionResponse, error) {
+	return nil, fmt.Errorf("UpdateRuntimeVersion: %w", ErrNotImplemented)
 }

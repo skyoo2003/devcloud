@@ -6,6 +6,11 @@ import (
 	"time"
 )
 
+type AZAffinity struct {
+	LocationId   string `json:"locationId" xml:"LocationId"`
+	LocationType string `json:"locationType" xml:"LocationType"`
+}
+
 type AccountLimit struct {
 	Type  string `json:"type" xml:"Type"`
 	Value int64  `json:"value" xml:"Value"`
@@ -51,6 +56,16 @@ type ChangeBatch struct {
 	Comment string  `json:"comment" xml:"Comment"`
 }
 
+type ChangeBatchSummary struct {
+	ChangeCount int64     `json:"changeCount" xml:"ChangeCount"`
+	ChangeId    string    `json:"changeId" xml:"ChangeId"`
+	Comment     string    `json:"comment" xml:"Comment"`
+	Operation   string    `json:"operation" xml:"Operation"`
+	RequestId   string    `json:"requestId" xml:"RequestId"`
+	SubmittedAt time.Time `json:"submittedAt" xml:"SubmittedAt"`
+	SubmittedBy string    `json:"submittedBy" xml:"SubmittedBy"`
+}
+
 type ChangeCidrCollectionRequest struct {
 	Changes           CidrCollectionChanges `json:"changes" xml:"Changes"`
 	CollectionVersion int64                 `json:"collectionVersion" xml:"CollectionVersion"`
@@ -59,6 +74,16 @@ type ChangeCidrCollectionRequest struct {
 
 type ChangeCidrCollectionResponse struct {
 	Id string `json:"id" xml:"Id"`
+}
+
+type ChangeGuardrail struct {
+	Name   string `json:"name" xml:"Name"`
+	Status string `json:"status" xml:"Status"`
+}
+
+type ChangeHistoryFeature struct {
+	RetentionStartsAt time.Time `json:"retentionStartsAt" xml:"RetentionStartsAt"`
+	Status            string    `json:"status" xml:"Status"`
 }
 
 type ChangeInfo struct {
@@ -153,12 +178,26 @@ type CreateHealthCheckResponse struct {
 	Location    string       `json:"location" xml:"Location"`
 }
 
+type CreateHealthCheckSourceRequest struct {
+	CallerReference         string                   `json:"callerReference" xml:"CallerReference"`
+	HealthCheckSourceConfig *HealthCheckSourceConfig `json:"healthCheckSourceConfig" xml:"HealthCheckSourceConfig"`
+	Tags                    TagList                  `json:"tags" xml:"Tags"`
+}
+
+type CreateHealthCheckSourceResponse struct {
+	HealthCheckSourceId     string `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
+	HealthCheckSourceStatus string `json:"healthCheckSourceStatus" xml:"HealthCheckSourceStatus"`
+	Location                string `json:"location" xml:"Location"`
+}
+
 type CreateHostedZoneRequest struct {
-	CallerReference  string            `json:"callerReference" xml:"CallerReference"`
-	DelegationSetId  string            `json:"delegationSetId" xml:"DelegationSetId"`
-	HostedZoneConfig *HostedZoneConfig `json:"hostedZoneConfig" xml:"HostedZoneConfig"`
-	Name             string            `json:"name" xml:"Name"`
-	VPC              *VPC              `json:"vPC" xml:"VPC"`
+	CallerReference         string            `json:"callerReference" xml:"CallerReference"`
+	ChangeGuardrails        ChangeGuardrails  `json:"changeGuardrails" xml:"ChangeGuardrails"`
+	DelegationSetId         string            `json:"delegationSetId" xml:"DelegationSetId"`
+	EnablePublicDNSFallback bool              `json:"enablePublicDNSFallback" xml:"EnablePublicDNSFallback"`
+	HostedZoneConfig        *HostedZoneConfig `json:"hostedZoneConfig" xml:"HostedZoneConfig"`
+	Name                    string            `json:"name" xml:"Name"`
+	VPC                     *VPC              `json:"vPC" xml:"VPC"`
 }
 
 type CreateHostedZoneResponse struct {
@@ -191,6 +230,14 @@ type CreateQueryLoggingConfigRequest struct {
 type CreateQueryLoggingConfigResponse struct {
 	Location           string              `json:"location" xml:"Location"`
 	QueryLoggingConfig *QueryLoggingConfig `json:"queryLoggingConfig" xml:"QueryLoggingConfig"`
+}
+
+type CreateResourceRecordSetProtectionsRequest struct {
+	HostedZoneId string                                 `json:"hostedZoneId" xml:"HostedZoneId"`
+	Protections  ResourceRecordSetProtectionConfigBatch `json:"protections" xml:"Protections"`
+}
+
+type CreateResourceRecordSetProtectionsResponse struct {
 }
 
 type CreateReusableDelegationSetRequest struct {
@@ -282,6 +329,15 @@ type DeleteHealthCheckRequest struct {
 type DeleteHealthCheckResponse struct {
 }
 
+type DeleteHealthCheckSourceRequest struct {
+	HealthCheckSourceId string `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
+}
+
+type DeleteHealthCheckSourceResponse struct {
+	HealthCheckSourceId     string `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
+	HealthCheckSourceStatus string `json:"healthCheckSourceStatus" xml:"HealthCheckSourceStatus"`
+}
+
 type DeleteHostedZoneRequest struct {
 	Id string `json:"id" xml:"Id"`
 }
@@ -304,6 +360,14 @@ type DeleteQueryLoggingConfigRequest struct {
 }
 
 type DeleteQueryLoggingConfigResponse struct {
+}
+
+type DeleteResourceRecordSetProtectionsRequest struct {
+	HostedZoneId string                              `json:"hostedZoneId" xml:"HostedZoneId"`
+	Protections  ResourceRecordSetProtectionKeyBatch `json:"protections" xml:"Protections"`
+}
+
+type DeleteResourceRecordSetProtectionsResponse struct {
 }
 
 type DeleteReusableDelegationSetRequest struct {
@@ -455,12 +519,30 @@ type GetHealthCheckResponse struct {
 	HealthCheck *HealthCheck `json:"healthCheck" xml:"HealthCheck"`
 }
 
+type GetHealthCheckSourceRequest struct {
+	HealthCheckSourceId string `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
+}
+
+type GetHealthCheckSourceResponse struct {
+	HealthCheckSource *HealthCheckSource `json:"healthCheckSource" xml:"HealthCheckSource"`
+}
+
 type GetHealthCheckStatusRequest struct {
 	HealthCheckId string `json:"healthCheckId" xml:"HealthCheckId"`
 }
 
 type GetHealthCheckStatusResponse struct {
 	HealthCheckObservations HealthCheckObservations `json:"healthCheckObservations" xml:"HealthCheckObservations"`
+}
+
+type GetHostedZoneChangeBatchRequest struct {
+	ChangeId     string `json:"changeId" xml:"ChangeId"`
+	HostedZoneId string `json:"hostedZoneId" xml:"HostedZoneId"`
+}
+
+type GetHostedZoneChangeBatchResponse struct {
+	ChangeBatch        *ChangeBatch        `json:"changeBatch" xml:"ChangeBatch"`
+	ChangeBatchSummary *ChangeBatchSummary `json:"changeBatchSummary" xml:"ChangeBatchSummary"`
 }
 
 type GetHostedZoneCountRequest struct {
@@ -554,8 +636,10 @@ type HealthCheckConfig struct {
 	ChildHealthChecks            ChildHealthCheckList  `json:"childHealthChecks" xml:"ChildHealthChecks"`
 	Disabled                     bool                  `json:"disabled" xml:"Disabled"`
 	EnableSNI                    bool                  `json:"enableSNI" xml:"EnableSNI"`
+	EndpointType                 string                `json:"endpointType" xml:"EndpointType"`
 	FailureThreshold             int32                 `json:"failureThreshold" xml:"FailureThreshold"`
 	FullyQualifiedDomainName     string                `json:"fullyQualifiedDomainName" xml:"FullyQualifiedDomainName"`
+	HealthCheckSourceId          string                `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
 	HealthThreshold              int32                 `json:"healthThreshold" xml:"HealthThreshold"`
 	IPAddress                    string                `json:"iPAddress" xml:"IPAddress"`
 	InsufficientDataHealthStatus string                `json:"insufficientDataHealthStatus" xml:"InsufficientDataHealthStatus"`
@@ -576,6 +660,19 @@ type HealthCheckObservation struct {
 	StatusReport *StatusReport `json:"statusReport" xml:"StatusReport"`
 }
 
+type HealthCheckSource struct {
+	HealthCheckSourceConfig *HealthCheckSourceConfig `json:"healthCheckSourceConfig" xml:"HealthCheckSourceConfig"`
+	HealthCheckSourceId     string                   `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
+	HealthCheckSourceStatus string                   `json:"healthCheckSourceStatus" xml:"HealthCheckSourceStatus"`
+	StatusReason            string                   `json:"statusReason" xml:"StatusReason"`
+	StatusReasonCode        string                   `json:"statusReasonCode" xml:"StatusReasonCode"`
+}
+
+type HealthCheckSourceConfig struct {
+	SubnetConfigurationList SubnetConfigurationList `json:"subnetConfigurationList" xml:"SubnetConfigurationList"`
+	VpcId                   string                  `json:"vpcId" xml:"VpcId"`
+}
+
 type HostedZone struct {
 	CallerReference        string              `json:"callerReference" xml:"CallerReference"`
 	Config                 *HostedZoneConfig   `json:"config" xml:"Config"`
@@ -587,8 +684,9 @@ type HostedZone struct {
 }
 
 type HostedZoneConfig struct {
-	Comment     string `json:"comment" xml:"Comment"`
-	PrivateZone bool   `json:"privateZone" xml:"PrivateZone"`
+	Comment        string `json:"comment" xml:"Comment"`
+	HostedZoneTier string `json:"hostedZoneTier" xml:"HostedZoneTier"`
+	PrivateZone    bool   `json:"privateZone" xml:"PrivateZone"`
 }
 
 type HostedZoneFailureReasons struct {
@@ -597,7 +695,10 @@ type HostedZoneFailureReasons struct {
 
 type HostedZoneFeatures struct {
 	AcceleratedRecoveryStatus string                    `json:"acceleratedRecoveryStatus" xml:"AcceleratedRecoveryStatus"`
+	ChangeGuardrails          ChangeGuardrails          `json:"changeGuardrails" xml:"ChangeGuardrails"`
+	ChangeHistory             *ChangeHistoryFeature     `json:"changeHistory" xml:"ChangeHistory"`
 	FailureReasons            *HostedZoneFailureReasons `json:"failureReasons" xml:"FailureReasons"`
+	PublicDNSFallbackStatus   string                    `json:"publicDNSFallbackStatus" xml:"PublicDNSFallbackStatus"`
 }
 
 type HostedZoneLimit struct {
@@ -689,6 +790,30 @@ type ListGeoLocationsResponse struct {
 	NextSubdivisionCode    string                 `json:"nextSubdivisionCode" xml:"NextSubdivisionCode"`
 }
 
+type ListHealthCheckSourcesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListHealthCheckSourcesResponse struct {
+	HealthCheckSources HealthCheckSources `json:"healthCheckSources" xml:"HealthCheckSources"`
+	NextToken          string             `json:"nextToken" xml:"NextToken"`
+}
+
+type ListHealthChecksBySourceRequest struct {
+	HealthCheckSourceId string `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
+	Marker              string `json:"marker" xml:"Marker"`
+	MaxItems            int32  `json:"maxItems" xml:"MaxItems"`
+}
+
+type ListHealthChecksBySourceResponse struct {
+	HealthChecks HealthChecks `json:"healthChecks" xml:"HealthChecks"`
+	IsTruncated  bool         `json:"isTruncated" xml:"IsTruncated"`
+	Marker       string       `json:"marker" xml:"Marker"`
+	MaxItems     int32        `json:"maxItems" xml:"MaxItems"`
+	NextMarker   string       `json:"nextMarker" xml:"NextMarker"`
+}
+
 type ListHealthChecksRequest struct {
 	Marker   string `json:"marker" xml:"Marker"`
 	MaxItems int32  `json:"maxItems" xml:"MaxItems"`
@@ -700,6 +825,21 @@ type ListHealthChecksResponse struct {
 	Marker       string       `json:"marker" xml:"Marker"`
 	MaxItems     int32        `json:"maxItems" xml:"MaxItems"`
 	NextMarker   string       `json:"nextMarker" xml:"NextMarker"`
+}
+
+type ListHostedZoneChangeBatchesRequest struct {
+	HostedZoneId       string `json:"hostedZoneId" xml:"HostedZoneId"`
+	MaxResults         int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken          string `json:"nextToken" xml:"NextToken"`
+	SortOrder          string `json:"sortOrder" xml:"SortOrder"`
+	StartAfterChangeId string `json:"startAfterChangeId" xml:"StartAfterChangeId"`
+	SubmittedAfter     string `json:"submittedAfter" xml:"SubmittedAfter"`
+	SubmittedBefore    string `json:"submittedBefore" xml:"SubmittedBefore"`
+}
+
+type ListHostedZoneChangeBatchesResponse struct {
+	ChangeBatchSummaries ChangeBatchSummaries `json:"changeBatchSummaries" xml:"ChangeBatchSummaries"`
+	NextToken            string               `json:"nextToken" xml:"NextToken"`
 }
 
 type ListHostedZonesByNameRequest struct {
@@ -755,6 +895,35 @@ type ListQueryLoggingConfigsRequest struct {
 type ListQueryLoggingConfigsResponse struct {
 	NextToken           string              `json:"nextToken" xml:"NextToken"`
 	QueryLoggingConfigs QueryLoggingConfigs `json:"queryLoggingConfigs" xml:"QueryLoggingConfigs"`
+}
+
+type ListResourceRecordSetChangesRequest struct {
+	HostedZoneId    string `json:"hostedZoneId" xml:"HostedZoneId"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+	RecordName      string `json:"recordName" xml:"RecordName"`
+	RecordType      string `json:"recordType" xml:"RecordType"`
+	SortOrder       string `json:"sortOrder" xml:"SortOrder"`
+	SubmittedAfter  string `json:"submittedAfter" xml:"SubmittedAfter"`
+	SubmittedBefore string `json:"submittedBefore" xml:"SubmittedBefore"`
+}
+
+type ListResourceRecordSetChangesResponse struct {
+	NextToken                string                   `json:"nextToken" xml:"NextToken"`
+	ResourceRecordSetChanges ResourceRecordSetChanges `json:"resourceRecordSetChanges" xml:"ResourceRecordSetChanges"`
+}
+
+type ListResourceRecordSetProtectionsRequest struct {
+	HostedZoneId    string `json:"hostedZoneId" xml:"HostedZoneId"`
+	MaxResults      int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken       string `json:"nextToken" xml:"NextToken"`
+	StartRecordName string `json:"startRecordName" xml:"StartRecordName"`
+	StartRecordType string `json:"startRecordType" xml:"StartRecordType"`
+}
+
+type ListResourceRecordSetProtectionsResponse struct {
+	NextToken                    string                       `json:"nextToken" xml:"NextToken"`
+	ResourceRecordSetProtections ResourceRecordSetProtections `json:"resourceRecordSetProtections" xml:"ResourceRecordSetProtections"`
 }
 
 type ListResourceRecordSetsRequest struct {
@@ -895,6 +1064,13 @@ type LocationSummary struct {
 	LocationName string `json:"locationName" xml:"LocationName"`
 }
 
+type ProtectionError struct {
+	Code       string `json:"code" xml:"Code"`
+	Message    string `json:"message" xml:"Message"`
+	RecordName string `json:"recordName" xml:"RecordName"`
+	RecordType string `json:"recordType" xml:"RecordType"`
+}
+
 type QueryLoggingConfig struct {
 	CloudWatchLogsLogGroupArn string `json:"cloudWatchLogsLogGroupArn" xml:"CloudWatchLogsLogGroupArn"`
 	HostedZoneId              string `json:"hostedZoneId" xml:"HostedZoneId"`
@@ -906,6 +1082,7 @@ type ResourceRecord struct {
 }
 
 type ResourceRecordSet struct {
+	AZAffinity              *AZAffinity           `json:"aZAffinity" xml:"AZAffinity"`
 	AliasTarget             *AliasTarget          `json:"aliasTarget" xml:"AliasTarget"`
 	CidrRoutingConfig       *CidrRoutingConfig    `json:"cidrRoutingConfig" xml:"CidrRoutingConfig"`
 	Failover                string                `json:"failover" xml:"Failover"`
@@ -923,6 +1100,33 @@ type ResourceRecordSet struct {
 	Weight                  int64                 `json:"weight" xml:"Weight"`
 }
 
+type ResourceRecordSetChange struct {
+	Action            string             `json:"action" xml:"Action"`
+	ChangeId          string             `json:"changeId" xml:"ChangeId"`
+	Operation         string             `json:"operation" xml:"Operation"`
+	RequestId         string             `json:"requestId" xml:"RequestId"`
+	ResourceRecordSet *ResourceRecordSet `json:"resourceRecordSet" xml:"ResourceRecordSet"`
+	SubmittedAt       time.Time          `json:"submittedAt" xml:"SubmittedAt"`
+	SubmittedBy       string             `json:"submittedBy" xml:"SubmittedBy"`
+}
+
+type ResourceRecordSetProtection struct {
+	Comment    string `json:"comment" xml:"Comment"`
+	RecordName string `json:"recordName" xml:"RecordName"`
+	RecordType string `json:"recordType" xml:"RecordType"`
+}
+
+type ResourceRecordSetProtectionConfig struct {
+	Comment    string `json:"comment" xml:"Comment"`
+	RecordName string `json:"recordName" xml:"RecordName"`
+	RecordType string `json:"recordType" xml:"RecordType"`
+}
+
+type ResourceRecordSetProtectionKey struct {
+	RecordName string `json:"recordName" xml:"RecordName"`
+	RecordType string `json:"recordType" xml:"RecordType"`
+}
+
 type ResourceTagSet struct {
 	ResourceId   string  `json:"resourceId" xml:"ResourceId"`
 	ResourceType string  `json:"resourceType" xml:"ResourceType"`
@@ -937,6 +1141,12 @@ type ReusableDelegationSetLimit struct {
 type StatusReport struct {
 	CheckedTime time.Time `json:"checkedTime" xml:"CheckedTime"`
 	Status      string    `json:"status" xml:"Status"`
+}
+
+type SubnetConfiguration struct {
+	AvailabilityZoneId  string              `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	SecurityGroupIdList SecurityGroupIdList `json:"securityGroupIdList" xml:"SecurityGroupIdList"`
+	SubnetId            string              `json:"subnetId" xml:"SubnetId"`
 }
 
 type Tag struct {
@@ -999,6 +1209,7 @@ type UpdateHealthCheckRequest struct {
 	FailureThreshold             int32                     `json:"failureThreshold" xml:"FailureThreshold"`
 	FullyQualifiedDomainName     string                    `json:"fullyQualifiedDomainName" xml:"FullyQualifiedDomainName"`
 	HealthCheckId                string                    `json:"healthCheckId" xml:"HealthCheckId"`
+	HealthCheckSourceId          string                    `json:"healthCheckSourceId" xml:"HealthCheckSourceId"`
 	HealthCheckVersion           int64                     `json:"healthCheckVersion" xml:"HealthCheckVersion"`
 	HealthThreshold              int32                     `json:"healthThreshold" xml:"HealthThreshold"`
 	IPAddress                    string                    `json:"iPAddress" xml:"IPAddress"`
@@ -1025,11 +1236,23 @@ type UpdateHostedZoneCommentResponse struct {
 }
 
 type UpdateHostedZoneFeaturesRequest struct {
-	EnableAcceleratedRecovery bool   `json:"enableAcceleratedRecovery" xml:"EnableAcceleratedRecovery"`
-	HostedZoneId              string `json:"hostedZoneId" xml:"HostedZoneId"`
+	ChangeGuardrails          ChangeGuardrails `json:"changeGuardrails" xml:"ChangeGuardrails"`
+	DryRun                    bool             `json:"dryRun" xml:"DryRun"`
+	EnableAcceleratedRecovery bool             `json:"enableAcceleratedRecovery" xml:"EnableAcceleratedRecovery"`
+	EnablePublicDNSFallback   bool             `json:"enablePublicDNSFallback" xml:"EnablePublicDNSFallback"`
+	HostedZoneId              string           `json:"hostedZoneId" xml:"HostedZoneId"`
 }
 
 type UpdateHostedZoneFeaturesResponse struct {
+}
+
+type UpdateHostedZoneTierRequest struct {
+	DryRun         bool   `json:"dryRun" xml:"DryRun"`
+	HostedZoneId   string `json:"hostedZoneId" xml:"HostedZoneId"`
+	HostedZoneTier string `json:"hostedZoneTier" xml:"HostedZoneTier"`
+}
+
+type UpdateHostedZoneTierResponse struct {
 }
 
 type UpdateTrafficPolicyCommentRequest struct {
@@ -1057,6 +1280,10 @@ type VPC struct {
 	VPCId     string `json:"vPCId" xml:"VPCId"`
 	VPCRegion string `json:"vPCRegion" xml:"VPCRegion"`
 }
+
+type ChangeBatchSummaries []*ChangeBatchSummary
+
+type ChangeGuardrails []*ChangeGuardrail
 
 type Changes []*Change
 
@@ -1086,6 +1313,8 @@ type HealthCheckObservations []*HealthCheckObservation
 
 type HealthCheckRegionList []string
 
+type HealthCheckSources []*HealthCheckSource
+
 type HealthChecks []*HealthCheck
 
 type HostedZoneSummaries []*HostedZoneSummary
@@ -1096,17 +1325,31 @@ type KeySigningKeys []*KeySigningKey
 
 type LocationSummaries []*LocationSummary
 
+type ProtectionErrors []*ProtectionError
+
 type QueryLoggingConfigs []*QueryLoggingConfig
 
 type RecordData []string
 
 type ResettableElementNameList []string
 
+type ResourceRecordSetChanges []*ResourceRecordSetChange
+
+type ResourceRecordSetProtectionConfigBatch []*ResourceRecordSetProtectionConfig
+
+type ResourceRecordSetProtectionKeyBatch []*ResourceRecordSetProtectionKey
+
+type ResourceRecordSetProtections []*ResourceRecordSetProtection
+
 type ResourceRecordSets []*ResourceRecordSet
 
 type ResourceRecords []*ResourceRecord
 
 type ResourceTagSetList []*ResourceTagSet
+
+type SecurityGroupIdList []string
+
+type SubnetConfigurationList []*SubnetConfiguration
 
 type TagKeyList []string
 

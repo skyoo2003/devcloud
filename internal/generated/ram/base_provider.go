@@ -147,6 +147,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRe
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdatePermission(ctx context.Context, input *UpdatePermissionRequest) (*UpdatePermissionResponse, error) {
+	return nil, fmt.Errorf("UpdatePermission: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateResourceShare(ctx context.Context, input *UpdateResourceShareRequest) (*UpdateResourceShareResponse, error) {
 	return nil, fmt.Errorf("UpdateResourceShare: %w", ErrNotImplemented)
 }

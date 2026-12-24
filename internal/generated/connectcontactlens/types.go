@@ -2,13 +2,31 @@
 // SPDX-License-Identifier: Apache-2.0
 package connectcontactlens
 
+type AutomatedInteractionSummary struct {
+	Content     string `json:"content" xml:"Content"`
+	FailureCode string `json:"failureCode" xml:"FailureCode"`
+	Status      string `json:"status" xml:"Status"`
+}
+
 type Categories struct {
+	InteractionStage  string            `json:"interactionStage" xml:"InteractionStage"`
 	MatchedCategories MatchedCategories `json:"matchedCategories" xml:"MatchedCategories"`
 	MatchedDetails    MatchedDetails    `json:"matchedDetails" xml:"MatchedDetails"`
 }
 
+type CategoriesAttributeAndCondition struct {
+	TagConditions TagAndConditionList `json:"tagConditions" xml:"TagConditions"`
+}
+
+type CategoriesAttributeFilter struct {
+	AndCondition *CategoriesAttributeAndCondition   `json:"andCondition" xml:"AndCondition"`
+	OrConditions CategoriesAttributeOrConditionList `json:"orConditions" xml:"OrConditions"`
+	TagCondition *TagCondition                      `json:"tagCondition" xml:"TagCondition"`
+}
+
 type CategoryDetails struct {
 	PointsOfInterest PointsOfInterest `json:"pointsOfInterest" xml:"PointsOfInterest"`
+	RuleId           string           `json:"ruleId" xml:"RuleId"`
 }
 
 type CharacterOffsets struct {
@@ -22,6 +40,7 @@ type ExtractedInformation struct {
 	ExtractionDefinitionId           string                     `json:"extractionDefinitionId" xml:"ExtractionDefinitionId"`
 	ExtractionDefinitionName         string                     `json:"extractionDefinitionName" xml:"ExtractionDefinitionName"`
 	FailureCode                      string                     `json:"failureCode" xml:"FailureCode"`
+	InteractionStage                 string                     `json:"interactionStage" xml:"InteractionStage"`
 }
 
 type ExtractedInformationValue struct {
@@ -34,10 +53,11 @@ type IssueDetected struct {
 }
 
 type ListRealtimeContactAnalysisSegmentsRequest struct {
-	ContactId  string `json:"contactId" xml:"ContactId"`
-	InstanceId string `json:"instanceId" xml:"InstanceId"`
-	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
-	NextToken  string `json:"nextToken" xml:"NextToken"`
+	ContactId  string                                 `json:"contactId" xml:"ContactId"`
+	InstanceId string                                 `json:"instanceId" xml:"InstanceId"`
+	ListFilter *RealTimeContactAnalysisSegmentsFilter `json:"listFilter" xml:"ListFilter"`
+	MaxResults int32                                  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                                 `json:"nextToken" xml:"NextToken"`
 }
 
 type ListRealtimeContactAnalysisSegmentsResponse struct {
@@ -56,11 +76,22 @@ type PostContactSummary struct {
 	Status      string `json:"status" xml:"Status"`
 }
 
+type RealTimeContactAnalysisSegmentsFilter struct {
+	CategoriesAttributeFilter *CategoriesAttributeFilter `json:"categoriesAttributeFilter" xml:"CategoriesAttributeFilter"`
+}
+
 type RealtimeContactAnalysisSegment struct {
-	Categories           *Categories           `json:"categories" xml:"Categories"`
-	ExtractedInformation *ExtractedInformation `json:"extractedInformation" xml:"ExtractedInformation"`
-	PostContactSummary   *PostContactSummary   `json:"postContactSummary" xml:"PostContactSummary"`
-	Transcript           *Transcript           `json:"transcript" xml:"Transcript"`
+	AutomatedInteractionSummary *AutomatedInteractionSummary `json:"automatedInteractionSummary" xml:"AutomatedInteractionSummary"`
+	Categories                  *Categories                  `json:"categories" xml:"Categories"`
+	ExtractedInformation        *ExtractedInformation        `json:"extractedInformation" xml:"ExtractedInformation"`
+	PostContactSummary          *PostContactSummary          `json:"postContactSummary" xml:"PostContactSummary"`
+	Transcript                  *Transcript                  `json:"transcript" xml:"Transcript"`
+}
+
+type TagCondition struct {
+	ComparisonType string `json:"comparisonType" xml:"ComparisonType"`
+	TagKey         string `json:"tagKey" xml:"TagKey"`
+	TagValue       string `json:"tagValue" xml:"TagValue"`
 }
 
 type Transcript struct {
@@ -68,11 +99,16 @@ type Transcript struct {
 	Content           string         `json:"content" xml:"Content"`
 	EndOffsetMillis   int32          `json:"endOffsetMillis" xml:"EndOffsetMillis"`
 	Id                string         `json:"id" xml:"Id"`
+	InputType         string         `json:"inputType" xml:"InputType"`
+	InteractionStage  string         `json:"interactionStage" xml:"InteractionStage"`
 	IssuesDetected    IssuesDetected `json:"issuesDetected" xml:"IssuesDetected"`
+	LanguageCode      string         `json:"languageCode" xml:"LanguageCode"`
 	ParticipantId     string         `json:"participantId" xml:"ParticipantId"`
 	ParticipantRole   string         `json:"participantRole" xml:"ParticipantRole"`
 	Sentiment         string         `json:"sentiment" xml:"Sentiment"`
 }
+
+type CategoriesAttributeOrConditionList []*CategoriesAttributeAndCondition
 
 type ExtractedInformationValues []*ExtractedInformationValue
 
@@ -83,5 +119,7 @@ type MatchedCategories []string
 type PointsOfInterest []*PointOfInterest
 
 type RealtimeContactAnalysisSegments []*RealtimeContactAnalysisSegment
+
+type TagAndConditionList []*TagCondition
 
 type MatchedDetails map[string]*CategoryDetails

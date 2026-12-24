@@ -14,6 +14,16 @@ type CancelGremlinQueryOutput struct {
 	Status string `json:"status" xml:"status"`
 }
 
+type CancelIndexRebuildInput struct {
+	RebuildId string `json:"rebuildId" xml:"rebuildId"`
+}
+
+type CancelIndexRebuildOutput struct {
+	Concurrency     int32  `json:"concurrency" xml:"concurrency"`
+	Status          string `json:"status" xml:"status"`
+	WriteBufferSize string `json:"writeBufferSize" xml:"writeBufferSize"`
+}
+
 type CancelLoaderJobInput struct {
 	LoadId string `json:"loadId" xml:"loadId"`
 }
@@ -118,6 +128,11 @@ type DeleteStatisticsValueMap struct {
 	StatisticsId string `json:"statisticsId" xml:"statisticsId"`
 }
 
+type DictionariesInfo struct {
+	Blobs *StorageMetrics `json:"blobs" xml:"blobs"`
+	Total *StorageMetrics `json:"total" xml:"total"`
+}
+
 type EdgeStructure struct {
 	Count          int64          `json:"count" xml:"count"`
 	EdgeProperties EdgeProperties `json:"edgeProperties" xml:"edgeProperties"`
@@ -212,6 +227,22 @@ type GetGremlinQueryStatusOutput struct {
 	QueryEvalStats *QueryEvalStats `json:"queryEvalStats" xml:"queryEvalStats"`
 	QueryId        string          `json:"queryId" xml:"queryId"`
 	QueryString    string          `json:"queryString" xml:"queryString"`
+}
+
+type GetIndexRebuildStatusInput struct {
+	RebuildId string `json:"rebuildId" xml:"rebuildId"`
+}
+
+type GetIndexRebuildStatusOutput struct {
+	Concurrency        int32     `json:"concurrency" xml:"concurrency"`
+	EndTime            time.Time `json:"endTime" xml:"endTime"`
+	EstimatedEndTime   time.Time `json:"estimatedEndTime" xml:"estimatedEndTime"`
+	FailureReason      string    `json:"failureReason" xml:"failureReason"`
+	ProgressPercentage int32     `json:"progressPercentage" xml:"progressPercentage"`
+	Scope              string    `json:"scope" xml:"scope"`
+	StartTime          time.Time `json:"startTime" xml:"startTime"`
+	Status             string    `json:"status" xml:"status"`
+	WriteBufferSize    string    `json:"writeBufferSize" xml:"writeBufferSize"`
 }
 
 type GetLoaderJobStatusInput struct {
@@ -347,6 +378,17 @@ type GetSparqlStreamOutput struct {
 	TotalRecords             int32             `json:"totalRecords" xml:"totalRecords"`
 }
 
+type GetStorageOutput struct {
+	DfeStatistics         *StorageMetrics   `json:"dfeStatistics" xml:"dfeStatistics"`
+	Dictionaries          *DictionariesInfo `json:"dictionaries" xml:"dictionaries"`
+	Internals             *StorageMetrics   `json:"internals" xml:"internals"`
+	Quads                 *QuadsIndexesInfo `json:"quads" xml:"quads"`
+	Schema                *StorageMetrics   `json:"schema" xml:"schema"`
+	Streams               *StorageMetrics   `json:"streams" xml:"streams"`
+	TotalStorageBytesUsed int64             `json:"totalStorageBytesUsed" xml:"totalStorageBytesUsed"`
+	UndoLogs              *UndoLogsMetrics  `json:"undoLogs" xml:"undoLogs"`
+}
+
 type GremlinQueryStatus struct {
 	QueryEvalStats *QueryEvalStats `json:"queryEvalStats" xml:"queryEvalStats"`
 	QueryId        string          `json:"queryId" xml:"queryId"`
@@ -367,6 +409,10 @@ type ListGremlinQueriesOutput struct {
 	AcceptedQueryCount int32          `json:"acceptedQueryCount" xml:"acceptedQueryCount"`
 	Queries            GremlinQueries `json:"queries" xml:"queries"`
 	RunningQueryCount  int32          `json:"runningQueryCount" xml:"runningQueryCount"`
+}
+
+type ListIndexRebuildsOutput struct {
+	RebuildIds RebuildIdList `json:"rebuildIds" xml:"rebuildIds"`
 }
 
 type ListLoaderJobsInput struct {
@@ -507,6 +553,19 @@ type PropertygraphSummaryValueMap struct {
 	Version                       string                `json:"version" xml:"version"`
 }
 
+type QuadsIndexesInfo struct {
+	PG  *QuadsInfo `json:"pG" xml:"PG"`
+	RDF *QuadsInfo `json:"rDF" xml:"RDF"`
+}
+
+type QuadsInfo struct {
+	GPSO  *StorageMetrics `json:"gPSO" xml:"GPSO"`
+	OSGP  *StorageMetrics `json:"oSGP" xml:"OSGP"`
+	POGS  *StorageMetrics `json:"pOGS" xml:"POGS"`
+	PZSOG *StorageMetrics `json:"pZSOG" xml:"PZSOG"`
+	SPOG  *StorageMetrics `json:"sPOG" xml:"SPOG"`
+}
+
 type QueryEvalStats struct {
 	Cancelled  bool        `json:"cancelled" xml:"cancelled"`
 	Elapsed    int32       `json:"elapsed" xml:"elapsed"`
@@ -551,6 +610,21 @@ type SparqlRecord struct {
 	EventId                 StringValuedMap `json:"eventId" xml:"eventId"`
 	IsLastOp                bool            `json:"isLastOp" xml:"isLastOp"`
 	Op                      string          `json:"op" xml:"op"`
+}
+
+type StartIndexRebuildInput struct {
+	ClientToken     string `json:"clientToken" xml:"clientToken"`
+	Concurrency     int32  `json:"concurrency" xml:"concurrency"`
+	Scope           string `json:"scope" xml:"scope"`
+	WriteBufferSize string `json:"writeBufferSize" xml:"writeBufferSize"`
+}
+
+type StartIndexRebuildOutput struct {
+	Concurrency     int32  `json:"concurrency" xml:"concurrency"`
+	RebuildId       string `json:"rebuildId" xml:"rebuildId"`
+	Scope           string `json:"scope" xml:"scope"`
+	Status          string `json:"status" xml:"status"`
+	WriteBufferSize string `json:"writeBufferSize" xml:"writeBufferSize"`
 }
 
 type StartLoaderJobInput struct {
@@ -663,9 +737,19 @@ type StatisticsSummary struct {
 	SignatureCount int32 `json:"signatureCount" xml:"signatureCount"`
 }
 
+type StorageMetrics struct {
+	Count       int64 `json:"count" xml:"count"`
+	SizeInBytes int64 `json:"sizeInBytes" xml:"sizeInBytes"`
+}
+
 type SubjectStructure struct {
 	Count      int64      `json:"count" xml:"count"`
 	Predicates Predicates `json:"predicates" xml:"predicates"`
+}
+
+type UndoLogsMetrics struct {
+	ListSize    int64 `json:"listSize" xml:"listSize"`
+	SizeInBytes int64 `json:"sizeInBytes" xml:"sizeInBytes"`
 }
 
 type Classes []string
@@ -697,6 +781,8 @@ type OutgoingEdgeLabels []string
 type Predicates []string
 
 type PropertygraphRecordsList []*PropertygraphRecord
+
+type RebuildIdList []string
 
 type SparqlRecordsList []*SparqlRecord
 

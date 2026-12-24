@@ -106,6 +106,57 @@ func (e *BlueGreenDeploymentNotFoundFault) HTTPStatus() int {
 	return 404
 }
 
+// BranchAlreadyExistsFault is returned with HTTP status 400.
+type BranchAlreadyExistsFault struct {
+	Message string
+}
+
+func (e *BranchAlreadyExistsFault) Error() string {
+	return fmt.Sprintf("BranchAlreadyExistsFault: %s", e.Message)
+}
+
+func (e *BranchAlreadyExistsFault) ErrorCode() string {
+	return "BranchAlreadyExistsFault"
+}
+
+func (e *BranchAlreadyExistsFault) HTTPStatus() int {
+	return 400
+}
+
+// BranchNotFoundFault is returned with HTTP status 404.
+type BranchNotFoundFault struct {
+	Message string
+}
+
+func (e *BranchNotFoundFault) Error() string {
+	return fmt.Sprintf("BranchNotFoundFault: %s", e.Message)
+}
+
+func (e *BranchNotFoundFault) ErrorCode() string {
+	return "BranchNotFoundFault"
+}
+
+func (e *BranchNotFoundFault) HTTPStatus() int {
+	return 404
+}
+
+// BranchQuotaExceededFault is returned with HTTP status 400.
+type BranchQuotaExceededFault struct {
+	Message string
+}
+
+func (e *BranchQuotaExceededFault) Error() string {
+	return fmt.Sprintf("BranchQuotaExceededFault: %s", e.Message)
+}
+
+func (e *BranchQuotaExceededFault) ErrorCode() string {
+	return "BranchQuotaExceededFault"
+}
+
+func (e *BranchQuotaExceededFault) HTTPStatus() int {
+	return 400
+}
+
 // CertificateNotFoundFault is returned with HTTP status 404.
 type CertificateNotFoundFault struct {
 	Message string
@@ -205,6 +256,57 @@ func (e *CustomDBEngineVersionQuotaExceededFault) ErrorCode() string {
 }
 
 func (e *CustomDBEngineVersionQuotaExceededFault) HTTPStatus() int {
+	return 400
+}
+
+// DBCapacityReservationAlreadyExistsFault is returned with HTTP status 400.
+type DBCapacityReservationAlreadyExistsFault struct {
+	Message string
+}
+
+func (e *DBCapacityReservationAlreadyExistsFault) Error() string {
+	return fmt.Sprintf("DBCapacityReservationAlreadyExistsFault: %s", e.Message)
+}
+
+func (e *DBCapacityReservationAlreadyExistsFault) ErrorCode() string {
+	return "DBCapacityReservationAlreadyExistsFault"
+}
+
+func (e *DBCapacityReservationAlreadyExistsFault) HTTPStatus() int {
+	return 400
+}
+
+// DBCapacityReservationNotFoundFault is returned with HTTP status 404.
+type DBCapacityReservationNotFoundFault struct {
+	Message string
+}
+
+func (e *DBCapacityReservationNotFoundFault) Error() string {
+	return fmt.Sprintf("DBCapacityReservationNotFoundFault: %s", e.Message)
+}
+
+func (e *DBCapacityReservationNotFoundFault) ErrorCode() string {
+	return "DBCapacityReservationNotFoundFault"
+}
+
+func (e *DBCapacityReservationNotFoundFault) HTTPStatus() int {
+	return 404
+}
+
+// DBCapacityReservationUnsupportedFault is returned with HTTP status 400.
+type DBCapacityReservationUnsupportedFault struct {
+	Message string
+}
+
+func (e *DBCapacityReservationUnsupportedFault) Error() string {
+	return fmt.Sprintf("DBCapacityReservationUnsupportedFault: %s", e.Message)
+}
+
+func (e *DBCapacityReservationUnsupportedFault) ErrorCode() string {
+	return "DBCapacityReservationUnsupportedFault"
+}
+
+func (e *DBCapacityReservationUnsupportedFault) HTTPStatus() int {
 	return 400
 }
 
@@ -327,6 +429,142 @@ func (e *DBClusterEndpointQuotaExceededFault) HTTPStatus() int {
 	return 403
 }
 
+// DBClusterGroupAlreadyExistsFault is returned with HTTP status 400.
+type DBClusterGroupAlreadyExistsFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupAlreadyExistsFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupAlreadyExistsFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupAlreadyExistsFault) ErrorCode() string {
+	return "DBClusterGroupAlreadyExistsFault"
+}
+
+func (e *DBClusterGroupAlreadyExistsFault) HTTPStatus() int {
+	return 400
+}
+
+// DBClusterGroupAutomatedBackupNotFoundFault is returned with HTTP status 404.
+type DBClusterGroupAutomatedBackupNotFoundFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupAutomatedBackupNotFoundFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupAutomatedBackupNotFoundFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupAutomatedBackupNotFoundFault) ErrorCode() string {
+	return "DBClusterGroupAutomatedBackupNotFoundFault"
+}
+
+func (e *DBClusterGroupAutomatedBackupNotFoundFault) HTTPStatus() int {
+	return 404
+}
+
+// DBClusterGroupMemberQuotaExceededFault is returned with HTTP status 400.
+type DBClusterGroupMemberQuotaExceededFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupMemberQuotaExceededFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupMemberQuotaExceededFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupMemberQuotaExceededFault) ErrorCode() string {
+	return "DBClusterGroupMemberQuotaExceededFault"
+}
+
+func (e *DBClusterGroupMemberQuotaExceededFault) HTTPStatus() int {
+	return 400
+}
+
+// DBClusterGroupNotFoundFault is returned with HTTP status 404.
+type DBClusterGroupNotFoundFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupNotFoundFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupNotFoundFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupNotFoundFault) ErrorCode() string {
+	return "DBClusterGroupNotFoundFault"
+}
+
+func (e *DBClusterGroupNotFoundFault) HTTPStatus() int {
+	return 404
+}
+
+// DBClusterGroupQuotaExceededFault is returned with HTTP status 400.
+type DBClusterGroupQuotaExceededFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupQuotaExceededFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupQuotaExceededFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupQuotaExceededFault) ErrorCode() string {
+	return "DBClusterGroupQuotaExceededFault"
+}
+
+func (e *DBClusterGroupQuotaExceededFault) HTTPStatus() int {
+	return 400
+}
+
+// DBClusterGroupSnapshotAlreadyExistsFault is returned with HTTP status 400.
+type DBClusterGroupSnapshotAlreadyExistsFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupSnapshotAlreadyExistsFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupSnapshotAlreadyExistsFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupSnapshotAlreadyExistsFault) ErrorCode() string {
+	return "DBClusterGroupSnapshotAlreadyExistsFault"
+}
+
+func (e *DBClusterGroupSnapshotAlreadyExistsFault) HTTPStatus() int {
+	return 400
+}
+
+// DBClusterGroupSnapshotNotFoundFault is returned with HTTP status 404.
+type DBClusterGroupSnapshotNotFoundFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupSnapshotNotFoundFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupSnapshotNotFoundFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupSnapshotNotFoundFault) ErrorCode() string {
+	return "DBClusterGroupSnapshotNotFoundFault"
+}
+
+func (e *DBClusterGroupSnapshotNotFoundFault) HTTPStatus() int {
+	return 404
+}
+
+// DBClusterGroupSnapshotQuotaExceededFault is returned with HTTP status 400.
+type DBClusterGroupSnapshotQuotaExceededFault struct {
+	Message string
+}
+
+func (e *DBClusterGroupSnapshotQuotaExceededFault) Error() string {
+	return fmt.Sprintf("DBClusterGroupSnapshotQuotaExceededFault: %s", e.Message)
+}
+
+func (e *DBClusterGroupSnapshotQuotaExceededFault) ErrorCode() string {
+	return "DBClusterGroupSnapshotQuotaExceededFault"
+}
+
+func (e *DBClusterGroupSnapshotQuotaExceededFault) HTTPStatus() int {
+	return 400
+}
+
 // DBClusterNotFoundFault is returned with HTTP status 404.
 type DBClusterNotFoundFault struct {
 	Message string
@@ -444,6 +682,23 @@ func (e *DBClusterSnapshotAlreadyExistsFault) ErrorCode() string {
 
 func (e *DBClusterSnapshotAlreadyExistsFault) HTTPStatus() int {
 	return 400
+}
+
+// DBClusterSnapshotDataGroupNotFoundFault is returned with HTTP status 404.
+type DBClusterSnapshotDataGroupNotFoundFault struct {
+	Message string
+}
+
+func (e *DBClusterSnapshotDataGroupNotFoundFault) Error() string {
+	return fmt.Sprintf("DBClusterSnapshotDataGroupNotFoundFault: %s", e.Message)
+}
+
+func (e *DBClusterSnapshotDataGroupNotFoundFault) ErrorCode() string {
+	return "DBClusterSnapshotDataGroupNotFoundFault"
+}
+
+func (e *DBClusterSnapshotDataGroupNotFoundFault) HTTPStatus() int {
+	return 404
 }
 
 // DBClusterSnapshotNotFoundFault is returned with HTTP status 404.
@@ -1092,6 +1347,125 @@ func (e *DBUpgradeDependencyFailureFault) HTTPStatus() int {
 	return 400
 }
 
+// DataGroupEndpointAlreadyExistsFault is returned with HTTP status 400.
+type DataGroupEndpointAlreadyExistsFault struct {
+	Message string
+}
+
+func (e *DataGroupEndpointAlreadyExistsFault) Error() string {
+	return fmt.Sprintf("DataGroupEndpointAlreadyExistsFault: %s", e.Message)
+}
+
+func (e *DataGroupEndpointAlreadyExistsFault) ErrorCode() string {
+	return "DataGroupEndpointAlreadyExistsFault"
+}
+
+func (e *DataGroupEndpointAlreadyExistsFault) HTTPStatus() int {
+	return 400
+}
+
+// DataGroupEndpointNameRequiredFault is returned with HTTP status 400.
+type DataGroupEndpointNameRequiredFault struct {
+	Message string
+}
+
+func (e *DataGroupEndpointNameRequiredFault) Error() string {
+	return fmt.Sprintf("DataGroupEndpointNameRequiredFault: %s", e.Message)
+}
+
+func (e *DataGroupEndpointNameRequiredFault) ErrorCode() string {
+	return "DataGroupEndpointNameRequiredFault"
+}
+
+func (e *DataGroupEndpointNameRequiredFault) HTTPStatus() int {
+	return 400
+}
+
+// DataGroupEndpointQuotaExceededFault is returned with HTTP status 400.
+type DataGroupEndpointQuotaExceededFault struct {
+	Message string
+}
+
+func (e *DataGroupEndpointQuotaExceededFault) Error() string {
+	return fmt.Sprintf("DataGroupEndpointQuotaExceededFault: %s", e.Message)
+}
+
+func (e *DataGroupEndpointQuotaExceededFault) ErrorCode() string {
+	return "DataGroupEndpointQuotaExceededFault"
+}
+
+func (e *DataGroupEndpointQuotaExceededFault) HTTPStatus() int {
+	return 400
+}
+
+// DataGroupNameInUseFault is returned with HTTP status 400.
+type DataGroupNameInUseFault struct {
+	Message string
+}
+
+func (e *DataGroupNameInUseFault) Error() string {
+	return fmt.Sprintf("DataGroupNameInUseFault: %s", e.Message)
+}
+
+func (e *DataGroupNameInUseFault) ErrorCode() string {
+	return "DataGroupNameInUseFault"
+}
+
+func (e *DataGroupNameInUseFault) HTTPStatus() int {
+	return 400
+}
+
+// DataGroupNotFoundFault is returned with HTTP status 404.
+type DataGroupNotFoundFault struct {
+	Message string
+}
+
+func (e *DataGroupNotFoundFault) Error() string {
+	return fmt.Sprintf("DataGroupNotFoundFault: %s", e.Message)
+}
+
+func (e *DataGroupNotFoundFault) ErrorCode() string {
+	return "DataGroupNotFoundFault"
+}
+
+func (e *DataGroupNotFoundFault) HTTPStatus() int {
+	return 404
+}
+
+// DataGroupQuotaExceededFault is returned with HTTP status 400.
+type DataGroupQuotaExceededFault struct {
+	Message string
+}
+
+func (e *DataGroupQuotaExceededFault) Error() string {
+	return fmt.Sprintf("DataGroupQuotaExceededFault: %s", e.Message)
+}
+
+func (e *DataGroupQuotaExceededFault) ErrorCode() string {
+	return "DataGroupQuotaExceededFault"
+}
+
+func (e *DataGroupQuotaExceededFault) HTTPStatus() int {
+	return 400
+}
+
+// DataGroupRestoreWindowNotFoundFault is returned with HTTP status 404.
+type DataGroupRestoreWindowNotFoundFault struct {
+	Message string
+}
+
+func (e *DataGroupRestoreWindowNotFoundFault) Error() string {
+	return fmt.Sprintf("DataGroupRestoreWindowNotFoundFault: %s", e.Message)
+}
+
+func (e *DataGroupRestoreWindowNotFoundFault) ErrorCode() string {
+	return "DataGroupRestoreWindowNotFoundFault"
+}
+
+func (e *DataGroupRestoreWindowNotFoundFault) HTTPStatus() int {
+	return 404
+}
+
 // DomainNotFoundFault is returned with HTTP status 404.
 type DomainNotFoundFault struct {
 	Message string
@@ -1296,6 +1670,23 @@ func (e *InsufficientAvailableIPsInSubnetFault) HTTPStatus() int {
 	return 400
 }
 
+// InsufficientCapacityFault is returned with HTTP status 400.
+type InsufficientCapacityFault struct {
+	Message string
+}
+
+func (e *InsufficientCapacityFault) Error() string {
+	return fmt.Sprintf("InsufficientCapacityFault: %s", e.Message)
+}
+
+func (e *InsufficientCapacityFault) ErrorCode() string {
+	return "InsufficientCapacityFault"
+}
+
+func (e *InsufficientCapacityFault) HTTPStatus() int {
+	return 400
+}
+
 // InsufficientDBClusterCapacityFault is returned with HTTP status 403.
 type InsufficientDBClusterCapacityFault struct {
 	Message string
@@ -1432,6 +1823,40 @@ func (e *InvalidBlueGreenDeploymentStateFault) HTTPStatus() int {
 	return 400
 }
 
+// InvalidBranchSourceFault is returned with HTTP status 400.
+type InvalidBranchSourceFault struct {
+	Message string
+}
+
+func (e *InvalidBranchSourceFault) Error() string {
+	return fmt.Sprintf("InvalidBranchSourceFault: %s", e.Message)
+}
+
+func (e *InvalidBranchSourceFault) ErrorCode() string {
+	return "InvalidBranchSourceFault"
+}
+
+func (e *InvalidBranchSourceFault) HTTPStatus() int {
+	return 400
+}
+
+// InvalidBranchStateFault is returned with HTTP status 400.
+type InvalidBranchStateFault struct {
+	Message string
+}
+
+func (e *InvalidBranchStateFault) Error() string {
+	return fmt.Sprintf("InvalidBranchStateFault: %s", e.Message)
+}
+
+func (e *InvalidBranchStateFault) ErrorCode() string {
+	return "InvalidBranchStateFault"
+}
+
+func (e *InvalidBranchStateFault) HTTPStatus() int {
+	return 400
+}
+
 // InvalidCustomDBEngineVersionStateFault is returned with HTTP status 400.
 type InvalidCustomDBEngineVersionStateFault struct {
 	Message string
@@ -1446,6 +1871,23 @@ func (e *InvalidCustomDBEngineVersionStateFault) ErrorCode() string {
 }
 
 func (e *InvalidCustomDBEngineVersionStateFault) HTTPStatus() int {
+	return 400
+}
+
+// InvalidDBCapacityReservationStateFault is returned with HTTP status 400.
+type InvalidDBCapacityReservationStateFault struct {
+	Message string
+}
+
+func (e *InvalidDBCapacityReservationStateFault) Error() string {
+	return fmt.Sprintf("InvalidDBCapacityReservationStateFault: %s", e.Message)
+}
+
+func (e *InvalidDBCapacityReservationStateFault) ErrorCode() string {
+	return "InvalidDBCapacityReservationStateFault"
+}
+
+func (e *InvalidDBCapacityReservationStateFault) HTTPStatus() int {
 	return 400
 }
 
@@ -1497,6 +1939,57 @@ func (e *InvalidDBClusterEndpointStateFault) ErrorCode() string {
 }
 
 func (e *InvalidDBClusterEndpointStateFault) HTTPStatus() int {
+	return 400
+}
+
+// InvalidDBClusterGroupAutomatedBackupStateFault is returned with HTTP status 400.
+type InvalidDBClusterGroupAutomatedBackupStateFault struct {
+	Message string
+}
+
+func (e *InvalidDBClusterGroupAutomatedBackupStateFault) Error() string {
+	return fmt.Sprintf("InvalidDBClusterGroupAutomatedBackupStateFault: %s", e.Message)
+}
+
+func (e *InvalidDBClusterGroupAutomatedBackupStateFault) ErrorCode() string {
+	return "InvalidDBClusterGroupAutomatedBackupStateFault"
+}
+
+func (e *InvalidDBClusterGroupAutomatedBackupStateFault) HTTPStatus() int {
+	return 400
+}
+
+// InvalidDBClusterGroupSnapshotStateFault is returned with HTTP status 400.
+type InvalidDBClusterGroupSnapshotStateFault struct {
+	Message string
+}
+
+func (e *InvalidDBClusterGroupSnapshotStateFault) Error() string {
+	return fmt.Sprintf("InvalidDBClusterGroupSnapshotStateFault: %s", e.Message)
+}
+
+func (e *InvalidDBClusterGroupSnapshotStateFault) ErrorCode() string {
+	return "InvalidDBClusterGroupSnapshotStateFault"
+}
+
+func (e *InvalidDBClusterGroupSnapshotStateFault) HTTPStatus() int {
+	return 400
+}
+
+// InvalidDBClusterGroupStateFault is returned with HTTP status 400.
+type InvalidDBClusterGroupStateFault struct {
+	Message string
+}
+
+func (e *InvalidDBClusterGroupStateFault) Error() string {
+	return fmt.Sprintf("InvalidDBClusterGroupStateFault: %s", e.Message)
+}
+
+func (e *InvalidDBClusterGroupStateFault) ErrorCode() string {
+	return "InvalidDBClusterGroupStateFault"
+}
+
+func (e *InvalidDBClusterGroupStateFault) HTTPStatus() int {
 	return 400
 }
 
@@ -1718,6 +2211,23 @@ func (e *InvalidDBSubnetStateFault) ErrorCode() string {
 }
 
 func (e *InvalidDBSubnetStateFault) HTTPStatus() int {
+	return 400
+}
+
+// InvalidDataGroupStateFault is returned with HTTP status 400.
+type InvalidDataGroupStateFault struct {
+	Message string
+}
+
+func (e *InvalidDataGroupStateFault) Error() string {
+	return fmt.Sprintf("InvalidDataGroupStateFault: %s", e.Message)
+}
+
+func (e *InvalidDataGroupStateFault) ErrorCode() string {
+	return "InvalidDataGroupStateFault"
+}
+
+func (e *InvalidDataGroupStateFault) HTTPStatus() int {
 	return 400
 }
 

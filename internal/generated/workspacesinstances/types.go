@@ -307,6 +307,23 @@ type ManagedInstanceRequest struct {
 	UserData                         string                                    `json:"userData" xml:"UserData"`
 }
 
+type ModifyVolumeRequest struct {
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	Iops        int32  `json:"iops" xml:"Iops"`
+	SizeInGB    int32  `json:"sizeInGB" xml:"SizeInGB"`
+	Throughput  int32  `json:"throughput" xml:"Throughput"`
+	VolumeId    string `json:"volumeId" xml:"VolumeId"`
+	VolumeType  string `json:"volumeType" xml:"VolumeType"`
+}
+
+type ModifyVolumeResponse struct {
+	TargetIops       int32  `json:"targetIops" xml:"TargetIops"`
+	TargetSize       int32  `json:"targetSize" xml:"TargetSize"`
+	TargetThroughput int32  `json:"targetThroughput" xml:"TargetThroughput"`
+	TargetVolumeType string `json:"targetVolumeType" xml:"TargetVolumeType"`
+	VolumeId         string `json:"volumeId" xml:"VolumeId"`
+}
+
 type Placement struct {
 	Affinity             string `json:"affinity" xml:"Affinity"`
 	AvailabilityZone     string `json:"availabilityZone" xml:"AvailabilityZone"`

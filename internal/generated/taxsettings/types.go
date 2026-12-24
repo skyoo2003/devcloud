@@ -22,59 +22,70 @@ type AccountMetaData struct {
 }
 
 type AdditionalInfoRequest struct {
-	BelgiumAdditionalInfo     *BelgiumAdditionalInfo     `json:"belgiumAdditionalInfo" xml:"belgiumAdditionalInfo"`
-	CanadaAdditionalInfo      *CanadaAdditionalInfo      `json:"canadaAdditionalInfo" xml:"canadaAdditionalInfo"`
-	ChileAdditionalInfo       *ChileAdditionalInfo       `json:"chileAdditionalInfo" xml:"chileAdditionalInfo"`
-	EgyptAdditionalInfo       *EgyptAdditionalInfo       `json:"egyptAdditionalInfo" xml:"egyptAdditionalInfo"`
-	EstoniaAdditionalInfo     *EstoniaAdditionalInfo     `json:"estoniaAdditionalInfo" xml:"estoniaAdditionalInfo"`
-	FranceAdditionalInfo      *FranceAdditionalInfo      `json:"franceAdditionalInfo" xml:"franceAdditionalInfo"`
-	GeorgiaAdditionalInfo     *GeorgiaAdditionalInfo     `json:"georgiaAdditionalInfo" xml:"georgiaAdditionalInfo"`
-	GreeceAdditionalInfo      *GreeceAdditionalInfo      `json:"greeceAdditionalInfo" xml:"greeceAdditionalInfo"`
-	IndonesiaAdditionalInfo   *IndonesiaAdditionalInfo   `json:"indonesiaAdditionalInfo" xml:"indonesiaAdditionalInfo"`
-	IsraelAdditionalInfo      *IsraelAdditionalInfo      `json:"israelAdditionalInfo" xml:"israelAdditionalInfo"`
-	ItalyAdditionalInfo       *ItalyAdditionalInfo       `json:"italyAdditionalInfo" xml:"italyAdditionalInfo"`
-	KenyaAdditionalInfo       *KenyaAdditionalInfo       `json:"kenyaAdditionalInfo" xml:"kenyaAdditionalInfo"`
-	MalaysiaAdditionalInfo    *MalaysiaAdditionalInfo    `json:"malaysiaAdditionalInfo" xml:"malaysiaAdditionalInfo"`
-	MonacoAdditionalInfo      *MonacoAdditionalInfo      `json:"monacoAdditionalInfo" xml:"monacoAdditionalInfo"`
-	PhilippinesAdditionalInfo *PhilippinesAdditionalInfo `json:"philippinesAdditionalInfo" xml:"philippinesAdditionalInfo"`
-	PolandAdditionalInfo      *PolandAdditionalInfo      `json:"polandAdditionalInfo" xml:"polandAdditionalInfo"`
-	RomaniaAdditionalInfo     *RomaniaAdditionalInfo     `json:"romaniaAdditionalInfo" xml:"romaniaAdditionalInfo"`
-	SaudiArabiaAdditionalInfo *SaudiArabiaAdditionalInfo `json:"saudiArabiaAdditionalInfo" xml:"saudiArabiaAdditionalInfo"`
-	SouthKoreaAdditionalInfo  *SouthKoreaAdditionalInfo  `json:"southKoreaAdditionalInfo" xml:"southKoreaAdditionalInfo"`
-	SpainAdditionalInfo       *SpainAdditionalInfo       `json:"spainAdditionalInfo" xml:"spainAdditionalInfo"`
-	TurkeyAdditionalInfo      *TurkeyAdditionalInfo      `json:"turkeyAdditionalInfo" xml:"turkeyAdditionalInfo"`
-	UkraineAdditionalInfo     *UkraineAdditionalInfo     `json:"ukraineAdditionalInfo" xml:"ukraineAdditionalInfo"`
-	UzbekistanAdditionalInfo  *UzbekistanAdditionalInfo  `json:"uzbekistanAdditionalInfo" xml:"uzbekistanAdditionalInfo"`
-	VietnamAdditionalInfo     *VietnamAdditionalInfo     `json:"vietnamAdditionalInfo" xml:"vietnamAdditionalInfo"`
+	BelgiumAdditionalInfo            *BelgiumAdditionalInfo            `json:"belgiumAdditionalInfo" xml:"belgiumAdditionalInfo"`
+	CanadaAdditionalInfo             *CanadaAdditionalInfo             `json:"canadaAdditionalInfo" xml:"canadaAdditionalInfo"`
+	ChileAdditionalInfo              *ChileAdditionalInfo              `json:"chileAdditionalInfo" xml:"chileAdditionalInfo"`
+	EgyptAdditionalInfo              *EgyptAdditionalInfo              `json:"egyptAdditionalInfo" xml:"egyptAdditionalInfo"`
+	EstoniaAdditionalInfo            *EstoniaAdditionalInfo            `json:"estoniaAdditionalInfo" xml:"estoniaAdditionalInfo"`
+	FranceAdditionalInfo             *FranceAdditionalInfo             `json:"franceAdditionalInfo" xml:"franceAdditionalInfo"`
+	GeorgiaAdditionalInfo            *GeorgiaAdditionalInfo            `json:"georgiaAdditionalInfo" xml:"georgiaAdditionalInfo"`
+	GermanyAdditionalInfo            *GermanyAdditionalInfo            `json:"germanyAdditionalInfo" xml:"germanyAdditionalInfo"`
+	GreeceAdditionalInfo             *GreeceAdditionalInfo             `json:"greeceAdditionalInfo" xml:"greeceAdditionalInfo"`
+	IndonesiaAdditionalInfo          *IndonesiaAdditionalInfo          `json:"indonesiaAdditionalInfo" xml:"indonesiaAdditionalInfo"`
+	IsraelAdditionalInfo             *IsraelAdditionalInfo             `json:"israelAdditionalInfo" xml:"israelAdditionalInfo"`
+	ItalyAdditionalInfo              *ItalyAdditionalInfo              `json:"italyAdditionalInfo" xml:"italyAdditionalInfo"`
+	KenyaAdditionalInfo              *KenyaAdditionalInfo              `json:"kenyaAdditionalInfo" xml:"kenyaAdditionalInfo"`
+	MalaysiaAdditionalInfo           *MalaysiaAdditionalInfo           `json:"malaysiaAdditionalInfo" xml:"malaysiaAdditionalInfo"`
+	MexicoAdditionalInfo             *MexicoAdditionalInfo             `json:"mexicoAdditionalInfo" xml:"mexicoAdditionalInfo"`
+	MonacoAdditionalInfo             *MonacoAdditionalInfo             `json:"monacoAdditionalInfo" xml:"monacoAdditionalInfo"`
+	NewZealandAdditionalInfo         *NewZealandAdditionalInfo         `json:"newZealandAdditionalInfo" xml:"newZealandAdditionalInfo"`
+	NorwayAdditionalInfo             *NorwayAdditionalInfo             `json:"norwayAdditionalInfo" xml:"norwayAdditionalInfo"`
+	PhilippinesAdditionalInfo        *PhilippinesAdditionalInfo        `json:"philippinesAdditionalInfo" xml:"philippinesAdditionalInfo"`
+	PolandAdditionalInfo             *PolandAdditionalInfo             `json:"polandAdditionalInfo" xml:"polandAdditionalInfo"`
+	RomaniaAdditionalInfo            *RomaniaAdditionalInfo            `json:"romaniaAdditionalInfo" xml:"romaniaAdditionalInfo"`
+	SaudiArabiaAdditionalInfo        *SaudiArabiaAdditionalInfo        `json:"saudiArabiaAdditionalInfo" xml:"saudiArabiaAdditionalInfo"`
+	SouthKoreaAdditionalInfo         *SouthKoreaAdditionalInfo         `json:"southKoreaAdditionalInfo" xml:"southKoreaAdditionalInfo"`
+	SpainAdditionalInfo              *SpainAdditionalInfo              `json:"spainAdditionalInfo" xml:"spainAdditionalInfo"`
+	TurkeyAdditionalInfo             *TurkeyAdditionalInfo             `json:"turkeyAdditionalInfo" xml:"turkeyAdditionalInfo"`
+	UkraineAdditionalInfo            *UkraineAdditionalInfo            `json:"ukraineAdditionalInfo" xml:"ukraineAdditionalInfo"`
+	UnitedArabEmiratesAdditionalInfo *UnitedArabEmiratesAdditionalInfo `json:"unitedArabEmiratesAdditionalInfo" xml:"unitedArabEmiratesAdditionalInfo"`
+	UzbekistanAdditionalInfo         *UzbekistanAdditionalInfo         `json:"uzbekistanAdditionalInfo" xml:"uzbekistanAdditionalInfo"`
+	VietnamAdditionalInfo            *VietnamAdditionalInfo            `json:"vietnamAdditionalInfo" xml:"vietnamAdditionalInfo"`
 }
 
 type AdditionalInfoResponse struct {
-	BelgiumAdditionalInfo     *BelgiumAdditionalInfo     `json:"belgiumAdditionalInfo" xml:"belgiumAdditionalInfo"`
-	BrazilAdditionalInfo      *BrazilAdditionalInfo      `json:"brazilAdditionalInfo" xml:"brazilAdditionalInfo"`
-	CanadaAdditionalInfo      *CanadaAdditionalInfo      `json:"canadaAdditionalInfo" xml:"canadaAdditionalInfo"`
-	ChileAdditionalInfo       *ChileAdditionalInfo       `json:"chileAdditionalInfo" xml:"chileAdditionalInfo"`
-	EgyptAdditionalInfo       *EgyptAdditionalInfo       `json:"egyptAdditionalInfo" xml:"egyptAdditionalInfo"`
-	EstoniaAdditionalInfo     *EstoniaAdditionalInfo     `json:"estoniaAdditionalInfo" xml:"estoniaAdditionalInfo"`
-	FranceAdditionalInfo      *FranceAdditionalInfo      `json:"franceAdditionalInfo" xml:"franceAdditionalInfo"`
-	GeorgiaAdditionalInfo     *GeorgiaAdditionalInfo     `json:"georgiaAdditionalInfo" xml:"georgiaAdditionalInfo"`
-	GreeceAdditionalInfo      *GreeceAdditionalInfo      `json:"greeceAdditionalInfo" xml:"greeceAdditionalInfo"`
-	IndiaAdditionalInfo       *IndiaAdditionalInfo       `json:"indiaAdditionalInfo" xml:"indiaAdditionalInfo"`
-	IndonesiaAdditionalInfo   *IndonesiaAdditionalInfo   `json:"indonesiaAdditionalInfo" xml:"indonesiaAdditionalInfo"`
-	IsraelAdditionalInfo      *IsraelAdditionalInfo      `json:"israelAdditionalInfo" xml:"israelAdditionalInfo"`
-	ItalyAdditionalInfo       *ItalyAdditionalInfo       `json:"italyAdditionalInfo" xml:"italyAdditionalInfo"`
-	KenyaAdditionalInfo       *KenyaAdditionalInfo       `json:"kenyaAdditionalInfo" xml:"kenyaAdditionalInfo"`
-	MalaysiaAdditionalInfo    *MalaysiaAdditionalInfo    `json:"malaysiaAdditionalInfo" xml:"malaysiaAdditionalInfo"`
-	MonacoAdditionalInfo      *MonacoAdditionalInfo      `json:"monacoAdditionalInfo" xml:"monacoAdditionalInfo"`
-	PhilippinesAdditionalInfo *PhilippinesAdditionalInfo `json:"philippinesAdditionalInfo" xml:"philippinesAdditionalInfo"`
-	PolandAdditionalInfo      *PolandAdditionalInfo      `json:"polandAdditionalInfo" xml:"polandAdditionalInfo"`
-	RomaniaAdditionalInfo     *RomaniaAdditionalInfo     `json:"romaniaAdditionalInfo" xml:"romaniaAdditionalInfo"`
-	SaudiArabiaAdditionalInfo *SaudiArabiaAdditionalInfo `json:"saudiArabiaAdditionalInfo" xml:"saudiArabiaAdditionalInfo"`
-	SouthKoreaAdditionalInfo  *SouthKoreaAdditionalInfo  `json:"southKoreaAdditionalInfo" xml:"southKoreaAdditionalInfo"`
-	SpainAdditionalInfo       *SpainAdditionalInfo       `json:"spainAdditionalInfo" xml:"spainAdditionalInfo"`
-	TurkeyAdditionalInfo      *TurkeyAdditionalInfo      `json:"turkeyAdditionalInfo" xml:"turkeyAdditionalInfo"`
-	UkraineAdditionalInfo     *UkraineAdditionalInfo     `json:"ukraineAdditionalInfo" xml:"ukraineAdditionalInfo"`
-	UzbekistanAdditionalInfo  *UzbekistanAdditionalInfo  `json:"uzbekistanAdditionalInfo" xml:"uzbekistanAdditionalInfo"`
-	VietnamAdditionalInfo     *VietnamAdditionalInfo     `json:"vietnamAdditionalInfo" xml:"vietnamAdditionalInfo"`
+	BelgiumAdditionalInfo            *BelgiumAdditionalInfo            `json:"belgiumAdditionalInfo" xml:"belgiumAdditionalInfo"`
+	BrazilAdditionalInfo             *BrazilAdditionalInfo             `json:"brazilAdditionalInfo" xml:"brazilAdditionalInfo"`
+	CanadaAdditionalInfo             *CanadaAdditionalInfo             `json:"canadaAdditionalInfo" xml:"canadaAdditionalInfo"`
+	ChileAdditionalInfo              *ChileAdditionalInfo              `json:"chileAdditionalInfo" xml:"chileAdditionalInfo"`
+	ColombiaAdditionalInfo           *ColombiaAdditionalInfo           `json:"colombiaAdditionalInfo" xml:"colombiaAdditionalInfo"`
+	EgyptAdditionalInfo              *EgyptAdditionalInfo              `json:"egyptAdditionalInfo" xml:"egyptAdditionalInfo"`
+	EstoniaAdditionalInfo            *EstoniaAdditionalInfo            `json:"estoniaAdditionalInfo" xml:"estoniaAdditionalInfo"`
+	FranceAdditionalInfo             *FranceAdditionalInfo             `json:"franceAdditionalInfo" xml:"franceAdditionalInfo"`
+	GeorgiaAdditionalInfo            *GeorgiaAdditionalInfo            `json:"georgiaAdditionalInfo" xml:"georgiaAdditionalInfo"`
+	GermanyAdditionalInfo            *GermanyAdditionalInfo            `json:"germanyAdditionalInfo" xml:"germanyAdditionalInfo"`
+	GreeceAdditionalInfo             *GreeceAdditionalInfo             `json:"greeceAdditionalInfo" xml:"greeceAdditionalInfo"`
+	IndiaAdditionalInfo              *IndiaAdditionalInfo              `json:"indiaAdditionalInfo" xml:"indiaAdditionalInfo"`
+	IndonesiaAdditionalInfo          *IndonesiaAdditionalInfo          `json:"indonesiaAdditionalInfo" xml:"indonesiaAdditionalInfo"`
+	IsraelAdditionalInfo             *IsraelAdditionalInfo             `json:"israelAdditionalInfo" xml:"israelAdditionalInfo"`
+	ItalyAdditionalInfo              *ItalyAdditionalInfo              `json:"italyAdditionalInfo" xml:"italyAdditionalInfo"`
+	KenyaAdditionalInfo              *KenyaAdditionalInfo              `json:"kenyaAdditionalInfo" xml:"kenyaAdditionalInfo"`
+	MalaysiaAdditionalInfo           *MalaysiaAdditionalInfo           `json:"malaysiaAdditionalInfo" xml:"malaysiaAdditionalInfo"`
+	MexicoAdditionalInfo             *MexicoAdditionalInfo             `json:"mexicoAdditionalInfo" xml:"mexicoAdditionalInfo"`
+	MonacoAdditionalInfo             *MonacoAdditionalInfo             `json:"monacoAdditionalInfo" xml:"monacoAdditionalInfo"`
+	NewZealandAdditionalInfo         *NewZealandAdditionalInfo         `json:"newZealandAdditionalInfo" xml:"newZealandAdditionalInfo"`
+	NorwayAdditionalInfo             *NorwayAdditionalInfo             `json:"norwayAdditionalInfo" xml:"norwayAdditionalInfo"`
+	PhilippinesAdditionalInfo        *PhilippinesAdditionalInfo        `json:"philippinesAdditionalInfo" xml:"philippinesAdditionalInfo"`
+	PolandAdditionalInfo             *PolandAdditionalInfo             `json:"polandAdditionalInfo" xml:"polandAdditionalInfo"`
+	RomaniaAdditionalInfo            *RomaniaAdditionalInfo            `json:"romaniaAdditionalInfo" xml:"romaniaAdditionalInfo"`
+	SaudiArabiaAdditionalInfo        *SaudiArabiaAdditionalInfo        `json:"saudiArabiaAdditionalInfo" xml:"saudiArabiaAdditionalInfo"`
+	SouthKoreaAdditionalInfo         *SouthKoreaAdditionalInfo         `json:"southKoreaAdditionalInfo" xml:"southKoreaAdditionalInfo"`
+	SpainAdditionalInfo              *SpainAdditionalInfo              `json:"spainAdditionalInfo" xml:"spainAdditionalInfo"`
+	TurkeyAdditionalInfo             *TurkeyAdditionalInfo             `json:"turkeyAdditionalInfo" xml:"turkeyAdditionalInfo"`
+	UkraineAdditionalInfo            *UkraineAdditionalInfo            `json:"ukraineAdditionalInfo" xml:"ukraineAdditionalInfo"`
+	UnitedArabEmiratesAdditionalInfo *UnitedArabEmiratesAdditionalInfo `json:"unitedArabEmiratesAdditionalInfo" xml:"unitedArabEmiratesAdditionalInfo"`
+	UzbekistanAdditionalInfo         *UzbekistanAdditionalInfo         `json:"uzbekistanAdditionalInfo" xml:"uzbekistanAdditionalInfo"`
+	VietnamAdditionalInfo            *VietnamAdditionalInfo            `json:"vietnamAdditionalInfo" xml:"vietnamAdditionalInfo"`
 }
 
 type Address struct {
@@ -154,6 +165,12 @@ type ChileAdditionalInfo struct {
 	DocumentType     string `json:"documentType" xml:"documentType"`
 }
 
+type ColombiaAdditionalInfo struct {
+	IssueDate           string                        `json:"issueDate" xml:"issueDate"`
+	ResponsibilityCodes ColombiaResponsabilidadesList `json:"responsibilityCodes" xml:"responsibilityCodes"`
+	TaxpayerTypeCode    string                        `json:"taxpayerTypeCode" xml:"taxpayerTypeCode"`
+}
+
 type DeleteSupplementalTaxRegistrationRequest struct {
 	AuthorityId string `json:"authorityId" xml:"authorityId"`
 }
@@ -194,6 +211,11 @@ type FranceAdditionalInfo struct {
 
 type GeorgiaAdditionalInfo struct {
 	PersonType string `json:"personType" xml:"personType"`
+}
+
+type GermanyAdditionalInfo struct {
+	EconomicIdentificationNumber string `json:"economicIdentificationNumber" xml:"economicIdentificationNumber"`
+	Steuernummer                 string `json:"steuernummer" xml:"steuernummer"`
 }
 
 type GetTaxExemptionTypesRequest struct {
@@ -300,8 +322,23 @@ type MalaysiaAdditionalInfo struct {
 	TaxInformationNumber       string                      `json:"taxInformationNumber" xml:"taxInformationNumber"`
 }
 
+type MexicoAdditionalInfo struct {
+	CfdiUsageCode     string `json:"cfdiUsageCode" xml:"cfdiUsageCode"`
+	TaxRegime         string `json:"taxRegime" xml:"taxRegime"`
+	TaxRegimeFullName string `json:"taxRegimeFullName" xml:"taxRegimeFullName"`
+}
+
 type MonacoAdditionalInfo struct {
 	BusinessNumber string `json:"businessNumber" xml:"businessNumber"`
+}
+
+type NewZealandAdditionalInfo struct {
+	PeppolId string `json:"peppolId" xml:"peppolId"`
+}
+
+type NorwayAdditionalInfo struct {
+	PeppolId                  string `json:"peppolId" xml:"peppolId"`
+	TaxRegistrationNumberType string `json:"taxRegistrationNumberType" xml:"taxRegistrationNumberType"`
 }
 
 type PhilippinesAdditionalInfo struct {
@@ -422,15 +459,16 @@ type TaxInheritanceDetails struct {
 }
 
 type TaxRegistration struct {
-	AdditionalTaxInformation *AdditionalInfoResponse `json:"additionalTaxInformation" xml:"additionalTaxInformation"`
-	CertifiedEmailId         string                  `json:"certifiedEmailId" xml:"certifiedEmailId"`
-	LegalAddress             *Address                `json:"legalAddress" xml:"legalAddress"`
-	LegalName                string                  `json:"legalName" xml:"legalName"`
-	RegistrationId           string                  `json:"registrationId" xml:"registrationId"`
-	RegistrationType         string                  `json:"registrationType" xml:"registrationType"`
-	Sector                   string                  `json:"sector" xml:"sector"`
-	Status                   string                  `json:"status" xml:"status"`
-	TaxDocumentMetadatas     TaxDocumentMetadatas    `json:"taxDocumentMetadatas" xml:"taxDocumentMetadatas"`
+	AdditionalTaxInformation *AdditionalInfoResponse      `json:"additionalTaxInformation" xml:"additionalTaxInformation"`
+	CertifiedEmailId         string                       `json:"certifiedEmailId" xml:"certifiedEmailId"`
+	LegalAddress             *Address                     `json:"legalAddress" xml:"legalAddress"`
+	LegalName                string                       `json:"legalName" xml:"legalName"`
+	RegistrationId           string                       `json:"registrationId" xml:"registrationId"`
+	RegistrationType         string                       `json:"registrationType" xml:"registrationType"`
+	Sector                   string                       `json:"sector" xml:"sector"`
+	Status                   string                       `json:"status" xml:"status"`
+	StatusReason             *TaxRegistrationStatusReason `json:"statusReason" xml:"statusReason"`
+	TaxDocumentMetadatas     TaxDocumentMetadatas         `json:"taxDocumentMetadatas" xml:"taxDocumentMetadatas"`
 }
 
 type TaxRegistrationDocFile struct {
@@ -454,16 +492,22 @@ type TaxRegistrationEntry struct {
 	VerificationDetails      *VerificationDetails   `json:"verificationDetails" xml:"verificationDetails"`
 }
 
+type TaxRegistrationStatusReason struct {
+	Code    string `json:"code" xml:"code"`
+	Message string `json:"message" xml:"message"`
+}
+
 type TaxRegistrationWithJurisdiction struct {
-	AdditionalTaxInformation *AdditionalInfoResponse `json:"additionalTaxInformation" xml:"additionalTaxInformation"`
-	CertifiedEmailId         string                  `json:"certifiedEmailId" xml:"certifiedEmailId"`
-	Jurisdiction             *Jurisdiction           `json:"jurisdiction" xml:"jurisdiction"`
-	LegalName                string                  `json:"legalName" xml:"legalName"`
-	RegistrationId           string                  `json:"registrationId" xml:"registrationId"`
-	RegistrationType         string                  `json:"registrationType" xml:"registrationType"`
-	Sector                   string                  `json:"sector" xml:"sector"`
-	Status                   string                  `json:"status" xml:"status"`
-	TaxDocumentMetadatas     TaxDocumentMetadatas    `json:"taxDocumentMetadatas" xml:"taxDocumentMetadatas"`
+	AdditionalTaxInformation *AdditionalInfoResponse      `json:"additionalTaxInformation" xml:"additionalTaxInformation"`
+	CertifiedEmailId         string                       `json:"certifiedEmailId" xml:"certifiedEmailId"`
+	Jurisdiction             *Jurisdiction                `json:"jurisdiction" xml:"jurisdiction"`
+	LegalName                string                       `json:"legalName" xml:"legalName"`
+	RegistrationId           string                       `json:"registrationId" xml:"registrationId"`
+	RegistrationType         string                       `json:"registrationType" xml:"registrationType"`
+	Sector                   string                       `json:"sector" xml:"sector"`
+	Status                   string                       `json:"status" xml:"status"`
+	StatusReason             *TaxRegistrationStatusReason `json:"statusReason" xml:"statusReason"`
+	TaxDocumentMetadatas     TaxDocumentMetadatas         `json:"taxDocumentMetadatas" xml:"taxDocumentMetadatas"`
 }
 
 type TurkeyAdditionalInfo struct {
@@ -475,6 +519,13 @@ type TurkeyAdditionalInfo struct {
 
 type UkraineAdditionalInfo struct {
 	UkraineTrnType string `json:"ukraineTrnType" xml:"ukraineTrnType"`
+}
+
+type UnitedArabEmiratesAdditionalInfo struct {
+	EmiratesId                string `json:"emiratesId" xml:"emiratesId"`
+	PeppolId                  string `json:"peppolId" xml:"peppolId"`
+	TaxRegistrationNumberType string `json:"taxRegistrationNumberType" xml:"taxRegistrationNumberType"`
+	TradeLicenseNumber        string `json:"tradeLicenseNumber" xml:"tradeLicenseNumber"`
 }
 
 type UzbekistanAdditionalInfo struct {
@@ -496,6 +547,7 @@ type VietnamAdditionalInfo struct {
 	EnterpriseIdentificationNumber  string `json:"enterpriseIdentificationNumber" xml:"enterpriseIdentificationNumber"`
 	PaymentVoucherNumber            string `json:"paymentVoucherNumber" xml:"paymentVoucherNumber"`
 	PaymentVoucherNumberDate        string `json:"paymentVoucherNumberDate" xml:"paymentVoucherNumberDate"`
+	VatCreditMethod                 bool   `json:"vatCreditMethod" xml:"vatCreditMethod"`
 }
 
 type AccountDetailsList []*AccountDetails
@@ -507,6 +559,8 @@ type Authorities []*Authority
 type BatchDeleteTaxRegistrationErrors []*BatchDeleteTaxRegistrationError
 
 type BatchPutTaxRegistrationErrors []*BatchPutTaxRegistrationError
+
+type ColombiaResponsabilidadesList []string
 
 type MalaysiaServiceTaxCodesList []string
 

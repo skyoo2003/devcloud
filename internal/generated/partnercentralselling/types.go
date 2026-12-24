@@ -21,6 +21,20 @@ type Account struct {
 	WebsiteUrl    string   `json:"websiteUrl" xml:"WebsiteUrl"`
 }
 
+type AccountCustomer struct {
+	CompanyName string `json:"companyName" xml:"CompanyName"`
+	CountryCode string `json:"countryCode" xml:"CountryCode"`
+	Industry    string `json:"industry" xml:"Industry"`
+	WebsiteUrl  string `json:"websiteUrl" xml:"WebsiteUrl"`
+}
+
+type AccountPlanningInvitationPayload struct {
+	AccountIdentifier string                  `json:"accountIdentifier" xml:"AccountIdentifier"`
+	Customer          *AccountCustomer        `json:"customer" xml:"Customer"`
+	PreferredContact  *PreferredContactWindow `json:"preferredContact" xml:"PreferredContact"`
+	SenderContacts    SenderContactList       `json:"senderContacts" xml:"SenderContacts"`
+}
+
 type AccountReceiver struct {
 	Alias        string `json:"alias" xml:"Alias"`
 	AwsAccountId string `json:"awsAccountId" xml:"AwsAccountId"`
@@ -49,6 +63,16 @@ type AddressSummary struct {
 	StateOrRegion string `json:"stateOrRegion" xml:"StateOrRegion"`
 }
 
+type AggregationRequest struct {
+	GroupBy AggregatableFieldList `json:"groupBy" xml:"GroupBy"`
+}
+
+type AggregationResult struct {
+	Buckets    BucketList            `json:"buckets" xml:"Buckets"`
+	GroupBy    AggregatableFieldList `json:"groupBy" xml:"GroupBy"`
+	OtherCount int32                 `json:"otherCount" xml:"OtherCount"`
+}
+
 type AssignOpportunityRequest struct {
 	Assignee   *AssigneeContact `json:"assignee" xml:"Assignee"`
 	Catalog    string           `json:"catalog" xml:"Catalog"`
@@ -68,6 +92,53 @@ type AssociateOpportunityRequest struct {
 	OpportunityIdentifier   string `json:"opportunityIdentifier" xml:"OpportunityIdentifier"`
 	RelatedEntityIdentifier string `json:"relatedEntityIdentifier" xml:"RelatedEntityIdentifier"`
 	RelatedEntityType       string `json:"relatedEntityType" xml:"RelatedEntityType"`
+}
+
+type AwsEnrichment struct {
+	Customer *AwsEnrichmentCustomer `json:"customer" xml:"Customer"`
+	Insights *AwsEnrichmentInsights `json:"insights" xml:"Insights"`
+}
+
+type AwsEnrichmentCustomer struct {
+	AccountName                          string              `json:"accountName" xml:"AccountName"`
+	CompanySize                          string              `json:"companySize" xml:"CompanySize"`
+	Country                              string              `json:"country" xml:"Country"`
+	CustomerAccountPlanningQualification string              `json:"customerAccountPlanningQualification" xml:"CustomerAccountPlanningQualification"`
+	EligiblePrograms                     EligibleProgramList `json:"eligiblePrograms" xml:"EligiblePrograms"`
+	Geo                                  string              `json:"geo" xml:"Geo"`
+	Industry                             string              `json:"industry" xml:"Industry"`
+	Region                               string              `json:"region" xml:"Region"`
+	Sector                               string              `json:"sector" xml:"Sector"`
+	Segment                              string              `json:"segment" xml:"Segment"`
+	SubIndustry                          string              `json:"subIndustry" xml:"SubIndustry"`
+	SubRegion                            string              `json:"subRegion" xml:"SubRegion"`
+}
+
+type AwsEnrichmentCustomerSummary struct {
+	AccountPlanningQualification string              `json:"accountPlanningQualification" xml:"AccountPlanningQualification"`
+	Country                      string              `json:"country" xml:"Country"`
+	EligiblePrograms             EligibleProgramList `json:"eligiblePrograms" xml:"EligiblePrograms"`
+	Geo                          string              `json:"geo" xml:"Geo"`
+	Industry                     string              `json:"industry" xml:"Industry"`
+	Segment                      string              `json:"segment" xml:"Segment"`
+}
+
+type AwsEnrichmentInsights struct {
+	MarketplaceEngagementScore string `json:"marketplaceEngagementScore" xml:"MarketplaceEngagementScore"`
+	SolutionCategory           string `json:"solutionCategory" xml:"SolutionCategory"`
+	SolutionScore              string `json:"solutionScore" xml:"SolutionScore"`
+	SolutionSubCategory        string `json:"solutionSubCategory" xml:"SolutionSubCategory"`
+}
+
+type AwsEnrichmentInsightsSummary struct {
+	MarketplaceEngagementScore string `json:"marketplaceEngagementScore" xml:"MarketplaceEngagementScore"`
+	SolutionCategory           string `json:"solutionCategory" xml:"SolutionCategory"`
+	SolutionScore              string `json:"solutionScore" xml:"SolutionScore"`
+}
+
+type AwsEnrichmentSummary struct {
+	Customer *AwsEnrichmentCustomerSummary `json:"customer" xml:"Customer"`
+	Insights *AwsEnrichmentInsightsSummary `json:"insights" xml:"Insights"`
 }
 
 type AwsOpportunityCustomer struct {
@@ -104,6 +175,7 @@ type AwsOpportunityRelatedEntities struct {
 
 type AwsOpportunitySummaryFullView struct {
 	CosellMotion                string                         `json:"cosellMotion" xml:"CosellMotion"`
+	CosellMotionReason          string                         `json:"cosellMotionReason" xml:"CosellMotionReason"`
 	Customer                    *AwsOpportunityCustomer        `json:"customer" xml:"Customer"`
 	Insights                    *AwsOpportunityInsights        `json:"insights" xml:"Insights"`
 	InvolvementType             string                         `json:"involvementType" xml:"InvolvementType"`
@@ -167,12 +239,53 @@ type AwsTeamMember struct {
 	LastName      string `json:"lastName" xml:"LastName"`
 }
 
+type BestOutreachWindow struct {
+	Day          string `json:"day" xml:"Day"`
+	EndTimeUtc   string `json:"endTimeUtc" xml:"EndTimeUtc"`
+	StartTimeUtc string `json:"startTimeUtc" xml:"StartTimeUtc"`
+}
+
+type Bucket struct {
+	Count  int32           `json:"count" xml:"Count"`
+	Values BucketValueList `json:"values" xml:"Values"`
+}
+
+type BulkJobResult struct {
+	ErrorCode          string `json:"errorCode" xml:"ErrorCode"`
+	ErrorMessage       string `json:"errorMessage" xml:"ErrorMessage"`
+	RequestId          string `json:"requestId" xml:"RequestId"`
+	ResourceIdentifier string `json:"resourceIdentifier" xml:"ResourceIdentifier"`
+	Status             string `json:"status" xml:"Status"`
+}
+
+type ChannelRecommendation struct {
+	BestOutreachWindows BestOutreachWindowList `json:"bestOutreachWindows" xml:"BestOutreachWindows"`
+	RecommendedChannel  string                 `json:"recommendedChannel" xml:"RecommendedChannel"`
+}
+
 type Contact struct {
 	BusinessTitle string `json:"businessTitle" xml:"BusinessTitle"`
 	Email         string `json:"email" xml:"Email"`
 	FirstName     string `json:"firstName" xml:"FirstName"`
 	LastName      string `json:"lastName" xml:"LastName"`
 	Phone         string `json:"phone" xml:"Phone"`
+}
+
+type CreateCustomerAccountRequest struct {
+	Account                  *CustomerAccountData   `json:"account" xml:"Account"`
+	Catalog                  string                 `json:"catalog" xml:"Catalog"`
+	ClientToken              string                 `json:"clientToken" xml:"ClientToken"`
+	PartnerAccountIdentifier string                 `json:"partnerAccountIdentifier" xml:"PartnerAccountIdentifier"`
+	Tags                     CustomerAccountTagList `json:"tags" xml:"Tags"`
+}
+
+type CreateCustomerAccountResponse struct {
+	Arn                      string    `json:"arn" xml:"Arn"`
+	Catalog                  string    `json:"catalog" xml:"Catalog"`
+	CreatedDate              time.Time `json:"createdDate" xml:"CreatedDate"`
+	Id                       string    `json:"id" xml:"Id"`
+	PartnerAccountIdentifier string    `json:"partnerAccountIdentifier" xml:"PartnerAccountIdentifier"`
+	Status                   string    `json:"status" xml:"Status"`
 }
 
 type CreateEngagementContextRequest struct {
@@ -278,6 +391,63 @@ type Customer struct {
 	Contacts CustomerContactsList `json:"contacts" xml:"Contacts"`
 }
 
+type CustomerAccountBulkJobFilter struct {
+	Identifier string `json:"identifier" xml:"Identifier"`
+	Status     string `json:"status" xml:"Status"`
+}
+
+type CustomerAccountBulkJobSummary struct {
+	Arn              string    `json:"arn" xml:"Arn"`
+	CompletedAt      time.Time `json:"completedAt" xml:"CompletedAt"`
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	DeletedCount     int32     `json:"deletedCount" xml:"DeletedCount"`
+	FailureCount     int32     `json:"failureCount" xml:"FailureCount"`
+	FailureReason    string    `json:"failureReason" xml:"FailureReason"`
+	FileName         string    `json:"fileName" xml:"FileName"`
+	Id               string    `json:"id" xml:"Id"`
+	ProcessedRecords int32     `json:"processedRecords" xml:"ProcessedRecords"`
+	Status           string    `json:"status" xml:"Status"`
+	SuccessCount     int32     `json:"successCount" xml:"SuccessCount"`
+	TotalRecords     int32     `json:"totalRecords" xml:"TotalRecords"`
+}
+
+type CustomerAccountContext struct {
+	AccountIdentifier string           `json:"accountIdentifier" xml:"AccountIdentifier"`
+	Customer          *AccountCustomer `json:"customer" xml:"Customer"`
+}
+
+type CustomerAccountData struct {
+	Address           *Address `json:"address" xml:"Address"`
+	CompanyName       string   `json:"companyName" xml:"CompanyName"`
+	Domain            string   `json:"domain" xml:"Domain"`
+	Duns              string   `json:"duns" xml:"Duns"`
+	Industry          string   `json:"industry" xml:"Industry"`
+	OtherIndustry     string   `json:"otherIndustry" xml:"OtherIndustry"`
+	ParentCompanyName string   `json:"parentCompanyName" xml:"ParentCompanyName"`
+	WebsiteUrl        string   `json:"websiteUrl" xml:"WebsiteUrl"`
+}
+
+type CustomerAccountDetailsSummary struct {
+	CompanyName string `json:"companyName" xml:"CompanyName"`
+}
+
+type CustomerAccountSort struct {
+	SortBy    string `json:"sortBy" xml:"SortBy"`
+	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type CustomerAccountSummary struct {
+	Arn                      string                         `json:"arn" xml:"Arn"`
+	AwsEnrichment            *AwsEnrichmentSummary          `json:"awsEnrichment" xml:"AwsEnrichment"`
+	Catalog                  string                         `json:"catalog" xml:"Catalog"`
+	CreatedDate              time.Time                      `json:"createdDate" xml:"CreatedDate"`
+	CustomerAccount          *CustomerAccountDetailsSummary `json:"customerAccount" xml:"CustomerAccount"`
+	EnrichmentStatus         string                         `json:"enrichmentStatus" xml:"EnrichmentStatus"`
+	Id                       string                         `json:"id" xml:"Id"`
+	LastModifiedDate         time.Time                      `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	PartnerAccountIdentifier string                         `json:"partnerAccountIdentifier" xml:"PartnerAccountIdentifier"`
+}
+
 type CustomerProjectsContext struct {
 	Customer *EngagementCustomer               `json:"customer" xml:"Customer"`
 	Project  *EngagementCustomerProjectDetails `json:"project" xml:"Project"`
@@ -285,6 +455,14 @@ type CustomerProjectsContext struct {
 
 type CustomerSummary struct {
 	Account *AccountSummary `json:"account" xml:"Account"`
+}
+
+type DeleteCustomerAccountRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type DeleteCustomerAccountResponse struct {
 }
 
 type DeleteResourceSnapshotJobRequest struct {
@@ -316,6 +494,22 @@ type EngagementCustomerProjectDetails struct {
 	BusinessProblem      string `json:"businessProblem" xml:"BusinessProblem"`
 	TargetCompletionDate string `json:"targetCompletionDate" xml:"TargetCompletionDate"`
 	Title                string `json:"title" xml:"Title"`
+}
+
+type EngagementGroupSort struct {
+	SortBy    string `json:"sortBy" xml:"SortBy"`
+	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type EngagementGroupSummary struct {
+	Arn            string    `json:"arn" xml:"Arn"`
+	Catalog        string    `json:"catalog" xml:"Catalog"`
+	Count          int32     `json:"count" xml:"Count"`
+	Description    string    `json:"description" xml:"Description"`
+	Id             string    `json:"id" xml:"Id"`
+	Name           string    `json:"name" xml:"Name"`
+	ReadinessLevel string    `json:"readinessLevel" xml:"ReadinessLevel"`
+	UpdatedAt      time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type EngagementInvitationSummary struct {
@@ -361,6 +555,42 @@ type EngagementResourceAssociationSummary struct {
 	ResourceType string `json:"resourceType" xml:"ResourceType"`
 }
 
+type EngagementSearchFilter struct {
+	AndAllFilters       EngagementSearchFilterList `json:"andAllFilters" xml:"AndAllFilters"`
+	ContainsAll         *EngagementSearchPredicate `json:"containsAll" xml:"ContainsAll"`
+	ContainsAny         *EngagementSearchPredicate `json:"containsAny" xml:"ContainsAny"`
+	EqualsTo            *EngagementSearchPredicate `json:"equalsTo" xml:"EqualsTo"`
+	GreaterThan         *EngagementSearchPredicate `json:"greaterThan" xml:"GreaterThan"`
+	GreaterThanOrEquals *EngagementSearchPredicate `json:"greaterThanOrEquals" xml:"GreaterThanOrEquals"`
+	LessThan            *EngagementSearchPredicate `json:"lessThan" xml:"LessThan"`
+	LessThanOrEquals    *EngagementSearchPredicate `json:"lessThanOrEquals" xml:"LessThanOrEquals"`
+	NotFilter           *EngagementSearchFilter    `json:"notFilter" xml:"NotFilter"`
+	OrAllFilters        EngagementSearchFilterList `json:"orAllFilters" xml:"OrAllFilters"`
+}
+
+type EngagementSearchPredicate struct {
+	Key   string      `json:"key" xml:"Key"`
+	Value interface{} `json:"value" xml:"Value"`
+}
+
+type EngagementSearchSort struct {
+	SortBy    string `json:"sortBy" xml:"SortBy"`
+	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type EngagementSearchSummary struct {
+	Arn         string             `json:"arn" xml:"Arn"`
+	Contexts    EngagementContexts `json:"contexts" xml:"Contexts"`
+	CreatedAt   time.Time          `json:"createdAt" xml:"CreatedAt"`
+	CreatedBy   string             `json:"createdBy" xml:"CreatedBy"`
+	Description string             `json:"description" xml:"Description"`
+	Id          string             `json:"id" xml:"Id"`
+	MemberCount int32              `json:"memberCount" xml:"MemberCount"`
+	ModifiedAt  time.Time          `json:"modifiedAt" xml:"ModifiedAt"`
+	ModifiedBy  string             `json:"modifiedBy" xml:"ModifiedBy"`
+	Title       string             `json:"title" xml:"Title"`
+}
+
 type EngagementSort struct {
 	SortBy    string `json:"sortBy" xml:"SortBy"`
 	SortOrder string `json:"sortOrder" xml:"SortOrder"`
@@ -396,6 +626,24 @@ type ExpectedCustomerSpend struct {
 	TargetCompany string `json:"targetCompany" xml:"TargetCompany"`
 }
 
+type Filter struct {
+	AndAllFilters       FilterList       `json:"andAllFilters" xml:"AndAllFilters"`
+	ContainsAll         *FilterCondition `json:"containsAll" xml:"ContainsAll"`
+	ContainsAny         *FilterCondition `json:"containsAny" xml:"ContainsAny"`
+	EqualsTo            *FilterCondition `json:"equalsTo" xml:"EqualsTo"`
+	GreaterThan         *FilterCondition `json:"greaterThan" xml:"GreaterThan"`
+	GreaterThanOrEquals *FilterCondition `json:"greaterThanOrEquals" xml:"GreaterThanOrEquals"`
+	LessThan            *FilterCondition `json:"lessThan" xml:"LessThan"`
+	LessThanOrEquals    *FilterCondition `json:"lessThanOrEquals" xml:"LessThanOrEquals"`
+	NotFilter           *Filter          `json:"notFilter" xml:"NotFilter"`
+	OrAllFilters        FilterList       `json:"orAllFilters" xml:"OrAllFilters"`
+}
+
+type FilterCondition struct {
+	Key   string      `json:"key" xml:"Key"`
+	Value interface{} `json:"value" xml:"Value"`
+}
+
 type GetAwsOpportunitySummaryRequest struct {
 	Catalog                      string `json:"catalog" xml:"Catalog"`
 	RelatedOpportunityIdentifier string `json:"relatedOpportunityIdentifier" xml:"RelatedOpportunityIdentifier"`
@@ -404,6 +652,7 @@ type GetAwsOpportunitySummaryRequest struct {
 type GetAwsOpportunitySummaryResponse struct {
 	Catalog                     string                         `json:"catalog" xml:"Catalog"`
 	CosellMotion                string                         `json:"cosellMotion" xml:"CosellMotion"`
+	CosellMotionReason          string                         `json:"cosellMotionReason" xml:"CosellMotionReason"`
 	Customer                    *AwsOpportunityCustomer        `json:"customer" xml:"Customer"`
 	Insights                    *AwsOpportunityInsights        `json:"insights" xml:"Insights"`
 	InvolvementType             string                         `json:"involvementType" xml:"InvolvementType"`
@@ -416,6 +665,74 @@ type GetAwsOpportunitySummaryResponse struct {
 	RelatedOpportunityId        string                         `json:"relatedOpportunityId" xml:"RelatedOpportunityId"`
 	SoftwareRevenue             *AwsSoftwareRevenue            `json:"softwareRevenue" xml:"SoftwareRevenue"`
 	Visibility                  string                         `json:"visibility" xml:"Visibility"`
+}
+
+type GetCustomerAccountBulkJobReportUrlRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+	ReportType string `json:"reportType" xml:"ReportType"`
+}
+
+type GetCustomerAccountBulkJobReportUrlResponse struct {
+	ExpiresAt     time.Time `json:"expiresAt" xml:"ExpiresAt"`
+	FailureReason string    `json:"failureReason" xml:"FailureReason"`
+	ReportStatus  string    `json:"reportStatus" xml:"ReportStatus"`
+	ReportType    string    `json:"reportType" xml:"ReportType"`
+	Url           string    `json:"url" xml:"Url"`
+}
+
+type GetCustomerAccountBulkJobRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetCustomerAccountBulkJobResponse struct {
+	Arn              string    `json:"arn" xml:"Arn"`
+	CompletedAt      time.Time `json:"completedAt" xml:"CompletedAt"`
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	DeletedCount     int32     `json:"deletedCount" xml:"DeletedCount"`
+	FailureCount     int32     `json:"failureCount" xml:"FailureCount"`
+	FailureReason    string    `json:"failureReason" xml:"FailureReason"`
+	FileName         string    `json:"fileName" xml:"FileName"`
+	Id               string    `json:"id" xml:"Id"`
+	ProcessedRecords int32     `json:"processedRecords" xml:"ProcessedRecords"`
+	Status           string    `json:"status" xml:"Status"`
+	SuccessCount     int32     `json:"successCount" xml:"SuccessCount"`
+	TotalRecords     int32     `json:"totalRecords" xml:"TotalRecords"`
+}
+
+type GetCustomerAccountRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetCustomerAccountResponse struct {
+	Account                    *CustomerAccountData `json:"account" xml:"Account"`
+	Arn                        string               `json:"arn" xml:"Arn"`
+	AwsEnrichment              *AwsEnrichment       `json:"awsEnrichment" xml:"AwsEnrichment"`
+	Catalog                    string               `json:"catalog" xml:"Catalog"`
+	CreatedDate                time.Time            `json:"createdDate" xml:"CreatedDate"`
+	EnrichmentStatus           string               `json:"enrichmentStatus" xml:"EnrichmentStatus"`
+	ExistingCustomerAccountArn string               `json:"existingCustomerAccountArn" xml:"ExistingCustomerAccountArn"`
+	Id                         string               `json:"id" xml:"Id"`
+	Issues                     IssueList            `json:"issues" xml:"Issues"`
+	LastModifiedDate           time.Time            `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	Message                    string               `json:"message" xml:"Message"`
+	PartnerAccountIdentifier   string               `json:"partnerAccountIdentifier" xml:"PartnerAccountIdentifier"`
+	ReasonCode                 string               `json:"reasonCode" xml:"ReasonCode"`
+	Tags                       TagList              `json:"tags" xml:"Tags"`
+}
+
+type GetCustomerAccountStatisticsRequest struct {
+	Aggregations   AggregationRequestList `json:"aggregations" xml:"Aggregations"`
+	Catalog        string                 `json:"catalog" xml:"Catalog"`
+	Filter         *Filter                `json:"filter" xml:"Filter"`
+	IncludeMissing bool                   `json:"includeMissing" xml:"IncludeMissing"`
+}
+
+type GetCustomerAccountStatisticsResponse struct {
+	Aggregations AggregationResultList `json:"aggregations" xml:"Aggregations"`
+	TotalCount   int32                 `json:"totalCount" xml:"TotalCount"`
 }
 
 type GetEngagementInvitationRequest struct {
@@ -460,6 +777,22 @@ type GetEngagementResponse struct {
 	ModifiedAt  time.Time          `json:"modifiedAt" xml:"ModifiedAt"`
 	ModifiedBy  string             `json:"modifiedBy" xml:"ModifiedBy"`
 	Title       string             `json:"title" xml:"Title"`
+}
+
+type GetOpportunityBulkJobReportUrlRequest struct {
+	Catalog      string `json:"catalog" xml:"Catalog"`
+	JobId        string `json:"jobId" xml:"JobId"`
+	ReportFormat string `json:"reportFormat" xml:"ReportFormat"`
+	ReportType   string `json:"reportType" xml:"ReportType"`
+}
+
+type GetOpportunityBulkJobReportUrlResponse struct {
+	ExpiresAt     time.Time `json:"expiresAt" xml:"ExpiresAt"`
+	FailureReason string    `json:"failureReason" xml:"FailureReason"`
+	ReportFormat  string    `json:"reportFormat" xml:"ReportFormat"`
+	ReportStatus  string    `json:"reportStatus" xml:"ReportStatus"`
+	ReportType    string    `json:"reportType" xml:"ReportType"`
+	Url           string    `json:"url" xml:"Url"`
 }
 
 type GetOpportunityRequest struct {
@@ -563,6 +896,12 @@ type InvitationProspectingResultAws struct {
 	Insights *ProspectingInsights       `json:"insights" xml:"Insights"`
 }
 
+type Issue struct {
+	Code     string `json:"code" xml:"Code"`
+	Message  string `json:"message" xml:"Message"`
+	Severity string `json:"severity" xml:"Severity"`
+}
+
 type LastModifiedDate struct {
 	AfterLastModifiedDate  time.Time `json:"afterLastModifiedDate" xml:"AfterLastModifiedDate"`
 	BeforeLastModifiedDate time.Time `json:"beforeLastModifiedDate" xml:"BeforeLastModifiedDate"`
@@ -600,7 +939,8 @@ type LeadCustomer struct {
 }
 
 type LeadInsights struct {
-	LeadReadinessScore string `json:"leadReadinessScore" xml:"LeadReadinessScore"`
+	ChannelRecommendation *ChannelRecommendation `json:"channelRecommendation" xml:"ChannelRecommendation"`
+	LeadReadinessScore    string                 `json:"leadReadinessScore" xml:"LeadReadinessScore"`
 }
 
 type LeadInteraction struct {
@@ -664,6 +1004,31 @@ type LifeCycleSummary struct {
 	TargetCloseDate    string `json:"targetCloseDate" xml:"TargetCloseDate"`
 }
 
+type ListCustomerAccountBulkJobResultsRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Status     string `json:"status" xml:"Status"`
+}
+
+type ListCustomerAccountBulkJobResultsResponse struct {
+	NextToken string            `json:"nextToken" xml:"NextToken"`
+	Results   BulkJobResultList `json:"results" xml:"Results"`
+}
+
+type ListCustomerAccountBulkJobsRequest struct {
+	Catalog    string                        `json:"catalog" xml:"Catalog"`
+	Filter     *CustomerAccountBulkJobFilter `json:"filter" xml:"Filter"`
+	MaxResults int32                         `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                        `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCustomerAccountBulkJobsResponse struct {
+	NextToken string                            `json:"nextToken" xml:"NextToken"`
+	Items     CustomerAccountBulkJobSummaryList `json:"items" xml:"items"`
+}
+
 type ListEngagementByAcceptingInvitationTaskSummary struct {
 	EngagementInvitationId string    `json:"engagementInvitationId" xml:"EngagementInvitationId"`
 	Message                string    `json:"message" xml:"Message"`
@@ -719,6 +1084,20 @@ type ListEngagementFromOpportunityTasksRequest struct {
 type ListEngagementFromOpportunityTasksResponse struct {
 	NextToken     string                                     `json:"nextToken" xml:"NextToken"`
 	TaskSummaries ListEngagementFromOpportunityTaskSummaries `json:"taskSummaries" xml:"TaskSummaries"`
+}
+
+type ListEngagementGroupsRequest struct {
+	Catalog                    string                     `json:"catalog" xml:"Catalog"`
+	EngagementGroupIdentifiers EngagementGroupIdentifiers `json:"engagementGroupIdentifiers" xml:"EngagementGroupIdentifiers"`
+	MaxResults                 int32                      `json:"maxResults" xml:"MaxResults"`
+	NextToken                  string                     `json:"nextToken" xml:"NextToken"`
+	ReadinessLevel             string                     `json:"readinessLevel" xml:"ReadinessLevel"`
+	Sort                       *EngagementGroupSort       `json:"sort" xml:"Sort"`
+}
+
+type ListEngagementGroupsResponse struct {
+	EngagementGroupSummaries EngagementGroupSummaries `json:"engagementGroupSummaries" xml:"EngagementGroupSummaries"`
+	NextToken                string                   `json:"nextToken" xml:"NextToken"`
 }
 
 type ListEngagementInvitationsRequest struct {
@@ -799,6 +1178,32 @@ type ListOpportunitiesRequest struct {
 type ListOpportunitiesResponse struct {
 	NextToken            string               `json:"nextToken" xml:"NextToken"`
 	OpportunitySummaries OpportunitySummaries `json:"opportunitySummaries" xml:"OpportunitySummaries"`
+}
+
+type ListOpportunityBulkJobResultsRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	JobId      string `json:"jobId" xml:"JobId"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Status     string `json:"status" xml:"Status"`
+}
+
+type ListOpportunityBulkJobResultsResponse struct {
+	NextToken string            `json:"nextToken" xml:"NextToken"`
+	Results   BulkJobResultList `json:"results" xml:"Results"`
+}
+
+type ListOpportunityBulkJobsRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	JobId      string `json:"jobId" xml:"JobId"`
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	Status     string `json:"status" xml:"Status"`
+}
+
+type ListOpportunityBulkJobsResponse struct {
+	NextToken                   string                        `json:"nextToken" xml:"NextToken"`
+	OpportunityBulkJobSummaries OpportunityBulkJobSummaryList `json:"opportunityBulkJobSummaries" xml:"OpportunityBulkJobSummaries"`
 }
 
 type ListOpportunityFromEngagementTaskSummary struct {
@@ -924,6 +1329,21 @@ type NextStepsHistory struct {
 	Value string    `json:"value" xml:"Value"`
 }
 
+type OpportunityBulkJobSummary struct {
+	CompletedAt      time.Time `json:"completedAt" xml:"CompletedAt"`
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	FailureCount     int32     `json:"failureCount" xml:"FailureCount"`
+	FailureReason    string    `json:"failureReason" xml:"FailureReason"`
+	FileName         string    `json:"fileName" xml:"FileName"`
+	JobId            string    `json:"jobId" xml:"JobId"`
+	OperationType    string    `json:"operationType" xml:"OperationType"`
+	ProcessedRecords int32     `json:"processedRecords" xml:"ProcessedRecords"`
+	StartedAt        time.Time `json:"startedAt" xml:"StartedAt"`
+	Status           string    `json:"status" xml:"Status"`
+	SuccessCount     int32     `json:"successCount" xml:"SuccessCount"`
+	TotalRecords     int32     `json:"totalRecords" xml:"TotalRecords"`
+}
+
 type OpportunityEngagementInvitationSort struct {
 	SortBy    string `json:"sortBy" xml:"SortBy"`
 	SortOrder string `json:"sortOrder" xml:"SortOrder"`
@@ -931,6 +1351,7 @@ type OpportunityEngagementInvitationSort struct {
 
 type OpportunityInvitationPayload struct {
 	Customer                 *EngagementCustomer        `json:"customer" xml:"Customer"`
+	OpportunityType          string                     `json:"opportunityType" xml:"OpportunityType"`
 	Project                  *ProjectDetails            `json:"project" xml:"Project"`
 	ReceiverResponsibilities ReceiverResponsibilityList `json:"receiverResponsibilities" xml:"ReceiverResponsibilities"`
 	SenderContacts           SenderContactList          `json:"senderContacts" xml:"SenderContacts"`
@@ -939,6 +1360,105 @@ type OpportunityInvitationPayload struct {
 type OpportunityQuality struct {
 	Score int32  `json:"score" xml:"Score"`
 	Trend string `json:"trend" xml:"Trend"`
+}
+
+type OpportunitySearchAccount struct {
+	Address      *OpportunitySearchAddress `json:"address" xml:"Address"`
+	AwsAccountId string                    `json:"awsAccountId" xml:"AwsAccountId"`
+	CompanyName  string                    `json:"companyName" xml:"CompanyName"`
+	Industry     string                    `json:"industry" xml:"Industry"`
+}
+
+type OpportunitySearchAddress struct {
+	CountryCode string `json:"countryCode" xml:"CountryCode"`
+}
+
+type OpportunitySearchAwsSummary struct {
+	CosellMotion string                     `json:"cosellMotion" xml:"CosellMotion"`
+	Insights     *OpportunitySearchInsights `json:"insights" xml:"Insights"`
+	Origin       string                     `json:"origin" xml:"Origin"`
+}
+
+type OpportunitySearchCustomer struct {
+	Account *OpportunitySearchAccount `json:"account" xml:"Account"`
+}
+
+type OpportunitySearchExpectedCustomerSpend struct {
+	Amount       string `json:"amount" xml:"Amount"`
+	CurrencyCode string `json:"currencyCode" xml:"CurrencyCode"`
+}
+
+type OpportunitySearchFilter struct {
+	AndAllFilters       OpportunitySearchFilterList `json:"andAllFilters" xml:"AndAllFilters"`
+	ContainsAll         *OpportunitySearchPredicate `json:"containsAll" xml:"ContainsAll"`
+	ContainsAny         *OpportunitySearchPredicate `json:"containsAny" xml:"ContainsAny"`
+	EqualsTo            *OpportunitySearchPredicate `json:"equalsTo" xml:"EqualsTo"`
+	GreaterThan         *OpportunitySearchPredicate `json:"greaterThan" xml:"GreaterThan"`
+	GreaterThanOrEquals *OpportunitySearchPredicate `json:"greaterThanOrEquals" xml:"GreaterThanOrEquals"`
+	LessThan            *OpportunitySearchPredicate `json:"lessThan" xml:"LessThan"`
+	LessThanOrEquals    *OpportunitySearchPredicate `json:"lessThanOrEquals" xml:"LessThanOrEquals"`
+	NotFilter           *OpportunitySearchFilter    `json:"notFilter" xml:"NotFilter"`
+	OrAllFilters        OpportunitySearchFilterList `json:"orAllFilters" xml:"OrAllFilters"`
+}
+
+type OpportunitySearchInsights struct {
+	EngagementScore    string                               `json:"engagementScore" xml:"EngagementScore"`
+	OpportunityQuality *OpportunitySearchOpportunityQuality `json:"opportunityQuality" xml:"OpportunityQuality"`
+}
+
+type OpportunitySearchLifeCycle struct {
+	NextSteps       string `json:"nextSteps" xml:"NextSteps"`
+	ReviewStatus    string `json:"reviewStatus" xml:"ReviewStatus"`
+	Stage           string `json:"stage" xml:"Stage"`
+	TargetCloseDate string `json:"targetCloseDate" xml:"TargetCloseDate"`
+}
+
+type OpportunitySearchOpportunityQuality struct {
+	Score int32 `json:"score" xml:"Score"`
+}
+
+type OpportunitySearchPredicate struct {
+	Key   string      `json:"key" xml:"Key"`
+	Value interface{} `json:"value" xml:"Value"`
+}
+
+type OpportunitySearchProject struct {
+	ApnPrograms           ApnPrograms                                `json:"apnPrograms" xml:"ApnPrograms"`
+	ExpectedCustomerSpend OpportunitySearchExpectedCustomerSpendList `json:"expectedCustomerSpend" xml:"ExpectedCustomerSpend"`
+	Title                 string                                     `json:"title" xml:"Title"`
+}
+
+type OpportunitySearchRelatedEntityIdentifiers struct {
+	AwsMarketplaceOfferSets AwsMarketplaceOfferSetIdentifiers `json:"awsMarketplaceOfferSets" xml:"AwsMarketplaceOfferSets"`
+	AwsMarketplaceOffers    AwsMarketplaceOfferIdentifiers    `json:"awsMarketplaceOffers" xml:"AwsMarketplaceOffers"`
+	AwsMarketplaceSolutions AwsMarketplaceSolutionIdentifiers `json:"awsMarketplaceSolutions" xml:"AwsMarketplaceSolutions"`
+	Solutions               SolutionIdentifiers               `json:"solutions" xml:"Solutions"`
+}
+
+type OpportunitySearchSort struct {
+	SortBy    string `json:"sortBy" xml:"SortBy"`
+	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type OpportunitySearchSummary struct {
+	AwsOpportunitySummary        *OpportunitySearchAwsSummary               `json:"awsOpportunitySummary" xml:"AwsOpportunitySummary"`
+	CreatedDate                  time.Time                                  `json:"createdDate" xml:"CreatedDate"`
+	Customer                     *OpportunitySearchCustomer                 `json:"customer" xml:"Customer"`
+	Id                           string                                     `json:"id" xml:"Id"`
+	LastModifiedDate             time.Time                                  `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	LifeCycle                    *OpportunitySearchLifeCycle                `json:"lifeCycle" xml:"LifeCycle"`
+	OpportunityTeam              OpportunitySearchTeamMembersList           `json:"opportunityTeam" xml:"OpportunityTeam"`
+	OpportunityType              string                                     `json:"opportunityType" xml:"OpportunityType"`
+	PartnerOpportunityIdentifier string                                     `json:"partnerOpportunityIdentifier" xml:"PartnerOpportunityIdentifier"`
+	Project                      *OpportunitySearchProject                  `json:"project" xml:"Project"`
+	RelatedEntityIdentifiers     *OpportunitySearchRelatedEntityIdentifiers `json:"relatedEntityIdentifiers" xml:"RelatedEntityIdentifiers"`
+	Tags                         TagList                                    `json:"tags" xml:"Tags"`
+}
+
+type OpportunitySearchTeamMember struct {
+	BusinessTitle string `json:"businessTitle" xml:"BusinessTitle"`
+	FirstName     string `json:"firstName" xml:"FirstName"`
+	LastName      string `json:"lastName" xml:"LastName"`
 }
 
 type OpportunitySort struct {
@@ -967,6 +1487,11 @@ type OpportunitySummaryView struct {
 	PrimaryNeedsFromAws      PrimaryNeedsFromAws               `json:"primaryNeedsFromAws" xml:"PrimaryNeedsFromAws"`
 	Project                  *ProjectView                      `json:"project" xml:"Project"`
 	RelatedEntityIdentifiers *RelatedEntityIdentifiers         `json:"relatedEntityIdentifiers" xml:"RelatedEntityIdentifiers"`
+}
+
+type PreferredContactWindow struct {
+	Timezone string `json:"timezone" xml:"Timezone"`
+	Window   string `json:"window" xml:"Window"`
 }
 
 type ProfileNextStepsHistory struct {
@@ -1111,6 +1636,48 @@ type ResourceSnapshotSummary struct {
 	Revision                     int32  `json:"revision" xml:"Revision"`
 }
 
+type SearchCustomerAccountsRequest struct {
+	Catalog    string               `json:"catalog" xml:"Catalog"`
+	Filter     *Filter              `json:"filter" xml:"Filter"`
+	MaxResults int32                `json:"maxResults" xml:"MaxResults"`
+	NextToken  string               `json:"nextToken" xml:"NextToken"`
+	Sort       *CustomerAccountSort `json:"sort" xml:"Sort"`
+}
+
+type SearchCustomerAccountsResponse struct {
+	CustomerAccountSummaries CustomerAccountSummaryList `json:"customerAccountSummaries" xml:"CustomerAccountSummaries"`
+	NextToken                string                     `json:"nextToken" xml:"NextToken"`
+}
+
+type SearchEngagementsRequest struct {
+	Catalog    string                  `json:"catalog" xml:"Catalog"`
+	Filter     *EngagementSearchFilter `json:"filter" xml:"Filter"`
+	GroupId    string                  `json:"groupId" xml:"GroupId"`
+	Keyword    string                  `json:"keyword" xml:"Keyword"`
+	MaxResults int32                   `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                  `json:"nextToken" xml:"NextToken"`
+	Sort       *EngagementSearchSort   `json:"sort" xml:"Sort"`
+}
+
+type SearchEngagementsResponse struct {
+	EngagementSearchSummaries EngagementSearchSummaryList `json:"engagementSearchSummaries" xml:"EngagementSearchSummaries"`
+	NextToken                 string                      `json:"nextToken" xml:"NextToken"`
+}
+
+type SearchOpportunitiesRequest struct {
+	Catalog    string                   `json:"catalog" xml:"Catalog"`
+	Filter     *OpportunitySearchFilter `json:"filter" xml:"Filter"`
+	Keyword    string                   `json:"keyword" xml:"Keyword"`
+	MaxResults int32                    `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                   `json:"nextToken" xml:"NextToken"`
+	Sort       *OpportunitySearchSort   `json:"sort" xml:"Sort"`
+}
+
+type SearchOpportunitiesResponse struct {
+	NextToken                  string                     `json:"nextToken" xml:"NextToken"`
+	OpportunitySearchSummaries OpportunitySearchSummaries `json:"opportunitySearchSummaries" xml:"OpportunitySearchSummaries"`
+}
+
 type SenderContact struct {
 	BusinessTitle string `json:"businessTitle" xml:"BusinessTitle"`
 	Email         string `json:"email" xml:"Email"`
@@ -1148,6 +1715,19 @@ type SolutionSort struct {
 type SortObject struct {
 	SortBy    string `json:"sortBy" xml:"SortBy"`
 	SortOrder string `json:"sortOrder" xml:"SortOrder"`
+}
+
+type StartCustomerAccountBulkJobRequest struct {
+	Catalog     string `json:"catalog" xml:"Catalog"`
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	FileUri     string `json:"fileUri" xml:"FileUri"`
+}
+
+type StartCustomerAccountBulkJobResponse struct {
+	Arn       string    `json:"arn" xml:"Arn"`
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	Id        string    `json:"id" xml:"Id"`
+	Status    string    `json:"status" xml:"Status"`
 }
 
 type StartEngagementByAcceptingInvitationTaskRequest struct {
@@ -1188,6 +1768,17 @@ type StartEngagementFromOpportunityTaskResponse struct {
 	TaskArn                string    `json:"taskArn" xml:"TaskArn"`
 	TaskId                 string    `json:"taskId" xml:"TaskId"`
 	TaskStatus             string    `json:"taskStatus" xml:"TaskStatus"`
+}
+
+type StartOpportunityBulkJobRequest struct {
+	Catalog     string `json:"catalog" xml:"Catalog"`
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	FileFormat  string `json:"fileFormat" xml:"FileFormat"`
+	FileURI     string `json:"fileURI" xml:"FileURI"`
+}
+
+type StartOpportunityBulkJobResponse struct {
+	JobId string `json:"jobId" xml:"JobId"`
 }
 
 type StartOpportunityFromEngagementTaskRequest struct {
@@ -1272,6 +1863,24 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type UpdateCustomerAccountRequest struct {
+	Account                  *CustomerAccountData `json:"account" xml:"Account"`
+	Catalog                  string               `json:"catalog" xml:"Catalog"`
+	Identifier               string               `json:"identifier" xml:"Identifier"`
+	LastModifiedDate         time.Time            `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	PartnerAccountIdentifier string               `json:"partnerAccountIdentifier" xml:"PartnerAccountIdentifier"`
+}
+
+type UpdateCustomerAccountResponse struct {
+	Arn                      string    `json:"arn" xml:"Arn"`
+	Catalog                  string    `json:"catalog" xml:"Catalog"`
+	CreatedDate              time.Time `json:"createdDate" xml:"CreatedDate"`
+	Id                       string    `json:"id" xml:"Id"`
+	LastModifiedDate         time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	PartnerAccountIdentifier string    `json:"partnerAccountIdentifier" xml:"PartnerAccountIdentifier"`
+	Status                   string    `json:"status" xml:"Status"`
+}
+
 type UpdateEngagementContextRequest struct {
 	Catalog                  string      `json:"catalog" xml:"Catalog"`
 	ContextIdentifier        string      `json:"contextIdentifier" xml:"ContextIdentifier"`
@@ -1321,6 +1930,14 @@ type ValidationExceptionError struct {
 	Message   string `json:"message" xml:"Message"`
 }
 
+type AccountFilterStringList []string
+
+type AggregatableFieldList []string
+
+type AggregationRequestList []*AggregationRequest
+
+type AggregationResultList []*AggregationResult
+
 type ApnPrograms []string
 
 type AwsAccountIdOrAliasList []string
@@ -1345,19 +1962,39 @@ type AwsProductOptimizationsList []*AwsProductOptimization
 
 type AwsProductsList []*AwsProductDetails
 
+type BestOutreachWindowList []*BestOutreachWindow
+
+type BucketList []*Bucket
+
+type BucketValueList []string
+
+type BulkJobResultList []*BulkJobResult
+
 type Channels []string
 
 type ContextIdentifiers []string
 
+type CustomerAccountBulkJobSummaryList []*CustomerAccountBulkJobSummary
+
+type CustomerAccountSummaryList []*CustomerAccountSummary
+
+type CustomerAccountTagList []*Tag
+
 type CustomerContactsList []*Contact
 
 type DeliveryModels []string
+
+type EligibleProgramList []string
 
 type EligibleProgramsList []string
 
 type EngagementContextTypeList []string
 
 type EngagementContexts []*EngagementContextDetails
+
+type EngagementGroupIdentifiers []string
+
+type EngagementGroupSummaries []*EngagementGroupSummary
 
 type EngagementIdentifierList []string
 
@@ -1377,6 +2014,12 @@ type EngagementProspectingResultList []*EngagementProspectingResult
 
 type EngagementResourceAssociationSummaryList []*EngagementResourceAssociationSummary
 
+type EngagementSearchFilterList []*EngagementSearchFilter
+
+type EngagementSearchFilterValues []string
+
+type EngagementSearchSummaryList []*EngagementSearchSummary
+
 type EngagementSummaryList []*EngagementSummary
 
 type ExpectedCustomerSpendList []*ExpectedCustomerSpend
@@ -1387,9 +2030,13 @@ type FilterLifeCycleReviewStatus []string
 
 type FilterLifeCycleStage []string
 
+type FilterList []*Filter
+
 type FilterStatus []string
 
 type InvitationStatusList []string
+
+type IssueList []*Issue
 
 type LeadInteractionList []*LeadInteraction
 
@@ -1401,7 +2048,19 @@ type ListOpportunityFromEngagementTaskSummaries []*ListOpportunityFromEngagement
 
 type NextStepsHistories []*NextStepsHistory
 
+type OpportunityBulkJobSummaryList []*OpportunityBulkJobSummary
+
 type OpportunityIdentifiers []string
+
+type OpportunitySearchExpectedCustomerSpendList []*OpportunitySearchExpectedCustomerSpend
+
+type OpportunitySearchFilterList []*OpportunitySearchFilter
+
+type OpportunitySearchFilterValues []string
+
+type OpportunitySearchSummaries []*OpportunitySearchSummary
+
+type OpportunitySearchTeamMembersList []*OpportunitySearchTeamMember
 
 type OpportunitySummaries []*OpportunitySummary
 
@@ -1452,6 +2111,12 @@ type AmountMap map[string]string
 type RecommendationAttributeMap map[string]string
 
 type EngagementContextPayload interface{}
+
+type EngagementSearchFilterValue interface{}
+
+type FilterValue interface{}
+
+type OpportunitySearchFilterValue interface{}
 
 type Payload interface{}
 

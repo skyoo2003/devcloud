@@ -4,6 +4,40 @@ package emr
 
 import "fmt"
 
+// AccessDeniedException is returned with HTTP status 403.
+type AccessDeniedException struct {
+	Message string
+}
+
+func (e *AccessDeniedException) Error() string {
+	return fmt.Sprintf("AccessDeniedException: %s", e.Message)
+}
+
+func (e *AccessDeniedException) ErrorCode() string {
+	return "AccessDeniedException"
+}
+
+func (e *AccessDeniedException) HTTPStatus() int {
+	return 403
+}
+
+// ConflictException is returned with HTTP status 409.
+type ConflictException struct {
+	Message string
+}
+
+func (e *ConflictException) Error() string {
+	return fmt.Sprintf("ConflictException: %s", e.Message)
+}
+
+func (e *ConflictException) ErrorCode() string {
+	return "ConflictException"
+}
+
+func (e *ConflictException) HTTPStatus() int {
+	return 409
+}
+
 // InternalServerError is returned with HTTP status 500.
 type InternalServerError struct {
 	Message string
@@ -53,4 +87,38 @@ func (e *InvalidRequestException) ErrorCode() string {
 
 func (e *InvalidRequestException) HTTPStatus() int {
 	return 0
+}
+
+// ThrottlingException is returned with HTTP status 429.
+type ThrottlingException struct {
+	Message string
+}
+
+func (e *ThrottlingException) Error() string {
+	return fmt.Sprintf("ThrottlingException: %s", e.Message)
+}
+
+func (e *ThrottlingException) ErrorCode() string {
+	return "ThrottlingException"
+}
+
+func (e *ThrottlingException) HTTPStatus() int {
+	return 429
+}
+
+// ValidationException is returned with HTTP status 400.
+type ValidationException struct {
+	Message string
+}
+
+func (e *ValidationException) Error() string {
+	return fmt.Sprintf("ValidationException: %s", e.Message)
+}
+
+func (e *ValidationException) ErrorCode() string {
+	return "ValidationException"
+}
+
+func (e *ValidationException) HTTPStatus() int {
+	return 400
 }

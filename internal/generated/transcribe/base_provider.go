@@ -163,12 +163,20 @@ func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceReques
 	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) TranscribeAudio(ctx context.Context, input *TranscribeAudioRequest) (*TranscribeAudioResponse, error) {
+	return nil, fmt.Errorf("TranscribeAudio: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRequest) (*UntagResourceResponse, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateCallAnalyticsCategory(ctx context.Context, input *UpdateCallAnalyticsCategoryRequest) (*UpdateCallAnalyticsCategoryResponse, error) {
 	return nil, fmt.Errorf("UpdateCallAnalyticsCategory: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateLanguageModel(ctx context.Context, input *UpdateLanguageModelRequest) (*UpdateLanguageModelResponse, error) {
+	return nil, fmt.Errorf("UpdateLanguageModel: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateMedicalVocabulary(ctx context.Context, input *UpdateMedicalVocabularyRequest) (*UpdateMedicalVocabularyResponse, error) {

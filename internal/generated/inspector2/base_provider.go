@@ -175,6 +175,10 @@ func (b *BaseProvider) GetMember(ctx context.Context, input *GetMemberRequest) (
 	return nil, fmt.Errorf("GetMember: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetOnDemandScanStatus(ctx context.Context, input *GetOnDemandScanStatusRequest) (*GetOnDemandScanStatusResponse, error) {
+	return nil, fmt.Errorf("GetOnDemandScanStatus: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetSbomExport(ctx context.Context, input *GetSbomExportRequest) (*GetSbomExportResponse, error) {
 	return nil, fmt.Errorf("GetSbomExport: %w", ErrNotImplemented)
 }
@@ -247,6 +251,10 @@ func (b *BaseProvider) ListMembers(ctx context.Context, input *ListMembersReques
 	return nil, fmt.Errorf("ListMembers: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListOnDemandScans(ctx context.Context, input *ListOnDemandScansRequest) (*ListOnDemandScansResponse, error) {
+	return nil, fmt.Errorf("ListOnDemandScans: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceRequest) (*ListTagsForResourceResponse, error) {
 	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
 }
@@ -277,6 +285,10 @@ func (b *BaseProvider) StartCisSession(ctx context.Context, input *StartCisSessi
 
 func (b *BaseProvider) StartCodeSecurityScan(ctx context.Context, input *StartCodeSecurityScanRequest) (*StartCodeSecurityScanResponse, error) {
 	return nil, fmt.Errorf("StartCodeSecurityScan: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) StartOnDemandScan(ctx context.Context, input *StartOnDemandScanRequest) (*StartOnDemandScanResponse, error) {
+	return nil, fmt.Errorf("StartOnDemandScan: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) StopCisSession(ctx context.Context, input *StopCisSessionRequest) (*StopCisSessionResponse, error) {

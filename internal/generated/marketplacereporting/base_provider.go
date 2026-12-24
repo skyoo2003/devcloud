@@ -11,6 +11,34 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) CreateDataSubscription(ctx context.Context, input *CreateDataSubscriptionInput) (*CreateDataSubscriptionOutput, error) {
+	return nil, fmt.Errorf("CreateDataSubscription: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteDataSubscription(ctx context.Context, input *DeleteDataSubscriptionInput) (*DeleteDataSubscriptionOutput, error) {
+	return nil, fmt.Errorf("DeleteDataSubscription: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetBuyerDashboard(ctx context.Context, input *GetBuyerDashboardInput) (*GetBuyerDashboardOutput, error) {
 	return nil, fmt.Errorf("GetBuyerDashboard: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetDataSubscription(ctx context.Context, input *GetDataSubscriptionInput) (*GetDataSubscriptionOutput, error) {
+	return nil, fmt.Errorf("GetDataSubscription: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListDataSubscriptions(ctx context.Context, input *ListDataSubscriptionsInput) (*ListDataSubscriptionsOutput, error) {
+	return nil, fmt.Errorf("ListDataSubscriptions: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListTagsForResource(ctx context.Context, input *ListTagsForResourceInput) (*ListTagsForResourceOutput, error) {
+	return nil, fmt.Errorf("ListTagsForResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceInput) (*TagResourceOutput, error) {
+	return nil, fmt.Errorf("TagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceInput) (*UntagResourceOutput, error) {
+	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }

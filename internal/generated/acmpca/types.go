@@ -39,6 +39,28 @@ type ApiPassthrough struct {
 	Subject    *ASN1Subject `json:"subject" xml:"Subject"`
 }
 
+type Association struct {
+	AssociatedResourceArn   string    `json:"associatedResourceArn" xml:"AssociatedResourceArn"`
+	CertificateAuthorityArn string    `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	CreatedAt               time.Time `json:"createdAt" xml:"CreatedAt"`
+}
+
+type BatchCreateCertificateAuthorityReplicaRequest struct {
+	CertificateAuthorityArn string                                                 `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	Replicas                BatchCreateCertificateAuthorityReplicaRequestEntryList `json:"replicas" xml:"Replicas"`
+}
+
+type BatchCreateCertificateAuthorityReplicaRequestEntry struct {
+	IdempotencyToken string  `json:"idempotencyToken" xml:"IdempotencyToken"`
+	ReplicaRegion    string  `json:"replicaRegion" xml:"ReplicaRegion"`
+	Tags             TagList `json:"tags" xml:"Tags"`
+}
+
+type BatchCreateCertificateAuthorityReplicaResponse struct {
+	Failed     FailedReplicas `json:"failed" xml:"Failed"`
+	Successful Replicas       `json:"successful" xml:"Successful"`
+}
+
 type CertificateAuthority struct {
 	Arn                               string                             `json:"arn" xml:"Arn"`
 	CertificateAuthorityConfiguration *CertificateAuthorityConfiguration `json:"certificateAuthorityConfiguration" xml:"CertificateAuthorityConfiguration"`
@@ -46,12 +68,14 @@ type CertificateAuthority struct {
 	FailureReason                     string                             `json:"failureReason" xml:"FailureReason"`
 	KeyStorageSecurityStandard        string                             `json:"keyStorageSecurityStandard" xml:"KeyStorageSecurityStandard"`
 	LastStateChangeAt                 time.Time                          `json:"lastStateChangeAt" xml:"LastStateChangeAt"`
+	MultiRegionConfiguration          *MultiRegionConfiguration          `json:"multiRegionConfiguration" xml:"MultiRegionConfiguration"`
 	NotAfter                          time.Time                          `json:"notAfter" xml:"NotAfter"`
 	NotBefore                         time.Time                          `json:"notBefore" xml:"NotBefore"`
 	OwnerAccount                      string                             `json:"ownerAccount" xml:"OwnerAccount"`
 	RestorableUntil                   time.Time                          `json:"restorableUntil" xml:"RestorableUntil"`
 	RevocationConfiguration           *RevocationConfiguration           `json:"revocationConfiguration" xml:"RevocationConfiguration"`
 	Serial                            string                             `json:"serial" xml:"Serial"`
+	ServiceAffiliation                *ServiceAffiliation                `json:"serviceAffiliation" xml:"ServiceAffiliation"`
 	Status                            string                             `json:"status" xml:"Status"`
 	Type                              string                             `json:"type" xml:"Type"`
 	UsageMode                         string                             `json:"usageMode" xml:"UsageMode"`
@@ -62,6 +86,11 @@ type CertificateAuthorityConfiguration struct {
 	KeyAlgorithm     string         `json:"keyAlgorithm" xml:"KeyAlgorithm"`
 	SigningAlgorithm string         `json:"signingAlgorithm" xml:"SigningAlgorithm"`
 	Subject          *ASN1Subject   `json:"subject" xml:"Subject"`
+}
+
+type CreateCertificateAuthorityAssociationRequest struct {
+	AssociatedResourceArn   string `json:"associatedResourceArn" xml:"AssociatedResourceArn"`
+	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
 }
 
 type CreateCertificateAuthorityAuditReportRequest struct {
@@ -75,12 +104,24 @@ type CreateCertificateAuthorityAuditReportResponse struct {
 	S3Key         string `json:"s3Key" xml:"S3Key"`
 }
 
+type CreateCertificateAuthorityReplicaRequest struct {
+	CertificateAuthorityArn string  `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	IdempotencyToken        string  `json:"idempotencyToken" xml:"IdempotencyToken"`
+	ReplicaRegion           string  `json:"replicaRegion" xml:"ReplicaRegion"`
+	Tags                    TagList `json:"tags" xml:"Tags"`
+}
+
+type CreateCertificateAuthorityReplicaResponse struct {
+	Replica *Replica `json:"replica" xml:"Replica"`
+}
+
 type CreateCertificateAuthorityRequest struct {
 	CertificateAuthorityConfiguration *CertificateAuthorityConfiguration `json:"certificateAuthorityConfiguration" xml:"CertificateAuthorityConfiguration"`
 	CertificateAuthorityType          string                             `json:"certificateAuthorityType" xml:"CertificateAuthorityType"`
 	IdempotencyToken                  string                             `json:"idempotencyToken" xml:"IdempotencyToken"`
 	KeyStorageSecurityStandard        string                             `json:"keyStorageSecurityStandard" xml:"KeyStorageSecurityStandard"`
 	RevocationConfiguration           *RevocationConfiguration           `json:"revocationConfiguration" xml:"RevocationConfiguration"`
+	ServiceAffiliation                *ServiceAffiliation                `json:"serviceAffiliation" xml:"ServiceAffiliation"`
 	Tags                              TagList                            `json:"tags" xml:"Tags"`
 	UsageMode                         string                             `json:"usageMode" xml:"UsageMode"`
 }
@@ -125,6 +166,11 @@ type CustomExtension struct {
 	Critical         bool   `json:"critical" xml:"Critical"`
 	ObjectIdentifier string `json:"objectIdentifier" xml:"ObjectIdentifier"`
 	Value            string `json:"value" xml:"Value"`
+}
+
+type DeleteCertificateAuthorityAssociationRequest struct {
+	AssociatedResourceArn   string `json:"associatedResourceArn" xml:"AssociatedResourceArn"`
+	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
 }
 
 type DeleteCertificateAuthorityRequest struct {
@@ -178,6 +224,12 @@ type Extensions struct {
 	ExtendedKeyUsage        ExtendedKeyUsageList  `json:"extendedKeyUsage" xml:"ExtendedKeyUsage"`
 	KeyUsage                *KeyUsage             `json:"keyUsage" xml:"KeyUsage"`
 	SubjectAlternativeNames GeneralNameList       `json:"subjectAlternativeNames" xml:"SubjectAlternativeNames"`
+}
+
+type FailedReplica struct {
+	FailureReason string `json:"failureReason" xml:"FailureReason"`
+	Message       string `json:"message" xml:"Message"`
+	Region        string `json:"region" xml:"Region"`
 }
 
 type GeneralName struct {
@@ -237,6 +289,7 @@ type IssueCertificateRequest struct {
 	CertificateAuthorityArn string          `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
 	Csr                     []byte          `json:"csr" xml:"Csr"`
 	IdempotencyToken        string          `json:"idempotencyToken" xml:"IdempotencyToken"`
+	ReturnValues            string          `json:"returnValues" xml:"ReturnValues"`
 	SigningAlgorithm        string          `json:"signingAlgorithm" xml:"SigningAlgorithm"`
 	TemplateArn             string          `json:"templateArn" xml:"TemplateArn"`
 	Validity                *Validity       `json:"validity" xml:"Validity"`
@@ -244,7 +297,9 @@ type IssueCertificateRequest struct {
 }
 
 type IssueCertificateResponse struct {
-	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+	Certificate      string `json:"certificate" xml:"Certificate"`
+	CertificateArn   string `json:"certificateArn" xml:"CertificateArn"`
+	CertificateChain string `json:"certificateChain" xml:"CertificateChain"`
 }
 
 type KeyUsage struct {
@@ -270,6 +325,29 @@ type ListCertificateAuthoritiesResponse struct {
 	NextToken              string                 `json:"nextToken" xml:"NextToken"`
 }
 
+type ListCertificateAuthorityAssociationsRequest struct {
+	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	MaxResults              int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken               string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCertificateAuthorityAssociationsResponse struct {
+	Associations       AssociationList     `json:"associations" xml:"Associations"`
+	NextToken          string              `json:"nextToken" xml:"NextToken"`
+	ServiceAffiliation *ServiceAffiliation `json:"serviceAffiliation" xml:"ServiceAffiliation"`
+}
+
+type ListCertificateAuthorityReplicasRequest struct {
+	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
+	MaxResults              int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken               string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCertificateAuthorityReplicasResponse struct {
+	NextToken string   `json:"nextToken" xml:"NextToken"`
+	Replicas  Replicas `json:"replicas" xml:"Replicas"`
+}
+
 type ListPermissionsRequest struct {
 	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
 	MaxResults              int32  `json:"maxResults" xml:"MaxResults"`
@@ -290,6 +368,10 @@ type ListTagsRequest struct {
 type ListTagsResponse struct {
 	NextToken string  `json:"nextToken" xml:"NextToken"`
 	Tags      TagList `json:"tags" xml:"Tags"`
+}
+
+type MultiRegionConfiguration struct {
+	MultiRegionType string `json:"multiRegionType" xml:"MultiRegionType"`
 }
 
 type OcspConfiguration struct {
@@ -330,6 +412,13 @@ type Qualifier struct {
 	CpsUri string `json:"cpsUri" xml:"CpsUri"`
 }
 
+type Replica struct {
+	Arn           string `json:"arn" xml:"Arn"`
+	FailureReason string `json:"failureReason" xml:"FailureReason"`
+	Region        string `json:"region" xml:"Region"`
+	Status        string `json:"status" xml:"Status"`
+}
+
 type RestoreCertificateAuthorityRequest struct {
 	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
 }
@@ -343,6 +432,10 @@ type RevokeCertificateRequest struct {
 	CertificateAuthorityArn string `json:"certificateAuthorityArn" xml:"CertificateAuthorityArn"`
 	CertificateSerial       string `json:"certificateSerial" xml:"CertificateSerial"`
 	RevocationReason        string `json:"revocationReason" xml:"RevocationReason"`
+}
+
+type ServiceAffiliation struct {
+	ServiceAffiliationCode string `json:"serviceAffiliationCode" xml:"ServiceAffiliationCode"`
 }
 
 type SmithyUnit struct {
@@ -378,6 +471,10 @@ type AccessDescriptionList []*AccessDescription
 
 type ActionList []string
 
+type AssociationList []*Association
+
+type BatchCreateCertificateAuthorityReplicaRequestEntryList []*BatchCreateCertificateAuthorityReplicaRequestEntry
+
 type CertificateAuthorities []*CertificateAuthority
 
 type CertificatePolicyList []*PolicyInformation
@@ -388,10 +485,14 @@ type CustomExtensionList []*CustomExtension
 
 type ExtendedKeyUsageList []*ExtendedKeyUsage
 
+type FailedReplicas []*FailedReplica
+
 type GeneralNameList []*GeneralName
 
 type PermissionList []*Permission
 
 type PolicyQualifierInfoList []*PolicyQualifierInfo
+
+type Replicas []*Replica
 
 type TagList []*Tag

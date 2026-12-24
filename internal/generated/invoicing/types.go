@@ -50,8 +50,11 @@ type CreateProcurementPortalPreferenceRequest struct {
 	BuyerIdentifier                   string                               `json:"buyerIdentifier" xml:"BuyerIdentifier"`
 	ClientToken                       string                               `json:"clientToken" xml:"ClientToken"`
 	Contacts                          Contacts                             `json:"contacts" xml:"Contacts"`
+	EinvoiceDeliveryEmail             string                               `json:"einvoiceDeliveryEmail" xml:"EinvoiceDeliveryEmail"`
 	EinvoiceDeliveryEnabled           bool                                 `json:"einvoiceDeliveryEnabled" xml:"EinvoiceDeliveryEnabled"`
 	EinvoiceDeliveryPreference        *EinvoiceDeliveryPreference          `json:"einvoiceDeliveryPreference" xml:"EinvoiceDeliveryPreference"`
+	MarketplacePunchOutEnabled        bool                                 `json:"marketplacePunchOutEnabled" xml:"MarketplacePunchOutEnabled"`
+	MarketplacePunchOutPreference     *MarketplacePunchOutPreference       `json:"marketplacePunchOutPreference" xml:"MarketplacePunchOutPreference"`
 	ProcurementPortalInstanceEndpoint string                               `json:"procurementPortalInstanceEndpoint" xml:"ProcurementPortalInstanceEndpoint"`
 	ProcurementPortalName             string                               `json:"procurementPortalName" xml:"ProcurementPortalName"`
 	ProcurementPortalSharedSecret     string                               `json:"procurementPortalSharedSecret" xml:"ProcurementPortalSharedSecret"`
@@ -141,6 +144,17 @@ type Filters struct {
 	BillSourceAccounts AccountIdList    `json:"billSourceAccounts" xml:"BillSourceAccounts"`
 	InvoiceReceivers   AccountIdList    `json:"invoiceReceivers" xml:"InvoiceReceivers"`
 	Names              InvoiceUnitNames `json:"names" xml:"Names"`
+}
+
+type GetEinvoiceDocumentRequest struct {
+	DocumentFormat string `json:"documentFormat" xml:"DocumentFormat"`
+	EinvoiceId     string `json:"einvoiceId" xml:"EinvoiceId"`
+}
+
+type GetEinvoiceDocumentResponse struct {
+	Document       string `json:"document" xml:"Document"`
+	DocumentFormat string `json:"documentFormat" xml:"DocumentFormat"`
+	EinvoiceId     string `json:"einvoiceId" xml:"EinvoiceId"`
 }
 
 type GetInvoicePDFRequest struct {
@@ -316,6 +330,10 @@ type ListTagsForResourceResponse struct {
 	ResourceTags ResourceTagList `json:"resourceTags" xml:"ResourceTags"`
 }
 
+type MarketplacePunchOutPreference struct {
+	ApprovalRequestRedirectUrl string `json:"approvalRequestRedirectUrl" xml:"ApprovalRequestRedirectUrl"`
+}
+
 type ProcurementPortal struct {
 	DefaultFeatureConfigurations *FeatureConfigurations `json:"defaultFeatureConfigurations" xml:"DefaultFeatureConfigurations"`
 	PortalDisplayName            string                 `json:"portalDisplayName" xml:"PortalDisplayName"`
@@ -329,11 +347,14 @@ type ProcurementPortalPreference struct {
 	BuyerIdentifier                              string                               `json:"buyerIdentifier" xml:"BuyerIdentifier"`
 	Contacts                                     Contacts                             `json:"contacts" xml:"Contacts"`
 	CreateDate                                   time.Time                            `json:"createDate" xml:"CreateDate"`
+	EinvoiceDeliveryEmail                        string                               `json:"einvoiceDeliveryEmail" xml:"EinvoiceDeliveryEmail"`
 	EinvoiceDeliveryEnabled                      bool                                 `json:"einvoiceDeliveryEnabled" xml:"EinvoiceDeliveryEnabled"`
 	EinvoiceDeliveryPreference                   *EinvoiceDeliveryPreference          `json:"einvoiceDeliveryPreference" xml:"EinvoiceDeliveryPreference"`
 	EinvoiceDeliveryPreferenceStatus             string                               `json:"einvoiceDeliveryPreferenceStatus" xml:"EinvoiceDeliveryPreferenceStatus"`
 	EinvoiceDeliveryPreferenceStatusReason       string                               `json:"einvoiceDeliveryPreferenceStatusReason" xml:"EinvoiceDeliveryPreferenceStatusReason"`
 	LastUpdateDate                               time.Time                            `json:"lastUpdateDate" xml:"LastUpdateDate"`
+	MarketplacePunchOutEnabled                   bool                                 `json:"marketplacePunchOutEnabled" xml:"MarketplacePunchOutEnabled"`
+	MarketplacePunchOutPreference                *MarketplacePunchOutPreference       `json:"marketplacePunchOutPreference" xml:"MarketplacePunchOutPreference"`
 	ProcurementPortalInstanceEndpoint            string                               `json:"procurementPortalInstanceEndpoint" xml:"ProcurementPortalInstanceEndpoint"`
 	ProcurementPortalName                        string                               `json:"procurementPortalName" xml:"ProcurementPortalName"`
 	ProcurementPortalPreferenceArn               string                               `json:"procurementPortalPreferenceArn" xml:"ProcurementPortalPreferenceArn"`
@@ -363,6 +384,7 @@ type ProcurementPortalPreferenceSummary struct {
 	EinvoiceDeliveryPreferenceStatus             string                               `json:"einvoiceDeliveryPreferenceStatus" xml:"EinvoiceDeliveryPreferenceStatus"`
 	EinvoiceDeliveryPreferenceStatusReason       string                               `json:"einvoiceDeliveryPreferenceStatusReason" xml:"EinvoiceDeliveryPreferenceStatusReason"`
 	LastUpdateDate                               time.Time                            `json:"lastUpdateDate" xml:"LastUpdateDate"`
+	MarketplacePunchOutEnabled                   bool                                 `json:"marketplacePunchOutEnabled" xml:"MarketplacePunchOutEnabled"`
 	ProcurementPortalName                        string                               `json:"procurementPortalName" xml:"ProcurementPortalName"`
 	ProcurementPortalPreferenceArn               string                               `json:"procurementPortalPreferenceArn" xml:"ProcurementPortalPreferenceArn"`
 	PurchaseOrderRetrievalEnabled                bool                                 `json:"purchaseOrderRetrievalEnabled" xml:"PurchaseOrderRetrievalEnabled"`
@@ -391,6 +413,8 @@ type PutProcurementPortalPreferenceRequest struct {
 	Contacts                          Contacts                             `json:"contacts" xml:"Contacts"`
 	EinvoiceDeliveryEnabled           bool                                 `json:"einvoiceDeliveryEnabled" xml:"EinvoiceDeliveryEnabled"`
 	EinvoiceDeliveryPreference        *EinvoiceDeliveryPreference          `json:"einvoiceDeliveryPreference" xml:"EinvoiceDeliveryPreference"`
+	MarketplacePunchOutEnabled        bool                                 `json:"marketplacePunchOutEnabled" xml:"MarketplacePunchOutEnabled"`
+	MarketplacePunchOutPreference     *MarketplacePunchOutPreference       `json:"marketplacePunchOutPreference" xml:"MarketplacePunchOutPreference"`
 	ProcurementPortalInstanceEndpoint string                               `json:"procurementPortalInstanceEndpoint" xml:"ProcurementPortalInstanceEndpoint"`
 	ProcurementPortalPreferenceArn    string                               `json:"procurementPortalPreferenceArn" xml:"ProcurementPortalPreferenceArn"`
 	ProcurementPortalSharedSecret     string                               `json:"procurementPortalSharedSecret" xml:"ProcurementPortalSharedSecret"`
@@ -458,6 +482,7 @@ type TaxesBreakdownAmount struct {
 type TestEnvPreference struct {
 	BuyerDomain                       string `json:"buyerDomain" xml:"BuyerDomain"`
 	BuyerIdentifier                   string `json:"buyerIdentifier" xml:"BuyerIdentifier"`
+	EinvoiceDeliveryEmail             string `json:"einvoiceDeliveryEmail" xml:"EinvoiceDeliveryEmail"`
 	ProcurementPortalInstanceEndpoint string `json:"procurementPortalInstanceEndpoint" xml:"ProcurementPortalInstanceEndpoint"`
 	ProcurementPortalSharedSecret     string `json:"procurementPortalSharedSecret" xml:"ProcurementPortalSharedSecret"`
 	PurchaseOrderRetrievalEndpoint    string `json:"purchaseOrderRetrievalEndpoint" xml:"PurchaseOrderRetrievalEndpoint"`
@@ -468,6 +493,7 @@ type TestEnvPreference struct {
 type TestEnvPreferenceInput struct {
 	BuyerDomain                       string `json:"buyerDomain" xml:"BuyerDomain"`
 	BuyerIdentifier                   string `json:"buyerIdentifier" xml:"BuyerIdentifier"`
+	EinvoiceDeliveryEmail             string `json:"einvoiceDeliveryEmail" xml:"EinvoiceDeliveryEmail"`
 	ProcurementPortalInstanceEndpoint string `json:"procurementPortalInstanceEndpoint" xml:"ProcurementPortalInstanceEndpoint"`
 	ProcurementPortalSharedSecret     string `json:"procurementPortalSharedSecret" xml:"ProcurementPortalSharedSecret"`
 	SupplierDomain                    string `json:"supplierDomain" xml:"SupplierDomain"`

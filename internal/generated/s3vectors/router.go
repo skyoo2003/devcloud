@@ -20,17 +20,22 @@ var OperationRoutes = []OperationRoute{
 	{Method: "POST", Pattern: "/DeleteVectors", Operation: "DeleteVectors"},
 	{Method: "POST", Pattern: "/GetIndex", Operation: "GetIndex"},
 	{Method: "POST", Pattern: "/GetVectorBucket", Operation: "GetVectorBucket"},
+	{Method: "POST", Pattern: "/GetVectorBucketLogging", Operation: "GetVectorBucketLogging"},
 	{Method: "POST", Pattern: "/GetVectorBucketPolicy", Operation: "GetVectorBucketPolicy"},
 	{Method: "POST", Pattern: "/GetVectors", Operation: "GetVectors"},
 	{Method: "POST", Pattern: "/ListIndexes", Operation: "ListIndexes"},
 	{Method: "GET", Pattern: "/tags/{resourceArn}", Operation: "ListTagsForResource"},
 	{Method: "POST", Pattern: "/ListVectorBuckets", Operation: "ListVectorBuckets"},
 	{Method: "POST", Pattern: "/ListVectors", Operation: "ListVectors"},
+	{Method: "POST", Pattern: "/PutVectorBucketDefaultIndexMode", Operation: "PutVectorBucketDefaultIndexMode"},
+	{Method: "POST", Pattern: "/PutVectorBucketLogging", Operation: "PutVectorBucketLogging"},
 	{Method: "POST", Pattern: "/PutVectorBucketPolicy", Operation: "PutVectorBucketPolicy"},
 	{Method: "POST", Pattern: "/PutVectors", Operation: "PutVectors"},
 	{Method: "POST", Pattern: "/QueryVectors", Operation: "QueryVectors"},
 	{Method: "POST", Pattern: "/tags/{resourceArn}", Operation: "TagResource"},
 	{Method: "DELETE", Pattern: "/tags/{resourceArn}", Operation: "UntagResource"},
+	{Method: "POST", Pattern: "/UpdateIndexMode", Operation: "UpdateIndexMode"},
+	{Method: "POST", Pattern: "/UpdateMetadataConfiguration", Operation: "UpdateMetadataConfiguration"},
 }
 
 // MatchOperation returns the operation name and extracted path parameters for

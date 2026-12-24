@@ -199,6 +199,10 @@ func (b *BaseProvider) StartElasticsearchServiceSoftwareUpdate(ctx context.Conte
 	return nil, fmt.Errorf("StartElasticsearchServiceSoftwareUpdate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateClone(ctx context.Context, input *UpdateCloneRequest) (*UpdateCloneResponse, error) {
+	return nil, fmt.Errorf("UpdateClone: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateElasticsearchDomainConfig(ctx context.Context, input *UpdateElasticsearchDomainConfigRequest) (*UpdateElasticsearchDomainConfigResponse, error) {
 	return nil, fmt.Errorf("UpdateElasticsearchDomainConfig: %w", ErrNotImplemented)
 }

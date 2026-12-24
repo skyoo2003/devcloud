@@ -43,6 +43,10 @@ func (b *BaseProvider) GetVectorBucket(ctx context.Context, input *GetVectorBuck
 	return nil, fmt.Errorf("GetVectorBucket: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetVectorBucketLogging(ctx context.Context, input *GetVectorBucketLoggingInput) (*GetVectorBucketLoggingOutput, error) {
+	return nil, fmt.Errorf("GetVectorBucketLogging: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetVectorBucketPolicy(ctx context.Context, input *GetVectorBucketPolicyInput) (*GetVectorBucketPolicyOutput, error) {
 	return nil, fmt.Errorf("GetVectorBucketPolicy: %w", ErrNotImplemented)
 }
@@ -67,6 +71,14 @@ func (b *BaseProvider) ListVectors(ctx context.Context, input *ListVectorsInput)
 	return nil, fmt.Errorf("ListVectors: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutVectorBucketDefaultIndexMode(ctx context.Context, input *PutVectorBucketDefaultIndexModeInput) (*PutVectorBucketDefaultIndexModeOutput, error) {
+	return nil, fmt.Errorf("PutVectorBucketDefaultIndexMode: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutVectorBucketLogging(ctx context.Context, input *PutVectorBucketLoggingInput) (*PutVectorBucketLoggingOutput, error) {
+	return nil, fmt.Errorf("PutVectorBucketLogging: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutVectorBucketPolicy(ctx context.Context, input *PutVectorBucketPolicyInput) (*PutVectorBucketPolicyOutput, error) {
 	return nil, fmt.Errorf("PutVectorBucketPolicy: %w", ErrNotImplemented)
 }
@@ -85,4 +97,12 @@ func (b *BaseProvider) TagResource(ctx context.Context, input *TagResourceInput)
 
 func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceInput) (*UntagResourceOutput, error) {
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateIndexMode(ctx context.Context, input *UpdateIndexModeInput) (*UpdateIndexModeOutput, error) {
+	return nil, fmt.Errorf("UpdateIndexMode: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateMetadataConfiguration(ctx context.Context, input *UpdateMetadataConfigurationInput) (*UpdateMetadataConfigurationOutput, error) {
+	return nil, fmt.Errorf("UpdateMetadataConfiguration: %w", ErrNotImplemented)
 }

@@ -237,8 +237,10 @@ type AutomationExecution struct {
 	TargetMaps                  TargetMaps                `json:"targetMaps" xml:"TargetMaps"`
 	TargetParameterName         string                    `json:"targetParameterName" xml:"TargetParameterName"`
 	Targets                     Targets                   `json:"targets" xml:"Targets"`
+	TargetsSummary              *TargetsSummary           `json:"targetsSummary" xml:"TargetsSummary"`
 	TriggeredAlarms             AlarmStateInformationList `json:"triggeredAlarms" xml:"TriggeredAlarms"`
 	Variables                   AutomationParameterMap    `json:"variables" xml:"Variables"`
+	WarningMessage              string                    `json:"warningMessage" xml:"WarningMessage"`
 }
 
 type AutomationExecutionFilter struct {
@@ -252,7 +254,7 @@ type AutomationExecutionInputs struct {
 	TargetLocationsURL  string                 `json:"targetLocationsURL" xml:"TargetLocationsURL"`
 	TargetMaps          TargetMaps             `json:"targetMaps" xml:"TargetMaps"`
 	TargetParameterName string                 `json:"targetParameterName" xml:"TargetParameterName"`
-	Targets             Targets                `json:"targets" xml:"Targets"`
+	Targets             AutomationTargets      `json:"targets" xml:"Targets"`
 }
 
 type AutomationExecutionMetadata struct {
@@ -287,6 +289,7 @@ type AutomationExecutionMetadata struct {
 	TargetParameterName         string                    `json:"targetParameterName" xml:"TargetParameterName"`
 	Targets                     Targets                   `json:"targets" xml:"Targets"`
 	TriggeredAlarms             AlarmStateInformationList `json:"triggeredAlarms" xml:"TriggeredAlarms"`
+	WarningMessage              string                    `json:"warningMessage" xml:"WarningMessage"`
 }
 
 type AutomationExecutionPreview struct {
@@ -294,6 +297,19 @@ type AutomationExecutionPreview struct {
 	StepPreviews   StepPreviewMap    `json:"stepPreviews" xml:"StepPreviews"`
 	TargetPreviews TargetPreviewList `json:"targetPreviews" xml:"TargetPreviews"`
 	TotalAccounts  int32             `json:"totalAccounts" xml:"TotalAccounts"`
+}
+
+type AzureConfiguration struct {
+	ApplicationDisplayName string      `json:"applicationDisplayName" xml:"ApplicationDisplayName"`
+	ApplicationId          string      `json:"applicationId" xml:"ApplicationId"`
+	Targets                interface{} `json:"targets" xml:"Targets"`
+	TenantDisplayName      string      `json:"tenantDisplayName" xml:"TenantDisplayName"`
+	TenantId               string      `json:"tenantId" xml:"TenantId"`
+}
+
+type AzureSubscription struct {
+	DisplayName string `json:"displayName" xml:"DisplayName"`
+	Id          string `json:"id" xml:"Id"`
 }
 
 type BaselineOverride struct {
@@ -323,6 +339,22 @@ type CancelMaintenanceWindowExecutionRequest struct {
 
 type CancelMaintenanceWindowExecutionResult struct {
 	WindowExecutionId string `json:"windowExecutionId" xml:"WindowExecutionId"`
+}
+
+type CloudConnectorFilter struct {
+	FilterKey    string                     `json:"filterKey" xml:"FilterKey"`
+	FilterValues CloudConnectorFilterValues `json:"filterValues" xml:"FilterValues"`
+}
+
+type CloudConnectorSummary struct {
+	CloudConnectorId   string    `json:"cloudConnectorId" xml:"CloudConnectorId"`
+	ConfigConnectorArn string    `json:"configConnectorArn" xml:"ConfigConnectorArn"`
+	CreatedAt          time.Time `json:"createdAt" xml:"CreatedAt"`
+	Description        string    `json:"description" xml:"Description"`
+	DisplayName        string    `json:"displayName" xml:"DisplayName"`
+	Provider           string    `json:"provider" xml:"Provider"`
+	RoleArn            string    `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt          time.Time `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type CloudWatchOutputConfig struct {
@@ -518,8 +550,22 @@ type CreateAssociationResult struct {
 	AssociationDescription *AssociationDescription `json:"associationDescription" xml:"AssociationDescription"`
 }
 
+type CreateCloudConnectorRequest struct {
+	ConfigConnectorArn string      `json:"configConnectorArn" xml:"ConfigConnectorArn"`
+	Configuration      interface{} `json:"configuration" xml:"Configuration"`
+	Description        string      `json:"description" xml:"Description"`
+	DisplayName        string      `json:"displayName" xml:"DisplayName"`
+	RoleArn            string      `json:"roleArn" xml:"RoleArn"`
+	Tags               TagList     `json:"tags" xml:"Tags"`
+}
+
+type CreateCloudConnectorResult struct {
+	CloudConnectorId string `json:"cloudConnectorId" xml:"CloudConnectorId"`
+}
+
 type CreateDocumentRequest struct {
 	Attachments    AttachmentsSourceList `json:"attachments" xml:"Attachments"`
+	CloudProviders CloudProviderList     `json:"cloudProviders" xml:"CloudProviders"`
 	Content        string                `json:"content" xml:"Content"`
 	DisplayName    string                `json:"displayName" xml:"DisplayName"`
 	DocumentFormat string                `json:"documentFormat" xml:"DocumentFormat"`
@@ -642,6 +688,14 @@ type DeleteAssociationRequest struct {
 type DeleteAssociationResult struct {
 }
 
+type DeleteCloudConnectorRequest struct {
+	CloudConnectorId string `json:"cloudConnectorId" xml:"CloudConnectorId"`
+}
+
+type DeleteCloudConnectorResult struct {
+	CloudConnectorId string `json:"cloudConnectorId" xml:"CloudConnectorId"`
+}
+
 type DeleteDocumentRequest struct {
 	DocumentVersion string `json:"documentVersion" xml:"DocumentVersion"`
 	Force           bool   `json:"force" xml:"Force"`
@@ -720,12 +774,19 @@ type DeleteResourceDataSyncResult struct {
 }
 
 type DeleteResourcePolicyRequest struct {
-	PolicyHash  string `json:"policyHash" xml:"PolicyHash"`
-	PolicyId    string `json:"policyId" xml:"PolicyId"`
-	ResourceArn string `json:"resourceArn" xml:"ResourceArn"`
+	DeletionMode string `json:"deletionMode" xml:"DeletionMode"`
+	PolicyHash   string `json:"policyHash" xml:"PolicyHash"`
+	PolicyId     string `json:"policyId" xml:"PolicyId"`
+	ResourceArn  string `json:"resourceArn" xml:"ResourceArn"`
 }
 
 type DeleteResourcePolicyResponse struct {
+}
+
+type DeregisterDefaultHostManagementConfigurationRequest struct {
+}
+
+type DeregisterDefaultHostManagementConfigurationResult struct {
 }
 
 type DeregisterManagedInstanceRequest struct {
@@ -1188,6 +1249,7 @@ type DocumentDescription struct {
 	Author                 string                    `json:"author" xml:"Author"`
 	Category               CategoryList              `json:"category" xml:"Category"`
 	CategoryEnum           CategoryEnumList          `json:"categoryEnum" xml:"CategoryEnum"`
+	CloudProviders         CloudProviderList         `json:"cloudProviders" xml:"CloudProviders"`
 	CreatedDate            time.Time                 `json:"createdDate" xml:"CreatedDate"`
 	DefaultVersion         string                    `json:"defaultVersion" xml:"DefaultVersion"`
 	Description            string                    `json:"description" xml:"Description"`
@@ -1222,6 +1284,7 @@ type DocumentFilter struct {
 
 type DocumentIdentifier struct {
 	Author          string               `json:"author" xml:"Author"`
+	CloudProviders  CloudProviderList    `json:"cloudProviders" xml:"CloudProviders"`
 	CreatedDate     time.Time            `json:"createdDate" xml:"CreatedDate"`
 	DisplayName     string               `json:"displayName" xml:"DisplayName"`
 	DocumentFormat  string               `json:"documentFormat" xml:"DocumentFormat"`
@@ -1280,16 +1343,17 @@ type DocumentReviews struct {
 }
 
 type DocumentVersionInfo struct {
-	CreatedDate       time.Time `json:"createdDate" xml:"CreatedDate"`
-	DisplayName       string    `json:"displayName" xml:"DisplayName"`
-	DocumentFormat    string    `json:"documentFormat" xml:"DocumentFormat"`
-	DocumentVersion   string    `json:"documentVersion" xml:"DocumentVersion"`
-	IsDefaultVersion  bool      `json:"isDefaultVersion" xml:"IsDefaultVersion"`
-	Name              string    `json:"name" xml:"Name"`
-	ReviewStatus      string    `json:"reviewStatus" xml:"ReviewStatus"`
-	Status            string    `json:"status" xml:"Status"`
-	StatusInformation string    `json:"statusInformation" xml:"StatusInformation"`
-	VersionName       string    `json:"versionName" xml:"VersionName"`
+	CloudProviders    CloudProviderList `json:"cloudProviders" xml:"CloudProviders"`
+	CreatedDate       time.Time         `json:"createdDate" xml:"CreatedDate"`
+	DisplayName       string            `json:"displayName" xml:"DisplayName"`
+	DocumentFormat    string            `json:"documentFormat" xml:"DocumentFormat"`
+	DocumentVersion   string            `json:"documentVersion" xml:"DocumentVersion"`
+	IsDefaultVersion  bool              `json:"isDefaultVersion" xml:"IsDefaultVersion"`
+	Name              string            `json:"name" xml:"Name"`
+	ReviewStatus      string            `json:"reviewStatus" xml:"ReviewStatus"`
+	Status            string            `json:"status" xml:"Status"`
+	StatusInformation string            `json:"statusInformation" xml:"StatusInformation"`
+	VersionName       string            `json:"versionName" xml:"VersionName"`
 }
 
 type EffectivePatch struct {
@@ -1307,6 +1371,18 @@ type FailureDetails struct {
 	Details      AutomationParameterMap `json:"details" xml:"Details"`
 	FailureStage string                 `json:"failureStage" xml:"FailureStage"`
 	FailureType  string                 `json:"failureType" xml:"FailureType"`
+}
+
+type GcpConfiguration struct {
+	OrganizationId               string      `json:"organizationId" xml:"OrganizationId"`
+	ServiceAccountEmail          string      `json:"serviceAccountEmail" xml:"ServiceAccountEmail"`
+	Targets                      interface{} `json:"targets" xml:"Targets"`
+	WorkloadIdentityPoolProvider string      `json:"workloadIdentityPoolProvider" xml:"WorkloadIdentityPoolProvider"`
+}
+
+type GcpProject struct {
+	ProjectDisplayName string `json:"projectDisplayName" xml:"ProjectDisplayName"`
+	ProjectId          string `json:"projectId" xml:"ProjectId"`
 }
 
 type GetAccessTokenRequest struct {
@@ -1335,6 +1411,21 @@ type GetCalendarStateResponse struct {
 	AtTime             string `json:"atTime" xml:"AtTime"`
 	NextTransitionTime string `json:"nextTransitionTime" xml:"NextTransitionTime"`
 	State              string `json:"state" xml:"State"`
+}
+
+type GetCloudConnectorRequest struct {
+	CloudConnectorId string `json:"cloudConnectorId" xml:"CloudConnectorId"`
+}
+
+type GetCloudConnectorResult struct {
+	CloudConnectorArn  string      `json:"cloudConnectorArn" xml:"CloudConnectorArn"`
+	ConfigConnectorArn string      `json:"configConnectorArn" xml:"ConfigConnectorArn"`
+	Configuration      interface{} `json:"configuration" xml:"Configuration"`
+	CreatedAt          time.Time   `json:"createdAt" xml:"CreatedAt"`
+	Description        string      `json:"description" xml:"Description"`
+	DisplayName        string      `json:"displayName" xml:"DisplayName"`
+	RoleArn            string      `json:"roleArn" xml:"RoleArn"`
+	UpdatedAt          time.Time   `json:"updatedAt" xml:"UpdatedAt"`
 }
 
 type GetCommandInvocationRequest struct {
@@ -1734,16 +1825,22 @@ type InstanceAssociationStatusInfo struct {
 }
 
 type InstanceInfo struct {
-	AgentType       string `json:"agentType" xml:"AgentType"`
-	AgentVersion    string `json:"agentVersion" xml:"AgentVersion"`
-	ComputerName    string `json:"computerName" xml:"ComputerName"`
-	InstanceStatus  string `json:"instanceStatus" xml:"InstanceStatus"`
-	IpAddress       string `json:"ipAddress" xml:"IpAddress"`
-	ManagedStatus   string `json:"managedStatus" xml:"ManagedStatus"`
-	PlatformName    string `json:"platformName" xml:"PlatformName"`
-	PlatformType    string `json:"platformType" xml:"PlatformType"`
-	PlatformVersion string `json:"platformVersion" xml:"PlatformVersion"`
-	ResourceType    string `json:"resourceType" xml:"ResourceType"`
+	AgentType          string `json:"agentType" xml:"AgentType"`
+	AgentVersion       string `json:"agentVersion" xml:"AgentVersion"`
+	AvailabilityZone   string `json:"availabilityZone" xml:"AvailabilityZone"`
+	AvailabilityZoneId string `json:"availabilityZoneId" xml:"AvailabilityZoneId"`
+	ComputerName       string `json:"computerName" xml:"ComputerName"`
+	InstanceStatus     string `json:"instanceStatus" xml:"InstanceStatus"`
+	IpAddress          string `json:"ipAddress" xml:"IpAddress"`
+	ManagedStatus      string `json:"managedStatus" xml:"ManagedStatus"`
+	Name               string `json:"name" xml:"Name"`
+	PlatformName       string `json:"platformName" xml:"PlatformName"`
+	PlatformType       string `json:"platformType" xml:"PlatformType"`
+	PlatformVersion    string `json:"platformVersion" xml:"PlatformVersion"`
+	ResourceType       string `json:"resourceType" xml:"ResourceType"`
+	SourceId           string `json:"sourceId" xml:"SourceId"`
+	SourceLocation     string `json:"sourceLocation" xml:"SourceLocation"`
+	SourceType         string `json:"sourceType" xml:"SourceType"`
 }
 
 type InstanceInformation struct {
@@ -1767,6 +1864,7 @@ type InstanceInformation struct {
 	RegistrationDate                       time.Time                              `json:"registrationDate" xml:"RegistrationDate"`
 	ResourceType                           string                                 `json:"resourceType" xml:"ResourceType"`
 	SourceId                               string                                 `json:"sourceId" xml:"SourceId"`
+	SourceLocation                         string                                 `json:"sourceLocation" xml:"SourceLocation"`
 	SourceType                             string                                 `json:"sourceType" xml:"SourceType"`
 }
 
@@ -1818,6 +1916,7 @@ type InstanceProperty struct {
 	Architecture                           string                                 `json:"architecture" xml:"Architecture"`
 	AssociationOverview                    *InstanceAggregatedAssociationOverview `json:"associationOverview" xml:"AssociationOverview"`
 	AssociationStatus                      string                                 `json:"associationStatus" xml:"AssociationStatus"`
+	AvailabilityZone                       string                                 `json:"availabilityZone" xml:"AvailabilityZone"`
 	ComputerName                           string                                 `json:"computerName" xml:"ComputerName"`
 	IPAddress                              string                                 `json:"iPAddress" xml:"IPAddress"`
 	IamRole                                string                                 `json:"iamRole" xml:"IamRole"`
@@ -1838,6 +1937,7 @@ type InstanceProperty struct {
 	RegistrationDate                       time.Time                              `json:"registrationDate" xml:"RegistrationDate"`
 	ResourceType                           string                                 `json:"resourceType" xml:"ResourceType"`
 	SourceId                               string                                 `json:"sourceId" xml:"SourceId"`
+	SourceLocation                         string                                 `json:"sourceLocation" xml:"SourceLocation"`
 	SourceType                             string                                 `json:"sourceType" xml:"SourceType"`
 }
 
@@ -1956,6 +2056,17 @@ type ListAssociationsRequest struct {
 type ListAssociationsResult struct {
 	Associations AssociationList `json:"associations" xml:"Associations"`
 	NextToken    string          `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCloudConnectorsRequest struct {
+	Filters    CloudConnectorFilterList `json:"filters" xml:"Filters"`
+	MaxResults int32                    `json:"maxResults" xml:"MaxResults"`
+	NextToken  string                   `json:"nextToken" xml:"NextToken"`
+}
+
+type ListCloudConnectorsResult struct {
+	CloudConnectors CloudConnectorSummaryList `json:"cloudConnectors" xml:"CloudConnectors"`
+	NextToken       string                    `json:"nextToken" xml:"NextToken"`
 }
 
 type ListCommandInvocationsRequest struct {
@@ -2706,6 +2817,16 @@ type PutResourcePolicyResponse struct {
 	PolicyId   string `json:"policyId" xml:"PolicyId"`
 }
 
+type RegisterDefaultHostManagementConfigurationRequest struct {
+	Overwrite       bool   `json:"overwrite" xml:"Overwrite"`
+	PermissionModel string `json:"permissionModel" xml:"PermissionModel"`
+	RoleArn         string `json:"roleArn" xml:"RoleArn"`
+}
+
+type RegisterDefaultHostManagementConfigurationResult struct {
+	RoleArn string `json:"roleArn" xml:"RoleArn"`
+}
+
 type RegisterDefaultPatchBaselineRequest struct {
 	BaselineId string `json:"baselineId" xml:"BaselineId"`
 }
@@ -3011,7 +3132,7 @@ type StartAutomationExecutionRequest struct {
 	TargetLocationsURL  string                 `json:"targetLocationsURL" xml:"TargetLocationsURL"`
 	TargetMaps          TargetMaps             `json:"targetMaps" xml:"TargetMaps"`
 	TargetParameterName string                 `json:"targetParameterName" xml:"TargetParameterName"`
-	Targets             Targets                `json:"targets" xml:"Targets"`
+	Targets             AutomationTargets      `json:"targets" xml:"Targets"`
 }
 
 type StartAutomationExecutionResult struct {
@@ -3084,6 +3205,7 @@ type StepExecution struct {
 	TimeoutSeconds       int64                     `json:"timeoutSeconds" xml:"TimeoutSeconds"`
 	TriggeredAlarms      AlarmStateInformationList `json:"triggeredAlarms" xml:"TriggeredAlarms"`
 	ValidNextSteps       ValidNextStepList         `json:"validNextSteps" xml:"ValidNextSteps"`
+	WarningMessage       string                    `json:"warningMessage" xml:"WarningMessage"`
 }
 
 type StepExecutionFilter struct {
@@ -3118,7 +3240,7 @@ type TargetLocation struct {
 	TargetLocationAlarmConfiguration *AlarmConfiguration `json:"targetLocationAlarmConfiguration" xml:"TargetLocationAlarmConfiguration"`
 	TargetLocationMaxConcurrency     string              `json:"targetLocationMaxConcurrency" xml:"TargetLocationMaxConcurrency"`
 	TargetLocationMaxErrors          string              `json:"targetLocationMaxErrors" xml:"TargetLocationMaxErrors"`
-	Targets                          Targets             `json:"targets" xml:"Targets"`
+	Targets                          AutomationTargets   `json:"targets" xml:"Targets"`
 	TargetsMaxConcurrency            string              `json:"targetsMaxConcurrency" xml:"TargetsMaxConcurrency"`
 	TargetsMaxErrors                 string              `json:"targetsMaxErrors" xml:"TargetsMaxErrors"`
 }
@@ -3126,6 +3248,14 @@ type TargetLocation struct {
 type TargetPreview struct {
 	Count      int32  `json:"count" xml:"Count"`
 	TargetType string `json:"targetType" xml:"TargetType"`
+}
+
+type TargetsSummary struct {
+	CompletedCount  int32 `json:"completedCount" xml:"CompletedCount"`
+	FailedCount     int32 `json:"failedCount" xml:"FailedCount"`
+	StartedCount    int32 `json:"startedCount" xml:"StartedCount"`
+	SuccessfulCount int32 `json:"successfulCount" xml:"SuccessfulCount"`
+	TotalCount      int32 `json:"totalCount" xml:"TotalCount"`
 }
 
 type TerminateSessionRequest struct {
@@ -3186,6 +3316,17 @@ type UpdateAssociationStatusResult struct {
 	AssociationDescription *AssociationDescription `json:"associationDescription" xml:"AssociationDescription"`
 }
 
+type UpdateCloudConnectorRequest struct {
+	CloudConnectorId string      `json:"cloudConnectorId" xml:"CloudConnectorId"`
+	Configuration    interface{} `json:"configuration" xml:"Configuration"`
+	Description      string      `json:"description" xml:"Description"`
+	DisplayName      string      `json:"displayName" xml:"DisplayName"`
+}
+
+type UpdateCloudConnectorResult struct {
+	CloudConnectorId string `json:"cloudConnectorId" xml:"CloudConnectorId"`
+}
+
 type UpdateDocumentDefaultVersionRequest struct {
 	DocumentVersion string `json:"documentVersion" xml:"DocumentVersion"`
 	Name            string `json:"name" xml:"Name"`
@@ -3206,6 +3347,7 @@ type UpdateDocumentMetadataResponse struct {
 
 type UpdateDocumentRequest struct {
 	Attachments     AttachmentsSourceList `json:"attachments" xml:"Attachments"`
+	CloudProviders  CloudProviderList     `json:"cloudProviders" xml:"CloudProviders"`
 	Content         string                `json:"content" xml:"Content"`
 	DisplayName     string                `json:"displayName" xml:"DisplayName"`
 	DocumentFormat  string                `json:"documentFormat" xml:"DocumentFormat"`
@@ -3397,6 +3539,30 @@ type UpdateServiceSettingRequest struct {
 type UpdateServiceSettingResult struct {
 }
 
+type ValidateCloudConnectorRequest struct {
+	CloudConnectorId string `json:"cloudConnectorId" xml:"CloudConnectorId"`
+	MaxResults       int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken        string `json:"nextToken" xml:"NextToken"`
+}
+
+type ValidateCloudConnectorResult struct {
+	NextToken          string                `json:"nextToken" xml:"NextToken"`
+	ValidationFindings ValidationFindingList `json:"validationFindings" xml:"ValidationFindings"`
+}
+
+type ValidationFinding struct {
+	Code            string                  `json:"code" xml:"Code"`
+	Message         string                  `json:"message" xml:"Message"`
+	ProviderMessage string                  `json:"providerMessage" xml:"ProviderMessage"`
+	Scope           *ValidationFindingScope `json:"scope" xml:"Scope"`
+	Type            string                  `json:"type" xml:"Type"`
+}
+
+type ValidationFindingScope struct {
+	Id   string `json:"id" xml:"Id"`
+	Type string `json:"type" xml:"Type"`
+}
+
 type AccountIdList []string
 
 type AccountSharingInfoList []*AccountSharingInfo
@@ -3443,11 +3609,23 @@ type AutomationExecutionMetadataList []*AutomationExecutionMetadata
 
 type AutomationParameterValueList []string
 
+type AutomationTargets []*Target
+
+type AzureSubscriptionList []*AzureSubscription
+
 type CalendarNameOrARNList []string
 
 type CategoryEnumList []string
 
 type CategoryList []string
+
+type CloudConnectorFilterList []*CloudConnectorFilter
+
+type CloudConnectorFilterValues []string
+
+type CloudConnectorSummaryList []*CloudConnectorSummary
+
+type CloudProviderList []string
 
 type CommandFilterList []*CommandFilter
 
@@ -3498,6 +3676,8 @@ type EffectivePatchList []*EffectivePatch
 type ExcludeAccounts []string
 
 type FailedCreateAssociationList []*FailedCreateAssociation
+
+type GcpProjectList []*GcpProject
 
 type GetResourcePoliciesResponseEntries []*GetResourcePoliciesResponseEntry
 
@@ -3751,6 +3931,8 @@ type Targets []*Target
 
 type ValidNextStepList []string
 
+type ValidationFindingList []*ValidationFinding
+
 type AssociationStatusAggregatedCount map[string]int32
 
 type AutomationParameterMap map[string]AutomationParameterValueList
@@ -3791,8 +3973,14 @@ type StepPreviewMap map[string]int32
 
 type TargetMap map[string]TargetMapValueList
 
+type CloudConnectorConfiguration interface{}
+
+type ConfigurationTargets interface{}
+
 type ExecutionInputs interface{}
 
 type ExecutionPreview interface{}
+
+type GcpConfigurationTargets interface{}
 
 type NodeType interface{}

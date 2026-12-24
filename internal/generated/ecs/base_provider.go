@@ -11,6 +11,14 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) AssociateGatewayWithCluster(ctx context.Context, input *AssociateGatewayWithClusterRequest) (*AssociateGatewayWithClusterResponse, error) {
+	return nil, fmt.Errorf("AssociateGatewayWithCluster: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ContinueServiceDeployment(ctx context.Context, input *ContinueServiceDeploymentRequest) (*ContinueServiceDeploymentResponse, error) {
+	return nil, fmt.Errorf("ContinueServiceDeployment: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateCapacityProvider(ctx context.Context, input *CreateCapacityProviderRequest) (*CreateCapacityProviderResponse, error) {
 	return nil, fmt.Errorf("CreateCapacityProvider: %w", ErrNotImplemented)
 }
@@ -25,6 +33,10 @@ func (b *BaseProvider) CreateDaemon(ctx context.Context, input *CreateDaemonRequ
 
 func (b *BaseProvider) CreateExpressGatewayService(ctx context.Context, input *CreateExpressGatewayServiceRequest) (*CreateExpressGatewayServiceResponse, error) {
 	return nil, fmt.Errorf("CreateExpressGatewayService: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateGateway(ctx context.Context, input *CreateGatewayRequest) (*CreateGatewayResponse, error) {
+	return nil, fmt.Errorf("CreateGateway: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateService(ctx context.Context, input *CreateServiceRequest) (*CreateServiceResponse, error) {
@@ -61,6 +73,10 @@ func (b *BaseProvider) DeleteDaemonTaskDefinition(ctx context.Context, input *De
 
 func (b *BaseProvider) DeleteExpressGatewayService(ctx context.Context, input *DeleteExpressGatewayServiceRequest) (*DeleteExpressGatewayServiceResponse, error) {
 	return nil, fmt.Errorf("DeleteExpressGatewayService: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteGateway(ctx context.Context, input *DeleteGatewayRequest) (*DeleteGatewayResponse, error) {
+	return nil, fmt.Errorf("DeleteGateway: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteService(ctx context.Context, input *DeleteServiceRequest) (*DeleteServiceResponse, error) {
@@ -115,6 +131,18 @@ func (b *BaseProvider) DescribeExpressGatewayService(ctx context.Context, input 
 	return nil, fmt.Errorf("DescribeExpressGatewayService: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeGateway(ctx context.Context, input *DescribeGatewayRequest) (*DescribeGatewayResponse, error) {
+	return nil, fmt.Errorf("DescribeGateway: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeGatewayResources(ctx context.Context, input *DescribeGatewayResourcesRequest) (*DescribeGatewayResourcesResponse, error) {
+	return nil, fmt.Errorf("DescribeGatewayResources: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DescribeGatewayRoute(ctx context.Context, input *DescribeGatewayRouteRequest) (*DescribeGatewayRouteResponse, error) {
+	return nil, fmt.Errorf("DescribeGatewayRoute: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeServiceDeployments(ctx context.Context, input *DescribeServiceDeploymentsRequest) (*DescribeServiceDeploymentsResponse, error) {
 	return nil, fmt.Errorf("DescribeServiceDeployments: %w", ErrNotImplemented)
 }
@@ -137,6 +165,10 @@ func (b *BaseProvider) DescribeTaskSets(ctx context.Context, input *DescribeTask
 
 func (b *BaseProvider) DescribeTasks(ctx context.Context, input *DescribeTasksRequest) (*DescribeTasksResponse, error) {
 	return nil, fmt.Errorf("DescribeTasks: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisassociateGatewayFromCluster(ctx context.Context, input *DisassociateGatewayFromClusterRequest) (*DisassociateGatewayFromClusterResponse, error) {
+	return nil, fmt.Errorf("DisassociateGatewayFromCluster: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DiscoverPollEndpoint(ctx context.Context, input *DiscoverPollEndpointRequest) (*DiscoverPollEndpointResponse, error) {
@@ -177,6 +209,18 @@ func (b *BaseProvider) ListDaemonTaskDefinitions(ctx context.Context, input *Lis
 
 func (b *BaseProvider) ListDaemons(ctx context.Context, input *ListDaemonsRequest) (*ListDaemonsResponse, error) {
 	return nil, fmt.Errorf("ListDaemons: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListGatewayClusterAssociations(ctx context.Context, input *ListGatewayClusterAssociationsRequest) (*ListGatewayClusterAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListGatewayClusterAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListGatewayRoutes(ctx context.Context, input *ListGatewayRoutesRequest) (*ListGatewayRoutesResponse, error) {
+	return nil, fmt.Errorf("ListGatewayRoutes: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListGateways(ctx context.Context, input *ListGatewaysRequest) (*ListGatewaysResponse, error) {
+	return nil, fmt.Errorf("ListGateways: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListServiceDeployments(ctx context.Context, input *ListServiceDeploymentsRequest) (*ListServiceDeploymentsResponse, error) {
@@ -297,6 +341,10 @@ func (b *BaseProvider) UpdateDaemon(ctx context.Context, input *UpdateDaemonRequ
 
 func (b *BaseProvider) UpdateExpressGatewayService(ctx context.Context, input *UpdateExpressGatewayServiceRequest) (*UpdateExpressGatewayServiceResponse, error) {
 	return nil, fmt.Errorf("UpdateExpressGatewayService: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateGateway(ctx context.Context, input *UpdateGatewayRequest) (*UpdateGatewayResponse, error) {
+	return nil, fmt.Errorf("UpdateGateway: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateService(ctx context.Context, input *UpdateServiceRequest) (*UpdateServiceResponse, error) {

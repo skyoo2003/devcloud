@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 package interconnect
 
+import (
+	"time"
+)
+
 type AcceptConnectionProposalRequest struct {
 	ActivationKey string      `json:"activationKey" xml:"activationKey"`
 	AttachPoint   interface{} `json:"attachPoint" xml:"attachPoint"`
@@ -12,6 +16,15 @@ type AcceptConnectionProposalRequest struct {
 
 type AcceptConnectionProposalResponse struct {
 	Connection *Connection `json:"connection" xml:"connection"`
+}
+
+type Address struct {
+	AddressNumber string `json:"addressNumber" xml:"addressNumber"`
+	Country       string `json:"country" xml:"country"`
+	Locality      string `json:"locality" xml:"locality"`
+	PostalCode    string `json:"postalCode" xml:"postalCode"`
+	Region        string `json:"region" xml:"region"`
+	Street        string `json:"street" xml:"street"`
 }
 
 type AttachPointDescriptor struct {
@@ -103,6 +116,12 @@ type Environment struct {
 	Type                 string      `json:"type" xml:"type"`
 }
 
+type EstimatedInstallationTime struct {
+	Max  int32  `json:"max" xml:"max"`
+	Min  int32  `json:"min" xml:"min"`
+	Unit string `json:"unit" xml:"unit"`
+}
+
 type GetConnectionRequest struct {
 	Identifier string `json:"identifier" xml:"identifier"`
 }
@@ -117,6 +136,15 @@ type GetEnvironmentRequest struct {
 
 type GetEnvironmentResponse struct {
 	Environment *Environment `json:"environment" xml:"environment"`
+}
+
+type GetPartnerAvailabilitySearchRequest struct {
+	SearchIdentifier string `json:"searchIdentifier" xml:"searchIdentifier"`
+}
+
+type GetPartnerAvailabilitySearchResponse struct {
+	Metadata *PartnerAvailabilitySearchMetadata  `json:"metadata" xml:"metadata"`
+	Results  PartnerAvailabilitySearchResultList `json:"results" xml:"results"`
 }
 
 type ListAttachPointsRequest struct {
@@ -156,12 +184,61 @@ type ListEnvironmentsResponse struct {
 	NextToken    string          `json:"nextToken" xml:"nextToken"`
 }
 
+type ListPartnerAvailabilitySearchesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"maxResults"`
+	NextToken  string `json:"nextToken" xml:"nextToken"`
+}
+
+type ListPartnerAvailabilitySearchesResponse struct {
+	Items     PartnerAvailabilitySearchSummaryList `json:"items" xml:"items"`
+	NextToken string                               `json:"nextToken" xml:"nextToken"`
+}
+
 type ListTagsForResourceRequest struct {
 	Arn string `json:"arn" xml:"arn"`
 }
 
 type ListTagsForResourceResponse struct {
 	Tags TagMap `json:"tags" xml:"tags"`
+}
+
+type PartnerAvailabilitySearchMetadata struct {
+	Address   *Address  `json:"address" xml:"address"`
+	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+	Id        string    `json:"id" xml:"id"`
+	Status    string    `json:"status" xml:"status"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type PartnerAvailabilitySearchResult struct {
+	AvailableBandwidths       BandwidthList              `json:"availableBandwidths" xml:"availableBandwidths"`
+	CanonicalAddress          *Address                   `json:"canonicalAddress" xml:"canonicalAddress"`
+	EstimatedInstallationTime *EstimatedInstallationTime `json:"estimatedInstallationTime" xml:"estimatedInstallationTime"`
+	MoreInformationUri        string                     `json:"moreInformationUri" xml:"moreInformationUri"`
+	PartnerId                 string                     `json:"partnerId" xml:"partnerId"`
+	PartnerName               string                     `json:"partnerName" xml:"partnerName"`
+	PartnerPortal             string                     `json:"partnerPortal" xml:"partnerPortal"`
+	PortTypes                 PortTypeList               `json:"portTypes" xml:"portTypes"`
+	Sla                       float64                    `json:"sla" xml:"sla"`
+	Status                    string                     `json:"status" xml:"status"`
+}
+
+type PartnerAvailabilitySearchSummary struct {
+	CreatedAt time.Time `json:"createdAt" xml:"createdAt"`
+	Id        string    `json:"id" xml:"id"`
+	Status    string    `json:"status" xml:"status"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"updatedAt"`
+}
+
+type StartPartnerAvailabilitySearchRequest struct {
+	Address     *Address `json:"address" xml:"address"`
+	Bandwidth   string   `json:"bandwidth" xml:"bandwidth"`
+	ClientToken string   `json:"clientToken" xml:"clientToken"`
+}
+
+type StartPartnerAvailabilitySearchResponse struct {
+	CanonicalAddress *Address `json:"canonicalAddress" xml:"canonicalAddress"`
+	Id               string   `json:"id" xml:"id"`
 }
 
 type TagResourceRequest struct {
@@ -198,6 +275,12 @@ type BandwidthList []string
 type ConnectionSummariesList []*ConnectionSummary
 
 type EnvironmentList []*Environment
+
+type PartnerAvailabilitySearchResultList []*PartnerAvailabilitySearchResult
+
+type PartnerAvailabilitySearchSummaryList []*PartnerAvailabilitySearchSummary
+
+type PortTypeList []string
 
 type TagKeyList []string
 

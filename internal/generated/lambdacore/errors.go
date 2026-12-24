@@ -89,6 +89,23 @@ func (e *ServiceException) HTTPStatus() int {
 	return 500
 }
 
+// ServiceQuotaExceededException is returned with HTTP status 402.
+type ServiceQuotaExceededException struct {
+	Message string
+}
+
+func (e *ServiceQuotaExceededException) Error() string {
+	return fmt.Sprintf("ServiceQuotaExceededException: %s", e.Message)
+}
+
+func (e *ServiceQuotaExceededException) ErrorCode() string {
+	return "ServiceQuotaExceededException"
+}
+
+func (e *ServiceQuotaExceededException) HTTPStatus() int {
+	return 402
+}
+
 // TooManyRequestsException is returned with HTTP status 429.
 type TooManyRequestsException struct {
 	Message string

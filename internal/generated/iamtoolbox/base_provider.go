@@ -14,3 +14,11 @@ type BaseProvider struct{}
 func (b *BaseProvider) GetRequestAuthorizationDetails(ctx context.Context, input *GetRequestAuthorizationDetailsInput) (*GetRequestAuthorizationDetailsOutput, error) {
 	return nil, fmt.Errorf("GetRequestAuthorizationDetails: %w", ErrNotImplemented)
 }
+
+func (b *BaseProvider) GetRequestAuthorizationPolicy(ctx context.Context, input *GetRequestAuthorizationPolicyInput) (*GetRequestAuthorizationPolicyOutput, error) {
+	return nil, fmt.Errorf("GetRequestAuthorizationPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) TestRequestAuthorizationPolicies(ctx context.Context, input *TestRequestAuthorizationPoliciesInput) (*TestRequestAuthorizationPoliciesOutput, error) {
+	return nil, fmt.Errorf("TestRequestAuthorizationPolicies: %w", ErrNotImplemented)
+}

@@ -17,6 +17,7 @@ var OperationRoutes = []OperationRoute{
 	{Method: "", Pattern: "", Operation: "CreateProcurementPortalPreference"},
 	{Method: "", Pattern: "", Operation: "DeleteInvoiceUnit"},
 	{Method: "", Pattern: "", Operation: "DeleteProcurementPortalPreference"},
+	{Method: "", Pattern: "", Operation: "GetEinvoiceDocument"},
 	{Method: "", Pattern: "", Operation: "GetInvoicePDF"},
 	{Method: "", Pattern: "", Operation: "GetInvoiceUnit"},
 	{Method: "", Pattern: "", Operation: "GetProcurementPortalPreference"},

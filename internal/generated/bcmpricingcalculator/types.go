@@ -501,6 +501,51 @@ type GetPreferencesResponse struct {
 	StandaloneAccountRateTypeSelections RateTypes `json:"standaloneAccountRateTypeSelections" xml:"standaloneAccountRateTypeSelections"`
 }
 
+type GetUsageLinesEstimatedCostError struct {
+	ErrorCode    string `json:"errorCode" xml:"errorCode"`
+	ErrorMessage string `json:"errorMessage" xml:"errorMessage"`
+	Key          string `json:"key" xml:"key"`
+	Operation    string `json:"operation" xml:"operation"`
+	ServiceCode  string `json:"serviceCode" xml:"serviceCode"`
+	UsageType    string `json:"usageType" xml:"usageType"`
+}
+
+type GetUsageLinesEstimatedCostEstimatedCost struct {
+	Cost        float64 `json:"cost" xml:"cost"`
+	Currency    string  `json:"currency" xml:"currency"`
+	UsageAmount float64 `json:"usageAmount" xml:"usageAmount"`
+	UsageUnit   string  `json:"usageUnit" xml:"usageUnit"`
+}
+
+type GetUsageLinesEstimatedCostInput struct {
+	Amount      float64 `json:"amount" xml:"amount"`
+	Key         string  `json:"key" xml:"key"`
+	Operation   string  `json:"operation" xml:"operation"`
+	ServiceCode string  `json:"serviceCode" xml:"serviceCode"`
+	UsageType   string  `json:"usageType" xml:"usageType"`
+}
+
+type GetUsageLinesEstimatedCostLineItem struct {
+	EstimatedCost *GetUsageLinesEstimatedCostEstimatedCost `json:"estimatedCost" xml:"estimatedCost"`
+	Key           string                                   `json:"key" xml:"key"`
+	Operation     string                                   `json:"operation" xml:"operation"`
+	ServiceCode   string                                   `json:"serviceCode" xml:"serviceCode"`
+	UsageType     string                                   `json:"usageType" xml:"usageType"`
+}
+
+type GetUsageLinesEstimatedCostRequest struct {
+	RateType string                              `json:"rateType" xml:"rateType"`
+	Usage    GetUsageLinesEstimatedCostInputList `json:"usage" xml:"usage"`
+}
+
+type GetUsageLinesEstimatedCostResponse struct {
+	Currency  string                                 `json:"currency" xml:"currency"`
+	Errors    GetUsageLinesEstimatedCostErrors       `json:"errors" xml:"errors"`
+	LineItems GetUsageLinesEstimatedCostLineItemList `json:"lineItems" xml:"lineItems"`
+	RateType  string                                 `json:"rateType" xml:"rateType"`
+	TotalCost float64                                `json:"totalCost" xml:"totalCost"`
+}
+
 type GetWorkloadEstimateRequest struct {
 	Identifier string `json:"identifier" xml:"identifier"`
 }
@@ -894,6 +939,12 @@ type BillScenarioSummaries []*BillScenarioSummary
 type BillScenarioUsageModificationItems []*BillScenarioUsageModificationItem
 
 type ExpressionList []*Expression
+
+type GetUsageLinesEstimatedCostErrors []*GetUsageLinesEstimatedCostError
+
+type GetUsageLinesEstimatedCostInputList []*GetUsageLinesEstimatedCostInput
+
+type GetUsageLinesEstimatedCostLineItemList []*GetUsageLinesEstimatedCostLineItem
 
 type ListBillEstimateLineItemsFilterValues []string
 

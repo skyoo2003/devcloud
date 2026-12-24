@@ -83,6 +83,10 @@ func (b *BaseProvider) DeleteStackSet(ctx context.Context, input *DeleteStackSet
 	return nil, fmt.Errorf("DeleteStackSet: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteTypePolicy(ctx context.Context, input *DeleteTypePolicyInput) (*DeleteTypePolicyOutput, error) {
+	return nil, fmt.Errorf("DeleteTypePolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeregisterType(ctx context.Context, input *DeregisterTypeInput) (*DeregisterTypeOutput, error) {
 	return nil, fmt.Errorf("DeregisterType: %w", ErrNotImplemented)
 }
@@ -211,6 +215,10 @@ func (b *BaseProvider) GetTemplateSummary(ctx context.Context, input *GetTemplat
 	return nil, fmt.Errorf("GetTemplateSummary: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetTypePolicy(ctx context.Context, input *GetTypePolicyInput) (*GetTypePolicyOutput, error) {
+	return nil, fmt.Errorf("GetTypePolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ImportStacksToStackSet(ctx context.Context, input *ImportStacksToStackSetInput) (*ImportStacksToStackSetOutput, error) {
 	return nil, fmt.Errorf("ImportStacksToStackSet: %w", ErrNotImplemented)
 }
@@ -303,6 +311,10 @@ func (b *BaseProvider) PublishType(ctx context.Context, input *PublishTypeInput)
 	return nil, fmt.Errorf("PublishType: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) PutTypePolicy(ctx context.Context, input *PutTypePolicyInput) (*PutTypePolicyOutput, error) {
+	return nil, fmt.Errorf("PutTypePolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RecordHandlerProgress(ctx context.Context, input *RecordHandlerProgressInput) (*RecordHandlerProgressOutput, error) {
 	return nil, fmt.Errorf("RecordHandlerProgress: %w", ErrNotImplemented)
 }
@@ -315,8 +327,16 @@ func (b *BaseProvider) RegisterType(ctx context.Context, input *RegisterTypeInpu
 	return nil, fmt.Errorf("RegisterType: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) RemoveAlias(ctx context.Context, input *RemoveAliasInput) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("RemoveAlias: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) RollbackStack(ctx context.Context, input *RollbackStackInput) (*RollbackStackOutput, error) {
 	return nil, fmt.Errorf("RollbackStack: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SetAlias(ctx context.Context, input *SetAliasInput) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("SetAlias: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SetStackPolicy(ctx context.Context, input *SetStackPolicyInput) (*SmithyUnit, error) {

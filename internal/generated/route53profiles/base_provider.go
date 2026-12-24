@@ -71,6 +71,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceRe
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateProfileAssociation(ctx context.Context, input *UpdateProfileAssociationRequest) (*UpdateProfileAssociationResponse, error) {
+	return nil, fmt.Errorf("UpdateProfileAssociation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateProfileResourceAssociation(ctx context.Context, input *UpdateProfileResourceAssociationRequest) (*UpdateProfileResourceAssociationResponse, error) {
 	return nil, fmt.Errorf("UpdateProfileResourceAssociation: %w", ErrNotImplemented)
 }

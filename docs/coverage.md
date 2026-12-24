@@ -18,14 +18,14 @@ denominators, because [routing and depth are two targets](#the-target):
 | Tier | Serving target | All registered |
 |---|---|---|
 | `hand-verified` | 4,700 | 4,731 |
-| `auto-crud` | 7,530 | 14,083 |
-| `unimplemented` | 267 | 477 |
-| **total known** | **12,497** | **19,291** |
-| **hand-verified share** | **37.6%** | **24.5%** |
+| `auto-crud` | 8,438 | 15,330 |
+| `unimplemented` | 301 | 524 |
+| **total known** | **13,439** | **20,585** |
+| **hand-verified share** | **35.0%** | **23.0%** |
 
 The **serving target** column is the depth promise: every registered service
 except the 226 the [demand study](demand.md) found nobody building. The **all
-registered** column adds those 226 back, and with them 6,794 operations that
+registered** column adds those 226 back, and with them 7,146 operations that
 exist so an SDK call cannot leave for a billable account, not because DevCloud
 promises to serve them well.
 

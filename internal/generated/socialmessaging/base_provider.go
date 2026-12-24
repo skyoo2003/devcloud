@@ -47,6 +47,10 @@ func (b *BaseProvider) DeleteWhatsAppMessageTemplate(ctx context.Context, input 
 	return nil, fmt.Errorf("DeleteWhatsAppMessageTemplate: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteWhatsAppUsername(ctx context.Context, input *DeleteWhatsAppUsernameInput) (*DeleteWhatsAppUsernameOutput, error) {
+	return nil, fmt.Errorf("DeleteWhatsAppUsername: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeprecateWhatsAppFlow(ctx context.Context, input *DeprecateWhatsAppFlowInput) (*DeprecateWhatsAppFlowOutput, error) {
 	return nil, fmt.Errorf("DeprecateWhatsAppFlow: %w", ErrNotImplemented)
 }
@@ -65,6 +69,10 @@ func (b *BaseProvider) GetLinkedWhatsAppBusinessAccountPhoneNumber(ctx context.C
 
 func (b *BaseProvider) GetWhatsAppBusinessPublicKey(ctx context.Context, input *GetWhatsAppBusinessPublicKeyInput) (*GetWhatsAppBusinessPublicKeyOutput, error) {
 	return nil, fmt.Errorf("GetWhatsAppBusinessPublicKey: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetWhatsAppCallPermission(ctx context.Context, input *GetWhatsAppCallPermissionInput) (*GetWhatsAppCallPermissionOutput, error) {
+	return nil, fmt.Errorf("GetWhatsAppCallPermission: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetWhatsAppFlow(ctx context.Context, input *GetWhatsAppFlowInput) (*GetWhatsAppFlowOutput, error) {
@@ -107,6 +115,10 @@ func (b *BaseProvider) ListWhatsAppTemplateLibrary(ctx context.Context, input *L
 	return nil, fmt.Errorf("ListWhatsAppTemplateLibrary: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListWhatsAppUsernameSuggestions(ctx context.Context, input *ListWhatsAppUsernameSuggestionsInput) (*ListWhatsAppUsernameSuggestionsOutput, error) {
+	return nil, fmt.Errorf("ListWhatsAppUsernameSuggestions: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PostWhatsAppMessageMedia(ctx context.Context, input *PostWhatsAppMessageMediaInput) (*PostWhatsAppMessageMediaOutput, error) {
 	return nil, fmt.Errorf("PostWhatsAppMessageMedia: %w", ErrNotImplemented)
 }
@@ -121,6 +133,10 @@ func (b *BaseProvider) PutWhatsAppBusinessAccountEventDestinations(ctx context.C
 
 func (b *BaseProvider) PutWhatsAppBusinessPublicKey(ctx context.Context, input *PutWhatsAppBusinessPublicKeyInput) (*PutWhatsAppBusinessPublicKeyOutput, error) {
 	return nil, fmt.Errorf("PutWhatsAppBusinessPublicKey: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) SendWhatsAppCallEvent(ctx context.Context, input *SendWhatsAppCallEventInput) (*SendWhatsAppCallEventOutput, error) {
+	return nil, fmt.Errorf("SendWhatsAppCallEvent: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) SendWhatsAppConversionEvent(ctx context.Context, input *SendWhatsAppConversionEventInput) (*SendWhatsAppConversionEventOutput, error) {
@@ -139,6 +155,10 @@ func (b *BaseProvider) UntagResource(ctx context.Context, input *UntagResourceIn
 	return nil, fmt.Errorf("UntagResource: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateLinkedWhatsAppBusinessAccountPhoneNumber(ctx context.Context, input *UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput) (*UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput, error) {
+	return nil, fmt.Errorf("UpdateLinkedWhatsAppBusinessAccountPhoneNumber: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateWhatsAppFlow(ctx context.Context, input *UpdateWhatsAppFlowInput) (*UpdateWhatsAppFlowOutput, error) {
 	return nil, fmt.Errorf("UpdateWhatsAppFlow: %w", ErrNotImplemented)
 }
@@ -149,4 +169,8 @@ func (b *BaseProvider) UpdateWhatsAppFlowAssets(ctx context.Context, input *Upda
 
 func (b *BaseProvider) UpdateWhatsAppMessageTemplate(ctx context.Context, input *UpdateWhatsAppMessageTemplateInput) (*UpdateWhatsAppMessageTemplateOutput, error) {
 	return nil, fmt.Errorf("UpdateWhatsAppMessageTemplate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateWhatsAppUsername(ctx context.Context, input *UpdateWhatsAppUsernameInput) (*UpdateWhatsAppUsernameOutput, error) {
+	return nil, fmt.Errorf("UpdateWhatsAppUsername: %w", ErrNotImplemented)
 }

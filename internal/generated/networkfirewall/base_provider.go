@@ -27,10 +27,6 @@ func (b *BaseProvider) AssociateSubnets(ctx context.Context, input *AssociateSub
 	return nil, fmt.Errorf("AssociateSubnets: %w", ErrNotImplemented)
 }
 
-func (b *BaseProvider) AttachRuleGroupsToProxyConfiguration(ctx context.Context, input *AttachRuleGroupsToProxyConfigurationRequest) (*AttachRuleGroupsToProxyConfigurationResponse, error) {
-	return nil, fmt.Errorf("AttachRuleGroupsToProxyConfiguration: %w", ErrNotImplemented)
-}
-
 func (b *BaseProvider) CreateContainerAssociation(ctx context.Context, input *CreateContainerAssociationRequest) (*CreateContainerAssociationResponse, error) {
 	return nil, fmt.Errorf("CreateContainerAssociation: %w", ErrNotImplemented)
 }
@@ -43,20 +39,8 @@ func (b *BaseProvider) CreateFirewallPolicy(ctx context.Context, input *CreateFi
 	return nil, fmt.Errorf("CreateFirewallPolicy: %w", ErrNotImplemented)
 }
 
-func (b *BaseProvider) CreateProxy(ctx context.Context, input *CreateProxyRequest) (*CreateProxyResponse, error) {
-	return nil, fmt.Errorf("CreateProxy: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) CreateProxyConfiguration(ctx context.Context, input *CreateProxyConfigurationRequest) (*CreateProxyConfigurationResponse, error) {
-	return nil, fmt.Errorf("CreateProxyConfiguration: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) CreateProxyRuleGroup(ctx context.Context, input *CreateProxyRuleGroupRequest) (*CreateProxyRuleGroupResponse, error) {
-	return nil, fmt.Errorf("CreateProxyRuleGroup: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) CreateProxyRules(ctx context.Context, input *CreateProxyRulesRequest) (*CreateProxyRulesResponse, error) {
-	return nil, fmt.Errorf("CreateProxyRules: %w", ErrNotImplemented)
+func (b *BaseProvider) CreateFirewallPolicyV2(ctx context.Context, input *CreateFirewallPolicyV2Request) (*CreateFirewallPolicyV2Response, error) {
+	return nil, fmt.Errorf("CreateFirewallPolicyV2: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreateRuleGroup(ctx context.Context, input *CreateRuleGroupRequest) (*CreateRuleGroupResponse, error) {
@@ -83,24 +67,16 @@ func (b *BaseProvider) DeleteFirewallPolicy(ctx context.Context, input *DeleteFi
 	return nil, fmt.Errorf("DeleteFirewallPolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteFirewallPolicyV2(ctx context.Context, input *DeleteFirewallPolicyV2Request) (*DeleteFirewallPolicyV2Response, error) {
+	return nil, fmt.Errorf("DeleteFirewallPolicyV2: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DeleteNetworkFirewallTransitGatewayAttachment(ctx context.Context, input *DeleteNetworkFirewallTransitGatewayAttachmentRequest) (*DeleteNetworkFirewallTransitGatewayAttachmentResponse, error) {
 	return nil, fmt.Errorf("DeleteNetworkFirewallTransitGatewayAttachment: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteProxy(ctx context.Context, input *DeleteProxyRequest) (*DeleteProxyResponse, error) {
 	return nil, fmt.Errorf("DeleteProxy: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) DeleteProxyConfiguration(ctx context.Context, input *DeleteProxyConfigurationRequest) (*DeleteProxyConfigurationResponse, error) {
-	return nil, fmt.Errorf("DeleteProxyConfiguration: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) DeleteProxyRuleGroup(ctx context.Context, input *DeleteProxyRuleGroupRequest) (*DeleteProxyRuleGroupResponse, error) {
-	return nil, fmt.Errorf("DeleteProxyRuleGroup: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) DeleteProxyRules(ctx context.Context, input *DeleteProxyRulesRequest) (*DeleteProxyRulesResponse, error) {
-	return nil, fmt.Errorf("DeleteProxyRules: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeleteResourcePolicy(ctx context.Context, input *DeleteResourcePolicyRequest) (*DeleteResourcePolicyResponse, error) {
@@ -135,6 +111,10 @@ func (b *BaseProvider) DescribeFirewallPolicy(ctx context.Context, input *Descri
 	return nil, fmt.Errorf("DescribeFirewallPolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DescribeFirewallPolicyV2(ctx context.Context, input *DescribeFirewallPolicyV2Request) (*DescribeFirewallPolicyV2Response, error) {
+	return nil, fmt.Errorf("DescribeFirewallPolicyV2: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DescribeFlowOperation(ctx context.Context, input *DescribeFlowOperationRequest) (*DescribeFlowOperationResponse, error) {
 	return nil, fmt.Errorf("DescribeFlowOperation: %w", ErrNotImplemented)
 }
@@ -145,18 +125,6 @@ func (b *BaseProvider) DescribeLoggingConfiguration(ctx context.Context, input *
 
 func (b *BaseProvider) DescribeProxy(ctx context.Context, input *DescribeProxyRequest) (*DescribeProxyResponse, error) {
 	return nil, fmt.Errorf("DescribeProxy: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) DescribeProxyConfiguration(ctx context.Context, input *DescribeProxyConfigurationRequest) (*DescribeProxyConfigurationResponse, error) {
-	return nil, fmt.Errorf("DescribeProxyConfiguration: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) DescribeProxyRule(ctx context.Context, input *DescribeProxyRuleRequest) (*DescribeProxyRuleResponse, error) {
-	return nil, fmt.Errorf("DescribeProxyRule: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) DescribeProxyRuleGroup(ctx context.Context, input *DescribeProxyRuleGroupRequest) (*DescribeProxyRuleGroupResponse, error) {
-	return nil, fmt.Errorf("DescribeProxyRuleGroup: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DescribeResourcePolicy(ctx context.Context, input *DescribeResourcePolicyRequest) (*DescribeResourcePolicyResponse, error) {
@@ -183,10 +151,6 @@ func (b *BaseProvider) DescribeVpcEndpointAssociation(ctx context.Context, input
 	return nil, fmt.Errorf("DescribeVpcEndpointAssociation: %w", ErrNotImplemented)
 }
 
-func (b *BaseProvider) DetachRuleGroupsFromProxyConfiguration(ctx context.Context, input *DetachRuleGroupsFromProxyConfigurationRequest) (*DetachRuleGroupsFromProxyConfigurationResponse, error) {
-	return nil, fmt.Errorf("DetachRuleGroupsFromProxyConfiguration: %w", ErrNotImplemented)
-}
-
 func (b *BaseProvider) DisassociateAvailabilityZones(ctx context.Context, input *DisassociateAvailabilityZonesRequest) (*DisassociateAvailabilityZonesResponse, error) {
 	return nil, fmt.Errorf("DisassociateAvailabilityZones: %w", ErrNotImplemented)
 }
@@ -207,8 +171,16 @@ func (b *BaseProvider) ListContainerAssociations(ctx context.Context, input *Lis
 	return nil, fmt.Errorf("ListContainerAssociations: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListContextStores(ctx context.Context, input *ListContextStoresRequest) (*ListContextStoresResponse, error) {
+	return nil, fmt.Errorf("ListContextStores: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) ListFirewallPolicies(ctx context.Context, input *ListFirewallPoliciesRequest) (*ListFirewallPoliciesResponse, error) {
 	return nil, fmt.Errorf("ListFirewallPolicies: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListFirewallPoliciesV2(ctx context.Context, input *ListFirewallPoliciesV2Request) (*ListFirewallPoliciesV2Response, error) {
+	return nil, fmt.Errorf("ListFirewallPoliciesV2: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListFirewalls(ctx context.Context, input *ListFirewallsRequest) (*ListFirewallsResponse, error) {
@@ -223,16 +195,8 @@ func (b *BaseProvider) ListFlowOperations(ctx context.Context, input *ListFlowOp
 	return nil, fmt.Errorf("ListFlowOperations: %w", ErrNotImplemented)
 }
 
-func (b *BaseProvider) ListProxies(ctx context.Context, input *ListProxiesRequest) (*ListProxiesResponse, error) {
-	return nil, fmt.Errorf("ListProxies: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) ListProxyConfigurations(ctx context.Context, input *ListProxyConfigurationsRequest) (*ListProxyConfigurationsResponse, error) {
-	return nil, fmt.Errorf("ListProxyConfigurations: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) ListProxyRuleGroups(ctx context.Context, input *ListProxyRuleGroupsRequest) (*ListProxyRuleGroupsResponse, error) {
-	return nil, fmt.Errorf("ListProxyRuleGroups: %w", ErrNotImplemented)
+func (b *BaseProvider) ListResourcesInContextStore(ctx context.Context, input *ListResourcesInContextStoreRequest) (*ListResourcesInContextStoreResponse, error) {
+	return nil, fmt.Errorf("ListResourcesInContextStore: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListRuleGroups(ctx context.Context, input *ListRuleGroupsRequest) (*ListRuleGroupsResponse, error) {
@@ -311,28 +275,12 @@ func (b *BaseProvider) UpdateFirewallPolicyChangeProtection(ctx context.Context,
 	return nil, fmt.Errorf("UpdateFirewallPolicyChangeProtection: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UpdateFirewallPolicyV2(ctx context.Context, input *UpdateFirewallPolicyV2Request) (*UpdateFirewallPolicyV2Response, error) {
+	return nil, fmt.Errorf("UpdateFirewallPolicyV2: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateLoggingConfiguration(ctx context.Context, input *UpdateLoggingConfigurationRequest) (*UpdateLoggingConfigurationResponse, error) {
 	return nil, fmt.Errorf("UpdateLoggingConfiguration: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) UpdateProxy(ctx context.Context, input *UpdateProxyRequest) (*UpdateProxyResponse, error) {
-	return nil, fmt.Errorf("UpdateProxy: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) UpdateProxyConfiguration(ctx context.Context, input *UpdateProxyConfigurationRequest) (*UpdateProxyConfigurationResponse, error) {
-	return nil, fmt.Errorf("UpdateProxyConfiguration: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) UpdateProxyRule(ctx context.Context, input *UpdateProxyRuleRequest) (*UpdateProxyRuleResponse, error) {
-	return nil, fmt.Errorf("UpdateProxyRule: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) UpdateProxyRuleGroupPriorities(ctx context.Context, input *UpdateProxyRuleGroupPrioritiesRequest) (*UpdateProxyRuleGroupPrioritiesResponse, error) {
-	return nil, fmt.Errorf("UpdateProxyRuleGroupPriorities: %w", ErrNotImplemented)
-}
-
-func (b *BaseProvider) UpdateProxyRulePriorities(ctx context.Context, input *UpdateProxyRulePrioritiesRequest) (*UpdateProxyRulePrioritiesResponse, error) {
-	return nil, fmt.Errorf("UpdateProxyRulePriorities: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateProxySettings(ctx context.Context, input *UpdateProxySettingsRequest) (*UpdateProxySettingsResponse, error) {

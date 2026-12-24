@@ -38,6 +38,123 @@ type AssociateAwsTrainingCertificationEmailDomainRequest struct {
 type AssociateAwsTrainingCertificationEmailDomainResponse struct {
 }
 
+type AssociateBusinessPlanRequest struct {
+	AssociationResourceIdentifier string `json:"associationResourceIdentifier" xml:"AssociationResourceIdentifier"`
+	Catalog                       string `json:"catalog" xml:"Catalog"`
+	PlanIdentifier                string `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId                    string `json:"planItemId" xml:"PlanItemId"`
+}
+
+type AssociateBusinessPlanResponse struct {
+}
+
+type AssociationSummary struct {
+	AssociatedAt           time.Time `json:"associatedAt" xml:"AssociatedAt"`
+	AssociationResourceArn string    `json:"associationResourceArn" xml:"AssociationResourceArn"`
+	Catalog                string    `json:"catalog" xml:"Catalog"`
+	PlanId                 string    `json:"planId" xml:"PlanId"`
+	PlanItemId             string    `json:"planItemId" xml:"PlanItemId"`
+}
+
+type AttachmentDetail struct {
+	ContentType string    `json:"contentType" xml:"ContentType"`
+	CreatedAt   time.Time `json:"createdAt" xml:"CreatedAt"`
+	FileName    string    `json:"fileName" xml:"FileName"`
+	PlanItemId  string    `json:"planItemId" xml:"PlanItemId"`
+	SizeBytes   int64     `json:"sizeBytes" xml:"SizeBytes"`
+	Source      string    `json:"source" xml:"Source"`
+}
+
+type AttachmentSummary struct {
+	Catalog     string    `json:"catalog" xml:"Catalog"`
+	ContentType string    `json:"contentType" xml:"ContentType"`
+	CreatedAt   time.Time `json:"createdAt" xml:"CreatedAt"`
+	FileName    string    `json:"fileName" xml:"FileName"`
+	PlanArn     string    `json:"planArn" xml:"PlanArn"`
+	PlanId      string    `json:"planId" xml:"PlanId"`
+	PlanItemId  string    `json:"planItemId" xml:"PlanItemId"`
+	SizeBytes   int64     `json:"sizeBytes" xml:"SizeBytes"`
+	Source      string    `json:"source" xml:"Source"`
+}
+
+type BusinessPlanAttachmentImportTask struct {
+	Arn             string                      `json:"arn" xml:"Arn"`
+	Catalog         string                      `json:"catalog" xml:"Catalog"`
+	EndedAt         time.Time                   `json:"endedAt" xml:"EndedAt"`
+	ErrorDetailList BusinessPlanErrorDetailList `json:"errorDetailList" xml:"ErrorDetailList"`
+	FileName        string                      `json:"fileName" xml:"FileName"`
+	Id              string                      `json:"id" xml:"Id"`
+	PlanItemId      string                      `json:"planItemId" xml:"PlanItemId"`
+	StartedAt       time.Time                   `json:"startedAt" xml:"StartedAt"`
+	Status          string                      `json:"status" xml:"Status"`
+	TaskId          string                      `json:"taskId" xml:"TaskId"`
+}
+
+type BusinessPlanErrorDetail struct {
+	Message string `json:"message" xml:"Message"`
+	Name    string `json:"name" xml:"Name"`
+	Reason  string `json:"reason" xml:"Reason"`
+}
+
+type BusinessPlanHistoryAttributeChange struct {
+	AttributeName string      `json:"attributeName" xml:"AttributeName"`
+	NewValue      interface{} `json:"newValue" xml:"NewValue"`
+	OldValue      interface{} `json:"oldValue" xml:"OldValue"`
+}
+
+type BusinessPlanHistoryEntry struct {
+	Action     string                                 `json:"action" xml:"Action"`
+	Catalog    string                                 `json:"catalog" xml:"Catalog"`
+	ChangedAt  time.Time                              `json:"changedAt" xml:"ChangedAt"`
+	ChangedBy  string                                 `json:"changedBy" xml:"ChangedBy"`
+	Changes    BusinessPlanHistoryAttributeChangeList `json:"changes" xml:"Changes"`
+	Id         string                                 `json:"id" xml:"Id"`
+	PlanArn    string                                 `json:"planArn" xml:"PlanArn"`
+	PlanId     string                                 `json:"planId" xml:"PlanId"`
+	PlanItemId string                                 `json:"planItemId" xml:"PlanItemId"`
+	Scope      string                                 `json:"scope" xml:"Scope"`
+	Type       string                                 `json:"type" xml:"Type"`
+}
+
+type BusinessPlanItemSummary struct {
+	Catalog      string    `json:"catalog" xml:"Catalog"`
+	DisplayName  string    `json:"displayName" xml:"DisplayName"`
+	Location     string    `json:"location" xml:"Location"`
+	Name         string    `json:"name" xml:"Name"`
+	Owner        string    `json:"owner" xml:"Owner"`
+	ParentItemId string    `json:"parentItemId" xml:"ParentItemId"`
+	PlanArn      string    `json:"planArn" xml:"PlanArn"`
+	PlanId       string    `json:"planId" xml:"PlanId"`
+	PlanItemId   string    `json:"planItemId" xml:"PlanItemId"`
+	Stage        string    `json:"stage" xml:"Stage"`
+	Status       string    `json:"status" xml:"Status"`
+	Type         string    `json:"type" xml:"Type"`
+	UpdatedAt    time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type BusinessPlanSubmissionTask struct {
+	Arn             string                      `json:"arn" xml:"Arn"`
+	Catalog         string                      `json:"catalog" xml:"Catalog"`
+	EndedAt         time.Time                   `json:"endedAt" xml:"EndedAt"`
+	ErrorDetailList BusinessPlanErrorDetailList `json:"errorDetailList" xml:"ErrorDetailList"`
+	Id              string                      `json:"id" xml:"Id"`
+	StartedAt       time.Time                   `json:"startedAt" xml:"StartedAt"`
+	Status          string                      `json:"status" xml:"Status"`
+	TaskId          string                      `json:"taskId" xml:"TaskId"`
+}
+
+type BusinessPlanSummary struct {
+	Arn       string    `json:"arn" xml:"Arn"`
+	Catalog   string    `json:"catalog" xml:"Catalog"`
+	CreatedAt time.Time `json:"createdAt" xml:"CreatedAt"`
+	EndedAt   time.Time `json:"endedAt" xml:"EndedAt"`
+	Id        string    `json:"id" xml:"Id"`
+	Location  string    `json:"location" xml:"Location"`
+	Name      string    `json:"name" xml:"Name"`
+	Status    string    `json:"status" xml:"Status"`
+	UpdatedAt time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type BusinessValidationError struct {
 	Code    string `json:"code" xml:"Code"`
 	Message string `json:"message" xml:"Message"`
@@ -54,6 +171,43 @@ type BusinessVerificationResponse struct {
 	BusinessVerificationDetails *BusinessVerificationDetails `json:"businessVerificationDetails" xml:"BusinessVerificationDetails"`
 	CompletionUrl               string                       `json:"completionUrl" xml:"CompletionUrl"`
 	CompletionUrlExpiresAt      time.Time                    `json:"completionUrlExpiresAt" xml:"CompletionUrlExpiresAt"`
+}
+
+type CancelBusinessPlanRequest struct {
+	Catalog     string `json:"catalog" xml:"Catalog"`
+	ClientToken string `json:"clientToken" xml:"ClientToken"`
+	Identifier  string `json:"identifier" xml:"Identifier"`
+}
+
+type CancelBusinessPlanResponse struct {
+	AnalysisDocument string    `json:"analysisDocument" xml:"AnalysisDocument"`
+	Arn              string    `json:"arn" xml:"Arn"`
+	Catalog          string    `json:"catalog" xml:"Catalog"`
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	EndedAt          time.Time `json:"endedAt" xml:"EndedAt"`
+	Id               string    `json:"id" xml:"Id"`
+	Location         string    `json:"location" xml:"Location"`
+	Name             string    `json:"name" xml:"Name"`
+	Status           string    `json:"status" xml:"Status"`
+	UpdatedAt        time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type CancelBusinessPlanSubmissionTaskRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	ClientToken    string `json:"clientToken" xml:"ClientToken"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	TaskId         string `json:"taskId" xml:"TaskId"`
+}
+
+type CancelBusinessPlanSubmissionTaskResponse struct {
+	Arn             string                      `json:"arn" xml:"Arn"`
+	Catalog         string                      `json:"catalog" xml:"Catalog"`
+	EndedAt         time.Time                   `json:"endedAt" xml:"EndedAt"`
+	ErrorDetailList BusinessPlanErrorDetailList `json:"errorDetailList" xml:"ErrorDetailList"`
+	Id              string                      `json:"id" xml:"Id"`
+	StartedAt       time.Time                   `json:"startedAt" xml:"StartedAt"`
+	Status          string                      `json:"status" xml:"Status"`
+	TaskId          string                      `json:"taskId" xml:"TaskId"`
 }
 
 type CancelConnectionInvitationRequest struct {
@@ -162,6 +316,67 @@ type ConnectionTypeSummary struct {
 	Status           string      `json:"status" xml:"Status"`
 }
 
+type CreateBusinessPlanItemRequest struct {
+	Catalog              string                      `json:"catalog" xml:"Catalog"`
+	ClientToken          string                      `json:"clientToken" xml:"ClientToken"`
+	ContributesToItemIds BusinessPlanItemIdList      `json:"contributesToItemIds" xml:"ContributesToItemIds"`
+	Detail               interface{}                 `json:"detail" xml:"Detail"`
+	DueAt                time.Time                   `json:"dueAt" xml:"DueAt"`
+	Keywords             BusinessPlanItemKeywordList `json:"keywords" xml:"Keywords"`
+	Location             string                      `json:"location" xml:"Location"`
+	Name                 string                      `json:"name" xml:"Name"`
+	Owner                string                      `json:"owner" xml:"Owner"`
+	ParentItemId         string                      `json:"parentItemId" xml:"ParentItemId"`
+	PlanIdentifier       string                      `json:"planIdentifier" xml:"PlanIdentifier"`
+	Stage                string                      `json:"stage" xml:"Stage"`
+	Status               string                      `json:"status" xml:"Status"`
+	Type                 string                      `json:"type" xml:"Type"`
+}
+
+type CreateBusinessPlanItemResponse struct {
+	Catalog              string                      `json:"catalog" xml:"Catalog"`
+	CompletionStatus     string                      `json:"completionStatus" xml:"CompletionStatus"`
+	ContributesToItemIds BusinessPlanItemIdList      `json:"contributesToItemIds" xml:"ContributesToItemIds"`
+	CreatedAt            time.Time                   `json:"createdAt" xml:"CreatedAt"`
+	Detail               interface{}                 `json:"detail" xml:"Detail"`
+	DueAt                time.Time                   `json:"dueAt" xml:"DueAt"`
+	Keywords             BusinessPlanItemKeywordList `json:"keywords" xml:"Keywords"`
+	Location             string                      `json:"location" xml:"Location"`
+	Name                 string                      `json:"name" xml:"Name"`
+	Owner                string                      `json:"owner" xml:"Owner"`
+	ParentItemId         string                      `json:"parentItemId" xml:"ParentItemId"`
+	PlanArn              string                      `json:"planArn" xml:"PlanArn"`
+	PlanId               string                      `json:"planId" xml:"PlanId"`
+	PlanItemId           string                      `json:"planItemId" xml:"PlanItemId"`
+	Stage                string                      `json:"stage" xml:"Stage"`
+	Status               string                      `json:"status" xml:"Status"`
+	Type                 string                      `json:"type" xml:"Type"`
+	UpdatedAt            time.Time                   `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type CreateBusinessPlanRequest struct {
+	AnalysisDocument string    `json:"analysisDocument" xml:"AnalysisDocument"`
+	Catalog          string    `json:"catalog" xml:"Catalog"`
+	ClientToken      string    `json:"clientToken" xml:"ClientToken"`
+	EndedAt          time.Time `json:"endedAt" xml:"EndedAt"`
+	Location         string    `json:"location" xml:"Location"`
+	Name             string    `json:"name" xml:"Name"`
+	Tags             TagList   `json:"tags" xml:"Tags"`
+}
+
+type CreateBusinessPlanResponse struct {
+	AnalysisDocument string    `json:"analysisDocument" xml:"AnalysisDocument"`
+	Arn              string    `json:"arn" xml:"Arn"`
+	Catalog          string    `json:"catalog" xml:"Catalog"`
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	EndedAt          time.Time `json:"endedAt" xml:"EndedAt"`
+	Id               string    `json:"id" xml:"Id"`
+	Location         string    `json:"location" xml:"Location"`
+	Name             string    `json:"name" xml:"Name"`
+	Status           string    `json:"status" xml:"Status"`
+	UpdatedAt        time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type CreateConnectionInvitationRequest struct {
 	Catalog            string `json:"catalog" xml:"Catalog"`
 	ClientToken        string `json:"clientToken" xml:"ClientToken"`
@@ -210,6 +425,29 @@ type CreatePartnerResponse struct {
 	Profile                              *PartnerProfile      `json:"profile" xml:"Profile"`
 }
 
+type DeleteBusinessPlanAttachmentRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	ClientToken    string `json:"clientToken" xml:"ClientToken"`
+	FileName       string `json:"fileName" xml:"FileName"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+}
+
+type DeleteBusinessPlanAttachmentResponse struct {
+	Arn        string             `json:"arn" xml:"Arn"`
+	Attachment *AttachmentSummary `json:"attachment" xml:"Attachment"`
+	Catalog    string             `json:"catalog" xml:"Catalog"`
+	Id         string             `json:"id" xml:"Id"`
+}
+
+type DeleteBusinessPlanItemRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId     string `json:"planItemId" xml:"PlanItemId"`
+}
+
+type DeleteBusinessPlanItemResponse struct {
+}
+
 type DisassociateAwsTrainingCertificationEmailDomainRequest struct {
 	Catalog     string `json:"catalog" xml:"Catalog"`
 	ClientToken string `json:"clientToken" xml:"ClientToken"`
@@ -218,6 +456,16 @@ type DisassociateAwsTrainingCertificationEmailDomainRequest struct {
 }
 
 type DisassociateAwsTrainingCertificationEmailDomainResponse struct {
+}
+
+type DisassociateBusinessPlanRequest struct {
+	AssociationResourceIdentifier string `json:"associationResourceIdentifier" xml:"AssociationResourceIdentifier"`
+	Catalog                       string `json:"catalog" xml:"Catalog"`
+	PlanIdentifier                string `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId                    string `json:"planItemId" xml:"PlanItemId"`
+}
+
+type DisassociateBusinessPlanResponse struct {
 }
 
 type ErrorDetail struct {
@@ -242,6 +490,122 @@ type GetAllianceLeadContactResponse struct {
 	Arn                 string               `json:"arn" xml:"Arn"`
 	Catalog             string               `json:"catalog" xml:"Catalog"`
 	Id                  string               `json:"id" xml:"Id"`
+}
+
+type GetBusinessPlanAttachmentImportTaskRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	TaskId         string `json:"taskId" xml:"TaskId"`
+}
+
+type GetBusinessPlanAttachmentImportTaskResponse struct {
+	Arn             string                      `json:"arn" xml:"Arn"`
+	Catalog         string                      `json:"catalog" xml:"Catalog"`
+	EndedAt         time.Time                   `json:"endedAt" xml:"EndedAt"`
+	ErrorDetailList BusinessPlanErrorDetailList `json:"errorDetailList" xml:"ErrorDetailList"`
+	FileName        string                      `json:"fileName" xml:"FileName"`
+	Id              string                      `json:"id" xml:"Id"`
+	PlanItemId      string                      `json:"planItemId" xml:"PlanItemId"`
+	StartedAt       time.Time                   `json:"startedAt" xml:"StartedAt"`
+	Status          string                      `json:"status" xml:"Status"`
+	TaskId          string                      `json:"taskId" xml:"TaskId"`
+}
+
+type GetBusinessPlanAttachmentRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	FileName       string `json:"fileName" xml:"FileName"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+}
+
+type GetBusinessPlanAttachmentResponse struct {
+	Arn         string            `json:"arn" xml:"Arn"`
+	Attachment  *AttachmentDetail `json:"attachment" xml:"Attachment"`
+	Catalog     string            `json:"catalog" xml:"Catalog"`
+	DownloadUrl string            `json:"downloadUrl" xml:"DownloadUrl"`
+	Id          string            `json:"id" xml:"Id"`
+}
+
+type GetBusinessPlanItemRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId     string `json:"planItemId" xml:"PlanItemId"`
+}
+
+type GetBusinessPlanItemResponse struct {
+	Catalog              string                      `json:"catalog" xml:"Catalog"`
+	CompletionStatus     string                      `json:"completionStatus" xml:"CompletionStatus"`
+	ContributesToItemIds BusinessPlanItemIdList      `json:"contributesToItemIds" xml:"ContributesToItemIds"`
+	CreatedAt            time.Time                   `json:"createdAt" xml:"CreatedAt"`
+	Detail               interface{}                 `json:"detail" xml:"Detail"`
+	DueAt                time.Time                   `json:"dueAt" xml:"DueAt"`
+	Keywords             BusinessPlanItemKeywordList `json:"keywords" xml:"Keywords"`
+	Location             string                      `json:"location" xml:"Location"`
+	Name                 string                      `json:"name" xml:"Name"`
+	Owner                string                      `json:"owner" xml:"Owner"`
+	ParentItemId         string                      `json:"parentItemId" xml:"ParentItemId"`
+	PlanArn              string                      `json:"planArn" xml:"PlanArn"`
+	PlanId               string                      `json:"planId" xml:"PlanId"`
+	PlanItemId           string                      `json:"planItemId" xml:"PlanItemId"`
+	Stage                string                      `json:"stage" xml:"Stage"`
+	Status               string                      `json:"status" xml:"Status"`
+	Type                 string                      `json:"type" xml:"Type"`
+	UpdatedAt            time.Time                   `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetBusinessPlanItemSchemaRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+}
+
+type GetBusinessPlanItemSchemaResponse struct {
+	Catalog string      `json:"catalog" xml:"Catalog"`
+	PlanArn string      `json:"planArn" xml:"PlanArn"`
+	PlanId  string      `json:"planId" xml:"PlanId"`
+	Schema  interface{} `json:"schema" xml:"Schema"`
+}
+
+type GetBusinessPlanRequest struct {
+	Catalog    string `json:"catalog" xml:"Catalog"`
+	Identifier string `json:"identifier" xml:"Identifier"`
+}
+
+type GetBusinessPlanResponse struct {
+	AnalysisDocument string    `json:"analysisDocument" xml:"AnalysisDocument"`
+	Arn              string    `json:"arn" xml:"Arn"`
+	Catalog          string    `json:"catalog" xml:"Catalog"`
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	EndedAt          time.Time `json:"endedAt" xml:"EndedAt"`
+	Id               string    `json:"id" xml:"Id"`
+	Location         string    `json:"location" xml:"Location"`
+	Name             string    `json:"name" xml:"Name"`
+	Status           string    `json:"status" xml:"Status"`
+	UpdatedAt        time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetBusinessPlanSettingsRequest struct {
+	Catalog string `json:"catalog" xml:"Catalog"`
+}
+
+type GetBusinessPlanSettingsResponse struct {
+	AllowAwsEngagement string    `json:"allowAwsEngagement" xml:"AllowAwsEngagement"`
+	UpdatedAt          time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type GetBusinessPlanSubmissionTaskRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	TaskId         string `json:"taskId" xml:"TaskId"`
+}
+
+type GetBusinessPlanSubmissionTaskResponse struct {
+	Arn             string                      `json:"arn" xml:"Arn"`
+	Catalog         string                      `json:"catalog" xml:"Catalog"`
+	EndedAt         time.Time                   `json:"endedAt" xml:"EndedAt"`
+	ErrorDetailList BusinessPlanErrorDetailList `json:"errorDetailList" xml:"ErrorDetailList"`
+	Id              string                      `json:"id" xml:"Id"`
+	StartedAt       time.Time                   `json:"startedAt" xml:"StartedAt"`
+	Status          string                      `json:"status" xml:"Status"`
+	TaskId          string                      `json:"taskId" xml:"TaskId"`
 }
 
 type GetConnectionInvitationRequest struct {
@@ -403,6 +767,105 @@ type Headquarters struct {
 	SubdivisionCode string `json:"subdivisionCode" xml:"SubdivisionCode"`
 }
 
+type ListBusinessPlanAssociationsRequest struct {
+	AssociationResourceIdentifier string `json:"associationResourceIdentifier" xml:"AssociationResourceIdentifier"`
+	Catalog                       string `json:"catalog" xml:"Catalog"`
+	MaxResults                    int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken                     string `json:"nextToken" xml:"NextToken"`
+	PlanIdentifier                string `json:"planIdentifier" xml:"PlanIdentifier"`
+}
+
+type ListBusinessPlanAssociationsResponse struct {
+	Associations AssociationSummaryList `json:"associations" xml:"Associations"`
+	NextToken    string                 `json:"nextToken" xml:"NextToken"`
+}
+
+type ListBusinessPlanAttachmentImportTasksRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+}
+
+type ListBusinessPlanAttachmentImportTasksResponse struct {
+	NextToken string                               `json:"nextToken" xml:"NextToken"`
+	Tasks     BusinessPlanAttachmentImportTaskList `json:"tasks" xml:"Tasks"`
+}
+
+type ListBusinessPlanAttachmentsRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId     string `json:"planItemId" xml:"PlanItemId"`
+}
+
+type ListBusinessPlanAttachmentsResponse struct {
+	AttachmentSummaryList AttachmentSummaryList `json:"attachmentSummaryList" xml:"AttachmentSummaryList"`
+	NextToken             string                `json:"nextToken" xml:"NextToken"`
+}
+
+type ListBusinessPlanHistoryRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId     string `json:"planItemId" xml:"PlanItemId"`
+	Scope          string `json:"scope" xml:"Scope"`
+	Type           string `json:"type" xml:"Type"`
+}
+
+type ListBusinessPlanHistoryResponse struct {
+	Entries   BusinessPlanHistoryEntryList `json:"entries" xml:"Entries"`
+	NextToken string                       `json:"nextToken" xml:"NextToken"`
+}
+
+type ListBusinessPlanItemsRequest struct {
+	Catalog              string `json:"catalog" xml:"Catalog"`
+	ContributionByItemId string `json:"contributionByItemId" xml:"ContributionByItemId"`
+	ContributionToItemId string `json:"contributionToItemId" xml:"ContributionToItemId"`
+	Location             string `json:"location" xml:"Location"`
+	MaxResults           int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken            string `json:"nextToken" xml:"NextToken"`
+	ParentItemId         string `json:"parentItemId" xml:"ParentItemId"`
+	PlanIdentifier       string `json:"planIdentifier" xml:"PlanIdentifier"`
+	Status               string `json:"status" xml:"Status"`
+	Type                 string `json:"type" xml:"Type"`
+}
+
+type ListBusinessPlanItemsResponse struct {
+	BusinessPlanItemSummaryList BusinessPlanItemSummaryList `json:"businessPlanItemSummaryList" xml:"BusinessPlanItemSummaryList"`
+	NextToken                   string                      `json:"nextToken" xml:"NextToken"`
+}
+
+type ListBusinessPlanSubmissionTasksRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	MaxResults     int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken      string `json:"nextToken" xml:"NextToken"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+}
+
+type ListBusinessPlanSubmissionTasksResponse struct {
+	NextToken string                         `json:"nextToken" xml:"NextToken"`
+	Tasks     BusinessPlanSubmissionTaskList `json:"tasks" xml:"Tasks"`
+}
+
+type ListBusinessPlansRequest struct {
+	Catalog     string    `json:"catalog" xml:"Catalog"`
+	EndedAfter  time.Time `json:"endedAfter" xml:"EndedAfter"`
+	EndedBefore time.Time `json:"endedBefore" xml:"EndedBefore"`
+	Location    string    `json:"location" xml:"Location"`
+	MaxResults  int32     `json:"maxResults" xml:"MaxResults"`
+	Name        string    `json:"name" xml:"Name"`
+	NextToken   string    `json:"nextToken" xml:"NextToken"`
+	Status      string    `json:"status" xml:"Status"`
+}
+
+type ListBusinessPlansResponse struct {
+	BusinessPlanSummaryList BusinessPlanSummaryList `json:"businessPlanSummaryList" xml:"BusinessPlanSummaryList"`
+	NextToken               string                  `json:"nextToken" xml:"NextToken"`
+}
+
 type ListConnectionInvitationsRequest struct {
 	Catalog                     string                    `json:"catalog" xml:"Catalog"`
 	ConnectionType              string                    `json:"connectionType" xml:"ConnectionType"`
@@ -503,6 +966,17 @@ type PutAllianceLeadContactResponse struct {
 	Id                  string               `json:"id" xml:"Id"`
 }
 
+type PutBusinessPlanSettingsRequest struct {
+	AllowAwsEngagement string `json:"allowAwsEngagement" xml:"AllowAwsEngagement"`
+	Catalog            string `json:"catalog" xml:"Catalog"`
+	ClientToken        string `json:"clientToken" xml:"ClientToken"`
+}
+
+type PutBusinessPlanSettingsResponse struct {
+	AllowAwsEngagement string    `json:"allowAwsEngagement" xml:"AllowAwsEngagement"`
+	UpdatedAt          time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type PutProfileVisibilityRequest struct {
 	Catalog    string `json:"catalog" xml:"Catalog"`
 	Identifier string `json:"identifier" xml:"Identifier"`
@@ -565,6 +1039,44 @@ type SendEmailVerificationCodeRequest struct {
 }
 
 type SendEmailVerificationCodeResponse struct {
+}
+
+type StartBusinessPlanAttachmentImportTaskRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	ClientToken    string `json:"clientToken" xml:"ClientToken"`
+	FileUrl        string `json:"fileUrl" xml:"FileUrl"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId     string `json:"planItemId" xml:"PlanItemId"`
+}
+
+type StartBusinessPlanAttachmentImportTaskResponse struct {
+	Arn             string                      `json:"arn" xml:"Arn"`
+	Catalog         string                      `json:"catalog" xml:"Catalog"`
+	EndedAt         time.Time                   `json:"endedAt" xml:"EndedAt"`
+	ErrorDetailList BusinessPlanErrorDetailList `json:"errorDetailList" xml:"ErrorDetailList"`
+	FileName        string                      `json:"fileName" xml:"FileName"`
+	Id              string                      `json:"id" xml:"Id"`
+	PlanItemId      string                      `json:"planItemId" xml:"PlanItemId"`
+	StartedAt       time.Time                   `json:"startedAt" xml:"StartedAt"`
+	Status          string                      `json:"status" xml:"Status"`
+	TaskId          string                      `json:"taskId" xml:"TaskId"`
+}
+
+type StartBusinessPlanSubmissionTaskRequest struct {
+	Catalog        string `json:"catalog" xml:"Catalog"`
+	ClientToken    string `json:"clientToken" xml:"ClientToken"`
+	PlanIdentifier string `json:"planIdentifier" xml:"PlanIdentifier"`
+}
+
+type StartBusinessPlanSubmissionTaskResponse struct {
+	Arn             string                      `json:"arn" xml:"Arn"`
+	Catalog         string                      `json:"catalog" xml:"Catalog"`
+	EndedAt         time.Time                   `json:"endedAt" xml:"EndedAt"`
+	ErrorDetailList BusinessPlanErrorDetailList `json:"errorDetailList" xml:"ErrorDetailList"`
+	Id              string                      `json:"id" xml:"Id"`
+	StartedAt       time.Time                   `json:"startedAt" xml:"StartedAt"`
+	Status          string                      `json:"status" xml:"Status"`
+	TaskId          string                      `json:"taskId" xml:"TaskId"`
 }
 
 type StartProfileUpdateTaskRequest struct {
@@ -667,6 +1179,66 @@ type UntagResourceRequest struct {
 type UntagResourceResponse struct {
 }
 
+type UpdateBusinessPlanItemRequest struct {
+	Catalog              string                      `json:"catalog" xml:"Catalog"`
+	ContributesToItemIds BusinessPlanItemIdList      `json:"contributesToItemIds" xml:"ContributesToItemIds"`
+	Detail               interface{}                 `json:"detail" xml:"Detail"`
+	DueAt                time.Time                   `json:"dueAt" xml:"DueAt"`
+	Keywords             BusinessPlanItemKeywordList `json:"keywords" xml:"Keywords"`
+	Location             string                      `json:"location" xml:"Location"`
+	Name                 string                      `json:"name" xml:"Name"`
+	Owner                string                      `json:"owner" xml:"Owner"`
+	ParentItemId         string                      `json:"parentItemId" xml:"ParentItemId"`
+	PlanIdentifier       string                      `json:"planIdentifier" xml:"PlanIdentifier"`
+	PlanItemId           string                      `json:"planItemId" xml:"PlanItemId"`
+	Stage                string                      `json:"stage" xml:"Stage"`
+	Status               string                      `json:"status" xml:"Status"`
+	Type                 string                      `json:"type" xml:"Type"`
+}
+
+type UpdateBusinessPlanItemResponse struct {
+	Catalog              string                      `json:"catalog" xml:"Catalog"`
+	CompletionStatus     string                      `json:"completionStatus" xml:"CompletionStatus"`
+	ContributesToItemIds BusinessPlanItemIdList      `json:"contributesToItemIds" xml:"ContributesToItemIds"`
+	CreatedAt            time.Time                   `json:"createdAt" xml:"CreatedAt"`
+	Detail               interface{}                 `json:"detail" xml:"Detail"`
+	DueAt                time.Time                   `json:"dueAt" xml:"DueAt"`
+	Keywords             BusinessPlanItemKeywordList `json:"keywords" xml:"Keywords"`
+	Location             string                      `json:"location" xml:"Location"`
+	Name                 string                      `json:"name" xml:"Name"`
+	Owner                string                      `json:"owner" xml:"Owner"`
+	ParentItemId         string                      `json:"parentItemId" xml:"ParentItemId"`
+	PlanArn              string                      `json:"planArn" xml:"PlanArn"`
+	PlanId               string                      `json:"planId" xml:"PlanId"`
+	PlanItemId           string                      `json:"planItemId" xml:"PlanItemId"`
+	Stage                string                      `json:"stage" xml:"Stage"`
+	Status               string                      `json:"status" xml:"Status"`
+	Type                 string                      `json:"type" xml:"Type"`
+	UpdatedAt            time.Time                   `json:"updatedAt" xml:"UpdatedAt"`
+}
+
+type UpdateBusinessPlanRequest struct {
+	AnalysisDocument string    `json:"analysisDocument" xml:"AnalysisDocument"`
+	Catalog          string    `json:"catalog" xml:"Catalog"`
+	EndedAt          time.Time `json:"endedAt" xml:"EndedAt"`
+	Identifier       string    `json:"identifier" xml:"Identifier"`
+	Location         string    `json:"location" xml:"Location"`
+	Name             string    `json:"name" xml:"Name"`
+}
+
+type UpdateBusinessPlanResponse struct {
+	AnalysisDocument string    `json:"analysisDocument" xml:"AnalysisDocument"`
+	Arn              string    `json:"arn" xml:"Arn"`
+	Catalog          string    `json:"catalog" xml:"Catalog"`
+	CreatedAt        time.Time `json:"createdAt" xml:"CreatedAt"`
+	EndedAt          time.Time `json:"endedAt" xml:"EndedAt"`
+	Id               string    `json:"id" xml:"Id"`
+	Location         string    `json:"location" xml:"Location"`
+	Name             string    `json:"name" xml:"Name"`
+	Status           string    `json:"status" xml:"Status"`
+	UpdatedAt        time.Time `json:"updatedAt" xml:"UpdatedAt"`
+}
+
 type UpdateConnectionPreferencesRequest struct {
 	AccessType                     string                    `json:"accessType" xml:"AccessType"`
 	Catalog                        string                    `json:"catalog" xml:"Catalog"`
@@ -684,6 +1256,28 @@ type UpdateConnectionPreferencesResponse struct {
 }
 
 type AssociatedPartnerList []*QualificationsAssociationPartner
+
+type AssociationSummaryList []*AssociationSummary
+
+type AttachmentSummaryList []*AttachmentSummary
+
+type BusinessPlanAttachmentImportTaskList []*BusinessPlanAttachmentImportTask
+
+type BusinessPlanErrorDetailList []*BusinessPlanErrorDetail
+
+type BusinessPlanHistoryAttributeChangeList []*BusinessPlanHistoryAttributeChange
+
+type BusinessPlanHistoryEntryList []*BusinessPlanHistoryEntry
+
+type BusinessPlanItemIdList []string
+
+type BusinessPlanItemKeywordList []string
+
+type BusinessPlanItemSummaryList []*BusinessPlanItemSummary
+
+type BusinessPlanSubmissionTaskList []*BusinessPlanSubmissionTask
+
+type BusinessPlanSummaryList []*BusinessPlanSummary
 
 type ConnectionInvitationSummaryList []*ConnectionInvitationSummary
 
@@ -710,6 +1304,12 @@ type ValidationErrorList []interface{}
 type ConnectionTypeDetailMap map[string]*ConnectionTypeDetail
 
 type ConnectionTypeSummaryMap map[string]*ConnectionTypeSummary
+
+type BusinessPlanHistoryAttributeValue interface{}
+
+type BusinessPlanItemDetail interface{}
+
+type BusinessPlanItemSchema interface{}
 
 type Participant interface{}
 

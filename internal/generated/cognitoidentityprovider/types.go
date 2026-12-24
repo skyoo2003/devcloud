@@ -26,6 +26,10 @@ type AccountTakeoverRiskConfigurationType struct {
 	NotifyConfiguration *NotifyConfigurationType    `json:"notifyConfiguration" xml:"NotifyConfiguration"`
 }
 
+type AcrLevelConfigType struct {
+	AcrValue string `json:"acrValue" xml:"AcrValue"`
+}
+
 type AddCustomAttributesRequest struct {
 	CustomAttributes CustomAttributesListType `json:"customAttributes" xml:"CustomAttributes"`
 	UserPoolId       string                   `json:"userPoolId" xml:"UserPoolId"`
@@ -81,6 +85,14 @@ type AdminCreateUserResponse struct {
 	User *UserType `json:"user" xml:"User"`
 }
 
+type AdminDeleteSoftwareTokenRequest struct {
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+	Username   string `json:"username" xml:"Username"`
+}
+
+type AdminDeleteSoftwareTokenResponse struct {
+}
+
 type AdminDeleteUserAttributesRequest struct {
 	UserAttributeNames AttributeNameListType `json:"userAttributeNames" xml:"UserAttributeNames"`
 	UserPoolId         string                `json:"userPoolId" xml:"UserPoolId"`
@@ -133,6 +145,18 @@ type AdminGetDeviceRequest struct {
 
 type AdminGetDeviceResponse struct {
 	Device *DeviceType `json:"device" xml:"Device"`
+}
+
+type AdminGetUserAuthFactorsRequest struct {
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+	Username   string `json:"username" xml:"Username"`
+}
+
+type AdminGetUserAuthFactorsResponse struct {
+	ConfiguredUserAuthFactors ConfiguredUserAuthFactorsListType `json:"configuredUserAuthFactors" xml:"ConfiguredUserAuthFactors"`
+	PreferredMfaSetting       string                            `json:"preferredMfaSetting" xml:"PreferredMfaSetting"`
+	UserMFASettingList        UserMFASettingListType            `json:"userMFASettingList" xml:"UserMFASettingList"`
+	Username                  string                            `json:"username" xml:"Username"`
 }
 
 type AdminGetUserRequest struct {
@@ -216,6 +240,17 @@ type AdminListUserAuthEventsResponse struct {
 	NextToken  string         `json:"nextToken" xml:"NextToken"`
 }
 
+type AdminListUserSessionsRequest struct {
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+	Username   string `json:"username" xml:"Username"`
+}
+
+type AdminListUserSessionsResponse struct {
+	NextToken string           `json:"nextToken" xml:"NextToken"`
+	Sessions  SessionsListType `json:"sessions" xml:"Sessions"`
+}
+
 type AdminRemoveUserFromGroupRequest struct {
 	GroupName  string `json:"groupName" xml:"GroupName"`
 	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
@@ -224,6 +259,7 @@ type AdminRemoveUserFromGroupRequest struct {
 
 type AdminResetUserPasswordRequest struct {
 	ClientMetadata ClientMetadataType `json:"clientMetadata" xml:"ClientMetadata"`
+	MessageAction  string             `json:"messageAction" xml:"MessageAction"`
 	UserPoolId     string             `json:"userPoolId" xml:"UserPoolId"`
 	Username       string             `json:"username" xml:"Username"`
 }
@@ -243,10 +279,21 @@ type AdminRespondToAuthChallengeRequest struct {
 }
 
 type AdminRespondToAuthChallengeResponse struct {
-	AuthenticationResult *AuthenticationResultType `json:"authenticationResult" xml:"AuthenticationResult"`
-	ChallengeName        string                    `json:"challengeName" xml:"ChallengeName"`
-	ChallengeParameters  ChallengeParametersType   `json:"challengeParameters" xml:"ChallengeParameters"`
-	Session              string                    `json:"session" xml:"Session"`
+	AuthenticationResult *AuthenticationResultType  `json:"authenticationResult" xml:"AuthenticationResult"`
+	AvailableChallenges  AvailableChallengeListType `json:"availableChallenges" xml:"AvailableChallenges"`
+	ChallengeName        string                     `json:"challengeName" xml:"ChallengeName"`
+	ChallengeParameters  ChallengeParametersType    `json:"challengeParameters" xml:"ChallengeParameters"`
+	Session              string                     `json:"session" xml:"Session"`
+}
+
+type AdminRevokeUserSessionRequest struct {
+	RevokeAssociatedSessions string `json:"revokeAssociatedSessions" xml:"RevokeAssociatedSessions"`
+	SessionId                string `json:"sessionId" xml:"SessionId"`
+	UserPoolId               string `json:"userPoolId" xml:"UserPoolId"`
+	Username                 string `json:"username" xml:"Username"`
+}
+
+type AdminRevokeUserSessionResponse struct {
 }
 
 type AdminSetUserMFAPreferenceRequest struct {
@@ -255,6 +302,7 @@ type AdminSetUserMFAPreferenceRequest struct {
 	SoftwareTokenMfaSettings *SoftwareTokenMfaSettingsType `json:"softwareTokenMfaSettings" xml:"SoftwareTokenMfaSettings"`
 	UserPoolId               string                        `json:"userPoolId" xml:"UserPoolId"`
 	Username                 string                        `json:"username" xml:"Username"`
+	WebAuthnMfaSettings      *WebAuthnMfaSettingsType      `json:"webAuthnMfaSettings" xml:"WebAuthnMfaSettings"`
 }
 
 type AdminSetUserMFAPreferenceResponse struct {
@@ -341,6 +389,16 @@ type AssetType struct {
 	ResourceId string `json:"resourceId" xml:"ResourceId"`
 }
 
+type AssociateManagedLoginBrandingRequest struct {
+	ClientId               string `json:"clientId" xml:"ClientId"`
+	ManagedLoginBrandingId string `json:"managedLoginBrandingId" xml:"ManagedLoginBrandingId"`
+	UserPoolId             string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type AssociateManagedLoginBrandingResponse struct {
+	ManagedLoginBrandingAssociation *ManagedLoginBrandingAssociationType `json:"managedLoginBrandingAssociation" xml:"ManagedLoginBrandingAssociation"`
+}
+
 type AssociateSoftwareTokenRequest struct {
 	AccessToken string `json:"accessToken" xml:"AccessToken"`
 	Session     string `json:"session" xml:"Session"`
@@ -349,6 +407,16 @@ type AssociateSoftwareTokenRequest struct {
 type AssociateSoftwareTokenResponse struct {
 	SecretCode string `json:"secretCode" xml:"SecretCode"`
 	Session    string `json:"session" xml:"Session"`
+}
+
+type AssociateTermsRequest struct {
+	ClientId   string `json:"clientId" xml:"ClientId"`
+	TermsId    string `json:"termsId" xml:"TermsId"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type AssociateTermsResponse struct {
+	TermsAssociation *TermsAssociationType `json:"termsAssociation" xml:"TermsAssociation"`
 }
 
 type AttributeType struct {
@@ -376,6 +444,35 @@ type AuthenticationResultType struct {
 	TokenType         string                 `json:"tokenType" xml:"TokenType"`
 }
 
+type CIMDPolicySummaryType struct {
+	CIMDPolicyId     string    `json:"cIMDPolicyId" xml:"CIMDPolicyId"`
+	CacheDuration    int32     `json:"cacheDuration" xml:"CacheDuration"`
+	ClientId         string    `json:"clientId" xml:"ClientId"`
+	CreationDate     time.Time `json:"creationDate" xml:"CreationDate"`
+	LastModifiedDate time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	PolicyName       string    `json:"policyName" xml:"PolicyName"`
+}
+
+type CIMDPolicyType struct {
+	CIMDPolicyId     string             `json:"cIMDPolicyId" xml:"CIMDPolicyId"`
+	CacheDuration    int32              `json:"cacheDuration" xml:"CacheDuration"`
+	ClientId         string             `json:"clientId" xml:"ClientId"`
+	CreationDate     time.Time          `json:"creationDate" xml:"CreationDate"`
+	LastModifiedDate time.Time          `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	PolicyName       string             `json:"policyName" xml:"PolicyName"`
+	URLPatterns      URLPatternListType `json:"uRLPatterns" xml:"URLPatterns"`
+	UserPoolId       string             `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type CancelPointInTimeRecoveryRequest struct {
+	RestoreId  string `json:"restoreId" xml:"RestoreId"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type CancelPointInTimeRecoveryResponse struct {
+	Restoration *RestorationType `json:"restoration" xml:"Restoration"`
+}
+
 type ChallengeResponseType struct {
 	ChallengeName     string `json:"challengeName" xml:"ChallengeName"`
 	ChallengeResponse string `json:"challengeResponse" xml:"ChallengeResponse"`
@@ -388,6 +485,22 @@ type ChangePasswordRequest struct {
 }
 
 type ChangePasswordResponse struct {
+}
+
+type ClientAuthenticationResultType struct {
+	AccessToken string `json:"accessToken" xml:"AccessToken"`
+	ExpiresIn   int32  `json:"expiresIn" xml:"ExpiresIn"`
+	TokenType   string `json:"tokenType" xml:"TokenType"`
+}
+
+type ClientMetadataURLType struct {
+	CachedDate     time.Time `json:"cachedDate" xml:"CachedDate"`
+	ExpirationDate time.Time `json:"expirationDate" xml:"ExpirationDate"`
+	URL            string    `json:"uRL" xml:"URL"`
+}
+
+type ClientSSOSessionConfigType struct {
+	MaxValidityMinutes int32 `json:"maxValidityMinutes" xml:"MaxValidityMinutes"`
 }
 
 type ClientSecretDescriptorType struct {
@@ -472,6 +585,18 @@ type ContextDataType struct {
 	ServerPath  string         `json:"serverPath" xml:"ServerPath"`
 }
 
+type CreateCIMDPolicyRequest struct {
+	CacheDuration int32              `json:"cacheDuration" xml:"CacheDuration"`
+	ClientId      string             `json:"clientId" xml:"ClientId"`
+	PolicyName    string             `json:"policyName" xml:"PolicyName"`
+	URLPatterns   URLPatternListType `json:"uRLPatterns" xml:"URLPatterns"`
+	UserPoolId    string             `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type CreateCIMDPolicyResponse struct {
+	CIMDPolicy *CIMDPolicyType `json:"cIMDPolicy" xml:"CIMDPolicy"`
+}
+
 type CreateGroupRequest struct {
 	Description string `json:"description" xml:"Description"`
 	GroupName   string `json:"groupName" xml:"GroupName"`
@@ -485,6 +610,7 @@ type CreateGroupResponse struct {
 }
 
 type CreateIdentityProviderRequest struct {
+	AcrMapping       AcrMappingType         `json:"acrMapping" xml:"AcrMapping"`
 	AttributeMapping AttributeMappingType   `json:"attributeMapping" xml:"AttributeMapping"`
 	IdpIdentifiers   IdpIdentifiersListType `json:"idpIdentifiers" xml:"IdpIdentifiers"`
 	ProviderDetails  ProviderDetailsType    `json:"providerDetails" xml:"ProviderDetails"`
@@ -500,6 +626,7 @@ type CreateIdentityProviderResponse struct {
 type CreateManagedLoginBrandingRequest struct {
 	Assets                   AssetListType `json:"assets" xml:"Assets"`
 	ClientId                 string        `json:"clientId" xml:"ClientId"`
+	ManagedLoginBrandingName string        `json:"managedLoginBrandingName" xml:"ManagedLoginBrandingName"`
 	Settings                 interface{}   `json:"settings" xml:"Settings"`
 	UseCognitoProvidedValues bool          `json:"useCognitoProvidedValues" xml:"UseCognitoProvidedValues"`
 	UserPoolId               string        `json:"userPoolId" xml:"UserPoolId"`
@@ -534,9 +661,10 @@ type CreateTermsResponse struct {
 }
 
 type CreateUserImportJobRequest struct {
-	CloudWatchLogsRoleArn string `json:"cloudWatchLogsRoleArn" xml:"CloudWatchLogsRoleArn"`
-	JobName               string `json:"jobName" xml:"JobName"`
-	UserPoolId            string `json:"userPoolId" xml:"UserPoolId"`
+	CloudWatchLogsRoleArn    string `json:"cloudWatchLogsRoleArn" xml:"CloudWatchLogsRoleArn"`
+	JobName                  string `json:"jobName" xml:"JobName"`
+	PasswordHashingAlgorithm string `json:"passwordHashingAlgorithm" xml:"PasswordHashingAlgorithm"`
+	UserPoolId               string `json:"userPoolId" xml:"UserPoolId"`
 }
 
 type CreateUserImportJobResponse struct {
@@ -561,6 +689,7 @@ type CreateUserPoolClientRequest struct {
 	IdTokenValidity                          int32                              `json:"idTokenValidity" xml:"IdTokenValidity"`
 	LogoutURLs                               LogoutURLsListType                 `json:"logoutURLs" xml:"LogoutURLs"`
 	PreventUserExistenceErrors               string                             `json:"preventUserExistenceErrors" xml:"PreventUserExistenceErrors"`
+	PublishSecretsInAWSSecretsManager        bool                               `json:"publishSecretsInAWSSecretsManager" xml:"PublishSecretsInAWSSecretsManager"`
 	ReadAttributes                           ClientPermissionListType           `json:"readAttributes" xml:"ReadAttributes"`
 	RefreshTokenRotation                     *RefreshTokenRotationType          `json:"refreshTokenRotation" xml:"RefreshTokenRotation"`
 	RefreshTokenValidity                     int32                              `json:"refreshTokenValidity" xml:"RefreshTokenValidity"`
@@ -578,24 +707,40 @@ type CreateUserPoolDomainRequest struct {
 	CustomDomainConfig  *CustomDomainConfigType `json:"customDomainConfig" xml:"CustomDomainConfig"`
 	Domain              string                  `json:"domain" xml:"Domain"`
 	ManagedLoginVersion int32                   `json:"managedLoginVersion" xml:"ManagedLoginVersion"`
+	Routing             *RoutingType            `json:"routing" xml:"Routing"`
 	UserPoolId          string                  `json:"userPoolId" xml:"UserPoolId"`
 }
 
 type CreateUserPoolDomainResponse struct {
-	CloudFrontDomain    string `json:"cloudFrontDomain" xml:"CloudFrontDomain"`
-	ManagedLoginVersion int32  `json:"managedLoginVersion" xml:"ManagedLoginVersion"`
+	CloudFrontDomain    string       `json:"cloudFrontDomain" xml:"CloudFrontDomain"`
+	ManagedLoginVersion int32        `json:"managedLoginVersion" xml:"ManagedLoginVersion"`
+	Routing             *RoutingType `json:"routing" xml:"Routing"`
+}
+
+type CreateUserPoolReplicaRequest struct {
+	RegionName   string           `json:"regionName" xml:"RegionName"`
+	UserPoolId   string           `json:"userPoolId" xml:"UserPoolId"`
+	UserPoolTags UserPoolTagsType `json:"userPoolTags" xml:"UserPoolTags"`
+}
+
+type CreateUserPoolReplicaResponse struct {
+	UserPoolReplica *UserPoolReplicaType `json:"userPoolReplica" xml:"UserPoolReplica"`
 }
 
 type CreateUserPoolRequest struct {
 	AccountRecoverySetting      *AccountRecoverySettingType      `json:"accountRecoverySetting" xml:"AccountRecoverySetting"`
+	AcrConfiguration            AcrConfigurationType             `json:"acrConfiguration" xml:"AcrConfiguration"`
 	AdminCreateUserConfig       *AdminCreateUserConfigType       `json:"adminCreateUserConfig" xml:"AdminCreateUserConfig"`
 	AliasAttributes             AliasAttributesListType          `json:"aliasAttributes" xml:"AliasAttributes"`
 	AutoVerifiedAttributes      VerifiedAttributesListType       `json:"autoVerifiedAttributes" xml:"AutoVerifiedAttributes"`
+	DcrConfiguration            *DcrConfigurationType            `json:"dcrConfiguration" xml:"DcrConfiguration"`
 	DeletionProtection          string                           `json:"deletionProtection" xml:"DeletionProtection"`
 	DeviceConfiguration         *DeviceConfigurationType         `json:"deviceConfiguration" xml:"DeviceConfiguration"`
 	EmailConfiguration          *EmailConfigurationType          `json:"emailConfiguration" xml:"EmailConfiguration"`
 	EmailVerificationMessage    string                           `json:"emailVerificationMessage" xml:"EmailVerificationMessage"`
 	EmailVerificationSubject    string                           `json:"emailVerificationSubject" xml:"EmailVerificationSubject"`
+	IssuerConfiguration         *IssuerConfigurationType         `json:"issuerConfiguration" xml:"IssuerConfiguration"`
+	KeyConfiguration            *KeyConfigurationType            `json:"keyConfiguration" xml:"KeyConfiguration"`
 	LambdaConfig                *LambdaConfigType                `json:"lambdaConfig" xml:"LambdaConfig"`
 	MfaConfiguration            string                           `json:"mfaConfiguration" xml:"MfaConfiguration"`
 	Policies                    *UserPoolPolicyType              `json:"policies" xml:"Policies"`
@@ -619,6 +764,7 @@ type CreateUserPoolResponse struct {
 
 type CustomDomainConfigType struct {
 	CertificateArn string `json:"certificateArn" xml:"CertificateArn"`
+	SecurityPolicy string `json:"securityPolicy" xml:"SecurityPolicy"`
 }
 
 type CustomEmailLambdaVersionConfigType struct {
@@ -629,6 +775,22 @@ type CustomEmailLambdaVersionConfigType struct {
 type CustomSMSLambdaVersionConfigType struct {
 	LambdaArn     string `json:"lambdaArn" xml:"LambdaArn"`
 	LambdaVersion string `json:"lambdaVersion" xml:"LambdaVersion"`
+}
+
+type DcrConfigurationType struct {
+	AllowedScopes           ScopeListType  `json:"allowedScopes" xml:"AllowedScopes"`
+	AuthenticatedGrantTypes OAuthFlowsType `json:"authenticatedGrantTypes" xml:"AuthenticatedGrantTypes"`
+	EnableStatus            string         `json:"enableStatus" xml:"EnableStatus"`
+	OpenDcrEnabled          bool           `json:"openDcrEnabled" xml:"OpenDcrEnabled"`
+	OpenDcrGrantTypes       OAuthFlowsType `json:"openDcrGrantTypes" xml:"OpenDcrGrantTypes"`
+}
+
+type DeleteCIMDPolicyRequest struct {
+	CIMDPolicyId string `json:"cIMDPolicyId" xml:"CIMDPolicyId"`
+	UserPoolId   string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type DeleteCIMDPolicyResponse struct {
 }
 
 type DeleteGroupRequest struct {
@@ -686,6 +848,15 @@ type DeleteUserPoolDomainRequest struct {
 type DeleteUserPoolDomainResponse struct {
 }
 
+type DeleteUserPoolReplicaRequest struct {
+	RegionName string `json:"regionName" xml:"RegionName"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type DeleteUserPoolReplicaResponse struct {
+	UserPoolReplica *UserPoolReplicaType `json:"userPoolReplica" xml:"UserPoolReplica"`
+}
+
 type DeleteUserPoolRequest struct {
 	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
 }
@@ -700,6 +871,15 @@ type DeleteWebAuthnCredentialRequest struct {
 }
 
 type DeleteWebAuthnCredentialResponse struct {
+}
+
+type DescribeCIMDPolicyRequest struct {
+	CIMDPolicyId string `json:"cIMDPolicyId" xml:"CIMDPolicyId"`
+	UserPoolId   string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type DescribeCIMDPolicyResponse struct {
+	CIMDPolicy *CIMDPolicyType `json:"cIMDPolicy" xml:"CIMDPolicy"`
 }
 
 type DescribeIdentityProviderRequest struct {
@@ -731,6 +911,15 @@ type DescribeManagedLoginBrandingResponse struct {
 	ManagedLoginBranding *ManagedLoginBrandingType `json:"managedLoginBranding" xml:"ManagedLoginBranding"`
 }
 
+type DescribePointInTimeRecoveryRequest struct {
+	RestoreId  string `json:"restoreId" xml:"RestoreId"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type DescribePointInTimeRecoveryResponse struct {
+	Restoration *RestorationType `json:"restoration" xml:"Restoration"`
+}
+
 type DescribeResourceServerRequest struct {
 	Identifier string `json:"identifier" xml:"Identifier"`
 	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
@@ -747,6 +936,16 @@ type DescribeRiskConfigurationRequest struct {
 
 type DescribeRiskConfigurationResponse struct {
 	RiskConfiguration *RiskConfigurationType `json:"riskConfiguration" xml:"RiskConfiguration"`
+}
+
+type DescribeTermsByClientRequest struct {
+	ClientId   string `json:"clientId" xml:"ClientId"`
+	TermsName  string `json:"termsName" xml:"TermsName"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type DescribeTermsByClientResponse struct {
+	Terms *TermsType `json:"terms" xml:"Terms"`
 }
 
 type DescribeTermsRequest struct {
@@ -810,12 +1009,31 @@ type DeviceType struct {
 	DeviceLastModifiedDate      time.Time         `json:"deviceLastModifiedDate" xml:"DeviceLastModifiedDate"`
 }
 
+type DisassociateManagedLoginBrandingRequest struct {
+	ClientId               string `json:"clientId" xml:"ClientId"`
+	ManagedLoginBrandingId string `json:"managedLoginBrandingId" xml:"ManagedLoginBrandingId"`
+	UserPoolId             string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type DisassociateManagedLoginBrandingResponse struct {
+}
+
+type DisassociateTermsRequest struct {
+	ClientId   string `json:"clientId" xml:"ClientId"`
+	TermsId    string `json:"termsId" xml:"TermsId"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type DisassociateTermsResponse struct {
+}
+
 type DomainDescriptionType struct {
 	AWSAccountId           string                  `json:"aWSAccountId" xml:"AWSAccountId"`
 	CloudFrontDistribution string                  `json:"cloudFrontDistribution" xml:"CloudFrontDistribution"`
 	CustomDomainConfig     *CustomDomainConfigType `json:"customDomainConfig" xml:"CustomDomainConfig"`
 	Domain                 string                  `json:"domain" xml:"Domain"`
 	ManagedLoginVersion    int32                   `json:"managedLoginVersion" xml:"ManagedLoginVersion"`
+	Routing                *RoutingType            `json:"routing" xml:"Routing"`
 	S3Bucket               string                  `json:"s3Bucket" xml:"S3Bucket"`
 	Status                 string                  `json:"status" xml:"Status"`
 	UserPoolId             string                  `json:"userPoolId" xml:"UserPoolId"`
@@ -840,6 +1058,16 @@ type EmailMfaSettingsType struct {
 	PreferredMfa bool `json:"preferredMfa" xml:"PreferredMfa"`
 }
 
+type EumsSmsConfigurationType struct {
+	CallerArn            string `json:"callerArn" xml:"CallerArn"`
+	ConfigurationSetName string `json:"configurationSetName" xml:"ConfigurationSetName"`
+	ExternalId           string `json:"externalId" xml:"ExternalId"`
+	InEntityId           string `json:"inEntityId" xml:"InEntityId"`
+	InTemplateId         string `json:"inTemplateId" xml:"InTemplateId"`
+	OriginationIdentity  string `json:"originationIdentity" xml:"OriginationIdentity"`
+	Region               string `json:"region" xml:"Region"`
+}
+
 type EventContextDataType struct {
 	City       string `json:"city" xml:"City"`
 	Country    string `json:"country" xml:"Country"`
@@ -858,6 +1086,11 @@ type EventRiskType struct {
 	CompromisedCredentialsDetected bool   `json:"compromisedCredentialsDetected" xml:"CompromisedCredentialsDetected"`
 	RiskDecision                   string `json:"riskDecision" xml:"RiskDecision"`
 	RiskLevel                      string `json:"riskLevel" xml:"RiskLevel"`
+}
+
+type FailoverType struct {
+	PrimaryRoute53HealthCheckId string `json:"primaryRoute53HealthCheckId" xml:"PrimaryRoute53HealthCheckId"`
+	SecondaryRegion             string `json:"secondaryRegion" xml:"SecondaryRegion"`
 }
 
 type FirehoseConfigurationType struct {
@@ -889,6 +1122,40 @@ type GetCSVHeaderRequest struct {
 type GetCSVHeaderResponse struct {
 	CSVHeader  ListOfStringTypes `json:"cSVHeader" xml:"CSVHeader"`
 	UserPoolId string            `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type GetClientTokenRequest struct {
+	ClientId       string             `json:"clientId" xml:"ClientId"`
+	ClientMetadata ClientMetadataType `json:"clientMetadata" xml:"ClientMetadata"`
+	Scopes         ScopeListType      `json:"scopes" xml:"Scopes"`
+	Secret         string             `json:"secret" xml:"Secret"`
+}
+
+type GetClientTokenResponse struct {
+	ClientAuthenticationResult *ClientAuthenticationResultType `json:"clientAuthenticationResult" xml:"ClientAuthenticationResult"`
+}
+
+type GetDerivedTokenRequest struct {
+	ActorToken               string           `json:"actorToken" xml:"ActorToken"`
+	ActorTokenProviderName   string           `json:"actorTokenProviderName" xml:"ActorTokenProviderName"`
+	ActorTokenType           string           `json:"actorTokenType" xml:"ActorTokenType"`
+	Audiences                AudienceListType `json:"audiences" xml:"Audiences"`
+	ClientId                 string           `json:"clientId" xml:"ClientId"`
+	ClientSecret             string           `json:"clientSecret" xml:"ClientSecret"`
+	RequestedTokenType       string           `json:"requestedTokenType" xml:"RequestedTokenType"`
+	Resources                ResourceListType `json:"resources" xml:"Resources"`
+	Scopes                   ScopeListType    `json:"scopes" xml:"Scopes"`
+	SubjectToken             string           `json:"subjectToken" xml:"SubjectToken"`
+	SubjectTokenProviderName string           `json:"subjectTokenProviderName" xml:"SubjectTokenProviderName"`
+	SubjectTokenType         string           `json:"subjectTokenType" xml:"SubjectTokenType"`
+}
+
+type GetDerivedTokenResponse struct {
+	ExpiresIn       int32         `json:"expiresIn" xml:"ExpiresIn"`
+	IssuedToken     string        `json:"issuedToken" xml:"IssuedToken"`
+	IssuedTokenType string        `json:"issuedTokenType" xml:"IssuedTokenType"`
+	Scopes          ScopeListType `json:"scopes" xml:"Scopes"`
+	TokenType       string        `json:"tokenType" xml:"TokenType"`
 }
 
 type GetDeviceRequest struct {
@@ -924,6 +1191,14 @@ type GetLogDeliveryConfigurationRequest struct {
 
 type GetLogDeliveryConfigurationResponse struct {
 	LogDeliveryConfiguration *LogDeliveryConfigurationType `json:"logDeliveryConfiguration" xml:"LogDeliveryConfiguration"`
+}
+
+type GetProvisionedLimitRequest struct {
+	LimitDefinition *LimitDefinitionType `json:"limitDefinition" xml:"LimitDefinition"`
+}
+
+type GetProvisionedLimitResponse struct {
+	Limit *LimitType `json:"limit" xml:"Limit"`
 }
 
 type GetSigningCertificateRequest struct {
@@ -976,6 +1251,17 @@ type GetUserAuthFactorsResponse struct {
 	Username                  string                            `json:"username" xml:"Username"`
 }
 
+type GetUserPoolClientSessionConfigurationRequest struct {
+	ClientId   string `json:"clientId" xml:"ClientId"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type GetUserPoolClientSessionConfigurationResponse struct {
+	ClientId   string                      `json:"clientId" xml:"ClientId"`
+	SSOSession *ClientSSOSessionConfigType `json:"sSOSession" xml:"SSOSession"`
+	UserPoolId string                      `json:"userPoolId" xml:"UserPoolId"`
+}
+
 type GetUserPoolMfaConfigRequest struct {
 	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
 }
@@ -986,6 +1272,16 @@ type GetUserPoolMfaConfigResponse struct {
 	SmsMfaConfiguration           *SmsMfaConfigType           `json:"smsMfaConfiguration" xml:"SmsMfaConfiguration"`
 	SoftwareTokenMfaConfiguration *SoftwareTokenMfaConfigType `json:"softwareTokenMfaConfiguration" xml:"SoftwareTokenMfaConfiguration"`
 	WebAuthnConfiguration         *WebAuthnConfigurationType  `json:"webAuthnConfiguration" xml:"WebAuthnConfiguration"`
+}
+
+type GetUserPoolSessionConfigurationRequest struct {
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type GetUserPoolSessionConfigurationResponse struct {
+	TokenSession        *UserPoolTokenSessionConfigType `json:"tokenSession" xml:"TokenSession"`
+	UserPoolId          string                          `json:"userPoolId" xml:"UserPoolId"`
+	UserSessionTracking string                          `json:"userSessionTracking" xml:"UserSessionTracking"`
 }
 
 type GetUserRequest struct {
@@ -1023,6 +1319,7 @@ type HttpHeader struct {
 }
 
 type IdentityProviderType struct {
+	AcrMapping       AcrMappingType         `json:"acrMapping" xml:"AcrMapping"`
 	AttributeMapping AttributeMappingType   `json:"attributeMapping" xml:"AttributeMapping"`
 	CreationDate     time.Time              `json:"creationDate" xml:"CreationDate"`
 	IdpIdentifiers   IdpIdentifiersListType `json:"idpIdentifiers" xml:"IdpIdentifiers"`
@@ -1056,6 +1353,24 @@ type InitiateAuthResponse struct {
 	Session              string                     `json:"session" xml:"Session"`
 }
 
+type InitiatePointInTimeRecoveryRequest struct {
+	RestoreTimestamp time.Time `json:"restoreTimestamp" xml:"RestoreTimestamp"`
+	UserPoolId       string    `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type InitiatePointInTimeRecoveryResponse struct {
+	Restoration *RestorationType `json:"restoration" xml:"Restoration"`
+}
+
+type IssuerConfigurationType struct {
+	Type string `json:"type" xml:"Type"`
+}
+
+type KeyConfigurationType struct {
+	KeyType   string `json:"keyType" xml:"KeyType"`
+	KmsKeyArn string `json:"kmsKeyArn" xml:"KmsKeyArn"`
+}
+
 type LambdaConfigType struct {
 	CreateAuthChallenge         string                               `json:"createAuthChallenge" xml:"CreateAuthChallenge"`
 	CustomEmailSender           *CustomEmailLambdaVersionConfigType  `json:"customEmailSender" xml:"CustomEmailSender"`
@@ -1072,6 +1387,40 @@ type LambdaConfigType struct {
 	PreTokenGenerationConfig    *PreTokenGenerationVersionConfigType `json:"preTokenGenerationConfig" xml:"PreTokenGenerationConfig"`
 	UserMigration               string                               `json:"userMigration" xml:"UserMigration"`
 	VerifyAuthChallengeResponse string                               `json:"verifyAuthChallengeResponse" xml:"VerifyAuthChallengeResponse"`
+}
+
+type LimitDefinitionType struct {
+	Attributes StringToStringMapType `json:"attributes" xml:"Attributes"`
+	LimitClass string                `json:"limitClass" xml:"LimitClass"`
+}
+
+type LimitType struct {
+	FreeLimitValue        int32                `json:"freeLimitValue" xml:"FreeLimitValue"`
+	LimitDefinition       *LimitDefinitionType `json:"limitDefinition" xml:"LimitDefinition"`
+	ProvisionedLimitValue int32                `json:"provisionedLimitValue" xml:"ProvisionedLimitValue"`
+}
+
+type ListCIMDPoliciesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ListCIMDPoliciesResponse struct {
+	CIMDPolicies CIMDPolicySummaryListType `json:"cIMDPolicies" xml:"CIMDPolicies"`
+	NextToken    string                    `json:"nextToken" xml:"NextToken"`
+}
+
+type ListClientMetadataURLsRequest struct {
+	CIMDPolicyId string `json:"cIMDPolicyId" xml:"CIMDPolicyId"`
+	MaxResults   int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken    string `json:"nextToken" xml:"NextToken"`
+	UserPoolId   string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ListClientMetadataURLsResponse struct {
+	ClientMetadataURLs ClientMetadataURLListType `json:"clientMetadataURLs" xml:"ClientMetadataURLs"`
+	NextToken          string                    `json:"nextToken" xml:"NextToken"`
 }
 
 type ListDevicesRequest struct {
@@ -1107,6 +1456,40 @@ type ListIdentityProvidersResponse struct {
 	Providers ProvidersListType `json:"providers" xml:"Providers"`
 }
 
+type ListManagedLoginBrandingAssociationsRequest struct {
+	ManagedLoginBrandingId string `json:"managedLoginBrandingId" xml:"ManagedLoginBrandingId"`
+	MaxResults             int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken              string `json:"nextToken" xml:"NextToken"`
+	UserPoolId             string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ListManagedLoginBrandingAssociationsResponse struct {
+	ManagedLoginBrandingAssociations ManagedLoginBrandingAssociationListType `json:"managedLoginBrandingAssociations" xml:"ManagedLoginBrandingAssociations"`
+	NextToken                        string                                  `json:"nextToken" xml:"NextToken"`
+}
+
+type ListManagedLoginBrandingsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ListManagedLoginBrandingsResponse struct {
+	ManagedLoginBrandings ManagedLoginBrandingsDescriptionListType `json:"managedLoginBrandings" xml:"ManagedLoginBrandings"`
+	NextToken             string                                   `json:"nextToken" xml:"NextToken"`
+}
+
+type ListPointInTimeRecoveriesRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ListPointInTimeRecoveriesResponse struct {
+	NextToken    string              `json:"nextToken" xml:"NextToken"`
+	Restorations RestorationListType `json:"restorations" xml:"Restorations"`
+}
+
 type ListResourceServersRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
@@ -1124,6 +1507,18 @@ type ListTagsForResourceRequest struct {
 
 type ListTagsForResourceResponse struct {
 	Tags UserPoolTagsType `json:"tags" xml:"Tags"`
+}
+
+type ListTermsAssociationsRequest struct {
+	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	TermsId    string `json:"termsId" xml:"TermsId"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ListTermsAssociationsResponse struct {
+	NextToken         string                   `json:"nextToken" xml:"NextToken"`
+	TermsAssociations TermsAssociationListType `json:"termsAssociations" xml:"TermsAssociations"`
 }
 
 type ListTermsRequest struct {
@@ -1160,6 +1555,7 @@ type ListUserPoolClientSecretsResponse struct {
 }
 
 type ListUserPoolClientsRequest struct {
+	ClientType string `json:"clientType" xml:"ClientType"`
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
 	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
@@ -1170,6 +1566,16 @@ type ListUserPoolClientsResponse struct {
 	UserPoolClients UserPoolClientListType `json:"userPoolClients" xml:"UserPoolClients"`
 }
 
+type ListUserPoolReplicasRequest struct {
+	NextToken  string `json:"nextToken" xml:"NextToken"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ListUserPoolReplicasResponse struct {
+	NextToken        string                  `json:"nextToken" xml:"NextToken"`
+	UserPoolReplicas UserPoolReplicaListType `json:"userPoolReplicas" xml:"UserPoolReplicas"`
+}
+
 type ListUserPoolsRequest struct {
 	MaxResults int32  `json:"maxResults" xml:"MaxResults"`
 	NextToken  string `json:"nextToken" xml:"NextToken"`
@@ -1178,6 +1584,16 @@ type ListUserPoolsRequest struct {
 type ListUserPoolsResponse struct {
 	NextToken string           `json:"nextToken" xml:"NextToken"`
 	UserPools UserPoolListType `json:"userPools" xml:"UserPools"`
+}
+
+type ListUserSessionsRequest struct {
+	AccessToken string `json:"accessToken" xml:"AccessToken"`
+	NextToken   string `json:"nextToken" xml:"NextToken"`
+}
+
+type ListUserSessionsResponse struct {
+	NextToken string           `json:"nextToken" xml:"NextToken"`
+	Sessions  SessionsListType `json:"sessions" xml:"Sessions"`
 }
 
 type ListUsersInGroupRequest struct {
@@ -1234,14 +1650,31 @@ type MFAOptionType struct {
 	DeliveryMedium string `json:"deliveryMedium" xml:"DeliveryMedium"`
 }
 
+type ManagedLoginBrandingAssociationType struct {
+	ClientId               string    `json:"clientId" xml:"ClientId"`
+	CreationDate           time.Time `json:"creationDate" xml:"CreationDate"`
+	ManagedLoginBrandingId string    `json:"managedLoginBrandingId" xml:"ManagedLoginBrandingId"`
+	UserPoolId             string    `json:"userPoolId" xml:"UserPoolId"`
+}
+
 type ManagedLoginBrandingType struct {
 	Assets                   AssetListType `json:"assets" xml:"Assets"`
 	CreationDate             time.Time     `json:"creationDate" xml:"CreationDate"`
 	LastModifiedDate         time.Time     `json:"lastModifiedDate" xml:"LastModifiedDate"`
 	ManagedLoginBrandingId   string        `json:"managedLoginBrandingId" xml:"ManagedLoginBrandingId"`
+	ManagedLoginBrandingName string        `json:"managedLoginBrandingName" xml:"ManagedLoginBrandingName"`
 	Settings                 interface{}   `json:"settings" xml:"Settings"`
 	UseCognitoProvidedValues bool          `json:"useCognitoProvidedValues" xml:"UseCognitoProvidedValues"`
 	UserPoolId               string        `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type ManagedLoginBrandingsDescriptionType struct {
+	CreationDate             time.Time `json:"creationDate" xml:"CreationDate"`
+	LastModifiedDate         time.Time `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	ManagedLoginBrandingId   string    `json:"managedLoginBrandingId" xml:"ManagedLoginBrandingId"`
+	ManagedLoginBrandingName string    `json:"managedLoginBrandingName" xml:"ManagedLoginBrandingName"`
+	UseCognitoProvidedValues bool      `json:"useCognitoProvidedValues" xml:"UseCognitoProvidedValues"`
+	UserPoolId               string    `json:"userPoolId" xml:"UserPoolId"`
 }
 
 type MessageTemplateType struct {
@@ -1333,6 +1766,7 @@ type ResourceServerScopeType struct {
 
 type ResourceServerType struct {
 	Identifier string                      `json:"identifier" xml:"Identifier"`
+	ManagedBy  string                      `json:"managedBy" xml:"ManagedBy"`
 	Name       string                      `json:"name" xml:"Name"`
 	Scopes     ResourceServerScopeListType `json:"scopes" xml:"Scopes"`
 	UserPoolId string                      `json:"userPoolId" xml:"UserPoolId"`
@@ -1349,19 +1783,51 @@ type RespondToAuthChallengeRequest struct {
 }
 
 type RespondToAuthChallengeResponse struct {
-	AuthenticationResult *AuthenticationResultType `json:"authenticationResult" xml:"AuthenticationResult"`
-	ChallengeName        string                    `json:"challengeName" xml:"ChallengeName"`
-	ChallengeParameters  ChallengeParametersType   `json:"challengeParameters" xml:"ChallengeParameters"`
-	Session              string                    `json:"session" xml:"Session"`
+	AuthenticationResult *AuthenticationResultType  `json:"authenticationResult" xml:"AuthenticationResult"`
+	AvailableChallenges  AvailableChallengeListType `json:"availableChallenges" xml:"AvailableChallenges"`
+	ChallengeName        string                     `json:"challengeName" xml:"ChallengeName"`
+	ChallengeParameters  ChallengeParametersType    `json:"challengeParameters" xml:"ChallengeParameters"`
+	Session              string                     `json:"session" xml:"Session"`
+}
+
+type RestorationDescriptionType struct {
+	RestoreId        string    `json:"restoreId" xml:"RestoreId"`
+	RestoreStatus    string    `json:"restoreStatus" xml:"RestoreStatus"`
+	RestoreTimestamp time.Time `json:"restoreTimestamp" xml:"RestoreTimestamp"`
+}
+
+type RestorationType struct {
+	RestoreId        string                 `json:"restoreId" xml:"RestoreId"`
+	RestorePreview   RestorePreviewListType `json:"restorePreview" xml:"RestorePreview"`
+	RestoreStatus    string                 `json:"restoreStatus" xml:"RestoreStatus"`
+	RestoreTimestamp time.Time              `json:"restoreTimestamp" xml:"RestoreTimestamp"`
+	TriggerTimestamp time.Time              `json:"triggerTimestamp" xml:"TriggerTimestamp"`
+}
+
+type RestorePreviewType struct {
+	CreateCount int64  `json:"createCount" xml:"CreateCount"`
+	DeleteCount int64  `json:"deleteCount" xml:"DeleteCount"`
+	Entity      string `json:"entity" xml:"Entity"`
+	UpdateCount int64  `json:"updateCount" xml:"UpdateCount"`
 }
 
 type RevokeTokenRequest struct {
-	ClientId     string `json:"clientId" xml:"ClientId"`
-	ClientSecret string `json:"clientSecret" xml:"ClientSecret"`
-	Token        string `json:"token" xml:"Token"`
+	ClientId                 string `json:"clientId" xml:"ClientId"`
+	ClientSecret             string `json:"clientSecret" xml:"ClientSecret"`
+	RevokeAssociatedSessions string `json:"revokeAssociatedSessions" xml:"RevokeAssociatedSessions"`
+	Token                    string `json:"token" xml:"Token"`
 }
 
 type RevokeTokenResponse struct {
+}
+
+type RevokeUserSessionRequest struct {
+	AccessToken              string `json:"accessToken" xml:"AccessToken"`
+	RevokeAssociatedSessions string `json:"revokeAssociatedSessions" xml:"RevokeAssociatedSessions"`
+	SessionId                string `json:"sessionId" xml:"SessionId"`
+}
+
+type RevokeUserSessionResponse struct {
 }
 
 type RiskConfigurationType struct {
@@ -1376,6 +1842,10 @@ type RiskConfigurationType struct {
 type RiskExceptionConfigurationType struct {
 	BlockedIPRangeList BlockedIPRangeListType `json:"blockedIPRangeList" xml:"BlockedIPRangeList"`
 	SkippedIPRangeList SkippedIPRangeListType `json:"skippedIPRangeList" xml:"SkippedIPRangeList"`
+}
+
+type RoutingType struct {
+	Failover *FailoverType `json:"failover" xml:"Failover"`
 }
 
 type S3ConfigurationType struct {
@@ -1395,6 +1865,24 @@ type SchemaAttributeType struct {
 	NumberAttributeConstraints *NumberAttributeConstraintsType `json:"numberAttributeConstraints" xml:"NumberAttributeConstraints"`
 	Required                   bool                            `json:"required" xml:"Required"`
 	StringAttributeConstraints *StringAttributeConstraintsType `json:"stringAttributeConstraints" xml:"StringAttributeConstraints"`
+}
+
+type SessionDescriptionType struct {
+	ClientId         string               `json:"clientId" xml:"ClientId"`
+	CreateDate       time.Time            `json:"createDate" xml:"CreateDate"`
+	DeviceType       string               `json:"deviceType" xml:"DeviceType"`
+	IsCurrentSession bool                 `json:"isCurrentSession" xml:"IsCurrentSession"`
+	LastActiveDate   time.Time            `json:"lastActiveDate" xml:"LastActiveDate"`
+	LastIPAddress    string               `json:"lastIPAddress" xml:"LastIPAddress"`
+	LastLocation     *SessionLocationType `json:"lastLocation" xml:"LastLocation"`
+	OriginSessionId  string               `json:"originSessionId" xml:"OriginSessionId"`
+	SessionId        string               `json:"sessionId" xml:"SessionId"`
+	SessionType      string               `json:"sessionType" xml:"SessionType"`
+}
+
+type SessionLocationType struct {
+	City    string `json:"city" xml:"City"`
+	Country string `json:"country" xml:"Country"`
 }
 
 type SetLogDeliveryConfigurationRequest struct {
@@ -1434,9 +1922,22 @@ type SetUserMFAPreferenceRequest struct {
 	EmailMfaSettings         *EmailMfaSettingsType         `json:"emailMfaSettings" xml:"EmailMfaSettings"`
 	SMSMfaSettings           *SMSMfaSettingsType           `json:"sMSMfaSettings" xml:"SMSMfaSettings"`
 	SoftwareTokenMfaSettings *SoftwareTokenMfaSettingsType `json:"softwareTokenMfaSettings" xml:"SoftwareTokenMfaSettings"`
+	WebAuthnMfaSettings      *WebAuthnMfaSettingsType      `json:"webAuthnMfaSettings" xml:"WebAuthnMfaSettings"`
 }
 
 type SetUserMFAPreferenceResponse struct {
+}
+
+type SetUserPoolClientSessionConfigurationRequest struct {
+	ClientId   string                      `json:"clientId" xml:"ClientId"`
+	SSOSession *ClientSSOSessionConfigType `json:"sSOSession" xml:"SSOSession"`
+	UserPoolId string                      `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type SetUserPoolClientSessionConfigurationResponse struct {
+	ClientId   string                      `json:"clientId" xml:"ClientId"`
+	SSOSession *ClientSSOSessionConfigType `json:"sSOSession" xml:"SSOSession"`
+	UserPoolId string                      `json:"userPoolId" xml:"UserPoolId"`
 }
 
 type SetUserPoolMfaConfigRequest struct {
@@ -1454,6 +1955,18 @@ type SetUserPoolMfaConfigResponse struct {
 	SmsMfaConfiguration           *SmsMfaConfigType           `json:"smsMfaConfiguration" xml:"SmsMfaConfiguration"`
 	SoftwareTokenMfaConfiguration *SoftwareTokenMfaConfigType `json:"softwareTokenMfaConfiguration" xml:"SoftwareTokenMfaConfiguration"`
 	WebAuthnConfiguration         *WebAuthnConfigurationType  `json:"webAuthnConfiguration" xml:"WebAuthnConfiguration"`
+}
+
+type SetUserPoolSessionConfigurationRequest struct {
+	TokenSession        *UserPoolTokenSessionConfigType `json:"tokenSession" xml:"TokenSession"`
+	UserPoolId          string                          `json:"userPoolId" xml:"UserPoolId"`
+	UserSessionTracking string                          `json:"userSessionTracking" xml:"UserSessionTracking"`
+}
+
+type SetUserPoolSessionConfigurationResponse struct {
+	TokenSession        *UserPoolTokenSessionConfigType `json:"tokenSession" xml:"TokenSession"`
+	UserPoolId          string                          `json:"userPoolId" xml:"UserPoolId"`
+	UserSessionTracking string                          `json:"userSessionTracking" xml:"UserSessionTracking"`
 }
 
 type SetUserSettingsRequest struct {
@@ -1491,9 +2004,10 @@ type SmithyUnit struct {
 }
 
 type SmsConfigurationType struct {
-	ExternalId   string `json:"externalId" xml:"ExternalId"`
-	SnsCallerArn string `json:"snsCallerArn" xml:"SnsCallerArn"`
-	SnsRegion    string `json:"snsRegion" xml:"SnsRegion"`
+	EumsSms      *EumsSmsConfigurationType `json:"eumsSms" xml:"EumsSms"`
+	ExternalId   string                    `json:"externalId" xml:"ExternalId"`
+	SnsCallerArn string                    `json:"snsCallerArn" xml:"SnsCallerArn"`
+	SnsRegion    string                    `json:"snsRegion" xml:"SnsRegion"`
 }
 
 type SmsMfaConfigType struct {
@@ -1508,6 +2022,15 @@ type SoftwareTokenMfaConfigType struct {
 type SoftwareTokenMfaSettingsType struct {
 	Enabled      bool `json:"enabled" xml:"Enabled"`
 	PreferredMfa bool `json:"preferredMfa" xml:"PreferredMfa"`
+}
+
+type StartPointInTimeRecoveryRequest struct {
+	RestoreId  string `json:"restoreId" xml:"RestoreId"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type StartPointInTimeRecoveryResponse struct {
+	Restoration *RestorationType `json:"restoration" xml:"Restoration"`
 }
 
 type StartUserImportJobRequest struct {
@@ -1547,6 +2070,13 @@ type TagResourceRequest struct {
 }
 
 type TagResourceResponse struct {
+}
+
+type TermsAssociationType struct {
+	ClientId     string    `json:"clientId" xml:"ClientId"`
+	CreationDate time.Time `json:"creationDate" xml:"CreationDate"`
+	TermsId      string    `json:"termsId" xml:"TermsId"`
+	UserPoolId   string    `json:"userPoolId" xml:"UserPoolId"`
 }
 
 type TermsDescriptionType struct {
@@ -1604,6 +2134,29 @@ type UpdateAuthEventFeedbackRequest struct {
 type UpdateAuthEventFeedbackResponse struct {
 }
 
+type UpdateCIMDPolicyRequest struct {
+	CIMDPolicyId  string             `json:"cIMDPolicyId" xml:"CIMDPolicyId"`
+	CacheDuration int32              `json:"cacheDuration" xml:"CacheDuration"`
+	ClientId      string             `json:"clientId" xml:"ClientId"`
+	PolicyName    string             `json:"policyName" xml:"PolicyName"`
+	URLPatterns   URLPatternListType `json:"uRLPatterns" xml:"URLPatterns"`
+	UserPoolId    string             `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type UpdateCIMDPolicyResponse struct {
+	CIMDPolicy *CIMDPolicyType `json:"cIMDPolicy" xml:"CIMDPolicy"`
+}
+
+type UpdateClientMetadataURLStateRequest struct {
+	Action       string `json:"action" xml:"Action"`
+	CIMDPolicyId string `json:"cIMDPolicyId" xml:"CIMDPolicyId"`
+	URL          string `json:"uRL" xml:"URL"`
+	UserPoolId   string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type UpdateClientMetadataURLStateResponse struct {
+}
+
 type UpdateDeviceStatusRequest struct {
 	AccessToken            string `json:"accessToken" xml:"AccessToken"`
 	DeviceKey              string `json:"deviceKey" xml:"DeviceKey"`
@@ -1626,6 +2179,7 @@ type UpdateGroupResponse struct {
 }
 
 type UpdateIdentityProviderRequest struct {
+	AcrMapping       AcrMappingType         `json:"acrMapping" xml:"AcrMapping"`
 	AttributeMapping AttributeMappingType   `json:"attributeMapping" xml:"AttributeMapping"`
 	IdpIdentifiers   IdpIdentifiersListType `json:"idpIdentifiers" xml:"IdpIdentifiers"`
 	ProviderDetails  ProviderDetailsType    `json:"providerDetails" xml:"ProviderDetails"`
@@ -1640,6 +2194,7 @@ type UpdateIdentityProviderResponse struct {
 type UpdateManagedLoginBrandingRequest struct {
 	Assets                   AssetListType `json:"assets" xml:"Assets"`
 	ManagedLoginBrandingId   string        `json:"managedLoginBrandingId" xml:"ManagedLoginBrandingId"`
+	ManagedLoginBrandingName string        `json:"managedLoginBrandingName" xml:"ManagedLoginBrandingName"`
 	Settings                 interface{}   `json:"settings" xml:"Settings"`
 	UseCognitoProvidedValues bool          `json:"useCognitoProvidedValues" xml:"UseCognitoProvidedValues"`
 	UserPoolId               string        `json:"userPoolId" xml:"UserPoolId"`
@@ -1647,6 +2202,15 @@ type UpdateManagedLoginBrandingRequest struct {
 
 type UpdateManagedLoginBrandingResponse struct {
 	ManagedLoginBranding *ManagedLoginBrandingType `json:"managedLoginBranding" xml:"ManagedLoginBranding"`
+}
+
+type UpdateProvisionedLimitRequest struct {
+	LimitDefinition     *LimitDefinitionType `json:"limitDefinition" xml:"LimitDefinition"`
+	RequestedLimitValue int32                `json:"requestedLimitValue" xml:"RequestedLimitValue"`
+}
+
+type UpdateProvisionedLimitResponse struct {
+	Limit *LimitType `json:"limit" xml:"Limit"`
 }
 
 type UpdateResourceServerRequest struct {
@@ -1700,6 +2264,7 @@ type UpdateUserPoolClientRequest struct {
 	IdTokenValidity                          int32                              `json:"idTokenValidity" xml:"IdTokenValidity"`
 	LogoutURLs                               LogoutURLsListType                 `json:"logoutURLs" xml:"LogoutURLs"`
 	PreventUserExistenceErrors               string                             `json:"preventUserExistenceErrors" xml:"PreventUserExistenceErrors"`
+	PublishSecretsInAWSSecretsManager        bool                               `json:"publishSecretsInAWSSecretsManager" xml:"PublishSecretsInAWSSecretsManager"`
 	ReadAttributes                           ClientPermissionListType           `json:"readAttributes" xml:"ReadAttributes"`
 	RefreshTokenRotation                     *RefreshTokenRotationType          `json:"refreshTokenRotation" xml:"RefreshTokenRotation"`
 	RefreshTokenValidity                     int32                              `json:"refreshTokenValidity" xml:"RefreshTokenValidity"`
@@ -1717,23 +2282,39 @@ type UpdateUserPoolDomainRequest struct {
 	CustomDomainConfig  *CustomDomainConfigType `json:"customDomainConfig" xml:"CustomDomainConfig"`
 	Domain              string                  `json:"domain" xml:"Domain"`
 	ManagedLoginVersion int32                   `json:"managedLoginVersion" xml:"ManagedLoginVersion"`
+	Routing             *RoutingType            `json:"routing" xml:"Routing"`
 	UserPoolId          string                  `json:"userPoolId" xml:"UserPoolId"`
 }
 
 type UpdateUserPoolDomainResponse struct {
-	CloudFrontDomain    string `json:"cloudFrontDomain" xml:"CloudFrontDomain"`
-	ManagedLoginVersion int32  `json:"managedLoginVersion" xml:"ManagedLoginVersion"`
+	CloudFrontDomain    string       `json:"cloudFrontDomain" xml:"CloudFrontDomain"`
+	ManagedLoginVersion int32        `json:"managedLoginVersion" xml:"ManagedLoginVersion"`
+	Routing             *RoutingType `json:"routing" xml:"Routing"`
+}
+
+type UpdateUserPoolReplicaRequest struct {
+	RegionName string `json:"regionName" xml:"RegionName"`
+	Status     string `json:"status" xml:"Status"`
+	UserPoolId string `json:"userPoolId" xml:"UserPoolId"`
+}
+
+type UpdateUserPoolReplicaResponse struct {
+	UserPoolReplica *UserPoolReplicaType `json:"userPoolReplica" xml:"UserPoolReplica"`
 }
 
 type UpdateUserPoolRequest struct {
 	AccountRecoverySetting      *AccountRecoverySettingType      `json:"accountRecoverySetting" xml:"AccountRecoverySetting"`
+	AcrConfiguration            AcrConfigurationType             `json:"acrConfiguration" xml:"AcrConfiguration"`
 	AdminCreateUserConfig       *AdminCreateUserConfigType       `json:"adminCreateUserConfig" xml:"AdminCreateUserConfig"`
 	AutoVerifiedAttributes      VerifiedAttributesListType       `json:"autoVerifiedAttributes" xml:"AutoVerifiedAttributes"`
+	DcrConfiguration            *DcrConfigurationType            `json:"dcrConfiguration" xml:"DcrConfiguration"`
 	DeletionProtection          string                           `json:"deletionProtection" xml:"DeletionProtection"`
 	DeviceConfiguration         *DeviceConfigurationType         `json:"deviceConfiguration" xml:"DeviceConfiguration"`
 	EmailConfiguration          *EmailConfigurationType          `json:"emailConfiguration" xml:"EmailConfiguration"`
 	EmailVerificationMessage    string                           `json:"emailVerificationMessage" xml:"EmailVerificationMessage"`
 	EmailVerificationSubject    string                           `json:"emailVerificationSubject" xml:"EmailVerificationSubject"`
+	IssuerConfiguration         *IssuerConfigurationType         `json:"issuerConfiguration" xml:"IssuerConfiguration"`
+	KeyConfiguration            *KeyConfigurationType            `json:"keyConfiguration" xml:"KeyConfiguration"`
 	LambdaConfig                *LambdaConfigType                `json:"lambdaConfig" xml:"LambdaConfig"`
 	MfaConfiguration            string                           `json:"mfaConfiguration" xml:"MfaConfiguration"`
 	Policies                    *UserPoolPolicyType              `json:"policies" xml:"Policies"`
@@ -1762,19 +2343,20 @@ type UserContextDataType struct {
 }
 
 type UserImportJobType struct {
-	CloudWatchLogsRoleArn string    `json:"cloudWatchLogsRoleArn" xml:"CloudWatchLogsRoleArn"`
-	CompletionDate        time.Time `json:"completionDate" xml:"CompletionDate"`
-	CompletionMessage     string    `json:"completionMessage" xml:"CompletionMessage"`
-	CreationDate          time.Time `json:"creationDate" xml:"CreationDate"`
-	FailedUsers           int64     `json:"failedUsers" xml:"FailedUsers"`
-	ImportedUsers         int64     `json:"importedUsers" xml:"ImportedUsers"`
-	JobId                 string    `json:"jobId" xml:"JobId"`
-	JobName               string    `json:"jobName" xml:"JobName"`
-	PreSignedUrl          string    `json:"preSignedUrl" xml:"PreSignedUrl"`
-	SkippedUsers          int64     `json:"skippedUsers" xml:"SkippedUsers"`
-	StartDate             time.Time `json:"startDate" xml:"StartDate"`
-	Status                string    `json:"status" xml:"Status"`
-	UserPoolId            string    `json:"userPoolId" xml:"UserPoolId"`
+	CloudWatchLogsRoleArn    string    `json:"cloudWatchLogsRoleArn" xml:"CloudWatchLogsRoleArn"`
+	CompletionDate           time.Time `json:"completionDate" xml:"CompletionDate"`
+	CompletionMessage        string    `json:"completionMessage" xml:"CompletionMessage"`
+	CreationDate             time.Time `json:"creationDate" xml:"CreationDate"`
+	FailedUsers              int64     `json:"failedUsers" xml:"FailedUsers"`
+	ImportedUsers            int64     `json:"importedUsers" xml:"ImportedUsers"`
+	JobId                    string    `json:"jobId" xml:"JobId"`
+	JobName                  string    `json:"jobName" xml:"JobName"`
+	PasswordHashingAlgorithm string    `json:"passwordHashingAlgorithm" xml:"PasswordHashingAlgorithm"`
+	PreSignedUrl             string    `json:"preSignedUrl" xml:"PreSignedUrl"`
+	SkippedUsers             int64     `json:"skippedUsers" xml:"SkippedUsers"`
+	StartDate                time.Time `json:"startDate" xml:"StartDate"`
+	Status                   string    `json:"status" xml:"Status"`
+	UserPoolId               string    `json:"userPoolId" xml:"UserPoolId"`
 }
 
 type UserPoolAddOnsType struct {
@@ -1799,6 +2381,8 @@ type UserPoolClientType struct {
 	ClientId                                 string                             `json:"clientId" xml:"ClientId"`
 	ClientName                               string                             `json:"clientName" xml:"ClientName"`
 	ClientSecret                             string                             `json:"clientSecret" xml:"ClientSecret"`
+	ClientSecretArn                          string                             `json:"clientSecretArn" xml:"ClientSecretArn"`
+	ClientType                               string                             `json:"clientType" xml:"ClientType"`
 	CreationDate                             time.Time                          `json:"creationDate" xml:"CreationDate"`
 	DefaultRedirectURI                       string                             `json:"defaultRedirectURI" xml:"DefaultRedirectURI"`
 	EnablePropagateAdditionalUserContextData bool                               `json:"enablePropagateAdditionalUserContextData" xml:"EnablePropagateAdditionalUserContextData"`
@@ -1818,12 +2402,13 @@ type UserPoolClientType struct {
 }
 
 type UserPoolDescriptionType struct {
-	CreationDate     time.Time         `json:"creationDate" xml:"CreationDate"`
-	Id               string            `json:"id" xml:"Id"`
-	LambdaConfig     *LambdaConfigType `json:"lambdaConfig" xml:"LambdaConfig"`
-	LastModifiedDate time.Time         `json:"lastModifiedDate" xml:"LastModifiedDate"`
-	Name             string            `json:"name" xml:"Name"`
-	Status           string            `json:"status" xml:"Status"`
+	CreationDate     time.Time          `json:"creationDate" xml:"CreationDate"`
+	Id               string             `json:"id" xml:"Id"`
+	LambdaConfig     *LambdaConfigType  `json:"lambdaConfig" xml:"LambdaConfig"`
+	LastModifiedDate time.Time          `json:"lastModifiedDate" xml:"LastModifiedDate"`
+	Name             string             `json:"name" xml:"Name"`
+	ReplicaRegions   ReplicaRegionsType `json:"replicaRegions" xml:"ReplicaRegions"`
+	Status           string             `json:"status" xml:"Status"`
 }
 
 type UserPoolPolicyType struct {
@@ -1831,14 +2416,27 @@ type UserPoolPolicyType struct {
 	SignInPolicy   *SignInPolicyType   `json:"signInPolicy" xml:"SignInPolicy"`
 }
 
+type UserPoolReplicaType struct {
+	RegionName  string `json:"regionName" xml:"RegionName"`
+	Role        string `json:"role" xml:"Role"`
+	Status      string `json:"status" xml:"Status"`
+	UserPoolArn string `json:"userPoolArn" xml:"UserPoolArn"`
+}
+
+type UserPoolTokenSessionConfigType struct {
+	MaxPerUser int32 `json:"maxPerUser" xml:"MaxPerUser"`
+}
+
 type UserPoolType struct {
 	AccountRecoverySetting      *AccountRecoverySettingType      `json:"accountRecoverySetting" xml:"AccountRecoverySetting"`
+	AcrConfiguration            AcrConfigurationType             `json:"acrConfiguration" xml:"AcrConfiguration"`
 	AdminCreateUserConfig       *AdminCreateUserConfigType       `json:"adminCreateUserConfig" xml:"AdminCreateUserConfig"`
 	AliasAttributes             AliasAttributesListType          `json:"aliasAttributes" xml:"AliasAttributes"`
 	Arn                         string                           `json:"arn" xml:"Arn"`
 	AutoVerifiedAttributes      VerifiedAttributesListType       `json:"autoVerifiedAttributes" xml:"AutoVerifiedAttributes"`
 	CreationDate                time.Time                        `json:"creationDate" xml:"CreationDate"`
 	CustomDomain                string                           `json:"customDomain" xml:"CustomDomain"`
+	DcrConfiguration            *DcrConfigurationType            `json:"dcrConfiguration" xml:"DcrConfiguration"`
 	DeletionProtection          string                           `json:"deletionProtection" xml:"DeletionProtection"`
 	DeviceConfiguration         *DeviceConfigurationType         `json:"deviceConfiguration" xml:"DeviceConfiguration"`
 	Domain                      string                           `json:"domain" xml:"Domain"`
@@ -1848,6 +2446,8 @@ type UserPoolType struct {
 	EmailVerificationSubject    string                           `json:"emailVerificationSubject" xml:"EmailVerificationSubject"`
 	EstimatedNumberOfUsers      int32                            `json:"estimatedNumberOfUsers" xml:"EstimatedNumberOfUsers"`
 	Id                          string                           `json:"id" xml:"Id"`
+	IssuerConfiguration         *IssuerConfigurationType         `json:"issuerConfiguration" xml:"IssuerConfiguration"`
+	KeyConfiguration            *KeyConfigurationType            `json:"keyConfiguration" xml:"KeyConfiguration"`
 	LambdaConfig                *LambdaConfigType                `json:"lambdaConfig" xml:"LambdaConfig"`
 	LastModifiedDate            time.Time                        `json:"lastModifiedDate" xml:"LastModifiedDate"`
 	MfaConfiguration            string                           `json:"mfaConfiguration" xml:"MfaConfiguration"`
@@ -1913,8 +2513,9 @@ type VerifyUserAttributeResponse struct {
 }
 
 type WebAuthnConfigurationType struct {
-	RelyingPartyId   string `json:"relyingPartyId" xml:"RelyingPartyId"`
-	UserVerification string `json:"userVerification" xml:"UserVerification"`
+	FactorConfiguration string `json:"factorConfiguration" xml:"FactorConfiguration"`
+	RelyingPartyId      string `json:"relyingPartyId" xml:"RelyingPartyId"`
+	UserVerification    string `json:"userVerification" xml:"UserVerification"`
 }
 
 type WebAuthnCredentialDescription struct {
@@ -1924,6 +2525,10 @@ type WebAuthnCredentialDescription struct {
 	CredentialId            string                              `json:"credentialId" xml:"CredentialId"`
 	FriendlyCredentialName  string                              `json:"friendlyCredentialName" xml:"FriendlyCredentialName"`
 	RelyingPartyId          string                              `json:"relyingPartyId" xml:"RelyingPartyId"`
+}
+
+type WebAuthnMfaSettingsType struct {
+	Enabled bool `json:"enabled" xml:"Enabled"`
 }
 
 type AliasAttributesListType []string
@@ -1938,15 +2543,21 @@ type AttributeNameListType []string
 
 type AttributesRequireVerificationBeforeUpdateType []string
 
+type AudienceListType []string
+
 type AuthEventsType []*AuthEventType
 
 type AvailableChallengeListType []string
 
 type BlockedIPRangeListType []string
 
+type CIMDPolicySummaryListType []*CIMDPolicySummaryType
+
 type CallbackURLsListType []string
 
 type ChallengeResponseListType []*ChallengeResponseType
+
+type ClientMetadataURLListType []*ClientMetadataURLType
 
 type ClientPermissionListType []string
 
@@ -1980,15 +2591,27 @@ type LogoutURLsListType []string
 
 type MFAOptionListType []*MFAOptionType
 
+type ManagedLoginBrandingAssociationListType []*ManagedLoginBrandingAssociationType
+
+type ManagedLoginBrandingsDescriptionListType []*ManagedLoginBrandingsDescriptionType
+
 type OAuthFlowsType []string
 
 type ProvidersListType []*ProviderDescription
 
 type RecoveryMechanismsType []*RecoveryOptionType
 
+type ReplicaRegionsType []string
+
+type ResourceListType []string
+
 type ResourceServerScopeListType []*ResourceServerScopeType
 
 type ResourceServersListType []*ResourceServerType
+
+type RestorationListType []*RestorationDescriptionType
+
+type RestorePreviewListType []*RestorePreviewType
 
 type SchemaAttributesListType []*SchemaAttributeType
 
@@ -1996,11 +2619,17 @@ type ScopeListType []string
 
 type SearchedAttributeNamesListType []string
 
+type SessionsListType []*SessionDescriptionType
+
 type SkippedIPRangeListType []string
 
 type SupportedIdentityProvidersListType []string
 
+type TermsAssociationListType []*TermsAssociationType
+
 type TermsDescriptionListType []*TermsDescriptionType
+
+type URLPatternListType []string
 
 type UserImportJobsListType []*UserImportJobType
 
@@ -2009,6 +2638,8 @@ type UserMFASettingListType []string
 type UserPoolClientListType []*UserPoolClientDescription
 
 type UserPoolListType []*UserPoolDescriptionType
+
+type UserPoolReplicaListType []*UserPoolReplicaType
 
 type UserPoolTagsListType []string
 
@@ -2021,6 +2652,10 @@ type VerifiedAttributesListType []string
 type WebAuthnAuthenticatorTransportsList []string
 
 type WebAuthnCredentialDescriptionListType []*WebAuthnCredentialDescription
+
+type AcrConfigurationType map[string]*AcrLevelConfigType
+
+type AcrMappingType map[string]string
 
 type AttributeMappingType map[string]string
 
@@ -2035,6 +2670,8 @@ type ClientMetadataType map[string]string
 type LinksType map[string]string
 
 type ProviderDetailsType map[string]string
+
+type StringToStringMapType map[string]string
 
 type UserPoolTagsType map[string]string
 

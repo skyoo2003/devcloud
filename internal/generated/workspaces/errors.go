@@ -208,6 +208,23 @@ func (e *OperationNotSupportedException) HTTPStatus() int {
 	return 0
 }
 
+// PolicyApplyFailedException is returned with HTTP status 0.
+type PolicyApplyFailedException struct {
+	Message string
+}
+
+func (e *PolicyApplyFailedException) Error() string {
+	return fmt.Sprintf("PolicyApplyFailedException: %s", e.Message)
+}
+
+func (e *PolicyApplyFailedException) ErrorCode() string {
+	return "PolicyApplyFailedException"
+}
+
+func (e *PolicyApplyFailedException) HTTPStatus() int {
+	return 0
+}
+
 // ResourceAlreadyExistsException is returned with HTTP status 0.
 type ResourceAlreadyExistsException struct {
 	Message string
@@ -324,6 +341,40 @@ func (e *ResourceUnavailableException) ErrorCode() string {
 }
 
 func (e *ResourceUnavailableException) HTTPStatus() int {
+	return 0
+}
+
+// ServiceQuotaExceededException is returned with HTTP status 0.
+type ServiceQuotaExceededException struct {
+	Message string
+}
+
+func (e *ServiceQuotaExceededException) Error() string {
+	return fmt.Sprintf("ServiceQuotaExceededException: %s", e.Message)
+}
+
+func (e *ServiceQuotaExceededException) ErrorCode() string {
+	return "ServiceQuotaExceededException"
+}
+
+func (e *ServiceQuotaExceededException) HTTPStatus() int {
+	return 0
+}
+
+// ThrottlingException is returned with HTTP status 0.
+type ThrottlingException struct {
+	Message string
+}
+
+func (e *ThrottlingException) Error() string {
+	return fmt.Sprintf("ThrottlingException: %s", e.Message)
+}
+
+func (e *ThrottlingException) ErrorCode() string {
+	return "ThrottlingException"
+}
+
+func (e *ThrottlingException) HTTPStatus() int {
 	return 0
 }
 

@@ -11,12 +11,24 @@ var ErrNotImplemented = fmt.Errorf("operation not implemented")
 
 type BaseProvider struct{}
 
+func (b *BaseProvider) BatchCreateCertificateAuthorityReplica(ctx context.Context, input *BatchCreateCertificateAuthorityReplicaRequest) (*BatchCreateCertificateAuthorityReplicaResponse, error) {
+	return nil, fmt.Errorf("BatchCreateCertificateAuthorityReplica: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateCertificateAuthority(ctx context.Context, input *CreateCertificateAuthorityRequest) (*CreateCertificateAuthorityResponse, error) {
 	return nil, fmt.Errorf("CreateCertificateAuthority: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) CreateCertificateAuthorityAssociation(ctx context.Context, input *CreateCertificateAuthorityAssociationRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("CreateCertificateAuthorityAssociation: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) CreateCertificateAuthorityAuditReport(ctx context.Context, input *CreateCertificateAuthorityAuditReportRequest) (*CreateCertificateAuthorityAuditReportResponse, error) {
 	return nil, fmt.Errorf("CreateCertificateAuthorityAuditReport: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateCertificateAuthorityReplica(ctx context.Context, input *CreateCertificateAuthorityReplicaRequest) (*CreateCertificateAuthorityReplicaResponse, error) {
+	return nil, fmt.Errorf("CreateCertificateAuthorityReplica: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) CreatePermission(ctx context.Context, input *CreatePermissionRequest) (*SmithyUnit, error) {
@@ -25,6 +37,10 @@ func (b *BaseProvider) CreatePermission(ctx context.Context, input *CreatePermis
 
 func (b *BaseProvider) DeleteCertificateAuthority(ctx context.Context, input *DeleteCertificateAuthorityRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DeleteCertificateAuthority: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteCertificateAuthorityAssociation(ctx context.Context, input *DeleteCertificateAuthorityAssociationRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("DeleteCertificateAuthorityAssociation: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeletePermission(ctx context.Context, input *DeletePermissionRequest) (*SmithyUnit, error) {
@@ -69,6 +85,14 @@ func (b *BaseProvider) IssueCertificate(ctx context.Context, input *IssueCertifi
 
 func (b *BaseProvider) ListCertificateAuthorities(ctx context.Context, input *ListCertificateAuthoritiesRequest) (*ListCertificateAuthoritiesResponse, error) {
 	return nil, fmt.Errorf("ListCertificateAuthorities: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCertificateAuthorityAssociations(ctx context.Context, input *ListCertificateAuthorityAssociationsRequest) (*ListCertificateAuthorityAssociationsResponse, error) {
+	return nil, fmt.Errorf("ListCertificateAuthorityAssociations: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListCertificateAuthorityReplicas(ctx context.Context, input *ListCertificateAuthorityReplicasRequest) (*ListCertificateAuthorityReplicasResponse, error) {
+	return nil, fmt.Errorf("ListCertificateAuthorityReplicas: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListPermissions(ctx context.Context, input *ListPermissionsRequest) (*ListPermissionsResponse, error) {

@@ -15,6 +15,10 @@ func (b *BaseProvider) AcceptDelegationRequest(ctx context.Context, input *Accep
 	return nil, fmt.Errorf("AcceptDelegationRequest: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) AcquireRole(ctx context.Context, input *AcquireRoleRequest) (*AcquireRoleResponse, error) {
+	return nil, fmt.Errorf("AcquireRole: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) AddClientIDToOpenIDConnectProvider(ctx context.Context, input *AddClientIDToOpenIDConnectProviderRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("AddClientIDToOpenIDConnectProvider: %w", ErrNotImplemented)
 }
@@ -105,6 +109,18 @@ func (b *BaseProvider) CreateUser(ctx context.Context, input *CreateUserRequest)
 
 func (b *BaseProvider) CreateVirtualMFADevice(ctx context.Context, input *CreateVirtualMFADeviceRequest) (*CreateVirtualMFADeviceResponse, error) {
 	return nil, fmt.Errorf("CreateVirtualMFADevice: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateWorkloadIdentityProvider(ctx context.Context, input *CreateWorkloadIdentityProviderRequest) (*CreateWorkloadIdentityProviderResponse, error) {
+	return nil, fmt.Errorf("CreateWorkloadIdentityProvider: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateWorkloadIdentityProviderOutboundSigner(ctx context.Context, input *CreateWorkloadIdentityProviderOutboundSignerRequest) (*CreateWorkloadIdentityProviderOutboundSignerResponse, error) {
+	return nil, fmt.Errorf("CreateWorkloadIdentityProviderOutboundSigner: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) CreateWorkloadIdentityTemplate(ctx context.Context, input *CreateWorkloadIdentityTemplateRequest) (*CreateWorkloadIdentityTemplateResponse, error) {
+	return nil, fmt.Errorf("CreateWorkloadIdentityTemplate: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DeactivateMFADevice(ctx context.Context, input *DeactivateMFADeviceRequest) (*SmithyUnit, error) {
@@ -203,6 +219,26 @@ func (b *BaseProvider) DeleteVirtualMFADevice(ctx context.Context, input *Delete
 	return nil, fmt.Errorf("DeleteVirtualMFADevice: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DeleteWorkloadIdentityProvider(ctx context.Context, input *DeleteWorkloadIdentityProviderRequest) (*DeleteWorkloadIdentityProviderResponse, error) {
+	return nil, fmt.Errorf("DeleteWorkloadIdentityProvider: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteWorkloadIdentityProviderOutboundSigner(ctx context.Context, input *DeleteWorkloadIdentityProviderOutboundSignerRequest) (*DeleteWorkloadIdentityProviderOutboundSignerResponse, error) {
+	return nil, fmt.Errorf("DeleteWorkloadIdentityProviderOutboundSigner: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteWorkloadIdentityProviderResourcePolicy(ctx context.Context, input *DeleteWorkloadIdentityProviderResourcePolicyRequest) (*DeleteWorkloadIdentityProviderResourcePolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteWorkloadIdentityProviderResourcePolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteWorkloadIdentityTemplate(ctx context.Context, input *DeleteWorkloadIdentityTemplateRequest) (*DeleteWorkloadIdentityTemplateResponse, error) {
+	return nil, fmt.Errorf("DeleteWorkloadIdentityTemplate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DeleteWorkloadIdentityTemplateAttestationPolicy(ctx context.Context, input *DeleteWorkloadIdentityTemplateAttestationPolicyRequest) (*DeleteWorkloadIdentityTemplateAttestationPolicyResponse, error) {
+	return nil, fmt.Errorf("DeleteWorkloadIdentityTemplateAttestationPolicy: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) DetachGroupPolicy(ctx context.Context, input *DetachGroupPolicyRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DetachGroupPolicy: %w", ErrNotImplemented)
 }
@@ -213,6 +249,10 @@ func (b *BaseProvider) DetachRolePolicy(ctx context.Context, input *DetachRolePo
 
 func (b *BaseProvider) DetachUserPolicy(ctx context.Context, input *DetachUserPolicyRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("DetachUserPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) DisableOrganizationLevelResources(ctx context.Context, input *DisableOrganizationLevelResourcesRequest) (*DisableOrganizationLevelResourcesResponse, error) {
+	return nil, fmt.Errorf("DisableOrganizationLevelResources: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) DisableOrganizationsRootCredentialsManagement(ctx context.Context, input *DisableOrganizationsRootCredentialsManagementRequest) (*DisableOrganizationsRootCredentialsManagementResponse, error) {
@@ -227,8 +267,16 @@ func (b *BaseProvider) DisableOutboundWebIdentityFederation(ctx context.Context,
 	return nil, fmt.Errorf("DisableOutboundWebIdentityFederation: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) DisableWorkloadIdentityProviderOutboundSigner(ctx context.Context, input *DisableWorkloadIdentityProviderOutboundSignerRequest) (*DisableWorkloadIdentityProviderOutboundSignerResponse, error) {
+	return nil, fmt.Errorf("DisableWorkloadIdentityProviderOutboundSigner: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) EnableMFADevice(ctx context.Context, input *EnableMFADeviceRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("EnableMFADevice: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) EnableOrganizationLevelResources(ctx context.Context, input *EnableOrganizationLevelResourcesRequest) (*EnableOrganizationLevelResourcesResponse, error) {
+	return nil, fmt.Errorf("EnableOrganizationLevelResources: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) EnableOrganizationsRootCredentialsManagement(ctx context.Context, input *EnableOrganizationsRootCredentialsManagementRequest) (*EnableOrganizationsRootCredentialsManagementResponse, error) {
@@ -241,6 +289,10 @@ func (b *BaseProvider) EnableOrganizationsRootSessions(ctx context.Context, inpu
 
 func (b *BaseProvider) EnableOutboundWebIdentityFederation(ctx context.Context, input *SmithyUnit) (*EnableOutboundWebIdentityFederationResponse, error) {
 	return nil, fmt.Errorf("EnableOutboundWebIdentityFederation: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) EnableWorkloadIdentityProviderOutboundSigner(ctx context.Context, input *EnableWorkloadIdentityProviderOutboundSignerRequest) (*EnableWorkloadIdentityProviderOutboundSignerResponse, error) {
+	return nil, fmt.Errorf("EnableWorkloadIdentityProviderOutboundSigner: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GenerateCredentialReport(ctx context.Context, input *SmithyUnit) (*GenerateCredentialReportResponse, error) {
@@ -265,6 +317,10 @@ func (b *BaseProvider) GetAccountAuthorizationDetails(ctx context.Context, input
 
 func (b *BaseProvider) GetAccountPasswordPolicy(ctx context.Context, input *SmithyUnit) (*GetAccountPasswordPolicyResponse, error) {
 	return nil, fmt.Errorf("GetAccountPasswordPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetAccountProperties(ctx context.Context, input *GetAccountPropertiesRequest) (*GetAccountPropertiesResponse, error) {
+	return nil, fmt.Errorf("GetAccountProperties: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) GetAccountSummary(ctx context.Context, input *SmithyUnit) (*GetAccountSummaryResponse, error) {
@@ -339,6 +395,10 @@ func (b *BaseProvider) GetRolePolicy(ctx context.Context, input *GetRolePolicyRe
 	return nil, fmt.Errorf("GetRolePolicy: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) GetRoleTemplateVersion(ctx context.Context, input *GetRoleTemplateVersionRequest) (*GetRoleTemplateVersionResponse, error) {
+	return nil, fmt.Errorf("GetRoleTemplateVersion: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) GetSAMLProvider(ctx context.Context, input *GetSAMLProviderRequest) (*GetSAMLProviderResponse, error) {
 	return nil, fmt.Errorf("GetSAMLProvider: %w", ErrNotImplemented)
 }
@@ -369,6 +429,26 @@ func (b *BaseProvider) GetUser(ctx context.Context, input *GetUserRequest) (*Get
 
 func (b *BaseProvider) GetUserPolicy(ctx context.Context, input *GetUserPolicyRequest) (*GetUserPolicyResponse, error) {
 	return nil, fmt.Errorf("GetUserPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetWorkloadIdentityProvider(ctx context.Context, input *GetWorkloadIdentityProviderRequest) (*GetWorkloadIdentityProviderResponse, error) {
+	return nil, fmt.Errorf("GetWorkloadIdentityProvider: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetWorkloadIdentityProviderDeletionStatus(ctx context.Context, input *GetWorkloadIdentityProviderDeletionStatusRequest) (*GetWorkloadIdentityProviderDeletionStatusResponse, error) {
+	return nil, fmt.Errorf("GetWorkloadIdentityProviderDeletionStatus: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetWorkloadIdentityProviderResourcePolicy(ctx context.Context, input *GetWorkloadIdentityProviderResourcePolicyRequest) (*GetWorkloadIdentityProviderResourcePolicyResponse, error) {
+	return nil, fmt.Errorf("GetWorkloadIdentityProviderResourcePolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetWorkloadIdentityTemplate(ctx context.Context, input *GetWorkloadIdentityTemplateRequest) (*GetWorkloadIdentityTemplateResponse, error) {
+	return nil, fmt.Errorf("GetWorkloadIdentityTemplate: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) GetWorkloadIdentityTemplateAttestationPolicy(ctx context.Context, input *GetWorkloadIdentityTemplateAttestationPolicyRequest) (*GetWorkloadIdentityTemplateAttestationPolicyResponse, error) {
+	return nil, fmt.Errorf("GetWorkloadIdentityTemplateAttestationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) ListAccessKeys(ctx context.Context, input *ListAccessKeysRequest) (*ListAccessKeysResponse, error) {
@@ -515,6 +595,30 @@ func (b *BaseProvider) ListVirtualMFADevices(ctx context.Context, input *ListVir
 	return nil, fmt.Errorf("ListVirtualMFADevices: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) ListWorkloadIdentityProviderOutboundSigners(ctx context.Context, input *ListWorkloadIdentityProviderOutboundSignersRequest) (*ListWorkloadIdentityProviderOutboundSignersResponse, error) {
+	return nil, fmt.Errorf("ListWorkloadIdentityProviderOutboundSigners: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListWorkloadIdentityProviderTags(ctx context.Context, input *ListWorkloadIdentityProviderTagsRequest) (*ListWorkloadIdentityProviderTagsResponse, error) {
+	return nil, fmt.Errorf("ListWorkloadIdentityProviderTags: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListWorkloadIdentityProviders(ctx context.Context, input *ListWorkloadIdentityProvidersRequest) (*ListWorkloadIdentityProvidersResponse, error) {
+	return nil, fmt.Errorf("ListWorkloadIdentityProviders: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListWorkloadIdentityTemplateTags(ctx context.Context, input *ListWorkloadIdentityTemplateTagsRequest) (*ListWorkloadIdentityTemplateTagsResponse, error) {
+	return nil, fmt.Errorf("ListWorkloadIdentityTemplateTags: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) ListWorkloadIdentityTemplates(ctx context.Context, input *ListWorkloadIdentityTemplatesRequest) (*ListWorkloadIdentityTemplatesResponse, error) {
+	return nil, fmt.Errorf("ListWorkloadIdentityTemplates: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutAccountProperties(ctx context.Context, input *PutAccountPropertiesRequest) (*PutAccountPropertiesResponse, error) {
+	return nil, fmt.Errorf("PutAccountProperties: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) PutGroupPolicy(ctx context.Context, input *PutGroupPolicyRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("PutGroupPolicy: %w", ErrNotImplemented)
 }
@@ -533,6 +637,14 @@ func (b *BaseProvider) PutUserPermissionsBoundary(ctx context.Context, input *Pu
 
 func (b *BaseProvider) PutUserPolicy(ctx context.Context, input *PutUserPolicyRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("PutUserPolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutWorkloadIdentityProviderResourcePolicy(ctx context.Context, input *PutWorkloadIdentityProviderResourcePolicyRequest) (*PutWorkloadIdentityProviderResourcePolicyResponse, error) {
+	return nil, fmt.Errorf("PutWorkloadIdentityProviderResourcePolicy: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) PutWorkloadIdentityTemplateAttestationPolicy(ctx context.Context, input *PutWorkloadIdentityTemplateAttestationPolicyRequest) (*PutWorkloadIdentityTemplateAttestationPolicyResponse, error) {
+	return nil, fmt.Errorf("PutWorkloadIdentityTemplateAttestationPolicy: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) RejectDelegationRequest(ctx context.Context, input *RejectDelegationRequestRequest) (*SmithyUnit, error) {
@@ -611,6 +723,14 @@ func (b *BaseProvider) TagUser(ctx context.Context, input *TagUserRequest) (*Smi
 	return nil, fmt.Errorf("TagUser: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) TagWorkloadIdentityProvider(ctx context.Context, input *TagWorkloadIdentityProviderRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("TagWorkloadIdentityProvider: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) TagWorkloadIdentityTemplate(ctx context.Context, input *TagWorkloadIdentityTemplateRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("TagWorkloadIdentityTemplate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UntagInstanceProfile(ctx context.Context, input *UntagInstanceProfileRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("UntagInstanceProfile: %w", ErrNotImplemented)
 }
@@ -643,6 +763,14 @@ func (b *BaseProvider) UntagUser(ctx context.Context, input *UntagUserRequest) (
 	return nil, fmt.Errorf("UntagUser: %w", ErrNotImplemented)
 }
 
+func (b *BaseProvider) UntagWorkloadIdentityProvider(ctx context.Context, input *UntagWorkloadIdentityProviderRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UntagWorkloadIdentityProvider: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UntagWorkloadIdentityTemplate(ctx context.Context, input *UntagWorkloadIdentityTemplateRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UntagWorkloadIdentityTemplate: %w", ErrNotImplemented)
+}
+
 func (b *BaseProvider) UpdateAccessKey(ctx context.Context, input *UpdateAccessKeyRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("UpdateAccessKey: %w", ErrNotImplemented)
 }
@@ -665,6 +793,10 @@ func (b *BaseProvider) UpdateGroup(ctx context.Context, input *UpdateGroupReques
 
 func (b *BaseProvider) UpdateLoginProfile(ctx context.Context, input *UpdateLoginProfileRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("UpdateLoginProfile: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateOpenIDConnectProvider(ctx context.Context, input *UpdateOpenIDConnectProviderRequest) (*SmithyUnit, error) {
+	return nil, fmt.Errorf("UpdateOpenIDConnectProvider: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UpdateOpenIDConnectProviderThumbprint(ctx context.Context, input *UpdateOpenIDConnectProviderThumbprintRequest) (*SmithyUnit, error) {
@@ -701,6 +833,10 @@ func (b *BaseProvider) UpdateSigningCertificate(ctx context.Context, input *Upda
 
 func (b *BaseProvider) UpdateUser(ctx context.Context, input *UpdateUserRequest) (*SmithyUnit, error) {
 	return nil, fmt.Errorf("UpdateUser: %w", ErrNotImplemented)
+}
+
+func (b *BaseProvider) UpdateWorkloadIdentityProviderOutboundSigner(ctx context.Context, input *UpdateWorkloadIdentityProviderOutboundSignerRequest) (*UpdateWorkloadIdentityProviderOutboundSignerResponse, error) {
+	return nil, fmt.Errorf("UpdateWorkloadIdentityProviderOutboundSigner: %w", ErrNotImplemented)
 }
 
 func (b *BaseProvider) UploadSSHPublicKey(ctx context.Context, input *UploadSSHPublicKeyRequest) (*UploadSSHPublicKeyResponse, error) {

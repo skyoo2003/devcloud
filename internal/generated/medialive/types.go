@@ -20,8 +20,21 @@ type AacSettings struct {
 
 type AbWatermarkingCustomProfile struct {
 	EmbeddingFrequency float64 `json:"embeddingFrequency" xml:"EmbeddingFrequency"`
+	FrequencyMode      string  `json:"frequencyMode" xml:"FrequencyMode"`
+	InitialOffset      int32   `json:"initialOffset" xml:"InitialOffset"`
 	SceneCut           float64 `json:"sceneCut" xml:"SceneCut"`
 	TargetPsnr         float64 `json:"targetPsnr" xml:"TargetPsnr"`
+}
+
+type AbWatermarkingVmaskProfile struct {
+	EmbeddingFrequency float64 `json:"embeddingFrequency" xml:"EmbeddingFrequency"`
+	FrequencyMode      string  `json:"frequencyMode" xml:"FrequencyMode"`
+	InitialOffset      int32   `json:"initialOffset" xml:"InitialOffset"`
+	Preset             string  `json:"preset" xml:"Preset"`
+	PsnrHf             float64 `json:"psnrHf" xml:"PsnrHf"`
+	PsnrLf             float64 `json:"psnrLf" xml:"PsnrLf"`
+	SceneCut           float64 `json:"sceneCut" xml:"SceneCut"`
+	Strength           float64 `json:"strength" xml:"Strength"`
 }
 
 type Ac3Settings struct {
@@ -106,6 +119,7 @@ type AudioCodecSettings struct {
 }
 
 type AudioDescription struct {
+	AribDynamicAudioTrack      int32                       `json:"aribDynamicAudioTrack" xml:"AribDynamicAudioTrack"`
 	AudioDashRoles             __listOfDashRoleAudio       `json:"audioDashRoles" xml:"AudioDashRoles"`
 	AudioNormalizationSettings *AudioNormalizationSettings `json:"audioNormalizationSettings" xml:"AudioNormalizationSettings"`
 	AudioSelectorName          string                      `json:"audioSelectorName" xml:"AudioSelectorName"`
@@ -204,6 +218,9 @@ type AudioWatermarkSettings struct {
 	NielsenWatermarksSettings *NielsenWatermarksSettings `json:"nielsenWatermarksSettings" xml:"NielsenWatermarksSettings"`
 }
 
+type AutoFilterSettings struct {
+}
+
 type AutomaticInputFailoverSettings struct {
 	ErrorClearTimeMsec int32                     `json:"errorClearTimeMsec" xml:"ErrorClearTimeMsec"`
 	FailoverConditions __listOfFailoverCondition `json:"failoverConditions" xml:"FailoverConditions"`
@@ -219,12 +236,19 @@ type Av1ColorSpaceSettings struct {
 	Rec709Settings                *Rec709Settings                `json:"rec709Settings" xml:"Rec709Settings"`
 }
 
+type Av1FilterSettings struct {
+	AutoFilterSettings       *AutoFilterSettings       `json:"autoFilterSettings" xml:"AutoFilterSettings"`
+	NoneFilterSettings       *NoneFilterSettings       `json:"noneFilterSettings" xml:"NoneFilterSettings"`
+	PerceptualFilterSettings *PerceptualFilterSettings `json:"perceptualFilterSettings" xml:"PerceptualFilterSettings"`
+}
+
 type Av1Settings struct {
 	AfdSignaling           string                  `json:"afdSignaling" xml:"AfdSignaling"`
 	BitDepth               string                  `json:"bitDepth" xml:"BitDepth"`
 	Bitrate                int32                   `json:"bitrate" xml:"Bitrate"`
 	BufSize                int32                   `json:"bufSize" xml:"BufSize"`
 	ColorSpaceSettings     *Av1ColorSpaceSettings  `json:"colorSpaceSettings" xml:"ColorSpaceSettings"`
+	FilterSettings         *Av1FilterSettings      `json:"filterSettings" xml:"FilterSettings"`
 	FixedAfd               string                  `json:"fixedAfd" xml:"FixedAfd"`
 	FramerateDenominator   int32                   `json:"framerateDenominator" xml:"FramerateDenominator"`
 	FramerateNumerator     int32                   `json:"framerateNumerator" xml:"FramerateNumerator"`
@@ -430,6 +454,7 @@ type CaptionSelectorSettings struct {
 	Scte27SourceSettings        *Scte27SourceSettings        `json:"scte27SourceSettings" xml:"Scte27SourceSettings"`
 	SmartSubtitleSourceSettings *SmartSubtitleSourceSettings `json:"smartSubtitleSourceSettings" xml:"SmartSubtitleSourceSettings"`
 	TeletextSourceSettings      *TeletextSourceSettings      `json:"teletextSourceSettings" xml:"TeletextSourceSettings"`
+	WebvttSourceSettings        *WebvttSourceSettings        `json:"webvttSourceSettings" xml:"WebvttSourceSettings"`
 }
 
 type CdiInputSpecification struct {
@@ -437,29 +462,30 @@ type CdiInputSpecification struct {
 }
 
 type Channel struct {
-	AnywhereSettings      *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
-	Arn                   string                         `json:"arn" xml:"Arn"`
-	CdiInputSpecification *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelClass          string                         `json:"channelClass" xml:"ChannelClass"`
-	ChannelEngineVersion  *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelSecurityGroups __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
-	EgressEndpoints       __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
-	EncoderSettings       *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
-	Id                    string                         `json:"id" xml:"Id"`
-	InferenceSettings     *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                         `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
-	Name                  string                         `json:"name" xml:"Name"`
-	PipelineDetails       __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
-	PipelinesRunningCount int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
-	RoleArn               string                         `json:"roleArn" xml:"RoleArn"`
-	State                 string                         `json:"state" xml:"State"`
-	Tags                  Tags                           `json:"tags" xml:"Tags"`
-	Vpc                   *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
+	AnywhereSettings         *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
+	Arn                      string                         `json:"arn" xml:"Arn"`
+	CdiInputSpecification    *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelClass             string                         `json:"channelClass" xml:"ChannelClass"`
+	ChannelEngineVersion     *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelSecurityGroups    __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
+	EgressEndpoints          __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
+	EncoderSettings          *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
+	Id                       string                         `json:"id" xml:"Id"`
+	InferenceSettings        *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification      `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                         `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
+	Name                     string                         `json:"name" xml:"Name"`
+	PipelineDetails          __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
+	PipelinesRunningCount    int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
+	RoleArn                  string                         `json:"roleArn" xml:"RoleArn"`
+	State                    string                         `json:"state" xml:"State"`
+	Tags                     Tags                           `json:"tags" xml:"Tags"`
+	Vpc                      *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
 }
 
 type ChannelAlert struct {
@@ -498,6 +524,7 @@ type ChannelSummary struct {
 	InferenceSettings         *DescribeInferenceSettings           `json:"inferenceSettings" xml:"InferenceSettings"`
 	InputAttachments          __listOfInputAttachment              `json:"inputAttachments" xml:"InputAttachments"`
 	InputSpecification        *InputSpecification                  `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification  *JpegXsInputSpecification            `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
 	LinkedChannelSettings     *DescribeLinkedChannelSettings       `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
 	LogLevel                  string                               `json:"logLevel" xml:"LogLevel"`
 	Maintenance               *MaintenanceStatus                   `json:"maintenance" xml:"Maintenance"`
@@ -582,6 +609,7 @@ type CmafIngestAbWatermarkerIrdetoSettings struct {
 	OperatorId                                  int32                        `json:"operatorId" xml:"OperatorId"`
 	PolyPeriod                                  int32                        `json:"polyPeriod" xml:"PolyPeriod"`
 	Profile                                     string                       `json:"profile" xml:"Profile"`
+	VmaskProfile                                *AbWatermarkingVmaskProfile  `json:"vmaskProfile" xml:"VmaskProfile"`
 	WatermarkIdLength                           string                       `json:"watermarkIdLength" xml:"WatermarkIdLength"`
 }
 
@@ -651,26 +679,27 @@ type CreateChannelPlacementGroupResponse struct {
 }
 
 type CreateChannelRequest struct {
-	AnywhereSettings      *AnywhereSettings            `json:"anywhereSettings" xml:"AnywhereSettings"`
-	CdiInputSpecification *CdiInputSpecification       `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelClass          string                       `json:"channelClass" xml:"ChannelClass"`
-	ChannelEngineVersion  *ChannelEngineVersionRequest `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelSecurityGroups __listOf__string             `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination    `json:"destinations" xml:"Destinations"`
-	DryRun                bool                         `json:"dryRun" xml:"DryRun"`
-	EncoderSettings       *EncoderSettings             `json:"encoderSettings" xml:"EncoderSettings"`
-	InferenceSettings     *InferenceSettings           `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment      `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification          `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *LinkedChannelSettings       `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                       `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceCreateSettings   `json:"maintenance" xml:"Maintenance"`
-	Name                  string                       `json:"name" xml:"Name"`
-	RequestId             string                       `json:"requestId" xml:"RequestId"`
-	Reserved              string                       `json:"reserved" xml:"Reserved"`
-	RoleArn               string                       `json:"roleArn" xml:"RoleArn"`
-	Tags                  Tags                         `json:"tags" xml:"Tags"`
-	Vpc                   *VpcOutputSettings           `json:"vpc" xml:"Vpc"`
+	AnywhereSettings         *AnywhereSettings            `json:"anywhereSettings" xml:"AnywhereSettings"`
+	CdiInputSpecification    *CdiInputSpecification       `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelClass             string                       `json:"channelClass" xml:"ChannelClass"`
+	ChannelEngineVersion     *ChannelEngineVersionRequest `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelSecurityGroups    __listOf__string             `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination    `json:"destinations" xml:"Destinations"`
+	DryRun                   bool                         `json:"dryRun" xml:"DryRun"`
+	EncoderSettings          *EncoderSettings             `json:"encoderSettings" xml:"EncoderSettings"`
+	InferenceSettings        *InferenceSettings           `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment      `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification          `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification    `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *LinkedChannelSettings       `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                       `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceCreateSettings   `json:"maintenance" xml:"Maintenance"`
+	Name                     string                       `json:"name" xml:"Name"`
+	RequestId                string                       `json:"requestId" xml:"RequestId"`
+	Reserved                 string                       `json:"reserved" xml:"Reserved"`
+	RoleArn                  string                       `json:"roleArn" xml:"RoleArn"`
+	Tags                     Tags                         `json:"tags" xml:"Tags"`
+	Vpc                      *VpcOutputSettings           `json:"vpc" xml:"Vpc"`
 }
 
 type CreateChannelResponse struct {
@@ -979,29 +1008,30 @@ type DeleteChannelRequest struct {
 }
 
 type DeleteChannelResponse struct {
-	AnywhereSettings      *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
-	Arn                   string                         `json:"arn" xml:"Arn"`
-	CdiInputSpecification *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelClass          string                         `json:"channelClass" xml:"ChannelClass"`
-	ChannelEngineVersion  *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelSecurityGroups __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
-	EgressEndpoints       __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
-	EncoderSettings       *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
-	Id                    string                         `json:"id" xml:"Id"`
-	InferenceSettings     *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                         `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
-	Name                  string                         `json:"name" xml:"Name"`
-	PipelineDetails       __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
-	PipelinesRunningCount int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
-	RoleArn               string                         `json:"roleArn" xml:"RoleArn"`
-	State                 string                         `json:"state" xml:"State"`
-	Tags                  Tags                           `json:"tags" xml:"Tags"`
-	Vpc                   *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
+	AnywhereSettings         *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
+	Arn                      string                         `json:"arn" xml:"Arn"`
+	CdiInputSpecification    *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelClass             string                         `json:"channelClass" xml:"ChannelClass"`
+	ChannelEngineVersion     *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelSecurityGroups    __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
+	EgressEndpoints          __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
+	EncoderSettings          *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
+	Id                       string                         `json:"id" xml:"Id"`
+	InferenceSettings        *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification      `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                         `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
+	Name                     string                         `json:"name" xml:"Name"`
+	PipelineDetails          __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
+	PipelinesRunningCount    int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
+	RoleArn                  string                         `json:"roleArn" xml:"RoleArn"`
+	State                    string                         `json:"state" xml:"State"`
+	Tags                     Tags                           `json:"tags" xml:"Tags"`
+	Vpc                      *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
 }
 
 type DeleteCloudWatchAlarmTemplateGroupRequest struct {
@@ -1204,29 +1234,30 @@ type DescribeChannelRequest struct {
 }
 
 type DescribeChannelResponse struct {
-	AnywhereSettings      *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
-	Arn                   string                         `json:"arn" xml:"Arn"`
-	CdiInputSpecification *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelClass          string                         `json:"channelClass" xml:"ChannelClass"`
-	ChannelEngineVersion  *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelSecurityGroups __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
-	EgressEndpoints       __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
-	EncoderSettings       *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
-	Id                    string                         `json:"id" xml:"Id"`
-	InferenceSettings     *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                         `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
-	Name                  string                         `json:"name" xml:"Name"`
-	PipelineDetails       __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
-	PipelinesRunningCount int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
-	RoleArn               string                         `json:"roleArn" xml:"RoleArn"`
-	State                 string                         `json:"state" xml:"State"`
-	Tags                  Tags                           `json:"tags" xml:"Tags"`
-	Vpc                   *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
+	AnywhereSettings         *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
+	Arn                      string                         `json:"arn" xml:"Arn"`
+	CdiInputSpecification    *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelClass             string                         `json:"channelClass" xml:"ChannelClass"`
+	ChannelEngineVersion     *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelSecurityGroups    __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
+	EgressEndpoints          __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
+	EncoderSettings          *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
+	Id                       string                         `json:"id" xml:"Id"`
+	InferenceSettings        *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification      `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                         `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
+	Name                     string                         `json:"name" xml:"Name"`
+	PipelineDetails          __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
+	PipelinesRunningCount    int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
+	RoleArn                  string                         `json:"roleArn" xml:"RoleArn"`
+	State                    string                         `json:"state" xml:"State"`
+	Tags                     Tags                           `json:"tags" xml:"Tags"`
+	Vpc                      *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
 }
 
 type DescribeClusterRequest struct {
@@ -1261,8 +1292,9 @@ type DescribeFollowerChannelSettings struct {
 }
 
 type DescribeInferenceSettings struct {
-	AudioFeedInputs __listOfAudioFeedInput `json:"audioFeedInputs" xml:"AudioFeedInputs"`
-	FeedArn         string                 `json:"feedArn" xml:"FeedArn"`
+	AudioFeedInputs   __listOfAudioFeedInput   `json:"audioFeedInputs" xml:"AudioFeedInputs"`
+	EnrichmentMethods __listOfEnrichmentMethod `json:"enrichmentMethods" xml:"EnrichmentMethods"`
+	FeedArn           string                   `json:"feedArn" xml:"FeedArn"`
 }
 
 type DescribeInputDeviceRequest struct {
@@ -1522,6 +1554,9 @@ type DisabledLockingSettings struct {
 type DolbyVision81Settings struct {
 }
 
+type DolbyVision84Settings struct {
+}
+
 type DvbNitSettings struct {
 	NetworkId   int32  `json:"networkId" xml:"NetworkId"`
 	NetworkName string `json:"networkName" xml:"NetworkName"`
@@ -1607,7 +1642,15 @@ type EbuTtDDestinationSettings struct {
 	StyleControl      string `json:"styleControl" xml:"StyleControl"`
 }
 
+type EmbeddedCaptionPositionSettings struct {
+	YPositionLine int32 `json:"yPositionLine" xml:"YPositionLine"`
+}
+
 type EmbeddedDestinationSettings struct {
+	CaptionServiceChannel int32                            `json:"captionServiceChannel" xml:"CaptionServiceChannel"`
+	EmbeddedMode          string                           `json:"embeddedMode" xml:"EmbeddedMode"`
+	Position              *EmbeddedCaptionPositionSettings `json:"position" xml:"Position"`
+	StyleControl          string                           `json:"styleControl" xml:"StyleControl"`
 }
 
 type EmbeddedPlusScte20DestinationSettings struct {
@@ -1857,60 +1900,65 @@ type H264ColorSpaceSettings struct {
 }
 
 type H264FilterSettings struct {
+	AutoFilterSettings               *AutoFilterSettings               `json:"autoFilterSettings" xml:"AutoFilterSettings"`
 	BandwidthReductionFilterSettings *BandwidthReductionFilterSettings `json:"bandwidthReductionFilterSettings" xml:"BandwidthReductionFilterSettings"`
+	NoneFilterSettings               *NoneFilterSettings               `json:"noneFilterSettings" xml:"NoneFilterSettings"`
+	PerceptualFilterSettings         *PerceptualFilterSettings         `json:"perceptualFilterSettings" xml:"PerceptualFilterSettings"`
 	TemporalFilterSettings           *TemporalFilterSettings           `json:"temporalFilterSettings" xml:"TemporalFilterSettings"`
 }
 
 type H264Settings struct {
-	AdaptiveQuantization   string                  `json:"adaptiveQuantization" xml:"AdaptiveQuantization"`
-	AfdSignaling           string                  `json:"afdSignaling" xml:"AfdSignaling"`
-	Bitrate                int32                   `json:"bitrate" xml:"Bitrate"`
-	BufFillPct             int32                   `json:"bufFillPct" xml:"BufFillPct"`
-	BufSize                int32                   `json:"bufSize" xml:"BufSize"`
-	ColorMetadata          string                  `json:"colorMetadata" xml:"ColorMetadata"`
-	ColorSpaceSettings     *H264ColorSpaceSettings `json:"colorSpaceSettings" xml:"ColorSpaceSettings"`
-	EntropyEncoding        string                  `json:"entropyEncoding" xml:"EntropyEncoding"`
-	FilterSettings         *H264FilterSettings     `json:"filterSettings" xml:"FilterSettings"`
-	FixedAfd               string                  `json:"fixedAfd" xml:"FixedAfd"`
-	FlickerAq              string                  `json:"flickerAq" xml:"FlickerAq"`
-	ForceFieldPictures     string                  `json:"forceFieldPictures" xml:"ForceFieldPictures"`
-	FramerateControl       string                  `json:"framerateControl" xml:"FramerateControl"`
-	FramerateDenominator   int32                   `json:"framerateDenominator" xml:"FramerateDenominator"`
-	FramerateNumerator     int32                   `json:"framerateNumerator" xml:"FramerateNumerator"`
-	GopBReference          string                  `json:"gopBReference" xml:"GopBReference"`
-	GopClosedCadence       int32                   `json:"gopClosedCadence" xml:"GopClosedCadence"`
-	GopNumBFrames          int32                   `json:"gopNumBFrames" xml:"GopNumBFrames"`
-	GopSize                float64                 `json:"gopSize" xml:"GopSize"`
-	GopSizeUnits           string                  `json:"gopSizeUnits" xml:"GopSizeUnits"`
-	Level                  string                  `json:"level" xml:"Level"`
-	LookAheadRateControl   string                  `json:"lookAheadRateControl" xml:"LookAheadRateControl"`
-	MaxBitrate             int32                   `json:"maxBitrate" xml:"MaxBitrate"`
-	MinBitrate             int32                   `json:"minBitrate" xml:"MinBitrate"`
-	MinIInterval           int32                   `json:"minIInterval" xml:"MinIInterval"`
-	MinQp                  int32                   `json:"minQp" xml:"MinQp"`
-	NumRefFrames           int32                   `json:"numRefFrames" xml:"NumRefFrames"`
-	ParControl             string                  `json:"parControl" xml:"ParControl"`
-	ParDenominator         int32                   `json:"parDenominator" xml:"ParDenominator"`
-	ParNumerator           int32                   `json:"parNumerator" xml:"ParNumerator"`
-	Profile                string                  `json:"profile" xml:"Profile"`
-	QualityLevel           string                  `json:"qualityLevel" xml:"QualityLevel"`
-	QvbrQualityLevel       int32                   `json:"qvbrQualityLevel" xml:"QvbrQualityLevel"`
-	RateControlMode        string                  `json:"rateControlMode" xml:"RateControlMode"`
-	ScanType               string                  `json:"scanType" xml:"ScanType"`
-	SceneChangeDetect      string                  `json:"sceneChangeDetect" xml:"SceneChangeDetect"`
-	Slices                 int32                   `json:"slices" xml:"Slices"`
-	Softness               int32                   `json:"softness" xml:"Softness"`
-	SpatialAq              string                  `json:"spatialAq" xml:"SpatialAq"`
-	SubgopLength           string                  `json:"subgopLength" xml:"SubgopLength"`
-	Syntax                 string                  `json:"syntax" xml:"Syntax"`
-	TemporalAq             string                  `json:"temporalAq" xml:"TemporalAq"`
-	TimecodeBurninSettings *TimecodeBurninSettings `json:"timecodeBurninSettings" xml:"TimecodeBurninSettings"`
-	TimecodeInsertion      string                  `json:"timecodeInsertion" xml:"TimecodeInsertion"`
+	AdaptiveQuantization            string                  `json:"adaptiveQuantization" xml:"AdaptiveQuantization"`
+	AfdSignaling                    string                  `json:"afdSignaling" xml:"AfdSignaling"`
+	AllowExplicitWeightedPrediction string                  `json:"allowExplicitWeightedPrediction" xml:"AllowExplicitWeightedPrediction"`
+	Bitrate                         int32                   `json:"bitrate" xml:"Bitrate"`
+	BufFillPct                      int32                   `json:"bufFillPct" xml:"BufFillPct"`
+	BufSize                         int32                   `json:"bufSize" xml:"BufSize"`
+	ColorMetadata                   string                  `json:"colorMetadata" xml:"ColorMetadata"`
+	ColorSpaceSettings              *H264ColorSpaceSettings `json:"colorSpaceSettings" xml:"ColorSpaceSettings"`
+	EntropyEncoding                 string                  `json:"entropyEncoding" xml:"EntropyEncoding"`
+	FilterSettings                  *H264FilterSettings     `json:"filterSettings" xml:"FilterSettings"`
+	FixedAfd                        string                  `json:"fixedAfd" xml:"FixedAfd"`
+	FlickerAq                       string                  `json:"flickerAq" xml:"FlickerAq"`
+	ForceFieldPictures              string                  `json:"forceFieldPictures" xml:"ForceFieldPictures"`
+	FramerateControl                string                  `json:"framerateControl" xml:"FramerateControl"`
+	FramerateDenominator            int32                   `json:"framerateDenominator" xml:"FramerateDenominator"`
+	FramerateNumerator              int32                   `json:"framerateNumerator" xml:"FramerateNumerator"`
+	GopBReference                   string                  `json:"gopBReference" xml:"GopBReference"`
+	GopClosedCadence                int32                   `json:"gopClosedCadence" xml:"GopClosedCadence"`
+	GopNumBFrames                   int32                   `json:"gopNumBFrames" xml:"GopNumBFrames"`
+	GopSize                         float64                 `json:"gopSize" xml:"GopSize"`
+	GopSizeUnits                    string                  `json:"gopSizeUnits" xml:"GopSizeUnits"`
+	Level                           string                  `json:"level" xml:"Level"`
+	LookAheadRateControl            string                  `json:"lookAheadRateControl" xml:"LookAheadRateControl"`
+	MaxBitrate                      int32                   `json:"maxBitrate" xml:"MaxBitrate"`
+	MinBitrate                      int32                   `json:"minBitrate" xml:"MinBitrate"`
+	MinIInterval                    int32                   `json:"minIInterval" xml:"MinIInterval"`
+	MinQp                           int32                   `json:"minQp" xml:"MinQp"`
+	NumRefFrames                    int32                   `json:"numRefFrames" xml:"NumRefFrames"`
+	ParControl                      string                  `json:"parControl" xml:"ParControl"`
+	ParDenominator                  int32                   `json:"parDenominator" xml:"ParDenominator"`
+	ParNumerator                    int32                   `json:"parNumerator" xml:"ParNumerator"`
+	Profile                         string                  `json:"profile" xml:"Profile"`
+	QualityLevel                    string                  `json:"qualityLevel" xml:"QualityLevel"`
+	QvbrQualityLevel                int32                   `json:"qvbrQualityLevel" xml:"QvbrQualityLevel"`
+	RateControlMode                 string                  `json:"rateControlMode" xml:"RateControlMode"`
+	ScanType                        string                  `json:"scanType" xml:"ScanType"`
+	SceneChangeDetect               string                  `json:"sceneChangeDetect" xml:"SceneChangeDetect"`
+	Slices                          int32                   `json:"slices" xml:"Slices"`
+	Softness                        int32                   `json:"softness" xml:"Softness"`
+	SpatialAq                       string                  `json:"spatialAq" xml:"SpatialAq"`
+	SubgopLength                    string                  `json:"subgopLength" xml:"SubgopLength"`
+	Syntax                          string                  `json:"syntax" xml:"Syntax"`
+	TemporalAq                      string                  `json:"temporalAq" xml:"TemporalAq"`
+	TimecodeBurninSettings          *TimecodeBurninSettings `json:"timecodeBurninSettings" xml:"TimecodeBurninSettings"`
+	TimecodeInsertion               string                  `json:"timecodeInsertion" xml:"TimecodeInsertion"`
 }
 
 type H265ColorSpaceSettings struct {
 	ColorSpacePassthroughSettings *ColorSpacePassthroughSettings `json:"colorSpacePassthroughSettings" xml:"ColorSpacePassthroughSettings"`
 	DolbyVision81Settings         *DolbyVision81Settings         `json:"dolbyVision81Settings" xml:"DolbyVision81Settings"`
+	DolbyVision84Settings         *DolbyVision84Settings         `json:"dolbyVision84Settings" xml:"DolbyVision84Settings"`
 	Hdr10Settings                 *Hdr10Settings                 `json:"hdr10Settings" xml:"Hdr10Settings"`
 	Hlg2020Settings               *Hlg2020Settings               `json:"hlg2020Settings" xml:"Hlg2020Settings"`
 	Rec601Settings                *Rec601Settings                `json:"rec601Settings" xml:"Rec601Settings"`
@@ -1918,7 +1966,10 @@ type H265ColorSpaceSettings struct {
 }
 
 type H265FilterSettings struct {
+	AutoFilterSettings               *AutoFilterSettings               `json:"autoFilterSettings" xml:"AutoFilterSettings"`
 	BandwidthReductionFilterSettings *BandwidthReductionFilterSettings `json:"bandwidthReductionFilterSettings" xml:"BandwidthReductionFilterSettings"`
+	NoneFilterSettings               *NoneFilterSettings               `json:"noneFilterSettings" xml:"NoneFilterSettings"`
+	PerceptualFilterSettings         *PerceptualFilterSettings         `json:"perceptualFilterSettings" xml:"PerceptualFilterSettings"`
 	TemporalFilterSettings           *TemporalFilterSettings           `json:"temporalFilterSettings" xml:"TemporalFilterSettings"`
 }
 
@@ -2109,8 +2160,9 @@ type ImmediateModeScheduleActionStartSettings struct {
 }
 
 type InferenceSettings struct {
-	AudioFeedInputs __listOfAudioFeedInput `json:"audioFeedInputs" xml:"AudioFeedInputs"`
-	FeedArn         string                 `json:"feedArn" xml:"FeedArn"`
+	AudioFeedInputs   __listOfAudioFeedInput   `json:"audioFeedInputs" xml:"AudioFeedInputs"`
+	EnrichmentMethods __listOfEnrichmentMethod `json:"enrichmentMethods" xml:"EnrichmentMethods"`
+	FeedArn           string                   `json:"feedArn" xml:"FeedArn"`
 }
 
 type Input struct {
@@ -2400,6 +2452,12 @@ type IpPoolCreateRequest struct {
 
 type IpPoolUpdateRequest struct {
 	Cidr string `json:"cidr" xml:"Cidr"`
+}
+
+type JpegXsInputSpecification struct {
+	Codec          string `json:"codec" xml:"Codec"`
+	MaximumBitrate string `json:"maximumBitrate" xml:"MaximumBitrate"`
+	Resolution     string `json:"resolution" xml:"Resolution"`
 }
 
 type KeyProviderSettings struct {
@@ -2840,19 +2898,22 @@ type MediaPackageV2AbWatermarkerIrdetoSettings struct {
 	OperatorId                                  int32                        `json:"operatorId" xml:"OperatorId"`
 	PolyPeriod                                  int32                        `json:"polyPeriod" xml:"PolyPeriod"`
 	Profile                                     string                       `json:"profile" xml:"Profile"`
+	VmaskProfile                                *AbWatermarkingVmaskProfile  `json:"vmaskProfile" xml:"VmaskProfile"`
 	WatermarkIdLength                           string                       `json:"watermarkIdLength" xml:"WatermarkIdLength"`
 }
 
 type MediaPackageV2DestinationSettings struct {
-	AudioGroupId       string `json:"audioGroupId" xml:"AudioGroupId"`
-	AudioRenditionSets string `json:"audioRenditionSets" xml:"AudioRenditionSets"`
-	HlsAutoSelect      string `json:"hlsAutoSelect" xml:"HlsAutoSelect"`
-	HlsDefault         string `json:"hlsDefault" xml:"HlsDefault"`
+	AudioGroupId       string              `json:"audioGroupId" xml:"AudioGroupId"`
+	AudioRenditionSets string              `json:"audioRenditionSets" xml:"AudioRenditionSets"`
+	HlsAutoSelect      string              `json:"hlsAutoSelect" xml:"HlsAutoSelect"`
+	HlsDefault         string              `json:"hlsDefault" xml:"HlsDefault"`
+	OutputUsage        __listOfOutputUsage `json:"outputUsage" xml:"OutputUsage"`
 }
 
 type MediaPackageV2GroupSettings struct {
 	AdditionalDestinations   __listOfMediaPackageAdditionalDestinations `json:"additionalDestinations" xml:"AdditionalDestinations"`
 	CaptionLanguageMappings  __listOfCaptionLanguageMapping             `json:"captionLanguageMappings" xml:"CaptionLanguageMappings"`
+	CaptionLanguageSetting   string                                     `json:"captionLanguageSetting" xml:"CaptionLanguageSetting"`
 	Id3Behavior              string                                     `json:"id3Behavior" xml:"Id3Behavior"`
 	KlvBehavior              string                                     `json:"klvBehavior" xml:"KlvBehavior"`
 	NielsenId3Behavior       string                                     `json:"nielsenId3Behavior" xml:"NielsenId3Behavior"`
@@ -2887,18 +2948,32 @@ type MonitorDeployment struct {
 }
 
 type MotionGraphicsActivateScheduleActionSettings struct {
-	Duration      int64  `json:"duration" xml:"Duration"`
-	PasswordParam string `json:"passwordParam" xml:"PasswordParam"`
-	Url           string `json:"url" xml:"Url"`
-	Username      string `json:"username" xml:"Username"`
+	Duration      int64                                         `json:"duration" xml:"Duration"`
+	Overlays      __listOfMotionGraphicsOverlayActivateSettings `json:"overlays" xml:"Overlays"`
+	PasswordParam string                                        `json:"passwordParam" xml:"PasswordParam"`
+	Url           string                                        `json:"url" xml:"Url"`
+	Username      string                                        `json:"username" xml:"Username"`
 }
 
 type MotionGraphicsConfiguration struct {
-	MotionGraphicsInsertion string                  `json:"motionGraphicsInsertion" xml:"MotionGraphicsInsertion"`
-	MotionGraphicsSettings  *MotionGraphicsSettings `json:"motionGraphicsSettings" xml:"MotionGraphicsSettings"`
+	MotionGraphicsInsertion string                        `json:"motionGraphicsInsertion" xml:"MotionGraphicsInsertion"`
+	MotionGraphicsOverlays  __listOfMotionGraphicsOverlay `json:"motionGraphicsOverlays" xml:"MotionGraphicsOverlays"`
+	MotionGraphicsSettings  *MotionGraphicsSettings       `json:"motionGraphicsSettings" xml:"MotionGraphicsSettings"`
 }
 
 type MotionGraphicsDeactivateScheduleActionSettings struct {
+}
+
+type MotionGraphicsOverlay struct {
+	Name                  string           `json:"name" xml:"Name"`
+	VideoDescriptionNames __listOf__string `json:"videoDescriptionNames" xml:"VideoDescriptionNames"`
+}
+
+type MotionGraphicsOverlayActivateSettings struct {
+	Name          string `json:"name" xml:"Name"`
+	PasswordParam string `json:"passwordParam" xml:"PasswordParam"`
+	Url           string `json:"url" xml:"Url"`
+	Username      string `json:"username" xml:"Username"`
 }
 
 type MotionGraphicsSettings struct {
@@ -2979,18 +3054,24 @@ type MulticastSettingsUpdateRequest struct {
 }
 
 type MulticastSource struct {
-	SourceIp string `json:"sourceIp" xml:"SourceIp"`
-	Url      string `json:"url" xml:"Url"`
+	SecondarySourceIp string `json:"secondarySourceIp" xml:"SecondarySourceIp"`
+	SecondaryUrl      string `json:"secondaryUrl" xml:"SecondaryUrl"`
+	SourceIp          string `json:"sourceIp" xml:"SourceIp"`
+	Url               string `json:"url" xml:"Url"`
 }
 
 type MulticastSourceCreateRequest struct {
-	SourceIp string `json:"sourceIp" xml:"SourceIp"`
-	Url      string `json:"url" xml:"Url"`
+	SecondarySourceIp string `json:"secondarySourceIp" xml:"SecondarySourceIp"`
+	SecondaryUrl      string `json:"secondaryUrl" xml:"SecondaryUrl"`
+	SourceIp          string `json:"sourceIp" xml:"SourceIp"`
+	Url               string `json:"url" xml:"Url"`
 }
 
 type MulticastSourceUpdateRequest struct {
-	SourceIp string `json:"sourceIp" xml:"SourceIp"`
-	Url      string `json:"url" xml:"Url"`
+	SecondarySourceIp string `json:"secondarySourceIp" xml:"SecondarySourceIp"`
+	SecondaryUrl      string `json:"secondaryUrl" xml:"SecondaryUrl"`
+	SourceIp          string `json:"sourceIp" xml:"SourceIp"`
+	Url               string `json:"url" xml:"Url"`
 }
 
 type Multiplex struct {
@@ -3191,6 +3272,9 @@ type NodeInterfaceMappingCreateRequest struct {
 	PhysicalInterfaceName string `json:"physicalInterfaceName" xml:"PhysicalInterfaceName"`
 }
 
+type NoneFilterSettings struct {
+}
+
 type Offering struct {
 	Arn                   string                            `json:"arn" xml:"Arn"`
 	CurrencyCode          string                            `json:"currencyCode" xml:"CurrencyCode"`
@@ -3280,6 +3364,10 @@ type PassThroughSettings struct {
 
 type PauseStateScheduleActionSettings struct {
 	Pipelines __listOfPipelinePauseStateSettings `json:"pipelines" xml:"Pipelines"`
+}
+
+type PerceptualFilterSettings struct {
+	Strength string `json:"strength" xml:"Strength"`
 }
 
 type PipelineDetail struct {
@@ -3393,30 +3481,31 @@ type RestartChannelPipelinesRequest struct {
 }
 
 type RestartChannelPipelinesResponse struct {
-	AnywhereSettings      *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
-	Arn                   string                         `json:"arn" xml:"Arn"`
-	CdiInputSpecification *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelClass          string                         `json:"channelClass" xml:"ChannelClass"`
-	ChannelEngineVersion  *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelSecurityGroups __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
-	EgressEndpoints       __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
-	EncoderSettings       *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
-	Id                    string                         `json:"id" xml:"Id"`
-	InferenceSettings     *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                         `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
-	MaintenanceStatus     string                         `json:"maintenanceStatus" xml:"MaintenanceStatus"`
-	Name                  string                         `json:"name" xml:"Name"`
-	PipelineDetails       __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
-	PipelinesRunningCount int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
-	RoleArn               string                         `json:"roleArn" xml:"RoleArn"`
-	State                 string                         `json:"state" xml:"State"`
-	Tags                  Tags                           `json:"tags" xml:"Tags"`
-	Vpc                   *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
+	AnywhereSettings         *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
+	Arn                      string                         `json:"arn" xml:"Arn"`
+	CdiInputSpecification    *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelClass             string                         `json:"channelClass" xml:"ChannelClass"`
+	ChannelEngineVersion     *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelSecurityGroups    __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
+	EgressEndpoints          __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
+	EncoderSettings          *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
+	Id                       string                         `json:"id" xml:"Id"`
+	InferenceSettings        *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification      `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                         `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
+	MaintenanceStatus        string                         `json:"maintenanceStatus" xml:"MaintenanceStatus"`
+	Name                     string                         `json:"name" xml:"Name"`
+	PipelineDetails          __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
+	PipelinesRunningCount    int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
+	RoleArn                  string                         `json:"roleArn" xml:"RoleArn"`
+	State                    string                         `json:"state" xml:"State"`
+	Tags                     Tags                           `json:"tags" xml:"Tags"`
+	Vpc                      *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
 }
 
 type Route struct {
@@ -3744,29 +3833,30 @@ type StartChannelRequest struct {
 }
 
 type StartChannelResponse struct {
-	AnywhereSettings      *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
-	Arn                   string                         `json:"arn" xml:"Arn"`
-	CdiInputSpecification *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelClass          string                         `json:"channelClass" xml:"ChannelClass"`
-	ChannelEngineVersion  *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelSecurityGroups __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
-	EgressEndpoints       __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
-	EncoderSettings       *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
-	Id                    string                         `json:"id" xml:"Id"`
-	InferenceSettings     *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                         `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
-	Name                  string                         `json:"name" xml:"Name"`
-	PipelineDetails       __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
-	PipelinesRunningCount int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
-	RoleArn               string                         `json:"roleArn" xml:"RoleArn"`
-	State                 string                         `json:"state" xml:"State"`
-	Tags                  Tags                           `json:"tags" xml:"Tags"`
-	Vpc                   *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
+	AnywhereSettings         *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
+	Arn                      string                         `json:"arn" xml:"Arn"`
+	CdiInputSpecification    *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelClass             string                         `json:"channelClass" xml:"ChannelClass"`
+	ChannelEngineVersion     *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelSecurityGroups    __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
+	EgressEndpoints          __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
+	EncoderSettings          *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
+	Id                       string                         `json:"id" xml:"Id"`
+	InferenceSettings        *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification      `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                         `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
+	Name                     string                         `json:"name" xml:"Name"`
+	PipelineDetails          __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
+	PipelinesRunningCount    int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
+	RoleArn                  string                         `json:"roleArn" xml:"RoleArn"`
+	State                    string                         `json:"state" xml:"State"`
+	Tags                     Tags                           `json:"tags" xml:"Tags"`
+	Vpc                      *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
 }
 
 type StartDeleteMonitorDeploymentRequest struct {
@@ -3934,29 +4024,30 @@ type StopChannelRequest struct {
 }
 
 type StopChannelResponse struct {
-	AnywhereSettings      *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
-	Arn                   string                         `json:"arn" xml:"Arn"`
-	CdiInputSpecification *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelClass          string                         `json:"channelClass" xml:"ChannelClass"`
-	ChannelEngineVersion  *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelSecurityGroups __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
-	EgressEndpoints       __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
-	EncoderSettings       *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
-	Id                    string                         `json:"id" xml:"Id"`
-	InferenceSettings     *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                         `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
-	Name                  string                         `json:"name" xml:"Name"`
-	PipelineDetails       __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
-	PipelinesRunningCount int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
-	RoleArn               string                         `json:"roleArn" xml:"RoleArn"`
-	State                 string                         `json:"state" xml:"State"`
-	Tags                  Tags                           `json:"tags" xml:"Tags"`
-	Vpc                   *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
+	AnywhereSettings         *DescribeAnywhereSettings      `json:"anywhereSettings" xml:"AnywhereSettings"`
+	Arn                      string                         `json:"arn" xml:"Arn"`
+	CdiInputSpecification    *CdiInputSpecification         `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelClass             string                         `json:"channelClass" xml:"ChannelClass"`
+	ChannelEngineVersion     *ChannelEngineVersionResponse  `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelSecurityGroups    __listOf__string               `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination      `json:"destinations" xml:"Destinations"`
+	EgressEndpoints          __listOfChannelEgressEndpoint  `json:"egressEndpoints" xml:"EgressEndpoints"`
+	EncoderSettings          *EncoderSettings               `json:"encoderSettings" xml:"EncoderSettings"`
+	Id                       string                         `json:"id" xml:"Id"`
+	InferenceSettings        *DescribeInferenceSettings     `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment        `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification            `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification      `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *DescribeLinkedChannelSettings `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                         `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceStatus             `json:"maintenance" xml:"Maintenance"`
+	Name                     string                         `json:"name" xml:"Name"`
+	PipelineDetails          __listOfPipelineDetail         `json:"pipelineDetails" xml:"PipelineDetails"`
+	PipelinesRunningCount    int32                          `json:"pipelinesRunningCount" xml:"PipelinesRunningCount"`
+	RoleArn                  string                         `json:"roleArn" xml:"RoleArn"`
+	State                    string                         `json:"state" xml:"State"`
+	Tags                     Tags                           `json:"tags" xml:"Tags"`
+	Vpc                      *VpcOutputSettingsDescription  `json:"vpc" xml:"Vpc"`
 }
 
 type StopInputDeviceRequest struct {
@@ -4004,6 +4095,10 @@ type TeletextSourceSettings struct {
 type TemporalFilterSettings struct {
 	PostFilterSharpening string `json:"postFilterSharpening" xml:"PostFilterSharpening"`
 	Strength             string `json:"strength" xml:"Strength"`
+}
+
+type TextCaptionPositionSettings struct {
+	YPositionPercentage int32 `json:"yPositionPercentage" xml:"YPositionPercentage"`
 }
 
 type Thumbnail struct {
@@ -4055,7 +4150,8 @@ type TransferringInputDeviceSummary struct {
 }
 
 type TtmlDestinationSettings struct {
-	StyleControl string `json:"styleControl" xml:"StyleControl"`
+	Position     *TextCaptionPositionSettings `json:"position" xml:"Position"`
+	StyleControl string                       `json:"styleControl" xml:"StyleControl"`
 }
 
 type UdpContainerSettings struct {
@@ -4111,23 +4207,24 @@ type UpdateChannelPlacementGroupResponse struct {
 }
 
 type UpdateChannelRequest struct {
-	AnywhereSettings      *AnywhereSettings            `json:"anywhereSettings" xml:"AnywhereSettings"`
-	CdiInputSpecification *CdiInputSpecification       `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
-	ChannelEngineVersion  *ChannelEngineVersionRequest `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
-	ChannelId             string                       `json:"channelId" xml:"ChannelId"`
-	ChannelSecurityGroups __listOf__string             `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
-	Destinations          __listOfOutputDestination    `json:"destinations" xml:"Destinations"`
-	DryRun                bool                         `json:"dryRun" xml:"DryRun"`
-	EncoderSettings       *EncoderSettings             `json:"encoderSettings" xml:"EncoderSettings"`
-	InferenceSettings     *InferenceSettings           `json:"inferenceSettings" xml:"InferenceSettings"`
-	InputAttachments      __listOfInputAttachment      `json:"inputAttachments" xml:"InputAttachments"`
-	InputSpecification    *InputSpecification          `json:"inputSpecification" xml:"InputSpecification"`
-	LinkedChannelSettings *LinkedChannelSettings       `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
-	LogLevel              string                       `json:"logLevel" xml:"LogLevel"`
-	Maintenance           *MaintenanceUpdateSettings   `json:"maintenance" xml:"Maintenance"`
-	Name                  string                       `json:"name" xml:"Name"`
-	RoleArn               string                       `json:"roleArn" xml:"RoleArn"`
-	SpecialRouterSettings *SpecialRouterSettings       `json:"specialRouterSettings" xml:"SpecialRouterSettings"`
+	AnywhereSettings         *AnywhereSettings            `json:"anywhereSettings" xml:"AnywhereSettings"`
+	CdiInputSpecification    *CdiInputSpecification       `json:"cdiInputSpecification" xml:"CdiInputSpecification"`
+	ChannelEngineVersion     *ChannelEngineVersionRequest `json:"channelEngineVersion" xml:"ChannelEngineVersion"`
+	ChannelId                string                       `json:"channelId" xml:"ChannelId"`
+	ChannelSecurityGroups    __listOf__string             `json:"channelSecurityGroups" xml:"ChannelSecurityGroups"`
+	Destinations             __listOfOutputDestination    `json:"destinations" xml:"Destinations"`
+	DryRun                   bool                         `json:"dryRun" xml:"DryRun"`
+	EncoderSettings          *EncoderSettings             `json:"encoderSettings" xml:"EncoderSettings"`
+	InferenceSettings        *InferenceSettings           `json:"inferenceSettings" xml:"InferenceSettings"`
+	InputAttachments         __listOfInputAttachment      `json:"inputAttachments" xml:"InputAttachments"`
+	InputSpecification       *InputSpecification          `json:"inputSpecification" xml:"InputSpecification"`
+	JpegXsInputSpecification *JpegXsInputSpecification    `json:"jpegXsInputSpecification" xml:"JpegXsInputSpecification"`
+	LinkedChannelSettings    *LinkedChannelSettings       `json:"linkedChannelSettings" xml:"LinkedChannelSettings"`
+	LogLevel                 string                       `json:"logLevel" xml:"LogLevel"`
+	Maintenance              *MaintenanceUpdateSettings   `json:"maintenance" xml:"Maintenance"`
+	Name                     string                       `json:"name" xml:"Name"`
+	RoleArn                  string                       `json:"roleArn" xml:"RoleArn"`
+	SpecialRouterSettings    *SpecialRouterSettings       `json:"specialRouterSettings" xml:"SpecialRouterSettings"`
 }
 
 type UpdateChannelResponse struct {
@@ -4415,6 +4512,7 @@ type VideoCodecSettings struct {
 }
 
 type VideoDescription struct {
+	Border                  int32                   `json:"border" xml:"Border"`
 	CodecSettings           *VideoCodecSettings     `json:"codecSettings" xml:"CodecSettings"`
 	CropRectangle           *VideoPositionRectangle `json:"cropRectangle" xml:"CropRectangle"`
 	Height                  int32                   `json:"height" xml:"Height"`
@@ -4477,7 +4575,13 @@ type WavSettings struct {
 }
 
 type WebvttDestinationSettings struct {
-	StyleControl string `json:"styleControl" xml:"StyleControl"`
+	Position     *TextCaptionPositionSettings `json:"position" xml:"Position"`
+	StyleControl string                       `json:"styleControl" xml:"StyleControl"`
+}
+
+type WebvttSourceSettings struct {
+	GroupId string `json:"groupId" xml:"GroupId"`
+	Name    string `json:"name" xml:"Name"`
 }
 
 type InputSdiSources []string
@@ -4541,6 +4645,8 @@ type __listOfDescribeClusterSummary []*DescribeClusterSummary
 type __listOfDescribeNetworkSummary []*DescribeNetworkSummary
 
 type __listOfDescribeNodeSummary []*DescribeNodeSummary
+
+type __listOfEnrichmentMethod []string
 
 type __listOfEventBridgeRuleTemplateGroupSummary []*EventBridgeRuleTemplateGroupSummary
 
@@ -4612,6 +4718,10 @@ type __listOfMediaPackageOutputDestinationSettings []*MediaPackageOutputDestinat
 
 type __listOfMediaResourceNeighbor []*MediaResourceNeighbor
 
+type __listOfMotionGraphicsOverlay []*MotionGraphicsOverlay
+
+type __listOfMotionGraphicsOverlayActivateSettings []*MotionGraphicsOverlayActivateSettings
+
 type __listOfMulticastSource []*MulticastSource
 
 type __listOfMulticastSourceCreateRequest []*MulticastSourceCreateRequest
@@ -4643,6 +4753,8 @@ type __listOfOutputDestinationSettings []*OutputDestinationSettings
 type __listOfOutputGroup []*OutputGroup
 
 type __listOfOutputLocationRef []*OutputLocationRef
+
+type __listOfOutputUsage []string
 
 type __listOfPipelineDetail []*PipelineDetail
 
