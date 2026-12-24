@@ -4,6 +4,7 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -275,4 +276,29 @@ func TestSyncFailsTheJobWhenTheFiguresNeedProse(t *testing.T) {
 	assert.Contains(t, steps[failIdx].If, "steps."+steps[figuresIdx].ID+".outcome",
 		"a PROSE REQUIRED result means docs/coverage.md is wrong until someone writes "+
 			"a sentence; if only the test step's outcome is read, that ends the job green")
+}
+
+// TestDownloadScriptRefreshesOnlySmithyModels runs the download script as the
+// sync does, minus --refresh, so it lists the models it owns without fetching.
+// api/models also holds OpenAPI models that aws-sdk-go-v2 does not publish;
+// asking for one is a 404, which fails the whole sync.
+func TestDownloadScriptRefreshesOnlySmithyModels(t *testing.T) {
+	cmd := exec.Command("bash", "scripts/download-smithy-models.sh")
+	cmd.Dir = repoRoot(t)
+	raw, err := cmd.CombinedOutput()
+	out := string(raw)
+	require.NoError(t, err, out)
+	require.Contains(t, out, "SKIP s3 (exists)")
+	require.Contains(t, out, "SKIP tnb (retired upstream)")
+	require.NotContains(t, out, "SKIP gcp-storage ")
+	require.NotContains(t, out, "SKIP azure-blob-storage ")
+}
+
+// TestSyncGeneratesFromTheModelsItDownloads keeps the workflow's -models flag on
+// the directory `make codegen` reads.
+func TestSyncGeneratesFromTheModelsItDownloads(t *testing.T) {
+	steps := syncSteps(t)
+	idx := findStep(steps, func(s syncStep) bool { return strings.Contains(s.Run, "./tools/codegen") })
+	require.GreaterOrEqual(t, idx, 0, "no step runs codegen")
+	require.Contains(t, steps[idx].Run, "-models ./api/models ")
 }

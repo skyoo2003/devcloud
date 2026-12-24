@@ -28,7 +28,7 @@ jobs:
       - name: Run code generation
         run: |
           go run ./tools/codegen \
-            -models ./api/smithy \
+            -models ./api/models \
             -output ./internal/generated \
             -templates ./internal/codegen/templates \
             -scaffold-output ./internal/services

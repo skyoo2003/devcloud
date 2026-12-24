@@ -128,7 +128,7 @@ Depending on any of the following will break, and breaking it is **not** a major
   migration. Do not treat DevCloud as a database.
 - **`unimplemented` -> served transitions.** An operation that returns an error today may start
   returning a response. This is additive, and ships in a minor release.
-- **Service coverage.** New services may be added in a minor release. The 431 services registered
+- **Service coverage.** New services may be added in a minor release. The 441 services registered
   today are a floor, not a ceiling, and all of them serve at least one operation.
   See [coverage.md](coverage.md).
 - **Error codes, HTTP status and message wording.** What *is* guaranteed for an `unimplemented`

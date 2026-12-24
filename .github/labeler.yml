@@ -27,7 +27,7 @@ codegen:
   - changed-files:
       - any-glob-to-any-file:
           - "internal/codegen/**/*"
-          - "api/smithy/**/*"
+          - "api/models/**/*"
           - "tools/codegen/**/*"
 
 services:

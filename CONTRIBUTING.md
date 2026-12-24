@@ -18,7 +18,7 @@ DevCloud follows the community [Standard Go Project Layout](https://github.com/g
 | `cmd/devcloud` | The production server executable; keep `main` packages thin. |
 | `internal` | Private application code, including services and generated Go output. Do not expose it as a public API. |
 | `tools/codegen` | Repository support tools, including the Smithy code generator. |
-| `api/smithy` | Versioned Smithy API model inputs for code generation. |
+| `api/models` | Versioned Smithy and OpenAPI model inputs for code generation. |
 | `test/compatibility` | External boto3/Python compatibility tests and their fixtures. |
 | `build/package` | Container build and release packaging files. |
 | `deployments` | Deployment definitions such as Docker Compose. |
