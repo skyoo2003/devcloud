@@ -112,6 +112,16 @@ before a release publishes, so breaking an assertion fails the build rather than
 review discipline. Anything the suite does not assert rests on nothing but intent. Widening the
 promise means adding or strengthening assertions, and such contributions are welcome.
 
+**Exception: wrong answers.** If the suite asserted an answer that contradicts the provider's
+documented behaviour, a minor release may correct it, and the changelog says so. Code that passes
+against a wrong answer fails on the real cloud. After v1.6.0 this applied to:
+
+- **EventBridge:** targets receive the AWS event, with `source` and `detail` instead of `Source` and
+  `Detail`. A rule needs an event pattern or a schedule.
+- **SNS:** an SQS subscription receives the JSON envelope unless `RawMessageDelivery` is on.
+- **Step Functions:** `StartExecution` [fails](services/stepfunctions.md#upgrading-from-v160)
+  instead of reporting success for an execution that never ran.
+
 ## Not guaranteed
 
 Depending on any of the following will break, and breaking it is **not** a major-version event.

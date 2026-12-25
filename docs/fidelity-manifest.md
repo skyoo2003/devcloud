@@ -31,7 +31,8 @@ There is no single error. It depends on how the owning provider declines:
 | Its dispatch `default:` answers in its own vocabulary | `UnsupportedOperation` / `MethodNotAllowed` | 400 / 405 | `iot`, `iotwireless`, `apigatewayv2`, `backup`, `bedrock`, `s3` |
 
 A service can even differ by protocol: `sqs` returns `NotImplemented` (501) on
-Query and `InvalidAction` (400) on JSON.
+Query and `InvalidAction` (400) on JSON. `sfn` returns `NotImplemented` (501) for
+the operations that need an [executor](services/stepfunctions.md).
 
 Only the *failure* is stable, and that is all
 [compatibility-policy.md](compatibility-policy.md) promises: an `unimplemented`
@@ -111,8 +112,8 @@ whole package would file both as operations.
 - **`hand-verified` means "the provider dispatches this operation"**, not "this
   matches AWS byte for byte". Depth varies; `make test-compat` is the stronger
   signal for the services it covers.
-- **A tier share needs its denominator named.** `hand-verified` is 35.0% of the
-  operations inside the [serving target](coverage.md#the-target) and 22.1% of
+- **A tier share needs its denominator named.** `hand-verified` is 34.9% of the
+  operations inside the [serving target](coverage.md#the-target) and 22.0% of
   every operation DevCloud knows about, because the second figure includes the
   long tail that is registered for routing alone. Both are published in
   [coverage.md](coverage.md), and neither is the share "of DevCloud".

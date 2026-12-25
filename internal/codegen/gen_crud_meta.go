@@ -210,16 +210,31 @@ func outputKeys(model *ir.Model, op ir.Operation) (listKey, itemKey string) {
 	return listKey, itemKey
 }
 
+// unservedOps look CRUD-shaped but represent specialized workflow execution, identity
+// integrations, or provider contract tests that must decline rather than fabricate
+// generic store records.
+var unservedOps = map[string]bool{
+	"ConfigureHealthCheck":                true,
+	"AssociateAccessGrantsIdentityCenter": true,
+	"StartBlueprintRun":                   true,
+	"StartMessageMoveTask":                true,
+	// Step Functions, which has no executor.
+	"StartExecution":      true,
+	"StartSyncExecution":  true,
+	"StopExecution":       true,
+	"GetExecutionHistory": true,
+	"GetActivityTask":     true,
+	"DescribeMapRun":      true,
+	"UpdateMapRun":        true,
+}
+
 // classifyOps returns the CRUD metadata for every classifiable operation, in the
 // model's (already sorted) order for reproducible output.
 func classifyOps(model *ir.Model) []crudOpData {
 	var ops []crudOpData
 	for _, op := range model.Operations {
 		verb, resource := canonicalVerb(op.Name)
-		// Certain operations represent specialized workflow execution, identity integrations,
-		// or provider contract tests that must decline rather than fabricate generic store records.
-		if op.Name == "ConfigureHealthCheck" || op.Name == "AssociateAccessGrantsIdentityCenter" ||
-			op.Name == "StartBlueprintRun" || op.Name == "StartMessageMoveTask" {
+		if unservedOps[op.Name] {
 			verb = ""
 		}
 		if verb == "" || resource == "" {

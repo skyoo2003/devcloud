@@ -23,6 +23,25 @@ type Provider struct {
 	store *Store
 }
 
+// needsExecutor lists the operations whose answer only a running state machine
+// can give. They must stay out of the dispatch switch, which the fidelity
+// manifest reads as implemented, and in unservedOps of
+// internal/codegen/gen_crud_meta.go, or the gateway's CRUD fallback answers them.
+var needsExecutor = map[string]bool{
+	"StartExecution":      true,
+	"StartSyncExecution":  true,
+	"StopExecution":       true,
+	"GetExecutionHistory": true,
+	"RedriveExecution":    true,
+	"GetActivityTask":     true,
+	"SendTaskSuccess":     true,
+	"SendTaskFailure":     true,
+	"SendTaskHeartbeat":   true,
+	"TestState":           true,
+	"DescribeMapRun":      true,
+	"UpdateMapRun":        true,
+}
+
 func (p *Provider) ServiceID() string             { return "sfn" }
 func (p *Provider) ServiceName() string           { return "StepFunctions" }
 func (p *Provider) Protocol() plugin.ProtocolType { return plugin.ProtocolJSON10 }
@@ -66,6 +85,13 @@ func (p *Provider) HandleRequest(_ context.Context, op string, req *http.Request
 		}
 	}
 
+	if needsExecutor[action] {
+		// 501, because SDKs retry the other common 5xx codes.
+		return json10Err("NotImplemented",
+			"operation not implemented: "+action+": DevCloud has no Step Functions executor, so a state machine never runs",
+			http.StatusNotImplemented), nil
+	}
+
 	switch action {
 	// StateMachine
 	case "CreateStateMachine":
@@ -97,20 +123,10 @@ func (p *Provider) HandleRequest(_ context.Context, op string, req *http.Request
 	case "DeleteStateMachineAlias":
 		return p.deleteStateMachineAlias(params)
 	// Executions
-	case "StartExecution":
-		return p.startExecution(params)
-	case "StartSyncExecution":
-		return p.startSyncExecution(params)
 	case "DescribeExecution":
 		return p.describeExecution(params)
 	case "ListExecutions":
 		return p.listExecutions(params)
-	case "StopExecution":
-		return p.stopExecution(params)
-	case "GetExecutionHistory":
-		return p.getExecutionHistory(params)
-	case "RedriveExecution":
-		return p.redriveExecution(params)
 	case "DescribeStateMachineForExecution":
 		return p.describeStateMachineForExecution(params)
 	// Activities
@@ -122,17 +138,7 @@ func (p *Provider) HandleRequest(_ context.Context, op string, req *http.Request
 		return p.listActivities(params)
 	case "DeleteActivity":
 		return p.deleteActivity(params)
-	case "GetActivityTask":
-		return p.getActivityTask(params)
-	case "SendTaskSuccess":
-		return p.sendTaskSuccess(params)
-	case "SendTaskFailure":
-		return p.sendTaskFailure(params)
-	case "SendTaskHeartbeat":
-		return p.sendTaskHeartbeat(params)
-	// Testing / Validation
-	case "TestState":
-		return p.testState(params)
+	// Validation
 	case "ValidateStateMachineDefinition":
 		return p.validateStateMachineDefinition(params)
 	// Tags
@@ -142,13 +148,9 @@ func (p *Provider) HandleRequest(_ context.Context, op string, req *http.Request
 		return p.untagResource(params)
 	case "ListTagsForResource":
 		return p.listTagsForResource(params)
-	// MapRun (stub)
-	case "DescribeMapRun":
-		return p.describeMapRun(params)
+	// MapRun
 	case "ListMapRuns":
 		return p.listMapRuns(params)
-	case "UpdateMapRun":
-		return p.updateMapRun(params)
 	default:
 		// Fall back to the generic CRUD engine for unimplemented ops.
 		return nil, plugin.ErrUnhandledOp
@@ -185,11 +187,6 @@ func json10Err(code, message string, status int) *plugin.Response {
 func buildStateMachineARN(name string) string {
 	return fmt.Sprintf("arn:aws:states:%s:%s:stateMachine:%s",
 		shared.DefaultRegion, shared.DefaultAccountID, name)
-}
-
-func buildExecutionARN(stateMachineName, executionName string) string {
-	return fmt.Sprintf("arn:aws:states:%s:%s:execution:%s:%s",
-		shared.DefaultRegion, shared.DefaultAccountID, stateMachineName, executionName)
 }
 
 func buildActivityARN(name string) string {
@@ -289,8 +286,8 @@ func (p *Provider) createStateMachine(params map[string]any) (*plugin.Response, 
 		return json10Err("ValidationException", "name is required", http.StatusBadRequest), nil
 	}
 	definition, _ := params["definition"].(string)
-	if definition == "" {
-		definition = "{}"
+	if err := checkDefinition(definition); err != nil {
+		return json10Err("InvalidDefinition", err.Error(), http.StatusBadRequest), nil
 	}
 	roleARN, _ := params["roleArn"].(string)
 	smType, _ := params["type"].(string)
@@ -379,7 +376,10 @@ func (p *Provider) updateStateMachine(params map[string]any) (*plugin.Response, 
 	if err != nil {
 		return json10Err("StateMachineDoesNotExist", "state machine does not exist: "+arn, http.StatusBadRequest), nil
 	}
-	if def, ok := params["definition"].(string); ok && def != "" {
+	if def, ok := params["definition"].(string); ok {
+		if err := checkDefinition(def); err != nil {
+			return json10Err("InvalidDefinition", err.Error(), http.StatusBadRequest), nil
+		}
 		sm.Definition = def
 	}
 	if role, ok := params["roleArn"].(string); ok && role != "" {
@@ -583,94 +583,6 @@ func (p *Provider) deleteStateMachineAlias(params map[string]any) (*plugin.Respo
 
 // ---- Execution handlers ----
 
-func (p *Provider) startExecution(params map[string]any) (*plugin.Response, error) {
-	smARN, _ := params["stateMachineArn"].(string)
-	if smARN == "" {
-		return json10Err("ValidationException", "stateMachineArn is required", http.StatusBadRequest), nil
-	}
-	if _, err := p.store.GetStateMachineByARN(smARN); err != nil {
-		return json10Err("StateMachineDoesNotExist", "state machine does not exist: "+smARN, http.StatusBadRequest), nil
-	}
-	input, _ := params["input"].(string)
-	if input == "" {
-		input = "{}"
-	}
-	name, _ := params["name"].(string)
-	if name == "" {
-		name = shared.GenerateUUID()
-	}
-	smName := smNameFromARN(smARN)
-	execARN := buildExecutionARN(smName, name)
-	now := time.Now()
-	ex := &Execution{
-		ARN:          execARN,
-		Name:         name,
-		StateMachine: smARN,
-		Status:       "SUCCEEDED",
-		Input:        input,
-		Output:       "{}",
-		StartDate:    now,
-		StopDate:     now,
-	}
-	if err := p.store.CreateExecution(ex); err != nil {
-		if sqlite.IsUniqueConstraintError(err) {
-			return json10Err("ExecutionAlreadyExists", "execution already exists: "+name, http.StatusBadRequest), nil
-		}
-		return nil, err
-	}
-	return json10Resp(http.StatusOK, map[string]any{
-		"executionArn": execARN,
-		"startDate":    now.Unix(),
-	})
-}
-
-func (p *Provider) startSyncExecution(params map[string]any) (*plugin.Response, error) {
-	smARN, _ := params["stateMachineArn"].(string)
-	if smARN == "" {
-		return json10Err("ValidationException", "stateMachineArn is required", http.StatusBadRequest), nil
-	}
-	if _, err := p.store.GetStateMachineByARN(smARN); err != nil {
-		return json10Err("StateMachineDoesNotExist", "state machine does not exist: "+smARN, http.StatusBadRequest), nil
-	}
-	input, _ := params["input"].(string)
-	if input == "" {
-		input = "{}"
-	}
-	name, _ := params["name"].(string)
-	if name == "" {
-		name = shared.GenerateUUID()
-	}
-	smName := smNameFromARN(smARN)
-	execARN := buildExecutionARN(smName, name)
-	now := time.Now()
-	ex := &Execution{
-		ARN:          execARN,
-		Name:         name,
-		StateMachine: smARN,
-		Status:       "SUCCEEDED",
-		Input:        input,
-		Output:       "{}",
-		StartDate:    now,
-		StopDate:     now,
-	}
-	if err := p.store.CreateExecution(ex); err != nil {
-		if sqlite.IsUniqueConstraintError(err) {
-			return json10Err("ExecutionAlreadyExists", "execution already exists: "+name, http.StatusBadRequest), nil
-		}
-		return nil, err
-	}
-	return json10Resp(http.StatusOK, map[string]any{
-		"executionArn":    execARN,
-		"name":            name,
-		"status":          "SUCCEEDED",
-		"startDate":       now.Unix(),
-		"stopDate":        now.Unix(),
-		"input":           input,
-		"output":          "{}",
-		"stateMachineArn": smARN,
-	})
-}
-
 func (p *Provider) describeExecution(params map[string]any) (*plugin.Response, error) {
 	arn, _ := params["executionArn"].(string)
 	if arn == "" {
@@ -705,86 +617,6 @@ func (p *Provider) listExecutions(params map[string]any) (*plugin.Response, erro
 	}
 	return json10Resp(http.StatusOK, map[string]any{
 		"executions": items,
-	})
-}
-
-func (p *Provider) stopExecution(params map[string]any) (*plugin.Response, error) {
-	arn, _ := params["executionArn"].(string)
-	if arn == "" {
-		return json10Err("ValidationException", "executionArn is required", http.StatusBadRequest), nil
-	}
-	now := time.Now()
-	if err := p.store.UpdateExecutionStatus(arn, "ABORTED", now); err != nil {
-		return json10Err("ExecutionDoesNotExist", "execution does not exist: "+arn, http.StatusBadRequest), nil
-	}
-	return json10Resp(http.StatusOK, map[string]any{
-		"stopDate": now.Unix(),
-	})
-}
-
-func (p *Provider) getExecutionHistory(params map[string]any) (*plugin.Response, error) {
-	arn, _ := params["executionArn"].(string)
-	if arn == "" {
-		return json10Err("ValidationException", "executionArn is required", http.StatusBadRequest), nil
-	}
-	ex, err := p.store.GetExecution(arn)
-	if err != nil {
-		return json10Err("ExecutionDoesNotExist", "execution does not exist: "+arn, http.StatusBadRequest), nil
-	}
-	events := []map[string]any{
-		{
-			"id":        1,
-			"type":      "ExecutionStarted",
-			"timestamp": ex.StartDate.Unix(),
-			"executionStartedEventDetails": map[string]any{
-				"input":   ex.Input,
-				"roleArn": "",
-			},
-		},
-		{
-			"id":              2,
-			"previousEventId": 1,
-			"type":            "ExecutionSucceeded",
-			"timestamp":       ex.StopDate.Unix(),
-			"executionSucceededEventDetails": map[string]any{
-				"output": ex.Output,
-			},
-		},
-	}
-	return json10Resp(http.StatusOK, map[string]any{
-		"events": events,
-	})
-}
-
-func (p *Provider) redriveExecution(params map[string]any) (*plugin.Response, error) {
-	arn, _ := params["executionArn"].(string)
-	if arn == "" {
-		return json10Err("ValidationException", "executionArn is required", http.StatusBadRequest), nil
-	}
-	ex, err := p.store.GetExecution(arn)
-	if err != nil {
-		return json10Err("ExecutionDoesNotExist", "execution does not exist: "+arn, http.StatusBadRequest), nil
-	}
-	// Create a new execution entry with a new ARN
-	smName := smNameFromARN(ex.StateMachine)
-	newName := shared.GenerateUUID()
-	newARN := buildExecutionARN(smName, newName)
-	now := time.Now()
-	newEx := &Execution{
-		ARN:          newARN,
-		Name:         newName,
-		StateMachine: ex.StateMachine,
-		Status:       "SUCCEEDED",
-		Input:        ex.Input,
-		Output:       "{}",
-		StartDate:    now,
-		StopDate:     now,
-	}
-	if err := p.store.CreateExecution(newEx); err != nil {
-		return nil, err
-	}
-	return json10Resp(http.StatusOK, map[string]any{
-		"redriveDate": now.Unix(),
 	})
 }
 
@@ -871,46 +703,21 @@ func (p *Provider) deleteActivity(params map[string]any) (*plugin.Response, erro
 	return json10Resp(http.StatusOK, map[string]any{})
 }
 
-func (p *Provider) getActivityTask(params map[string]any) (*plugin.Response, error) {
-	arn, _ := params["activityArn"].(string)
-	if arn == "" {
-		return json10Err("ValidationException", "activityArn is required", http.StatusBadRequest), nil
+// ---- Validation ----
+
+func (p *Provider) validateStateMachineDefinition(params map[string]any) (*plugin.Response, error) {
+	definition, _ := params["definition"].(string)
+	result, diagnostics := "OK", []any{}
+	if err := checkDefinition(definition); err != nil {
+		result = "FAIL"
+		diagnostics = append(diagnostics, map[string]any{
+			"severity": "ERROR", "code": err.code, "message": err.message, "location": err.location,
+		})
 	}
-	if _, err := p.store.GetActivityByARN(arn); err != nil {
-		return json10Err("ActivityDoesNotExist", "activity does not exist: "+arn, http.StatusBadRequest), nil
-	}
 	return json10Resp(http.StatusOK, map[string]any{
-		"taskToken": shared.GenerateUUID(),
-		"input":     "{}",
-	})
-}
-
-func (p *Provider) sendTaskSuccess(_ map[string]any) (*plugin.Response, error) {
-	return json10Resp(http.StatusOK, map[string]any{})
-}
-
-func (p *Provider) sendTaskFailure(_ map[string]any) (*plugin.Response, error) {
-	return json10Resp(http.StatusOK, map[string]any{})
-}
-
-func (p *Provider) sendTaskHeartbeat(_ map[string]any) (*plugin.Response, error) {
-	return json10Resp(http.StatusOK, map[string]any{})
-}
-
-// ---- Testing / Validation ----
-
-func (p *Provider) testState(_ map[string]any) (*plugin.Response, error) {
-	return json10Resp(http.StatusOK, map[string]any{
-		"status": "SUCCEEDED",
-		"output": "{}",
-	})
-}
-
-func (p *Provider) validateStateMachineDefinition(_ map[string]any) (*plugin.Response, error) {
-	return json10Resp(http.StatusOK, map[string]any{
-		"result":      "OK",
+		"result":      result,
 		"truncated":   false,
-		"diagnostics": []any{},
+		"diagnostics": diagnostics,
 	})
 }
 
@@ -964,20 +771,12 @@ func (p *Provider) listTagsForResource(params map[string]any) (*plugin.Response,
 	})
 }
 
-// ---- MapRun stubs ----
-
-func (p *Provider) describeMapRun(_ map[string]any) (*plugin.Response, error) {
-	return json10Resp(http.StatusOK, map[string]any{})
-}
+// ---- MapRun handlers ----
 
 func (p *Provider) listMapRuns(_ map[string]any) (*plugin.Response, error) {
 	return json10Resp(http.StatusOK, map[string]any{
 		"mapRuns": []any{},
 	})
-}
-
-func (p *Provider) updateMapRun(_ map[string]any) (*plugin.Response, error) {
-	return json10Resp(http.StatusOK, map[string]any{})
 }
 
 func init() {
