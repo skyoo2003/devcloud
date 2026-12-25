@@ -1,4 +1,5 @@
 import json
+import time
 
 import pytest
 from botocore.exceptions import ClientError, ParamValidationError
@@ -195,6 +196,57 @@ def test_fifo_dedup(sqs_client):
     )
     msgs = sqs_client.receive_message(QueueUrl=url, MaxNumberOfMessages=10)
     assert len(msgs["Messages"]) == 1
+
+
+def test_fifo_group_waits_for_message_in_flight(sqs_client):
+    url = sqs_client.create_queue(
+        QueueName="group-order.fifo",
+        Attributes={"FifoQueue": "true", "ContentBasedDeduplication": "true"},
+    )["QueueUrl"]
+    for body in ("1", "2"):
+        sqs_client.send_message(QueueUrl=url, MessageBody=body, MessageGroupId="g")
+    first = sqs_client.receive_message(
+        QueueUrl=url, MessageSystemAttributeNames=["All"]
+    )["Messages"][0]
+    assert first["Body"] == "1"
+    assert first["Attributes"]["ApproximateReceiveCount"] == "1"
+    assert not sqs_client.receive_message(QueueUrl=url).get("Messages")
+
+    sqs_client.delete_message(QueueUrl=url, ReceiptHandle=first["ReceiptHandle"])
+    second = sqs_client.receive_message(QueueUrl=url)["Messages"]
+    assert [m["Body"] for m in second] == ["2"]
+
+
+def test_fifo_send_without_required_ids(sqs_client):
+    url = sqs_client.create_queue(
+        QueueName="required-ids.fifo", Attributes={"FifoQueue": "true"}
+    )["QueueUrl"]
+    good = {"MessageBody": "m", "MessageGroupId": "g", "MessageDeduplicationId": "d"}
+    for missing, code in (
+        ("MessageGroupId", "MissingParameter"),
+        ("MessageDeduplicationId", "InvalidParameterValue"),
+    ):
+        bad = {k: v for k, v in good.items() if k != missing}
+        with pytest.raises(ClientError) as exc:
+            sqs_client.send_message(QueueUrl=url, **bad)
+        assert exc.value.response["Error"]["Code"] == code
+        # A batch fails as a whole: the good entry is not sent either.
+        with pytest.raises(ClientError) as exc:
+            sqs_client.send_message_batch(
+                QueueUrl=url, Entries=[{"Id": "1", **good}, {"Id": "2", **bad}]
+            )
+        assert exc.value.response["Error"]["Code"] == "InvalidParameterValue"
+    assert not sqs_client.receive_message(QueueUrl=url).get("Messages")
+
+
+def test_long_poll_returns_when_delay_ends(sqs_client):
+    url = sqs_client.create_queue(QueueName="delay-queue")["QueueUrl"]
+    sent = time.monotonic()
+    sqs_client.send_message(QueueUrl=url, MessageBody="later", DelaySeconds=1)
+    assert not sqs_client.receive_message(QueueUrl=url).get("Messages")
+    msgs = sqs_client.receive_message(QueueUrl=url, WaitTimeSeconds=10)["Messages"]
+    assert msgs[0]["Body"] == "later"
+    assert 0.9 < time.monotonic() - sent < 5
 
 
 def _queue_arn(sqs_client, url):
