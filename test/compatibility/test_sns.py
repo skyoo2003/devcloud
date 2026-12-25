@@ -34,7 +34,12 @@ def test_sns_publish_batch_partial_delivery(sns_client, sqs_client):
     queue = sqs_client.create_queue(QueueName=name)["QueueUrl"]
     topic = sns_client.create_topic(Name=name)["TopicArn"]
     try:
-        sns_client.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=queue)
+        sns_client.subscribe(
+            TopicArn=topic,
+            Protocol="sqs",
+            Endpoint=queue,
+            Attributes={"RawMessageDelivery": "true"},
+        )
         message = "한글 + payload & key=value %20\nsecond line"
         response = sns_client.publish_batch(
             TopicArn=topic,
@@ -98,7 +103,12 @@ def test_sns_publish_batch_fifo_order_and_dedup(sns_client, sqs_client):
         },
     )["TopicArn"]
     try:
-        sns_client.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=queue)
+        sns_client.subscribe(
+            TopicArn=topic,
+            Protocol="sqs",
+            Endpoint=queue,
+            Attributes={"RawMessageDelivery": "true"},
+        )
         first = sns_client.publish(
             TopicArn=topic,
             Message="first",
@@ -141,6 +151,45 @@ def test_sns_publish_batch_fifo_order_and_dedup(sns_client, sqs_client):
         assert all(m["Attributes"]["SequenceNumber"].isdigit() for m in messages)
         sns_client.publish(TopicArn=topic, Message="second", MessageGroupId="a")
         assert _sns_messages(sqs_client, queue, 1, 1) == []
+    finally:
+        sns_client.delete_topic(TopicArn=topic)
+        sqs_client.delete_queue(QueueUrl=queue)
+
+
+def test_sns_sqs_envelope_and_filter(sns_client, sqs_client):
+    name = "sns-filter-" + uuid.uuid4().hex[:12]
+    queue = sqs_client.create_queue(QueueName=name)["QueueUrl"]
+    topic = sns_client.create_topic(Name=name)["TopicArn"]
+    try:
+        sub = sns_client.subscribe(
+            TopicArn=topic,
+            Protocol="sqs",
+            Endpoint="arn:aws:sqs:us-east-1:000000000000:" + name,
+            Attributes={"FilterPolicy": json.dumps({"kind": [{"prefix": "y"}]})},
+        )["SubscriptionArn"]
+        for kind in ("no", "yes"):
+            published = sns_client.publish(
+                TopicArn=topic,
+                Message=kind,
+                Subject="hi",
+                MessageAttributes={"kind": {"DataType": "String", "StringValue": kind}},
+            )
+        messages = _sns_messages(sqs_client, queue, 2, 1)
+        assert len(messages) == 1
+        assert "MessageAttributes" not in messages[0]
+        body = json.loads(messages[0]["Body"])
+        assert body["Type"] == "Notification"
+        assert body["MessageId"] == published["MessageId"]
+        assert body["TopicArn"] == topic
+        assert (body["Subject"], body["Message"]) == ("hi", "yes")
+        assert body["MessageAttributes"] == {"kind": {"Type": "String", "Value": "yes"}}
+        with pytest.raises(ClientError) as exc:
+            sns_client.set_subscription_attributes(
+                SubscriptionArn=sub,
+                AttributeName="FilterPolicy",
+                AttributeValue='{"kind": "yes"}',
+            )
+        assert exc.value.response["Error"]["Code"] == "InvalidParameter"
     finally:
         sns_client.delete_topic(TopicArn=topic)
         sqs_client.delete_queue(QueueUrl=queue)
@@ -461,7 +510,12 @@ def test_sns_sqs_arn_delivery_preserves_message(sns_client, sqs_client, use_arn)
             endpoint = sqs_client.get_queue_attributes(
                 QueueUrl=queue, AttributeNames=["QueueArn"]
             )["Attributes"]["QueueArn"]
-        sns_client.subscribe(TopicArn=topic, Protocol="sqs", Endpoint=endpoint)
+        sns_client.subscribe(
+            TopicArn=topic,
+            Protocol="sqs",
+            Endpoint=endpoint,
+            Attributes={"RawMessageDelivery": "true"},
+        )
         message = "한글 + payload & key=value %20\nsecond line"
         sns_client.publish(TopicArn=topic, Message=message)
         received = sqs_client.receive_message(QueueUrl=queue)
