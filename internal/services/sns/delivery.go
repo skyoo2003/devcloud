@@ -27,15 +27,13 @@ func (p *Provider) fanoutPublicationToSQS(ctx context.Context, endpoint string, 
 	if err != nil {
 		return err
 	}
-	body, err := sqsPublishBody(entry)
-	if err != nil {
-		return err
-	}
-	values := url.Values{"Action": {"SendMessage"}, "QueueUrl": {queueURL}, "MessageBody": {body}}
-	if entry.MessageGroupID != "" {
+	values := url.Values{"Action": {"SendMessage"}, "QueueUrl": {queueURL}, "MessageBody": {entry.Message}}
+	fifoTopic, fifoQueue := publication.SequenceNumber != "", strings.HasSuffix(queueURL, ".fifo")
+	// A FIFO topic does not pass its identifiers to a standard queue.
+	if entry.MessageGroupID != "" && (fifoQueue || !fifoTopic) {
 		values.Set("MessageGroupId", entry.MessageGroupID)
 	}
-	if publication.MessageDeduplicationID != "" {
+	if publication.MessageDeduplicationID != "" && fifoQueue {
 		values.Set("MessageDeduplicationId", publication.MessageDeduplicationID)
 	}
 	keys := make([]string, 0, len(entry.Attributes))

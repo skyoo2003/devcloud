@@ -93,9 +93,9 @@ func TestSNSFanoutContinuesAfterFailure(t *testing.T) {
 	p := newTestProvider(t)
 	topic := "arn:aws:sns:us-east-1:000000000000:fanout"
 	require.Equal(t, 200, handle(t, p, "Action=CreateTopic&Name=fanout").StatusCode)
-	_, err := p.store.Subscribe(topic+":a", topic, "sqs", "arn:aws:sqs:us-east-1:000000000000:missing", defaultAccountID)
+	_, err := p.store.Subscribe(topic+":a", topic, "sqs", "arn:aws:sqs:us-east-1:000000000000:missing", defaultAccountID, map[string]string{"RawMessageDelivery": "true"})
 	require.NoError(t, err)
-	_, err = p.store.Subscribe(topic+":b", topic, "sqs", queue, defaultAccountID)
+	_, err = p.store.Subscribe(topic+":b", topic, "sqs", queue, defaultAccountID, map[string]string{"RawMessageDelivery": "true"})
 	require.NoError(t, err)
 	// Attempt the remaining subscriptions, but surface a failed delivery.
 	require.Equal(t, 500, handle(t, p, url.Values{"Action": {"Publish"}, "TopicArn": {topic}, "Message": {deliveryMessage}}.Encode()).StatusCode)

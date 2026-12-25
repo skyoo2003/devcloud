@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"github.com/skyoo2003/devcloud/internal/plugin"
+	"log/slog"
 	"math"
 	"net/http"
 	"net/url"
@@ -90,7 +91,7 @@ func validatePublishEntry(entry PublishEntry) error {
 			return invalidSNS("Subject cannot contain control characters")
 		}
 	}
-	if _, e := sqsPublishBody(entry); e != nil {
+	if _, e := protocolMessage(entry, "sqs"); e != nil {
 		return e
 	}
 	for k, a := range entry.Attributes {
@@ -126,7 +127,9 @@ func validatePublishEntry(entry PublishEntry) error {
 	}
 	return nil
 }
-func sqsPublishBody(entry PublishEntry) (string, error) {
+
+// protocolMessage picks the message for one subscriber protocol.
+func protocolMessage(entry PublishEntry, protocol string) (string, error) {
 	if entry.MessageStructure == "" {
 		return entry.Message, nil
 	}
@@ -134,37 +137,53 @@ func sqsPublishBody(entry PublishEntry) (string, error) {
 		return "", invalidSNS("MessageStructure must be json")
 	}
 	var values map[string]any
-	if json.Unmarshal([]byte(entry.Message), &values) != nil || values == nil {
+	if json.Unmarshal([]byte(entry.Message), &values) != nil {
 		return "", invalidSNS("invalid JSON MessageStructure")
 	}
-	messages := map[string]string{}
-	for k, v := range values {
-		text, ok := v.(string)
-		if !ok {
-			return "", invalidSNS("JSON protocol values must be strings")
-		}
-		messages[k] = text
-	}
-	if messages["default"] == "" {
+	fallback, ok := values["default"].(string)
+	if !ok {
 		return "", invalidSNS("JSON default required")
 	}
-	if body, ok := messages["sqs"]; ok {
-		if body == "" {
-			return "", invalidSNS("sqs message must be nonempty")
-		}
-		return body, nil
+	// AWS ignores keys whose value is not a string.
+	if message, ok := values[protocol].(string); ok {
+		return message, nil
 	}
-	return messages["default"], nil
+	return fallback, nil
 }
 
 func (p *Provider) publishEntry(ctx context.Context, topicARN string, entry PublishEntry) (*Publication, error) {
-	return p.store.PublishMessage(topicARN, entry, time.Now().UTC(), func(publication Publication, subs []Subscription) error {
+	now := time.Now().UTC()
+	return p.store.PublishMessage(topicARN, entry, now, func(publication Publication, subs []Subscription) error {
 		var failures []error
 		for _, s := range subs {
-			if s.Protocol == "sqs" {
-				if e := p.fanoutPublicationToSQS(ctx, s.Endpoint, entry, publication); e != nil {
-					failures = append(failures, e)
-				}
+			if s.Protocol != "sqs" && s.Protocol != "lambda" {
+				continue
+			}
+			message, e := protocolMessage(entry, s.Protocol)
+			if e != nil {
+				return e
+			}
+			if !s.acceptsMessage(entry.Attributes, message) {
+				continue
+			}
+			out := entry
+			out.Message = message
+			if entry.MessageStructure == "json" {
+				out.Attributes = nil // AWS sends attributes only when the structure is String
+			}
+			if s.Protocol == "lambda" {
+				p.invokeLambda(s, lambdaEvent(p.serverPort, s, out, publication, now))
+				continue
+			}
+			if !strings.EqualFold(s.Attributes["RawMessageDelivery"], "true") {
+				out.Message = sqsEnvelope(p.serverPort, s, out, publication, now)
+				out.Attributes = nil
+			} else if len(out.Attributes) > 100 {
+				slog.Warn("SNS discarded a raw message with more than 100 attributes", "subscription", s.ARN)
+				continue
+			}
+			if e := p.fanoutPublicationToSQS(ctx, s.Endpoint, out, publication); e != nil {
+				failures = append(failures, e)
 			}
 		}
 		return errors.Join(failures...)
