@@ -324,8 +324,8 @@ def test_eventbridge_executes_qualified_handler(
             ]
         )
         event = receive_events(sqs_client, sink["SINK"])[0]
-        assert event["Source"] == "phase1.runtime"
-        assert json.loads(event["Detail"]) == {"key": "value"}
+        assert event["source"] == "phase1.runtime"
+        assert event["detail"] == {"key": "value"}
     finally:
         events_client.remove_targets(Rule=rule, Ids=["lambda"])
         events_client.delete_rule(Name=rule)
