@@ -7,10 +7,12 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -297,6 +299,7 @@ type messageXML struct {
 	ReceiptHandle     string                `xml:"ReceiptHandle"`
 	Body              string                `xml:"Body"`
 	MD5OfBody         string                `xml:"MD5OfBody"`
+	Attributes        []xmlAttribute        `xml:"Attribute,omitempty"`
 	MessageAttributes []messageAttributeXML `xml:"MessageAttribute,omitempty"`
 }
 
@@ -425,6 +428,50 @@ func intParam(params map[string]any, key string, defaultVal int) int {
 	return defaultVal
 }
 
+// sendErrorCode returns the AWS code and message for a failed send.
+func sendErrorCode(err error) (code, message string) {
+	var refused *SendError
+	if errors.As(err, &refused) {
+		return refused.Code, refused.Message
+	}
+	return "AWS.SimpleQueueService.NonExistentQueue", "queue not found"
+}
+
+// sendOptions reads the FIFO and delay options of a message or batch entry.
+func sendOptions(params map[string]any) SendMessageFIFOOptions {
+	opts := SendMessageFIFOOptions{
+		MessageGroupID:         shared.StrParam(params, "MessageGroupId"),
+		MessageDeduplicationID: shared.StrParam(params, "MessageDeduplicationId"),
+	}
+	if params["DelaySeconds"] != nil {
+		delay := intParam(params, "DelaySeconds", -1)
+		opts.DelaySeconds = &delay
+	}
+	return opts
+}
+
+// senderID is the user ID that STS GetCallerIdentity reports.
+const senderID = "AIDA000000000000ROOT"
+
+// systemAttributes returns the requested system attributes that m has.
+func systemAttributes(m *Message, names []string) map[string]string {
+	attrs := map[string]string{
+		"SenderId":                         senderID,
+		"SentTimestamp":                    strconv.FormatInt(m.SentTimestamp.UnixMilli(), 10),
+		"ApproximateReceiveCount":          strconv.Itoa(m.receives()),
+		"ApproximateFirstReceiveTimestamp": strconv.FormatInt(m.firstReceived.UnixMilli(), 10),
+		"MessageGroupId":                   m.MessageGroupID,
+		"MessageDeduplicationId":           m.MessageDeduplicationID,
+		"SequenceNumber":                   m.SequenceNumber,
+	}
+	for name, value := range attrs {
+		if value == "" || !slices.Contains(names, name) && !slices.Contains(names, "All") {
+			delete(attrs, name)
+		}
+	}
+	return attrs
+}
+
 // --- JSON protocol operation implementations ---
 
 func (p *SQSProvider) createQueueJSON(params map[string]any) (*plugin.Response, error) {
@@ -490,15 +537,12 @@ func (p *SQSProvider) sendMessageJSON(params map[string]any) (*plugin.Response, 
 	}
 
 	attrs := parseJSONMessageAttributes(params)
-	fifoOpts := SendMessageFIFOOptions{
-		MessageGroupID:         shared.StrParam(params, "MessageGroupId"),
-		MessageDeduplicationID: shared.StrParam(params, "MessageDeduplicationId"),
-	}
 
 	name := queueNameFromURL(queueURL)
-	msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, fifoOpts)
+	msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, sendOptions(params))
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		code, message := sendErrorCode(err)
+		return jsonError(code, message, http.StatusBadRequest), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]string{
@@ -517,7 +561,7 @@ func (p *SQSProvider) receiveMessageJSON(ctx context.Context, params map[string]
 	if maxMessages <= 0 {
 		maxMessages = 1
 	}
-	visibilityTimeout := intParam(params, "VisibilityTimeout", 30)
+	visibilityTimeout := intParam(params, "VisibilityTimeout", queueDefaultVisibility)
 	wait := queueDefaultWait
 	if _, given := params["WaitTimeSeconds"]; given {
 		seconds := intParam(params, "WaitTimeSeconds", 0)
@@ -547,6 +591,16 @@ func (p *SQSProvider) receiveMessageJSON(ctx context.Context, params map[string]
 		Attributes        map[string]string      `json:"Attributes,omitempty"`
 	}
 
+	var names []string
+	for _, param := range []string{"AttributeNames", "MessageSystemAttributeNames"} {
+		list, _ := params[param].([]any)
+		for _, v := range list {
+			if s, ok := v.(string); ok {
+				names = append(names, s)
+			}
+		}
+	}
+
 	result := make([]msgJSON, 0, len(msgs))
 	for _, m := range msgs {
 		mj := msgJSON{
@@ -554,13 +608,7 @@ func (p *SQSProvider) receiveMessageJSON(ctx context.Context, params map[string]
 			ReceiptHandle: m.ReceiptHandle,
 			Body:          m.Body,
 			MD5OfBody:     m.MD5OfBody,
-		}
-		if m.MessageGroupID != "" && (params["MessageSystemAttributeNames"] != nil || params["AttributeNames"] != nil) {
-			mj.Attributes = map[string]string{"MessageGroupId": m.MessageGroupID}
-			if m.MessageDeduplicationID != "" {
-				mj.Attributes["MessageDeduplicationId"] = m.MessageDeduplicationID
-				mj.Attributes["SequenceNumber"] = m.SequenceNumber
-			}
+			Attributes:    systemAttributes(m, names),
 		}
 		if len(m.MessageAttributes) > 0 {
 			mj.MessageAttributes = make(map[string]msgAttrJSON)
@@ -880,10 +928,20 @@ func (p *SQSProvider) sendMessage(req *http.Request) (*plugin.Response, error) {
 
 	attrs := parseFormMessageAttributes(req)
 
+	opts := SendMessageFIFOOptions{MessageGroupID: req.FormValue("MessageGroupId"), MessageDeduplicationID: req.FormValue("MessageDeduplicationId")}
+	if s := req.FormValue("DelaySeconds"); s != "" {
+		delay, err := strconv.Atoi(s)
+		if err != nil {
+			delay = -1 // refused like any other delay out of range
+		}
+		opts.DelaySeconds = &delay
+	}
+
 	name := queueNameFromURL(queueURL)
-	msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, SendMessageFIFOOptions{MessageGroupID: req.FormValue("MessageGroupId"), MessageDeduplicationID: req.FormValue("MessageDeduplicationId")})
+	msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, opts)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		code, message := sendErrorCode(err)
+		return sqsError(code, message, http.StatusBadRequest), nil
 	}
 
 	resp := sendMessageResponse{}
@@ -905,7 +963,7 @@ func (p *SQSProvider) receiveMessage(ctx context.Context, req *http.Request) (*p
 		}
 	}
 
-	visibilityTimeout := 30
+	visibilityTimeout := queueDefaultVisibility
 	if s := req.FormValue("VisibilityTimeout"); s != "" {
 		if n, err := strconv.Atoi(s); err == nil && n >= 0 {
 			visibilityTimeout = n
@@ -927,6 +985,14 @@ func (p *SQSProvider) receiveMessage(ctx context.Context, req *http.Request) (*p
 		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
 	}
 
+	var names []string
+	for _, param := range []string{"AttributeName", "MessageSystemAttributeName"} {
+		names = append(names, req.Form[param]...)
+		for i := 1; req.FormValue(fmt.Sprintf("%s.%d", param, i)) != ""; i++ {
+			names = append(names, req.FormValue(fmt.Sprintf("%s.%d", param, i)))
+		}
+	}
+
 	resp := receiveMessageResponse{}
 	for _, m := range msgs {
 		mx := messageXML{
@@ -934,6 +1000,9 @@ func (p *SQSProvider) receiveMessage(ctx context.Context, req *http.Request) (*p
 			ReceiptHandle: m.ReceiptHandle,
 			Body:          m.Body,
 			MD5OfBody:     m.MD5OfBody,
+		}
+		for name, value := range systemAttributes(m, names) {
+			mx.Attributes = append(mx.Attributes, xmlAttribute{Name: name, Value: value})
 		}
 		for attrName, attr := range m.MessageAttributes {
 			mx.MessageAttributes = append(mx.MessageAttributes, messageAttributeXML{
@@ -1212,6 +1281,15 @@ func (p *SQSProvider) sendMessageBatchJSON(params map[string]any) (*plugin.Respo
 		SenderFault bool   `json:"SenderFault"`
 	}
 
+	// AWS refuses the whole batch when an entry lacks a FIFO identifier.
+	for _, e := range entries {
+		entry, _ := e.(map[string]any)
+		var refused *SendError
+		if errors.As(p.store.CheckSend(name, defaultAccountID, sendOptions(entry)), &refused) {
+			return jsonError("InvalidParameterValue", refused.Message, http.StatusBadRequest), nil
+		}
+	}
+
 	var successful []successEntry
 	var failed []failEntry
 
@@ -1232,16 +1310,13 @@ func (p *SQSProvider) sendMessageBatchJSON(params map[string]any) (*plugin.Respo
 			continue
 		}
 		attrs := parseJSONMessageAttributes(entry)
-		batchFIFOOpts := SendMessageFIFOOptions{
-			MessageGroupID:         shared.StrParam(entry, "MessageGroupId"),
-			MessageDeduplicationID: shared.StrParam(entry, "MessageDeduplicationId"),
-		}
-		msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, batchFIFOOpts)
+		msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, sendOptions(entry))
 		if err != nil {
+			code, message := sendErrorCode(err)
 			failed = append(failed, failEntry{
 				Id:          id,
-				Code:        "AWS.SimpleQueueService.NonExistentQueue",
-				Message:     "queue not found",
+				Code:        code,
+				Message:     message,
 				SenderFault: false,
 			})
 			continue

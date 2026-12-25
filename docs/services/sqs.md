@@ -17,7 +17,7 @@ All 23 SQS operations are handled over the JSON 1.0 protocol.
 | GetQueueUrl | Resolve queue name to its URL |
 | DeleteQueue | Delete a queue and all its messages |
 | PurgeQueue | Remove all messages from a queue |
-| SendMessage / SendMessageBatch | Send one or many messages (computes MD5 hash) |
+| SendMessage / SendMessageBatch | Send one or many messages (computes MD5 hash), with an optional delay |
 | ReceiveMessage | Receive messages with visibility timeout, MaxNumberOfMessages and long polling (`WaitTimeSeconds`, or the queue's `ReceiveMessageWaitTimeSeconds`) |
 | DeleteMessage / DeleteMessageBatch | Delete one or many messages by receipt handle |
 | ChangeMessageVisibility / ChangeMessageVisibilityBatch | Adjust message visibility timeout |
@@ -26,6 +26,26 @@ All 23 SQS operations are handled over the JSON 1.0 protocol.
 | ListDeadLetterSourceQueues | List queues that use a queue as their dead-letter target |
 | StartMessageMoveTask / ListMessageMoveTasks / CancelMessageMoveTask | Redrive messages out of a dead-letter queue |
 | AddPermission / RemovePermission | Accepted (no-op; permissions are not enforced) |
+
+## Delivery Rules
+
+- **FIFO order:** while a message of a group is hidden, no later message of that group is received.
+  It is free again when the message is deleted, its visibility timeout ends or
+  `ChangeMessageVisibility` sets it to 0. One receive can return several messages of a group, in order.
+- **FIFO sends:** `MessageGroupId` is required, and so is `MessageDeduplicationId` unless the queue has
+  `ContentBasedDeduplication`. If one entry of a batch lacks them, the whole batch is refused.
+- **Delays:** `DelaySeconds` (0 to 900) hides a new message, and overrides the queue's own
+  `DelaySeconds`. FIFO queues take a delay only from the queue. An invalid delay in one entry of a batch
+  refuses the whole batch.
+- **Visibility:** a receive without `VisibilityTimeout` uses the queue's, which is 30 seconds by default.
+- **Receive attributes:** `MessageSystemAttributeNames` (or `AttributeNames`) returns
+  `ApproximateReceiveCount`, `ApproximateFirstReceiveTimestamp`, `SentTimestamp`, `SenderId`,
+  `MessageGroupId`, `MessageDeduplicationId` and `SequenceNumber`.
+- **Dead-letter queues:** a moved message keeps its group, order and receive count. On a FIFO queue the
+  move resets `SentTimestamp` and replaces the deduplication ID with the message ID, as on AWS.
+
+S3 notifications carry no `MessageGroupId`, so a FIFO queue refuses them and DevCloud logs a warning. S3
+does not support FIFO queues on AWS either.
 
 ## boto3 Examples
 
@@ -86,7 +106,8 @@ aws --endpoint-url http://localhost:4747 sqs receive-message \
 - Dead-letter redrive (message move tasks) runs synchronously: tasks complete immediately,
   so there is no `RUNNING` status and `MaxNumberOfMessagesPerSecond` is not throttled
 - `AddPermission`/`RemovePermission` are accepted but not enforced (no access-policy checks)
-- Queue-level `DelaySeconds` and `VisibilityTimeout` attributes are stored and echoed back by
-  `SetQueueAttributes`/`GetQueueAttributes` but not enforced: `SendMessage` ignores `DelaySeconds`
-  and `ReceiveMessage` honors only its per-request `VisibilityTimeout` (default 30s)
+- `RedrivePolicy` takes effect only through `SetQueueAttributes`; in `CreateQueue` it is stored but
+  not applied
+- Queue attribute values are not validated
+- `SenderId` is always the ID that STS `GetCallerIdentity` returns
 - No message retention/expiry enforcement

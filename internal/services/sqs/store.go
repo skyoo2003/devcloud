@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -28,6 +29,11 @@ var (
 	ErrTaskNotCancellable = errors.New("message move task is not running and cannot be cancelled")
 	ErrAmbiguousDest      = errors.New("DestinationArn is required because the dead-letter queue has more than one source queue")
 )
+
+// SendError is a send that the queue refuses because of its parameters.
+type SendError struct{ Code, Message string }
+
+func (e *SendError) Error() string { return e.Message }
 
 // QueueInfo holds metadata about an SQS queue.
 type QueueInfo struct {
@@ -58,13 +64,18 @@ type Message struct {
 	MessageDeduplicationID string
 	SequenceNumber         string
 
-	// invisibleUntil tracks when the message becomes visible again after a receive.
+	// invisibleUntil is when a delay or a visibility timeout ends.
 	invisibleUntil time.Time
 	// deleted marks the message as permanently removed.
 	deleted bool
-	// receiveCount tracks how many times the message has been received.
-	receiveCount int
+	// receiveCount is how often this queue has delivered the message, and
+	// earlierReceives how often the queues it was dead-lettered from did.
+	receiveCount    int
+	earlierReceives int
+	firstReceived   time.Time
 }
+
+func (m *Message) receives() int { return m.earlierReceives + m.receiveCount }
 
 // queue is an internal per-queue data structure.
 type queue struct {
@@ -80,17 +91,58 @@ type queue struct {
 	// DLQ support
 	MaxReceiveCount     int
 	DeadLetterTargetArn string
+	deadLettering       sync.Mutex // held over a move, so moves arrive in order; taken before any mu
 
 	// FIFO support
-	IsFIFO            bool
-	ContentBasedDedup bool
-	dedupCache        map[string]time.Time // deduplicationID -> sent time
-	seqCounter        int64
+	IsFIFO     bool
+	dedupCache map[string]time.Time // deduplicationID -> sent time
+	seqCounter int64
+}
+
+// seconds returns a queue attribute as a duration. The caller holds q.mu.
+func (q *queue) seconds(attribute string, unset int) time.Duration {
+	n, err := strconv.Atoi(q.attributes[attribute])
+	if err != nil {
+		n = unset
+	}
+	return time.Duration(n) * time.Second
+}
+
+// add appends msg, numbering it if the queue is FIFO. The caller holds q.mu.
+func (q *queue) add(msg *Message) {
+	msg.SequenceNumber = ""
+	if q.IsFIFO {
+		q.seqCounter++
+		msg.SequenceNumber = fmt.Sprintf("%020d", q.seqCounter)
+	}
+	q.messages = append(q.messages, msg)
+}
+
+// checkSend reports what the queue's type does not allow. The caller holds q.mu.
+func (q *queue) checkSend(opts SendMessageFIFOOptions) error {
+	if d := opts.DelaySeconds; d != nil {
+		reason := ""
+		if *d < 0 || *d > maxDelaySeconds {
+			reason = fmt.Sprintf("DelaySeconds must be >= 0 and <= %d.", maxDelaySeconds)
+		} else if q.IsFIFO && *d > 0 {
+			reason = "The request include parameter that is not valid for this queue type."
+		}
+		if reason != "" {
+			return &SendError{"InvalidParameterValue", fmt.Sprintf("Value %d for parameter DelaySeconds is invalid. Reason: %s", *d, reason)}
+		}
+	}
+	if q.IsFIFO && opts.MessageGroupID == "" {
+		return &SendError{"MissingParameter", "The request must contain the parameter MessageGroupId."}
+	}
+	if q.IsFIFO && opts.MessageDeduplicationID == "" && q.attributes["ContentBasedDeduplication"] != "true" {
+		return &SendError{"InvalidParameterValue", "The queue should either have ContentBasedDeduplication enabled or MessageDeduplicationId provided explicitly"}
+	}
+	return nil
 }
 
 // wake releases every receive waiting on q. Call it, holding q.mu, after any
-// change that can make a message visible sooner. A visibility timeout running
-// out needs no call: waiters watch the clock for that.
+// change that can make a message visible sooner. A delay or visibility timeout
+// running out needs no call: waiters watch the clock for that.
 func (q *queue) wake() {
 	close(q.changed)
 	q.changed = make(chan struct{})
@@ -166,14 +218,8 @@ func (s *QueueStore) CreateQueueWithAttributes(name, accountID string, attrs map
 	}
 
 	isFIFO := strings.HasSuffix(name, ".fifo")
-	contentBasedDedup := false
-	if attrs != nil {
-		if v, ok := attrs["FifoQueue"]; ok && v == "true" {
-			isFIFO = true
-		}
-		if v, ok := attrs["ContentBasedDeduplication"]; ok && v == "true" {
-			contentBasedDedup = true
-		}
+	if attrs["FifoQueue"] == "true" {
+		isFIFO = true
 	}
 
 	q := &queue{
@@ -183,13 +229,12 @@ func (s *QueueStore) CreateQueueWithAttributes(name, accountID string, attrs map
 			AccountID: accountID,
 			CreatedAt: time.Now(),
 		},
-		messages:          make([]*Message, 0),
-		changed:           make(chan struct{}),
-		attributes:        make(map[string]string),
-		tags:              make(map[string]string),
-		IsFIFO:            isFIFO,
-		ContentBasedDedup: contentBasedDedup,
-		dedupCache:        make(map[string]time.Time),
+		messages:   make([]*Message, 0),
+		changed:    make(chan struct{}),
+		attributes: make(map[string]string),
+		tags:       make(map[string]string),
+		IsFIFO:     isFIFO,
+		dedupCache: make(map[string]time.Time),
 	}
 
 	// Preserve queue settings, including the visibility window consumers use.
@@ -199,9 +244,6 @@ func (s *QueueStore) CreateQueueWithAttributes(name, accountID string, attrs map
 	// Store FIFO attributes so GetQueueAttributes returns them
 	if isFIFO {
 		q.attributes["FifoQueue"] = "true"
-	}
-	if contentBasedDedup {
-		q.attributes["ContentBasedDeduplication"] = "true"
 	}
 
 	s.queues[key] = q
@@ -287,10 +329,26 @@ func (s *QueueStore) SendMessage(queueName, accountID, body string) (string, err
 	return s.SendMessageWithAttributes(queueName, accountID, body, nil)
 }
 
-// SendMessageFIFOOptions holds FIFO-specific send options.
+const maxDelaySeconds = 900
+
+// SendMessageFIFOOptions holds the FIFO identifiers and the delay of a send.
 type SendMessageFIFOOptions struct {
 	MessageGroupID         string
 	MessageDeduplicationID string
+	DelaySeconds           *int // nil means the queue's own delay
+}
+
+// CheckSend returns the error a send with these options would get.
+func (s *QueueStore) CheckSend(queueName, accountID string, opts SendMessageFIFOOptions) error {
+	s.mu.RLock()
+	q, exists := s.queues[queueKey(accountID, queueName)]
+	s.mu.RUnlock()
+	if !exists {
+		return ErrQueueNotFound
+	}
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	return q.checkSend(opts)
 }
 
 // SendMessageWithAttributes enqueues a message with optional message attributes.
@@ -313,52 +371,54 @@ func (s *QueueStore) SendMessageFull(queueName, accountID, body string, attrs ma
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
+	if err := q.checkSend(fifoOpts); err != nil {
+		return "", err
+	}
+	now := time.Now()
+	delay := q.seconds("DelaySeconds", 0)
+	dedupID := fifoOpts.MessageDeduplicationID
+
 	// FIFO deduplication logic
 	if q.IsFIFO {
-		dedupID := fifoOpts.MessageDeduplicationID
-		if dedupID == "" && q.ContentBasedDedup {
+		if dedupID == "" {
 			dedupID = sha256Hex(body)
 		}
-		if dedupID != "" {
-			cacheID := dedupID
-			if q.attributes["DeduplicationScope"] == "messageGroup" {
-				encoded, _ := json.Marshal([]string{fifoOpts.MessageGroupID, dedupID})
-				cacheID = string(encoded)
-			}
-			// Clean up expired dedup cache entries (5 min window)
-			now := time.Now()
-			for k, t := range q.dedupCache {
-				if now.Sub(t) > 5*time.Minute {
-					delete(q.dedupCache, k)
-				}
-			}
-			if sentAt, found := q.dedupCache[cacheID]; found {
-				if time.Since(sentAt) < 5*time.Minute {
-					// Duplicate: return success without enqueuing
-					return randomID(16), nil
-				}
-			}
-			q.dedupCache[cacheID] = now
+		cacheID := dedupID
+		if q.attributes["DeduplicationScope"] == "messageGroup" {
+			encoded, _ := json.Marshal([]string{fifoOpts.MessageGroupID, dedupID})
+			cacheID = string(encoded)
 		}
+		// Clean up expired dedup cache entries (5 min window)
+		for k, t := range q.dedupCache {
+			if now.Sub(t) > 5*time.Minute {
+				delete(q.dedupCache, k)
+			}
+		}
+		if sentAt, found := q.dedupCache[cacheID]; found {
+			if now.Sub(sentAt) < 5*time.Minute {
+				// Duplicate: return success without enqueuing
+				return randomID(16), nil
+			}
+		}
+		q.dedupCache[cacheID] = now
+	} else if fifoOpts.DelaySeconds != nil {
+		delay = time.Duration(*fifoOpts.DelaySeconds) * time.Second
 	}
 
 	msgID := randomID(16)
-	q.seqCounter++
-	seqNum := fmt.Sprintf("%020d", q.seqCounter)
-
 	msg := &Message{
 		MessageID:              msgID,
 		Body:                   body,
 		MD5OfBody:              md5Hex(body),
 		ReceiptHandle:          randomID(32),
-		SentTimestamp:          time.Now(),
+		SentTimestamp:          now,
 		MessageAttributes:      attrs,
 		MessageGroupID:         fifoOpts.MessageGroupID,
-		MessageDeduplicationID: fifoOpts.MessageDeduplicationID,
-		SequenceNumber:         seqNum,
+		MessageDeduplicationID: dedupID,
+		invisibleUntil:         now.Add(delay),
 	}
 
-	q.messages = append(q.messages, msg)
+	q.add(msg)
 	q.wake()
 
 	return msgID, nil
@@ -383,14 +443,18 @@ func (s *QueueStore) GetQueueAttributes(queueName, accountID string, attributeNa
 	now := time.Now()
 	approxVisible := 0
 	approxNotVisible := 0
+	approxDelayed := 0
 	for _, msg := range q.messages {
 		if msg.deleted {
 			continue
 		}
-		if now.Before(msg.invisibleUntil) {
-			approxNotVisible++
-		} else {
+		switch {
+		case !now.Before(msg.invisibleUntil):
 			approxVisible++
+		case msg.receives() == 0:
+			approxDelayed++
+		default:
+			approxNotVisible++
 		}
 	}
 
@@ -411,6 +475,7 @@ func (s *QueueStore) GetQueueAttributes(queueName, accountID string, attributeNa
 		"QueueArn":                              fmt.Sprintf("arn:aws:sqs:us-east-1:%s:%s", accountID, queueName),
 		"ApproximateNumberOfMessages":           fmt.Sprintf("%d", approxVisible),
 		"ApproximateNumberOfMessagesNotVisible": fmt.Sprintf("%d", approxNotVisible),
+		"ApproximateNumberOfMessagesDelayed":    fmt.Sprintf("%d", approxDelayed),
 		"CreatedTimestamp":                      fmt.Sprintf("%d", q.info.CreatedAt.Unix()),
 		"LastModifiedTimestamp":                 fmt.Sprintf("%d", q.info.CreatedAt.Unix()),
 		"VisibilityTimeout":                     "30",
@@ -468,6 +533,15 @@ func (s *QueueStore) SetQueueAttributes(queueName, accountID string, attrs map[s
 			}
 		}
 	}
+	// On a FIFO queue a new delay also applies to messages already sent.
+	if _, ok := attrs["DelaySeconds"]; ok && q.IsFIFO {
+		for _, msg := range q.messages {
+			if msg.receives() == 0 {
+				msg.invisibleUntil = msg.SentTimestamp.Add(q.seconds("DelaySeconds", 0))
+			}
+		}
+		q.wake()
+	}
 	return nil
 }
 
@@ -490,8 +564,11 @@ func (s *QueueStore) PurgeQueue(queueName, accountID string) error {
 	return nil
 }
 
-// ReceiveMessage returns up to maxMessages visible messages from the queue,
-// making them invisible for visibilityTimeout seconds.
+// queueDefaultVisibility asks for the queue's own visibility timeout.
+const queueDefaultVisibility = -1
+
+// ReceiveMessage returns copies of up to maxMessages visible messages from the
+// queue, making them invisible for visibilityTimeout seconds.
 // Returns ErrQueueNotFound if the queue does not exist.
 func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, visibilityTimeout int) ([]*Message, error) {
 	key := queueKey(accountID, queueName)
@@ -503,9 +580,6 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 	if !exists {
 		return nil, ErrQueueNotFound
 	}
-
-	now := time.Now()
-	invisibleUntil := now.Add(time.Duration(visibilityTimeout) * time.Second)
 
 	q.mu.Lock()
 	maxReceiveCount, dlqArn := q.MaxReceiveCount, q.DeadLetterTargetArn
@@ -523,8 +597,19 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 		}
 	}
 
+	if dlqQueue != nil {
+		q.deadLettering.Lock()
+		defer q.deadLettering.Unlock()
+	}
+
 	var result, dead []*Message
+	blocked := make(map[string]bool) // FIFO groups with an earlier message still hidden
 	q.mu.Lock()
+	now := time.Now()
+	visibility := time.Duration(visibilityTimeout) * time.Second
+	if visibilityTimeout < 0 {
+		visibility = q.seconds("VisibilityTimeout", 30)
+	}
 	for _, msg := range q.messages {
 		if len(result) >= maxMessages {
 			break
@@ -533,7 +618,11 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 			continue
 		}
 		if now.Before(msg.invisibleUntil) {
-			// Still within an active visibility window.
+			// Still within a delay or an active visibility window.
+			blocked[msg.MessageGroupID] = q.IsFIFO
+			continue
+		}
+		if blocked[msg.MessageGroupID] {
 			continue
 		}
 
@@ -543,30 +632,49 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 		// Check DLQ threshold
 		if maxReceiveCount > 0 && msg.receiveCount > maxReceiveCount && dlqQueue != nil {
 			// Move to DLQ
-			dead = append(dead, &Message{
-				MessageID:         msg.MessageID,
-				Body:              msg.Body,
-				MD5OfBody:         msg.MD5OfBody,
-				ReceiptHandle:     randomID(32),
-				SentTimestamp:     msg.SentTimestamp,
-				MessageAttributes: msg.MessageAttributes,
-			})
+			moved := &Message{
+				MessageID:              msg.MessageID,
+				Body:                   msg.Body,
+				MD5OfBody:              msg.MD5OfBody,
+				ReceiptHandle:          randomID(32),
+				SentTimestamp:          msg.SentTimestamp,
+				MessageAttributes:      msg.MessageAttributes,
+				MessageGroupID:         msg.MessageGroupID,
+				MessageDeduplicationID: msg.MessageDeduplicationID,
+				earlierReceives:        msg.receives() - 1, // this one was not delivered
+				firstReceived:          msg.firstReceived,
+			}
+			if q.IsFIFO {
+				// As on AWS: the move resets the time and replaces the deduplication ID.
+				moved.SentTimestamp = now
+				moved.MessageDeduplicationID = msg.MessageID
+			}
+			dead = append(dead, moved)
 			msg.deleted = true
 			continue
 		}
 
 		// Make the message invisible for the requested duration.
-		msg.invisibleUntil = invisibleUntil
+		msg.invisibleUntil = now.Add(visibility)
+		if msg.firstReceived.IsZero() {
+			msg.firstReceived = now
+		}
 		// Generate a fresh receipt handle each time the message is delivered.
 		msg.ReceiptHandle = randomID(32)
-		result = append(result, msg)
+		delivered := *msg
+		result = append(result, &delivered)
+	}
+	if len(dead) > 0 {
+		q.messages = slices.DeleteFunc(q.messages, func(m *Message) bool { return m.deleted })
 	}
 	q.mu.Unlock()
 
 	// Lock one queue at a time: the DLQ can be this queue, or have it as its own DLQ.
 	if len(dead) > 0 {
 		dlqQueue.mu.Lock()
-		dlqQueue.messages = append(dlqQueue.messages, dead...)
+		for _, msg := range dead {
+			dlqQueue.add(msg)
+		}
 		dlqQueue.wake()
 		dlqQueue.mu.Unlock()
 	}
@@ -588,9 +696,8 @@ func (s *QueueStore) ReceiveMessageWait(ctx context.Context, queueName, accountI
 	}
 	if wait < 0 {
 		q.mu.Lock()
-		seconds, _ := strconv.Atoi(q.attributes["ReceiveMessageWaitTimeSeconds"])
+		wait = q.seconds("ReceiveMessageWaitTimeSeconds", 0)
 		q.mu.Unlock()
-		wait = time.Duration(seconds) * time.Second
 	}
 	deadline := time.Now().Add(wait)
 	ctx, cancel := context.WithDeadline(ctx, deadline)
@@ -602,13 +709,14 @@ func (s *QueueStore) ReceiveMessageWait(ctx context.Context, queueName, accountI
 		q.mu.Lock()
 		changed := q.changed
 		q.mu.Unlock()
+		looked := time.Now()
 
 		msgs, err := s.ReceiveMessage(queueName, accountID, maxMessages, visibilityTimeout)
 		if err != nil || len(msgs) > 0 || ctx.Err() != nil {
 			return msgs, err
 		}
 
-		visible := time.NewTimer(time.Until(q.nextVisible(deadline)))
+		visible := time.NewTimer(time.Until(q.nextVisible(looked, deadline)))
 		select {
 		case <-changed:
 		case <-visible.C:
@@ -621,13 +729,14 @@ func (s *QueueStore) ReceiveMessageWait(ctx context.Context, queueName, accountI
 	}
 }
 
-// nextVisible returns when the next in-flight message becomes visible again, or
-// limit if that is sooner.
-func (q *queue) nextVisible(limit time.Time) time.Time {
+// nextVisible returns when the next delay or visibility timeout after since
+// ends, or limit if that is sooner. A message visible before since is waiting
+// for its FIFO group, not for the clock.
+func (q *queue) nextVisible(since, limit time.Time) time.Time {
 	q.mu.Lock()
 	defer q.mu.Unlock()
 	for _, msg := range q.messages {
-		if !msg.deleted && msg.invisibleUntil.Before(limit) {
+		if !msg.deleted && msg.invisibleUntil.After(since) && msg.invisibleUntil.Before(limit) {
 			limit = msg.invisibleUntil
 		}
 	}
@@ -710,6 +819,7 @@ func (s *QueueStore) DeleteMessage(queueName, accountID, receiptHandle string) e
 		q.messages[i] = nil
 	}
 	q.messages = alive
+	q.wake() // the next message of its FIFO group may be free now
 
 	return nil
 }
@@ -884,11 +994,13 @@ func (s *QueueStore) StartMessageMoveTask(sourceArn, destArn string, maxRate int
 	src.mu.Lock()
 	moved := make([]*Message, 0, len(src.messages))
 	remaining := make([]*Message, 0)
+	blocked := make(map[string]bool) // FIFO groups with an earlier message left behind
 	for _, m := range src.messages {
 		if m.deleted {
 			continue // compacted away, as before
 		}
-		if now.Before(m.invisibleUntil) {
+		if blocked[m.MessageGroupID] || now.Before(m.invisibleUntil) {
+			blocked[m.MessageGroupID] = src.IsFIFO
 			// In-flight (received but not yet deleted): leave it in the DLQ so the consumer's
 			// receipt handle stays valid. Only available messages are redriven.
 			remaining = append(remaining, m)
@@ -904,8 +1016,11 @@ func (s *QueueStore) StartMessageMoveTask(sourceArn, destArn string, maxRate int
 		m.ReceiptHandle = randomID(32)
 		m.invisibleUntil = time.Time{}
 		m.receiveCount = 0
+		m.earlierReceives = 0
+		m.firstReceived = time.Time{}
+		m.SentTimestamp = now
 		m.deleted = false
-		dst.messages = append(dst.messages, m)
+		dst.add(m)
 	}
 	dst.wake()
 	dst.mu.Unlock()
