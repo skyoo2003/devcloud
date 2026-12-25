@@ -112,7 +112,10 @@ func (fs *FileStore) findBucket(project, bucket string) (string, error) {
 		return "", err
 	}
 	for _, p := range projects {
-		dir := filepath.Join(fs.baseDir, p.Name(), bucket)
+		dir, err := fs.safeBucketDir(p.Name(), bucket)
+		if err != nil {
+			return "", err
+		}
 		if _, err := os.Stat(filepath.Join(dir, "bucket.json")); err == nil {
 			return dir, nil
 		}
