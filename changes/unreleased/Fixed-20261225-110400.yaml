@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'On Windows, S3 rename accepts keys with a slash, Azure Queue delivers a new message at once, and a data reset works after SES was used.'
-custom:
-  Issue: 238

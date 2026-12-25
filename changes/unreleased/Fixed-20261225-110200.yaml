@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'Azure Blob and GCS names such as `p` and `p/q`, `Key` and `key`, or `x//y` no longer collide, and names with spaces are listed correctly.'
-custom:
-  Issue: 237

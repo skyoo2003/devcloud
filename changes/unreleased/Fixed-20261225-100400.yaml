@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'Shutdown waits up to 15 seconds for requests in progress instead of cutting off uploads and long polls.'
-custom:
-  Issue: 233

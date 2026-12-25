@@ -1,4 +1,0 @@
-kind: Changed
-body: 'Only one DevCloud process can use a data directory at a time. A second server, or `--reset-data` while a server is running, now exits with an error.'
-custom:
-  Issue: 232

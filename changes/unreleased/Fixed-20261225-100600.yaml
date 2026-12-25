@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'A data reset over HTTP gives up after 10 seconds instead of blocking every client, and a failed reset no longer leaves DevCloud without services.'
-custom:
-  Issue: 233

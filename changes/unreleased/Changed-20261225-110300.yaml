@@ -1,4 +1,0 @@
-kind: Changed
-body: 'Azure Blob and GCS containers are converted to a new layout at the first start. v1.5.0 and earlier cannot read them afterwards.'
-custom:
-  Issue: 237

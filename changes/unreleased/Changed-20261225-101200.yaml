@@ -1,4 +1,0 @@
-kind: Changed
-body: 'S3 stores new objects under random names in `_objects`. Existing objects keep working, but v1.5.0 and earlier cannot read objects written by this version.'
-custom:
-  Issue: 235

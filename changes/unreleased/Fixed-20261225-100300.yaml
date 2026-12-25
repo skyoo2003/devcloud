@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'A data reset deletes only DevCloud data. It used to delete every other file in the data directory too.'
-custom:
-  Issue: 232
