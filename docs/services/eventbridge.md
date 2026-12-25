@@ -16,14 +16,37 @@ These 45 operations are `hand-verified`, implemented by the provider, not by the
 | PutPermission / RemovePermission | Resource-based policies for event buses |
 | PutRule / DescribeRule / DeleteRule / ListRules / EnableRule / DisableRule | Event routing rules |
 | PutTargets / RemoveTargets / ListTargetsByRule | Manage rule targets (supports local SQS, SNS, and Lambda targets) |
-| PutEvents | Dispatch custom events |
+| PutEvents | Send custom events to the rules they match |
 | CreatePartnerEventSource / DeletePartnerEventSource / DescribePartnerEventSource / ListPartnerEventSources / ListPartnerEventSourceAccounts / DescribeEventSource / ListEventSources / ActivateEventSource / DeactivateEventSource | Manage partner event sources |
 | PutPartnerEvents | Dispatch events from partner sources |
 | CreateConnection / DescribeConnection / ListConnections / UpdateConnection / DeleteConnection / DeauthorizeConnection | API destination connection configurations |
 | CreateArchive / DescribeArchive / ListArchives / UpdateArchive / DeleteArchive | Event archive lifecycle management |
 | StartReplay / DescribeReplay / ListReplays / CancelReplay | Event replay lifecycle |
 | TagResource / UntagResource / ListTagsForResource | Resource tagging |
-| TestEventPattern | Evaluate event patterns against payloads |
+| TestEventPattern | Evaluate an event pattern the way PutEvents does |
+
+## Events, patterns and targets
+
+`PutEvents` and `PutPartnerEvents` wrap each entry in the EventBridge envelope:
+`version`, `id`, `detail-type`, `source`, `account`, `time`, `region`,
+`resources` and `detail` as an object. Rules match that envelope, and SQS, SNS
+and Lambda targets receive it. `id` is the `EventId` of the response.
+
+A pattern matches on every field it names. Supported operators are `prefix`,
+`suffix`, `equals-ignore-case`, `anything-but` (also with `prefix`, `suffix`,
+`equals-ignore-case` or `wildcard`), `numeric`, `exists`, `cidr`, `wildcard` and
+`$or`. Values compare by JSON type, and plain numbers by their text, so `300` does
+not match `300.0`; use `numeric` for that. PutRule, CreateArchive, UpdateArchive
+and TestEventPattern answer an invalid pattern with `InvalidEventPatternException`.
+
+A target can set one of `Input`, `InputPath` or `InputTransformer`. JSON paths
+support dot notation, array indices and `*`. A template variable whose path is not
+in the event becomes an empty string. If `InputPath` is not in the event, nothing
+is delivered and the server logs a warning.
+
+An entry without Source, DetailType or Detail fails with `InvalidArgument`, and one
+whose Detail is not a JSON object fails with `MalformedDetail`. The other entries of
+the request are still sent, and the response keeps the order of the request.
 
 ## Partner event sources
 
@@ -40,7 +63,7 @@ restores ACTIVE on a bound source. Repeated transitions succeed. Rules and targe
 remain stored through either transition.
 
 `PutPartnerEvents` accepts 1-20 entries. Each entry requires Source, DetailType and
-a JSON Detail string. An ACTIVE bound source sends matching events through the
+a Detail string that holds a JSON object. An ACTIVE bound source sends matching events through the
 existing local target delivery path. PENDING or missing sources fail individually;
 the response keeps the original entry order and reports FailedEntryCount. EventId
 acknowledges admission; target delivery is asynchronous and failures are logged.
@@ -96,6 +119,10 @@ markers prevent deleted resources from being restored on restart. Conflicting or
 malformed records fail the import transaction; ambiguous permissions and
 unaddressable rows are retained without inventing resources or grants.
 
+Rules and targets stored by v1.6.0 are kept. A stored pattern that AWS would refuse
+matches nothing and logs a warning. A stored rule with neither a pattern nor a
+schedule still receives every event, although PutRule no longer accepts one.
+
 Go tests cover upgrades, rollback, import retries and concurrent policy mutations.
 The boto3 compatibility suite verifies all four newly supported operations,
 typed dates, empty Unit responses, connection reuse and real partner delivery to
@@ -136,6 +163,9 @@ aws --endpoint-url=http://localhost:4747 events put-events --entries '[{"Source"
 ```
 
 ## Known Limitations
+- **Scheduled rules do not fire**: `ScheduleExpression` (`rate` and `cron`) is stored and returned, but nothing runs on the schedule.
+- **Archives and replays**: Only their configuration is stored. Events are not archived, and a replay sends nothing.
+- **Wildcard complexity**: AWS rejects patterns whose wildcards are too complex; DevCloud accepts them.
 - **External targets are not supported**: Target delivery is restricted to DevCloud's own SQS, SNS, and Lambda services.
 - **Connection credentials (`OAuth`)**: Credentials are stored but not actively authorized with external identity providers.
 - **Bus policies**: Policies are stored for round-trip compatibility but not actively evaluated by IAM.

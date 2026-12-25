@@ -220,18 +220,18 @@ func (p *Provider) putRule(params map[string]any) (*plugin.Response, error) {
 	if name == "" {
 		return ebError("InvalidParameterException", "Name is required", http.StatusBadRequest), nil
 	}
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	state, _ := params["State"].(string)
 	if state == "" {
 		state = "ENABLED"
 	}
 	scheduleExpression, _ := params["ScheduleExpression"].(string)
-	var eventPattern map[string]any
-	if ep, ok := params["EventPattern"].(string); ok && ep != "" {
-		_ = json.Unmarshal([]byte(ep), &eventPattern)
+	eventPattern, _ := params["EventPattern"].(string)
+	if eventPattern == "" && scheduleExpression == "" {
+		return ebError("ValidationException", "Parameter(s) EventPattern or ScheduleExpression must be specified.", http.StatusBadRequest), nil
+	}
+	if invalid := invalidPattern(eventPattern); invalid != nil {
+		return invalid, nil
 	}
 	if err := p.store.PutRule(name, busName, defaultAccountID, eventPattern, state, scheduleExpression); err != nil {
 		return nil, err
@@ -242,10 +242,7 @@ func (p *Provider) putRule(params map[string]any) (*plugin.Response, error) {
 
 func (p *Provider) deleteRule(params map[string]any) (*plugin.Response, error) {
 	name, _ := params["Name"].(string)
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	if err := p.store.DeleteRule(name, busName, defaultAccountID); err != nil {
 		return ebError("ResourceNotFoundException", "rule not found", http.StatusBadRequest), nil
 	}
@@ -253,10 +250,7 @@ func (p *Provider) deleteRule(params map[string]any) (*plugin.Response, error) {
 }
 
 func (p *Provider) listRules(params map[string]any) (*plugin.Response, error) {
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	rules, err := p.store.ListRules(busName, defaultAccountID)
 	if err != nil {
 		return nil, err
@@ -275,10 +269,7 @@ func (p *Provider) listRules(params map[string]any) (*plugin.Response, error) {
 
 func (p *Provider) enableRule(params map[string]any) (*plugin.Response, error) {
 	name, _ := params["Name"].(string)
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	if err := p.store.EnableRule(name, busName, defaultAccountID); err != nil {
 		return nil, err
 	}
@@ -287,10 +278,7 @@ func (p *Provider) enableRule(params map[string]any) (*plugin.Response, error) {
 
 func (p *Provider) disableRule(params map[string]any) (*plugin.Response, error) {
 	name, _ := params["Name"].(string)
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	if err := p.store.DisableRule(name, busName, defaultAccountID); err != nil {
 		return nil, err
 	}
@@ -302,25 +290,31 @@ func (p *Provider) putTargets(params map[string]any) (*plugin.Response, error) {
 	if ruleName == "" {
 		return ebError("InvalidParameterException", "Rule is required", http.StatusBadRequest), nil
 	}
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	targetsRaw, _ := params["Targets"].([]any)
 	targets := make([]Target, 0, len(targetsRaw))
 	for _, t := range targetsRaw {
 		if m, ok := t.(map[string]any); ok {
 			id, _ := m["Id"].(string)
 			arn, _ := m["Arn"].(string)
+			input, _ := m["Input"].(string)
 			inputPath, _ := m["InputPath"].(string)
-			targets = append(targets, Target{
+			target := Target{
 				RuleName:  ruleName,
 				BusName:   busName,
 				TargetID:  id,
 				ARN:       arn,
 				AccountID: defaultAccountID,
+				Input:     input,
 				InputPath: inputPath,
-			})
+			}
+			if raw, err := json.Marshal(m["InputTransformer"]); err != nil || json.Unmarshal(raw, &target.InputTransformer) != nil {
+				return ebError("ValidationException", "InputTransformer is not valid for target "+id+".", http.StatusBadRequest), nil
+			}
+			if reason := target.validateInput(); reason != "" {
+				return ebError("ValidationException", reason, http.StatusBadRequest), nil
+			}
+			targets = append(targets, target)
 		}
 	}
 	if err := p.store.PutTargets(ruleName, busName, defaultAccountID, targets); err != nil {
@@ -331,10 +325,7 @@ func (p *Provider) putTargets(params map[string]any) (*plugin.Response, error) {
 
 func (p *Provider) removeTargets(params map[string]any) (*plugin.Response, error) {
 	ruleName, _ := params["Rule"].(string)
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	idsRaw, _ := params["Ids"].([]any)
 	ids := make([]string, 0, len(idsRaw))
 	for _, id := range idsRaw {
@@ -353,17 +344,24 @@ func (p *Provider) listTargetsByRule(params map[string]any) (*plugin.Response, e
 	if ruleName == "" {
 		return ebError("InvalidParameterException", "Rule is required", http.StatusBadRequest), nil
 	}
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	targets, err := p.store.ListTargetsByRule(ruleName, busName, defaultAccountID)
 	if err != nil {
 		return nil, err
 	}
-	list := make([]map[string]string, 0, len(targets))
+	list := make([]map[string]any, 0, len(targets))
 	for _, t := range targets {
-		list = append(list, map[string]string{"Id": t.TargetID, "Arn": t.ARN})
+		item := map[string]any{"Id": t.TargetID, "Arn": t.ARN}
+		if t.Input != "" {
+			item["Input"] = t.Input
+		}
+		if t.InputPath != "" {
+			item["InputPath"] = t.InputPath
+		}
+		if t.InputTransformer != nil {
+			item["InputTransformer"] = t.InputTransformer
+		}
+		list = append(list, item)
 	}
 	return jsonResp(http.StatusOK, map[string]any{"Targets": list})
 }
@@ -397,10 +395,7 @@ func (p *Provider) describeRule(params map[string]any) (*plugin.Response, error)
 	if name == "" {
 		return ebError("InvalidParameterException", "Name is required", http.StatusBadRequest), nil
 	}
-	busName, _ := params["EventBusName"].(string)
-	if busName == "" {
-		busName = "default"
-	}
+	busName := eventBusName(params)
 	rule, err := p.store.GetRule(name, busName, defaultAccountID)
 	if err != nil {
 		return ebError("ResourceNotFoundException", "Rule "+name+" does not exist.", http.StatusBadRequest), nil
@@ -419,39 +414,26 @@ func (p *Provider) describeRule(params map[string]any) (*plugin.Response, error)
 }
 
 func (p *Provider) putEvents(params map[string]any) (*plugin.Response, error) {
-	entriesRaw, _ := params["Entries"].([]any)
+	entries, _ := params["Entries"].([]any)
+	if len(entries) < 1 || len(entries) > 10 {
+		return ebError("ValidationException", "Entries must contain between 1 and 10 items", http.StatusBadRequest), nil
+	}
 	failedCount := 0
-	resultEntries := make([]map[string]any, 0, len(entriesRaw))
-
-	for _, e := range entriesRaw {
-		entry, ok := e.(map[string]any)
-		if !ok {
-			failedCount++
-			continue
-		}
-		busName, _ := entry["EventBusName"].(string)
-		if busName == "" {
-			busName = "default"
-		}
-		// Match against stored rules and dispatch to their targets.
-		matchedRules, err := p.store.MatchingRules(busName, defaultAccountID, entry)
-		if err != nil {
-			failedCount++
-			continue
-		}
-		eventID := randomID(16)
-		// For each matched rule, dispatch event to targets asynchronously.
-		if p.serverPort > 0 {
-			eventJSON, _ := json.Marshal(entry)
-			for _, rule := range matchedRules {
-				targets, _ := p.store.ListTargetsByRule(rule.Name, busName, defaultAccountID)
-				for _, target := range targets {
-					go p.dispatchToTarget(target.ARN, eventJSON)
-				}
+	resultEntries := make([]map[string]any, 0, len(entries))
+	for _, value := range entries {
+		e, code, message := newEvent(value)
+		if code == "" && p.serverPort > 0 {
+			if err := p.enqueueEvent(eventBusName(value.(map[string]any)), e); err != nil {
+				slog.Error("EventBridge event not admitted", "error", err)
+				code, message = "InternalFailure", "Internal Service Failure"
 			}
 		}
-		_ = nowUnix() // available for timestamping events
-		resultEntries = append(resultEntries, map[string]any{"EventId": eventID})
+		if code != "" {
+			failedCount++
+			resultEntries = append(resultEntries, map[string]any{"ErrorCode": code, "ErrorMessage": message})
+			continue
+		}
+		resultEntries = append(resultEntries, map[string]any{"EventId": e.ID})
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{
@@ -535,6 +517,9 @@ func (p *Provider) createArchive(params map[string]any) (*plugin.Response, error
 	}
 	description, _ := params["Description"].(string)
 	eventPattern, _ := params["EventPattern"].(string)
+	if invalid := invalidPattern(eventPattern); invalid != nil {
+		return invalid, nil
+	}
 	var retentionDays int
 	if rd, ok := params["RetentionDays"].(float64); ok {
 		retentionDays = int(rd)
@@ -620,6 +605,9 @@ func (p *Provider) updateArchive(params map[string]any) (*plugin.Response, error
 	}
 	eventPattern := existing.EventPattern
 	if ep, ok := params["EventPattern"].(string); ok {
+		if invalid := invalidPattern(ep); invalid != nil {
+			return invalid, nil
+		}
 		eventPattern = ep
 	}
 	retentionDays := existing.RetentionDays
@@ -777,56 +765,34 @@ func (p *Provider) testEventPattern(params map[string]any) (*plugin.Response, er
 	if patternStr == "" || eventStr == "" {
 		return ebError("InvalidParameterException", "EventPattern and Event are required", http.StatusBadRequest), nil
 	}
-	var pattern map[string]any
-	if err := json.Unmarshal([]byte(patternStr), &pattern); err != nil {
-		return ebError("InvalidParameterException", "invalid EventPattern JSON", http.StatusBadRequest), nil
+	if invalid := invalidPattern(patternStr); invalid != nil {
+		return invalid, nil
 	}
-	var event map[string]any
-	if err := json.Unmarshal([]byte(eventStr), &event); err != nil {
+	result, err := matchesEventPattern(patternStr, eventStr)
+	if err != nil {
 		return ebError("InvalidParameterException", "invalid Event JSON", http.StatusBadRequest), nil
 	}
-	result := matchesPattern(pattern, event)
 	return jsonResp(http.StatusOK, map[string]any{"Result": result})
 }
 
-// matchesPattern evaluates whether an event matches a pattern.
-// It checks each key in the pattern against the event. For array values
-// (as used in EventBridge patterns), the event field must equal one of the values.
-func matchesPattern(pattern map[string]any, event map[string]any) bool {
-	for key, patternVal := range pattern {
-		eventVal, exists := event[key]
-		if !exists {
-			return false
-		}
-		switch pv := patternVal.(type) {
-		case []any:
-			// Pattern value is a list of allowed values — event must match one.
-			matched := false
-			for _, allowed := range pv {
-				if fmt.Sprintf("%v", allowed) == fmt.Sprintf("%v", eventVal) {
-					matched = true
-					break
-				}
-			}
-			if !matched {
-				return false
-			}
-		case map[string]any:
-			// Nested pattern — recurse if event value is also a map.
-			if evMap, ok := eventVal.(map[string]any); ok {
-				if !matchesPattern(pv, evMap) {
-					return false
-				}
-			} else {
-				return false
-			}
-		default:
-			if fmt.Sprintf("%v", pv) != fmt.Sprintf("%v", eventVal) {
-				return false
-			}
-		}
+// invalidPattern returns the error response for a pattern that does not compile. An empty one is absent.
+func invalidPattern(pattern string) *plugin.Response {
+	if pattern == "" {
+		return nil
 	}
-	return true
+	if _, err := compileEventPattern(pattern); err != nil {
+		return ebError("InvalidEventPatternException", "Event pattern is not valid. Reason: "+err.Error(), http.StatusBadRequest)
+	}
+	return nil
+}
+
+// eventBusName reads EventBusName, which AWS accepts as a name or an ARN.
+func eventBusName(params map[string]any) string {
+	name, _ := params["EventBusName"].(string)
+	if name == "" {
+		return "default"
+	}
+	return strings.TrimPrefix(name, busARN("", defaultAccountID))
 }
 
 // --- Tags ---

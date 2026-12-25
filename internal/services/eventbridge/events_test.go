@@ -385,6 +385,10 @@ func TestRulesStoredByV160StillLoad(t *testing.T) {
 		_, err = old.DB().Exec(`INSERT INTO targets VALUES (?,'default','1',?,'000000000000','')`, name, "arn:aws:sqs:us-east-1:000000000000:"+name)
 		require.NoError(t, err)
 	}
+	_, err = old.DB().Exec(`UPDATE rules SET bus_name=? WHERE name='match'; UPDATE targets SET bus_name=? WHERE rule_name='match'`, busARN("default", defaultAccountID), busARN("default", defaultAccountID))
+	require.NoError(t, err)
+	_, err = old.DB().Exec(`INSERT INTO targets VALUES ('none','default','2','arn:aws:sqs:us-east-1:000000000000:unsupported-path','000000000000','$..detail')`)
+	require.NoError(t, err)
 	require.NoError(t, old.Close())
 
 	p := &Provider{}

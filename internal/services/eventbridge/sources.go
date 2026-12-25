@@ -2,7 +2,6 @@
 package eventbridge
 
 import (
-	"encoding/json"
 	"errors"
 	"math"
 	"net/http"
@@ -163,32 +162,6 @@ func (p *Provider) handleSourceOperation(action string, params map[string]any) (
 	return nil, plugin.ErrUnhandledOp
 }
 
-func (p *Provider) enqueuePartnerEvent(busName string, entry map[string]any) error {
-	rules, err := p.store.MatchingRules(busName, defaultAccountID, entry)
-	if err != nil {
-		return err
-	}
-	targets := []Target{}
-	for _, rule := range rules {
-		found, err := p.store.ListTargetsByRule(rule.Name, busName, defaultAccountID)
-		if err != nil {
-			return err
-		}
-		targets = append(targets, found...)
-	}
-	if len(targets) > 0 && p.serverPort <= 0 {
-		return errors.New("local delivery endpoint is unavailable")
-	}
-	payload, err := json.Marshal(entry)
-	if err != nil {
-		return err
-	}
-	for _, target := range targets {
-		go p.dispatchToTarget(target.ARN, payload)
-	}
-	return nil
-}
-
 func (p *Provider) putPartnerEvents(params map[string]any) (*plugin.Response, error) {
 	entries, ok := params["Entries"].([]any)
 	if !ok || len(entries) < 1 || len(entries) > 20 {
@@ -197,38 +170,23 @@ func (p *Provider) putPartnerEvents(params map[string]any) (*plugin.Response, er
 	results := make([]map[string]any, 0, len(entries))
 	failed := 0
 	for _, value := range entries {
-		code, message := "", ""
-		entry, ok := value.(map[string]any)
-		if !ok {
-			code = "InvalidArgument"
-			message = "entry must be an object"
-		} else {
-			sourceName, _ := entry["Source"].(string)
-			detailType, _ := entry["DetailType"].(string)
-			detail, _ := entry["Detail"].(string)
-			if sourceName == "" || detailType == "" || detail == "" {
-				code = "InvalidArgument"
-				message = "Source, DetailType and Detail are required"
-			} else if !json.Valid([]byte(detail)) {
-				code = "MalformedDetail"
-				message = "Detail must be valid JSON"
-			} else {
-				source, err := p.store.GetPartnerSource(sourceName, defaultAccountID)
-				switch {
-				case errors.Is(err, ErrSourceNotFound):
-					code = "ResourceNotFoundException"
-					message = "partner event source not found"
-				case err != nil:
+		e, code, message := newEvent(value)
+		if code == "" {
+			source, err := p.store.GetPartnerSource(e.Source, defaultAccountID)
+			switch {
+			case errors.Is(err, ErrSourceNotFound):
+				code = "ResourceNotFoundException"
+				message = "partner event source not found"
+			case err != nil:
+				code = "InternalFailure"
+				message = "partner source lookup failed"
+			case source.State != "ACTIVE" || source.BusName == "":
+				code = "InvalidStateException"
+				message = "partner event source is not ACTIVE and bound"
+			default:
+				if err := p.enqueueEvent(source.BusName, e); err != nil {
 					code = "InternalFailure"
-					message = "partner source lookup failed"
-				case source.State != "ACTIVE" || source.BusName == "":
-					code = "InvalidStateException"
-					message = "partner event source is not ACTIVE and bound"
-				default:
-					if err := p.enqueuePartnerEvent(source.BusName, entry); err != nil {
-						code = "InternalFailure"
-						message = "partner event could not be admitted"
-					}
+					message = "partner event could not be admitted"
 				}
 			}
 		}
@@ -236,7 +194,7 @@ func (p *Provider) putPartnerEvents(params map[string]any) (*plugin.Response, er
 			failed++
 			results = append(results, map[string]any{"ErrorCode": code, "ErrorMessage": message})
 		} else {
-			results = append(results, map[string]any{"EventId": randomID(16)})
+			results = append(results, map[string]any{"EventId": e.ID})
 		}
 	}
 	return jsonResp(200, map[string]any{"FailedEntryCount": failed, "Entries": results})

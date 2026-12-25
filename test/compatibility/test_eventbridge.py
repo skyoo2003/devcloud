@@ -398,7 +398,10 @@ def test_put_and_list_rule(events_client):
 
 def test_put_targets(events_client):
     events_client.put_rule(
-        Name="target-compat-rule", EventBusName="default", State="ENABLED"
+        Name="target-compat-rule",
+        EventBusName="default",
+        EventPattern='{"source": ["test.app"]}',
+        State="ENABLED",
     )
     resp = events_client.put_targets(
         Rule="target-compat-rule",
@@ -430,7 +433,10 @@ def test_describe_nonexistent_event_bus(events_client):
 
 def test_describe_rule(events_client):
     events_client.put_rule(
-        Name="describe-rule", EventBusName="default", State="ENABLED"
+        Name="describe-rule",
+        EventBusName="default",
+        EventPattern='{"source": ["test.app"]}',
+        State="ENABLED",
     )
     resp = events_client.describe_rule(Name="describe-rule", EventBusName="default")
     assert resp["Name"] == "describe-rule"
@@ -438,7 +444,12 @@ def test_describe_rule(events_client):
 
 
 def test_remove_targets_and_delete_rule(events_client):
-    events_client.put_rule(Name="rm-rule", EventBusName="default", State="ENABLED")
+    events_client.put_rule(
+        Name="rm-rule",
+        EventBusName="default",
+        EventPattern='{"source": ["test.app"]}',
+        State="ENABLED",
+    )
     events_client.put_targets(
         Rule="rm-rule",
         Targets=[{"Id": "t1", "Arn": "arn:aws:sqs:us-east-1:000000000000:q"}],
