@@ -6,6 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -134,7 +136,9 @@ func TestQuery_SortKeyConditions(t *testing.T) {
 		"(sensor = :a) AND (seq BETWEEN :two AND :ten)": {"2", "9", "10"},
 		"seq > :ten AND sensor = :a":                    {"100"},
 	} {
-		page := read(t, p, "Query", queryOf(condition, map[string]any{":a": str("a"), ":two": num("2"), ":ten": num("10")}))
+		values := map[string]any{":a": str("a"), ":two": num("2"), ":ten": num("10")}
+		maps.DeleteFunc(values, func(name string, _ any) bool { return !strings.Contains(condition, name) }) // an unused value is an error
+		page := read(t, p, "Query", queryOf(condition, values))
 		assert.Equal(t, want, seqs(page.Items), condition)
 	}
 

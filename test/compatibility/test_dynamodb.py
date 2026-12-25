@@ -318,3 +318,46 @@ def test_tag_resource(dynamodb_client):
     dynamodb_client.untag_resource(ResourceArn=arn, TagKeys=["env"])
     resp2 = dynamodb_client.list_tags_of_resource(ResourceArn=arn)
     assert not any(t["Key"] == "env" for t in resp2["Tags"])
+
+
+def test_resource_documents_round_trip(dynamodb_client):
+    """The resource API parses every response, so a lost type fails here."""
+    import boto3
+    from boto3.dynamodb.conditions import Attr
+    from decimal import Decimal
+
+    dynamodb = boto3.resource(
+        "dynamodb",
+        endpoint_url=dynamodb_client.meta.endpoint_url,
+        region_name="us-east-1",
+        aws_access_key_id="test",
+        aws_secret_access_key="test",
+    )
+    table = dynamodb.create_table(
+        TableName="doc-table",
+        KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}],
+        AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": "S"}],
+        BillingMode="PAY_PER_REQUEST",
+    )
+    key = {"pk": "1"}
+    table.put_item(
+        Item={**key, "m": {"a": 1}, "l": [], "big": Decimal("12345678901234567890")}
+    )
+    response = table.update_item(
+        Key=key,
+        UpdateExpression="SET #l = list_append(#l, :x), big = big + :one REMOVE m.a",
+        ExpressionAttributeNames={"#l": "l"},
+        ExpressionAttributeValues={":x": ["x"], ":one": 1},
+        ReturnValues="ALL_NEW",
+    )
+    want = {**key, "m": {}, "l": ["x"], "big": Decimal("12345678901234567891")}
+    assert response["Attributes"] == want
+    assert table.scan(FilterExpression=Attr("l").contains("x"))["Items"] == [want]
+    with pytest.raises(ClientError) as exc:
+        table.put_item(
+            Item=key,
+            ConditionExpression=Attr("l").not_exists(),
+            ReturnValuesOnConditionCheckFailure="ALL_OLD",
+        )
+    assert exc.value.response["Error"]["Code"] == "ConditionalCheckFailedException"
+    assert exc.value.response["Item"]["l"] == ["x"]
