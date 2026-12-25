@@ -57,10 +57,11 @@ func ProviderOf(p ServicePlugin) string {
 
 // Drainer is optional: a plugin implements it when a request can wait for an
 // event, such as an SQS long poll. Drain makes those requests return now, and
-// later ones not wait. The gateway calls it before a data reset, which cannot
-// start until every request has finished. The plugin is not used afterwards.
+// later ones not wait, until the returned function is called. The gateway calls
+// it before a shutdown or a data reset, which cannot go on until every request
+// has finished.
 type Drainer interface {
-	Drain()
+	Drain() (resume func())
 }
 
 type PluginConfig struct {

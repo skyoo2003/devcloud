@@ -222,15 +222,30 @@ func (s *Store) migrate(migrations []Migration) error {
 		if m.Version <= current {
 			continue
 		}
-		if _, err := s.db.Exec(m.SQL); err != nil {
+		if err := s.apply(m); err != nil {
 			return fmt.Errorf("migration v%d: %w", m.Version, err)
-		}
-		if _, err := s.db.Exec(`INSERT INTO schema_version (version) VALUES (?)`, m.Version); err != nil {
-			return fmt.Errorf("record migration v%d: %w", m.Version, err)
 		}
 	}
 
 	return nil
+}
+
+// apply runs a migration and records its version in one transaction. A crash
+// between the two would make the next start run the migration again, and
+// ALTER TABLE fails the second time.
+func (s *Store) apply(m Migration) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.Exec(m.SQL); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`INSERT INTO schema_version (version) VALUES (?)`, m.Version); err != nil {
+		return fmt.Errorf("record version: %w", err)
+	}
+	return tx.Commit()
 }
 
 func IsUniqueConstraintError(err error) bool {

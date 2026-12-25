@@ -127,17 +127,21 @@ func main() {
 		return nil
 	}
 
-	for _, name := range initOrder {
-		_ = initService(name, true)
-	}
-	// RegisteredServices() is sorted, so the long tail starts in a reproducible
-	// order. Services already brought up above are skipped.
-	for _, name := range registry.RegisteredServices() {
-		if _, ok := registry.Get(name); ok {
-			continue
+	startServices := func(fatal bool) error {
+		var errs []error
+		for _, name := range initOrder {
+			errs = append(errs, initService(name, fatal))
 		}
-		_ = initService(name, false)
+		// RegisteredServices() is sorted, so the long tail starts in a reproducible
+		// order. Services in initOrder are skipped.
+		for _, name := range registry.RegisteredServices() {
+			if !slices.Contains(initOrder, name) {
+				errs = append(errs, initService(name, false))
+			}
+		}
+		return errors.Join(errs...)
 	}
+	_ = startServices(true)
 
 	// A services block is authoritative and `enabled` defaults to Go's false,
 	// so `services:\n  s3:\n` (or a typo'd DEVCLOUD_SERVICES) silently brings up
@@ -170,26 +174,16 @@ func main() {
 			if gw == nil {
 				return 0, errors.New("gateway is not initialized")
 			}
-			active := registry.ActiveServices()
+			// Every step runs even if an earlier one failed. Stopping halfway
+			// would leave DevCloud without services until it is restarted.
 			resetErr := gw.WithMaintenance(func() error {
-				if err := registry.ShutdownAll(ctx); err != nil {
-					return err
-				}
-				if err := crud.Close(); err != nil {
-					return err
-				}
-				if err := resetAllData(cfg, registry); err != nil {
-					return err
-				}
-				if err := crud.Open(filepath.Join(cfg.DataDir(), "devcloud.db")); err != nil {
-					return err
-				}
-				for _, name := range active {
-					if err := initService(name, false); err != nil {
-						return fmt.Errorf("reinitialize %s: %w", name, err)
-					}
-				}
-				return nil
+				return errors.Join(
+					registry.ShutdownAll(ctx),
+					crud.Close(),
+					resetAllData(cfg, registry),
+					crud.Open(filepath.Join(cfg.DataDir(), "devcloud.db")),
+					startServices(false),
+				)
 			})
 			if resetErr != nil {
 				return 0, resetErr
@@ -203,7 +197,9 @@ func main() {
 
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+	stopped := make(chan struct{})
 	go func() {
+		defer close(stopped)
 		<-sigCh
 		slog.Info("shutting down (timeout 15s, send again to force)...")
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -215,11 +211,15 @@ func main() {
 			os.Exit(1)
 		}()
 
-		if err := registry.ShutdownAll(ctx); err != nil {
-			slog.Error("service shutdown error", "error", err)
-		}
+		// The gateway goes first: a request still running needs its service.
 		if err := gw.Shutdown(ctx); err != nil {
 			slog.Error("gateway shutdown error", "error", err)
+		}
+		// A new deadline, so that services can clean up after a slow request.
+		servicesCtx, cancelServices := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancelServices()
+		if err := registry.ShutdownAll(servicesCtx); err != nil {
+			slog.Error("service shutdown error", "error", err)
 		}
 	}()
 
@@ -228,6 +228,8 @@ func main() {
 		slog.Error("server error", "error", err)
 		os.Exit(1)
 	}
+	// Start returns as soon as shutdown begins, not when it is done.
+	<-stopped
 }
 
 // resetAllData removes the shared database and the directory of every
@@ -251,12 +253,13 @@ func resetAllData(cfg *config.Config, registry *plugin.Registry) error {
 		}
 		paths = append(paths, dir)
 	}
+	var errs []error
 	for _, path := range paths {
 		if err := os.RemoveAll(path); err != nil {
-			return fmt.Errorf("remove %s: %w", path, err)
+			errs = append(errs, fmt.Errorf("remove %s: %w", path, err))
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 // checkResettable refuses a service directory that contains the data directory,

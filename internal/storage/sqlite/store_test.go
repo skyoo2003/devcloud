@@ -259,3 +259,20 @@ func TestOpen_ReadThenWriteTransactionsWaitTheirTurn(t *testing.T) {
 	require.NoError(t, store.DB().QueryRow(`SELECT n FROM counter`).Scan(&n))
 	assert.Equal(t, workers*rounds, n)
 }
+
+// A migration that stops halfway must leave nothing behind, or the next start
+// runs its ALTER TABLE a second time and fails.
+func TestOpen_FailedMigrationLeavesNoTrace(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "test.db")
+	v1 := Migration{Version: 1, SQL: `CREATE TABLE items (id TEXT PRIMARY KEY)`}
+	const addColumn = `ALTER TABLE items ADD COLUMN name TEXT NOT NULL DEFAULT ''`
+
+	_, err := Open(dbPath, []Migration{v1, {Version: 2, SQL: addColumn + `; INSERT INTO missing VALUES (1)`}})
+	require.Error(t, err)
+
+	store, err := Open(dbPath, []Migration{v1, {Version: 2, SQL: addColumn}})
+	require.NoError(t, err)
+	defer func() { _ = store.Close() }()
+	_, err = store.DB().Exec(`INSERT INTO items (id, name) VALUES ('1', 'test')`)
+	assert.NoError(t, err)
+}

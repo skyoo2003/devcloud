@@ -177,7 +177,9 @@ services exist. See [configuration.md](configuration.md#provider-namespacing).
 
 A plugin whose requests can wait for an event, such as an SQS long poll, also
 implements the optional `Drainer` interface. The gateway calls `Drain()` before a
-data reset so that waiting requests return at once instead of delaying it.
+shutdown or a data reset so that waiting requests return at once instead of
+delaying it. If the reset cannot start, the gateway calls the function that
+`Drain()` returned, and requests can wait again.
 
 ## API stability
 

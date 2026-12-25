@@ -102,7 +102,10 @@ func (p *waitingPlugin) HandleRequest(context.Context, string, *http.Request) (*
 	<-p.drained
 	return p.response, nil
 }
-func (p *waitingPlugin) Drain() { close(p.drained) }
+func (p *waitingPlugin) Drain() func() {
+	close(p.drained)
+	return func() {}
+}
 
 func TestGateway_MaintenanceEndsWaitingRequests(t *testing.T) {
 	p := &waitingPlugin{
@@ -127,4 +130,47 @@ func TestGateway_MaintenanceEndsWaitingRequests(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("maintenance waited for a request that was itself waiting")
 	}
+}
+
+// stuckPlugin never finishes its first request, like a response to a client
+// that stopped reading.
+type stuckPlugin struct {
+	stubPlugin
+	started, release chan struct{}
+	resumed          bool
+}
+
+func (p *stuckPlugin) HandleRequest(_ context.Context, _ string, r *http.Request) (*plugin.Response, error) {
+	if r.Method == http.MethodPut {
+		close(p.started)
+		<-p.release
+	}
+	return p.response, nil
+}
+func (p *stuckPlugin) Drain() func() { return func() { p.resumed = true } }
+
+func TestGateway_MaintenanceGivesUpOnAStuckRequest(t *testing.T) {
+	p := &stuckPlugin{
+		stubPlugin: stubPlugin{serviceID: "s3", response: &plugin.Response{StatusCode: http.StatusOK}},
+		started:    make(chan struct{}),
+		release:    make(chan struct{}),
+	}
+	defer close(p.release)
+	reg := plugin.NewRegistry()
+	reg.Register("s3", func() plugin.ServicePlugin { return p })
+	_, err := reg.Init("s3", plugin.PluginConfig{})
+	require.NoError(t, err)
+	gw := New(0, reg, http.NotFoundHandler(), nil, nil)
+	gw.resetWait = 50 * time.Millisecond
+	go gw.server.Handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/b", nil))
+	<-p.started
+
+	ran := false
+	assert.Error(t, gw.WithMaintenance(func() error { ran = true; return nil }))
+	assert.False(t, ran)
+	assert.True(t, p.resumed)
+
+	rec := httptest.NewRecorder()
+	gw.server.Handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	assert.Equal(t, http.StatusOK, rec.Code)
 }
