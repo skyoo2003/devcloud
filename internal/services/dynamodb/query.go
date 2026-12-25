@@ -5,9 +5,7 @@ package dynamodb
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"net/http"
-	"strings"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
 )
@@ -62,9 +60,12 @@ func (p *DynamoDBProvider) handleQuery(body []byte) (*plugin.Response, error) {
 			keyNames = append(keyNames, k.Name)
 		}
 	}
-	pk, bounds, err := parseKeyCondition(req, hash, sortKey)
-	if err != nil {
-		return jsonError("ValidationException", "Invalid KeyConditionExpression: "+err.Error(), http.StatusBadRequest), nil
+	x := newExprParams(req.ExpressionAttributeNames, req.ExpressionAttributeValues)
+	pk, bounds := x.keyCondition(req.KeyConditionExpression, hash, sortKey)
+	filter := x.condition("FilterExpression", req.FilterExpression)
+	paths := x.projection(req.ProjectionExpression)
+	if err := x.finish(); err != nil {
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
 	items, err := p.store.Query(ItemQuery{
@@ -76,7 +77,7 @@ func (p *DynamoDBProvider) handleQuery(body []byte) (*plugin.Response, error) {
 		Limit:        limit,
 		Descending:   req.ScanIndexForward != nil && !*req.ScanIndexForward,
 	})
-	return pageResponse(req, items, err, limit, keyNames)
+	return pageResponse(req.TableName, items, err, limit, keyNames, filter, paths)
 }
 
 func (p *DynamoDBProvider) handleScan(body []byte) (*plugin.Response, error) {
@@ -84,15 +85,21 @@ func (p *DynamoDBProvider) handleScan(body []byte) (*plugin.Response, error) {
 	if failed != nil {
 		return failed, nil
 	}
+	x := newExprParams(req.ExpressionAttributeNames, req.ExpressionAttributeValues)
+	filter := x.condition("FilterExpression", req.FilterExpression)
+	paths := x.projection(req.ProjectionExpression)
+	if err := x.finish(); err != nil {
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	}
 	items, err := p.store.Scan(req.TableName, req.ExclusiveStartKey, limit)
-	return pageResponse(req, items, err, limit, tableKeyNames(table))
+	return pageResponse(req.TableName, items, err, limit, tableKeyNames(table), filter, paths)
 }
 
 // pageResponse turns one page of items, as read, into a Query or Scan response.
-func pageResponse(req readRequest, read []Item, err error, limit int, keyNames []string) (*plugin.Response, error) {
+func pageResponse(tableName string, read []Item, err error, limit int, keyNames []string, filter condition, paths []docPath) (*plugin.Response, error) {
 	switch {
 	case errors.Is(err, ErrTableNotFound):
-		return tableNotFoundError(req.TableName), nil
+		return tableNotFoundError(tableName), nil
 	case errors.Is(err, errBadStartKey):
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	case err != nil:
@@ -103,8 +110,8 @@ func pageResponse(req readRequest, read []Item, err error, limit int, keyNames [
 	// still have a successor.
 	items := []Item{}
 	for _, item := range read {
-		if EvaluateFilterExpression(req.FilterExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, item) {
-			items = append(items, ApplyProjectionExpression(req.ProjectionExpression, req.ExpressionAttributeNames, item))
+		if filter.holds(item) {
+			items = append(items, project(item, paths))
 		}
 	}
 	out := map[string]any{
@@ -130,95 +137,4 @@ func tableKeyNames(table *TableInfo) []string {
 		names = append(names, table.SortKey.Name)
 	}
 	return names
-}
-
-// parseKeyCondition reads a KeyConditionExpression: equality on the hash key,
-// and optionally one condition on the sort key.
-func parseKeyCondition(req readRequest, hash, sortKey *KeyDef) (pk string, bounds []sortBound, err error) {
-	// Only AND joins conditions here, so parentheses and commas carry no meaning.
-	var tokens []token
-	for _, tok := range newTokenizer(req.KeyConditionExpression).tokenizeAll() {
-		if tok.kind != tokLParen && tok.kind != tokRParen && tok.kind != tokComma {
-			tokens = append(tokens, tok)
-		}
-	}
-	next := func() token {
-		tok := tokens[0]
-		if tok.kind != tokEOF {
-			tokens = tokens[1:]
-		}
-		return tok
-	}
-	isWord := func(tok token, word string) bool {
-		return tok.kind == tokIdent && strings.EqualFold(tok.val, word)
-	}
-	value := func() (string, error) {
-		tok := next()
-		if tok.kind != tokValue {
-			return "", fmt.Errorf("expected a value, got %q", tok.val)
-		}
-		v, err := attributeStringValue(req.ExpressionAttributeValues[tok.val])
-		if err != nil {
-			return "", fmt.Errorf("%s: %w", tok.val, err)
-		}
-		return v, nil
-	}
-
-	hasPK := false
-	for {
-		var name string
-		var parsed []sortBound
-		first := next()
-		if isWord(first, "begins_with") {
-			name = resolveExprName(next().val, req.ExpressionAttributeNames)
-			prefix, err := value()
-			if err != nil {
-				return "", nil, err
-			}
-			parsed = beginsWith(prefix)
-		} else {
-			name = resolveExprName(first.val, req.ExpressionAttributeNames)
-			op := next()
-			low, err := value()
-			if err != nil {
-				return "", nil, err
-			}
-			switch {
-			case isWord(op, "BETWEEN"):
-				if !isWord(next(), "AND") {
-					return "", nil, errors.New("BETWEEN needs AND")
-				}
-				high, err := value()
-				if err != nil {
-					return "", nil, err
-				}
-				parsed = []sortBound{{">=", low}, {"<=", high}}
-			case op.kind == tokOp && op.val != "<>":
-				parsed = []sortBound{{op.val, low}}
-			default:
-				return "", nil, fmt.Errorf("operator %q is not supported", op.val)
-			}
-		}
-
-		switch {
-		case name == hash.Name && !hasPK && len(parsed) == 1 && parsed[0].op == "=":
-			pk, hasPK = parsed[0].value, true
-		case sortKey != nil && name == sortKey.Name && bounds == nil:
-			bounds = parsed
-		default:
-			return "", nil, errors.New("only equality on the partition key and one condition on the sort key are supported")
-		}
-
-		end := next()
-		if end.kind == tokEOF {
-			break
-		}
-		if !isWord(end, "AND") {
-			return "", nil, fmt.Errorf("unexpected %q", end.val)
-		}
-	}
-	if !hasPK {
-		return "", nil, fmt.Errorf("no equality on the partition key %q", hash.Name)
-	}
-	return pk, bounds, nil
 }

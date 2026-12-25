@@ -22,18 +22,35 @@ is the per-operation answer.
 | UpdateTable / DescribeTable / DeleteTable / ListTables | Manage and inspect tables |
 | PutItem | Insert or overwrite an item; honours `ConditionExpression` |
 | GetItem | Retrieve an item by primary key; honours `ProjectionExpression` |
-| UpdateItem | Apply an `UpdateExpression` to one item |
+| UpdateItem | Apply an `UpdateExpression` to one item; honours `ConditionExpression` |
 | DeleteItem | Delete an item by primary key; honours `ConditionExpression` |
-| Query | Query by partition key and an optional sort key condition, against the table or a named `IndexName`; honours `FilterExpression`, `ScanIndexForward`, `Limit` and `ExclusiveStartKey` |
-| Scan | Full table scan; honours `FilterExpression`, `Limit` and `ExclusiveStartKey` |
-| BatchGetItem / BatchWriteItem | Multi-item reads and writes |
-| TransactGetItems / TransactWriteItems | Transactional reads and writes |
+| Query | Query by partition key and an optional sort key condition, against the table or a named `IndexName`; honours `FilterExpression`, `ProjectionExpression`, `ScanIndexForward`, `Limit` and `ExclusiveStartKey` |
+| Scan | Full table scan; honours `FilterExpression`, `ProjectionExpression`, `Limit` and `ExclusiveStartKey` |
+| BatchGetItem / BatchWriteItem | Multi-item reads and writes; reads honour `ProjectionExpression` |
+| TransactGetItems / TransactWriteItems | Transactional reads and writes; reads honour `ProjectionExpression` |
 | UpdateTimeToLive / DescribeTimeToLive | Store and read back a table's TTL configuration |
 | TagResource / UntagResource / ListTagsOfResource | Manage table tags |
 
 Writes to a table created with `StreamEnabled` are published to the
 `dynamodbstreams` service, which is what makes DynamoDB Streams -> Lambda event
 source mappings fire.
+
+## Expressions
+
+Update, condition, filter, projection and key expressions follow the DynamoDB
+grammar and share one parser.
+
+- A dot or `[n]` steps into a map or a list: `SET m.a = :v` changes `a` inside
+  `m`. To name an attribute that has a dot in its name, use a placeholder. Items
+  written by v1.6.0 or older can hold such attributes, because `SET m.a = :v`
+  created one called `m.a`. Remove it with `REMOVE #x` and `{"#x": "m.a"}`.
+- `SET` takes paths, `+`, `-`, `if_not_exists` and `list_append`; `ADD` and
+  `DELETE` work on numbers and sets. Every action reads the item as it was
+  before the update.
+- Arithmetic and comparisons are exact to 38 significant digits.
+- A syntax error, an undefined or unused placeholder, overlapping paths, an
+  update of a key attribute, or a path whose parent does not exist is a
+  `ValidationException`.
 
 ## boto3 Examples
 
@@ -131,8 +148,12 @@ aws --endpoint-url http://localhost:4747 dynamodb get-item \
   size, so without a `Limit` they return the whole matching set and no
   `LastEvaluatedKey`. `Scan` ignores `IndexName` and `Segment`, and the legacy
   `KeyConditions` parameter is not supported.
+- **Item limits are not enforced.** Key types, empty keys, the 400 KB item size,
+  reserved words, batch sizes, and the range and precision of numbers that no
+  expression uses are not checked. The legacy `AttributeUpdates`, `Expected` and
+  `AttributesToGet` parameters are not supported.
 - **No capacity reporting.** Responses carry no `ConsumedCapacity`.
-- **PartiQL subset only**: `ExecuteStatement`, `ExecuteTransaction` and `BatchExecuteStatement` support single-table `SELECT`, `INSERT`, `UPDATE`, and `DELETE`. `WHERE` clauses are limited to simple equality (`=`). No nested paths, subqueries, or arithmetic.
+- **PartiQL subset only**: `ExecuteStatement`, `ExecuteTransaction` and `BatchExecuteStatement` support single-table `SELECT`, `INSERT`, `UPDATE`, and `DELETE`. `WHERE` clauses are limited to simple equality (`=`). No subqueries. Only `UPDATE` takes nested paths, `+` and `-`, `list_append`, and number, boolean, null and list constants; pass maps and sets as parameters. `set_add`, `set_delete` and `RETURNING` are not supported.
 - **Backups and global tables answer from the CRUD engine.** `CreateBackup`, `CreateGlobalTable`, `DescribeContinuousBackups` and their neighbours return stored, plausible shapes with no behaviour behind them. However, `ExportTableToPointInTime`, `ImportTable`, `RestoreTableFromBackup`, and `RestoreTableToPointInTime` are fully handled by the provider (cloning tables and items in SQLite).
 - **No Kinesis active replication.** `EnableKinesisStreamingDestination` and `DisableKinesisStreamingDestination` persist configuration, but write events are not actively replicated to Kinesis streams.
 - No provisioned-throughput accounting or throttling; `BillingMode` is recorded,

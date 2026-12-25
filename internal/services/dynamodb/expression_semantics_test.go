@@ -176,6 +176,13 @@ func TestUpdateExpressionErrors(t *testing.T) {
 	}
 }
 
+// A missing item has no attributes to remove or read, not even its key.
+func TestUpdateOfMissingItem(t *testing.T) {
+	p := newExpressionTable(t)
+	call(t, p, "UpdateItem", updateA("REMOVE m.a SET v = if_not_exists(pk, :v)", values(`":v":{"N":"5"}`)))
+	assert.JSONEq(t, `{"v":{"N":"5"}}`, itemA(t, p))
+}
+
 func TestFilterExpression(t *testing.T) {
 	const item = `"m":{"M":{"a":{"N":"1"},"l":{"L":[{"S":"x"},{"N":"2"}]}}},"s":{"S":"hello"},"n":{"N":"12345678901234567890"},
 		"b":{"B":"AQID"},"t":{"BOOL":true},"z":{"NULL":true},"ss":{"SS":["a","b"]},"ns":{"NS":["1","2"]},"d.t":{"S":"x"}`

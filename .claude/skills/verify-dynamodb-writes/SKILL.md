@@ -63,16 +63,17 @@ Last confirmed to describe the code at commit `3c3ec9011f4cb00964a4283aa729fe821
 
 | File | Functions |
 |---|---|
-| `internal/services/dynamodb/provider.go` | `HandleRequest`, `handlePutItem`, `handleUpdateItem`, `handleDeleteItem`, `handleBatchWriteItem` (puts), `handleTransactWriteItems`, `handleTransactGetItems`, `allOrNothing`, `applyUpdateExpression` (`SET`, `ADD`) |
+| `internal/services/dynamodb/provider.go` | `HandleRequest`, `handlePutItem`, `handleUpdateItem`, `handleDeleteItem`, `handleBatchWriteItem` (puts), `handleTransactWriteItems`, `handleTransactGetItems`, `allOrNothing` |
+| `internal/services/dynamodb/update.go` | `applyUpdate`, `apply` (`SET`, `ADD`) |
 | `internal/services/dynamodb/partiql.go` | `handleExecuteStatement`, `handleExecuteTransaction`, `executePartiQL`, `executeUpdate` |
-| `internal/services/dynamodb/expression.go` | `EvaluateConditionExpression`, for `=` and `attribute_not_exists` |
+| `internal/services/dynamodb/expression.go` | `condition`, for `=` and `attribute_not_exists` |
 | `internal/services/dynamodb/store.go` | `GetItem`, `PutItem`, `DeleteItem`, `Atomically`, `inTx`, `query`, `queryItems` |
 | `internal/storage/sqlite/store.go` | `Open` |
 
 See whether covered code changed since then, including uncommitted edits:
 
 ```bash
-git diff --stat 3c3ec9011f4cb00964a4283aa729fe82165f5b91 -- internal/services/dynamodb/provider.go internal/services/dynamodb/partiql.go internal/services/dynamodb/expression.go internal/services/dynamodb/store.go internal/storage/sqlite/store.go
+git diff --stat 3c3ec9011f4cb00964a4283aa729fe82165f5b91 -- internal/services/dynamodb/provider.go internal/services/dynamodb/update.go internal/services/dynamodb/partiql.go internal/services/dynamodb/expression.go internal/services/dynamodb/store.go internal/storage/sqlite/store.go
 ```
 
 Any output means: run the check, then read the diff for a new write path, a new kind of shared state, or a changed promise that `requests` does not describe. Replace the commit in this section, in both places, only after you have confirmed that the check still describes the code at the new commit. A green run alone does not confirm that.

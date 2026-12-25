@@ -68,18 +68,19 @@ type TableInfo struct {
 	LatestStreamLabel      string     `json:"LatestStreamLabel,omitempty"`
 }
 
-// AttributeValue mirrors the DynamoDB AttributeValue union type.
+// AttributeValue mirrors the DynamoDB AttributeValue union type. omitzero, unlike
+// omitempty, keeps an empty list, map or binary.
 type AttributeValue struct {
-	S    *string                    `json:"S,omitempty"`
-	N    *string                    `json:"N,omitempty"`
-	B    []byte                     `json:"B,omitempty"`
-	BOOL *bool                      `json:"BOOL,omitempty"`
-	NULL *bool                      `json:"NULL,omitempty"`
-	L    []*AttributeValue          `json:"L,omitempty"`
-	M    map[string]*AttributeValue `json:"M,omitempty"`
-	SS   []string                   `json:"SS,omitempty"` // String Set
-	NS   []string                   `json:"NS,omitempty"` // Number Set
-	BS   [][]byte                   `json:"BS,omitempty"` // Binary Set
+	S    *string                    `json:"S,omitzero"`
+	N    *string                    `json:"N,omitzero"`
+	B    []byte                     `json:"B,omitzero"`
+	BOOL *bool                      `json:"BOOL,omitzero"`
+	NULL *bool                      `json:"NULL,omitzero"`
+	L    []*AttributeValue          `json:"L,omitzero"`
+	M    map[string]*AttributeValue `json:"M,omitzero"`
+	SS   []string                   `json:"SS,omitzero"` // String Set
+	NS   []string                   `json:"NS,omitzero"` // Number Set
+	BS   [][]byte                   `json:"BS,omitzero"` // Binary Set
 }
 
 // Item is a DynamoDB item: a map of attribute names to values.

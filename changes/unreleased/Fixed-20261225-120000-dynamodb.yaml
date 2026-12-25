@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'DynamoDB expressions follow document paths, read functions, and compute numbers exactly to 38 digits. Unused placeholders and bad syntax are now a ValidationException.'
+custom:
+  Issue: "0"

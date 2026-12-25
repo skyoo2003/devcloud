@@ -3,13 +3,13 @@
 package dynamodb
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
-	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -393,16 +393,41 @@ func (p *DynamoDBProvider) allOrNothing(handle func(*DynamoDBProvider, []byte) (
 	return resp, nil
 }
 
-func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) {
-	var req struct {
-		TableName                 string                     `json:"TableName"`
-		Item                      Item                       `json:"Item"`
-		ConditionExpression       string                     `json:"ConditionExpression"`
-		ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-		ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
+// writeRequest is the body of a PutItem, UpdateItem or DeleteItem, or one action
+// of a TransactWriteItems. Each uses only the fields it has in DynamoDB.
+type writeRequest struct {
+	TableName                 string                     `json:"TableName"`
+	Item                      Item                       `json:"Item"`
+	Key                       Item                       `json:"Key"`
+	UpdateExpression          string                     `json:"UpdateExpression"`
+	ConditionExpression       string                     `json:"ConditionExpression"`
+	ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
+	ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
+}
+
+func (r *writeRequest) parse() (condition, *update, error) {
+	x := newExprParams(r.ExpressionAttributeNames, r.ExpressionAttributeValues)
+	u := x.update(r.UpdateExpression)
+	c := x.condition("ConditionExpression", r.ConditionExpression)
+	return c, u, x.finish()
+}
+
+// attributes returns the attributes of an item that may be missing.
+func attributes(item *Item) Item {
+	if item == nil {
+		return nil
 	}
+	return *item
+}
+
+func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) {
+	var req writeRequest
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
+	}
+	cond, _, err := req.parse()
+	if err != nil {
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
 	// Look up the previous item so we can (a) evaluate conditions and (b)
@@ -415,17 +440,8 @@ func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) 
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	// Evaluate ConditionExpression if present.
-	if req.ConditionExpression != "" {
-		var checkItem Item
-		if prior != nil {
-			checkItem = *prior
-		} else {
-			checkItem = make(Item)
-		}
-		if condErr := EvaluateConditionExpression(req.ConditionExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, checkItem); condErr != nil {
-			return jsonError("ConditionalCheckFailedException", condErr.Error(), http.StatusBadRequest), nil
-		}
+	if !cond.holds(attributes(prior)) {
+		return jsonError("ConditionalCheckFailedException", "The conditional request failed", http.StatusBadRequest), nil
 	}
 
 	if err := p.store.PutItem(req.TableName, req.Item); err != nil {
@@ -451,6 +467,12 @@ func (p *DynamoDBProvider) handleGetItem(body []byte) (*plugin.Response, error) 
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
 	}
 
+	x := newExprParams(req.ExpressionAttributeNames, nil)
+	paths := x.projection(req.ProjectionExpression)
+	if err := x.finish(); err != nil {
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	}
+
 	item, err := p.store.GetItem(req.TableName, req.Key)
 	if err != nil {
 		if errors.Is(err, ErrTableNotFound) {
@@ -462,24 +484,18 @@ func (p *DynamoDBProvider) handleGetItem(body []byte) (*plugin.Response, error) 
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	resultItem := *item
-	if req.ProjectionExpression != "" {
-		resultItem = ApplyProjectionExpression(req.ProjectionExpression, req.ExpressionAttributeNames, resultItem)
-	}
-
-	return jsonResponse(http.StatusOK, map[string]any{"Item": resultItem})
+	return jsonResponse(http.StatusOK, map[string]any{"Item": project(*item, paths)})
 }
 
 func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, error) {
-	var req struct {
-		TableName                 string                     `json:"TableName"`
-		Key                       Item                       `json:"Key"`
-		ConditionExpression       string                     `json:"ConditionExpression"`
-		ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-		ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
-	}
+	var req writeRequest
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
+	}
+
+	cond, _, err := req.parse()
+	if err != nil {
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
 	// Fetch the existing item for conditional evaluation and stream publish.
@@ -493,15 +509,8 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 		}
 	}
 
-	// Evaluate ConditionExpression if present.
-	if req.ConditionExpression != "" {
-		var checkItem Item // a missing item has no attributes
-		if prior != nil {
-			checkItem = *prior
-		}
-		if condErr := EvaluateConditionExpression(req.ConditionExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, checkItem); condErr != nil {
-			return jsonError("ConditionalCheckFailedException", condErr.Error(), http.StatusBadRequest), nil
-		}
+	if !cond.holds(attributes(prior)) {
+		return jsonError("ConditionalCheckFailedException", "The conditional request failed", http.StatusBadRequest), nil
 	}
 
 	if err := p.store.DeleteItem(req.TableName, req.Key); err != nil {
@@ -517,7 +526,6 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 	if prior != nil {
 		p.publishDelete(req.TableName, *prior)
 	}
-
 	return jsonResponse(http.StatusOK, map[string]any{})
 }
 
@@ -543,68 +551,35 @@ func (p *DynamoDBProvider) handleDescribeTable(body []byte) (*plugin.Response, e
 }
 
 func (p *DynamoDBProvider) handleUpdateItem(body []byte) (*plugin.Response, error) {
-	var req struct {
-		TableName                 string                     `json:"TableName"`
-		Key                       Item                       `json:"Key"`
-		UpdateExpression          string                     `json:"UpdateExpression"`
-		ConditionExpression       string                     `json:"ConditionExpression"`
-		ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-		ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
-	}
+	var req writeRequest
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
 	}
-
-	// Fetch existing item (or start with the key if it doesn't exist).
-	var priorSnapshot *Item
-	existing, err := p.store.GetItem(req.TableName, req.Key)
+	cond, upd, err := req.parse()
 	if err != nil {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		if errors.Is(err, ErrItemNotFound) {
-			// UpdateItem creates the item if it doesn't exist.
-			item := make(Item)
-			for k, v := range req.Key {
-				item[k] = v
-			}
-			existing = &item
-		} else {
-			return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-		}
-	} else {
-		// Snapshot the prior state so the stream event can emit OldImage.
-		snap := make(Item, len(*existing))
-		for k, v := range *existing {
-			snap[k] = v
-		}
-		priorSnapshot = &snap
-	}
-
-	// Evaluate ConditionExpression before modifying.
-	if req.ConditionExpression != "" {
-		var checkItem Item // a missing item has no attributes, not even its key
-		if priorSnapshot != nil {
-			checkItem = *priorSnapshot
-		}
-		if condErr := EvaluateConditionExpression(req.ConditionExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues, checkItem); condErr != nil {
-			return jsonError("ConditionalCheckFailedException", condErr.Error(), http.StatusBadRequest), nil
-		}
-	}
-
-	// Apply UpdateExpression (supports SET, REMOVE, ADD, DELETE clauses).
-	if req.UpdateExpression != "" {
-		if err := applyUpdateExpression(*existing, req.UpdateExpression, req.ExpressionAttributeNames, req.ExpressionAttributeValues); err != nil {
-			return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-		}
-	}
-
-	// Write back.
-	if err := p.store.PutItem(req.TableName, *existing); err != nil {
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	p.publishPut(req.TableName, *existing, priorSnapshot)
+	prior, err := p.store.GetItem(req.TableName, req.Key)
+	if err != nil && !errors.Is(err, ErrItemNotFound) {
+		if errors.Is(err, ErrTableNotFound) {
+			return tableNotFoundError(req.TableName), nil
+		}
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	}
+	if !cond.holds(attributes(prior)) {
+		return jsonError("ConditionalCheckFailedException", "The conditional request failed", http.StatusBadRequest), nil
+	}
+
+	item, err := p.applyUpdate(req.TableName, req.Key, prior, upd)
+	if err != nil {
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	}
+	if err := p.store.PutItem(req.TableName, item); err != nil {
+		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	}
+
+	p.publishPut(req.TableName, item, prior)
 
 	return jsonResponse(http.StatusOK, map[string]any{})
 }
@@ -670,7 +645,9 @@ func (p *DynamoDBProvider) handleBatchWriteItem(body []byte) (*plugin.Response, 
 func (p *DynamoDBProvider) handleBatchGetItem(body []byte) (*plugin.Response, error) {
 	var req struct {
 		RequestItems map[string]struct {
-			Keys []Item `json:"Keys"`
+			Keys                     []Item            `json:"Keys"`
+			ProjectionExpression     string            `json:"ProjectionExpression"`
+			ExpressionAttributeNames map[string]string `json:"ExpressionAttributeNames"`
 		} `json:"RequestItems"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
@@ -679,6 +656,11 @@ func (p *DynamoDBProvider) handleBatchGetItem(body []byte) (*plugin.Response, er
 
 	responses := make(map[string][]Item)
 	for tableName, tableReq := range req.RequestItems {
+		x := newExprParams(tableReq.ExpressionAttributeNames, nil)
+		paths := x.projection(tableReq.ProjectionExpression)
+		if err := x.finish(); err != nil {
+			return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+		}
 		var tableItems []Item
 		for _, key := range tableReq.Keys {
 			item, err := p.store.GetItem(tableName, key)
@@ -691,7 +673,7 @@ func (p *DynamoDBProvider) handleBatchGetItem(body []byte) (*plugin.Response, er
 				}
 				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 			}
-			tableItems = append(tableItems, *item)
+			tableItems = append(tableItems, project(*item, paths))
 		}
 		if tableItems == nil {
 			tableItems = []Item{}
@@ -708,122 +690,63 @@ func (p *DynamoDBProvider) handleBatchGetItem(body []byte) (*plugin.Response, er
 func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Response, error) {
 	var req struct {
 		TransactItems []struct {
-			Put *struct {
-				TableName                 string                     `json:"TableName"`
-				Item                      Item                       `json:"Item"`
-				ConditionExpression       string                     `json:"ConditionExpression"`
-				ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-				ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
-			} `json:"Put,omitempty"`
-			Delete *struct {
-				TableName                 string                     `json:"TableName"`
-				Key                       Item                       `json:"Key"`
-				ConditionExpression       string                     `json:"ConditionExpression"`
-				ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-				ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
-			} `json:"Delete,omitempty"`
-			Update *struct {
-				TableName                 string                     `json:"TableName"`
-				Key                       Item                       `json:"Key"`
-				UpdateExpression          string                     `json:"UpdateExpression"`
-				ConditionExpression       string                     `json:"ConditionExpression"`
-				ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-				ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
-			} `json:"Update,omitempty"`
-			ConditionCheck *struct {
-				TableName                 string                     `json:"TableName"`
-				Key                       Item                       `json:"Key"`
-				ConditionExpression       string                     `json:"ConditionExpression"`
-				ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-				ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
-			} `json:"ConditionCheck,omitempty"`
+			Put            *writeRequest `json:"Put,omitempty"`
+			Delete         *writeRequest `json:"Delete,omitempty"`
+			Update         *writeRequest `json:"Update,omitempty"`
+			ConditionCheck *writeRequest `json:"ConditionCheck,omitempty"`
 		} `json:"TransactItems"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
 	}
 
-	// check returns the error response for a condition that does not hold.
-	check := func(tableName string, key Item, expr string, names map[string]string, values map[string]*AttributeValue) *plugin.Response {
-		if expr == "" {
-			return nil
-		}
-		var checkItem Item // a missing item has no attributes
-		existing, err := p.store.GetItem(tableName, key)
-		switch {
-		case err == nil:
-			checkItem = *existing
-		case errors.Is(err, ErrTableNotFound):
-			return tableNotFoundError(tableName)
-		case !errors.Is(err, ErrItemNotFound):
-			return jsonError("ValidationException", err.Error(), http.StatusBadRequest)
-		}
-		if EvaluateConditionExpression(expr, names, values, checkItem) != nil {
-			return jsonError("TransactionCanceledException", "Transaction cancelled, please refer cancellation reasons for specific reasons", http.StatusBadRequest)
-		}
-		return nil
-	}
-
-	// First pass: validate all conditions.
-	for _, ti := range req.TransactItems {
-		var failed *plugin.Response
-		switch {
-		case ti.Put != nil:
-			failed = check(ti.Put.TableName, ti.Put.Item, ti.Put.ConditionExpression, ti.Put.ExpressionAttributeNames, ti.Put.ExpressionAttributeValues)
-		case ti.Delete != nil:
-			failed = check(ti.Delete.TableName, ti.Delete.Key, ti.Delete.ConditionExpression, ti.Delete.ExpressionAttributeNames, ti.Delete.ExpressionAttributeValues)
-		case ti.Update != nil:
-			failed = check(ti.Update.TableName, ti.Update.Key, ti.Update.ConditionExpression, ti.Update.ExpressionAttributeNames, ti.Update.ExpressionAttributeValues)
-		case ti.ConditionCheck != nil:
-			failed = check(ti.ConditionCheck.TableName, ti.ConditionCheck.Key, ti.ConditionCheck.ConditionExpression, ti.ConditionCheck.ExpressionAttributeNames, ti.ConditionCheck.ExpressionAttributeValues)
-		}
-		if failed != nil {
-			return failed, nil
+	// First pass: read every expression and check every condition.
+	updates := make([]*update, len(req.TransactItems))
+	for i, ti := range req.TransactItems {
+		if w := cmp.Or(ti.Put, ti.Delete, ti.Update, ti.ConditionCheck); w != nil {
+			cond, upd, err := w.parse()
+			if err != nil {
+				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+			}
+			updates[i] = upd
+			key := w.Key
+			if ti.Put != nil {
+				key = w.Item
+			}
+			prior, err := p.store.GetItem(w.TableName, key)
+			if errors.Is(err, ErrTableNotFound) {
+				return tableNotFoundError(w.TableName), nil
+			}
+			if err != nil && !errors.Is(err, ErrItemNotFound) {
+				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+			}
+			if !cond.holds(attributes(prior)) {
+				return jsonError("TransactionCanceledException", "Transaction cancelled, please refer cancellation reasons for specific reasons", http.StatusBadRequest), nil
+			}
 		}
 	}
-
 	// Second pass: apply writes.
-	for _, ti := range req.TransactItems {
+	for i, ti := range req.TransactItems {
 		if ti.Put != nil {
 			if err := p.store.PutItem(ti.Put.TableName, ti.Put.Item); err != nil {
-				if errors.Is(err, ErrTableNotFound) {
-					return tableNotFoundError(ti.Put.TableName), nil
-				}
 				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 			}
 		}
 		if ti.Delete != nil {
-			if err := p.store.DeleteItem(ti.Delete.TableName, ti.Delete.Key); err != nil {
-				if errors.Is(err, ErrTableNotFound) {
-					return tableNotFoundError(ti.Delete.TableName), nil
-				}
-				if !errors.Is(err, ErrItemNotFound) {
-					return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-				}
+			if err := p.store.DeleteItem(ti.Delete.TableName, ti.Delete.Key); err != nil && !errors.Is(err, ErrItemNotFound) {
+				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 			}
 		}
 		if ti.Update != nil {
-			existing, err := p.store.GetItem(ti.Update.TableName, ti.Update.Key)
+			prior, err := p.store.GetItem(ti.Update.TableName, ti.Update.Key)
+			if err != nil && !errors.Is(err, ErrItemNotFound) {
+				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+			}
+			item, err := p.applyUpdate(ti.Update.TableName, ti.Update.Key, prior, updates[i])
 			if err != nil {
-				if errors.Is(err, ErrTableNotFound) {
-					return tableNotFoundError(ti.Update.TableName), nil
-				}
-				if errors.Is(err, ErrItemNotFound) {
-					item := make(Item)
-					for k, v := range ti.Update.Key {
-						item[k] = v
-					}
-					existing = &item
-				} else {
-					return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-				}
+				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 			}
-			if ti.Update.UpdateExpression != "" {
-				if err := applyUpdateExpression(*existing, ti.Update.UpdateExpression, ti.Update.ExpressionAttributeNames, ti.Update.ExpressionAttributeValues); err != nil {
-					return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-				}
-			}
-			if err := p.store.PutItem(ti.Update.TableName, *existing); err != nil {
+			if err := p.store.PutItem(ti.Update.TableName, item); err != nil {
 				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 			}
 		}
@@ -836,8 +759,10 @@ func (p *DynamoDBProvider) handleTransactGetItems(body []byte) (*plugin.Response
 	var req struct {
 		TransactItems []struct {
 			Get struct {
-				TableName string `json:"TableName"`
-				Key       Item   `json:"Key"`
+				TableName                string            `json:"TableName"`
+				Key                      Item              `json:"Key"`
+				ProjectionExpression     string            `json:"ProjectionExpression"`
+				ExpressionAttributeNames map[string]string `json:"ExpressionAttributeNames"`
 			} `json:"Get"`
 		} `json:"TransactItems"`
 	}
@@ -850,6 +775,11 @@ func (p *DynamoDBProvider) handleTransactGetItems(body []byte) (*plugin.Response
 	}
 	responses := make([]getResponse, 0, len(req.TransactItems))
 	for _, ti := range req.TransactItems {
+		x := newExprParams(ti.Get.ExpressionAttributeNames, nil)
+		paths := x.projection(ti.Get.ProjectionExpression)
+		if err := x.finish(); err != nil {
+			return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+		}
 		item, err := p.store.GetItem(ti.Get.TableName, ti.Get.Key)
 		if err != nil {
 			if errors.Is(err, ErrTableNotFound) {
@@ -861,7 +791,7 @@ func (p *DynamoDBProvider) handleTransactGetItems(body []byte) (*plugin.Response
 			}
 			return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 		}
-		responses = append(responses, getResponse{Item: *item})
+		responses = append(responses, getResponse{Item: project(*item, paths)})
 	}
 
 	return jsonResponse(http.StatusOK, map[string]any{"Responses": responses})
@@ -1069,314 +999,6 @@ func (p *DynamoDBProvider) handleListTagsOfResource(body []byte) (*plugin.Respon
 }
 
 // --- helpers ---
-
-// resolveExprName resolves an expression attribute name reference (e.g. "#c" -> "count").
-func resolveExprName(token string, nameMap map[string]string) string {
-	if strings.HasPrefix(token, "#") {
-		if resolved, ok := nameMap[token]; ok {
-			return resolved
-		}
-	}
-	return token
-}
-
-// applyUpdateExpression applies a SET/REMOVE/ADD/DELETE update expression to the item.
-func applyUpdateExpression(item Item, expr string, nameMap map[string]string, valMap map[string]*AttributeValue) error {
-	if nameMap == nil {
-		nameMap = map[string]string{}
-	}
-	if valMap == nil {
-		valMap = map[string]*AttributeValue{}
-	}
-
-	expr = strings.TrimSpace(expr)
-
-	// Split expression into sections by keywords SET, REMOVE, ADD, DELETE.
-	// We find positions of section keywords and split accordingly.
-	sections := splitUpdateSections(expr)
-
-	for section, content := range sections {
-		content = strings.TrimSpace(content)
-		if content == "" {
-			continue
-		}
-		switch strings.ToUpper(section) {
-		case "SET":
-			if err := applySetClause(item, content, nameMap, valMap); err != nil {
-				return err
-			}
-		case "REMOVE":
-			applyRemoveClause(item, content, nameMap)
-		case "ADD":
-			if err := applyAddClause(item, content, nameMap, valMap); err != nil {
-				return err
-			}
-		case "DELETE":
-			if err := applyDeleteClause(item, content, nameMap, valMap); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-// splitUpdateSections splits an update expression into sections keyed by SET/REMOVE/ADD/DELETE.
-func splitUpdateSections(expr string) map[string]string {
-	keywords := []string{"SET", "REMOVE", "ADD", "DELETE"}
-	sections := make(map[string]string)
-
-	upper := strings.ToUpper(expr)
-	type sectionStart struct {
-		kw  string
-		pos int
-	}
-	var found []sectionStart
-	for _, kw := range keywords {
-		// Find keyword at word boundary.
-		search := kw
-		idx := strings.Index(upper, search)
-		for idx >= 0 {
-			// Check it's a word boundary.
-			before := idx == 0 || !isAlphaNum(rune(expr[idx-1]))
-			after := idx+len(kw) >= len(upper) || !isAlphaNum(rune(upper[idx+len(kw)]))
-			if before && after {
-				found = append(found, sectionStart{kw: kw, pos: idx})
-				break
-			}
-			idx = strings.Index(upper[idx+1:], search)
-			if idx >= 0 {
-				idx += idx + 1
-			}
-		}
-	}
-
-	// Sort by position.
-	for i := 0; i < len(found); i++ {
-		for j := i + 1; j < len(found); j++ {
-			if found[j].pos < found[i].pos {
-				found[i], found[j] = found[j], found[i]
-			}
-		}
-	}
-
-	for i, s := range found {
-		start := s.pos + len(s.kw)
-		end := len(expr)
-		if i+1 < len(found) {
-			end = found[i+1].pos
-		}
-		sections[s.kw] = strings.TrimSpace(expr[start:end])
-	}
-
-	// If no section keyword found, treat entire expression as SET.
-	if len(sections) == 0 && expr != "" {
-		sections["SET"] = expr
-	}
-
-	return sections
-}
-
-func isAlphaNum(r rune) bool {
-	return (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '0' && r <= '9') || r == '_'
-}
-
-func applySetClause(item Item, content string, nameMap map[string]string, valMap map[string]*AttributeValue) error {
-	assignments := strings.Split(content, ",")
-	for _, assignment := range assignments {
-		assignment = strings.TrimSpace(assignment)
-		if assignment == "" {
-			continue
-		}
-		eqIdx := strings.Index(assignment, "=")
-		if eqIdx < 0 {
-			return fmt.Errorf("invalid SET assignment: %s", assignment)
-		}
-		targetToken := strings.TrimSpace(assignment[:eqIdx])
-		valueExpr := strings.TrimSpace(assignment[eqIdx+1:])
-		targetAttr := resolveExprName(targetToken, nameMap)
-
-		// Check for arithmetic: "expr + expr" or "expr - expr"
-		if plusIdx := strings.Index(valueExpr, "+"); plusIdx >= 0 {
-			left := strings.TrimSpace(valueExpr[:plusIdx])
-			right := strings.TrimSpace(valueExpr[plusIdx+1:])
-			leftVal := resolveNumericValue(left, nameMap, valMap, item)
-			rightVal := resolveNumericValue(right, nameMap, valMap, item)
-			sum := leftVal + rightVal
-			s := strconv.FormatFloat(sum, 'f', -1, 64)
-			item[targetAttr] = &AttributeValue{N: &s}
-		} else if minusIdx := strings.Index(valueExpr, "-"); minusIdx >= 0 && !strings.HasPrefix(valueExpr, ":") {
-			left := strings.TrimSpace(valueExpr[:minusIdx])
-			right := strings.TrimSpace(valueExpr[minusIdx+1:])
-			leftVal := resolveNumericValue(left, nameMap, valMap, item)
-			rightVal := resolveNumericValue(right, nameMap, valMap, item)
-			diff := leftVal - rightVal
-			s := strconv.FormatFloat(diff, 'f', -1, 64)
-			item[targetAttr] = &AttributeValue{N: &s}
-		} else {
-			val := resolveValue(valueExpr, nameMap, valMap, item)
-			if val != nil {
-				item[targetAttr] = val
-			}
-		}
-	}
-	return nil
-}
-
-func applyRemoveClause(item Item, content string, nameMap map[string]string) {
-	parts := strings.Split(content, ",")
-	for _, part := range parts {
-		part = strings.TrimSpace(part)
-		if part == "" {
-			continue
-		}
-		attrName := resolveExprName(part, nameMap)
-		delete(item, attrName)
-	}
-}
-
-func applyAddClause(item Item, content string, nameMap map[string]string, valMap map[string]*AttributeValue) error {
-	// ADD path value pairs separated by commas.
-	assignments := strings.Split(content, ",")
-	for _, assignment := range assignments {
-		assignment = strings.TrimSpace(assignment)
-		if assignment == "" {
-			continue
-		}
-		// Split on whitespace: "path :val"
-		parts := strings.Fields(assignment)
-		if len(parts) < 2 {
-			return fmt.Errorf("invalid ADD clause: %s", assignment)
-		}
-		attrName := resolveExprName(parts[0], nameMap)
-		valToken := parts[1]
-		addVal := resolveValue(valToken, nameMap, valMap, item)
-		if addVal == nil {
-			continue
-		}
-
-		existing, exists := item[attrName]
-		if !exists || existing == nil {
-			item[attrName] = addVal
-			continue
-		}
-
-		if existing.N != nil && addVal.N != nil {
-			ef, _ := strconv.ParseFloat(*existing.N, 64)
-			af, _ := strconv.ParseFloat(*addVal.N, 64)
-			sum := ef + af
-			s := strconv.FormatFloat(sum, 'f', -1, 64)
-			item[attrName] = &AttributeValue{N: &s}
-		} else if existing.SS != nil && addVal.SS != nil {
-			// Union of string sets.
-			seen := make(map[string]bool)
-			for _, s := range existing.SS {
-				seen[s] = true
-			}
-			for _, s := range addVal.SS {
-				seen[s] = true
-			}
-			ss := make([]string, 0, len(seen))
-			for s := range seen {
-				ss = append(ss, s)
-			}
-			item[attrName] = &AttributeValue{SS: ss}
-		} else if existing.NS != nil && addVal.NS != nil {
-			seen := make(map[string]bool)
-			for _, n := range existing.NS {
-				seen[n] = true
-			}
-			for _, n := range addVal.NS {
-				seen[n] = true
-			}
-			ns := make([]string, 0, len(seen))
-			for n := range seen {
-				ns = append(ns, n)
-			}
-			item[attrName] = &AttributeValue{NS: ns}
-		}
-	}
-	return nil
-}
-
-func applyDeleteClause(item Item, content string, nameMap map[string]string, valMap map[string]*AttributeValue) error {
-	// DELETE path value (remove elements from sets).
-	assignments := strings.Split(content, ",")
-	for _, assignment := range assignments {
-		assignment = strings.TrimSpace(assignment)
-		if assignment == "" {
-			continue
-		}
-		parts := strings.Fields(assignment)
-		if len(parts) < 2 {
-			return fmt.Errorf("invalid DELETE clause: %s", assignment)
-		}
-		attrName := resolveExprName(parts[0], nameMap)
-		valToken := parts[1]
-		delVal := resolveValue(valToken, nameMap, valMap, item)
-		if delVal == nil {
-			continue
-		}
-
-		existing, exists := item[attrName]
-		if !exists || existing == nil {
-			continue
-		}
-
-		if existing.SS != nil && delVal.SS != nil {
-			remove := make(map[string]bool)
-			for _, s := range delVal.SS {
-				remove[s] = true
-			}
-			var ss []string
-			for _, s := range existing.SS {
-				if !remove[s] {
-					ss = append(ss, s)
-				}
-			}
-			item[attrName] = &AttributeValue{SS: ss}
-		} else if existing.NS != nil && delVal.NS != nil {
-			remove := make(map[string]bool)
-			for _, n := range delVal.NS {
-				remove[n] = true
-			}
-			var ns []string
-			for _, n := range existing.NS {
-				if !remove[n] {
-					ns = append(ns, n)
-				}
-			}
-			item[attrName] = &AttributeValue{NS: ns}
-		}
-	}
-	return nil
-}
-
-// resolveNumericValue resolves a token to a float64 value.
-func resolveNumericValue(token string, nameMap map[string]string, valMap map[string]*AttributeValue, item Item) float64 {
-	av := resolveValue(token, nameMap, valMap, item)
-	if av != nil && av.N != nil {
-		f, _ := strconv.ParseFloat(*av.N, 64)
-		return f
-	}
-	return 0
-}
-
-// resolveValue resolves a token to an AttributeValue.
-func resolveValue(token string, nameMap map[string]string, valMap map[string]*AttributeValue, item Item) *AttributeValue {
-	token = strings.TrimSpace(token)
-	if strings.HasPrefix(token, ":") {
-		if av, ok := valMap[token]; ok {
-			return av
-		}
-		return nil
-	}
-	// Resolve attribute name reference or literal attribute name.
-	attrName := resolveExprName(token, nameMap)
-	if av, ok := item[attrName]; ok {
-		return av
-	}
-	return nil
-}
 
 // attrDefNames returns the attribute names from a slice of attributeDefinition.
 func attrDefNames(defs []attributeDefinition) []string {
