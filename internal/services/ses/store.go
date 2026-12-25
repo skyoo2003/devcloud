@@ -128,7 +128,8 @@ type SentEmail struct {
 
 // Store provides SES data persistence.
 type Store struct {
-	db *sql.DB
+	db    *sql.DB
+	store *sqlite.Store
 }
 
 // NewStore opens (or creates) the SQLite database for SES.
@@ -138,11 +139,12 @@ func NewStore(dataDir string) (*Store, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Store{db: s.DB()}, nil
+	return &Store{db: s.DB(), store: s}, nil
 }
 
-// Close is a no-op since we don't hold a direct reference to sqlite.Store.
-func (s *Store) Close() error { return nil }
+// Close closes the database. Windows cannot delete it for a data reset while it
+// is open.
+func (s *Store) Close() error { return s.store.Close() }
 
 // --- Identity ---
 

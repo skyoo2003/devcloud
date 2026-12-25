@@ -4,9 +4,9 @@ package s3
 import (
 	"encoding/json"
 	"io"
+	"io/fs"
 	"net/http"
 	"net/url"
-	"path/filepath"
 	"strings"
 	"unicode/utf8"
 )
@@ -67,7 +67,7 @@ func parseRenameRequest(bucket, key string, req *http.Request) (renameRequest, e
 		if strings.HasSuffix(v, "/") {
 			return renameRequest{}, s3Error("InvalidRequest", 400, "slash suffix cannot be renamed")
 		}
-		if !filepath.IsLocal(v) || filepath.Clean(v) != v {
+		if !fs.ValidPath(v) {
 			return invalid("object key cannot be represented safely")
 		}
 		for _, part := range strings.Split(v, "/") {

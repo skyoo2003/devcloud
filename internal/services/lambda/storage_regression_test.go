@@ -104,7 +104,7 @@ func TestResolveFunctionVersionAndAlias(t *testing.T) {
 	for _, ref := range []string{"immutable:1", "immutable:live", info.FunctionArn + ":live"} {
 		f, err := s.ResolveFunction(info.AccountID, ref, "")
 		require.NoError(t, err)
-		require.Contains(t, f.CodePath, "versions/1/code.zip")
+		require.Contains(t, filepath.ToSlash(f.CodePath), "versions/1/code.zip")
 	}
 	_, err = s.ResolveFunction(info.AccountID, "immutable:1", "live")
 	require.Error(t, err)

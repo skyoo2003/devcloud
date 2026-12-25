@@ -6,10 +6,14 @@ import (
 	"github.com/stretchr/testify/require"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
 func TestContainerLogTailIncludesStderr(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in for docker is a shell script")
+	}
 	dir := t.TempDir()
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "docker"), []byte("#!/bin/sh\nprintf 'stdout'; printf 'stderr' >&2\n"), 0755))
 	t.Setenv("PATH", dir)

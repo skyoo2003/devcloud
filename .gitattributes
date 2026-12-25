@@ -1,0 +1,2 @@
+# Go files are compared byte for byte with generated output, also on Windows.
+*.go text eol=lf

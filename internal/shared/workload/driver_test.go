@@ -6,6 +6,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -23,6 +24,9 @@ func TestOCIDriver_Resolution(t *testing.T) {
 }
 
 func TestOCIDriver_RunMock(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the mock container CLI is a shell script")
+	}
 	dir := t.TempDir()
 	mockBin := filepath.Join(dir, "mock-container-cli")
 	script := "#!/bin/sh\nprintf 'standard-output'; printf 'standard-error' >&2\n"

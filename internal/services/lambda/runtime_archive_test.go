@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -52,6 +53,9 @@ func TestArchiveLimits(t *testing.T) {
 }
 
 func TestArchiveKeepsExecutableHelper(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("files have no execute bit")
+	}
 	var buffer bytes.Buffer
 	writer := zip.NewWriter(&buffer)
 	header := &zip.FileHeader{Name: "bin/helper"}
