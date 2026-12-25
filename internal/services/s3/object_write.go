@@ -5,17 +5,22 @@ import (
 	"bytes"
 	"errors"
 	"log/slog"
+	"net/http"
 )
 
 // storeObjectWithMetadata writes the bytes to a new file and then points the
 // object at it. The commit of the row is the only step that readers and a
-// restart after a crash can see. Caller holds objectMu.
-func (p *S3Provider) storeObjectWithMetadata(meta ObjectMeta, data []byte) error {
+// restart after a crash can see. The conditional headers of the request decide
+// whether the write may happen. Caller holds objectMu.
+func (p *S3Provider) storeObjectWithMetadata(meta ObjectMeta, data []byte, headers http.Header) error {
 	if _, err := p.metaStore.GetBucketInfo(meta.Bucket, meta.AccountID); err != nil {
 		return err
 	}
 	previous, err := p.metaStore.GetObjectMeta(meta.Bucket, meta.Key, meta.AccountID)
 	if err != nil && !errors.Is(err, ErrObjectNotFound) {
+		return err
+	}
+	if err := checkWriteConditions(headers, previous); err != nil {
 		return err
 	}
 	if meta.File, err = p.fileStore.WriteObject(bytes.NewReader(data)); err != nil {

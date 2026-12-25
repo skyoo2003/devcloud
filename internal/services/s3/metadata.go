@@ -5,6 +5,7 @@ package s3
 import (
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/storage/sqlite"
@@ -341,6 +342,11 @@ func (s *MetadataStore) PutObjectMeta(meta ObjectMeta) error {
 	return tx.Commit()
 }
 
+// quoteETag returns the ETag in quotes. Releases up to v1.6.0 stored some without.
+func quoteETag(etag string) string {
+	return `"` + strings.Trim(etag, `"`) + `"`
+}
+
 // GetObjectMeta retrieves metadata for a specific object.
 func (s *MetadataStore) GetObjectMeta(bucket, key, accountID string) (*ObjectMeta, error) {
 	row := s.store.DB().QueryRow(
@@ -357,6 +363,7 @@ func (s *MetadataStore) GetObjectMeta(bucket, key, accountID string) (*ObjectMet
 		return nil, err
 	}
 	meta.LastModified = time.Unix(lastModifiedUnix, 0)
+	meta.ETag = quoteETag(meta.ETag)
 	return &meta, nil
 }
 
@@ -428,6 +435,7 @@ func (s *MetadataStore) ListObjects(bucket, prefix, after, accountID string, max
 			return nil, err
 		}
 		meta.LastModified = time.Unix(lastModifiedUnix, 0)
+		meta.ETag = quoteETag(meta.ETag)
 		objects = append(objects, meta)
 	}
 	if err := rows.Err(); err != nil {

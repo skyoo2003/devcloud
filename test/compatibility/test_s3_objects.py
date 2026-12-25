@@ -1,3 +1,6 @@
+import hashlib
+import os
+
 import pytest
 from botocore.exceptions import ClientError
 
@@ -81,3 +84,43 @@ def test_list_objects_v2_delimiter(s3_client):
     prefixes = [p["Prefix"] for p in resp.get("CommonPrefixes", [])]
     assert "a/" in prefixes
     assert "b/" in prefixes
+
+
+def test_transfer_manager_round_trip(s3_client, tmp_path):
+    # Above 8 MiB boto3 uploads in parts and downloads in concurrent ranges.
+    data = os.urandom(20 * 1024 * 1024)
+    source, target = tmp_path / "source", tmp_path / "target"
+    source.write_bytes(data)
+    s3_client.create_bucket(Bucket="transfer-bucket")
+    s3_client.upload_file(str(source), "transfer-bucket", "big.bin")
+    s3_client.download_file("transfer-bucket", "big.bin", str(target))
+    assert target.stat().st_size == len(data)
+    assert hashlib.md5(target.read_bytes()).digest() == hashlib.md5(data).digest()
+
+
+def test_range_and_conditional_requests(s3_client):
+    bucket, key = "conditional-bucket", "k"
+    s3_client.create_bucket(Bucket=bucket)
+    etag = s3_client.put_object(Bucket=bucket, Key=key, Body=b"0123456789")["ETag"]
+
+    part = s3_client.get_object(Bucket=bucket, Key=key, Range="bytes=2-5")
+    assert part["ResponseMetadata"]["HTTPStatusCode"] == 206
+    assert (part["ContentRange"], part["Body"].read()) == ("bytes 2-5/10", b"2345")
+    modified = s3_client.head_object(Bucket=bucket, Key=key)["LastModified"]
+
+    def code(operation, **kwargs):
+        with pytest.raises(ClientError) as exc:
+            getattr(s3_client, operation)(Bucket=bucket, **kwargs)
+        return exc.value.response["Error"]["Code"]
+
+    assert code("get_object", Key=key, Range="bytes=50-") == "InvalidRange"
+    assert code("head_object", Key=key, Range="bytes=50-") == "416"
+    assert code("get_object", Key=key, IfMatch='"x"') == "PreconditionFailed"
+    assert code("get_object", Key=key, IfNoneMatch=etag) == "304"
+    assert code("head_object", Key=key, IfModifiedSince=modified) == "304"
+    assert code("put_object", Key=key, IfNoneMatch="*") == "PreconditionFailed"
+    assert code("put_object", Key=key, IfMatch='"x"') == "PreconditionFailed"
+    assert code("put_object", Key="absent", IfMatch=etag) == "NoSuchKey"
+    assert code("put_object", Key=key, IfNoneMatch=etag) == "InvalidArgument"
+    assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == b"0123456789"
+    s3_client.put_object(Bucket=bucket, Key=key, Body=b"new", IfMatch=etag)
