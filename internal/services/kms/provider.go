@@ -106,6 +106,12 @@ func (p *Provider) HandleRequest(_ context.Context, op string, req *http.Request
 		return p.disableKey(params)
 	case "EnableKey":
 		return p.enableKey(params)
+	case "GetKeyRotationStatus":
+		return p.getKeyRotationStatus(params)
+	case "EnableKeyRotation":
+		return p.setKeyRotation(params, true)
+	case "DisableKeyRotation":
+		return p.setKeyRotation(params, false)
 	case "ScheduleKeyDeletion":
 		return p.scheduleKeyDeletion(params)
 	case "CancelKeyDeletion":
@@ -341,6 +347,39 @@ func (p *Provider) enableKey(params map[string]any) (*plugin.Response, error) {
 		return kmsError("NotFoundException", "key not found", http.StatusBadRequest), nil
 	}
 	if err := p.store.UpdateKeyState(k.KeyID, "Enabled"); err != nil {
+		return nil, err
+	}
+	return jsonResp(http.StatusOK, map[string]any{})
+}
+
+// getKeyRotationStatus reports the stored setting. DevCloud never rotates keys.
+func (p *Provider) getKeyRotationStatus(params map[string]any) (*plugin.Response, error) {
+	keyID, _ := params["KeyId"].(string)
+	k, err := p.resolveKey(keyID)
+	if err != nil {
+		return kmsError("NotFoundException", "key not found", http.StatusBadRequest), nil
+	}
+	enabled, err := p.store.KeyRotation(k.KeyID)
+	if err != nil {
+		return nil, err
+	}
+	resp := map[string]any{"KeyId": k.KeyID, "KeyRotationEnabled": enabled}
+	if enabled {
+		resp["RotationPeriodInDays"] = 365
+	}
+	return jsonResp(http.StatusOK, resp)
+}
+
+func (p *Provider) setKeyRotation(params map[string]any, enabled bool) (*plugin.Response, error) {
+	keyID, _ := params["KeyId"].(string)
+	k, err := p.resolveKey(keyID)
+	if err != nil {
+		return kmsError("NotFoundException", "key not found", http.StatusBadRequest), nil
+	}
+	if k.KeySpec != "SYMMETRIC_DEFAULT" {
+		return kmsError("UnsupportedOperationException", "automatic rotation needs a symmetric encryption key", http.StatusBadRequest), nil
+	}
+	if err := p.store.SetKeyRotation(k.KeyID, enabled); err != nil {
 		return nil, err
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -924,6 +963,9 @@ func keyMetadata(k *Key) map[string]any {
 		"KeyUsage":     k.KeyUsage,
 		"CreationDate": k.CreatedAt.Unix(),
 		"Enabled":      k.KeyState == "Enabled",
+		"Origin":       "AWS_KMS",
+		"KeyManager":   "CUSTOMER",
+		"MultiRegion":  false,
 	}
 }
 

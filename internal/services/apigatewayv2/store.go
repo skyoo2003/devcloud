@@ -126,6 +126,7 @@ var migrations = []sqlite.Migration{
 			model_selection_expr TEXT NOT NULL DEFAULT ''
 		);
 	`},
+	{Version: 2, SQL: `ALTER TABLE apis ADD COLUMN api_key_selection TEXT NOT NULL DEFAULT '$request.header.x-api-key';`},
 }
 
 // --- Model types ---
@@ -139,6 +140,8 @@ type API struct {
 	RouteSelection string
 	APIEndpoint    string
 	CreatedAt      time.Time
+
+	APIKeySelection string
 }
 
 type Route struct {
@@ -259,23 +262,23 @@ func (s *Store) Close() error { return s.store.Close() }
 func (s *Store) CreateAPI(a *API) error {
 	now := time.Now().Unix()
 	_, err := s.store.DB().Exec(
-		`INSERT INTO apis (id, arn, name, protocol_type, description, route_selection, api_endpoint, created_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		a.ID, a.ARN, a.Name, a.ProtocolType, a.Description, a.RouteSelection, a.APIEndpoint, now,
+		`INSERT INTO apis (id, arn, name, protocol_type, description, route_selection, api_endpoint, created_at, api_key_selection)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		a.ID, a.ARN, a.Name, a.ProtocolType, a.Description, a.RouteSelection, a.APIEndpoint, now, a.APIKeySelection,
 	)
 	return err
 }
 
 func (s *Store) GetAPI(id string) (*API, error) {
 	row := s.store.DB().QueryRow(
-		`SELECT id, arn, name, protocol_type, description, route_selection, api_endpoint, created_at
+		`SELECT id, arn, name, protocol_type, description, route_selection, api_endpoint, created_at, api_key_selection
 		 FROM apis WHERE id = ?`, id)
 	return scanAPI(row)
 }
 
 func (s *Store) ListAPIs() ([]API, error) {
 	rows, err := s.store.DB().Query(
-		`SELECT id, arn, name, protocol_type, description, route_selection, api_endpoint, created_at
+		`SELECT id, arn, name, protocol_type, description, route_selection, api_endpoint, created_at, api_key_selection
 		 FROM apis ORDER BY created_at`)
 	if err != nil {
 		return nil, err
@@ -306,9 +309,12 @@ func (s *Store) UpdateAPI(id string, fields map[string]any) error {
 	if v, ok := fields["routeSelectionExpression"].(string); ok {
 		a.RouteSelection = v
 	}
+	if v, ok := fields["apiKeySelectionExpression"].(string); ok {
+		a.APIKeySelection = v
+	}
 	res, err := s.store.DB().Exec(
-		`UPDATE apis SET name=?, description=?, route_selection=? WHERE id=?`,
-		a.Name, a.Description, a.RouteSelection, id,
+		`UPDATE apis SET name=?, description=?, route_selection=?, api_key_selection=? WHERE id=?`,
+		a.Name, a.Description, a.RouteSelection, a.APIKeySelection, id,
 	)
 	if err != nil {
 		return err
@@ -1139,7 +1145,7 @@ func (s *Store) DeleteRouteResponse(apiID, routeID, responseID string) (*RouteRe
 func scanAPI(sc sqlite.Scanner) (*API, error) {
 	var a API
 	var createdAt int64
-	err := sc.Scan(&a.ID, &a.ARN, &a.Name, &a.ProtocolType, &a.Description, &a.RouteSelection, &a.APIEndpoint, &createdAt)
+	err := sc.Scan(&a.ID, &a.ARN, &a.Name, &a.ProtocolType, &a.Description, &a.RouteSelection, &a.APIEndpoint, &createdAt, &a.APIKeySelection)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, errAPINotFound

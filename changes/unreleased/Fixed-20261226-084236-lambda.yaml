@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Lambda ListVersionsByFunction includes $LATEST and fails for a missing function, and event source mapping times are numbers as on AWS.'
+custom:
+  Issue: 249

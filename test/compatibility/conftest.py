@@ -8,11 +8,14 @@ import pytest
 import boto3
 import os
 import signal
-import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import shlex
+import zipfile
 
 from client_tools import resolve_tools, run_command
+
+TERRAFORM_TEMPLATE = Path(__file__).with_name("terraform")
 
 
 def _devcloud_data_path(server):
@@ -203,6 +206,8 @@ def _client_env():
 def compat_tools():
     root = os.environ.get("DEVCLOUD_COMPAT_TOOLS")
     if not root:
+        if "CI" not in os.environ:
+            pytest.skip("DEVCLOUD_COMPAT_TOOLS is not set")
         raise RuntimeError("DEVCLOUD_COMPAT_TOOLS must point to pinned client binaries")
     return resolve_tools(Path(root))
 
@@ -227,36 +232,56 @@ def aws_cli(devcloud_server, compat_tools):
     return invoke
 
 
-@pytest.fixture
-def terraform_workspace(devcloud_server, tmp_path):
-    template = Path(__file__).with_name("terraform")
+@pytest.fixture(scope="session")
+def terraform_runs(request, devcloud_server, compat_tools, tmp_path_factory):
+    """Run the selected Terraform modules side by side; one future per module.
 
-    def create(module):
-        if module not in {"s3", "sqs", "dynamodb", "iam_lambda"}:
-            raise ValueError(f"unknown Terraform contract module: {module}")
-        workspace = tmp_path / "terraform"
-        shutil.copytree(template, workspace)
-        (workspace / "main.tf").write_text(
-            f'module "contract" {{ source = "./modules/{module}" }}\n'
-        )
-        (workspace / "devcloud.auto.tfvars.json").write_text(
-            json.dumps({"devcloud_endpoint": DEVCLOUD_URL})
-        )
-        return workspace
+    Most of the time goes into the fixed waits of the AWS provider, about a
+    minute for deleting one SQS queue.
+    """
+    root = tmp_path_factory.mktemp("terraform")
+    env = _client_env() | {
+        "AWS_ENDPOINT_URL": DEVCLOUD_URL,
+        "TF_DATA_DIR": str(root / "init" / ".terraform"),
+    }
 
-    return create
-
-
-@pytest.fixture
-def terraform_cmd(compat_tools):
-    def invoke(workspace, *args):
+    def terraform(workspace, command, *args):
         return run_command(
-            [str(compat_tools.terraform), "-no-color", *args],
+            [str(compat_tools.terraform), command, "-no-color", "-input=false", *args],
             cwd=workspace,
-            env=_client_env(),
+            env=env,
+            timeout=180,
         )
 
-    return invoke
+    def workspace(name, *sources):
+        path = root / name
+        path.mkdir()
+        for source in (TERRAFORM_TEMPLATE, *sources):
+            for file in source.iterdir():
+                if file.is_file():
+                    shutil.copy(file, path)
+        return path
+
+    def run(module):
+        path = workspace(module, TERRAFORM_TEMPLATE / "modules" / module)
+        with zipfile.ZipFile(path / "function.zip", "w") as archive:
+            archive.writestr("f.py", "def handler(event, context): return event")
+        return (
+            terraform(path, "apply", "-auto-approve"),
+            terraform(path, "plan", "-detailed-exitcode"),
+            terraform(path, "destroy", "-auto-approve"),
+        )
+
+    result = terraform(workspace("init"), "init", "-lockfile=readonly")
+    assert result.returncode == 0, result.stderr
+
+    modules = [
+        item.callspec.params["module"]
+        for item in request.session.items
+        if "terraform_runs" in item.fixturenames
+    ]
+    with ThreadPoolExecutor(6) as executor:
+        yield {module: executor.submit(run, module) for module in modules}
 
 
 # --- Existing service fixtures ---

@@ -204,3 +204,16 @@ func TestSM_UpdateSecretVersionStage(t *testing.T) {
 	stageResp := call(t, p, "UpdateSecretVersionStage", `{"SecretId":"stage-secret","VersionStage":"AWSPREVIOUS","MoveToVersionId":"`+v2ID+`"}`)
 	assert.Equal(t, 200, stageResp.StatusCode)
 }
+
+func TestDeleteSecret_ForceFreesTheName(t *testing.T) {
+	p := newTestProvider(t)
+	call(t, p, "secretsmanager.CreateSecret", `{"Name":"s","SecretString":"x"}`)
+	assert.NotContains(t, string(call(t, p, "secretsmanager.GetResourcePolicy", `{"SecretId":"s"}`).Body), "ResourcePolicy")
+
+	call(t, p, "secretsmanager.DeleteSecret", `{"SecretId":"s"}`)
+	assert.Contains(t, string(call(t, p, "secretsmanager.DescribeSecret", `{"SecretId":"s"}`).Body), "DeletedDate")
+
+	require.Equal(t, 200, call(t, p, "secretsmanager.DeleteSecret", `{"SecretId":"s","ForceDeleteWithoutRecovery":true}`).StatusCode)
+	assert.Equal(t, 400, call(t, p, "secretsmanager.DescribeSecret", `{"SecretId":"s"}`).StatusCode)
+	assert.Equal(t, 200, call(t, p, "secretsmanager.CreateSecret", `{"Name":"s","SecretString":"y"}`).StatusCode)
+}

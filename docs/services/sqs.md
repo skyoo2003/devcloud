@@ -106,8 +106,6 @@ aws --endpoint-url http://localhost:4747 sqs receive-message \
 - Dead-letter redrive (message move tasks) runs synchronously: tasks complete immediately,
   so there is no `RUNNING` status and `MaxNumberOfMessagesPerSecond` is not throttled
 - `AddPermission`/`RemovePermission` are accepted but not enforced (no access-policy checks)
-- `RedrivePolicy` takes effect only through `SetQueueAttributes`; in `CreateQueue` it is stored but
-  not applied
 - Queue attribute values are not validated
 - `SenderId` is always the ID that STS `GetCallerIdentity` returns
 - No message retention/expiry enforcement

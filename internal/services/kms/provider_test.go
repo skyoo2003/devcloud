@@ -341,3 +341,24 @@ func mustMarshal(s string) []byte {
 	b, _ := json.Marshal(s)
 	return b
 }
+
+func TestKeyRotationSetting(t *testing.T) {
+	p := newTestProvider(t)
+	create := func(body string) string {
+		t.Helper()
+		return parseJSON(t, callJSON(t, p, "TrentService.CreateKey", body))["KeyMetadata"].(map[string]any)["KeyId"].(string)
+	}
+	key := `{"KeyId":"` + create(`{}`) + `"}`
+	status := func() any {
+		t.Helper()
+		return parseJSON(t, callJSON(t, p, "TrentService.GetKeyRotationStatus", key))["KeyRotationEnabled"]
+	}
+	assert.Equal(t, false, status())
+	callJSON(t, p, "TrentService.EnableKeyRotation", key)
+	assert.Equal(t, true, status())
+	callJSON(t, p, "TrentService.DisableKeyRotation", key)
+	assert.Equal(t, false, status())
+
+	rsa := `{"KeyId":"` + create(`{"KeySpec":"RSA_2048","KeyUsage":"SIGN_VERIFY"}`) + `"}`
+	assert.Equal(t, 400, callJSON(t, p, "TrentService.EnableKeyRotation", rsa).StatusCode)
+}

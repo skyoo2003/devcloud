@@ -474,25 +474,41 @@ func systemAttributes(m *Message, names []string) map[string]string {
 
 // --- JSON protocol operation implementations ---
 
+// createTaggedQueue leaves a queue that exists as it is.
+func (p *SQSProvider) createTaggedQueue(name string, attrs, tags map[string]string) error {
+	err := p.store.CreateQueueWithAttributes(name, defaultAccountID, attrs)
+	if err == ErrQueueAlreadyExists {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	// Setting the attributes is what applies a RedrivePolicy.
+	if err := p.store.SetQueueAttributes(name, defaultAccountID, attrs); err != nil {
+		return err
+	}
+	return p.store.TagQueue(name, defaultAccountID, tags)
+}
+
+// stringMap returns the string values of a JSON object parameter.
+func stringMap(param any) map[string]string {
+	object, _ := param.(map[string]any)
+	out := make(map[string]string, len(object))
+	for k, v := range object {
+		if s, ok := v.(string); ok {
+			out[k] = s
+		}
+	}
+	return out
+}
+
 func (p *SQSProvider) createQueueJSON(params map[string]any) (*plugin.Response, error) {
 	name := shared.StrParam(params, "QueueName")
 	if name == "" {
 		return jsonError("MissingParameter", "QueueName is required", http.StatusBadRequest), nil
 	}
 
-	attrs := make(map[string]string)
-	if a, ok := params["Attributes"]; ok {
-		if m, ok := a.(map[string]any); ok {
-			for k, v := range m {
-				if s, ok := v.(string); ok {
-					attrs[k] = s
-				}
-			}
-		}
-	}
-
-	err := p.store.CreateQueueWithAttributes(name, defaultAccountID, attrs)
-	if err != nil && err != ErrQueueAlreadyExists {
+	if err := p.createTaggedQueue(name, stringMap(params["Attributes"]), stringMap(params["tags"])); err != nil {
 		return nil, err
 	}
 
@@ -857,25 +873,25 @@ func queueNameFromURL(rawURL string) string {
 
 // --- SQS operation implementations ---
 
+// formMap reads PREFIX.N.KEY and PREFIX.N.Value form parameters.
+func formMap(req *http.Request, prefix, key string) map[string]string {
+	out := map[string]string{}
+	for i := 1; ; i++ {
+		k := req.FormValue(fmt.Sprintf("%s.%d.%s", prefix, i, key))
+		if k == "" {
+			return out
+		}
+		out[k] = req.FormValue(fmt.Sprintf("%s.%d.Value", prefix, i))
+	}
+}
+
 func (p *SQSProvider) createQueue(req *http.Request) (*plugin.Response, error) {
 	name := req.FormValue("QueueName")
 	if name == "" {
 		return sqsError("MissingParameter", "QueueName is required", http.StatusBadRequest), nil
 	}
 
-	// Parse Attribute.N.Name / Attribute.N.Value parameters
-	attrs := make(map[string]string)
-	for i := 1; ; i++ {
-		k := req.FormValue(fmt.Sprintf("Attribute.%d.Name", i))
-		if k == "" {
-			break
-		}
-		v := req.FormValue(fmt.Sprintf("Attribute.%d.Value", i))
-		attrs[k] = v
-	}
-
-	err := p.store.CreateQueueWithAttributes(name, defaultAccountID, attrs)
-	if err != nil && err != ErrQueueAlreadyExists {
+	if err := p.createTaggedQueue(name, formMap(req, "Attribute", "Name"), formMap(req, "Tag", "Key")); err != nil {
 		return nil, err
 	}
 
@@ -1488,19 +1504,8 @@ func (p *SQSProvider) tagQueueJSON(params map[string]any) (*plugin.Response, err
 		return jsonError("MissingParameter", "QueueUrl is required", http.StatusBadRequest), nil
 	}
 
-	tags := make(map[string]string)
-	if t, ok := params["Tags"]; ok {
-		if m, ok := t.(map[string]any); ok {
-			for k, v := range m {
-				if s, ok := v.(string); ok {
-					tags[k] = s
-				}
-			}
-		}
-	}
-
 	name := queueNameFromURL(queueURL)
-	err := p.store.TagQueue(name, defaultAccountID, tags)
+	err := p.store.TagQueue(name, defaultAccountID, stringMap(params["Tags"]))
 	if err != nil {
 		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
 	}

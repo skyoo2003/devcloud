@@ -3,6 +3,7 @@
 package lambda
 
 import (
+	"cmp"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -44,6 +45,7 @@ type FunctionInfo struct {
 	CodePath     string // filesystem path to code zip
 	LastModified time.Time
 	Environment  map[string]string
+	Architecture string // reported only; the host decides what runs
 }
 
 var lambdaMigrations = []sqlite.Migration{
@@ -159,6 +161,7 @@ var lambdaMigrations = []sqlite.Migration{
 			updated_at      DATETIME NOT NULL
 		);`,
 	},
+	{Version: 10, SQL: `ALTER TABLE functions ADD COLUMN architecture TEXT NOT NULL DEFAULT 'x86_64';`},
 }
 
 // LambdaStore is a SQLite-backed store for Lambda function metadata,
@@ -262,8 +265,8 @@ func (s *LambdaStore) CreateFunction(info *FunctionInfo, codeZip []byte) (*Funct
 	_, err = s.store.DB().Exec(
 		`INSERT INTO functions
 			(function_name, function_arn, runtime, handler, role, code_size,
-			 description, timeout, memory_size, account_id, code_path, last_modified, environment_json)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+			 description, timeout, memory_size, account_id, code_path, last_modified, environment_json, architecture)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`,
 		info.FunctionName,
 		info.FunctionArn,
 		info.Runtime,
@@ -277,6 +280,7 @@ func (s *LambdaStore) CreateFunction(info *FunctionInfo, codeZip []byte) (*Funct
 		path,
 		now,
 		environmentJSON(info.Environment),
+		cmp.Or(info.Architecture, "x86_64"),
 	)
 	if err != nil {
 		if sqlite.IsUniqueConstraintError(err) {
@@ -297,7 +301,7 @@ func (s *LambdaStore) CreateFunction(info *FunctionInfo, codeZip []byte) (*Funct
 func (s *LambdaStore) GetFunction(accountID, functionName string) (*FunctionInfo, error) {
 	row := s.store.DB().QueryRow(
 		`SELECT function_name, function_arn, runtime, handler, role, code_size,
-		        description, timeout, memory_size, account_id, code_path, last_modified, environment_json
+		        description, timeout, memory_size, account_id, code_path, last_modified, environment_json, architecture
 		 FROM functions
 		 WHERE account_id = ? AND function_name = ?;`,
 		accountID, functionName,
@@ -319,6 +323,7 @@ func (s *LambdaStore) GetFunction(accountID, functionName string) (*FunctionInfo
 		&f.CodePath,
 		&f.LastModified,
 		&envJSON,
+		&f.Architecture,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -336,7 +341,7 @@ func (s *LambdaStore) GetFunction(accountID, functionName string) (*FunctionInfo
 func (s *LambdaStore) ListFunctions(accountID string) ([]FunctionInfo, error) {
 	rows, err := s.store.DB().Query(
 		`SELECT function_name, function_arn, runtime, handler, role, code_size,
-		        description, timeout, memory_size, account_id, code_path, last_modified, environment_json
+		        description, timeout, memory_size, account_id, code_path, last_modified, environment_json, architecture
 		 FROM functions
 		 WHERE account_id = ?
 		 ORDER BY function_name;`,
@@ -365,6 +370,7 @@ func (s *LambdaStore) ListFunctions(accountID string) ([]FunctionInfo, error) {
 			&f.CodePath,
 			&f.LastModified,
 			&envJSON,
+			&f.Architecture,
 		); err != nil {
 			return nil, err
 		}

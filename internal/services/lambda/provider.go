@@ -225,6 +225,18 @@ func (p *LambdaProvider) HandleRequest(_ context.Context, _ string, req *http.Re
 		}
 	}
 
+	// GET /2020-06-30/functions/{name}/code-signing-config. No signing
+	// configuration can be attached, so the answer is always that there is none.
+	if name, ok := strings.CutPrefix(path, "/2020-06-30/functions/"); ok && req.Method == http.MethodGet {
+		if name, ok := strings.CutSuffix(name, "/code-signing-config"); ok {
+			name = extractFunctionName(name)
+			if _, err := p.store.GetFunction(defaultAccountID, name); err != nil {
+				return lambdaError("ResourceNotFoundException", "Function not found: "+functionARN(name), http.StatusNotFound), nil
+			}
+			return jsonResp(http.StatusOK, map[string]any{"FunctionName": name, "CodeSigningConfigArn": ""})
+		}
+	}
+
 	if strings.HasPrefix(path, lambdaAPIPrefix) {
 		sub := strings.TrimPrefix(path, lambdaAPIPrefix)
 		sub = strings.TrimPrefix(sub, "/")
@@ -346,11 +358,12 @@ func (p *LambdaProvider) ListResources(_ context.Context) ([]plugin.Resource, er
 
 // createFunctionRequest is the JSON body sent by boto3 for CreateFunction.
 type createFunctionRequest struct {
-	FunctionName string `json:"FunctionName"`
-	Runtime      string `json:"Runtime"`
-	Handler      string `json:"Handler"`
-	Role         string `json:"Role"`
-	Code         struct {
+	Architectures []string `json:"Architectures"`
+	FunctionName  string   `json:"FunctionName"`
+	Runtime       string   `json:"Runtime"`
+	Handler       string   `json:"Handler"`
+	Role          string   `json:"Role"`
+	Code          struct {
 		ZipFile string `json:"ZipFile"` // base64-encoded
 	} `json:"Code"`
 	Description string               `json:"Description"`
@@ -407,6 +420,10 @@ func (p *LambdaProvider) createFunction(req *http.Request) (*plugin.Response, er
 		Timeout:      timeout,
 		MemorySize:   memorySize,
 		AccountID:    defaultAccountID,
+		Architecture: "x86_64",
+	}
+	if len(body.Architectures) > 0 {
+		info.Architecture = body.Architectures[0]
 	}
 
 	if body.Environment != nil {
@@ -543,11 +560,18 @@ func (p *LambdaProvider) publishVersion(name string) (*plugin.Response, error) {
 }
 
 func (p *LambdaProvider) listVersionsByFunction(name string) (*plugin.Response, error) {
+	f, err := p.store.GetFunction(defaultAccountID, name)
+	if errors.Is(err, ErrFunctionNotFound) {
+		return lambdaError("ResourceNotFoundException", "Function not found: "+name, http.StatusNotFound), nil
+	}
+	if err != nil {
+		return nil, err
+	}
 	versions, err := p.store.ListVersions(defaultAccountID, name)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]map[string]any, 0, len(versions))
+	items := []map[string]any{functionConfig(f)}
 	for _, v := range versions {
 		item := make(map[string]any)
 		for k, val := range v.Config {
@@ -759,7 +783,7 @@ func esmResponse(m *EventSourceMapping) map[string]any {
 		"EventSourceArn": m.EventSourceARN,
 		"BatchSize":      m.BatchSize,
 		"State":          m.State,
-		"LastModified":   m.CreatedAt.UTC().Format("2006-01-02T15:04:05.000+0000"),
+		"LastModified":   m.CreatedAt.Unix(),
 	}
 }
 
@@ -887,17 +911,20 @@ func functionARN(name string) string {
 // functionConfig converts a FunctionInfo into the JSON map returned by the API.
 func functionConfig(f *FunctionInfo) map[string]any {
 	return map[string]any{
-		"FunctionName": f.FunctionName,
-		"FunctionArn":  f.FunctionArn,
-		"Runtime":      f.Runtime,
-		"Handler":      f.Handler,
-		"Role":         f.Role,
-		"CodeSize":     f.CodeSize,
-		"Description":  f.Description,
-		"Timeout":      f.Timeout,
-		"MemorySize":   f.MemorySize,
-		"Environment":  map[string]any{"Variables": environmentVariables(f.Environment)},
-		"LastModified": f.LastModified.UTC().Format("2006-01-02T15:04:05.000+0000"),
+		"FunctionName":  f.FunctionName,
+		"FunctionArn":   f.FunctionArn,
+		"Runtime":       f.Runtime,
+		"Handler":       f.Handler,
+		"Role":          f.Role,
+		"CodeSize":      f.CodeSize,
+		"Description":   f.Description,
+		"Timeout":       f.Timeout,
+		"MemorySize":    f.MemorySize,
+		"Environment":   map[string]any{"Variables": environmentVariables(f.Environment)},
+		"LastModified":  f.LastModified.UTC().Format("2006-01-02T15:04:05.000+0000"),
+		"Version":       "$LATEST",
+		"PackageType":   "Zip",
+		"Architectures": []string{f.Architecture},
 	}
 }
 

@@ -7,11 +7,15 @@ import (
 	"encoding/xml"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
 )
@@ -202,6 +206,8 @@ func (p *IAMProvider) HandleRequest(ctx context.Context, op string, req *http.Re
 		return p.handleGetInstanceProfile(ctx, form)
 	case "ListInstanceProfiles":
 		return p.handleListInstanceProfiles(ctx, form)
+	case "ListInstanceProfilesForRole":
+		return p.handleListInstanceProfilesForRole(ctx, form)
 	case "AddRoleToInstanceProfile":
 		return p.handleAddRoleToInstanceProfile(ctx, form)
 	case "RemoveRoleFromInstanceProfile":
@@ -335,9 +341,12 @@ type createUserResult struct {
 }
 
 type userXML struct {
-	UserName string `xml:"UserName"`
-	UserID   string `xml:"UserId"`
-	Arn      string `xml:"Arn"`
+	Path       string   `xml:"Path"`
+	UserName   string   `xml:"UserName"`
+	UserID     string   `xml:"UserId"`
+	Arn        string   `xml:"Arn"`
+	CreateDate string   `xml:"CreateDate"`
+	Tags       []tagXML `xml:"Tags>member,omitempty"`
 }
 
 type listUsersResponse struct {
@@ -359,9 +368,15 @@ type createRoleResult struct {
 }
 
 type roleXML struct {
-	RoleName string `xml:"RoleName"`
-	RoleID   string `xml:"RoleId"`
-	Arn      string `xml:"Arn"`
+	Path                     string   `xml:"Path"`
+	RoleName                 string   `xml:"RoleName"`
+	RoleID                   string   `xml:"RoleId"`
+	Arn                      string   `xml:"Arn"`
+	CreateDate               string   `xml:"CreateDate"`
+	AssumeRolePolicyDocument string   `xml:"AssumeRolePolicyDocument"`
+	Description              string   `xml:"Description,omitempty"`
+	MaxSessionDuration       int      `xml:"MaxSessionDuration"`
+	Tags                     []tagXML `xml:"Tags>member,omitempty"`
 }
 
 type listRolesResponse struct {
@@ -387,9 +402,16 @@ type createPolicyResult struct {
 }
 
 type policyXML struct {
-	PolicyName string `xml:"PolicyName"`
-	PolicyID   string `xml:"PolicyId"`
-	Arn        string `xml:"Arn"`
+	PolicyName       string `xml:"PolicyName"`
+	PolicyID         string `xml:"PolicyId"`
+	Arn              string `xml:"Arn"`
+	Path             string `xml:"Path"`
+	DefaultVersionID string `xml:"DefaultVersionId"`
+	AttachmentCount  int    `xml:"AttachmentCount"`
+	IsAttachable     bool   `xml:"IsAttachable"`
+	Description      string `xml:"Description,omitempty"`
+	CreateDate       string `xml:"CreateDate"`
+	UpdateDate       string `xml:"UpdateDate"`
 }
 
 type attachRolePolicyResponse struct {
@@ -503,6 +525,7 @@ type policyVersionXML struct {
 	VersionId string `xml:"VersionId"`
 	Document  string `xml:"Document"`
 	IsDefault bool   `xml:"IsDefaultVersion"`
+	Created   string `xml:"CreateDate"`
 }
 
 type createPolicyVersionResponse struct {
@@ -556,6 +579,100 @@ func iamXMLResponse(status int, v any) (*plugin.Response, error) {
 	}, nil
 }
 
+// iamDate formats a time the way IAM does.
+func iamDate(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05Z") }
+
+// arnPath returns the path in the ARN of an IAM entity, such as "/" or "/team/".
+func arnPath(arn, name string) string {
+	resource := strings.TrimSuffix(arn, name)
+	if i := strings.Index(resource, "/"); i >= 0 {
+		return resource[i:]
+	}
+	return "/"
+}
+
+// formPath reads the Path parameter, which defaults to "/".
+func formPath(form url.Values) (string, *plugin.Response) {
+	path := form.Get("Path")
+	if path == "" {
+		return "/", nil
+	}
+	if path[0] != '/' || path[len(path)-1] != '/' {
+		return "", iamXMLError("ValidationError", "The specified value for path is invalid. It must begin and end with /.", http.StatusBadRequest)
+	}
+	return path, nil
+}
+
+// encodeDocument URL-encodes a policy document (RFC 3986), as IAM returns it.
+func encodeDocument(document string) string {
+	return strings.ReplaceAll(url.QueryEscape(document), "+", "%20")
+}
+
+func tagsXML(tags map[string]string) []tagXML {
+	out := make([]tagXML, 0, len(tags))
+	for _, key := range slices.Sorted(maps.Keys(tags)) {
+		out = append(out, tagXML{Key: key, Value: tags[key]})
+	}
+	return out
+}
+
+func newUserXML(u *User, tags map[string]string) userXML {
+	return userXML{
+		Path: arnPath(u.Arn, u.UserName), UserName: u.UserName, UserID: u.UserID, Arn: u.Arn,
+		CreateDate: iamDate(u.CreatedAt), Tags: tagsXML(tags),
+	}
+}
+
+func newRoleXML(r *Role, tags map[string]string) roleXML {
+	return roleXML{
+		Path: arnPath(r.Arn, r.RoleName), RoleName: r.RoleName, RoleID: r.RoleID, Arn: r.Arn,
+		CreateDate: iamDate(r.CreatedAt), AssumeRolePolicyDocument: encodeDocument(r.AssumeRolePolicyDocument),
+		Description: r.Description, MaxSessionDuration: r.MaxSessionDuration, Tags: tagsXML(tags),
+	}
+}
+
+func newPolicyVersionXML(v *PolicyVersion) policyVersionXML {
+	return policyVersionXML{
+		VersionId: v.VersionID, Document: encodeDocument(v.Document), IsDefault: v.IsDefault, Created: iamDate(v.CreatedAt),
+	}
+}
+
+func (p *IAMProvider) policyXML(policy *Policy) (policyXML, error) {
+	version, attachments, err := p.store.PolicyUsage(policy.Arn)
+	return policyXML{
+		PolicyName: policy.PolicyName, PolicyID: policy.PolicyID, Arn: policy.Arn,
+		Path: arnPath(policy.Arn, policy.PolicyName), DefaultVersionID: version, AttachmentCount: attachments,
+		IsAttachable: true, Description: policy.Description,
+		CreateDate: iamDate(policy.CreatedAt), UpdateDate: iamDate(policy.CreatedAt),
+	}, err
+}
+
+func newInstanceProfileXML(ip *InstanceProfile, roles []roleXML) instanceProfileXML {
+	return instanceProfileXML{
+		InstanceProfileName: ip.ProfileName, InstanceProfileId: ip.ProfileID, Arn: ip.Arn,
+		Path: arnPath(ip.Arn, ip.ProfileName), CreateDate: iamDate(ip.CreatedAt), Roles: roles,
+	}
+}
+
+func (p *IAMProvider) instanceProfileXML(name string) (instanceProfileXML, error) {
+	ip, roleNames, err := p.store.GetInstanceProfile(defaultAccountID, name)
+	if err != nil {
+		return instanceProfileXML{}, err
+	}
+	roles := make([]roleXML, 0, len(roleNames))
+	for _, roleName := range roleNames {
+		role, err := p.store.GetRole(defaultAccountID, roleName)
+		if err == ErrRoleNotFound {
+			continue
+		}
+		if err != nil {
+			return instanceProfileXML{}, err
+		}
+		roles = append(roles, newRoleXML(role, nil))
+	}
+	return newInstanceProfileXML(ip, roles), nil
+}
+
 // --- IAM operation implementations ---
 
 func (p *IAMProvider) handleCreateUser(_ context.Context, form url.Values) (*plugin.Response, error) {
@@ -564,18 +681,22 @@ func (p *IAMProvider) handleCreateUser(_ context.Context, form url.Values) (*plu
 		return iamXMLError("MissingParameter", "UserName is required", http.StatusBadRequest), nil
 	}
 
-	user, err := p.store.CreateUser(defaultAccountID, userName)
+	path, errResp := formPath(form)
+	if errResp != nil {
+		return errResp, nil
+	}
+	user, err := p.store.CreateUser(defaultAccountID, path, userName)
 	if err != nil {
 		return iamXMLError("EntityAlreadyExists", fmt.Sprintf("user %q already exists", userName), http.StatusConflict), nil
+	}
+	tags := parseTags(form)
+	if err := p.store.TagUser(defaultAccountID, userName, tags); err != nil {
+		return nil, err
 	}
 
 	return iamXMLResponse(http.StatusOK, createUserResponse{
 		CreateUserResult: createUserResult{
-			User: userXML{
-				UserName: user.UserName,
-				UserID:   user.UserID,
-				Arn:      user.Arn,
-			},
+			User: newUserXML(user, tags),
 		},
 	})
 }
@@ -588,11 +709,7 @@ func (p *IAMProvider) handleListUsers(_ context.Context, _ url.Values) (*plugin.
 
 	members := make([]userXML, 0, len(users))
 	for _, u := range users {
-		members = append(members, userXML{
-			UserName: u.UserName,
-			UserID:   u.UserID,
-			Arn:      u.Arn,
-		})
+		members = append(members, newUserXML(&u, nil))
 	}
 
 	return iamXMLResponse(http.StatusOK, listUsersResponse{
@@ -607,20 +724,36 @@ func (p *IAMProvider) handleCreateRole(_ context.Context, form url.Values) (*plu
 	if roleName == "" {
 		return iamXMLError("MissingParameter", "RoleName is required", http.StatusBadRequest), nil
 	}
-	assumeRolePolicy := form.Get("AssumeRolePolicyDocument")
+	path, errResp := formPath(form)
+	if errResp != nil {
+		return errResp, nil
+	}
+	maxSession := 3600
+	if v := form.Get("MaxSessionDuration"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 3600 || n > 43200 {
+			return iamXMLError("ValidationError", "MaxSessionDuration must be between 3600 and 43200", http.StatusBadRequest), nil
+		}
+		maxSession = n
+	}
 
-	role, err := p.store.CreateRole(defaultAccountID, roleName, assumeRolePolicy)
+	role, err := p.store.CreateRole(defaultAccountID, path, Role{
+		RoleName:                 roleName,
+		AssumeRolePolicyDocument: form.Get("AssumeRolePolicyDocument"),
+		Description:              form.Get("Description"),
+		MaxSessionDuration:       maxSession,
+	})
 	if err != nil {
 		return iamXMLError("EntityAlreadyExists", fmt.Sprintf("role %q already exists", roleName), http.StatusConflict), nil
+	}
+	tags := parseTags(form)
+	if err := p.store.TagRole(defaultAccountID, roleName, tags); err != nil {
+		return nil, err
 	}
 
 	return iamXMLResponse(http.StatusOK, createRoleResponse{
 		CreateRoleResult: createRoleResult{
-			Role: roleXML{
-				RoleName: role.RoleName,
-				RoleID:   role.RoleID,
-				Arn:      role.Arn,
-			},
+			Role: newRoleXML(role, tags),
 		},
 	})
 }
@@ -633,11 +766,7 @@ func (p *IAMProvider) handleListRoles(_ context.Context, _ url.Values) (*plugin.
 
 	members := make([]roleXML, 0, len(roles))
 	for _, r := range roles {
-		members = append(members, roleXML{
-			RoleName: r.RoleName,
-			RoleID:   r.RoleID,
-			Arn:      r.Arn,
-		})
+		members = append(members, newRoleXML(&r, nil))
 	}
 
 	return iamXMLResponse(http.StatusOK, listRolesResponse{
@@ -671,7 +800,11 @@ func (p *IAMProvider) handleCreatePolicy(_ context.Context, form url.Values) (*p
 		return iamXMLError("MissingParameter", "PolicyName is required", http.StatusBadRequest), nil
 	}
 
-	policy, err := p.store.CreatePolicy(defaultAccountID, policyName, policyDocument)
+	path, errResp := formPath(form)
+	if errResp != nil {
+		return errResp, nil
+	}
+	policy, err := p.store.CreatePolicy(defaultAccountID, path, policyName, policyDocument, form.Get("Description"))
 	if err != nil {
 		if err == ErrPolicyAlreadyExists {
 			return iamXMLError("EntityAlreadyExists", fmt.Sprintf("policy %q already exists", policyName), http.StatusConflict), nil
@@ -679,13 +812,13 @@ func (p *IAMProvider) handleCreatePolicy(_ context.Context, form url.Values) (*p
 		return nil, err
 	}
 
+	policyBody, err := p.policyXML(policy)
+	if err != nil {
+		return nil, err
+	}
 	return iamXMLResponse(http.StatusOK, createPolicyResponse{
 		CreatePolicyResult: createPolicyResult{
-			Policy: policyXML{
-				PolicyName: policy.PolicyName,
-				PolicyID:   policy.PolicyID,
-				Arn:        policy.Arn,
-			},
+			Policy: policyBody,
 		},
 	})
 }
@@ -705,8 +838,8 @@ func (p *IAMProvider) handleListAttachedRolePolicies(_ context.Context, form url
 	for _, arn := range arns {
 		// Extract policy name from ARN: arn:aws:iam::ACCOUNT:policy/NAME
 		name := arn
-		if i := strings.LastIndex(arn, "policy/"); i >= 0 {
-			name = arn[i+len("policy/"):]
+		if i := strings.LastIndex(arn, "/"); i >= 0 {
+			name = arn[i+1:]
 		}
 		members = append(members, attachedPolicyXML{
 			PolicyArn:  arn,
@@ -772,13 +905,13 @@ func (p *IAMProvider) handleGetUser(_ context.Context, form url.Values) (*plugin
 		return nil, err
 	}
 
+	tags, err := p.store.ListUserTags(defaultAccountID, userName)
+	if err != nil {
+		return nil, err
+	}
 	return iamXMLResponse(http.StatusOK, getUserResponse{
 		GetUserResult: getUserResult{
-			User: userXML{
-				UserName: user.UserName,
-				UserID:   user.UserID,
-				Arn:      user.Arn,
-			},
+			User: newUserXML(user, tags),
 		},
 	})
 }
@@ -818,13 +951,13 @@ func (p *IAMProvider) handleGetRole(_ context.Context, form url.Values) (*plugin
 		return nil, err
 	}
 
+	tags, err := p.store.ListRoleTags(defaultAccountID, roleName)
+	if err != nil {
+		return nil, err
+	}
 	return iamXMLResponse(http.StatusOK, getRoleResponse{
 		GetRoleResult: getRoleResult{
-			Role: roleXML{
-				RoleName: role.RoleName,
-				RoleID:   role.RoleID,
-				Arn:      role.Arn,
-			},
+			Role: newRoleXML(role, tags),
 		},
 	})
 }
@@ -881,13 +1014,13 @@ func (p *IAMProvider) handleGetPolicy(_ context.Context, form url.Values) (*plug
 		return nil, err
 	}
 
+	policyBody, err := p.policyXML(policy)
+	if err != nil {
+		return nil, err
+	}
 	return iamXMLResponse(http.StatusOK, getPolicyResponse{
 		GetPolicyResult: getPolicyResult{
-			Policy: policyXML{
-				PolicyName: policy.PolicyName,
-				PolicyID:   policy.PolicyID,
-				Arn:        policy.Arn,
-			},
+			Policy: policyBody,
 		},
 	})
 }
@@ -973,8 +1106,8 @@ func (p *IAMProvider) handleListAttachedUserPolicies(_ context.Context, form url
 	members := make([]attachedPolicyXML, 0, len(arns))
 	for _, arn := range arns {
 		name := arn
-		if i := strings.LastIndex(arn, "policy/"); i >= 0 {
-			name = arn[i+len("policy/"):]
+		if i := strings.LastIndex(arn, "/"); i >= 0 {
+			name = arn[i+1:]
 		}
 		members = append(members, attachedPolicyXML{
 			PolicyArn:  arn,
@@ -1006,11 +1139,7 @@ func (p *IAMProvider) handleGetPolicyVersion(_ context.Context, form url.Values)
 
 	return iamXMLResponse(http.StatusOK, getPolicyVersionResponse{
 		GetPolicyVersionResult: getPolicyVersionResult{
-			PolicyVersion: policyVersionXML{
-				VersionId: pv.VersionID,
-				Document:  pv.Document,
-				IsDefault: pv.IsDefault,
-			},
+			PolicyVersion: newPolicyVersionXML(pv),
 		},
 	})
 }
@@ -1030,11 +1159,7 @@ func (p *IAMProvider) handleCreatePolicyVersion(_ context.Context, form url.Valu
 
 	return iamXMLResponse(http.StatusOK, createPolicyVersionResponse{
 		CreatePolicyVersionResult: createPolicyVersionResult{
-			PolicyVersion: policyVersionXML{
-				VersionId: pv.VersionID,
-				Document:  pv.Document,
-				IsDefault: pv.IsDefault,
-			},
+			PolicyVersion: newPolicyVersionXML(pv),
 		},
 	})
 }
@@ -1052,11 +1177,7 @@ func (p *IAMProvider) handleListPolicyVersions(_ context.Context, form url.Value
 
 	members := make([]policyVersionXML, 0, len(versions))
 	for _, pv := range versions {
-		members = append(members, policyVersionXML{
-			VersionId: pv.VersionID,
-			Document:  pv.Document,
-			IsDefault: pv.IsDefault,
-		})
+		members = append(members, newPolicyVersionXML(&pv))
 	}
 
 	return iamXMLResponse(http.StatusOK, listPolicyVersionsResponse{
@@ -1205,7 +1326,7 @@ func (p *IAMProvider) handleGetUserPolicy(_ context.Context, form url.Values) (*
 		GetUserPolicyResult: getUserPolicyResult{
 			UserName:       userName,
 			PolicyName:     policyName,
-			PolicyDocument: doc,
+			PolicyDocument: encodeDocument(doc),
 		},
 	})
 }
@@ -1281,8 +1402,8 @@ func (p *IAMProvider) handleListAttachedGroupPolicies(_ context.Context, form ur
 	members := make([]attachedPolicyXML, 0, len(arns))
 	for _, arn := range arns {
 		name := arn
-		if i := strings.LastIndex(arn, "policy/"); i >= 0 {
-			name = arn[i+len("policy/"):]
+		if i := strings.LastIndex(arn, "/"); i >= 0 {
+			name = arn[i+1:]
 		}
 		members = append(members, attachedPolicyXML{PolicyArn: arn, PolicyName: name})
 	}
@@ -1318,7 +1439,7 @@ func (p *IAMProvider) handleGetGroupPolicy(_ context.Context, form url.Values) (
 		return nil, err
 	}
 	return iamXMLResponse(http.StatusOK, getGroupPolicyResponse{
-		GetGroupPolicyResult: getGroupPolicyResult{GroupName: groupName, PolicyName: policyName, PolicyDocument: doc},
+		GetGroupPolicyResult: getGroupPolicyResult{GroupName: groupName, PolicyName: policyName, PolicyDocument: encodeDocument(doc)},
 	})
 }
 
@@ -1384,7 +1505,7 @@ func (p *IAMProvider) handleGetRolePolicy(_ context.Context, form url.Values) (*
 		GetRolePolicyResult: getRolePolicyResult{
 			RoleName:       roleName,
 			PolicyName:     policyName,
-			PolicyDocument: doc,
+			PolicyDocument: encodeDocument(doc),
 		},
 	})
 }
@@ -1590,14 +1711,17 @@ type createInstanceProfileResult struct {
 }
 
 type instanceProfileXML struct {
-	InstanceProfileName string      `xml:"InstanceProfileName"`
-	InstanceProfileId   string      `xml:"InstanceProfileId"`
-	Arn                 string      `xml:"Arn"`
-	Roles               []ipRoleXML `xml:"Roles>member"`
+	InstanceProfileName string    `xml:"InstanceProfileName"`
+	InstanceProfileId   string    `xml:"InstanceProfileId"`
+	Path                string    `xml:"Path"`
+	Arn                 string    `xml:"Arn"`
+	CreateDate          string    `xml:"CreateDate"`
+	Roles               []roleXML `xml:"Roles>member"`
 }
 
-type ipRoleXML struct {
-	RoleName string `xml:"RoleName"`
+type listInstanceProfilesForRoleResponse struct {
+	XMLName xml.Name                   `xml:"ListInstanceProfilesForRoleResponse"`
+	Result  listInstanceProfilesResult `xml:"ListInstanceProfilesForRoleResult"`
 }
 
 type deleteInstanceProfileResponse struct {
@@ -1637,7 +1761,11 @@ func (p *IAMProvider) handleCreateInstanceProfile(_ context.Context, form url.Va
 	if profileName == "" {
 		return iamXMLError("MissingParameter", "InstanceProfileName is required", http.StatusBadRequest), nil
 	}
-	ip, err := p.store.CreateInstanceProfile(defaultAccountID, profileName)
+	path, errResp := formPath(form)
+	if errResp != nil {
+		return errResp, nil
+	}
+	ip, err := p.store.CreateInstanceProfile(defaultAccountID, path, profileName)
 	if err != nil {
 		if err == ErrInstanceProfileAlreadyExists {
 			return iamXMLError("EntityAlreadyExists", fmt.Sprintf("instance profile %q already exists", profileName), http.StatusConflict), nil
@@ -1646,12 +1774,7 @@ func (p *IAMProvider) handleCreateInstanceProfile(_ context.Context, form url.Va
 	}
 	return iamXMLResponse(http.StatusOK, createInstanceProfileResponse{
 		CreateInstanceProfileResult: createInstanceProfileResult{
-			InstanceProfile: instanceProfileXML{
-				InstanceProfileName: ip.ProfileName,
-				InstanceProfileId:   ip.ProfileID,
-				Arn:                 ip.Arn,
-				Roles:               []ipRoleXML{},
-			},
+			InstanceProfile: newInstanceProfileXML(ip, nil),
 		},
 	})
 }
@@ -1675,26 +1798,42 @@ func (p *IAMProvider) handleGetInstanceProfile(_ context.Context, form url.Value
 	if profileName == "" {
 		return iamXMLError("MissingParameter", "InstanceProfileName is required", http.StatusBadRequest), nil
 	}
-	ip, roles, err := p.store.GetInstanceProfile(defaultAccountID, profileName)
+	body, err := p.instanceProfileXML(profileName)
 	if err != nil {
 		if err == ErrInstanceProfileNotFound {
 			return iamXMLError("NoSuchEntity", fmt.Sprintf("The instance profile %s cannot be found.", profileName), http.StatusNotFound), nil
 		}
 		return nil, err
 	}
-	roleXMLs := make([]ipRoleXML, 0, len(roles))
-	for _, r := range roles {
-		roleXMLs = append(roleXMLs, ipRoleXML{RoleName: r})
-	}
 	return iamXMLResponse(http.StatusOK, getInstanceProfileResponse{
-		GetInstanceProfileResult: getInstanceProfileResult{
-			InstanceProfile: instanceProfileXML{
-				InstanceProfileName: ip.ProfileName,
-				InstanceProfileId:   ip.ProfileID,
-				Arn:                 ip.Arn,
-				Roles:               roleXMLs,
-			},
-		},
+		GetInstanceProfileResult: getInstanceProfileResult{InstanceProfile: body},
+	})
+}
+
+func (p *IAMProvider) handleListInstanceProfilesForRole(_ context.Context, form url.Values) (*plugin.Response, error) {
+	roleName := form.Get("RoleName")
+	if _, err := p.store.GetRole(defaultAccountID, roleName); err != nil {
+		if err == ErrRoleNotFound {
+			return iamXMLError("NoSuchEntity", fmt.Sprintf("The role with name %s cannot be found.", roleName), http.StatusNotFound), nil
+		}
+		return nil, err
+	}
+	profiles, err := p.store.ListInstanceProfiles(defaultAccountID)
+	if err != nil {
+		return nil, err
+	}
+	members := []instanceProfileXML{}
+	for _, ip := range profiles {
+		body, err := p.instanceProfileXML(ip.ProfileName)
+		if err != nil {
+			return nil, err
+		}
+		if slices.ContainsFunc(body.Roles, func(r roleXML) bool { return r.RoleName == roleName }) {
+			members = append(members, body)
+		}
+	}
+	return iamXMLResponse(http.StatusOK, listInstanceProfilesForRoleResponse{
+		Result: listInstanceProfilesResult{InstanceProfiles: members},
 	})
 }
 
@@ -1705,12 +1844,11 @@ func (p *IAMProvider) handleListInstanceProfiles(_ context.Context, _ url.Values
 	}
 	members := make([]instanceProfileXML, 0, len(profiles))
 	for _, ip := range profiles {
-		members = append(members, instanceProfileXML{
-			InstanceProfileName: ip.ProfileName,
-			InstanceProfileId:   ip.ProfileID,
-			Arn:                 ip.Arn,
-			Roles:               []ipRoleXML{},
-		})
+		body, err := p.instanceProfileXML(ip.ProfileName)
+		if err != nil {
+			return nil, err
+		}
+		members = append(members, body)
 	}
 	return iamXMLResponse(http.StatusOK, listInstanceProfilesResponse{
 		ListInstanceProfilesResult: listInstanceProfilesResult{InstanceProfiles: members},
@@ -1891,10 +2029,7 @@ func (p *IAMProvider) handleListUserTags(_ context.Context, form url.Values) (*p
 	if err != nil {
 		return nil, err
 	}
-	tags := make([]tagXML, 0, len(tagMap))
-	for k, v := range tagMap {
-		tags = append(tags, tagXML{Key: k, Value: v})
-	}
+	tags := tagsXML(tagMap)
 	return iamXMLResponse(http.StatusOK, listUserTagsResponse{
 		ListUserTagsResult: listUserTagsResult{Tags: tags},
 	})
@@ -1933,10 +2068,7 @@ func (p *IAMProvider) handleListRoleTags(_ context.Context, form url.Values) (*p
 	if err != nil {
 		return nil, err
 	}
-	tags := make([]tagXML, 0, len(tagMap))
-	for k, v := range tagMap {
-		tags = append(tags, tagXML{Key: k, Value: v})
-	}
+	tags := tagsXML(tagMap)
 	return iamXMLResponse(http.StatusOK, listRoleTagsResponse{
 		ListRoleTagsResult: listRoleTagsResult{Tags: tags},
 	})

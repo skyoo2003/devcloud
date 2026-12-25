@@ -96,6 +96,7 @@ var migrations = []sqlite.Migration{
 			PRIMARY KEY (pool_arn, key)
 		);
 	`},
+	{Version: 2, SQL: `ALTER TABLE user_pools ADD COLUMN deletion_protection TEXT NOT NULL DEFAULT 'INACTIVE';`},
 }
 
 // --- models ---
@@ -110,6 +111,8 @@ type UserPool struct {
 	SchemaAttrs string
 	CreatedAt   int64
 	UpdatedAt   int64
+
+	DeletionProtection string // ACTIVE or INACTIVE
 }
 
 type UserPoolClient struct {
@@ -185,19 +188,19 @@ func (s *CognitoStore) db() *sql.DB { return s.store.DB() }
 
 func (s *CognitoStore) CreateUserPool(p *UserPool) error {
 	_, err := s.db().Exec(`
-		INSERT INTO user_pools (id, arn, name, status, policies, mfa_config, schema_attrs, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		p.ID, p.ARN, p.Name, p.Status, p.Policies, p.MFAConfig, p.SchemaAttrs, p.CreatedAt, p.UpdatedAt)
+		INSERT INTO user_pools (id, arn, name, status, policies, mfa_config, schema_attrs, created_at, updated_at, deletion_protection)
+		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		p.ID, p.ARN, p.Name, p.Status, p.Policies, p.MFAConfig, p.SchemaAttrs, p.CreatedAt, p.UpdatedAt, p.DeletionProtection)
 	return err
 }
 
 func (s *CognitoStore) GetUserPool(id string) (*UserPool, error) {
-	row := s.db().QueryRow(`SELECT id, arn, name, status, policies, mfa_config, schema_attrs, created_at, updated_at FROM user_pools WHERE id = ?`, id)
+	row := s.db().QueryRow(`SELECT id, arn, name, status, policies, mfa_config, schema_attrs, created_at, updated_at, deletion_protection FROM user_pools WHERE id = ?`, id)
 	return scanUserPool(row)
 }
 
 func (s *CognitoStore) ListUserPools() ([]UserPool, error) {
-	rows, err := s.db().Query(`SELECT id, arn, name, status, policies, mfa_config, schema_attrs, created_at, updated_at FROM user_pools ORDER BY created_at`)
+	rows, err := s.db().Query(`SELECT id, arn, name, status, policies, mfa_config, schema_attrs, created_at, updated_at, deletion_protection FROM user_pools ORDER BY created_at`)
 	if err != nil {
 		return nil, err
 	}
@@ -214,8 +217,8 @@ func (s *CognitoStore) ListUserPools() ([]UserPool, error) {
 }
 
 func (s *CognitoStore) UpdateUserPool(p *UserPool) error {
-	res, err := s.db().Exec(`UPDATE user_pools SET name=?, policies=?, mfa_config=?, schema_attrs=?, updated_at=? WHERE id=?`,
-		p.Name, p.Policies, p.MFAConfig, p.SchemaAttrs, p.UpdatedAt, p.ID)
+	res, err := s.db().Exec(`UPDATE user_pools SET name=?, policies=?, mfa_config=?, schema_attrs=?, updated_at=?, deletion_protection=? WHERE id=?`,
+		p.Name, p.Policies, p.MFAConfig, p.SchemaAttrs, p.UpdatedAt, p.DeletionProtection, p.ID)
 	if err != nil {
 		return err
 	}
@@ -242,7 +245,7 @@ type poolScanner interface{ Scan(dest ...any) error }
 
 func scanUserPool(r poolScanner) (*UserPool, error) {
 	var p UserPool
-	err := r.Scan(&p.ID, &p.ARN, &p.Name, &p.Status, &p.Policies, &p.MFAConfig, &p.SchemaAttrs, &p.CreatedAt, &p.UpdatedAt)
+	err := r.Scan(&p.ID, &p.ARN, &p.Name, &p.Status, &p.Policies, &p.MFAConfig, &p.SchemaAttrs, &p.CreatedAt, &p.UpdatedAt, &p.DeletionProtection)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrPoolNotFound

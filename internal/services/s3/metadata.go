@@ -199,6 +199,16 @@ var metadataMigrations = []sqlite.Migration{
 		Version: 14,
 		SQL:     `ALTER TABLE objects ADD COLUMN file TEXT NOT NULL DEFAULT '';`,
 	},
+	{
+		Version: 15,
+		SQL: `CREATE TABLE IF NOT EXISTS bucket_configs (
+			bucket     TEXT NOT NULL,
+			account_id TEXT NOT NULL,
+			name       TEXT NOT NULL,
+			document   TEXT NOT NULL,
+			PRIMARY KEY (bucket, account_id, name)
+		);`,
+	},
 }
 
 // MetadataStore is a SQLite-backed store for S3 bucket and object metadata.
@@ -272,7 +282,7 @@ func (s *MetadataStore) DeleteBucket(name, accountID string) error {
 }
 
 func deleteBucketSettings(tx *sql.Tx, name, accountID string) error {
-	for _, table := range []string{"bucket_policies", "bucket_versioning", "bucket_cors", "bucket_tags", "object_tags", "object_restores", "bucket_acls", "bucket_notifications"} {
+	for _, table := range []string{"bucket_policies", "bucket_versioning", "bucket_cors", "bucket_tags", "object_tags", "object_restores", "bucket_acls", "bucket_notifications", "bucket_configs"} {
 		if _, err := tx.Exec("DELETE FROM "+table+" WHERE account_id = ? AND bucket = ?", accountID, name); err != nil {
 			return err
 		}
