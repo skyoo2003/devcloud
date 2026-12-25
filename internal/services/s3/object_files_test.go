@@ -122,3 +122,46 @@ func TestRenameAnOlderObject(t *testing.T) {
 	require.Equal(t, "older bytes", storedObject(t, p, directoryTestBucket, "moved"))
 	require.NoFileExists(t, path)
 }
+
+func TestANewBucketOrObjectStartsWithoutTheOldSettings(t *testing.T) {
+	p := newTestProvider(t)
+	const tags = `<Tagging><TagSet><Tag><Key>k</Key><Value>v</Value></Tag></TagSet></Tagging>`
+	settings := map[string]string{
+		"policy":       `{"Version":"2012-10-17","Statement":[]}`,
+		"versioning":   `<VersioningConfiguration><Status>Enabled</Status></VersioningConfiguration>`,
+		"cors":         `<CORSConfiguration><CORSRule><AllowedMethod>GET</AllowedMethod><AllowedOrigin>*</AllowedOrigin></CORSRule></CORSConfiguration>`,
+		"tagging":      tags,
+		"notification": `<NotificationConfiguration><QueueConfiguration><Queue>arn:aws:sqs:us-east-1:000000000000:q</Queue><Event>s3:ObjectCreated:*</Event></QueueConfiguration></NotificationConfiguration>`,
+	}
+	objectCall(t, p, "PUT", "/b", "")
+	fresh := map[string]string{}
+	for name, body := range settings {
+		_, fresh[name] = objectCall(t, p, "GET", "/b?"+name, "")
+		status, _ := objectCall(t, p, "PUT", "/b?"+name, body)
+		require.Less(t, status, 300, name)
+	}
+	_, noUploads := objectCall(t, p, "GET", "/b?uploads", "")
+	objectCall(t, p, "POST", "/b/part?uploads", "")
+
+	// A deleted or replaced object takes its tags with it.
+	objectCall(t, p, "PUT", "/b/k", "1")
+	_, noTags := objectCall(t, p, "GET", "/b/k?tagging", "")
+	for _, method := range []string{"PUT", "DELETE"} {
+		objectCall(t, p, "PUT", "/b/k?tagging", tags)
+		objectCall(t, p, method, "/b/k", "2")
+		objectCall(t, p, "PUT", "/b/k", "3")
+		_, after := objectCall(t, p, "GET", "/b/k?tagging", "")
+		require.Equal(t, noTags, after, method)
+	}
+	objectCall(t, p, "DELETE", "/b/k", "")
+
+	status, _ := objectCall(t, p, "DELETE", "/b", "")
+	require.Equal(t, 204, status)
+	objectCall(t, p, "PUT", "/b", "")
+	for name, want := range fresh {
+		_, after := objectCall(t, p, "GET", "/b?"+name, "")
+		require.Equal(t, want, after, name)
+	}
+	_, uploads := objectCall(t, p, "GET", "/b?uploads", "")
+	require.Equal(t, noUploads, uploads)
+}

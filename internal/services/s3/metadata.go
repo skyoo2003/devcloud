@@ -236,9 +236,24 @@ func (s *MetadataStore) CreateBucket(name, region, accountID string) error {
 	return nil
 }
 
-// DeleteBucket removes a bucket record.
+// DeleteBucket removes a bucket record and everything stored about the bucket,
+// so that a new bucket with the same name starts empty.
 func (s *MetadataStore) DeleteBucket(name, accountID string) error {
-	res, err := s.store.DB().Exec(
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.Exec(`DELETE FROM upload_parts WHERE upload_id IN (SELECT upload_id FROM multipart_uploads WHERE bucket = ? AND account_id = ?);`, name, accountID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`DELETE FROM multipart_uploads WHERE bucket = ? AND account_id = ?;`, name, accountID); err != nil {
+		return err
+	}
+	if err := deleteBucketSettings(tx, name, accountID); err != nil {
+		return err
+	}
+	res, err := tx.Exec(
 		`DELETE FROM buckets WHERE name = ? AND account_id = ?;`,
 		name, accountID,
 	)
@@ -251,6 +266,25 @@ func (s *MetadataStore) DeleteBucket(name, accountID string) error {
 	}
 	if rows == 0 {
 		return ErrBucketNotFound
+	}
+	return tx.Commit()
+}
+
+func deleteBucketSettings(tx *sql.Tx, name, accountID string) error {
+	for _, table := range []string{"bucket_policies", "bucket_versioning", "bucket_cors", "bucket_tags", "object_tags", "object_restores", "bucket_acls", "bucket_notifications"} {
+		if _, err := tx.Exec("DELETE FROM "+table+" WHERE account_id = ? AND bucket = ?", accountID, name); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// deleteObjectState removes what is stored about one object besides its row.
+func deleteObjectState(tx *sql.Tx, bucket, key, accountID string) error {
+	for _, table := range []string{"object_tags", "object_restores"} {
+		if _, err := tx.Exec("DELETE FROM "+table+" WHERE bucket = ? AND key = ? AND account_id = ?", bucket, key, accountID); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -282,18 +316,29 @@ func (s *MetadataStore) ListBuckets(accountID string) ([]BucketInfo, error) {
 	return buckets, nil
 }
 
-// PutObjectMeta inserts or replaces object metadata.
+// PutObjectMeta inserts or replaces object metadata. The tags and the restore
+// state of a replaced object do not carry over to the new one.
 func (s *MetadataStore) PutObjectMeta(meta ObjectMeta) error {
 	lastModified := meta.LastModified
 	if lastModified.IsZero() {
 		lastModified = time.Now()
 	}
-	_, err := s.store.DB().Exec(
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := deleteObjectState(tx, meta.Bucket, meta.Key, meta.AccountID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(
 		`INSERT OR REPLACE INTO objects (bucket, key, size, content_type, etag, account_id, last_modified, file)
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
 		meta.Bucket, meta.Key, meta.Size, meta.ContentType, meta.ETag, meta.AccountID, lastModified.Unix(), meta.File,
-	)
-	return err
+	); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 // GetObjectMeta retrieves metadata for a specific object.
@@ -317,7 +362,15 @@ func (s *MetadataStore) GetObjectMeta(bucket, key, accountID string) (*ObjectMet
 
 // DeleteObjectMeta removes metadata for a specific object.
 func (s *MetadataStore) DeleteObjectMeta(bucket, key, accountID string) error {
-	res, err := s.store.DB().Exec(
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := deleteObjectState(tx, bucket, key, accountID); err != nil {
+		return err
+	}
+	res, err := tx.Exec(
 		`DELETE FROM objects WHERE bucket = ? AND key = ? AND account_id = ?;`,
 		bucket, key, accountID,
 	)
@@ -331,7 +384,7 @@ func (s *MetadataStore) DeleteObjectMeta(bucket, key, accountID string) error {
 	if rows == 0 {
 		return ErrObjectNotFound
 	}
-	return nil
+	return tx.Commit()
 }
 
 // ListObjects returns the objects in a bucket whose key starts with prefix and

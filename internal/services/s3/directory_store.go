@@ -82,10 +82,11 @@ func (s *MetadataStore) DeleteDirectoryBucket(name, accountID string) error {
 			return err
 		}
 	}
-	for _, table := range []string{"directory_buckets", "bucket_policies", "bucket_versioning", "bucket_cors", "bucket_tags", "object_tags", "bucket_acls", "bucket_notifications"} {
-		if _, err = tx.Exec("DELETE FROM "+table+" WHERE account_id=? AND bucket=?", accountID, name); err != nil {
-			return err
-		}
+	if _, err = tx.Exec("DELETE FROM directory_buckets WHERE account_id=? AND bucket=?", accountID, name); err != nil {
+		return err
+	}
+	if err = deleteBucketSettings(tx, name, accountID); err != nil {
+		return err
 	}
 	if _, err = tx.Exec(`DELETE FROM buckets WHERE account_id=? AND name=?`, accountID, name); err != nil {
 		return err
