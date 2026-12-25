@@ -1,3 +1,14 @@
+## [v1.7.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.7.0) - 2026-12-26
+### Changed
+* Step Functions executions now fail with NotImplemented instead of a false SUCCEEDED, which breaks tests that relied on it. Invalid definitions are rejected with InvalidDefinition. ([#245](https://github.com/skyoo2003/devcloud/issues/245))
+### Fixed
+* DynamoDB expressions follow document paths, functions and exact 38-digit numbers, and ReturnValues works. Unused placeholders and bad syntax are now a ValidationException. ([#244](https://github.com/skyoo2003/devcloud/issues/244))
+* AWS SDKs in a Lambda function now call DevCloud, not real AWS. More Python and Node.js runtimes run, unknown runtime names are rejected, and boto3 waiters work. ([#246](https://github.com/skyoo2003/devcloud/issues/246))
+* SQS keeps FIFO group order, applies delays and queue visibility timeouts, and returns receive counts. FIFO sends without a group or deduplication ID now fail. ([#242](https://github.com/skyoo2003/devcloud/issues/242))
+* EventBridge rules match the whole event pattern, and targets receive the AWS envelope (lowercase keys, `detail` as an object) or their `Input` settings. Invalid patterns and incomplete entries fail. ([#241](https://github.com/skyoo2003/devcloud/issues/241))
+* S3 honours `Range` and conditional headers: large downloads are no longer corrupted, and a conditional write no longer overwrites. ETags are always quoted. ([#240](https://github.com/skyoo2003/devcloud/issues/240))
+* SNS applies filter policies, invokes Lambda subscribers, and sends SQS the JSON envelope AWS sends. Set RawMessageDelivery to true to keep getting only the message text. ([#243](https://github.com/skyoo2003/devcloud/issues/243))
+* S3 no longer stores chunk headers in files uploaded with `aws s3 cp`. Upload files again if an earlier release stored them. ([#240](https://github.com/skyoo2003/devcloud/issues/240))
 ## [v1.6.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.6.0) - 2026-12-25
 ### Changed
 * Only one DevCloud process can use a data directory at a time. A second server, or `--reset-data` while a server is running, now exits with an error. ([#232](https://github.com/skyoo2003/devcloud/issues/232))
