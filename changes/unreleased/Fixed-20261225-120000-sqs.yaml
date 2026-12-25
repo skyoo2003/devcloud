@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'SQS keeps FIFO group order, applies delays and queue visibility timeouts, and returns receive counts. FIFO sends without a group or deduplication ID now fail.'
-custom:
-  Issue: 242
