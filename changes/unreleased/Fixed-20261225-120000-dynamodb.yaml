@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'DynamoDB expressions follow document paths, functions and exact 38-digit numbers, and ReturnValues works. Unused placeholders and bad syntax are now a ValidationException.'
 custom:
-  Issue: "0"
+  Issue: 244
