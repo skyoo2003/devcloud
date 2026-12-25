@@ -115,9 +115,9 @@ func (p *S3Provider) HandleRequest(ctx context.Context, op string, req *http.Req
 	// shortcut: every upload in flight is held in memory, spool to a temporary
 	// file if large parallel uploads need too much.
 	if req.Body != nil && (req.Method == http.MethodPut || req.Method == http.MethodPost) {
-		data, err := io.ReadAll(req.Body)
+		data, err := readUpload(req)
 		if err != nil {
-			return nil, err
+			return responseForS3Error(err)
 		}
 		req.Body = heldBody{bytes.NewBuffer(data)}
 	}

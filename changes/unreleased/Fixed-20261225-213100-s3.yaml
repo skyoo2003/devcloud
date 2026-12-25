@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 no longer stores chunk headers in files uploaded with `aws s3 cp`. Upload files again if an earlier release stored them.'
+custom:
+  Issue: "0"
