@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 keys such as `p` and `p/q`, `Key` and `key`, or `x//y` no longer collide, and a crash no longer leaves an object with the wrong content.'
+custom:
+  Issue: 235

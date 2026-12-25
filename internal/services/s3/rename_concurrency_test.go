@@ -110,10 +110,6 @@ func TestRenameConcurrentReadsAndMutationsSeeCommittedState(t *testing.T) {
 			case <-time.After(5 * time.Second):
 				t.Fatal("rename did not reach metadata write")
 			}
-			// At this point the real file is moved but the real SQLite writer is paused.
-			staged, err := p.fileStore.GetObject(defaultAccountID, directoryTestBucket, "destination")
-			require.NoError(t, err)
-			require.Equal(t, []byte("original bytes"), staged)
 			method, target, body := "GET", "/"+directoryTestBucket+"/destination", []byte(nil)
 			headers := directoryAuth(c)
 			switch operation {

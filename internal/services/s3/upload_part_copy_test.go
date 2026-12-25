@@ -171,11 +171,11 @@ func TestUploadPartCopyAcceptsQuotedSourceETag(t *testing.T) {
 
 func TestUploadPartCopyRangesLargeSourceWithoutFullRead(t *testing.T) {
 	p, id, _ := partCopySetup(t)
-	path, err := p.fileStore.objectPath(defaultAccountID, "source", "original")
-	require.NoError(t, err)
-	require.NoError(t, os.Truncate(path, 5*1024*1024*1024+1))
 	meta, err := p.metaStore.GetObjectMeta("source", "original", defaultAccountID)
 	require.NoError(t, err)
+	path, err := p.fileStore.objectFile(*meta)
+	require.NoError(t, err)
+	require.NoError(t, os.Truncate(path, 5*1024*1024*1024+1))
 	meta.Size = 5*1024*1024*1024 + 1
 	require.NoError(t, p.metaStore.PutObjectMeta(*meta))
 	target := "/destination/result?uploadId=" + id + "&partNumber=1"

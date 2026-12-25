@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -54,7 +55,7 @@ func TestUploadPartCopyFailureCannotLeakIntoConcurrentCompletion(t *testing.T) {
 	// remains locked; after the fix it waits for the part transaction instead.
 	deadline := time.Now().Add(300 * time.Millisecond)
 	for time.Now().Before(deadline) {
-		if data, _ := p.fileStore.GetObject(defaultAccountID, "destination", "result"); len(data) > 0 {
+		if storedObject(t, p, "destination", "result") != "" {
 			break
 		}
 		time.Sleep(5 * time.Millisecond)
@@ -99,8 +100,9 @@ func TestUploadPartCopyConditionUsesCommittedSourceSnapshot(t *testing.T) {
 		putDone <- outcome{response, err}
 	}()
 	require.Eventually(t, func() bool {
-		data, _ := p.fileStore.GetObject(defaultAccountID, "source", "original")
-		return bytes.Equal(data, replacement)
+		// The new bytes are on disk, and their metadata waits for tx.
+		files, _ := os.ReadDir(filepath.Join(p.fileStore.baseDir, objectsDir))
+		return len(files) == 2
 	}, time.Second, 5*time.Millisecond)
 	copyDone := make(chan outcome, 1)
 	go func() {

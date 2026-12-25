@@ -5,7 +5,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"log/slog"
 	"time"
 )
 
@@ -19,7 +18,7 @@ func readRenameReceiptTx(ctx context.Context, tx *sql.Tx, accountID, incarnation
 func getRenameObjectMetaTx(ctx context.Context, tx *sql.Tx, bucket, key, accountID string) (*ObjectMeta, error) {
 	var value ObjectMeta
 	var modified int64
-	err := tx.QueryRowContext(ctx, `SELECT bucket,key,size,content_type,etag,account_id,last_modified FROM objects WHERE bucket=? AND key=? AND account_id=?`, bucket, key, accountID).Scan(&value.Bucket, &value.Key, &value.Size, &value.ContentType, &value.ETag, &value.AccountID, &modified)
+	err := tx.QueryRowContext(ctx, `SELECT bucket,key,size,content_type,etag,account_id,last_modified,file FROM objects WHERE bucket=? AND key=? AND account_id=?`, bucket, key, accountID).Scan(&value.Bucket, &value.Key, &value.Size, &value.ContentType, &value.ETag, &value.AccountID, &modified, &value.File)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrObjectNotFound
 	}
@@ -48,7 +47,7 @@ func applyRenameMetadataTx(ctx context.Context, tx *sql.Tx, info DirectoryBucket
 		if err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT OR REPLACE INTO objects(bucket,key,size,content_type,etag,account_id,last_modified) VALUES (?,?,?,?,?,?,?)`, value.Bucket, value.DestinationKey, source.Size, source.ContentType, source.ETag, value.AccountID, source.LastModified.Unix())
+		_, err = tx.ExecContext(ctx, `INSERT OR REPLACE INTO objects(bucket,key,size,content_type,etag,account_id,last_modified,file) VALUES (?,?,?,?,?,?,?,?)`, value.Bucket, value.DestinationKey, source.Size, source.ContentType, source.ETag, value.AccountID, source.LastModified.Unix(), source.File)
 		if err != nil {
 			return err
 		}
@@ -105,25 +104,27 @@ func (p *S3Provider) renameStoredObject(ctx context.Context, info DirectoryBucke
 	if err = checkRenameConditions(value.Conditions, *source, destination); err != nil {
 		return err
 	}
-	move, err := p.fileStore.prepareRename(value.AccountID, value.Bucket, value.SourceKey, value.DestinationKey)
-	abort := func(cause error) error {
-		sqlErr := tx.Rollback()
-		if errors.Is(sqlErr, sql.ErrTxDone) {
-			sqlErr = nil
+	var unused []*ObjectMeta
+	if value.SourceKey != value.DestinationKey {
+		unused = append(unused, destination)
+		if source.File == "" {
+			// The path of an older object follows from its key, so it needs a file
+			// of its own before it can take another key.
+			old := *source
+			if source.File, err = p.fileStore.copyToNewFile(old); err != nil {
+				return err
+			}
+			unused = append(unused, &old)
 		}
-		return errors.Join(cause, sqlErr, move.rollback())
-	}
-	if err != nil {
-		return abort(err)
 	}
 	if err = applyRenameMetadataTx(ctx, tx, info, value, *source, now); err != nil {
-		return abort(err)
+		return err
 	}
 	if err = tx.Commit(); err != nil {
-		return abort(err)
+		return err
 	}
-	if err = move.cleanup(); err != nil {
-		slog.Warn("s3 rename backup cleanup failed", "error", err)
+	for _, meta := range unused {
+		p.discardFile(meta)
 	}
 	return nil
 }

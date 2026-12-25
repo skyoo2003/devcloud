@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"os"
@@ -72,6 +73,13 @@ func (p *S3Provider) Init(cfg plugin.PluginConfig) error {
 	p.metaStore, err = NewMetadataStore(dbPath)
 	if err != nil {
 		return err
+	}
+	used, err := p.metaStore.ObjectFiles()
+	if err != nil {
+		return errors.Join(err, p.metaStore.Close())
+	}
+	if err := p.fileStore.DeleteUnusedObjects(used); err != nil {
+		slog.Warn("s3: could not delete unused object files", "error", err)
 	}
 
 	if v, ok := cfg.Options["server_port"]; ok {
@@ -747,7 +755,7 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 		}
 		return nil, err
 	}
-	data, err := p.fileStore.GetObject(defaultAccountID, srcBucket, srcKey)
+	data, err := p.fileStore.ReadObject(*srcMeta)
 	if err != nil {
 		return nil, err
 	}
@@ -820,7 +828,7 @@ func (p *S3Provider) getObject(_ context.Context, bucket, key string) (*plugin.R
 		return nil, err
 	}
 
-	data, err := p.fileStore.GetObject(defaultAccountID, bucket, key)
+	data, err := p.fileStore.ReadObject(*meta)
 	if err != nil {
 		return nil, err
 	}
@@ -873,13 +881,10 @@ func (p *S3Provider) headObject(_ context.Context, bucket, key string) (*plugin.
 }
 
 func (p *S3Provider) deleteObject(_ context.Context, bucket, key string) (*plugin.Response, error) {
-	if err := p.metaStore.DeleteObjectMeta(bucket, key, defaultAccountID); err != nil {
+	if err := p.removeObject(bucket, key); err != nil {
 		if errors.Is(err, ErrObjectNotFound) {
 			return xmlError("NoSuchKey", fmt.Sprintf("key %q not found", key), http.StatusNotFound), nil
 		}
-		return nil, err
-	}
-	if err := p.fileStore.DeleteObject(defaultAccountID, bucket, key); err != nil {
 		return nil, err
 	}
 	p.emitS3Event(context.Background(), bucket, key, 0, "ObjectRemoved:Delete")
@@ -1243,12 +1248,7 @@ func (p *S3Provider) deleteObjects(_ context.Context, bucket string, req *http.R
 
 	result := deleteObjectsResult{}
 	for _, obj := range delReq.Objects {
-		// Delete metadata (ignore not found)
-		if err := p.metaStore.DeleteObjectMeta(bucket, obj.Key, defaultAccountID); err != nil && !errors.Is(err, ErrObjectNotFound) {
-			return nil, err
-		}
-		// Delete file (ignore not found)
-		if err := p.fileStore.DeleteObject(defaultAccountID, bucket, obj.Key); err != nil && !os.IsNotExist(err) {
+		if err := p.removeObject(bucket, obj.Key); err != nil && !errors.Is(err, ErrObjectNotFound) {
 			return nil, err
 		}
 		result.Deleted = append(result.Deleted, deletedObjectXML(obj))

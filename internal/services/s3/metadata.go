@@ -35,6 +35,9 @@ type ObjectMeta struct {
 	ETag         string
 	AccountID    string
 	LastModified time.Time
+	// File names the object's bytes in the FileStore. It is empty for an object
+	// that v1.5.0 or earlier wrote, whose bytes are at <bucket>/<key>.
+	File string
 }
 
 // MultipartUploadInfo holds metadata about an active multipart upload.
@@ -191,6 +194,10 @@ var metadataMigrations = []sqlite.Migration{
 			PRIMARY KEY(bucket, key, account_id)
 		);`,
 	},
+	{
+		Version: 14,
+		SQL:     `ALTER TABLE objects ADD COLUMN file TEXT NOT NULL DEFAULT '';`,
+	},
 }
 
 // MetadataStore is a SQLite-backed store for S3 bucket and object metadata.
@@ -282,9 +289,9 @@ func (s *MetadataStore) PutObjectMeta(meta ObjectMeta) error {
 		lastModified = time.Now()
 	}
 	_, err := s.store.DB().Exec(
-		`INSERT OR REPLACE INTO objects (bucket, key, size, content_type, etag, account_id, last_modified)
-		 VALUES (?, ?, ?, ?, ?, ?, ?);`,
-		meta.Bucket, meta.Key, meta.Size, meta.ContentType, meta.ETag, meta.AccountID, lastModified.Unix(),
+		`INSERT OR REPLACE INTO objects (bucket, key, size, content_type, etag, account_id, last_modified, file)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
+		meta.Bucket, meta.Key, meta.Size, meta.ContentType, meta.ETag, meta.AccountID, lastModified.Unix(), meta.File,
 	)
 	return err
 }
@@ -292,13 +299,13 @@ func (s *MetadataStore) PutObjectMeta(meta ObjectMeta) error {
 // GetObjectMeta retrieves metadata for a specific object.
 func (s *MetadataStore) GetObjectMeta(bucket, key, accountID string) (*ObjectMeta, error) {
 	row := s.store.DB().QueryRow(
-		`SELECT bucket, key, size, content_type, etag, account_id, last_modified
+		`SELECT bucket, key, size, content_type, etag, account_id, last_modified, file
 		 FROM objects WHERE bucket = ? AND key = ? AND account_id = ?;`,
 		bucket, key, accountID,
 	)
 	var meta ObjectMeta
 	var lastModifiedUnix int64
-	if err := row.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix); err != nil {
+	if err := row.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix, &meta.File); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrObjectNotFound
 		}
@@ -334,7 +341,7 @@ func (s *MetadataStore) DeleteObjectMeta(bucket, key, accountID string) error {
 // The prefix is matched with key bounds rather than LIKE, which ignores ASCII
 // case and cannot use the primary key.
 func (s *MetadataStore) ListObjects(bucket, prefix, after, accountID string, maxKeys int) ([]ObjectMeta, error) {
-	query := `SELECT bucket, key, size, content_type, etag, account_id, last_modified
+	query := `SELECT bucket, key, size, content_type, etag, account_id, last_modified, file
 	          FROM objects WHERE bucket = ? AND account_id = ?`
 	args := []any{bucket, accountID}
 	if after >= prefix {
@@ -364,7 +371,7 @@ func (s *MetadataStore) ListObjects(bucket, prefix, after, accountID string, max
 	for rows.Next() {
 		var meta ObjectMeta
 		var lastModifiedUnix int64
-		if err := rows.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix); err != nil {
+		if err := rows.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix, &meta.File); err != nil {
 			return nil, err
 		}
 		meta.LastModified = time.Unix(lastModifiedUnix, 0)
@@ -374,6 +381,24 @@ func (s *MetadataStore) ListObjects(bucket, prefix, after, accountID string, max
 		return nil, err
 	}
 	return objects, nil
+}
+
+// ObjectFiles returns the set of files that objects refer to.
+func (s *MetadataStore) ObjectFiles() (map[string]bool, error) {
+	rows, err := s.store.DB().Query(`SELECT file FROM objects WHERE file <> ''`)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	files := map[string]bool{}
+	for rows.Next() {
+		var file string
+		if err := rows.Scan(&file); err != nil {
+			return nil, err
+		}
+		files[file] = true
+	}
+	return files, rows.Err()
 }
 
 // prefixEnd returns the first string that sorts after every string starting

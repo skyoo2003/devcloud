@@ -36,6 +36,22 @@ jobs:
         env:
           CGO_ENABLED: "0"
 
+      # The race detector needs cgo, so this is a second run. It covers the
+      # packages that share state between requests, not the generated services.
+      - name: Run Go tests with the race detector
+        run: >
+          go test -race ./cmd/devcloud ./internal/gateway ./internal/admin
+          ./internal/plugin ./internal/storage/... ./internal/shared/...
+          ./internal/services/cloudwatch ./internal/services/cloudwatchlogs
+          ./internal/services/dynamodb ./internal/services/dynamodbstreams
+          ./internal/services/ec2 ./internal/services/eventbridge
+          ./internal/services/iam ./internal/services/kinesis
+          ./internal/services/lambda ./internal/services/s3
+          ./internal/services/secretsmanager ./internal/services/sns
+          ./internal/services/sqs
+        env:
+          CGO_ENABLED: "1"
+
       - name: Build Go binaries
         run: |
           CGO_ENABLED=0 go build -o dist/devcloud ./cmd/devcloud
