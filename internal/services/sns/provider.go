@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
 	"github.com/skyoo2003/devcloud/internal/shared"
@@ -23,7 +24,14 @@ const defaultAccountID = plugin.DefaultAccountID
 const defaultRegion = shared.DefaultRegion
 
 type Provider struct {
-	store *SNSStore
+	store      *SNSStore
+	serverPort int
+
+	// Lambda deliveries outlive the Publish call and end with the provider.
+	deliveryCtx    context.Context
+	deliveryCancel context.CancelFunc
+	deliveryMu     sync.Mutex
+	deliveryWG     sync.WaitGroup
 }
 
 func (p *Provider) ServiceID() string             { return "sns" }
@@ -48,11 +56,19 @@ func (p *Provider) Init(cfg plugin.PluginConfig) error {
 		return err
 	}
 	p.store = store
+	if port, ok := cfg.Options["server_port"].(int); ok {
+		p.serverPort = port
+	}
+	p.deliveryCtx, p.deliveryCancel = context.WithCancel(context.Background())
 	return nil
 }
 
 func (p *Provider) Shutdown(_ context.Context) error {
 	if p.store != nil {
+		p.deliveryMu.Lock()
+		p.deliveryCancel()
+		p.deliveryMu.Unlock()
+		p.deliveryWG.Wait()
 		return p.store.Close()
 	}
 	return nil
@@ -208,9 +224,26 @@ func (p *Provider) subscribe(req *http.Request) (*plugin.Response, error) {
 	if topicARN == "" || protocol == "" {
 		return snsError("InvalidParameter", "TopicArn and Protocol are required", http.StatusBadRequest), nil
 	}
-	subARN := fmt.Sprintf("arn:aws:sns:%s:%s:%s:%s", defaultRegion, defaultAccountID, topicARNName(topicARN), randomID(8))
-	sub, err := p.store.Subscribe(subARN, topicARN, protocol, endpoint, defaultAccountID)
+	attrs, err := queryStringMap(req.Form, "Attributes")
 	if err != nil {
+		return canonicalSNSError(err)
+	}
+	topic, err := p.store.GetTopic(topicARN)
+	if err != nil {
+		if errors.Is(err, ErrTopicNotFound) {
+			return snsError("NotFound", "topic not found", http.StatusBadRequest), nil
+		}
+		return nil, err
+	}
+	if topic.Attributes["FifoTopic"] == "true" && protocol != "sqs" {
+		return canonicalSNSError(invalidSNS("FIFO topics deliver only to SQS queues"))
+	}
+	subARN := fmt.Sprintf("arn:aws:sns:%s:%s:%s:%s", defaultRegion, defaultAccountID, topicARNName(topicARN), randomID(8))
+	sub, err := p.store.Subscribe(subARN, topicARN, protocol, endpoint, defaultAccountID, attrs)
+	if err != nil {
+		if errors.Is(err, ErrSNSInvalidParameter) {
+			return canonicalSNSError(err)
+		}
 		return nil, err
 	}
 	type result struct {
@@ -337,6 +370,9 @@ func (p *Provider) setSubscriptionAttributes(req *http.Request) (*plugin.Respons
 	if err := p.store.SetSubscriptionAttribute(subARN, attrName, attrValue); err != nil {
 		if err == ErrSubscriptionNotFound {
 			return snsError("NotFound", "subscription not found", http.StatusBadRequest), nil
+		}
+		if errors.Is(err, ErrSNSInvalidParameter) {
+			return canonicalSNSError(err)
 		}
 		return nil, err
 	}

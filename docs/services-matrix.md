@@ -58,7 +58,7 @@ These integrations execute real workflows locally:
 | SQS -> Lambda | Event source polling worker |
 | S3 -> Lambda | `s3/notifications.go` on PUT events |
 | EventBridge -> SQS / SNS / Lambda | Rule matching and target dispatch |
-| SNS -> SQS | Topic publish triggers queue delivery |
+| SNS -> SQS / Lambda | Topic publish delivers to queues and invokes functions, with filter policies |
 
 ## Protocols
 

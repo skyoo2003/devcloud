@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+
+	"github.com/skyoo2003/devcloud/internal/shared"
 )
 
 type PublishAttribute struct {
@@ -112,7 +114,7 @@ func (s *SNSStore) PublishMessage(topicARN string, entry PublishEntry, now time.
 		if !fifo && entry.MessageDeduplicationID != "" {
 			return invalidSNS("MessageDeduplicationId requires FIFO topic")
 		}
-		publication := Publication{MessageID: randomID(16), MessageDeduplicationID: entry.MessageDeduplicationID}
+		publication := Publication{MessageID: shared.GenerateUUID(), MessageDeduplicationID: entry.MessageDeduplicationID}
 		scope := "Topic"
 		dedup := entry.MessageDeduplicationID
 		if fifo {
@@ -152,20 +154,11 @@ func (s *SNSStore) PublishMessage(topicARN string, entry PublishEntry, now time.
 				return e
 			}
 		}
-		rows, e := tx.Query(`SELECT arn,topic_arn,protocol,endpoint,account_id,confirmed FROM subscriptions WHERE topic_arn=? ORDER BY arn`, topicARN)
+		rows, e := tx.Query(`SELECT `+subscriptionColumns+` FROM subscriptions WHERE topic_arn=? ORDER BY arn`, topicARN)
 		if e != nil {
 			return e
 		}
-		subs := []Subscription{}
-		for rows.Next() {
-			var v Subscription
-			if e = rows.Scan(&v.ARN, &v.TopicARN, &v.Protocol, &v.Endpoint, &v.AccountID, &v.Confirmed); e != nil {
-				_ = rows.Close()
-				return e
-			}
-			subs = append(subs, v)
-		}
-		readErr := rows.Err()
+		subs, readErr := scanSubscriptions(rows)
 		closeErr := rows.Close()
 		if readErr != nil {
 			return readErr

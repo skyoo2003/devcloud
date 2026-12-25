@@ -1,8 +1,8 @@
 # SNS (Simple Notification Service)
 
 ## Overview
-DevCloud supports topics/subscriptions, batch publication to local SQS, FIFO
-admission, platform application/endpoint settings, SMS settings, opt-in and SMS
+DevCloud supports topics/subscriptions with filter policies, single and batch
+publication to local SQS queues and Lambda functions, FIFO admission, platform application/endpoint settings, SMS settings, opt-in and SMS
 sandbox verification. Use the standard boto3 sns client against the local endpoint.
 The local account is `000000000000` and region is `us-east-1`.
 
@@ -34,10 +34,12 @@ Structural, duplicate-ID and size errors reject the request before delivery.
 Invalid messages fail individually; every ID appears once in Successful or
 Failed. Delivery/storage failures have SenderFault=false.
 
-SQS receives raw text and string/binary attributes. MessageStructure=json requires
-string-valued fields and a nonempty default; SQS receives sqs when present,
-otherwise default. Other subscription protocols remain configuration; DevCloud
-does not execute external email, SMS, HTTPS or mobile push delivery.
+MessageStructure=json requires a JSON object with a string default. Each subscriber
+gets the value named after its protocol (`sqs`, `lambda`), otherwise default; keys
+with non-string values are ignored. As AWS documents, message attributes are
+delivered only when MessageStructure is not json; filters still see them. Other
+subscription protocols remain configuration; DevCloud does not execute external
+email, SMS, HTTPS or mobile push delivery.
 
 FIFO topics require a .fifo name and FifoTopic=true. MessageGroupId is required;
 MessageDeduplicationId is required unless ContentBasedDeduplication is enabled.
@@ -47,7 +49,8 @@ are serialized, sequence strings increase, and five-minute dedup receipts surviv
 SNS database reopening. Single/batch publication share receipts; duplicates
 succeed without delivery.
 
-Group/dedup identifiers reach SQS. Group-scoped target queues need
+Group/dedup identifiers reach FIFO queues, but not standard queues subscribed to a
+FIFO topic. FIFO topics accept only `sqs` subscriptions. Group-scoped target queues need
 DeduplicationScope=messageGroup and FifoThroughputLimit=perMessageGroupId. SQS's
 existing queues remain in memory; durable SNS receipts do not make SQS durable.
 
@@ -56,6 +59,45 @@ remaining SQS subscriptions after a failure, then reports failure. Sink writes
 cannot be rolled back if another target or the subsequent database commit fails.
 Standard-message retries can duplicate an earlier delivery; FIFO retries use the
 same dedup ID. There is no background delivery retry worker.
+
+## Subscriptions: message format
+
+An `sqs` subscription receives a JSON envelope as the message body: Type, MessageId,
+TopicArn, Subject and MessageAttributes when published, Message, Timestamp,
+SignatureVersion, Signature, SigningCertURL, UnsubscribeURL, and SequenceNumber for
+FIFO topics. Set `RawMessageDelivery` to `true` to receive the published message and
+its attributes as they are.
+
+A `lambda` subscription invokes the function asynchronously with a `Records` event
+(`EventSource` is `aws:sns`). Publish does not wait for the function. If the
+invocation cannot be queued, for example because the function does not exist,
+DevCloud logs `SNS Lambda delivery failed` and does not retry.
+
+**Messages are not signed.** Signature is always `DEVCLOUD-LOCAL-UNSIGNED` and the
+certificate URL is `https://devcloud.invalid/unsigned.pem`, a host that never
+resolves. Code that verifies SNS signatures fails here by design; turn the check off
+for local runs. To unsubscribe, call the Unsubscribe API: opening UnsubscribeURL
+without a signed request does nothing.
+
+## Subscriptions: filter policies
+
+Set `FilterPolicy` through Subscribe or SetSubscriptionAttributes. `FilterPolicyScope`
+is `MessageAttributes` (default) or `MessageBody`; only MessageBody accepts nested
+policies. Supported conditions: exact strings, numbers, true, false and null;
+`prefix`, `suffix`, `equals-ignore-case`, `wildcard`, `cidr`, `numeric`, `exists`;
+`anything-but` with values, `prefix`, `suffix` or `wildcard`; and `$or`. Each element
+of a `String.Array` attribute is matched; Binary attributes are ignored. With
+MessageBody and MessageStructure=json, the filter reads the message chosen for the
+subscriber's protocol.
+
+An invalid policy is rejected with InvalidParameter, including more than five keys,
+more than 150 value combinations or more than three wildcards in a pattern. The
+100-point wildcard complexity limit and the per-account policy quotas are not
+enforced. Changes apply at once. An empty policy, `{}`, removes the filter.
+
+DevCloud 1.6.0 and earlier stored policies without checking or applying them. A
+stored policy that is valid now filters; an invalid one is ignored with a warning in
+the log until you replace it.
 
 ## Platform applications and endpoints
 
@@ -151,5 +193,5 @@ aws --endpoint-url=http://localhost:4747 sns publish --topic-arn arn:aws:sns:us-
 ```
 
 ## Known Limitations
-- **Delivery endpoints:** Active delivery is only implemented for SQS (`sqs` protocol) and Lambda (`lambda` protocol). HTTP/S, email, and mobile push endpoints are accepted as configuration but no outbound network requests are made.
+- **Delivery endpoints:** Active delivery is only implemented for SQS (`sqs` protocol) and Lambda (`lambda` protocol). RedrivePolicy is stored but not applied. HTTP/S, email, and mobile push endpoints are accepted as configuration but no outbound network requests are made.
 - **SMS Delivery:** SMS messages are not dispatched to real telecommunication networks. OTP codes for the SMS sandbox are generated and stored locally in the `sns.db` outbox table for verification (see Sandbox section).

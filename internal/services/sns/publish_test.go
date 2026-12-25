@@ -30,7 +30,7 @@ func batchSetup(t *testing.T) (*Provider, plugin.ServicePlugin, string, string) 
 	r := snsCall(t, p, "CreateTopic", map[string]string{"Name": "batch"})
 	require.Equal(t, 200, r.StatusCode)
 	topic := snsText(t, r, "TopicArn")
-	_, e := p.store.Subscribe(topic+":sub", topic, "sqs", q, defaultAccountID)
+	_, e := p.store.Subscribe(topic+":sub", topic, "sqs", q, defaultAccountID, map[string]string{"RawMessageDelivery": "true"})
 	require.NoError(t, e)
 	return p, svc, topic, q
 }
@@ -111,7 +111,7 @@ func TestPublishJSONStructureSelection(t *testing.T) {
 	r := snsCall(t, p, "PublishBatch", batchFields(topic, []map[string]string{{"Id": "a", "Message": `{"default":"fallback","sqs":"selected + & 한"}`, "MessageStructure": "json"}}))
 	require.Equal(t, 200, r.StatusCode)
 	require.Equal(t, []string{"selected + & 한"}, receivedBodies(t, svc, q))
-	for _, body := range []string{`{"sqs":"only"}`, `{"default":"ok","http":123}`} {
+	for _, body := range []string{`{"sqs":"only"}`, `{"default":123}`} {
 		r := snsCall(t, p, "PublishBatch", batchFields(topic, []map[string]string{{"Id": "bad", "Message": body, "MessageStructure": "json"}}))
 		require.Equal(t, 200, r.StatusCode)
 		require.Contains(t, string(r.Body), "<Failed>")
@@ -131,7 +131,7 @@ func TestFIFOCreateAttributesAndSharedDedup(t *testing.T) {
 	v, e := p.store.GetTopic(topic)
 	require.NoError(t, e)
 	require.Equal(t, "true", v.Attributes["FifoTopic"])
-	_, e = p.store.Subscribe(topic+":sub", topic, "sqs", q, defaultAccountID)
+	_, e = p.store.Subscribe(topic+":sub", topic, "sqs", q, defaultAccountID, map[string]string{"RawMessageDelivery": "true"})
 	require.NoError(t, e)
 	entry := map[string]string{"TopicArn": topic, "Message": "once", "MessageGroupId": "group-a", "MessageDeduplicationId": "dedup"}
 	r = snsCall(t, p, "Publish", entry)

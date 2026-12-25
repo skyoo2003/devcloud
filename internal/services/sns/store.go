@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"maps"
 	"path/filepath"
 	"sync"
 	"time"
@@ -86,12 +87,13 @@ type Topic struct {
 }
 
 type Subscription struct {
-	ARN       string
-	TopicARN  string
-	Protocol  string
-	Endpoint  string
-	AccountID string
-	Confirmed bool
+	ARN        string
+	TopicARN   string
+	Protocol   string
+	Endpoint   string
+	AccountID  string
+	Confirmed  bool
+	Attributes map[string]string
 }
 
 type SNSStore struct {
@@ -175,15 +177,26 @@ func scanTopic(s sqlite.Scanner) (*Topic, error) {
 	return &t, nil
 }
 
-func (s *SNSStore) Subscribe(arn, topicARN, protocol, endpoint, accountID string) (*Subscription, error) {
-	_, err := s.store.DB().Exec(
-		`INSERT INTO subscriptions (arn, topic_arn, protocol, endpoint, account_id, confirmed) VALUES (?, ?, ?, ?, ?, 0)`,
-		arn, topicARN, protocol, endpoint, accountID,
+func (s *SNSStore) Subscribe(arn, topicARN, protocol, endpoint, accountID string, attrs map[string]string) (*Subscription, error) {
+	stored := map[string]string{}
+	maps.Copy(stored, attrs)
+	for key := range attrs {
+		if err := checkSubscriptionAttribute(stored, key); err != nil {
+			return nil, err
+		}
+	}
+	raw, err := json.Marshal(stored)
+	if err != nil {
+		return nil, err
+	}
+	_, err = s.store.DB().Exec(
+		`INSERT INTO subscriptions (arn, topic_arn, protocol, endpoint, account_id, confirmed, attributes) VALUES (?, ?, ?, ?, ?, 0, ?)`,
+		arn, topicARN, protocol, endpoint, accountID, string(raw),
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &Subscription{ARN: arn, TopicARN: topicARN, Protocol: protocol, Endpoint: endpoint, AccountID: accountID}, nil
+	return &Subscription{ARN: arn, TopicARN: topicARN, Protocol: protocol, Endpoint: endpoint, AccountID: accountID, Attributes: stored}, nil
 }
 
 func (s *SNSStore) Unsubscribe(arn string) error {
@@ -199,7 +212,7 @@ func (s *SNSStore) Unsubscribe(arn string) error {
 }
 
 func (s *SNSStore) ListSubscriptions(accountID string) ([]Subscription, error) {
-	rows, err := s.store.DB().Query(`SELECT arn, topic_arn, protocol, endpoint, account_id, confirmed FROM subscriptions WHERE account_id = ?`, accountID)
+	rows, err := s.store.DB().Query(`SELECT `+subscriptionColumns+` FROM subscriptions WHERE account_id = ?`, accountID)
 	if err != nil {
 		return nil, err
 	}
@@ -208,7 +221,7 @@ func (s *SNSStore) ListSubscriptions(accountID string) ([]Subscription, error) {
 }
 
 func (s *SNSStore) ListSubscriptionsByTopic(topicARN string) ([]Subscription, error) {
-	rows, err := s.store.DB().Query(`SELECT arn, topic_arn, protocol, endpoint, account_id, confirmed FROM subscriptions WHERE topic_arn = ?`, topicARN)
+	rows, err := s.store.DB().Query(`SELECT `+subscriptionColumns+` FROM subscriptions WHERE topic_arn = ?`, topicARN)
 	if err != nil {
 		return nil, err
 	}
@@ -217,38 +230,51 @@ func (s *SNSStore) ListSubscriptionsByTopic(topicARN string) ([]Subscription, er
 }
 
 func (s *SNSStore) SetSubscriptionAttribute(arn, key, value string) error {
-	// First get existing attributes
-	var attrJSON string
-	err := s.store.DB().QueryRow(`SELECT attributes FROM subscriptions WHERE arn = ?`, arn).Scan(&attrJSON)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return ErrSubscriptionNotFound
+	return s.withStateTx(func(tx *sql.Tx) error {
+		sub, err := scanSubscription(tx.QueryRow(`SELECT `+subscriptionColumns+` FROM subscriptions WHERE arn = ?`, arn))
+		if err != nil {
+			return err
 		}
+		sub.Attributes[key] = value
+		if err := checkSubscriptionAttribute(sub.Attributes, key); err != nil {
+			return err
+		}
+		raw, err := json.Marshal(sub.Attributes)
+		if err != nil {
+			return err
+		}
+		_, err = tx.Exec(`UPDATE subscriptions SET attributes = ? WHERE arn = ?`, string(raw), arn)
 		return err
+	})
+}
+
+const subscriptionColumns = `arn, topic_arn, protocol, endpoint, account_id, confirmed, attributes`
+
+func scanSubscription(s sqlite.Scanner) (*Subscription, error) {
+	var sub Subscription
+	var confirmed int
+	var attrJSON string
+	if err := s.Scan(&sub.ARN, &sub.TopicARN, &sub.Protocol, &sub.Endpoint, &sub.AccountID, &confirmed, &attrJSON); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, ErrSubscriptionNotFound
+		}
+		return nil, err
 	}
-	attrs := map[string]string{}
-	if err := json.Unmarshal([]byte(attrJSON), &attrs); err != nil {
-		attrs = map[string]string{}
+	sub.Confirmed = confirmed == 1
+	if err := json.Unmarshal([]byte(attrJSON), &sub.Attributes); err != nil || sub.Attributes == nil {
+		sub.Attributes = map[string]string{}
 	}
-	attrs[key] = value
-	newJSON, err := json.Marshal(attrs)
-	if err != nil {
-		return err
-	}
-	_, err = s.store.DB().Exec(`UPDATE subscriptions SET attributes = ? WHERE arn = ?`, string(newJSON), arn)
-	return err
+	return &sub, nil
 }
 
 func scanSubscriptions(rows *sql.Rows) ([]Subscription, error) {
 	var subs []Subscription
 	for rows.Next() {
-		var sub Subscription
-		var confirmed int
-		if err := rows.Scan(&sub.ARN, &sub.TopicARN, &sub.Protocol, &sub.Endpoint, &sub.AccountID, &confirmed); err != nil {
+		sub, err := scanSubscription(rows)
+		if err != nil {
 			return nil, err
 		}
-		sub.Confirmed = confirmed == 1
-		subs = append(subs, sub)
+		subs = append(subs, *sub)
 	}
 	return subs, rows.Err()
 }
@@ -278,24 +304,11 @@ func (s *SNSStore) SetTopicAttribute(arn, key, value string) error {
 
 // GetSubscriptionAttributes returns all attributes for a subscription.
 func (s *SNSStore) GetSubscriptionAttributes(arn string) (map[string]string, *Subscription, error) {
-	var sub Subscription
-	var confirmed int
-	var attrJSON string
-	err := s.store.DB().QueryRow(
-		`SELECT arn, topic_arn, protocol, endpoint, account_id, confirmed, attributes FROM subscriptions WHERE arn = ?`, arn,
-	).Scan(&sub.ARN, &sub.TopicARN, &sub.Protocol, &sub.Endpoint, &sub.AccountID, &confirmed, &attrJSON)
+	sub, err := scanSubscription(s.store.DB().QueryRow(`SELECT `+subscriptionColumns+` FROM subscriptions WHERE arn = ?`, arn))
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, nil, ErrSubscriptionNotFound
-		}
 		return nil, nil, err
 	}
-	sub.Confirmed = confirmed == 1
-	attrs := map[string]string{}
-	if err := json.Unmarshal([]byte(attrJSON), &attrs); err != nil {
-		attrs = map[string]string{}
-	}
-	return attrs, &sub, nil
+	return sub.Attributes, sub, nil
 }
 
 // AddPermission inserts or replaces a permission statement on a topic.
