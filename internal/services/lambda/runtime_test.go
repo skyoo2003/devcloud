@@ -19,7 +19,7 @@ func runtimeFunction(t *testing.T) *FunctionInfo {
 	return f
 }
 func fakeRuntime(t *testing.T, envelope string) (*Runtime, *[]string) {
-	r := NewRuntime()
+	r := NewRuntime(4747)
 	calls := []string{}
 	r.docker = func(ctx context.Context, input []byte, args ...string) ([]byte, error) {
 		calls = append(calls, strings.Join(args, " "))
@@ -67,7 +67,7 @@ func TestRuntimeSeparatesFunctionErrorFromUserData(t *testing.T) {
 	}
 }
 func TestRuntimeDockerUnavailable(t *testing.T) {
-	r := NewRuntime()
+	r := NewRuntime(4747)
 	r.docker = func(context.Context, []byte, ...string) ([]byte, error) { return nil, errors.New("daemon missing") }
 	_, err := r.Invoke(context.Background(), runtimeFunction(t), []byte(`{}`))
 	require.ErrorIs(t, err, ErrRuntimeUnavailable)
@@ -90,7 +90,7 @@ func TestRuntimeCleansAfterTimeout(t *testing.T) {
 	require.Contains(t, strings.Join(*calls, "\n"), "rm -f test-container")
 }
 func TestRuntimeConcurrencyLimit(t *testing.T) {
-	r := NewRuntime()
+	r := NewRuntime(4747)
 	started := make(chan struct{}, 4)
 	var mu sync.Mutex
 	removed := 0

@@ -32,5 +32,5 @@ Preconditions:
 
 - With no container daemon, invoke fails with `ServiceException ... lambda Docker runtime unavailable`. `docs/services/lambda.md` describes a process-sandbox fallback, but invoke did not use one when this was written (2026-12-24). Report `lambda-invoke` as not verified; do not count `lambda-manage` as proof of it.
 - When this map was written no daemon was running, so the successful invoke output above comes from `test/compatibility/test_lambda_runtime.py`, not from an observed run.
-- Only `python3.12` and `nodejs22.x` handlers run.
+- Only Python 3.8 to 3.15 and Node.js 18 to 26 handlers run. Other AWS runtimes can be created but not invoked.
 - The event source mapping entry point is not driven here. Report it as skipped.

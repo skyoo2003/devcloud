@@ -128,6 +128,9 @@ func (p *LambdaProvider) invoke(name string, req *http.Request) (*plugin.Respons
 	if err != nil {
 		return invocationError(err, name), nil
 	}
+	if _, err := runtimeImage(f.Runtime); err != nil {
+		return invocationError(err, name), nil
+	}
 	kind := req.Header.Get("X-Amz-Invocation-Type")
 	if kind == "" {
 		kind = "RequestResponse"
@@ -148,9 +151,6 @@ func (p *LambdaProvider) invoke(name string, req *http.Request) (*plugin.Respons
 	}
 	if !json.Valid(payload) {
 		return lambdaError("InvalidParameterValueException", "payload must be JSON", 400), nil
-	}
-	if _, err := runtimeImage(f.Runtime); err != nil {
-		return invocationError(err, name), nil
 	}
 	module, method, ok := strings.Cut(f.Handler, ".")
 	if !ok || module == "" || method == "" {

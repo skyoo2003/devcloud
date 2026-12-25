@@ -2,6 +2,7 @@
 package lambda
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"embed"
@@ -43,6 +44,7 @@ type InvokeError struct {
 var runtimeAssets embed.FS
 
 type Runtime struct {
+	port   int
 	docker func(context.Context, []byte, ...string) ([]byte, error)
 	slots  chan struct{}
 	ctx    context.Context
@@ -52,9 +54,9 @@ type Runtime struct {
 	wg     sync.WaitGroup
 }
 
-func NewRuntime() *Runtime {
+func NewRuntime(serverPort int) *Runtime {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Runtime{docker: runDocker, slots: make(chan struct{}, 4), ctx: ctx, cancel: cancel}
+	return &Runtime{port: serverPort, docker: runDocker, slots: make(chan struct{}, 4), ctx: ctx, cancel: cancel}
 }
 func (r *Runtime) Close(ctx context.Context) error {
 	r.mu.Lock()
@@ -115,7 +117,7 @@ func (r *Runtime) Invoke(ctx context.Context, f *FunctionInfo, payload []byte) (
 		return nil, err
 	}
 	extension, executable, adapter := "py", "python3", "/var/task/__devcloud_invoke__.py"
-	if f.Runtime == "nodejs22.x" {
+	if strings.HasPrefix(f.Runtime, "nodejs") {
 		extension, executable, adapter = "mjs", "node", "/var/task/__devcloud_invoke__.mjs"
 	}
 	for _, asset := range []string{"handler", "invoke"} {
@@ -151,6 +153,10 @@ func (r *Runtime) Invoke(ctx context.Context, f *FunctionInfo, payload []byte) (
 	env := map[string]string{"AWS_ACCESS_KEY_ID": "test", "AWS_SECRET_ACCESS_KEY": "test", "AWS_DEFAULT_REGION": "us-east-1", "AWS_REGION": "us-east-1", "AWS_LAMBDA_FUNCTION_NAME": f.FunctionName, "AWS_LAMBDA_FUNCTION_MEMORY_SIZE": fmt.Sprint(f.MemorySize), "AWS_LAMBDA_FUNCTION_TIMEOUT": fmt.Sprint(f.Timeout)}
 	for k, v := range f.Environment {
 		env[k] = v
+	}
+	// SDKs treat an empty value as unset and would call real AWS.
+	if env["AWS_ENDPOINT_URL"] == "" {
+		env["AWS_ENDPOINT_URL"] = cmp.Or(os.Getenv("DEVCLOUD_LAMBDA_ENDPOINT_URL"), fmt.Sprintf("http://host.docker.internal:%d", r.port))
 	}
 	env["DEVCLOUD_LAMBDA_HANDLER"] = f.Handler
 	keys := make([]string, 0, len(env))
