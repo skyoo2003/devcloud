@@ -67,6 +67,13 @@ func main() {
 		slog.Warn(w)
 	}
 
+	// Held until the process exits: another DevCloud on the same directory would
+	// lose updates, and a reset would delete files that a server has open.
+	if err := sqlite.LockFile(filepath.Join(cfg.DataDir(), "devcloud.lock")); err != nil {
+		slog.Error("failed to lock the data directory", "data_dir", cfg.DataDir(), "error", err)
+		os.Exit(1)
+	}
+
 	registry := plugin.DefaultRegistry
 	if *resetData {
 		if err := resetAllData(cfg, registry); err != nil {
@@ -223,23 +230,52 @@ func main() {
 	}
 }
 
-// resetAllData removes DevCloud-owned state and every configured AWS service
-// data directory. It is called only by the explicit --reset-data command.
+// resetAllData removes the shared database and the directory of every
+// configured service. It leaves the data directory itself and anything else in
+// it, because DEVCLOUD_DATA_DIR can name a directory that holds other files.
 func resetAllData(cfg *config.Config, registry *plugin.Registry) error {
-	paths := map[string]bool{filepath.Clean(cfg.DataDir()): true}
+	db := filepath.Join(cfg.DataDir(), "devcloud.db")
+	paths := []string{db, db + "-wal", db + "-shm"}
 	for _, id := range registry.RegisteredServices() {
 		p, ok := registry.Construct(id)
 		if !ok {
 			continue
 		}
-		paths[filepath.Clean(cfg.ProviderService(plugin.ProviderOf(p), id).DataDir)] = true
-	}
-	for path := range paths {
-		if path == "." || path == string(filepath.Separator) {
-			return fmt.Errorf("refusing to reset unsafe data path %q", path)
+		// Empty when a services block leaves this service out.
+		dir := cfg.ProviderService(plugin.ProviderOf(p), id).DataDir
+		if dir == "" {
+			continue
 		}
+		if err := checkResettable(dir, cfg.DataDir()); err != nil {
+			return err
+		}
+		paths = append(paths, dir)
+	}
+	for _, path := range paths {
 		if err := os.RemoveAll(path); err != nil {
 			return fmt.Errorf("remove %s: %w", path, err)
+		}
+	}
+	return nil
+}
+
+// checkResettable refuses a service directory that contains the data directory,
+// the working directory or the home directory.
+func checkResettable(dir, dataDir string) error {
+	keep := []string{dataDir, "."}
+	if home, err := os.UserHomeDir(); err == nil {
+		keep = append(keep, home)
+	}
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		return err
+	}
+	for _, k := range keep {
+		if k, err = filepath.Abs(k); err != nil {
+			return err
+		}
+		if rel, err := filepath.Rel(abs, k); err == nil && filepath.IsLocal(rel) {
+			return fmt.Errorf("refusing to reset unsafe data path %q: it contains %s", dir, k)
 		}
 	}
 	return nil
