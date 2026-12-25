@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'The official Google Cloud Storage client can upload, download, list and delete objects. Before, only bucket creation worked.'
+custom:
+  Issue: 237

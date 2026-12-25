@@ -3,6 +3,7 @@
 package gcs
 
 import (
+	"bytes"
 	"crypto/md5"
 	"encoding/base64"
 	"encoding/binary"
@@ -16,6 +17,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/skyoo2003/devcloud/internal/shared/objectfiles"
 )
 
 var (
@@ -92,49 +95,37 @@ func (fs *FileStore) safeBucketDir(project, bucket string) (string, error) {
 	return dir, nil
 }
 
-func (fs *FileStore) safeObjectPaths(project, bucket, object string) (dataPath, metaPath string, err error) {
-	bucketDir, err := fs.safeBucketDir(project, bucket)
+// findBucket returns the directory of an existing bucket. Bucket names are
+// global, and clients name the project only when they create or list buckets, so
+// the project only settles which one is meant if two projects of an older
+// release have the same bucket.
+func (fs *FileStore) findBucket(project, bucket string) (string, error) {
+	dir, err := fs.safeBucketDir(project, bucket)
 	if err != nil {
-		return "", "", err
+		return "", err
 	}
-	if object == "" || strings.Contains(object, "..") || strings.Contains(object, "\\") || strings.HasPrefix(object, "/") {
-		return "", "", ErrInvalidName
+	if _, err := os.Stat(filepath.Join(dir, "bucket.json")); err == nil {
+		return dir, nil
 	}
-	if !filepath.IsLocal(object) || object == "." {
-		return "", "", ErrInvalidName
+	projects, err := os.ReadDir(fs.baseDir)
+	if err != nil {
+		return "", err
 	}
+	for _, p := range projects {
+		dir, err := fs.safeBucketDir(p.Name(), bucket)
+		if err != nil {
+			return "", err
+		}
+		if _, err := os.Stat(filepath.Join(dir, "bucket.json")); err == nil {
+			return dir, nil
+		}
+	}
+	return "", ErrBucketNotFound
+}
 
-	cleanObject := filepath.Clean(object)
-	if strings.Contains(cleanObject, "..") || strings.HasPrefix(cleanObject, "/") || cleanObject == "." {
-		return "", "", ErrInvalidName
-	}
-	if !filepath.IsLocal(cleanObject) {
-		return "", "", ErrInvalidName
-	}
-
-	dataDir := filepath.Clean(filepath.Join(bucketDir, "data"))
-	dataPath = filepath.Clean(filepath.Join(dataDir, cleanObject))
-	dataPrefix := dataDir + string(filepath.Separator)
-	if !strings.HasPrefix(dataPath, dataPrefix) {
-		return "", "", ErrInvalidName
-	}
-	relData, err := filepath.Rel(dataDir, dataPath)
-	if err != nil || !filepath.IsLocal(relData) || relData == "." {
-		return "", "", ErrInvalidName
-	}
-
-	metaDir := filepath.Clean(filepath.Join(bucketDir, "meta"))
-	metaPath = filepath.Clean(filepath.Join(metaDir, cleanObject+".json"))
-	metaPrefix := metaDir + string(filepath.Separator)
-	if !strings.HasPrefix(metaPath, metaPrefix) {
-		return "", "", ErrInvalidName
-	}
-	relMeta, err := filepath.Rel(metaDir, metaPath)
-	if err != nil || !filepath.IsLocal(relMeta) || relMeta == "." {
-		return "", "", ErrInvalidName
-	}
-
-	return dataPath, metaPath, nil
+func (fs *FileStore) objects(project, bucket string) (objectfiles.Dir, error) {
+	dir, err := fs.findBucket(project, bucket)
+	return objectfiles.Dir(dir), err
 }
 
 func (fs *FileStore) CreateBucket(project, bucket, location, storageClass string) (*BucketInfo, error) {
@@ -147,14 +138,13 @@ func (fs *FileStore) CreateBucket(project, bucket, location, storageClass string
 	}
 
 	metaFile := filepath.Join(dir, "bucket.json")
-	if _, err := os.Stat(metaFile); err == nil {
+	if _, err := fs.findBucket(project, bucket); err == nil {
 		return nil, ErrBucketAlreadyExists
-	}
-
-	if err := os.MkdirAll(filepath.Join(dir, "data"), 0755); err != nil {
+	} else if !errors.Is(err, ErrBucketNotFound) {
 		return nil, err
 	}
-	if err := os.MkdirAll(filepath.Join(dir, "meta"), 0755); err != nil {
+
+	if err := os.MkdirAll(dir, 0755); err != nil {
 		return nil, err
 	}
 
@@ -190,7 +180,7 @@ func (fs *FileStore) GetBucket(project, bucket string) (*BucketInfo, error) {
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
-	dir, err := fs.safeBucketDir(project, bucket)
+	dir, err := fs.findBucket(project, bucket)
 	if err != nil {
 		return nil, err
 	}
@@ -215,23 +205,17 @@ func (fs *FileStore) DeleteBucket(project, bucket string) error {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	dir, err := fs.safeBucketDir(project, bucket)
+	dir, err := fs.findBucket(project, bucket)
 	if err != nil {
 		return err
 	}
-
-	metaFile := filepath.Join(dir, "bucket.json")
-	if _, err := os.Stat(metaFile); os.IsNotExist(err) {
-		return ErrBucketNotFound
+	objects, err := objectfiles.List[ObjectInfo](objectfiles.Dir(dir))
+	if err != nil {
+		return err
 	}
-
-	// Check if bucket has objects
-	dataDir := filepath.Join(dir, "data")
-	entries, err := os.ReadDir(dataDir)
-	if err == nil && len(entries) > 0 {
+	if len(objects) > 0 {
 		return ErrBucketNotEmpty
 	}
-
 	return os.RemoveAll(dir)
 }
 
@@ -316,28 +300,15 @@ func (fs *FileStore) PutObject(project, bucket, object, contentType string, data
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	dataPath, metaPath, err := fs.safeObjectPaths(project, bucket, object)
+	dir, err := fs.objects(project, bucket)
 	if err != nil {
 		return nil, err
 	}
-
-	// Verify bucket exists
-	bucketDir, err := fs.safeBucketDir(project, bucket)
+	if object == "" {
+		return nil, ErrInvalidName
+	}
+	file, err := dir.Write(bytes.NewReader(data))
 	if err != nil {
-		return nil, err
-	}
-	if _, err := os.Stat(filepath.Join(bucketDir, "bucket.json")); os.IsNotExist(err) {
-		return nil, ErrBucketNotFound
-	}
-
-	if err := os.MkdirAll(filepath.Dir(dataPath), 0755); err != nil {
-		return nil, err
-	}
-	if err := os.MkdirAll(filepath.Dir(metaPath), 0755); err != nil {
-		return nil, err
-	}
-
-	if err := os.WriteFile(dataPath, data, 0644); err != nil {
 		return nil, err
 	}
 
@@ -360,11 +331,7 @@ func (fs *FileStore) PutObject(project, bucket, object, contentType string, data
 		Metadata:    metadata,
 	}
 
-	raw, err := json.MarshalIndent(info, "", "  ")
-	if err != nil {
-		return nil, err
-	}
-	if err := os.WriteFile(metaPath, raw, 0644); err != nil {
+	if err := dir.Commit(object, file, info); err != nil {
 		return nil, err
 	}
 	return info, nil
@@ -374,74 +341,51 @@ func (fs *FileStore) GetObject(project, bucket, object string) (*ObjectInfo, []b
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
-	dataPath, metaPath, err := fs.safeObjectPaths(project, bucket, object)
+	dir, info, file, err := fs.findObject(project, bucket, object)
 	if err != nil {
 		return nil, nil, err
 	}
-
-	rawMeta, err := os.ReadFile(metaPath)
+	data, err := dir.Read(file)
 	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil, ErrObjectNotFound
-		}
 		return nil, nil, err
 	}
+	return info, data, nil
+}
 
+func (fs *FileStore) findObject(project, bucket, object string) (objectfiles.Dir, *ObjectInfo, string, error) {
+	dir, err := fs.objects(project, bucket)
+	if err != nil {
+		return "", nil, "", err
+	}
 	var info ObjectInfo
-	if err := json.Unmarshal(rawMeta, &info); err != nil {
-		return nil, nil, err
+	file, err := dir.Get(object, &info)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", nil, "", ErrObjectNotFound
 	}
-
-	data, err := os.ReadFile(dataPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, nil, ErrObjectNotFound
-		}
-		return nil, nil, err
-	}
-
-	return &info, data, nil
+	return dir, &info, file, err
 }
 
 func (fs *FileStore) GetObjectMetadata(project, bucket, object string) (*ObjectInfo, error) {
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
-	_, metaPath, err := fs.safeObjectPaths(project, bucket, object)
-	if err != nil {
-		return nil, err
-	}
-
-	rawMeta, err := os.ReadFile(metaPath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, ErrObjectNotFound
-		}
-		return nil, err
-	}
-
-	var info ObjectInfo
-	if err := json.Unmarshal(rawMeta, &info); err != nil {
-		return nil, err
-	}
-	return &info, nil
+	_, info, _, err := fs.findObject(project, bucket, object)
+	return info, err
 }
 
 func (fs *FileStore) DeleteObject(project, bucket, object string) error {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	dataPath, metaPath, err := fs.safeObjectPaths(project, bucket, object)
+	dir, err := fs.objects(project, bucket)
 	if err != nil {
 		return err
 	}
-
-	if _, err := os.Stat(metaPath); os.IsNotExist(err) {
+	if err := dir.Delete(object); errors.Is(err, os.ErrNotExist) {
 		return ErrObjectNotFound
+	} else if err != nil {
+		return err
 	}
-
-	_ = os.Remove(dataPath)
-	_ = os.Remove(metaPath)
 	return nil
 }
 
@@ -449,36 +393,36 @@ func (fs *FileStore) ListObjects(project, bucket, prefix string) ([]ObjectInfo, 
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
-	bucketDir, err := fs.safeBucketDir(project, bucket)
+	dir, err := fs.objects(project, bucket)
 	if err != nil {
 		return nil, err
 	}
-
-	if _, err := os.Stat(filepath.Join(bucketDir, "bucket.json")); os.IsNotExist(err) {
-		return nil, ErrBucketNotFound
+	all, err := objectfiles.List[ObjectInfo](dir)
+	if err != nil {
+		return nil, err
 	}
-
-	metaDir := filepath.Join(bucketDir, "meta")
-	var objects []ObjectInfo
-
-	_ = filepath.Walk(metaDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !strings.HasSuffix(info.Name(), ".json") {
-			return nil
+	objects := []ObjectInfo{}
+	for _, o := range all {
+		if strings.HasPrefix(o.Name, prefix) {
+			objects = append(objects, o)
 		}
-		raw, rerr := os.ReadFile(path)
-		if rerr == nil {
-			var obj ObjectInfo
-			if json.Unmarshal(raw, &obj) == nil {
-				if prefix == "" || strings.HasPrefix(obj.Name, prefix) {
-					objects = append(objects, obj)
-				}
-			}
-		}
-		return nil
-	})
-
+	}
 	sort.Slice(objects, func(i, j int) bool {
 		return objects[i].Name < objects[j].Name
 	})
 	return objects, nil
+}
+
+// Clean prepares every bucket at startup.
+func (fs *FileStore) Clean() error {
+	buckets, err := filepath.Glob(filepath.Join(fs.baseDir, "*", "*", "bucket.json"))
+	if err != nil {
+		return err
+	}
+	for _, file := range buckets {
+		if err := objectfiles.Dir(filepath.Dir(file)).Clean(nil); err != nil {
+			return err
+		}
+	}
+	return nil
 }

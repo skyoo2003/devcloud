@@ -1,6 +1,10 @@
+import uuid
+
 import pytest
 import requests
 from conftest import DEVCLOUD_URL
+from google.auth.credentials import AnonymousCredentials
+from google.cloud import storage
 
 
 @pytest.fixture
@@ -145,3 +149,23 @@ def test_gcs_object_crud_lifecycle(gcs_base_url):
             f"{gcs_base_url}/storage/v1/b/{bucket_name}?project={project}",
             headers=headers,
         )
+
+
+def test_gcs_client_library(devcloud_server):
+    client = storage.Client(
+        project="sdk-proj",
+        credentials=AnonymousCredentials(),
+        client_options={"api_endpoint": DEVCLOUD_URL},
+    )
+    bucket = client.create_bucket("sdk-" + uuid.uuid4().hex[:12])
+    assert list(client.list_blobs(bucket)) == []
+    names = ["Key", "a b", "dir/", "dir/a", "key", "p", "p/q", "x//y", "x/y"]
+    for name in names:
+        bucket.blob(name).upload_from_string("bytes of " + name)
+    assert [b.name for b in client.list_blobs(bucket)] == names
+    for name in names:
+        blob = bucket.blob(name)
+        assert blob.download_as_text() == "bytes of " + name
+        blob.delete()
+    bucket.delete()
+    assert client.lookup_bucket(bucket.name) is None

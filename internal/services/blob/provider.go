@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -37,7 +38,7 @@ func (p *Provider) Init(cfg plugin.PluginConfig) error {
 		p.dataDir = "./data/blob"
 	}
 	p.store = NewFileStore(p.dataDir)
-	return nil
+	return p.store.Clean()
 }
 
 func (p *Provider) Shutdown(ctx context.Context) error {
@@ -147,10 +148,16 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 			return p.errorReply(req, http.StatusBadRequest, "InvalidResourceName", "The specified resource name contains invalid characters."), nil
 		}
 	}
-	if blob, ok := params["blob"]; ok && blob != "" {
-		if blob == "." || strings.Contains(blob, "..") || strings.Contains(blob, "\\") || strings.HasPrefix(blob, "/") {
-			return p.errorReply(req, http.StatusBadRequest, "InvalidResourceName", "The specified resource name contains invalid characters."), nil
+	if _, ok := params["blob"]; ok {
+		// The router drops empty segments and does not decode, but both are part
+		// of a blob name.
+		path, _, _ := strings.Cut(uri, "?")
+		_, name, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
+		name, err := url.PathUnescape(name)
+		if err != nil {
+			return p.errorReply(req, http.StatusBadRequest, "InvalidUri", "The requested URI does not represent any resource on the server."), nil
 		}
+		params["blob"] = name
 	}
 
 	switch op {

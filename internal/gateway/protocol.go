@@ -558,9 +558,6 @@ func isGCPRequest(r *http.Request) bool {
 	if id, ok := (auth.GCPAuth{}).Authenticate(r); ok && id.Provider == "gcp" {
 		return true
 	}
-	if strings.HasPrefix(r.URL.Path, "/storage/v1/") || strings.HasPrefix(r.URL.Path, "/upload/storage/v1/") {
-		return true
-	}
 	if strings.HasPrefix(r.URL.Path, "/v1/projects/") || strings.HasPrefix(r.URL.Path, "/v1beta1/projects/") {
 		return true
 	}
@@ -576,7 +573,7 @@ func isGCPRequest(r *http.Request) bool {
 
 func detectGCPService(r *http.Request) (string, string) {
 	path := r.URL.Path
-	if strings.HasPrefix(path, "/storage/v1/") || strings.HasPrefix(path, "/upload/storage/v1/") {
+	if strings.HasPrefix(path, "/storage/v1/") || strings.HasPrefix(path, "/upload/storage/v1/") || strings.HasPrefix(path, "/download/storage/v1/") {
 		return "rest-json", "gcs"
 	}
 	if strings.Contains(path, "/secrets") {

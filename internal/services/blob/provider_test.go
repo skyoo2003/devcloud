@@ -170,20 +170,17 @@ func TestFileStore_PathTraversal(t *testing.T) {
 	_, err = store.CreateContainer("devstoreaccount1", "validcont")
 	require.NoError(t, err)
 
-	// Blob traversal rejected
-	for _, badBlob := range []string{"..", "../escape", "../../secret", "/etc/passwd", "a/../../escape", "a\\b"} {
-		_, err := store.PutBlob("devstoreaccount1", "validcont", badBlob, "text/plain", bytes.NewReader([]byte("data")))
-		assert.ErrorIs(t, err, ErrInvalidName, "blob %q should be rejected", badBlob)
-
-		_, _, err = store.GetBlob("devstoreaccount1", "validcont", badBlob)
-		assert.ErrorIs(t, err, ErrInvalidName, "blob %q should be rejected", badBlob)
-
-		_, err = store.GetBlobProperties("devstoreaccount1", "validcont", badBlob)
-		assert.ErrorIs(t, err, ErrInvalidName, "blob %q should be rejected", badBlob)
-
-		err = store.DeleteBlob("devstoreaccount1", "validcont", badBlob)
-		assert.ErrorIs(t, err, ErrInvalidName, "blob %q should be rejected", badBlob)
+	// Azure accepts these blob names. They must not reach a path.
+	for _, name := range []string{"..", "../escape", "../../secret", "/etc/passwd", "a/../../escape", "a\\b"} {
+		_, err := store.PutBlob("devstoreaccount1", "validcont", name, "text/plain", bytes.NewReader([]byte(name)))
+		require.NoError(t, err, name)
+		_, data, err := store.GetBlob("devstoreaccount1", "validcont", name)
+		require.NoError(t, err, name)
+		assert.Equal(t, name, string(data))
 	}
+	files, err := filepath.Glob(filepath.Join(store.baseDir, "devstoreaccount1", "validcont", "files", "*"))
+	require.NoError(t, err)
+	assert.Len(t, files, 6)
 
 	// Valid nested blob accepted
 	bi, err := store.PutBlob("devstoreaccount1", "validcont", "a/b/c.txt", "text/plain", bytes.NewReader([]byte("ok")))
@@ -333,4 +330,49 @@ func TestBlobProvider_CustomMetadata(t *testing.T) {
 	respHead2, err := p.HandleRequest(ctx, "", reqHead)
 	require.NoError(t, err)
 	assert.Equal(t, "updated-user", respHead2.Headers["x-ms-meta-author"])
+}
+
+func TestBlobProvider_NamesStaySeparateAcrossARestart(t *testing.T) {
+	p := newTestProvider(t)
+	call := func(method, path, body string) (int, string) {
+		t.Helper()
+		resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest(method, "/devstoreaccount1/c"+path, bytes.NewReader([]byte(body))))
+		require.NoError(t, err)
+		return resp.StatusCode, string(resp.Body)
+	}
+	call(http.MethodPut, "?restype=container", "")
+	names := []string{"/dir/", "/dir/a", "/p", "/p/q", "/Key", "/key", "/x//y", "/x/y", "/a%20b", "/a%2520b", "/v..1"}
+	for _, name := range names {
+		status, body := call(http.MethodPut, name, "bytes of "+name)
+		require.Equal(t, http.StatusCreated, status, body)
+	}
+	require.NoError(t, p.Init(plugin.PluginConfig{DataDir: p.dataDir}))
+	for _, name := range names {
+		_, body := call(http.MethodGet, name, "")
+		assert.Equal(t, "bytes of "+name, body)
+	}
+	_, list := call(http.MethodGet, "?restype=container&comp=list", "")
+	assert.Contains(t, list, "<Name>a b</Name>")
+	assert.Contains(t, list, "<Name>dir/</Name>")
+}
+
+func TestBlobProvider_ReadsContainersOfOlderReleases(t *testing.T) {
+	dir := t.TempDir()
+	write := func(path, body string) {
+		t.Helper()
+		path = filepath.Join(dir, "devstoreaccount1", "c", filepath.FromSlash(path))
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, []byte(body), 0o600))
+	}
+	write("container.json", `{"name":"c","account":"devstoreaccount1"}`)
+	write("data/folder/a%20b", "old bytes")
+	write("meta/folder/a%20b.json", `{"name":"folder/a%20b","size":9,"contentType":"text/plain","etag":"e","metadata":{"k":"v"}}`)
+
+	p := &Provider{}
+	require.NoError(t, p.Init(plugin.PluginConfig{DataDir: dir}))
+	info, data, err := p.store.GetBlob("devstoreaccount1", "c", "folder/a b")
+	require.NoError(t, err)
+	assert.Equal(t, "old bytes", string(data))
+	assert.Equal(t, "folder/a b", info.Name)
+	assert.Equal(t, map[string]string{"k": "v"}, info.Metadata)
 }
