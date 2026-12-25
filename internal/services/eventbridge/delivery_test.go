@@ -22,7 +22,7 @@ func TestEventBridgeQualifiedLambdaTarget(t *testing.T) {
 	port, err := strconv.Atoi(u.Port())
 	require.NoError(t, err)
 	p := &Provider{serverPort: port}
-	require.NoError(t, p.deliverTarget("arn:aws:lambda:us-east-1:000000000000:function:function:published", []byte(`{"source":"phase1"}`)))
+	require.NoError(t, p.deliverTarget(Target{ARN: "arn:aws:lambda:us-east-1:000000000000:function:function:published"}, []byte(`{"source":"phase1"}`)))
 	require.Equal(t, "/2015-03-31/functions/function:published/invocations", path)
 	require.Equal(t, "Event", invocation)
 }
@@ -39,7 +39,7 @@ func TestEventBridgeSNSUsesQueryProtocol(t *testing.T) {
 	u, _ := url.Parse(s.URL)
 	port, _ := strconv.Atoi(u.Port())
 	p := &Provider{serverPort: port}
-	p.dispatchToTarget("arn:aws:sns:us-east-1:000000000000:topic", []byte(`{"value":"+ & ="}`))
+	p.dispatchToTarget(Target{ARN: "arn:aws:sns:us-east-1:000000000000:topic"}, []byte(`{"value":"+ & ="}`))
 	require.Equal(t, "Publish", action)
 	require.Equal(t, `{"value":"+ & ="}`, message)
 }

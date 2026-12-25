@@ -80,7 +80,7 @@ func TestCreateEventBusAndRule(t *testing.T) {
 func TestPutTargetsAndEvents(t *testing.T) {
 	p := newTestProvider(t)
 
-	call(t, p, "PutRule", `{"Name":"target-rule","EventBusName":"default","State":"ENABLED"}`)
+	call(t, p, "PutRule", `{"Name":"target-rule","EventBusName":"default","EventPattern":"{\"source\":[\"com.example\"]}","State":"ENABLED"}`)
 
 	targetsResp := call(t, p, "PutTargets", `{"Rule":"target-rule","EventBusName":"default","Targets":[{"Id":"t1","Arn":"arn:aws:sqs:us-east-1:000000000000:my-queue"}]}`)
 	assert.Equal(t, 200, targetsResp.StatusCode)
@@ -124,7 +124,7 @@ func TestRulePatternMatching(t *testing.T) {
 
 func TestEB_EnableDisableRule(t *testing.T) {
 	p := newTestProvider(t)
-	call(t, p, "PutRule", `{"Name":"toggle-rule","EventBusName":"default","State":"ENABLED"}`)
+	call(t, p, "PutRule", `{"Name":"toggle-rule","EventBusName":"default","EventPattern":"{\"source\":[\"com.example\"]}","State":"ENABLED"}`)
 
 	disableResp := call(t, p, "DisableRule", `{"Name":"toggle-rule","EventBusName":"default"}`)
 	assert.Equal(t, 200, disableResp.StatusCode)

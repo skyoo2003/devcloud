@@ -2,7 +2,7 @@ import json
 import time
 import uuid
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timezone
 
 import pytest
 from botocore.exceptions import ClientError
@@ -99,8 +99,8 @@ def test_partner_source_activation_controls_delivery(events_client, sqs_client):
             assert response["FailedEntryCount"] == 0
             delivered = _receive_partner_message(sqs_client, queue_url)
             assert delivered is not None
-            assert delivered["Source"] == source
-            assert json.loads(delivered["Detail"]) == detail
+            assert delivered["source"] == source
+            assert delivered["detail"] == detail
             _assert_unit(events_client.deactivate_event_source(Name=source))
             assert (
                 events_client.describe_event_source(Name=source)["State"] == "PENDING"
@@ -121,10 +121,7 @@ def test_partner_source_activation_controls_delivery(events_client, sqs_client):
                 events_client.put_partner_events(Entries=[entry])["FailedEntryCount"]
                 == 0
             )
-            assert (
-                json.loads(_receive_partner_message(sqs_client, queue_url)["Detail"])
-                == detail
-            )
+            assert _receive_partner_message(sqs_client, queue_url)["detail"] == detail
     finally:
         sqs_client.delete_queue(QueueUrl=queue_url)
 
@@ -170,7 +167,7 @@ def test_partner_events_mixed_batch(events_client, sqs_client):
             assert all("EventId" not in entry for entry in response["Entries"][1:])
             delivered = _receive_partner_message(sqs_client, queue_url)
             assert delivered is not None
-            assert json.loads(delivered["Detail"]) == detail
+            assert delivered["detail"] == detail
             assert _receive_partner_message(sqs_client, queue_url, timeout=1) is None
     finally:
         sqs_client.delete_queue(QueueUrl=queue_url)
@@ -401,7 +398,10 @@ def test_put_and_list_rule(events_client):
 
 def test_put_targets(events_client):
     events_client.put_rule(
-        Name="target-compat-rule", EventBusName="default", State="ENABLED"
+        Name="target-compat-rule",
+        EventBusName="default",
+        EventPattern='{"source": ["test.app"]}',
+        State="ENABLED",
     )
     resp = events_client.put_targets(
         Rule="target-compat-rule",
@@ -433,7 +433,10 @@ def test_describe_nonexistent_event_bus(events_client):
 
 def test_describe_rule(events_client):
     events_client.put_rule(
-        Name="describe-rule", EventBusName="default", State="ENABLED"
+        Name="describe-rule",
+        EventBusName="default",
+        EventPattern='{"source": ["test.app"]}',
+        State="ENABLED",
     )
     resp = events_client.describe_rule(Name="describe-rule", EventBusName="default")
     assert resp["Name"] == "describe-rule"
@@ -441,7 +444,12 @@ def test_describe_rule(events_client):
 
 
 def test_remove_targets_and_delete_rule(events_client):
-    events_client.put_rule(Name="rm-rule", EventBusName="default", State="ENABLED")
+    events_client.put_rule(
+        Name="rm-rule",
+        EventBusName="default",
+        EventPattern='{"source": ["test.app"]}',
+        State="ENABLED",
+    )
     events_client.put_targets(
         Rule="rm-rule",
         Targets=[{"Id": "t1", "Arn": "arn:aws:sqs:us-east-1:000000000000:q"}],
@@ -632,3 +640,58 @@ def test_tags_are_per_resource(events_client):
 
     events_client.tag_resource(ResourceARN=a, Tags=[{"Key": "only", "Value": "a"}])
     assert events_client.list_tags_for_resource(ResourceARN=b)["Tags"] == []
+
+
+def test_put_events_delivers_matching_event_to_sqs(events_client, sqs_client):
+    name = f"rule-{uuid.uuid4().hex}"
+    queue_url = sqs_client.create_queue(QueueName=name)["QueueUrl"]
+    source = f"app.{name}"
+    pattern = {"source": [source], "detail": {"n": [{"numeric": [">", 1]}]}}
+    try:
+        events_client.put_rule(Name=name, EventPattern=json.dumps(pattern))
+        with pytest.raises(events_client.exceptions.InvalidEventPatternException):
+            events_client.put_rule(Name=name, EventPattern='{"source": "app"}')
+        target = {"Id": "1", "Arn": f"arn:aws:sqs:us-east-1:000000000000:{name}"}
+        events_client.put_targets(Rule=name, Targets=[target])
+
+        def put(detail):
+            return events_client.put_events(
+                Entries=[
+                    {
+                        "Source": source,
+                        "DetailType": "Order",
+                        "Detail": json.dumps(detail),
+                        "Time": datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone.utc),
+                        "Resources": ["arn:a"],
+                    }
+                ]
+            )["Entries"][0]["EventId"]
+
+        put({"n": 1})
+        event_id = put({"n": 2})
+        assert _receive_partner_message(sqs_client, queue_url) == {
+            "version": "0",
+            "id": event_id,
+            "detail-type": "Order",
+            "source": source,
+            "account": "000000000000",
+            "time": "2026-01-02T03:04:05Z",
+            "region": "us-east-1",
+            "resources": ["arn:a"],
+            "detail": {"n": 2},
+        }
+        assert _receive_partner_message(sqs_client, queue_url, timeout=1) is None
+
+        target["InputTransformer"] = {
+            "InputPathsMap": {"n": "$.detail.n"},
+            "InputTemplate": '{"count": <n>}',
+        }
+        events_client.put_targets(Rule=name, Targets=[target])
+        listed = events_client.list_targets_by_rule(Rule=name)["Targets"]
+        assert listed == [target]
+        put({"n": 3})
+        assert _receive_partner_message(sqs_client, queue_url) == {"count": 3}
+    finally:
+        events_client.remove_targets(Rule=name, Ids=["1"])
+        events_client.delete_rule(Name=name)
+        sqs_client.delete_queue(QueueUrl=queue_url)

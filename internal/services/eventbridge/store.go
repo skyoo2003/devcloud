@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"path/filepath"
 	"sort"
 	"sync"
@@ -86,6 +87,14 @@ var migrations = []sqlite.Migration{
 		CREATE TABLE IF NOT EXISTS bus_policies (bus_name TEXT NOT NULL, account_id TEXT NOT NULL, policy_json BLOB NOT NULL, PRIMARY KEY(bus_name, account_id));
 		CREATE TABLE IF NOT EXISTS legacy_imports (resource TEXT NOT NULL, resource_id TEXT NOT NULL, document_json BLOB NOT NULL, status TEXT NOT NULL, PRIMARY KEY(resource, resource_id));
 	`},
+	{Version: 1002, SQL: `
+		ALTER TABLE targets ADD COLUMN input TEXT NOT NULL DEFAULT '';
+		ALTER TABLE targets ADD COLUMN input_transformer TEXT NOT NULL DEFAULT 'null';
+		ALTER TABLE targets ADD COLUMN message_group_id TEXT NOT NULL DEFAULT '';
+		-- v1.6.0 kept the ARN when EventBusName was one; rules are now looked up by bus name.
+		UPDATE OR IGNORE rules SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:event-bus/%';
+		UPDATE OR IGNORE targets SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:event-bus/%';
+	`},
 }
 
 type EventBus struct {
@@ -98,18 +107,21 @@ type Rule struct {
 	Name               string
 	BusName            string
 	AccountID          string
-	EventPattern       map[string]any
+	EventPattern       string // the JSON text, or "null" without a pattern
 	State              string
 	ScheduleExpression string
 }
 
 type Target struct {
-	RuleName  string
-	BusName   string
-	TargetID  string
-	ARN       string
-	AccountID string
-	InputPath string
+	RuleName         string
+	BusName          string
+	TargetID         string
+	ARN              string
+	AccountID        string
+	Input            string
+	InputPath        string
+	InputTransformer *inputTransformer
+	MessageGroupID   string
 }
 
 type EBStore struct {
@@ -297,19 +309,15 @@ func (s *EBStore) GetEventBus(name, accountID string) (*EventBus, error) {
 
 func (s *EBStore) GetRule(name, busName, accountID string) (*Rule, error) {
 	var r Rule
-	var patternJSON string
 	err := s.store.DB().QueryRow(
 		`SELECT name, bus_name, account_id, event_pattern, state, schedule_expression FROM rules WHERE name = ? AND bus_name = ? AND account_id = ?`,
 		name, busName, accountID,
-	).Scan(&r.Name, &r.BusName, &r.AccountID, &patternJSON, &r.State, &r.ScheduleExpression)
+	).Scan(&r.Name, &r.BusName, &r.AccountID, &r.EventPattern, &r.State, &r.ScheduleExpression)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrRuleNotFound
 		}
 		return nil, err
-	}
-	if patternJSON != "" {
-		_ = json.Unmarshal([]byte(patternJSON), &r.EventPattern)
 	}
 	return &r, nil
 }
@@ -331,8 +339,7 @@ func (s *EBStore) ListEventBuses(accountID string) ([]EventBus, error) {
 	return buses, rows.Err()
 }
 
-func (s *EBStore) PutRule(name, busName, accountID string, eventPattern map[string]any, state, scheduleExpression string) error {
-	patternJSON, _ := json.Marshal(eventPattern)
+func (s *EBStore) PutRule(name, busName, accountID, eventPattern, state, scheduleExpression string) error {
 	_, err := s.store.DB().Exec(
 		`INSERT INTO rules (name, bus_name, account_id, event_pattern, state, schedule_expression)
 		 VALUES (?, ?, ?, ?, ?, ?)
@@ -340,7 +347,7 @@ func (s *EBStore) PutRule(name, busName, accountID string, eventPattern map[stri
 			event_pattern = excluded.event_pattern,
 			state = excluded.state,
 			schedule_expression = excluded.schedule_expression`,
-		name, busName, accountID, string(patternJSON), state, scheduleExpression,
+		name, busName, accountID, eventPattern, state, scheduleExpression,
 	)
 	return err
 }
@@ -392,11 +399,9 @@ func scanRules(rows *sql.Rows) ([]Rule, error) {
 	var rules []Rule
 	for rows.Next() {
 		var r Rule
-		var patternJSON string
-		if err := rows.Scan(&r.Name, &r.BusName, &r.AccountID, &patternJSON, &r.State, &r.ScheduleExpression); err != nil {
+		if err := rows.Scan(&r.Name, &r.BusName, &r.AccountID, &r.EventPattern, &r.State, &r.ScheduleExpression); err != nil {
 			return nil, err
 		}
-		_ = json.Unmarshal([]byte(patternJSON), &r.EventPattern)
 		rules = append(rules, r)
 	}
 	return rules, rows.Err()
@@ -404,10 +409,14 @@ func scanRules(rows *sql.Rows) ([]Rule, error) {
 
 func (s *EBStore) PutTargets(ruleName, busName, accountID string, targets []Target) error {
 	for _, t := range targets {
-		_, err := s.store.DB().Exec(
-			`INSERT INTO targets (rule_name, bus_name, target_id, arn, account_id, input_path) VALUES (?, ?, ?, ?, ?, ?)
-			 ON CONFLICT(rule_name, bus_name, target_id, account_id) DO UPDATE SET arn = excluded.arn, input_path = excluded.input_path`,
-			ruleName, busName, t.TargetID, t.ARN, accountID, t.InputPath,
+		transformer, err := json.Marshal(t.InputTransformer)
+		if err != nil {
+			return err
+		}
+		_, err = s.store.DB().Exec(
+			`INSERT INTO targets (rule_name, bus_name, target_id, arn, account_id, input_path, input, input_transformer, message_group_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+			 ON CONFLICT(rule_name, bus_name, target_id, account_id) DO UPDATE SET arn = excluded.arn, input_path = excluded.input_path, input = excluded.input, input_transformer = excluded.input_transformer, message_group_id = excluded.message_group_id`,
+			ruleName, busName, t.TargetID, t.ARN, accountID, t.InputPath, t.Input, string(transformer), t.MessageGroupID,
 		)
 		if err != nil {
 			return err
@@ -428,7 +437,7 @@ func (s *EBStore) RemoveTargets(ruleName, busName, accountID string, targetIDs [
 
 func (s *EBStore) ListTargetsByRule(ruleName, busName, accountID string) ([]Target, error) {
 	rows, err := s.store.DB().Query(
-		`SELECT rule_name, bus_name, target_id, arn, account_id, input_path FROM targets WHERE rule_name = ? AND bus_name = ? AND account_id = ?`,
+		`SELECT rule_name, bus_name, target_id, arn, account_id, input_path, input, input_transformer, message_group_id FROM targets WHERE rule_name = ? AND bus_name = ? AND account_id = ?`,
 		ruleName, busName, accountID,
 	)
 	if err != nil {
@@ -438,7 +447,11 @@ func (s *EBStore) ListTargetsByRule(ruleName, busName, accountID string) ([]Targ
 	var targets []Target
 	for rows.Next() {
 		var t Target
-		if err := rows.Scan(&t.RuleName, &t.BusName, &t.TargetID, &t.ARN, &t.AccountID, &t.InputPath); err != nil {
+		var transformer []byte
+		if err := rows.Scan(&t.RuleName, &t.BusName, &t.TargetID, &t.ARN, &t.AccountID, &t.InputPath, &t.Input, &transformer, &t.MessageGroupID); err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(transformer, &t.InputTransformer); err != nil {
 			return nil, err
 		}
 		targets = append(targets, t)
@@ -446,34 +459,32 @@ func (s *EBStore) ListTargetsByRule(ruleName, busName, accountID string) ([]Targ
 	return targets, rows.Err()
 }
 
-// MatchingRules returns ENABLED rules whose event_pattern matches the given event.
-// Pattern matching is source-based: if pattern has "source" array, event source must be in it.
-// An empty pattern matches all events.
-func (s *EBStore) MatchingRules(busName, accountID string, event map[string]any) ([]Rule, error) {
+// MatchingRules returns the enabled rules that an event, given as JSON, triggers.
+func (s *EBStore) MatchingRules(busName, accountID, event string) ([]Rule, error) {
 	rules, err := s.ListRules(busName, accountID)
 	if err != nil {
 		return nil, err
 	}
-	eventSource, _ := event["source"].(string)
-	if eventSource == "" {
-		eventSource, _ = event["Source"].(string)
-	}
 	var matched []Rule
 	for _, r := range rules {
-		if r.State != "ENABLED" {
+		if r.State == "DISABLED" {
 			continue
 		}
-		if len(r.EventPattern) == 0 {
-			matched = append(matched, r)
-			continue
-		}
-		if sources, ok := r.EventPattern["source"].([]any); ok {
-			for _, s := range sources {
-				if src, ok := s.(string); ok && src == eventSource {
-					matched = append(matched, r)
-					break
-				}
+		switch r.EventPattern {
+		case "", "null", "{}":
+			// v1.6.0 stored rules that AWS refuses, with neither a pattern nor a
+			// schedule. They keep receiving every event; a schedule-only rule receives none.
+			if r.ScheduleExpression == "" {
+				matched = append(matched, r)
 			}
+			continue
+		}
+		ok, err := matchesEventPattern(r.EventPattern, event)
+		if err != nil {
+			slog.Warn("EventBridge rule skipped", "rule", r.Name, "error", err)
+		}
+		if ok {
+			matched = append(matched, r)
 		}
 	}
 	return matched, nil
@@ -663,5 +674,3 @@ func randomID(n int) string {
 	rand.Read(b) //nolint:errcheck
 	return hex.EncodeToString(b)
 }
-
-func nowUnix() int64 { return time.Now().Unix() }
