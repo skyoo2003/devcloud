@@ -11,7 +11,7 @@ if sys.argv[1] == "--ready":
             break
         except urllib.error.HTTPError:
             break
-        except (urllib.error.URLError, TimeoutError):
+        except OSError:  # before Python 3.10 a socket timeout is not a TimeoutError
             time.sleep(0.05)
 else:
     request = urllib.request.Request(

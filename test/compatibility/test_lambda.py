@@ -192,6 +192,30 @@ def test_function_tags(lambda_client):
     lambda_client.untag_resource(Resource=arn, TagKeys=["env"])
 
 
+def test_waiters_after_create_and_update(lambda_client):
+    _create_test_function(lambda_client, "waiter-func")
+    fast = {"Delay": 1, "MaxAttempts": 2}
+    lambda_client.get_waiter("function_active_v2").wait(
+        FunctionName="waiter-func", WaiterConfig=fast
+    )
+    lambda_client.update_function_configuration(FunctionName="waiter-func", Timeout=5)
+    lambda_client.get_waiter("function_updated_v2").wait(
+        FunctionName="waiter-func", WaiterConfig=fast
+    )
+
+
+def test_unknown_runtime_is_rejected(lambda_client):
+    with pytest.raises(ClientError) as exc:
+        lambda_client.create_function(
+            FunctionName="unknown-runtime",
+            Runtime="no-such-runtime",
+            Role="arn:aws:iam::000000000000:role/test",
+            Handler="handler.handler",
+            Code={"ZipFile": b"zip"},
+        )
+    assert exc.value.response["Error"]["Code"] == "InvalidParameterValueException"
+
+
 def test_event_source_mapping(lambda_client):
     _create_test_function(lambda_client, "esm-func")
     resp = lambda_client.create_event_source_mapping(

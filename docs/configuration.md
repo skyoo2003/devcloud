@@ -17,6 +17,7 @@ Configuration precedence follows this order: **environment variables override YA
 | `DEVCLOUD_DATA_DIR` | `services.*.data_dir` | Base data directory for persistent services |
 | `CONTAINER_RUNTIME` | workload engine | OCI container executable (`podman`, `docker`, `nerdctl`) |
 | `DEVCLOUD_LAMBDA_NETWORK` | lambda runtime | Container network for invoked Lambda handlers |
+| `DEVCLOUD_LAMBDA_ENDPOINT_URL` | lambda runtime | DevCloud address given to AWS SDKs in Lambda handlers (default: `http://host.docker.internal:<port>`) |
 
 ### `DEVCLOUD_SERVICES`
 
@@ -172,4 +173,4 @@ On `SIGTERM` or `SIGINT`, DevCloud stops accepting connections and waits up to 1
 
 ## Workload and Container Networking
 
-`DEVCLOUD_LAMBDA_NETWORK` selects the container network for Lambda functions. Pass the DevCloud endpoint to handlers via function environment variables. See [Lambda execution setup](services/lambda.md#workload-execution-engine) for networking options.
+`DEVCLOUD_LAMBDA_NETWORK` selects the container network for Lambda functions. AWS SDKs in a handler call DevCloud through `AWS_ENDPOINT_URL`. If the default address does not reach DevCloud, set `DEVCLOUD_LAMBDA_ENDPOINT_URL`. See [Lambda network configuration](services/lambda.md#network-configuration).

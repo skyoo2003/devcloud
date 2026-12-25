@@ -157,6 +157,34 @@ def test_alias_keeps_published_code(runtime_lambda_client, function_factory):
     assert payload == {"version": 2}
 
 
+# Each handler refuses to call anything unless the endpoint is the local one, so a
+# regression cannot send a request to real AWS.
+SDK_HANDLERS = {
+    "python3.12": """import os
+def handler(event, context):
+    assert os.environ.get('AWS_ENDPOINT_URL', '').startswith('http://' + event['host'] + ':')
+    import boto3
+    return {'account': boto3.client('sts').get_caller_identity()['Account']}
+""",
+    "nodejs22.x": """exports.handler = async (event) => {
+    if (!process.env.AWS_ENDPOINT_URL?.startsWith(`http://${event.host}:`)) throw new Error('no local endpoint');
+    const { STSClient, GetCallerIdentityCommand } = require('@aws-sdk/client-sts');
+    return { account: (await new STSClient({}).send(new GetCallerIdentityCommand({}))).Account };
+};
+""",
+}
+
+
+@pytest.mark.parametrize("runtime", SDK_HANDLERS)
+def test_sdk_in_handler_calls_devcloud(
+    runtime_lambda_client, function_factory, runtime
+):
+    name = function_factory(SDK_HANDLERS[runtime], runtime=runtime, timeout=30)
+    host = os.environ.get("DEVCLOUD_LAMBDA_CALLBACK_HOST", "host.docker.internal")
+    _, payload = invoke(runtime_lambda_client, name, {"host": host})
+    assert payload == {"account": "000000000000"}
+
+
 @pytest.fixture
 def sink(sqs_client):
     queue = sqs_client.create_queue(QueueName="sink-" + uuid.uuid4().hex[:12])[

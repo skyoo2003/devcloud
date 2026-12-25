@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'AWS SDKs in a Lambda function now call DevCloud, not real AWS. More Python and Node.js runtimes run, unknown runtime names are rejected, and boto3 waiters work.'
+custom:
+  Issue: 246

@@ -70,11 +70,6 @@ func (p *LambdaProvider) Init(cfg plugin.PluginConfig) error {
 	}
 
 	p.store = store
-	p.runtime = NewRuntime()
-	p.ctx, p.cancel = context.WithCancel(context.Background())
-	p.startAsyncInvocations(p.ctx)
-
-	// Start event source poller if a server port is configured.
 	serverPort := 0
 	if v, ok := cfg.Options["server_port"]; ok {
 		switch port := v.(type) {
@@ -84,6 +79,11 @@ func (p *LambdaProvider) Init(cfg plugin.PluginConfig) error {
 			serverPort = int(port)
 		}
 	}
+	p.runtime = NewRuntime(serverPort)
+	p.ctx, p.cancel = context.WithCancel(context.Background())
+	p.startAsyncInvocations(p.ctx)
+
+	// Start event source poller if a server port is configured.
 	if serverPort > 0 {
 		p.poller = NewEventSourcePoller(store, serverPort)
 		p.pollWG.Add(1)
@@ -374,6 +374,9 @@ func (p *LambdaProvider) createFunction(req *http.Request) (*plugin.Response, er
 			return lambdaError("InvalidParameterValueException", err.Error(), 400), nil
 		}
 	}
+	if reason := runtimeRejection(body.Runtime, false); reason != "" {
+		return lambdaError("InvalidParameterValueException", reason, http.StatusBadRequest), nil
+	}
 	// Decode the zip bytes from base64.
 	var codeZip []byte
 	if body.Code.ZipFile != "" {
@@ -419,7 +422,7 @@ func (p *LambdaProvider) createFunction(req *http.Request) (*plugin.Response, er
 		return nil, err
 	}
 
-	return jsonResp(http.StatusCreated, functionConfig(created))
+	return jsonResp(http.StatusCreated, withState(functionConfig(created), created.Runtime))
 }
 
 func (p *LambdaProvider) listFunctions() (*plugin.Response, error) {
@@ -443,7 +446,7 @@ func (p *LambdaProvider) getFunctionQualified(name, qualifier string) (*plugin.R
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{
-		"Configuration": functionConfig(f),
+		"Configuration": withState(functionConfig(f), f.Runtime),
 		"Code":          map[string]string{"Location": ""},
 	})
 }
@@ -478,6 +481,9 @@ func (p *LambdaProvider) updateFunctionConfiguration(name string, req *http.Requ
 			return lambdaError("InvalidParameterValueException", err.Error(), 400), nil
 		}
 	}
+	if reason := runtimeRejection(body.Runtime, true); reason != "" {
+		return lambdaError("InvalidParameterValueException", reason, http.StatusBadRequest), nil
+	}
 	updated, err := p.store.UpdateFunctionConfiguration(defaultAccountID, name, body.Handler, body.Runtime, body.Role, body.Description, body.Timeout, body.MemorySize)
 	if err != nil {
 		if errors.Is(err, ErrFunctionNotFound) {
@@ -492,7 +498,7 @@ func (p *LambdaProvider) updateFunctionConfiguration(name string, req *http.Requ
 			return nil, err
 		}
 	}
-	return jsonResp(http.StatusOK, functionConfig(updated))
+	return jsonResp(http.StatusOK, withState(functionConfig(updated), updated.Runtime))
 }
 
 func (p *LambdaProvider) updateFunctionCode(name string, req *http.Request) (*plugin.Response, error) {
@@ -516,7 +522,7 @@ func (p *LambdaProvider) updateFunctionCode(name string, req *http.Request) (*pl
 		return nil, err
 	}
 
-	return jsonResp(http.StatusOK, functionConfig(updated))
+	return jsonResp(http.StatusOK, withState(functionConfig(updated), updated.Runtime))
 }
 
 func (p *LambdaProvider) publishVersion(name string) (*plugin.Response, error) {
@@ -532,7 +538,8 @@ func (p *LambdaProvider) publishVersion(name string) (*plugin.Response, error) {
 		resp[k] = val
 	}
 	resp["Version"] = v.Version
-	return jsonResp(http.StatusCreated, resp)
+	runtime, _ := v.Config["Runtime"].(string)
+	return jsonResp(http.StatusCreated, withState(resp, runtime))
 }
 
 func (p *LambdaProvider) listVersionsByFunction(name string) (*plugin.Response, error) {
@@ -892,6 +899,18 @@ func functionConfig(f *FunctionInfo) map[string]any {
 		"Environment":  map[string]any{"Variables": environmentVariables(f.Environment)},
 		"LastModified": f.LastModified.UTC().Format("2006-01-02T15:04:05.000+0000"),
 	}
+}
+
+// withState adds the state fields. AWS leaves them out of ListFunctions. A
+// runtime DevCloud cannot run stays Active, or waiters and CloudFormation would
+// fail for functions that are only created; StateReason says it will not run.
+func withState(config map[string]any, runtime string) map[string]any {
+	config["State"] = "Active"
+	config["LastUpdateStatus"] = "Successful"
+	if _, err := runtimeImage(runtime); err != nil {
+		config["StateReason"] = err.Error()
+	}
+	return config
 }
 
 // notFoundError returns a 404 ResourceNotFoundException response.

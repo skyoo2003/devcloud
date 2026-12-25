@@ -4,7 +4,16 @@ DevCloud stores function metadata in SQLite and function archives on disk. Funct
 
 ## Workload Execution Engine
 
-DevCloud executes Python 3.12 (`python3.12`) and Node.js 22 (`nodejs22.x`) handlers inside OCI containers. Invoking a function with any other runtime returns an error.
+DevCloud runs these runtimes in the AWS base image of the same version, inside an OCI container:
+
+- Python: `python3.8` to `python3.15`
+- Node.js: `nodejs18.x`, `nodejs20.x`, `nodejs22.x`, `nodejs24.x`, `nodejs26.x`
+
+`CreateFunction` also accepts the other runtimes that AWS accepts for new functions, such as `java21`, `dotnet10`, `ruby3.4`, `provided.al2023` and `nodejs16.x`, so that a template or a test that only creates the function keeps working. DevCloud cannot run them: `StateReason` says so, and every `Invoke`, including `Event` and `DryRun`, returns `InvalidParameterValueException`.
+
+A runtime name that AWS does not accept is rejected with `InvalidParameterValueException`. This includes `go1.x`, `java8`, `provided`, `ruby2.7`, `nodejs14.x` and `python3.7`, which AWS closed to new functions. As on AWS, `UpdateFunctionConfiguration` still accepts those six. The lists follow the [Lambda runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) and [runtime deprecation](https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html) pages as of December 2026.
+
+A function is ready at once: `CreateFunction`, `GetFunction`, `PublishVersion` and the update operations return `State: Active` and `LastUpdateStatus: Successful`.
 
 ### Container Images
 
@@ -14,6 +23,8 @@ Pull the official AWS runtime images before invoking containerized handlers:
 docker pull public.ecr.aws/lambda/python:3.12
 docker pull public.ecr.aws/lambda/nodejs:22
 ```
+
+The image tag is the version in the runtime name. DevCloud pulls a missing image on the first invocation.
 
 ### Runtime Selection
 
@@ -27,11 +38,30 @@ There is no fallback without a container engine. `internal/shared/workload` also
 
 ### Network Configuration
 
-`DEVCLOUD_LAMBDA_NETWORK` optionally selects a container network. Handlers can reach DevCloud using an endpoint passed in `Environment.Variables`:
+An AWS SDK in a handler calls DevCloud, not AWS, without any setup. DevCloud sets `AWS_ENDPOINT_URL` in the container to the first of these that is not empty:
 
-- With a native Linux host: use `http://host.docker.internal:4747` (containers receive a `host-gateway` entry).
-- When DevCloud runs inside a container: attach both containers to the same network and use the service name, such as `http://devcloud:4747`.
-- For Colima on macOS: use `http://host.lima.internal:4747`.
+1. `AWS_ENDPOINT_URL` in the function's own `Environment.Variables`
+2. `DEVCLOUD_LAMBDA_ENDPOINT_URL` in the environment of the DevCloud server
+3. `http://host.docker.internal:<DevCloud port>`
+
+The third one works when DevCloud runs on the host with Docker Desktop, a current Colima, or Docker on Linux, and when DevCloud runs in a container that publishes the same port number, such as `-p 4747:4747`. Set `DEVCLOUD_LAMBDA_ENDPOINT_URL` in the other cases:
+
+| Setup | Value |
+|---|---|
+| DevCloud in a container with another published port or, on Linux, a port published only on `127.0.0.1` | Set `DEVCLOUD_LAMBDA_NETWORK` to a network that DevCloud is on, and use its name there, such as `http://devcloud:4747` |
+| An older Colima, where `host.docker.internal` is the virtual machine | `http://host.lima.internal:4747` |
+| Podman or nerdctl, if `host.docker.internal` does not reach the host | The address of the host as containers see it |
+
+If the address is wrong or blocked by a firewall, the SDK call fails with a connection error. It does not go to AWS. On Linux, a host firewall can block the Docker bridge; allow the DevCloud port from it.
+
+`DEVCLOUD_LAMBDA_NETWORK` optionally selects the container network.
+
+DevCloud serves S3 buckets by path, not by host name. In JavaScript, create the S3 client with `forcePathStyle: true`. boto3 needs no change.
+
+These calls can still leave your machine:
+
+- An SDK that ignores `AWS_ENDPOINT_URL`, such as AWS SDK for JavaScript v2. Pass `endpoint: process.env.AWS_ENDPOINT_URL` to each client.
+- A function that sets `AWS_IGNORE_CONFIGURED_ENDPOINT_URLS`, or an endpoint in its own code.
 
 Host AWS credentials are never inherited; defaults are `test`/`test` and region `us-east-1`. Explicit function environment variables override these defaults.
 
