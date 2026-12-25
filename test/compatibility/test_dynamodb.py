@@ -360,4 +360,5 @@ def test_resource_documents_round_trip(dynamodb_client):
             ReturnValuesOnConditionCheckFailure="ALL_OLD",
         )
     assert exc.value.response["Error"]["Code"] == "ConditionalCheckFailedException"
-    assert exc.value.response["Item"]["l"] == ["x"]
+    # boto3 does not convert the item inside an error
+    assert exc.value.response["Item"]["l"] == {"L": [{"S": "x"}]}

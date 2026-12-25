@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -396,13 +397,15 @@ func (p *DynamoDBProvider) allOrNothing(handle func(*DynamoDBProvider, []byte) (
 // writeRequest is the body of a PutItem, UpdateItem or DeleteItem, or one action
 // of a TransactWriteItems. Each uses only the fields it has in DynamoDB.
 type writeRequest struct {
-	TableName                 string                     `json:"TableName"`
-	Item                      Item                       `json:"Item"`
-	Key                       Item                       `json:"Key"`
-	UpdateExpression          string                     `json:"UpdateExpression"`
-	ConditionExpression       string                     `json:"ConditionExpression"`
-	ExpressionAttributeNames  map[string]string          `json:"ExpressionAttributeNames"`
-	ExpressionAttributeValues map[string]*AttributeValue `json:"ExpressionAttributeValues"`
+	TableName                           string                     `json:"TableName"`
+	Item                                Item                       `json:"Item"`
+	Key                                 Item                       `json:"Key"`
+	UpdateExpression                    string                     `json:"UpdateExpression"`
+	ConditionExpression                 string                     `json:"ConditionExpression"`
+	ExpressionAttributeNames            map[string]string          `json:"ExpressionAttributeNames"`
+	ExpressionAttributeValues           map[string]*AttributeValue `json:"ExpressionAttributeValues"`
+	ReturnValues                        string                     `json:"ReturnValues"`
+	ReturnValuesOnConditionCheckFailure string                     `json:"ReturnValuesOnConditionCheckFailure"`
 }
 
 func (r *writeRequest) parse() (condition, *update, error) {
@@ -420,10 +423,39 @@ func attributes(item *Item) Item {
 	return *item
 }
 
+// conditionFailed carries the current item if the request asked for it.
+func conditionFailed(prior *Item, returnValues string) (*plugin.Response, error) {
+	out := map[string]any{"__type": "ConditionalCheckFailedException", "message": "The conditional request failed"}
+	if prior != nil && returnValues == "ALL_OLD" {
+		out["Item"] = *prior
+	}
+	return jsonResponse(http.StatusBadRequest, out)
+}
+
+// checkReturnValues returns the error response for a value that is not allowed.
+func checkReturnValues(value string, allowed ...string) *plugin.Response {
+	if value == "" || value == "NONE" || slices.Contains(allowed, value) {
+		return nil
+	}
+	return jsonError("ValidationException", "Return values set to invalid value", http.StatusBadRequest)
+}
+
+// writeResponse leaves Attributes out if there are none.
+func writeResponse(attrs Item) (*plugin.Response, error) {
+	out := map[string]any{}
+	if len(attrs) > 0 {
+		out["Attributes"] = attrs
+	}
+	return jsonResponse(http.StatusOK, out)
+}
+
 func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) {
 	var req writeRequest
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
+	}
+	if failed := checkReturnValues(req.ReturnValues, "ALL_OLD"); failed != nil {
+		return failed, nil
 	}
 	cond, _, err := req.parse()
 	if err != nil {
@@ -441,7 +473,7 @@ func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) 
 	}
 
 	if !cond.holds(attributes(prior)) {
-		return jsonError("ConditionalCheckFailedException", "The conditional request failed", http.StatusBadRequest), nil
+		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
 	}
 
 	if err := p.store.PutItem(req.TableName, req.Item); err != nil {
@@ -453,7 +485,10 @@ func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) 
 
 	p.publishPut(req.TableName, req.Item, prior)
 
-	return jsonResponse(http.StatusOK, map[string]any{})
+	if req.ReturnValues == "ALL_OLD" {
+		return writeResponse(attributes(prior))
+	}
+	return writeResponse(nil)
 }
 
 func (p *DynamoDBProvider) handleGetItem(body []byte) (*plugin.Response, error) {
@@ -493,6 +528,9 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
 	}
 
+	if failed := checkReturnValues(req.ReturnValues, "ALL_OLD"); failed != nil {
+		return failed, nil
+	}
 	cond, _, err := req.parse()
 	if err != nil {
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
@@ -510,7 +548,7 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 	}
 
 	if !cond.holds(attributes(prior)) {
-		return jsonError("ConditionalCheckFailedException", "The conditional request failed", http.StatusBadRequest), nil
+		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
 	}
 
 	if err := p.store.DeleteItem(req.TableName, req.Key); err != nil {
@@ -526,7 +564,10 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 	if prior != nil {
 		p.publishDelete(req.TableName, *prior)
 	}
-	return jsonResponse(http.StatusOK, map[string]any{})
+	if req.ReturnValues == "ALL_OLD" {
+		return writeResponse(attributes(prior))
+	}
+	return writeResponse(nil)
 }
 
 func (p *DynamoDBProvider) handleDescribeTable(body []byte) (*plugin.Response, error) {
@@ -555,6 +596,9 @@ func (p *DynamoDBProvider) handleUpdateItem(body []byte) (*plugin.Response, erro
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
 	}
+	if failed := checkReturnValues(req.ReturnValues, "ALL_OLD", "UPDATED_OLD", "ALL_NEW", "UPDATED_NEW"); failed != nil {
+		return failed, nil
+	}
 	cond, upd, err := req.parse()
 	if err != nil {
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
@@ -568,7 +612,7 @@ func (p *DynamoDBProvider) handleUpdateItem(body []byte) (*plugin.Response, erro
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 	if !cond.holds(attributes(prior)) {
-		return jsonError("ConditionalCheckFailedException", "The conditional request failed", http.StatusBadRequest), nil
+		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
 	}
 
 	item, err := p.applyUpdate(req.TableName, req.Key, prior, upd)
@@ -581,7 +625,18 @@ func (p *DynamoDBProvider) handleUpdateItem(body []byte) (*plugin.Response, erro
 
 	p.publishPut(req.TableName, item, prior)
 
-	return jsonResponse(http.StatusOK, map[string]any{})
+	paths := upd.paths()
+	switch {
+	case req.ReturnValues == "ALL_OLD":
+		return writeResponse(attributes(prior))
+	case req.ReturnValues == "ALL_NEW":
+		return writeResponse(item)
+	case req.ReturnValues == "UPDATED_OLD" && len(paths) > 0:
+		return writeResponse(project(attributes(prior), paths))
+	case req.ReturnValues == "UPDATED_NEW" && len(paths) > 0:
+		return writeResponse(project(item, paths))
+	}
+	return writeResponse(nil)
 }
 
 func (p *DynamoDBProvider) handleBatchWriteItem(body []byte) (*plugin.Response, error) {
@@ -701,8 +756,17 @@ func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Respon
 	}
 
 	// First pass: read every expression and check every condition.
+	type cancellationReason struct {
+		Code    string
+		Message string `json:",omitempty"`
+		Item    Item   `json:",omitempty"`
+	}
 	updates := make([]*update, len(req.TransactItems))
+	reasons := make([]cancellationReason, len(req.TransactItems))
+	codes := make([]string, len(req.TransactItems))
+	cancelled := false
 	for i, ti := range req.TransactItems {
+		reasons[i].Code = "None"
 		if w := cmp.Or(ti.Put, ti.Delete, ti.Update, ti.ConditionCheck); w != nil {
 			cond, upd, err := w.parse()
 			if err != nil {
@@ -721,10 +785,25 @@ func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Respon
 				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 			}
 			if !cond.holds(attributes(prior)) {
-				return jsonError("TransactionCanceledException", "Transaction cancelled, please refer cancellation reasons for specific reasons", http.StatusBadRequest), nil
+				cancelled = true
+				reasons[i] = cancellationReason{Code: "ConditionalCheckFailed", Message: "The conditional request failed"}
+				if w.ReturnValuesOnConditionCheckFailure == "ALL_OLD" {
+					reasons[i].Item = attributes(prior)
+				}
 			}
 		}
+		codes[i] = reasons[i].Code
 	}
+	if cancelled {
+		message := "Transaction cancelled, please refer cancellation reasons for specific reasons [" + strings.Join(codes, ", ") + "]"
+		return jsonResponse(http.StatusBadRequest, map[string]any{
+			"__type":              "TransactionCanceledException",
+			"Message":             message,
+			"message":             message,
+			"CancellationReasons": reasons,
+		})
+	}
+
 	// Second pass: apply writes.
 	for i, ti := range req.TransactItems {
 		if ti.Put != nil {

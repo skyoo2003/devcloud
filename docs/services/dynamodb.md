@@ -20,10 +20,10 @@ is the per-operation answer.
 |-----------|-------------|
 | CreateTable | Create table with partition key (HASH), optional sort key (RANGE), GSIs, LSIs and a StreamSpecification |
 | UpdateTable / DescribeTable / DeleteTable / ListTables | Manage and inspect tables |
-| PutItem | Insert or overwrite an item; honours `ConditionExpression` |
+| PutItem | Insert or overwrite an item; honours `ConditionExpression` and `ReturnValues` |
 | GetItem | Retrieve an item by primary key; honours `ProjectionExpression` |
-| UpdateItem | Apply an `UpdateExpression` to one item; honours `ConditionExpression` |
-| DeleteItem | Delete an item by primary key; honours `ConditionExpression` |
+| UpdateItem | Apply an `UpdateExpression` to one item; honours `ConditionExpression` and `ReturnValues` |
+| DeleteItem | Delete an item by primary key; honours `ConditionExpression` and `ReturnValues` |
 | Query | Query by partition key and an optional sort key condition, against the table or a named `IndexName`; honours `FilterExpression`, `ProjectionExpression`, `ScanIndexForward`, `Limit` and `ExclusiveStartKey` |
 | Scan | Full table scan; honours `FilterExpression`, `ProjectionExpression`, `Limit` and `ExclusiveStartKey` |
 | BatchGetItem / BatchWriteItem | Multi-item reads and writes; reads honour `ProjectionExpression` |
@@ -48,6 +48,9 @@ grammar and share one parser.
   `DELETE` work on numbers and sets. Every action reads the item as it was
   before the update.
 - Arithmetic and comparisons are exact to 38 significant digits.
+- A failed condition returns the item with
+  `ReturnValuesOnConditionCheckFailure=ALL_OLD`, and a cancelled transaction
+  lists its `CancellationReasons`.
 - A syntax error, an undefined or unused placeholder, overlapping paths, an
   update of a key attribute, or a path whose parent does not exist is a
   `ValidationException`.
