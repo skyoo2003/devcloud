@@ -3,6 +3,8 @@
 package cbor
 
 import (
+	"bytes"
+	"errors"
 	"reflect"
 	"testing"
 )
@@ -119,5 +121,30 @@ func TestJSONRoundTrip(t *testing.T) {
 	}
 	if len(jsonOutput) == 0 {
 		t.Errorf("empty json output")
+	}
+}
+
+func TestDecodeRejectsHostileInput(t *testing.T) {
+	length := []byte{0, 0, 1, 0, 0, 0, 0, 0} // 2^40
+	for name, tc := range map[string]struct {
+		data []byte
+		want error
+	}{
+		"nested tags":   {bytes.Repeat([]byte{0xC0}, 1<<20), ErrTooDeep},
+		"nested arrays": {bytes.Repeat([]byte{0x81}, 1<<20), ErrTooDeep},
+		"nested maps":   {bytes.Repeat([]byte{0xA1, 0x00}, 1<<20), ErrTooDeep},
+		"long bytes":    {append([]byte{0x5B}, length...), ErrUnexpectedEOF},
+		"long text":     {append([]byte{0x7B}, length...), ErrUnexpectedEOF},
+		"long array":    {append([]byte{0x9B}, length...), ErrUnexpectedEOF},
+		"long map":      {append([]byte{0xBB}, length...), ErrUnexpectedEOF},
+	} {
+		if _, err := Decode(tc.data); !errors.Is(err, tc.want) {
+			t.Errorf("%s: got %v, want %v", name, err, tc.want)
+		}
+	}
+
+	nested := append(bytes.Repeat([]byte{0x81}, 1000), 0x80)
+	if _, err := Decode(nested); err != nil {
+		t.Errorf("1000 levels: %v", err)
 	}
 }

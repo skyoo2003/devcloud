@@ -89,3 +89,14 @@ response = client.invoke(
 
 print("Invoke response:", response["Payload"].read().decode())
 ```
+
+## Asynchronous invocation
+
+An invocation with `InvocationType=Event` returns 202 and goes into a queue. S3
+notifications, EventBridge targets, and CloudWatch Logs subscription filters use
+the same queue. DevCloud runs the queued events one at a time, in order.
+
+The queue holds 64 events. When it is full, a new event is rejected with 429, and
+the sending service logs a warning and drops it. The queue is in memory, so a
+restart loses the events that have not run. DevCloud does not run a failed event
+again, while AWS tries two more times.

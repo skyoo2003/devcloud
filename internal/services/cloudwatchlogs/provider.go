@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"path/filepath"
 	"strings"
@@ -618,7 +619,23 @@ func (p *Provider) putCloudWatchMetric(namespace, metricName, metricValue string
 	}
 	req.Header.Set("Content-Type", "application/x-amz-json-1.1")
 	req.Header.Set("X-Amz-Target", "GraniteServiceVersion20100801.PutMetricData")
-	http.DefaultClient.Do(req) //nolint:errcheck
+	deliver(req)
+}
+
+var deliveryClient = &http.Client{Timeout: 30 * time.Second}
+
+// deliver sends a filter match to another DevCloud service.
+func deliver(req *http.Request) {
+	resp, err := deliveryClient.Do(req)
+	if err != nil {
+		slog.Warn("cloudwatchlogs: filter delivery failed", "path", req.URL.Path, "error", err)
+		return
+	}
+	_, _ = io.Copy(io.Discard, resp.Body) // the connection is reused only after a full read
+	_ = resp.Body.Close()
+	if resp.StatusCode >= 300 {
+		slog.Warn("cloudwatchlogs: filter delivery failed", "path", req.URL.Path, "status", resp.StatusCode)
+	}
 }
 
 // ── Integration: Subscription Filters → Lambda ────────────────────────────────
@@ -694,7 +711,8 @@ func (p *Provider) invokeLambdaSubscription(f SubscriptionFilter, logGroupName, 
 		return
 	}
 	req.Header.Set("Content-Type", "application/json")
-	http.DefaultClient.Do(req) //nolint:errcheck
+	req.Header.Set("X-Amz-Invocation-Type", "Event")
+	deliver(req)
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

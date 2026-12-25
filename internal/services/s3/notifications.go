@@ -115,7 +115,7 @@ func (p *S3Provider) emitS3Event(_ context.Context, bucket, key string, size int
 			ctx, cancel := context.WithTimeout(p.notificationCtx, 30*time.Second)
 			defer cancel()
 			if err := sendToSQS(ctx, baseURL, queueName, payload); err != nil {
-				slog.Debug("s3 notification: sqs send failed", "queue", queueName, "err", err)
+				slog.Warn("s3 notification: sqs send failed", "queue", queueName, "err", err)
 			}
 		}(queueName, payload)
 	}
@@ -131,7 +131,7 @@ func (p *S3Provider) emitS3Event(_ context.Context, bucket, key string, size int
 			ctx, cancel := context.WithTimeout(p.notificationCtx, 30*time.Second)
 			defer cancel()
 			if err := invokeLambda(ctx, baseURL, fnName, payload); err != nil {
-				slog.Debug("s3 notification: lambda invoke failed", "function", fnName, "err", err)
+				slog.Warn("s3 notification: lambda invoke failed", "function", fnName, "err", err)
 			}
 		}(fnName, payload)
 	}
@@ -202,7 +202,8 @@ func sendToSQS(ctx context.Context, baseURL, queueName string, payload []byte) e
 	return nil
 }
 
-// invokeLambda invokes a Lambda function with the given JSON payload.
+// invokeLambda queues an asynchronous invocation, as S3 does. Lambda keeps the
+// event until it has capacity, where a synchronous call would be throttled.
 func invokeLambda(ctx context.Context, baseURL, fnName string, payload []byte) error {
 	url := fmt.Sprintf("%s/2015-03-31/functions/%s/invocations", baseURL, url.PathEscape(fnName))
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(payload))
@@ -211,12 +212,13 @@ func invokeLambda(ctx context.Context, baseURL, fnName string, payload []byte) e
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Amz-Target", "Lambda.Invoke")
+	req.Header.Set("X-Amz-Invocation-Type", "Event")
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
 		return err
 	}
 	_ = resp.Body.Close()
-	if resp.StatusCode != http.StatusOK || resp.Header.Get("X-Amz-Function-Error") != "" {
+	if resp.StatusCode != http.StatusAccepted {
 		return fmt.Errorf("lambda invoke: unexpected status %d", resp.StatusCode)
 	}
 	return nil

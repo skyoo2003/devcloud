@@ -16,7 +16,12 @@ import (
 var (
 	ErrUnexpectedEOF = errors.New("cbor: unexpected EOF")
 	ErrUnsupported   = errors.New("cbor: unsupported type")
+	ErrTooDeep       = errors.New("cbor: value is nested too deeply")
 )
+
+// maxDepth is the nesting limit of encoding/json. Go cannot recover from a
+// stack overflow, so deeper input would end the process.
+const maxDepth = 10000
 
 // Encode encodes a Go value (JSON-compatible) into standard CBOR bytes.
 func Encode(v any) ([]byte, error) {
@@ -30,7 +35,7 @@ func Encode(v any) ([]byte, error) {
 // Decode decodes CBOR bytes into a Go value (primitives, slices, map[string]any).
 func Decode(data []byte) (any, error) {
 	r := bytes.NewReader(data)
-	return decodeValue(r)
+	return decodeValue(r, 0)
 }
 
 // JSONToCBOR converts JSON bytes directly to CBOR bytes.
@@ -235,7 +240,11 @@ func encodeUint(w *bytes.Buffer, major byte, val uint64) error {
 	return nil
 }
 
-func decodeValue(r *bytes.Reader) (any, error) {
+// decodeValue never allocates by a length that the input only claims.
+func decodeValue(r *bytes.Reader, depth int) (any, error) {
+	if depth > maxDepth {
+		return nil, ErrTooDeep
+	}
 	b, err := r.ReadByte()
 	if err != nil {
 		if errors.Is(err, io.EOF) {
@@ -260,6 +269,9 @@ func decodeValue(r *bytes.Reader) (any, error) {
 		return -1 - int64(val), nil
 
 	case 2: // Byte string
+		if val > uint64(r.Len()) {
+			return nil, ErrUnexpectedEOF
+		}
 		buf := make([]byte, val)
 		if _, err := io.ReadFull(r, buf); err != nil {
 			return nil, ErrUnexpectedEOF
@@ -267,6 +279,9 @@ func decodeValue(r *bytes.Reader) (any, error) {
 		return buf, nil
 
 	case 3: // Text string
+		if val > uint64(r.Len()) {
+			return nil, ErrUnexpectedEOF
+		}
 		buf := make([]byte, val)
 		if _, err := io.ReadFull(r, buf); err != nil {
 			return nil, ErrUnexpectedEOF
@@ -274,24 +289,24 @@ func decodeValue(r *bytes.Reader) (any, error) {
 		return string(buf), nil
 
 	case 4: // Array
-		arr := make([]any, val)
+		arr := []any{}
 		for i := uint64(0); i < val; i++ {
-			elem, err := decodeValue(r)
+			elem, err := decodeValue(r, depth+1)
 			if err != nil {
 				return nil, err
 			}
-			arr[i] = elem
+			arr = append(arr, elem)
 		}
 		return arr, nil
 
 	case 5: // Map
-		m := make(map[string]any, val)
+		m := make(map[string]any)
 		for i := uint64(0); i < val; i++ {
-			k, err := decodeValue(r)
+			k, err := decodeValue(r, depth+1)
 			if err != nil {
 				return nil, err
 			}
-			v, err := decodeValue(r)
+			v, err := decodeValue(r, depth+1)
 			if err != nil {
 				return nil, err
 			}
@@ -301,7 +316,7 @@ func decodeValue(r *bytes.Reader) (any, error) {
 
 	case 6: // Tag
 		// Discard tag and decode underlying value (e.g. tag 1 timestamp)
-		return decodeValue(r)
+		return decodeValue(r, depth+1)
 
 	case 7: // Simple / Float
 		switch info {

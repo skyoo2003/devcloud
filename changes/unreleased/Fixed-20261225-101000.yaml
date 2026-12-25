@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'An upload over the 256 MiB limit returns 400 `EntityTooLarge` instead of a 500 that SDKs retry.'
+custom:
+  Issue: 234

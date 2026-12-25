@@ -124,6 +124,20 @@ func (sr *ServiceRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// A 500 would make the SDK send the same large body again.
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		message := fmt.Sprintf("the request body exceeds the DevCloud limit of %d bytes", tooLarge.Limit)
+		switch plugin.ProviderOf(p) {
+		case "gcp":
+			writeGCPError(w, http.StatusRequestEntityTooLarge, "uploadTooLarge", message)
+		case "azure":
+			writeAzureError(w, http.StatusRequestEntityTooLarge, "RequestBodyTooLarge", message)
+		default:
+			writeAWSError(w, protocol, http.StatusBadRequest, "EntityTooLarge", message)
+		}
+		return
+	}
 	if err != nil {
 		if plugin.ProviderOf(p) == "gcp" {
 			writeGCPError(w, http.StatusInternalServerError, "InternalError", err.Error())
