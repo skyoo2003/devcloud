@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'EventBridge rules match the whole event pattern, and targets receive the AWS envelope (lowercase keys, `detail` as an object) or their `Input` settings. Invalid patterns and incomplete entries fail.'
 custom:
-  Issue: 0
+  Issue: 241
