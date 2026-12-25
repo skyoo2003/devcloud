@@ -1,0 +1,4 @@
+kind: Changed
+body: 'Homebrew installs a cask instead of a formula, which GoReleaser deprecated. `brew install skyoo2003/tap/devcloud` is unchanged, and existing installs move over on upgrade.'
+custom:
+  Issue: 248
