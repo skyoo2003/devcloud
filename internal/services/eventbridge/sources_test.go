@@ -26,7 +26,7 @@ func TestSourceOperationLifecycle(t *testing.T) {
 	require.Equal(t, 400, call(t, p, "CreateEventBus", `{"Name":"wrong","EventSourceName":"`+source+`"}`).StatusCode)
 	require.Equal(t, 200, call(t, p, "CreateEventBus", `{"Name":"`+source+`","EventSourceName":"`+source+`"}`).StatusCode)
 	require.Equal(t, "ACTIVE", parseJSON(t, call(t, p, "DescribeEventSource", name))["State"])
-	require.Equal(t, 200, call(t, p, "PutRule", `{"Name":"keep","EventBusName":"`+source+`"}`).StatusCode)
+	require.Equal(t, 200, call(t, p, "PutRule", `{"Name":"keep","EventBusName":"`+source+`","EventPattern":"{\"account\":[\"000000000000\"]}"}`).StatusCode)
 	for _, op := range []string{"DeactivateEventSource", "DeactivateEventSource", "ActivateEventSource", "ActivateEventSource"} {
 		response := call(t, p, op, name)
 		require.Equal(t, 200, response.StatusCode)
@@ -86,7 +86,7 @@ func TestPartnerEventsAdmissionAndDelivery(t *testing.T) {
 	const source = "aws.partner/devcloud/delivery"
 	require.Equal(t, 200, call(t, p, "CreatePartnerEventSource", `{"Name":"`+source+`","Account":"000000000000"}`).StatusCode)
 	require.Equal(t, 200, call(t, p, "CreateEventBus", `{"Name":"`+source+`","EventSourceName":"`+source+`"}`).StatusCode)
-	require.Equal(t, 200, call(t, p, "PutRule", `{"Name":"send","EventBusName":"`+source+`"}`).StatusCode)
+	require.Equal(t, 200, call(t, p, "PutRule", `{"Name":"send","EventBusName":"`+source+`","EventPattern":"{\"account\":[\"000000000000\"]}"}`).StatusCode)
 	require.Equal(t, 200, call(t, p, "PutTargets", `{"Rule":"send","EventBusName":"`+source+`","Targets":[{"Id":"queue","Arn":"arn:aws:sqs:us-east-1:000000000000:queue"}]}`).StatusCode)
 	detail := `{"text":"한글 + payload & key=value %20\nsecond line"}`
 	body, _ := json.Marshal(map[string]any{"Entries": []any{map[string]any{"Source": source, "DetailType": "demo", "Detail": detail}, map[string]any{"Source": "aws.partner/devcloud/missing", "DetailType": "demo", "Detail": detail}, map[string]any{"Source": source, "DetailType": "demo", "Detail": "bad"}}})
@@ -101,9 +101,15 @@ func TestPartnerEventsAdmissionAndDelivery(t *testing.T) {
 	case payload := <-delivered:
 		var request map[string]any
 		require.NoError(t, json.Unmarshal(payload, &request))
-		var event map[string]any
+		var event struct {
+			ID     string
+			Source string
+			Detail json.RawMessage
+		}
 		require.NoError(t, json.Unmarshal([]byte(request["MessageBody"].(string)), &event))
-		require.JSONEq(t, detail, event["Detail"].(string))
+		require.Equal(t, entries[0].(map[string]any)["EventId"], event.ID)
+		require.Equal(t, source, event.Source)
+		require.JSONEq(t, detail, string(event.Detail))
 	case <-time.After(2 * time.Second):
 		t.Fatal("partner event was not delivered")
 	}
