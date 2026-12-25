@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'DevCloud starts again after it is killed during a database upgrade.'
-custom:
-  Issue: 233

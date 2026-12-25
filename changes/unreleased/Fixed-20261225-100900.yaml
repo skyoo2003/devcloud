@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'A deeply nested CBOR request no longer ends the process.'
-custom:
-  Issue: 234
