@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 keeps a bucket that still has objects and returns 409 `BucketNotEmpty`. Writes to a missing bucket return 404 `NoSuchBucket` instead of succeeding.'
+custom:
+  Issue: 231

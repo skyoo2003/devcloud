@@ -657,3 +657,61 @@ func TestS3Provider_UnhandledPutBucketSubresourceDeclines(t *testing.T) {
 	assert.Nil(t, resp)
 	assert.ErrorIs(t, err, plugin.ErrUnhandledOp)
 }
+
+func TestS3Provider_DeleteBucketKeepsANonEmptyBucket(t *testing.T) {
+	p := newTestProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+	do := func(method, target, body string) *plugin.Response {
+		t.Helper()
+		resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest(method, target, strings.NewReader(body)))
+		require.NoError(t, err)
+		return resp
+	}
+	require.Equal(t, 200, do("PUT", "/b", "").StatusCode)
+	require.Equal(t, 200, do("PUT", "/b/k", "data").StatusCode)
+
+	resp := do("DELETE", "/b", "")
+	assert.Equal(t, 409, resp.StatusCode)
+	assert.Contains(t, string(resp.Body), "BucketNotEmpty")
+	assert.Equal(t, "data", string(do("GET", "/b/k", "").Body))
+
+	require.Equal(t, 204, do("DELETE", "/b/k", "").StatusCode)
+	assert.Equal(t, 204, do("DELETE", "/b", "").StatusCode)
+	assert.Equal(t, 404, do("DELETE", "/b", "").StatusCode)
+}
+
+func TestS3Provider_WritesNeedABucket(t *testing.T) {
+	p := newTestProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+	do := func(method, target, body, copySource string) *plugin.Response {
+		t.Helper()
+		req := httptest.NewRequest(method, target, strings.NewReader(body))
+		if copySource != "" {
+			req.Header.Set("X-Amz-Copy-Source", copySource)
+		}
+		resp, err := p.HandleRequest(context.Background(), "", req)
+		require.NoError(t, err)
+		return resp
+	}
+	require.Equal(t, 200, do("PUT", "/b", "", "").StatusCode)
+	require.Equal(t, 200, do("PUT", "/b/k", "data", "").StatusCode)
+
+	for name, resp := range map[string]*plugin.Response{
+		"put":              do("PUT", "/missing/k", "data", ""),
+		"copy":             do("PUT", "/missing/k", "", "/b/k"),
+		"create multipart": do("POST", "/missing/k?uploads", "", ""),
+	} {
+		assert.Equal(t, 404, resp.StatusCode, name)
+		assert.Contains(t, string(resp.Body), "NoSuchBucket", name)
+	}
+
+	// The bucket can also go away while an upload is open.
+	var upload initiateMultipartUploadResult
+	require.NoError(t, xml.Unmarshal(do("POST", "/b/m?uploads", "", "").Body, &upload))
+	require.Equal(t, 200, do("PUT", "/b/m?partNumber=1&uploadId="+upload.UploadID, "part", "").StatusCode)
+	require.Equal(t, 204, do("DELETE", "/b/k", "", "").StatusCode)
+	require.Equal(t, 204, do("DELETE", "/b", "", "").StatusCode)
+	resp := do("POST", "/b/m?uploadId="+upload.UploadID, "<CompleteMultipartUpload><Part><PartNumber>1</PartNumber></Part></CompleteMultipartUpload>", "")
+	assert.Equal(t, 404, resp.StatusCode)
+	assert.Contains(t, string(resp.Body), "NoSuchBucket")
+}

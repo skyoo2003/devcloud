@@ -133,8 +133,13 @@ func (c *deferredConnector) prepare() error {
 // synchronous is per-connection too. With WAL, NORMAL syncs at checkpoints
 // rather than on every commit: a crash of DevCloud loses nothing, a power
 // failure can undo the last commits, and neither corrupts the file.
+//
+// _txlock=immediate takes the write lock when a transaction begins. A deferred
+// transaction that has read fails at its first write if another connection
+// wrote meanwhile, and busy_timeout does not cover that error. The driver
+// leaves read-only transactions deferred.
 func dsn(dbPath string) string {
-	return dbPath + "?_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)"
+	return dbPath + "?_pragma=busy_timeout(5000)&_pragma=synchronous(NORMAL)&_txlock=immediate"
 }
 
 // maxIdleConns replaces the 2 that database/sql keeps by default, with which a
