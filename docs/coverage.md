@@ -17,11 +17,11 @@ denominators, because [routing and depth are two targets](#the-target):
 
 | Tier | Serving target | All registered |
 |---|---|---|
-| `hand-verified` | 4,700 | 4,731 |
+| `hand-verified` | 4,688 | 4,719 |
 | `auto-crud` | 8,438 | 16,135 |
-| `unimplemented` | 301 | 541 |
+| `unimplemented` | 313 | 553 |
 | **total known** | **13,439** | **21,407** |
-| **hand-verified share** | **35.0%** | **22.1%** |
+| **hand-verified share** | **34.9%** | **22.0%** |
 
 The **serving target** column is the depth promise: every registered service
 except the 257 the [demand study](demand.md) found too little demand for. The **all

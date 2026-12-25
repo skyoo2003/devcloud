@@ -25,7 +25,7 @@ curl -s 'localhost:4747/devcloud/api/fidelity?service=s3'
 |-------|----------|-------|
 | Core | S3, SQS, DynamoDB, Lambda, IAM, STS | Hand-written throughout; deepest SDK coverage |
 | Integration | SNS, EventBridge, CloudWatch, CloudWatch Logs, KMS, Secrets Manager, SSM, ECR, CloudFormation | Hand-written common operations plus cross-service event routing |
-| Extended | EC2, ECS, EKS, Route53, ACM, RDS, Kinesis, Firehose, Step Functions, Bedrock, and long-tail services | Common operations hand-written; long tail is engine-served or declines cleanly |
+| Extended | EC2, ECS, EKS, Route53, ACM, RDS, Kinesis, Firehose, Step Functions, Bedrock, and long-tail services | Common operations hand-written; long tail is engine-served or declines cleanly. [Step Functions](services/stepfunctions.md) stores state machines but does not run them |
 
 The `tier1` / `tier2` / `tier3` tokens accepted by `DEVCLOUD_SERVICES` represent startup convenience sets, not depth tiers. See [configuration.md](configuration.md#devcloud_services) for details.
 

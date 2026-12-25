@@ -200,16 +200,6 @@ func (s *Store) DeleteStateMachine(arn string) error {
 
 // ---- Execution ----
 
-func (s *Store) CreateExecution(ex *Execution) error {
-	_, err := s.store.DB().Exec(
-		`INSERT INTO executions (arn, name, state_machine, status, input, output, start_date, stop_date)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-		ex.ARN, ex.Name, ex.StateMachine, ex.Status, ex.Input, ex.Output,
-		ex.StartDate.Unix(), ex.StopDate.Unix(),
-	)
-	return err
-}
-
 func (s *Store) GetExecution(arn string) (*Execution, error) {
 	row := s.store.DB().QueryRow(
 		`SELECT arn, name, state_machine, status, input, output, start_date, stop_date
@@ -240,21 +230,6 @@ func (s *Store) ListExecutions(stateMachineARN, statusFilter string) ([]Executio
 		execs = append(execs, *ex)
 	}
 	return execs, rows.Err()
-}
-
-func (s *Store) UpdateExecutionStatus(arn, status string, stopDate time.Time) error {
-	res, err := s.store.DB().Exec(
-		`UPDATE executions SET status = ?, stop_date = ? WHERE arn = ?`,
-		status, stopDate.Unix(), arn,
-	)
-	if err != nil {
-		return err
-	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		return errExecutionNotFound
-	}
-	return nil
 }
 
 // ---- Activity ----

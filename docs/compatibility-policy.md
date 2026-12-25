@@ -112,6 +112,10 @@ before a release publishes, so breaking an assertion fails the build rather than
 review discipline. Anything the suite does not assert rests on nothing but intent. Widening the
 promise means adding or strengthening assertions, and such contributions are welcome.
 
+**One exception, after v1.6.0.** The suite asserted that Step Functions `StartExecution` returns an
+`executionArn`. Nothing ran behind it, so the operation now
+[fails](services/stepfunctions.md#upgrading-from-v160) instead of reporting a false success.
+
 ## Not guaranteed
 
 Depending on any of the following will break, and breaking it is **not** a major-version event.

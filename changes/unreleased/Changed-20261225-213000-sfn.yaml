@@ -1,0 +1,4 @@
+kind: Changed
+body: 'Step Functions executions now fail with NotImplemented instead of a false SUCCEEDED, which breaks tests that relied on it. Invalid definitions are rejected with InvalidDefinition.'
+custom:
+  Issue: 0
