@@ -215,6 +215,34 @@ func receive(t *testing.T, got chan [2]string, n int) map[string]string {
 	return messages
 }
 
+func TestTargetMessageGroupReachesFIFOQueue(t *testing.T) {
+	p := newTestProvider(t)
+	groups := make(chan any, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		var request map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&request)
+		groups <- request["MessageGroupId"]
+	}))
+	t.Cleanup(server.Close)
+	address, err := url.Parse(server.URL)
+	require.NoError(t, err)
+	p.serverPort, err = strconv.Atoi(address.Port())
+	require.NoError(t, err)
+
+	parameters := map[string]any{"MessageGroupId": "orders"}
+	putRule(t, p, "q.fifo", `{"source":["app"]}`, map[string]any{"SqsParameters": parameters})
+	_, result := callJSON(t, p, "ListTargetsByRule", map[string]any{"Rule": "q.fifo"})
+	require.Equal(t, parameters, result["Targets"].([]any)[0].(map[string]any)["SqsParameters"])
+
+	callJSON(t, p, "PutEvents", map[string]any{"Entries": []any{map[string]any{"Source": "app", "DetailType": "Order", "Detail": "{}"}}})
+	select {
+	case group := <-groups:
+		require.Equal(t, "orders", group)
+	case <-time.After(2 * time.Second):
+		t.Fatal("nothing delivered")
+	}
+}
+
 func putRule(t *testing.T, p *Provider, name, pattern string, target map[string]any) {
 	t.Helper()
 	status, result := callJSON(t, p, "PutRule", map[string]any{"Name": name, "EventPattern": pattern})
