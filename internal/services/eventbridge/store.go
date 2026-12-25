@@ -90,6 +90,7 @@ var migrations = []sqlite.Migration{
 	{Version: 1002, SQL: `
 		ALTER TABLE targets ADD COLUMN input TEXT NOT NULL DEFAULT '';
 		ALTER TABLE targets ADD COLUMN input_transformer TEXT NOT NULL DEFAULT 'null';
+		ALTER TABLE targets ADD COLUMN message_group_id TEXT NOT NULL DEFAULT '';
 		-- v1.6.0 kept the ARN when EventBusName was one; rules are now looked up by bus name.
 		UPDATE OR IGNORE rules SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:event-bus/%';
 		UPDATE OR IGNORE targets SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:event-bus/%';
@@ -120,6 +121,7 @@ type Target struct {
 	Input            string
 	InputPath        string
 	InputTransformer *inputTransformer
+	MessageGroupID   string
 }
 
 type EBStore struct {
@@ -412,9 +414,9 @@ func (s *EBStore) PutTargets(ruleName, busName, accountID string, targets []Targ
 			return err
 		}
 		_, err = s.store.DB().Exec(
-			`INSERT INTO targets (rule_name, bus_name, target_id, arn, account_id, input_path, input, input_transformer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-			 ON CONFLICT(rule_name, bus_name, target_id, account_id) DO UPDATE SET arn = excluded.arn, input_path = excluded.input_path, input = excluded.input, input_transformer = excluded.input_transformer`,
-			ruleName, busName, t.TargetID, t.ARN, accountID, t.InputPath, t.Input, string(transformer),
+			`INSERT INTO targets (rule_name, bus_name, target_id, arn, account_id, input_path, input, input_transformer, message_group_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+			 ON CONFLICT(rule_name, bus_name, target_id, account_id) DO UPDATE SET arn = excluded.arn, input_path = excluded.input_path, input = excluded.input, input_transformer = excluded.input_transformer, message_group_id = excluded.message_group_id`,
+			ruleName, busName, t.TargetID, t.ARN, accountID, t.InputPath, t.Input, string(transformer), t.MessageGroupID,
 		)
 		if err != nil {
 			return err
@@ -435,7 +437,7 @@ func (s *EBStore) RemoveTargets(ruleName, busName, accountID string, targetIDs [
 
 func (s *EBStore) ListTargetsByRule(ruleName, busName, accountID string) ([]Target, error) {
 	rows, err := s.store.DB().Query(
-		`SELECT rule_name, bus_name, target_id, arn, account_id, input_path, input, input_transformer FROM targets WHERE rule_name = ? AND bus_name = ? AND account_id = ?`,
+		`SELECT rule_name, bus_name, target_id, arn, account_id, input_path, input, input_transformer, message_group_id FROM targets WHERE rule_name = ? AND bus_name = ? AND account_id = ?`,
 		ruleName, busName, accountID,
 	)
 	if err != nil {
@@ -446,7 +448,7 @@ func (s *EBStore) ListTargetsByRule(ruleName, busName, accountID string) ([]Targ
 	for rows.Next() {
 		var t Target
 		var transformer []byte
-		if err := rows.Scan(&t.RuleName, &t.BusName, &t.TargetID, &t.ARN, &t.AccountID, &t.InputPath, &t.Input, &transformer); err != nil {
+		if err := rows.Scan(&t.RuleName, &t.BusName, &t.TargetID, &t.ARN, &t.AccountID, &t.InputPath, &t.Input, &transformer, &t.MessageGroupID); err != nil {
 			return nil, err
 		}
 		if err := json.Unmarshal(transformer, &t.InputTransformer); err != nil {

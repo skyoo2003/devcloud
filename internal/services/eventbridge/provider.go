@@ -299,14 +299,17 @@ func (p *Provider) putTargets(params map[string]any) (*plugin.Response, error) {
 			arn, _ := m["Arn"].(string)
 			input, _ := m["Input"].(string)
 			inputPath, _ := m["InputPath"].(string)
+			sqsParameters, _ := m["SqsParameters"].(map[string]any)
+			messageGroupID, _ := sqsParameters["MessageGroupId"].(string)
 			target := Target{
-				RuleName:  ruleName,
-				BusName:   busName,
-				TargetID:  id,
-				ARN:       arn,
-				AccountID: defaultAccountID,
-				Input:     input,
-				InputPath: inputPath,
+				RuleName:       ruleName,
+				BusName:        busName,
+				TargetID:       id,
+				ARN:            arn,
+				AccountID:      defaultAccountID,
+				Input:          input,
+				InputPath:      inputPath,
+				MessageGroupID: messageGroupID,
 			}
 			if raw, err := json.Marshal(m["InputTransformer"]); err != nil || json.Unmarshal(raw, &target.InputTransformer) != nil {
 				return ebError("ValidationException", "InputTransformer is not valid for target "+id+".", http.StatusBadRequest), nil
@@ -360,6 +363,9 @@ func (p *Provider) listTargetsByRule(params map[string]any) (*plugin.Response, e
 		}
 		if t.InputTransformer != nil {
 			item["InputTransformer"] = t.InputTransformer
+		}
+		if t.MessageGroupID != "" {
+			item["SqsParameters"] = map[string]string{"MessageGroupId": t.MessageGroupID}
 		}
 		list = append(list, item)
 	}
@@ -442,13 +448,13 @@ func (p *Provider) putEvents(params map[string]any) (*plugin.Response, error) {
 	})
 }
 
-// dispatchToTarget sends an event to the given target ARN via internal HTTP.
-func (p *Provider) dispatchToTarget(targetARN string, eventJSON []byte) {
-	if err := p.deliverTarget(targetARN, eventJSON); err != nil {
-		slog.Warn("EventBridge target delivery failed", "target", targetARN, "error", err)
+// dispatchToTarget sends an event to the given target via internal HTTP.
+func (p *Provider) dispatchToTarget(t Target, eventJSON []byte) {
+	if err := p.deliverTarget(t, eventJSON); err != nil {
+		slog.Warn("EventBridge target delivery failed", "target", t.ARN, "error", err)
 	}
 }
-func (p *Provider) deliverTarget(targetARN string, eventJSON []byte) error {
+func (p *Provider) deliverTarget(t Target, eventJSON []byte) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	endpoint := fmt.Sprintf("http://localhost:%d/", p.serverPort)
@@ -456,16 +462,20 @@ func (p *Provider) deliverTarget(targetARN string, eventJSON []byte) error {
 	target := ""
 	wantStatus := http.StatusOK
 	var body []byte
-	parts := strings.Split(targetARN, ":")
+	parts := strings.Split(t.ARN, ":")
 	if len(parts) < 6 || parts[4] != defaultAccountID {
 		return fmt.Errorf("invalid or unsupported target ARN")
 	}
 	switch parts[2] {
 	case "sqs":
-		body, _ = json.Marshal(map[string]any{"QueueUrl": fmt.Sprintf("http://localhost:%d/%s/%s", p.serverPort, parts[4], parts[5]), "MessageBody": string(eventJSON)})
+		message := map[string]any{"QueueUrl": fmt.Sprintf("http://localhost:%d/%s/%s", p.serverPort, parts[4], parts[5]), "MessageBody": string(eventJSON)}
+		if t.MessageGroupID != "" {
+			message["MessageGroupId"] = t.MessageGroupID
+		}
+		body, _ = json.Marshal(message)
 		target = "AmazonSQS.SendMessage"
 	case "sns":
-		body = []byte(url.Values{"Action": {"Publish"}, "TopicArn": {targetARN}, "Message": {string(eventJSON)}}.Encode())
+		body = []byte(url.Values{"Action": {"Publish"}, "TopicArn": {t.ARN}, "Message": {string(eventJSON)}}.Encode())
 		contentType = "application/x-www-form-urlencoded"
 	case "lambda":
 		if len(parts) < 7 || parts[5] != "function" {

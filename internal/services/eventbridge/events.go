@@ -90,7 +90,7 @@ func (p *Provider) enqueueEvent(busName string, e event) error {
 		return err
 	}
 	type delivery struct {
-		arn     string
+		target  Target
 		payload string
 	}
 	var deliveries []delivery
@@ -105,14 +105,14 @@ func (p *Provider) enqueueEvent(busName string, e event) error {
 				slog.Warn("EventBridge target input failed", "rule", rule.Name, "target", target.ARN, "error", err)
 				continue
 			}
-			deliveries = append(deliveries, delivery{target.ARN, payload})
+			deliveries = append(deliveries, delivery{target, payload})
 		}
 	}
 	if len(deliveries) > 0 && p.serverPort <= 0 {
 		return errors.New("local delivery endpoint is unavailable")
 	}
 	for _, d := range deliveries {
-		go p.dispatchToTarget(d.arn, []byte(d.payload))
+		go p.dispatchToTarget(d.target, []byte(d.payload))
 	}
 	return nil
 }

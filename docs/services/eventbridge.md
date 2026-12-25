@@ -44,6 +44,9 @@ support dot notation, array indices and `*`. A template variable whose path is n
 in the event becomes an empty string. If `InputPath` is not in the event, nothing
 is delivered and the server logs a warning.
 
+A FIFO queue target needs `SqsParameters.MessageGroupId`, and the queue needs
+`ContentBasedDeduplication`, as on AWS.
+
 An entry without Source, DetailType or Detail fails with `InvalidArgument`, and one
 whose Detail is not a JSON object fails with `MalformedDetail`. The other entries of
 the request are still sent, and the response keeps the order of the request.
