@@ -161,6 +161,22 @@ func (fs *FileStore) ReadObject(meta ObjectMeta) ([]byte, error) {
 	return os.ReadFile(path)
 }
 
+// ReadObjectRange returns length bytes of the object from start.
+func (fs *FileStore) ReadObjectRange(meta ObjectMeta, start, length int64) ([]byte, error) {
+	path, err := fs.objectFile(meta)
+	if err != nil {
+		return nil, err
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	data := make([]byte, length)
+	_, err = f.ReadAt(data, start)
+	return data, err
+}
+
 // WriteObject copies r to a new file and returns its name. The bytes belong to
 // no object until a metadata row with that name is committed.
 func (fs *FileStore) WriteObject(r io.Reader) (string, error) {

@@ -240,7 +240,7 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 		if uploadID := q.Get("uploadId"); uploadID != "" {
 			return p.listParts(ctx, bucket, key, uploadID)
 		}
-		return p.getObject(ctx, bucket, key)
+		return p.readObject(ctx, bucket, key, req)
 
 	case http.MethodPut:
 		if bucket == "" {
@@ -293,7 +293,7 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 			return p.uploadPart(ctx, bucket, key, uploadID, partNumberStr, req)
 		}
 		if copySource := req.Header.Get("X-Amz-Copy-Source"); copySource != "" {
-			return p.copyObject(ctx, bucket, key, copySource)
+			return p.copyObject(ctx, bucket, key, copySource, req.Header)
 		}
 		return p.putObject(ctx, bucket, key, req)
 
@@ -327,7 +327,7 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 		if key == "" {
 			return p.headBucket(ctx, bucket)
 		}
-		return p.headObject(ctx, bucket, key)
+		return p.readObject(ctx, bucket, key, req)
 
 	case http.MethodPost:
 		if bucket != "" && key != "" {
@@ -748,7 +748,7 @@ func (p *S3Provider) headBucket(_ context.Context, bucket string) (*plugin.Respo
 	return &plugin.Response{StatusCode: http.StatusNotFound}, nil
 }
 
-func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySource string) (*plugin.Response, error) {
+func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySource string, headers http.Header) (*plugin.Response, error) {
 	// copySource is "/<bucket>/<key>" or "<bucket>/<key>"
 	copySource = strings.TrimPrefix(copySource, "/")
 	idx := strings.IndexByte(copySource, '/')
@@ -766,6 +766,9 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 		}
 		return nil, err
 	}
+	if response := copyPartConditions(headers, srcMeta); response != nil {
+		return response, nil
+	}
 	data, err := p.fileStore.ReadObject(*srcMeta)
 	if err != nil {
 		return nil, err
@@ -782,7 +785,7 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 		AccountID:    defaultAccountID,
 		LastModified: now,
 	}
-	if err := p.storeObjectWithMetadata(destMeta, data); err != nil {
+	if err := p.storeObjectWithMetadata(destMeta, data, headers); err != nil {
 		return responseForS3Error(err)
 	}
 
@@ -802,7 +805,7 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 	}
 
 	sum := md5.Sum(data)
-	etag := fmt.Sprintf("%x", sum)
+	etag := fmt.Sprintf("\"%x\"", sum)
 
 	contentType := req.Header.Get("Content-Type")
 	if contentType == "" {
@@ -818,7 +821,7 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 		AccountID:    defaultAccountID,
 		LastModified: time.Now(),
 	}
-	if err := p.storeObjectWithMetadata(meta, data); err != nil {
+	if err := p.storeObjectWithMetadata(meta, data, req.Header); err != nil {
 		return responseForS3Error(err)
 	}
 
@@ -830,7 +833,9 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 	}, nil
 }
 
-func (p *S3Provider) getObject(_ context.Context, bucket, key string) (*plugin.Response, error) {
+// readObject serves GetObject and HeadObject. A HEAD response has the headers of
+// the GET, without the body.
+func (p *S3Provider) readObject(_ context.Context, bucket, key string, req *http.Request) (*plugin.Response, error) {
 	meta, err := p.metaStore.GetObjectMeta(bucket, key, defaultAccountID)
 	if err != nil {
 		if errors.Is(err, ErrObjectNotFound) {
@@ -839,51 +844,52 @@ func (p *S3Provider) getObject(_ context.Context, bucket, key string) (*plugin.R
 		return nil, err
 	}
 
-	data, err := p.fileStore.ReadObject(*meta)
-	if err != nil {
-		return nil, err
-	}
-
-	headers := map[string]string{
-		"ETag":          meta.ETag,
-		"Last-Modified": meta.LastModified.UTC().Format(time.RFC1123),
-	}
-	if status, expiresAt, err := p.metaStore.GetObjectRestore(bucket, key, defaultAccountID); err == nil && status != "" {
-		headers["x-amz-restore"] = fmt.Sprintf(`%s, expiry-date="%s"`, status, expiresAt.UTC().Format(time.RFC1123))
-	}
-
-	return &plugin.Response{
-		StatusCode:  http.StatusOK,
-		ContentType: meta.ContentType,
-		Body:        data,
-		Headers:     headers,
-	}, nil
-}
-
-func (p *S3Provider) headObject(_ context.Context, bucket, key string) (*plugin.Response, error) {
-	meta, err := p.metaStore.GetObjectMeta(bucket, key, defaultAccountID)
-	if err != nil {
-		if errors.Is(err, ErrObjectNotFound) {
-			return xmlError("NoSuchKey", fmt.Sprintf("key %q not found", key), http.StatusNotFound), nil
-		}
-		return nil, err
-	}
-
-	info, err := p.metaStore.GetDirectoryBucket(bucket, defaultAccountID)
-	if err != nil && !errors.Is(err, ErrBucketNotFound) {
-		return nil, err
-	}
 	response := &plugin.Response{
 		StatusCode:  http.StatusOK,
 		ContentType: meta.ContentType,
 		Headers: map[string]string{
-			"ETag":           meta.ETag,
-			"Last-Modified":  meta.LastModified.UTC().Format(time.RFC1123),
-			"Content-Length": fmt.Sprintf("%d", meta.Size),
+			"Accept-Ranges": "bytes",
+			"ETag":          meta.ETag,
+			"Last-Modified": meta.LastModified.UTC().Format(http.TimeFormat),
 		},
 	}
+	switch readCondition(req.Header, meta) {
+	case http.StatusPreconditionFailed:
+		return xmlError("PreconditionFailed", "At least one of the preconditions you specified did not hold.", http.StatusPreconditionFailed), nil
+	case http.StatusNotModified:
+		response.StatusCode = http.StatusNotModified
+		return response, nil
+	}
+
+	// shortcut: the parts of a completed upload are not recorded, so every object
+	// has one part, record them if a client needs to download by part number.
+	if part := req.URL.Query().Get("partNumber"); part != "" && part != "1" {
+		return xmlError("InvalidPartNumber", "The requested partnumber is not satisfiable", http.StatusRequestedRangeNotSatisfiable), nil
+	}
+	rangeHeader := req.Header.Get("Range")
+	if v := req.Header.Get("If-Range"); v != "" && v != meta.ETag && v != response.Headers["Last-Modified"] {
+		rangeHeader = ""
+	}
+	start, length, partial, err := byteRange(rangeHeader, meta.Size)
+	if err != nil {
+		return responseForS3Error(err)
+	}
+	if partial {
+		response.StatusCode = http.StatusPartialContent
+		response.Headers["Content-Range"] = fmt.Sprintf("bytes %d-%d/%d", start, start+length-1, meta.Size)
+	}
+	response.Headers["Content-Length"] = strconv.FormatInt(length, 10)
 	if status, expiresAt, err := p.metaStore.GetObjectRestore(bucket, key, defaultAccountID); err == nil && status != "" {
 		response.Headers["x-amz-restore"] = fmt.Sprintf(`%s, expiry-date="%s"`, status, expiresAt.UTC().Format(time.RFC1123))
+	}
+
+	if req.Method == http.MethodGet {
+		response.Body, err = p.fileStore.ReadObjectRange(*meta, start, length)
+		return response, err
+	}
+	info, err := p.metaStore.GetDirectoryBucket(bucket, defaultAccountID)
+	if err != nil && !errors.Is(err, ErrBucketNotFound) {
+		return nil, err
 	}
 	if info != nil {
 		response.Headers["x-amz-storage-class"] = "EXPRESS_ONEZONE"
@@ -1148,7 +1154,7 @@ func (p *S3Provider) completeMultipartUpload(_ context.Context, bucket, key, upl
 		AccountID:    defaultAccountID,
 		LastModified: time.Now(),
 	}
-	if err := p.storeObjectWithMetadata(meta, finalData); err != nil {
+	if err := p.storeObjectWithMetadata(meta, finalData, req.Header); err != nil {
 		return responseForS3Error(err)
 	}
 
