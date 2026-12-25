@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'S3 honours `Range` and conditional headers: large downloads are no longer corrupted, and a conditional write no longer overwrites. ETags are always quoted.'
 custom:
-  Issue: "0"
+  Issue: 240
