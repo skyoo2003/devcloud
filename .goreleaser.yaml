@@ -61,11 +61,14 @@ checksum:
   algorithm: sha256
   name_template: 'CHECKSUMS'
 
-# Publishes Formula/devcloud.rb to the tap repo named by HOMEBREW_TAP_OWNER and
+# Publishes Casks/devcloud.rb to the tap repo named by HOMEBREW_TAP_OWNER and
 # HOMEBREW_TAP_REPO (set in .github/workflows/release.yml). The token comes from
 # a GitHub App installed only on that repository: the job's own GITHUB_TOKEN
 # cannot write to another repo.
-brews:
+#
+# A cask rather than a formula because GoReleaser deprecated `brews`. The tap
+# needs a one-time migration after the first cask release; see RELEASE.md.
+homebrew_casks:
 - ids:
   - devcloud
   repository:
@@ -75,12 +78,16 @@ brews:
   homepage: "https://github.com/{{ .Env.GITHUB_REPOSITORY_OWNER }}/{{ .ProjectName }}"
   description: "Local development companion for cloud-native apps"
   license: "Apache-2.0"
-  install: |
-    bin.install "devcloud"
-  # devcloud is a long-running server with no subcommands, so the test only
-  # asserts the flag usage text -- starting it would hang the test.
-  test: |
-    assert_match "-config", shell_output("#{bin}/devcloud -h 2>&1")
+  # Nothing signs or notarizes these binaries, so Gatekeeper blocks the first
+  # run unless the quarantine attribute is stripped.
+  # The backticks hand {{staged_path}} to Homebrew. GoReleaser would expand it
+  # as its own template.
+  hooks:
+    post:
+      install_steps: |
+        on_macos do
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ `{{staged_path}}` }}/devcloud"]
+        end
 
 dockers_v2:
 - images:

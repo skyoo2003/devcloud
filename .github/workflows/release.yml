@@ -54,7 +54,7 @@ jobs:
         fi
 
   # CI triggers on a tag push too, but the two workflows race — nothing stops
-  # GoReleaser from publishing binaries, images and a Homebrew formula off a red
+  # GoReleaser from publishing binaries, images and a Homebrew cask off a red
   # commit. These three jobs are what make the tag wait, and they mirror the
   # checks in ci.yml rather than trusting that CI got there first.
   test:
@@ -250,8 +250,9 @@ jobs:
         registry: ghcr.io
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
-    # Short-lived token scoped to the tap repository only, for the brews
-    # section. Skipped on a dry run, where GoReleaser never publishes it.
+    # Short-lived token scoped to the tap repository only, for the
+    # homebrew_casks section. Skipped on a dry run, where GoReleaser never
+    # publishes it.
     - name: Mint a Homebrew tap token
       id: tap_token
       if: ${{ github.event.inputs.dry_run != 'true' }}
