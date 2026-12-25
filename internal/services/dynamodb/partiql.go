@@ -4,8 +4,10 @@ package dynamodb
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
@@ -283,42 +285,114 @@ func (p *DynamoDBProvider) executeInsert(stmt string, params []*AttributeValue) 
 	return []Item{item}, nil
 }
 
+var updateStatement = regexp.MustCompile(`(?is)^UPDATE\s+(\S+)\s+(.+)$`)
+
 func (p *DynamoDBProvider) executeUpdate(stmt string, params []*AttributeValue) ([]Item, error) {
-	upper := strings.ToUpper(stmt)
-	setIdx := strings.Index(upper, " SET ")
-	whereIdx := strings.Index(upper, " WHERE ")
-	if setIdx == -1 || whereIdx == -1 {
+	m := updateStatement.FindStringSubmatch(stmt)
+	if m == nil {
 		return nil, fmt.Errorf("invalid UPDATE syntax: missing SET or WHERE")
 	}
-
-	tableName := strings.Trim(strings.TrimSpace(stmt[6:setIdx]), "\"'` ")
-	setClause := strings.TrimSpace(stmt[setIdx+5 : whereIdx])
-	whereClause := strings.TrimSpace(stmt[whereIdx+7:])
-
-	keyMap, err := parseWhereKey(whereClause, params)
+	tableName := strings.Trim(m[1], "\"'`")
+	u, key, err := parseUpdateStatement(m[2], params)
 	if err != nil {
 		return nil, err
 	}
 
-	item, err := p.store.GetItem(tableName, keyMap)
-	if err != nil || item == nil {
-		item = &keyMap
-	}
-
-	setParts := strings.Split(setClause, ",")
-	for _, sp := range setParts {
-		pair := strings.SplitN(strings.TrimSpace(sp), "=", 2)
-		if len(pair) == 2 {
-			k := strings.Trim(strings.TrimSpace(pair[0]), "\"'` ")
-			v := strings.Trim(strings.TrimSpace(pair[1]), "\"'` ")
-			(*item)[k] = &AttributeValue{S: &v}
-		}
-	}
-
-	if err := p.store.PutItem(tableName, *item); err != nil {
+	prior, err := p.store.GetItem(tableName, key)
+	if err != nil && !errors.Is(err, ErrItemNotFound) {
 		return nil, err
 	}
-	return []Item{*item}, nil
+	item, err := p.applyUpdate(tableName, key, prior, u)
+	if err != nil {
+		return nil, err
+	}
+	if err := p.store.PutItem(tableName, item); err != nil {
+		return nil, err
+	}
+	return []Item{item}, nil
+}
+
+// parseUpdateStatement reads an UPDATE from its first SET or REMOVE on. The
+// WHERE clause gives the key as equalities joined by AND.
+func parseUpdateStatement(src string, params []*AttributeValue) (u *update, key Item, err error) {
+	x := newExprParams(nil, nil)
+	for _, v := range params {
+		if err := validateValue(v); err != nil {
+			return nil, nil, err
+		}
+	}
+	x.parse("UPDATE statement", src, func(p *exprParser) {
+		p.partiql, p.arguments, p.tokens = true, params, tokenize(src, partiQLTokens)
+		u = p.parseUpdate()
+		if !p.acceptWord("WHERE") {
+			p.unexpected()
+		}
+		key = Item{}
+		for {
+			name := p.name()
+			p.expect("=")
+			key[name] = p.constant()
+			if !p.acceptWord("AND") {
+				break
+			}
+		}
+		if len(p.arguments) > 0 {
+			p.fail("Number of parameters in request and statement don't match.")
+		}
+	})
+	return u, key, x.err
+}
+
+func (p *exprParser) atConstant() bool {
+	return p.partiql && (p.atWord("TRUE") || p.atWord("FALSE") || p.atWord("NULL"))
+}
+
+// constant reads a PartiQL value: a parameter, string, number, boolean, null or
+// list.
+func (p *exprParser) constant() *AttributeValue {
+	sign := ""
+	if p.accept("-") {
+		sign = "-"
+	}
+	if p.peek().kind == tokNumber {
+		n := sign + p.next().val
+		if _, err := canonicalNumber(n); err != nil {
+			p.fail("%s", err)
+		}
+		return &AttributeValue{N: &n}
+	}
+	yes, no := true, false
+	switch {
+	case sign != "":
+	case p.peek().kind == tokString:
+		s := p.next().val
+		return &AttributeValue{S: &s}
+	case p.peek().kind == tokPosition:
+		if len(p.arguments) == 0 {
+			p.fail("Number of parameters in request and statement don't match.")
+		}
+		p.pos++
+		v := p.arguments[0]
+		p.arguments = p.arguments[1:]
+		return v
+	case p.acceptWord("TRUE"):
+		return &AttributeValue{BOOL: &yes}
+	case p.acceptWord("FALSE"):
+		return &AttributeValue{BOOL: &no}
+	case p.acceptWord("NULL"):
+		return &AttributeValue{NULL: &yes}
+	case p.accept("["):
+		list := []*AttributeValue{}
+		for !p.accept("]") {
+			if len(list) > 0 {
+				p.expect(",")
+			}
+			list = append(list, p.constant())
+		}
+		return &AttributeValue{L: list}
+	}
+	p.unexpected()
+	return nil
 }
 
 func (p *DynamoDBProvider) executeDelete(stmt string, params []*AttributeValue) ([]Item, error) {

@@ -4,6 +4,9 @@ package dynamodb
 
 import (
 	"fmt"
+	"maps"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -14,607 +17,637 @@ import (
 type tokenKind int
 
 const (
-	tokIdent   tokenKind = iota // identifier or keyword: AND, OR, NOT, BETWEEN, IN, attribute names
-	tokValue                    // expression value placeholder like :val
-	tokNameRef                  // expression name reference like #n
-	tokOp                       // operator: =, <>, <, <=, >, >=
-	tokLParen                   // (
-	tokRParen                   // )
-	tokComma                    // ,
+	tokIdent    tokenKind = iota // attribute name, function name or keyword
+	tokValue                     // :val
+	tokNameRef                   // #name
+	tokNumber                    // list index, or a PartiQL number
+	tokSymbol                    // operator or punctuation
+	tokUnknown                   // a character that no expression can contain
+	tokString                    // 'text', PartiQL only
+	tokQuoted                    // "name", PartiQL only
+	tokPosition                  // ?, PartiQL only
 	tokEOF
 )
 
 type token struct {
-	kind tokenKind
-	val  string
+	kind       tokenKind
+	val        string
+	start, end int
 }
 
-type tokenizer struct {
-	input []rune
-	pos   int
-}
+var (
+	// The groups follow the order of the token kinds.
+	expressionTokens = regexp.MustCompile(`^(?:([A-Za-z][A-Za-z0-9_]*)|(:[A-Za-z0-9_]+)|(#[A-Za-z0-9_]+)|([0-9]+)|(<>|<=|>=|[=<>(),.\[\]+-])|(.))`)
+	partiQLTokens    = regexp.MustCompile(`^(?:([A-Za-z_][A-Za-z0-9_]*)|(:[A-Za-z0-9_]+)|(#[A-Za-z0-9_]+)|([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|(<>|<=|>=|[=<>(),.\[\]+-])|([^'"?])|('(?:[^']|'')*')|("(?:[^"]|"")*")|(\?))`)
+)
 
-func newTokenizer(s string) *tokenizer {
-	return &tokenizer{input: []rune(s)}
-}
-
-func (t *tokenizer) peek() rune {
-	if t.pos >= len(t.input) {
-		return 0
-	}
-	return t.input[t.pos]
-}
-
-func (t *tokenizer) skipWS() {
-	for t.pos < len(t.input) && unicode.IsSpace(t.input[t.pos]) {
-		t.pos++
-	}
-}
-
-func (t *tokenizer) nextToken() token {
-	t.skipWS()
-	if t.pos >= len(t.input) {
-		return token{kind: tokEOF}
-	}
-	r := t.peek()
-
-	// Value placeholder: :xxx
-	if r == ':' {
-		t.pos++
-		start := t.pos
-		for t.pos < len(t.input) && (unicode.IsLetter(t.input[t.pos]) || unicode.IsDigit(t.input[t.pos]) || t.input[t.pos] == '_') {
-			t.pos++
-		}
-		return token{kind: tokValue, val: ":" + string(t.input[start:t.pos])}
-	}
-
-	// Name reference: #xxx
-	if r == '#' {
-		t.pos++
-		start := t.pos
-		for t.pos < len(t.input) && (unicode.IsLetter(t.input[t.pos]) || unicode.IsDigit(t.input[t.pos]) || t.input[t.pos] == '_') {
-			t.pos++
-		}
-		return token{kind: tokNameRef, val: "#" + string(t.input[start:t.pos])}
-	}
-
-	// Operators
-	if r == '<' {
-		t.pos++
-		if t.pos < len(t.input) && t.input[t.pos] == '>' {
-			t.pos++
-			return token{kind: tokOp, val: "<>"}
-		}
-		if t.pos < len(t.input) && t.input[t.pos] == '=' {
-			t.pos++
-			return token{kind: tokOp, val: "<="}
-		}
-		return token{kind: tokOp, val: "<"}
-	}
-	if r == '>' {
-		t.pos++
-		if t.pos < len(t.input) && t.input[t.pos] == '=' {
-			t.pos++
-			return token{kind: tokOp, val: ">="}
-		}
-		return token{kind: tokOp, val: ">"}
-	}
-	if r == '=' {
-		t.pos++
-		return token{kind: tokOp, val: "="}
-	}
-	if r == '(' {
-		t.pos++
-		return token{kind: tokLParen, val: "("}
-	}
-	if r == ')' {
-		t.pos++
-		return token{kind: tokRParen, val: ")"}
-	}
-	if r == ',' {
-		t.pos++
-		return token{kind: tokComma, val: ","}
-	}
-
-	// Identifier (attribute name, function name, keyword)
-	if unicode.IsLetter(r) || r == '_' {
-		start := t.pos
-		for t.pos < len(t.input) && (unicode.IsLetter(t.input[t.pos]) || unicode.IsDigit(t.input[t.pos]) || t.input[t.pos] == '_' || t.input[t.pos] == '.') {
-			t.pos++
-		}
-		return token{kind: tokIdent, val: string(t.input[start:t.pos])}
-	}
-
-	// Unknown: skip
-	t.pos++
-	return token{kind: tokIdent, val: string(r)}
-}
-
-func (t *tokenizer) tokenizeAll() []token {
+func tokenize(src string, syntax *regexp.Regexp) []token {
 	var tokens []token
-	for {
-		tok := t.nextToken()
+	for pos := 0; ; {
+		pos += len(src[pos:]) - len(strings.TrimLeftFunc(src[pos:], unicode.IsSpace))
+		if pos == len(src) {
+			return append(tokens, token{tokEOF, "<EOF>", pos, pos})
+		}
+		tok := token{tokUnknown, src[pos : pos+1], pos, pos + 1}
+		if m := syntax.FindStringSubmatchIndex(src[pos:]); m != nil {
+			for kind := 0; 2*kind+2 < len(m); kind++ {
+				if m[2*kind+2] >= 0 {
+					tok = token{tokenKind(kind), src[pos : pos+m[1]], pos, pos + m[1]}
+				}
+			}
+		}
+		if tok.kind == tokString || tok.kind == tokQuoted {
+			quote := tok.val[:1]
+			tok.val = strings.ReplaceAll(tok.val[1:len(tok.val)-1], quote+quote, quote)
+		}
 		tokens = append(tokens, tok)
-		if tok.kind == tokEOF {
+		pos = tok.end
+	}
+}
+
+// ---- Request parameters ----
+
+// exprParams holds the placeholders of one request, which all its expressions
+// share, and the first error found while reading them.
+type exprParams struct {
+	names  map[string]string
+	values map[string]*AttributeValue
+	used   map[string]bool // a name starts with # and a value with :
+	err    error
+}
+
+func newExprParams(names map[string]string, values map[string]*AttributeValue) *exprParams {
+	x := &exprParams{names: names, values: values, used: map[string]bool{}}
+	for _, k := range slices.Sorted(maps.Keys(values)) {
+		if err := validateValue(values[k]); err != nil {
+			x.err = exprErrorf("ExpressionAttributeValues contains invalid value: %s for key %s", err, k)
 			break
 		}
 	}
-	return tokens
+	return x
 }
 
-// ---- Parser / Evaluator ----
+// exprError is an error in an expression, in the words DynamoDB uses.
+type exprError string
+
+func (e exprError) Error() string { return string(e) }
+
+func exprErrorf(format string, args ...any) error {
+	return exprError(fmt.Sprintf(format, args...))
+}
+
+// parse runs read over an expression. It does nothing for an empty expression
+// or after an error.
+func (x *exprParams) parse(kind, src string, read func(*exprParser)) {
+	if src == "" || x.err != nil {
+		return
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			e, ok := r.(exprError)
+			if !ok {
+				panic(r)
+			}
+			x.err = exprErrorf("Invalid %s: %s", kind, string(e))
+		}
+	}()
+	p := &exprParser{params: x, src: src, tokens: tokenize(src, expressionTokens)}
+	read(p)
+	p.expectEnd()
+}
+
+// condition returns nil for an empty expression.
+func (x *exprParams) condition(kind, src string) (c condition) {
+	x.parse(kind, src, func(p *exprParser) { c = p.parseOr() })
+	return c
+}
+
+// update returns an update that changes nothing for an empty expression.
+func (x *exprParams) update(src string) *update {
+	u := &update{}
+	x.parse("UpdateExpression", src, func(p *exprParser) { u = p.parseUpdate() })
+	return u
+}
+
+// projection returns no paths for an empty expression.
+func (x *exprParams) projection(src string) (paths []docPath) {
+	x.parse("ProjectionExpression", src, func(p *exprParser) {
+		for {
+			paths = append(paths, p.path())
+			if !p.accept(",") {
+				break
+			}
+		}
+		if err := checkDisjoint(paths); err != nil {
+			p.fail("%s", err)
+		}
+	})
+	return paths
+}
+
+// finish returns the first error, once every expression of the request is read.
+func (x *exprParams) finish() error {
+	if x.err != nil {
+		return x.err
+	}
+	if err := unused("ExpressionAttributeNames", x.names, x.used); err != nil {
+		return err
+	}
+	return unused("ExpressionAttributeValues", x.values, x.used)
+}
+
+func unused[V any](field string, given map[string]V, used map[string]bool) error {
+	var extra []string
+	for _, k := range slices.Sorted(maps.Keys(given)) {
+		if !used[k] {
+			extra = append(extra, k)
+		}
+	}
+	if extra == nil {
+		return nil
+	}
+	return exprErrorf("Value provided in %s unused in expressions: keys: {%s}", field, strings.Join(extra, ", "))
+}
+
+// ---- Parser ----
 
 type exprParser struct {
-	tokens  []token
-	pos     int
-	nameMap map[string]string
-	valMap  map[string]*AttributeValue
-	item    Item
+	params *exprParams
+	src    string
+	tokens []token
+	pos    int
+
+	updating  bool // size is only for conditions, the other functions only for updates
+	partiql   bool
+	arguments []*AttributeValue // values for each ? still to come
 }
 
-func (p *exprParser) peek() token {
-	if p.pos >= len(p.tokens) {
-		return token{kind: tokEOF}
-	}
-	return p.tokens[p.pos]
+// condition is a parsed condition or filter. A nil condition always holds.
+type condition func(Item) bool
+
+func (c condition) holds(item Item) bool { return c == nil || c(item) }
+
+// operand is a value, a document path or a function of them.
+type operand struct {
+	literal *AttributeValue // set only for a value
+	path    docPath         // set only for a document path
+	eval    func(Item) (*AttributeValue, error)
 }
 
-func (p *exprParser) consume() token {
-	t := p.tokens[p.pos]
-	p.pos++
-	return t
+// value returns nil if the item lacks the attribute. Only the operands of an
+// update can fail.
+func (o operand) value(item Item) *AttributeValue {
+	v, _ := o.eval(item)
+	return v
 }
 
-// peekUpperVal returns the upper-case string of the next token's value without consuming.
-func (p *exprParser) peekUpperVal() string {
-	return strings.ToUpper(p.peek().val)
+// fail stops the parse. exprParams.parse turns it into an error.
+func (p *exprParser) fail(format string, args ...any) {
+	panic(exprError(fmt.Sprintf(format, args...)))
 }
 
-// parseExpr is the top-level OR expression.
-func (p *exprParser) parseExpr() bool {
-	left := p.parseAnd()
-	for p.peekUpperVal() == "OR" {
-		p.consume()
-		right := p.parseAnd()
-		left = left || right
-	}
-	return left
+func (p *exprParser) unexpected() {
+	near := p.src[p.tokens[max(p.pos-1, 0)].start:p.tokens[min(p.pos+1, len(p.tokens)-1)].end]
+	p.fail("Syntax error; token: %q, near: %q", p.peek().val, near)
 }
 
-func (p *exprParser) parseAnd() bool {
-	left := p.parseNot()
-	for p.peekUpperVal() == "AND" {
-		p.consume()
-		right := p.parseNot()
-		left = left && right
-	}
-	return left
-}
+func (p *exprParser) peek() token { return p.tokens[p.pos] }
 
-func (p *exprParser) parseNot() bool {
-	if strings.ToUpper(p.peek().val) == "NOT" {
-		p.consume()
-		return !p.parsePrimary()
-	}
-	return p.parsePrimary()
-}
-
-func (p *exprParser) parsePrimary() bool {
+func (p *exprParser) next() token {
 	tok := p.peek()
-
-	// Parenthesized expression
-	if tok.kind == tokLParen {
-		p.consume()
-		val := p.parseExpr()
-		if p.peek().kind == tokRParen {
-			p.consume()
-		}
-		return val
+	if tok.kind != tokEOF {
+		p.pos++
 	}
-
-	// Function call: begins_with, contains, attribute_exists, attribute_not_exists, size
-	if tok.kind == tokIdent {
-		upper := strings.ToUpper(tok.val)
-		switch upper {
-		case "BEGINS_WITH":
-			p.consume()
-			return p.evalBeginsWithFunc()
-		case "CONTAINS":
-			p.consume()
-			return p.evalContainsFunc()
-		case "ATTRIBUTE_EXISTS":
-			p.consume()
-			return p.evalAttributeExistsFunc(true)
-		case "ATTRIBUTE_NOT_EXISTS":
-			p.consume()
-			return p.evalAttributeExistsFunc(false)
-		case "SIZE":
-			// size() can be used as LHS of comparison, fall through to comparison
-		}
-	}
-
-	// Comparison: lhs op rhs / BETWEEN / IN
-	return p.parseComparison()
+	return tok
 }
 
-// resolveAttrName resolves a token to a real attribute name.
-func (p *exprParser) resolveAttrName(tok token) string {
-	if tok.kind == tokNameRef {
-		if resolved, ok := p.nameMap[tok.val]; ok {
-			return resolved
-		}
-		return tok.val
+func (p *exprParser) accept(symbol string) bool {
+	if tok := p.peek(); tok.kind != tokSymbol || tok.val != symbol {
+		return false
 	}
+	p.pos++
+	return true
+}
+
+func (p *exprParser) expect(symbol string) {
+	if !p.accept(symbol) {
+		p.unexpected()
+	}
+}
+
+func (p *exprParser) expectEnd() {
+	if p.peek().kind != tokEOF {
+		p.unexpected()
+	}
+}
+
+func (p *exprParser) atWord(word string) bool {
+	return p.peek().kind == tokIdent && strings.EqualFold(p.peek().val, word)
+}
+
+func (p *exprParser) acceptWord(word string) bool {
+	if !p.atWord(word) {
+		return false
+	}
+	p.pos++
+	return true
+}
+
+// atFunction reports whether a name and an opening parenthesis come next.
+func (p *exprParser) atFunction() bool {
+	return p.peek().kind == tokIdent && p.tokens[p.pos+1].kind == tokSymbol && p.tokens[p.pos+1].val == "("
+}
+
+func (p *exprParser) name() string {
+	tok := p.peek()
+	switch tok.kind {
+	case tokIdent, tokQuoted:
+	case tokNameRef:
+		name, ok := p.params.names[tok.val]
+		if !ok {
+			p.fail("An expression attribute name used in the document path is not defined; attribute name: %s", tok.val)
+		}
+		p.params.used[tok.val] = true
+		tok.val = name
+	default:
+		p.unexpected()
+	}
+	p.pos++
 	return tok.val
 }
 
-// parsePathToken reads one path token (ident or name-ref).
-func (p *exprParser) parsePathToken() (string, bool) {
+func (p *exprParser) path() docPath {
+	path := docPath{{name: p.name()}}
+	for {
+		switch {
+		case p.accept("."):
+			path = append(path, pathPart{name: p.name()})
+		case p.accept("["):
+			index, err := strconv.Atoi(p.peek().val)
+			if p.peek().kind != tokNumber || err != nil {
+				p.unexpected()
+			}
+			p.pos++
+			p.expect("]")
+			path = append(path, pathPart{index: index, isIndex: true})
+		default:
+			return path
+		}
+	}
+}
+
+// literal reads a value: a placeholder, or a constant in PartiQL.
+func (p *exprParser) literal() operand {
+	var v *AttributeValue
 	tok := p.peek()
-	if tok.kind == tokIdent || tok.kind == tokNameRef {
-		p.consume()
-		return p.resolveAttrName(tok), true
+	switch {
+	case tok.kind == tokValue && !p.partiql:
+		if v = p.params.values[tok.val]; v == nil {
+			p.fail("An expression attribute value used in expression is not defined; attribute value: %s", tok.val)
+		}
+		p.params.used[tok.val] = true
+		p.pos++
+	case p.partiql:
+		v = p.constant()
+	default:
+		p.unexpected()
 	}
-	return "", false
+	return operand{literal: v, eval: func(Item) (*AttributeValue, error) { return v, nil }}
 }
 
-func (p *exprParser) evalBeginsWithFunc() bool {
-	if p.peek().kind != tokLParen {
-		return false
+// operand reads what an update or a comparison can use as a value.
+func (p *exprParser) operand() operand {
+	if p.atFunction() {
+		return p.function()
 	}
-	p.consume()
-	path, _ := p.parsePathToken()
-	if p.peek().kind == tokComma {
-		p.consume()
+	if kind := p.peek().kind; kind == tokIdent && !p.atConstant() || kind == tokNameRef || kind == tokQuoted {
+		path := p.path()
+		return operand{path: path, eval: func(item Item) (*AttributeValue, error) { return path.get(item), nil }}
 	}
-	valTok := p.consume() // value token
-	if p.peek().kind == tokRParen {
-		p.consume()
-	}
-	av := p.item[path]
-	if av == nil || av.S == nil {
-		return false
-	}
-	prefix := p.resolveValueTok(valTok)
-	if prefix != nil && prefix.S != nil {
-		return strings.HasPrefix(*av.S, *prefix.S)
-	}
-	return false
+	return p.literal()
 }
 
-func (p *exprParser) evalContainsFunc() bool {
-	if p.peek().kind != tokLParen {
-		return false
+// function reads a function that returns a value.
+func (p *exprParser) function() operand {
+	name := p.next().val
+	if p.partiql {
+		name = strings.ToLower(name)
 	}
-	p.consume()
-	path, _ := p.parsePathToken()
-	if p.peek().kind == tokComma {
-		p.consume()
+	if (name == "size" && p.updating) || ((name == "if_not_exists" || name == "list_append") && !p.updating) {
+		p.fail("The function is not allowed in this expression; function: %s", name)
 	}
-	valTok := p.consume()
-	if p.peek().kind == tokRParen {
-		p.consume()
+	p.expect("(")
+	var out operand
+	switch name {
+	case "size":
+		path := p.path()
+		out.eval = func(item Item) (*AttributeValue, error) { return sizeOf(path.get(item)), nil }
+	case "if_not_exists":
+		path := p.path()
+		p.expect(",")
+		otherwise := p.operand()
+		out.eval = func(item Item) (*AttributeValue, error) {
+			if v := path.get(item); v != nil {
+				return v, nil
+			}
+			return otherwise.eval(item)
+		}
+	case "list_append":
+		left := p.operand()
+		p.expect(",")
+		right := p.operand()
+		p.requireType(name, left, "L")
+		p.requireType(name, right, "L")
+		out.eval = func(item Item) (*AttributeValue, error) {
+			a, b, err := evalPair(item, left, right)
+			if err != nil {
+				return nil, err
+			}
+			if a.L == nil || b.L == nil {
+				return nil, errOperandType
+			}
+			return &AttributeValue{L: append(slices.Clone(a.L), b.L...)}, nil
+		}
+	default:
+		p.fail("Invalid function name; function: %s", name)
 	}
-	av := p.item[path]
-	if av == nil {
-		return false
+	p.expect(")")
+	return out
+}
+
+// requireType refuses a value whose type op cannot use. The type of an
+// attribute is known only when the expression runs.
+func (p *exprParser) requireType(op string, o operand, types ...string) {
+	if typ := typeOf(o.literal); o.literal != nil && !slices.Contains(types, typ) {
+		p.fail("Incorrect operand type for operator or function; operator or function: %s, operand type: %s", op, typ)
 	}
-	search := p.resolveValueTok(valTok)
-	if search == nil {
-		return false
+}
+
+func (p *exprParser) parseOr() condition {
+	left := p.parseAnd()
+	for p.acceptWord("OR") {
+		a, b := left, p.parseAnd()
+		left = func(item Item) bool { return a(item) || b(item) }
 	}
-	if av.S != nil && search.S != nil {
-		return strings.Contains(*av.S, *search.S)
+	return left
+}
+
+func (p *exprParser) parseAnd() condition {
+	left := p.parseNot()
+	for p.acceptWord("AND") {
+		a, b := left, p.parseNot()
+		left = func(item Item) bool { return a(item) && b(item) }
 	}
-	if av.SS != nil && search.S != nil {
-		for _, s := range av.SS {
-			if s == *search.S {
-				return true
+	return left
+}
+
+func (p *exprParser) parseNot() condition {
+	if p.acceptWord("NOT") {
+		c := p.parseNot()
+		return func(item Item) bool { return !c(item) }
+	}
+	if p.accept("(") {
+		c := p.parseOr()
+		p.expect(")")
+		return c
+	}
+	if p.atFunction() && p.peek().val != "size" {
+		return p.test()
+	}
+	return p.comparison()
+}
+
+// test reads a function that is a condition by itself.
+func (p *exprParser) test() condition {
+	name := p.next().val
+	p.expect("(")
+	var c condition
+	switch name {
+	case "attribute_exists", "attribute_not_exists":
+		path := p.path()
+		c = func(item Item) bool { return (path.get(item) != nil) == (name == "attribute_exists") }
+	case "attribute_type":
+		path := p.path()
+		p.expect(",")
+		want := p.literal()
+		p.requireType(name, want, "S")
+		typ, valid := *want.literal.S, []string{"S", "SS", "N", "NS", "B", "BS", "BOOL", "NULL", "L", "M"}
+		if !slices.Contains(valid, typ) {
+			p.fail("Invalid attribute type name found; type: %s, valid types: {%s}", typ, strings.Join(valid, ","))
+		}
+		c = func(item Item) bool { return typeOf(path.get(item)) == typ }
+	case "begins_with":
+		left := p.operand()
+		p.expect(",")
+		right := p.operand()
+		p.requireType(name, left, "S", "B")
+		p.requireType(name, right, "S", "B")
+		c = func(item Item) bool {
+			a, b := left.value(item), right.value(item)
+			if typ := typeOf(a); typ != typeOf(b) || (typ != "S" && typ != "B") {
+				return false
+			}
+			if a.S != nil {
+				return strings.HasPrefix(*a.S, *b.S)
+			}
+			return strings.HasPrefix(string(a.B), string(b.B))
+		}
+	case "contains":
+		left := p.operand()
+		p.expect(",")
+		right := p.operand()
+		if left.path != nil && right.path != nil && comparePaths(left.path, right.path) == 0 {
+			p.fail("The first operand must be distinct from the remaining operands for this operator or function; operator: contains, first operand: %s", left.path)
+		}
+		c = func(item Item) bool {
+			a, b := left.value(item), right.value(item)
+			switch {
+			case a == nil || b == nil:
+				return false
+			case a.S != nil && b.S != nil:
+				return strings.Contains(*a.S, *b.S)
+			case a.B != nil && b.B != nil:
+				return strings.Contains(string(a.B), string(b.B))
+			}
+			return hasElement(a, b)
+		}
+	default:
+		p.fail("Invalid function name; function: %s", name)
+	}
+	p.expect(")")
+	return c
+}
+
+func (p *exprParser) comparison() condition {
+	left := p.operand()
+	switch {
+	case p.acceptWord("BETWEEN"):
+		low := p.operand()
+		if !p.acceptWord("AND") {
+			p.unexpected()
+		}
+		high := p.operand()
+		for _, o := range []operand{left, low, high} {
+			p.requireType("BETWEEN", o, "S", "N", "B")
+		}
+		if low.literal != nil && high.literal != nil {
+			if order, ok := orderValues(low.literal, high.literal); !ok || order > 0 {
+				p.fail("The BETWEEN operator requires upper bound to be greater than or equal to lower bound, and of the same type")
 			}
 		}
-	}
-	if av.NS != nil && search.N != nil {
-		for _, n := range av.NS {
-			if n == *search.N {
-				return true
-			}
+		return func(item Item) bool {
+			v := left.value(item)
+			return compareValues(">=", v, low.value(item)) && compareValues("<=", v, high.value(item))
+		}
+	case p.acceptWord("IN"):
+		p.expect("(")
+		choices := []operand{p.operand()}
+		for p.accept(",") {
+			choices = append(choices, p.operand())
+		}
+		p.expect(")")
+		return func(item Item) bool {
+			v := left.value(item)
+			return slices.ContainsFunc(choices, func(o operand) bool { return equalValues(v, o.value(item)) })
 		}
 	}
-	return false
+	op := p.comparator()
+	right := p.operand()
+	if op != "=" && op != "<>" {
+		p.requireType(op, left, "S", "N", "B")
+		p.requireType(op, right, "S", "N", "B")
+	}
+	return func(item Item) bool { return compareValues(op, left.value(item), right.value(item)) }
 }
 
-func (p *exprParser) evalAttributeExistsFunc(shouldExist bool) bool {
-	if p.peek().kind != tokLParen {
-		return !shouldExist
+func (p *exprParser) comparator() string {
+	switch tok := p.peek(); tok.val {
+	case "=", "<>", "<", "<=", ">", ">=":
+		p.pos++
+		return tok.val
 	}
-	p.consume()
-	path, _ := p.parsePathToken()
-	if p.peek().kind == tokRParen {
-		p.consume()
-	}
-	_, exists := p.item[path]
-	if shouldExist {
-		return exists
-	}
-	return !exists
+	p.unexpected()
+	return ""
 }
 
-// sizeOf returns the "size" of an AttributeValue as defined by DynamoDB.
-func sizeOf(av *AttributeValue) (float64, bool) {
-	if av == nil {
-		return 0, false
-	}
-	if av.S != nil {
-		return float64(len(*av.S)), true
-	}
-	if av.N != nil {
-		return float64(len(*av.N)), true
-	}
-	if av.B != nil {
-		return float64(len(av.B)), true
-	}
-	if av.SS != nil {
-		return float64(len(av.SS)), true
-	}
-	if av.NS != nil {
-		return float64(len(av.NS)), true
-	}
-	if av.L != nil {
-		return float64(len(av.L)), true
-	}
-	if av.M != nil {
-		return float64(len(av.M)), true
-	}
-	return 0, false
-}
-
-// parseComparison handles: path OP value, path BETWEEN v AND v, path IN (v1, v2, ...)
-// Also handles size(path) OP value
-func (p *exprParser) parseComparison() bool {
-	// Check for size() function on LHS
-	isSizeFunc := false
-	var lhsPath string
-
-	tok := p.peek()
-	if tok.kind == tokIdent && strings.ToUpper(tok.val) == "SIZE" {
-		// peek ahead for '('
-		if p.pos+1 < len(p.tokens) && p.tokens[p.pos+1].kind == tokLParen {
-			isSizeFunc = true
-			p.consume() // consume "size"
-			p.consume() // consume "("
-			pathTok := p.consume()
-			lhsPath = p.resolveAttrName(pathTok)
-			if p.peek().kind == tokRParen {
-				p.consume()
-			}
-		}
-	}
-
-	if !isSizeFunc {
-		pathTok := p.consume()
-		lhsPath = p.resolveAttrName(pathTok)
-	}
-
-	opTok := p.peek()
-
-	// BETWEEN
-	if opTok.kind == tokIdent && strings.ToUpper(opTok.val) == "BETWEEN" {
-		p.consume()
-		loTok := p.consume()
-		if p.peek().kind == tokIdent && strings.ToUpper(p.peek().val) == "AND" {
-			p.consume()
-		}
-		hiTok := p.consume()
-		av := p.item[lhsPath]
-		if av == nil {
-			return false
-		}
-		lo := p.resolveValueTok(loTok)
-		hi := p.resolveValueTok(hiTok)
-		return compareBetween(av, lo, hi)
-	}
-
-	// IN
-	if opTok.kind == tokIdent && strings.ToUpper(opTok.val) == "IN" {
-		p.consume()
-		if p.peek().kind == tokLParen {
-			p.consume()
-		}
-		var vals []*AttributeValue
-		for p.peek().kind != tokRParen && p.peek().kind != tokEOF {
-			vt := p.consume()
-			vals = append(vals, p.resolveValueTok(vt))
-			if p.peek().kind == tokComma {
-				p.consume()
-			}
-		}
-		if p.peek().kind == tokRParen {
-			p.consume()
-		}
-		av := p.item[lhsPath]
-		if av == nil {
-			return false
-		}
-		for _, v := range vals {
-			if compareAttr(av, v) == 0 {
-				return true
-			}
-		}
-		return false
-	}
-
-	// Standard comparison operator
-	if opTok.kind != tokOp {
-		return false
-	}
-	p.consume()
-	rhsTok := p.consume()
-	rhs := p.resolveValueTok(rhsTok)
-
-	if isSizeFunc {
-		sz, ok := sizeOf(p.item[lhsPath])
-		if !ok {
-			return false
-		}
-		rhsNum := float64(0)
-		if rhs != nil && rhs.N != nil {
-			rhsNum, _ = strconv.ParseFloat(*rhs.N, 64)
-		}
-		return compareNumbers(sz, rhsNum, opTok.val)
-	}
-
-	av := p.item[lhsPath]
-	if av == nil {
-		return false
-	}
-	cmp := compareAttr(av, rhs)
-	return applyOp(cmp, opTok.val)
-}
-
-func (p *exprParser) resolveValueTok(tok token) *AttributeValue {
-	if tok.kind == tokValue {
-		if av, ok := p.valMap[tok.val]; ok {
-			return av
-		}
-		return nil
-	}
-	// Literal ident — look up in item
-	name := p.resolveAttrName(tok)
-	return p.item[name]
-}
-
-// compareAttr compares two AttributeValues. Returns -1, 0, or 1.
-func compareAttr(a, b *AttributeValue) int {
-	if a == nil || b == nil {
-		return -1
-	}
-	// Numeric comparison
-	if a.N != nil && b.N != nil {
-		af, _ := strconv.ParseFloat(*a.N, 64)
-		bf, _ := strconv.ParseFloat(*b.N, 64)
-		if af < bf {
-			return -1
-		}
-		if af > bf {
-			return 1
-		}
-		return 0
-	}
-	// String comparison
-	if a.S != nil && b.S != nil {
-		if *a.S < *b.S {
-			return -1
-		}
-		if *a.S > *b.S {
-			return 1
-		}
-		return 0
-	}
-	// Boolean comparison
-	if a.BOOL != nil && b.BOOL != nil {
-		if *a.BOOL == *b.BOOL {
-			return 0
-		}
-		if !*a.BOOL {
-			return -1
-		}
-		return 1
-	}
-	return -1
-}
-
-func applyOp(cmp int, op string) bool {
+// compareValues finds a missing attribute different from everything, and values
+// of different types neither smaller nor larger.
+func compareValues(op string, a, b *AttributeValue) bool {
 	switch op {
 	case "=":
-		return cmp == 0
+		return equalValues(a, b)
 	case "<>":
-		return cmp != 0
-	case "<":
-		return cmp < 0
-	case "<=":
-		return cmp <= 0
-	case ">":
-		return cmp > 0
-	case ">=":
-		return cmp >= 0
+		return !equalValues(a, b)
 	}
-	return false
-}
-
-func compareNumbers(a, b float64, op string) bool {
-	var cmp int
-	if a < b {
-		cmp = -1
-	} else if a > b {
-		cmp = 1
-	}
-	return applyOp(cmp, op)
-}
-
-func compareBetween(av, lo, hi *AttributeValue) bool {
-	if av == nil || lo == nil || hi == nil {
+	order, ok := orderValues(a, b)
+	if !ok {
 		return false
 	}
-	return compareAttr(av, lo) >= 0 && compareAttr(av, hi) <= 0
+	switch op {
+	case "<":
+		return order < 0
+	case "<=":
+		return order <= 0
+	case ">":
+		return order > 0
+	default:
+		return order >= 0
+	}
 }
 
-// ---- Public API ----
-
-// EvaluateFilterExpression evaluates a DynamoDB filter expression against an item.
-// Returns true if the item matches the expression.
-func EvaluateFilterExpression(expr string, exprNames map[string]string, exprValues map[string]*AttributeValue, item Item) bool {
-	if expr == "" {
-		return true
-	}
-	if exprNames == nil {
-		exprNames = map[string]string{}
-	}
-	if exprValues == nil {
-		exprValues = map[string]*AttributeValue{}
-	}
-	tokens := newTokenizer(expr).tokenizeAll()
-	p := &exprParser{
-		tokens:  tokens,
-		nameMap: exprNames,
-		valMap:  exprValues,
-		item:    item,
-	}
-	return p.parseExpr()
-}
-
-// EvaluateConditionExpression evaluates a condition expression, returning an error if the condition is not met.
-func EvaluateConditionExpression(expr string, exprNames map[string]string, exprValues map[string]*AttributeValue, item Item) error {
-	if expr == "" {
+// sizeOf returns nil for a type that has no size.
+func sizeOf(av *AttributeValue) *AttributeValue {
+	var n int
+	switch typeOf(av) {
+	case "S":
+		n = len(*av.S)
+	case "B":
+		n = len(av.B)
+	case "M":
+		n = len(av.M)
+	case "L", "SS", "NS", "BS":
+		n = len(elements(av))
+	default:
 		return nil
 	}
-	if !EvaluateFilterExpression(expr, exprNames, exprValues, item) {
-		return fmt.Errorf("ConditionalCheckFailedException: The conditional request failed")
-	}
-	return nil
+	s := strconv.Itoa(n)
+	return &AttributeValue{N: &s}
 }
 
-// ApplyProjectionExpression returns a new item containing only the projected attributes.
-func ApplyProjectionExpression(expr string, exprNames map[string]string, item Item) Item {
-	if expr == "" {
-		return item
+// ---- Key conditions ----
+
+// keyCondition reads a KeyConditionExpression: equality on the hash key, and
+// optionally one condition on the sort key.
+func (x *exprParams) keyCondition(src string, hash, sortKey *KeyDef) (pk string, bounds []sortBound) {
+	if src == "" && x.err == nil {
+		x.err = exprError("Either the KeyConditions or KeyConditionExpression parameter must be specified in the request.")
 	}
-	if exprNames == nil {
-		exprNames = map[string]string{}
-	}
-	result := make(Item)
-	parts := strings.Split(expr, ",")
-	for _, part := range parts {
-		part = strings.TrimSpace(part)
-		// Resolve name reference
-		name := part
-		if strings.HasPrefix(part, "#") {
-			if resolved, ok := exprNames[part]; ok {
-				name = resolved
+	x.parse("KeyConditionExpression", src, func(p *exprParser) {
+		hasPK := false
+		var read func()
+		read = func() {
+			if p.accept("(") {
+				read()
+				p.expect(")")
+			} else {
+				name, parsed := p.keyBounds()
+				switch {
+				case name == hash.Name && !hasPK && len(parsed) == 1 && parsed[0].op == "=":
+					pk, hasPK = parsed[0].value, true
+				case sortKey != nil && name == sortKey.Name && bounds == nil:
+					bounds = parsed
+				default:
+					p.fail("only equality on the partition key and one condition on the sort key are supported")
+				}
+			}
+			if p.acceptWord("AND") {
+				read()
 			}
 		}
-		if av, ok := item[name]; ok {
-			result[name] = av
+		read()
+		p.expectEnd()
+		if !hasPK {
+			p.fail("no equality on the partition key %q", hash.Name)
 		}
+	})
+	return pk, bounds
+}
+
+// keyBounds reads one condition on a key attribute.
+func (p *exprParser) keyBounds() (name string, bounds []sortBound) {
+	key := func() {
+		path := p.path()
+		if len(path) > 1 {
+			p.fail("KeyConditionExpressions cannot have conditions on nested attributes")
+		}
+		name = path[0].name
 	}
-	return result
+	value := func() string {
+		v, err := attributeStringValue(p.literal().literal)
+		if err != nil {
+			p.fail("%s", err)
+		}
+		return v
+	}
+	if p.atFunction() && p.peek().val == "begins_with" {
+		p.pos += 2
+		key()
+		p.expect(",")
+		bounds = beginsWith(value())
+		p.expect(")")
+		return name, bounds
+	}
+	key()
+	if p.acceptWord("BETWEEN") {
+		low := value()
+		if !p.acceptWord("AND") {
+			p.unexpected()
+		}
+		return name, []sortBound{{">=", low}, {"<=", value()}}
+	}
+	op := p.comparator()
+	if op == "<>" {
+		p.fail("Unsupported operator on KeyCondition: operator: <>")
+	}
+	return name, []sortBound{{op, value()}}
 }
