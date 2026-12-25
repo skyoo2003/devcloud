@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'SNS applies filter policies, invokes Lambda subscribers, and sends SQS the JSON envelope AWS sends. Set RawMessageDelivery to true to keep getting only the message text.'
 custom:
-  Issue: 0
+  Issue: 243
