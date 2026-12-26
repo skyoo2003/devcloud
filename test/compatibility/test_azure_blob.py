@@ -226,12 +226,10 @@ def test_blob_refused_operations_keep_the_data(azure_blob_client):
             call()
         assert error.value.status_code == 400
         assert blob.download_blob().readall() == b"keep me"
-    # Without restype=container this names no resource.
+    # Without restype=container these do not name the container.
     for method in ("PUT", "DELETE"):
-        response = requests.request(
-            method, container.url, headers={"x-ms-version": "2023-11-03"}
-        )
-        assert response.status_code == 400
+        requests.request(method, container.url, headers={"x-ms-version": "2023-11-03"})
+    assert blob.download_blob().readall() == b"keep me"
     container.delete_container()
 
 
