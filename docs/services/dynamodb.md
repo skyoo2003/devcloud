@@ -175,10 +175,10 @@ aws --endpoint-url http://localhost:4747 dynamodb get-item \
 - **No capacity reporting.** Responses carry no `ConsumedCapacity`.
 - **PartiQL subset only.** `ExecuteStatement`, `ExecuteTransaction` and
   `BatchExecuteStatement` support single-table `SELECT`, `INSERT`, `UPDATE` and
-  `DELETE`. `WHERE` takes comparisons, `BETWEEN`, `begins_with`, `contains`,
+  `DELETE`. `WHERE` takes comparisons, `BETWEEN`, `IS`, `begins_with`, `contains`,
   `AND`, `OR`, `NOT` and parentheses. An `UPDATE` or `DELETE`, and a `SELECT` in
   a batch or transaction, needs an equality on every key attribute. Anything else, such as
-  `IN`, `IS MISSING`, `ORDER BY`, `RETURNING`, an index, a set constant, `set_add`
+  `IN`, `ORDER BY`, `RETURNING`, an index, a set constant, `set_add`
   or `set_delete`, is a `ValidationException`. `SELECT` returns whole items,
   whatever attributes it lists. Up to v1.8.0, `INSERT` stored number and boolean
   constants as strings; such items keep those values.

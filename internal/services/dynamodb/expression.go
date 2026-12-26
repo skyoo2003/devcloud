@@ -522,6 +522,9 @@ func (p *exprParser) comparison() condition {
 			return slices.ContainsFunc(choices, func(o operand) bool { return equalValues(v, o.value(item)) })
 		}
 	}
+	if p.partiql && p.acceptWord("IS") {
+		return p.isType(left)
+	}
 	op := p.comparator()
 	right := p.operand()
 	if op != "=" && op != "<>" {

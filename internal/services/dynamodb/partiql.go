@@ -227,12 +227,29 @@ func parsePartiQL(kind, src string, params []*AttributeValue, read func(*exprPar
 	x := newExprParams(nil, nil)
 	x.parse(kind, src, func(p *exprParser) {
 		p.partiql, p.arguments, p.tokens = true, params, tokenize(src, partiQLTokens)
-		read(p)
-		if len(p.arguments) > 0 {
-			p.fail("Number of parameters in request and statement don't match.")
-		}
+		read(p) // DynamoDB ignores surplus parameters
 	})
 	return x.err
+}
+
+// isTypes maps the type names of the IS operator to attribute types.
+var isTypes = map[string]string{
+	"MISSING": "", "NULL": "NULL", "BOOL": "BOOL", "BOOLEAN": "BOOL", "BLOB": "B",
+	"STRING": "S", "NUMERIC": "N", "STRUCT": "M", "TUPLE": "M", "LIST": "L",
+}
+
+// isType reads what follows IS: an optional NOT and a type name.
+func (p *exprParser) isType(left operand) condition {
+	negated := p.acceptWord("NOT")
+	typ, ok := isTypes[strings.ToUpper(p.peek().val)]
+	if !ok || p.peek().kind != tokIdent {
+		p.unexpected()
+	}
+	p.pos++
+	return func(item Item) bool {
+		v := left.value(item)
+		return (typ == "" && v == nil || v != nil && typeOf(v) == typ) != negated
+	}
 }
 
 func (p *exprParser) atConstant() bool {

@@ -36,7 +36,9 @@ func TestPartiQLWriteKeepsItemsItShouldNotTouch(t *testing.T) {
 		`UPDATE "T" SET v = 2 WHERE pk = 'missing'`:            "ConditionalCheckFailedException",
 		`DELETE FROM "T" WHERE pk = 'a' OR v = 9`:              "ValidationException",
 		`DELETE FROM "T" WHERE NOT pk = 'a'`:                   "ValidationException",
-		`DELETE FROM "T" WHERE pk = 'a' AND v IS MISSING`:      "ValidationException",
+		`DELETE FROM "T" WHERE pk = 'a' AND v IS MISSING`:      "ConditionalCheckFailedException",
+		`DELETE FROM "T" WHERE pk = 'a' AND v IS INT4`:         "ValidationException",
+		`DELETE FROM "T" WHERE pk = ? AND v = ?`:               "ValidationException",
 		`DELETE FROM "T" WHERE v = 1`:                          "ValidationException",
 		`UPDATE "T" SET v = 2 WHERE v = 1`:                     "ValidationException",
 		`DELETE FROM "T" WHERE pk = 'a' AND v = 1 RETURNING *`: "ValidationException",
@@ -119,4 +121,32 @@ func TestPartiQLSelectInABatchNeedsTheWholeKey(t *testing.T) {
 	assert.Equal(t, map[string]any{"N": "7"}, batch(`SELECT * FROM "Orders" WHERE c = 'BRAND' AND o = 2`)["Item"].(map[string]any)["total"])
 	typ, _ := refuse(t, p, "ExecuteTransaction", `{"TransactStatements":[`+partiQL(`SELECT * FROM "Orders" WHERE c = 'BRAND'`)+`]}`)
 	assert.Equal(t, "TransactionCanceledException", typ)
+}
+
+func TestPartiQLIsOperator(t *testing.T) {
+	p := newExpressionTable(t)
+	putA(t, p, `"v":{"N":"1"},"nothing":{"NULL":true},"m":{"M":{"flag":{"BOOL":true}}}`)
+	for where, found := range map[string]bool{
+		`v IS NUMERIC`:          true,
+		`v IS STRING`:           false,
+		`v IS NOT STRING`:       true,
+		`v IS NOT MISSING`:      true,
+		`v IS NOT NULL`:         true,
+		`m.flag IS BOOL`:        true,
+		`m IS STRUCT`:           true,
+		`nothing IS NULL`:       true,
+		`nothing IS MISSING`:    false,
+		`gone IS MISSING`:       true,
+		`gone IS NOT MISSING`:   false,
+		`NOT m.gone IS MISSING`: false,
+	} {
+		items := call(t, p, "ExecuteStatement", partiQL(`SELECT * FROM "T" WHERE `+where))["Items"]
+		assert.Equal(t, found, len(items.([]any)) == 1, where)
+	}
+}
+
+func TestPartiQLIgnoresSurplusParameters(t *testing.T) {
+	p := newExpressionTable(t)
+	call(t, p, "ExecuteStatement", `{"Statement":"INSERT INTO T VALUE {'pk': ?}","Parameters":[{"S":"a"},{"S":"b"}]}`)
+	assert.JSONEq(t, `[{"pk":{"S":"a"}}]`, toJSON(t, call(t, p, "Scan", `{"TableName":"T"}`)["Items"]))
 }
