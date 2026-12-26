@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 refuses a wrong `Content-MD5` (`BadDigest`), a wrong part ETag (`InvalidPart`) and parts out of order (`InvalidPartOrder`). Before, it stored the object.'
+custom:
+  Issue: "255"

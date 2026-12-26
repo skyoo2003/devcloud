@@ -47,8 +47,6 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 	router := NewServiceRouter(registry, unroutedCollector)
 	g := &Gateway{registry: registry, resetWait: 10 * time.Second}
 
-	// Logging middleware: records AWS API requests to logCollector. Only
-	// installed when there is a collector to read them.
 	var serviceHandler http.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if g.resetting.Load() {
 			http.Error(w, "DevCloud data reset in progress", http.StatusServiceUnavailable)
@@ -62,24 +60,14 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 		}
 		router.ServeHTTP(w, r)
 	})
+	// Logging middleware: records AWS API requests to logCollector. Only
+	// installed when there is a collector to read them.
 	if logCollector != nil {
+		maintained := serviceHandler
 		serviceHandler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()
 			rec := newStatusRecorder(w)
-			serviceHandlerBase := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				if g.resetting.Load() {
-					http.Error(w, "DevCloud data reset in progress", http.StatusServiceUnavailable)
-					return
-				}
-				g.maintenance.RLock()
-				defer g.maintenance.RUnlock()
-				if g.resetting.Load() {
-					http.Error(w, "DevCloud data reset in progress", http.StatusServiceUnavailable)
-					return
-				}
-				router.ServeHTTP(w, r)
-			})
-			serviceHandlerBase.ServeHTTP(rec, r)
+			maintained.ServeHTTP(rec, r)
 			// IdentityMiddleware runs before this handler, so the region here is
 			// what the caller signed for — empty for an unsigned client.
 			id, _ := auth.FromContext(r.Context())
@@ -89,7 +77,7 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 				Status:    rec.statusCode,
 				Duration:  time.Since(start).String(),
 				Timestamp: start,
-				Service:   detectService(r.URL.Path),
+				Service:   rec.service,
 				Region:    id.Region,
 			})
 		})
@@ -98,8 +86,6 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 	// IdentityMiddleware is innermost so the identity is on the context before
 	// anything that reads it — the log collector above, and every plugin.
 	awsHandler := ChainMiddleware(serviceHandler,
-		ErrorRecoveryMiddleware,
-		BodyLimitMiddleware,
 		CORSMiddleware,
 		RequestIDMiddleware,
 		RequestLoggerMiddleware,
@@ -113,13 +99,14 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 
 	srv := &http.Server{
 		Addr: fmt.Sprintf(":%d", port),
-		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Outermost, since hasSlashesInKey can read the body to find the service.
+		Handler: BodyLimitMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if hasSlashesInKey(r) {
 				awsHandler.ServeHTTP(w, r)
 				return
 			}
 			mux.ServeHTTP(w, r)
-		}),
+		})),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       5 * time.Minute,
 		IdleTimeout:       120 * time.Second,
@@ -183,18 +170,6 @@ func (g *Gateway) drain() (resume func()) {
 			r()
 		}
 	}
-}
-
-// detectService attempts to identify the AWS service from a request path.
-// It returns an empty string when the service cannot be determined.
-func detectService(path string) string {
-	// Strip leading slash and take the first path segment.
-	trimmed := strings.TrimPrefix(path, "/")
-	if trimmed == "" {
-		return "s3"
-	}
-	parts := strings.SplitN(trimmed, "/", 2)
-	return parts[0]
 }
 
 // Start begins accepting connections. It blocks until the server is stopped

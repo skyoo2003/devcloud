@@ -399,3 +399,57 @@ def test_sqs_function_error_keeps_message(
     finally:
         runtime_lambda_client.delete_event_source_mapping(UUID=mapping)
         sqs_client.delete_queue(QueueUrl=queue)
+
+
+def test_sqs_partial_batch_response_keeps_failed_messages(
+    runtime_lambda_client, function_factory, sqs_client, sink
+):
+    source = SINK_HANDLER.replace(
+        "return {'delivered': True}",
+        "return {'batchItemFailures': [{'itemIdentifier': r['messageId']}"
+        " for r in event['Records'] if r['body'] == 'bad']}",
+    )
+    name = function_factory(source, environment=sink)
+    queue = sqs_client.create_queue(
+        QueueName="partial-" + uuid.uuid4().hex[:12],
+        Attributes={"VisibilityTimeout": "30"},
+    )["QueueUrl"]
+    arn = sqs_client.get_queue_attributes(QueueUrl=queue, AttributeNames=["QueueArn"])[
+        "Attributes"
+    ]["QueueArn"]
+    sqs_client.send_message(
+        QueueUrl=queue,
+        MessageBody="good",
+        MessageAttributes={"kind": {"DataType": "String", "StringValue": "v"}},
+    )
+    sqs_client.send_message(QueueUrl=queue, MessageBody="bad")
+    mapping = runtime_lambda_client.create_event_source_mapping(
+        FunctionName=name,
+        EventSourceArn=arn,
+        FunctionResponseTypes=["ReportBatchItemFailures"],
+    )["UUID"]
+
+    def left():
+        attributes = sqs_client.get_queue_attributes(
+            QueueUrl=queue,
+            AttributeNames=[
+                "ApproximateNumberOfMessages",
+                "ApproximateNumberOfMessagesNotVisible",
+            ],
+        )["Attributes"]
+        return sum(int(v) for v in attributes.values())
+
+    try:
+        records = receive_events(sqs_client, sink["SINK"])[0]["Records"]
+        assert [r["body"] for r in records] == ["good", "bad"]
+        assert records[0]["messageAttributes"]["kind"]["stringValue"] == "v"
+        assert records[0]["attributes"]["ApproximateReceiveCount"] == "1"
+        assert records[0]["awsRegion"] == "us-east-1"
+        deadline = time.monotonic() + 10
+        while left() > 1 and time.monotonic() < deadline:
+            time.sleep(0.1)
+        time.sleep(1)
+        assert left() == 1
+    finally:
+        runtime_lambda_client.delete_event_source_mapping(UUID=mapping)
+        sqs_client.delete_queue(QueueUrl=queue)

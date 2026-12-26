@@ -169,3 +169,40 @@ func TestCosmosProvider_ContainerAndDocumentCRUD(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusNoContent, respDelColl.StatusCode)
 }
+
+func TestCosmosProvider_IfMatchAndUnreadableRows(t *testing.T) {
+	p := newTestProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+	send := func(method, path, body, ifMatch string) (int, map[string]any) {
+		t.Helper()
+		req := httptest.NewRequest(method, "/devstoreaccount1"+path, bytes.NewReader([]byte(body)))
+		if ifMatch != "" {
+			req.Header.Set("If-Match", ifMatch)
+		}
+		resp, err := p.HandleRequest(t.Context(), "", req)
+		require.NoError(t, err)
+		var out map[string]any
+		_ = json.Unmarshal(resp.Body, &out)
+		return resp.StatusCode, out
+	}
+	send("POST", "/dbs", `{"id":"d"}`, "")
+	send("POST", "/dbs/d/colls", `{"id":"c"}`, "")
+	const docs = "/dbs/d/colls/c/docs"
+	_, list := send("GET", docs, "", "")
+	assert.Equal(t, []any{}, list["Documents"])
+	_, doc := send("POST", docs, `{"id":"1","v":1}`, "")
+	stale := doc["_etag"].(string)
+	status, _ := send("PUT", docs+"/1", `{"v":2}`, stale)
+	assert.Equal(t, 200, status)
+	for _, method := range []string{"PUT", "DELETE"} {
+		status, _ = send(method, docs+"/1", `{"v":3}`, stale)
+		assert.Equal(t, 412, status, method)
+		_, doc = send("GET", docs+"/1", "", "")
+		assert.EqualValues(t, 2, doc["v"], method)
+	}
+
+	_, err := p.store.store.DB().Exec("INSERT INTO documents SELECT account, database_id, container_id, '2', rid, '{', ts, etag FROM documents")
+	require.NoError(t, err)
+	status, _ = send("GET", docs, "", "")
+	assert.Equal(t, 500, status)
+}

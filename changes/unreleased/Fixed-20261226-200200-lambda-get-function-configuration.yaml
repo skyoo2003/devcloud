@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Lambda serves `GetFunctionConfiguration`, so the boto3 waiters `function_active` and `function_updated` finish. Adding a permission statement twice returns `ResourceConflictException`, not a 500.'
+custom:
+  Issue: "257"

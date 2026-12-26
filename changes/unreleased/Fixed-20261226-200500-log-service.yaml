@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'The admin request log names the service that handled the request. Before, `service` was the first part of the path, such as a bucket name.'
+custom:
+  Issue: "258"
