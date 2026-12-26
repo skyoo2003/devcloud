@@ -161,6 +161,10 @@ type figures struct {
 	// "we routed 226 more services" into what reads as a fidelity regression.
 	targetTiers      map[fidelity.Tier]int
 	targetTotalKnown int
+
+	// Hand-verified operations a passing test calls with a real AWS client.
+	clientVerified       int
+	targetClientVerified int
 }
 
 // derivedFigures reads every derivable published number out of the binary.
@@ -182,6 +186,10 @@ func derivedFigures(t *testing.T) figures {
 	target := servingTargetServices(t)
 	for id, svc := range fidelity.Services {
 		inTarget := target[id]
+		f.clientVerified += len(svc.ClientVerified)
+		if inTarget {
+			f.targetClientVerified += len(svc.ClientVerified)
+		}
 		for _, tier := range svc.Operations {
 			f.tiers[tier]++
 			f.totalKnown++
@@ -309,6 +317,7 @@ func TestPublishedOperationTiersMatchTheManifest(t *testing.T) {
 
 	for _, tier := range []fidelity.Tier{
 		fidelity.TierHandVerified,
+		fidelity.TierStub,
 		fidelity.TierAutoCRUD,
 		fidelity.TierUnimplemented,
 	} {
@@ -321,6 +330,11 @@ func TestPublishedOperationTiersMatchTheManifest(t *testing.T) {
 			t.Errorf("docs/coverage.md publishes %d %s operations across all registered "+
 				"services, the manifest holds %d", gotAll, tier, want)
 		}
+	}
+
+	if gotTarget, gotAll := tierRow(t, doc, "clientVerified"); gotTarget != f.targetClientVerified || gotAll != f.clientVerified {
+		t.Errorf("docs/coverage.md publishes %d and %d client-verified operations, the manifest holds %d and %d",
+			gotTarget, gotAll, f.targetClientVerified, f.clientVerified)
 	}
 
 	published := totalKnownPattern.FindStringSubmatch(doc)

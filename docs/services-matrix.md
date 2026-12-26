@@ -15,6 +15,7 @@ curl -s 'localhost:4747/devcloud/api/fidelity?service=s3'
 | Tier | What it means |
 |------|---------------|
 | `hand-verified` | The service provider explicitly implements and dispatches the operation. |
+| `stub` | The service provider answers with a constant or a copy of the input. It stores nothing and looks nothing up. |
 | `auto-crud` | Served by the generic [CRUD engine](crud-engine.md): store-backed and plausible responses. |
 | `unimplemented` | Refused with an authentic cloud error format. Never returns a fabricated success. |
 

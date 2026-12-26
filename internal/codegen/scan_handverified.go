@@ -103,6 +103,9 @@ type ProviderScan struct {
 	// HTTP verb by shape. They become operations only where the service's model
 	// declares them; see shortOpNamePattern.
 	ShortOperations []string
+	// StubOperations are the dispatched names that answer without using stored
+	// state; see stubOps.
+	StubOperations map[string]bool
 	// EngineWired reports whether the provider hands the operations it does not
 	// implement to the generic CRUD engine, by returning plugin.ErrUnhandledOp.
 	// Only a wired provider's CRUD-shaped operations are actually served, so
@@ -144,11 +147,16 @@ func ScanProviders(servicesDir string) (map[string]ProviderScan, error) {
 		}
 		for id, recvType := range pkg.serviceTypes {
 			ops, short := pkg.dispatchedOps(recvType)
-			result[id] = ProviderScan{
+			scan := ProviderScan{
 				Operations:      opsFor(id, ops),
 				ShortOperations: sortedSet(short),
 				EngineWired:     pkg.wiresCRUDEngine(recvType),
 			}
+			// A path-routed provider's case literals are not its dispatch.
+			if _, ok := pathRoutedOps[id]; !ok {
+				scan.StubOperations = pkg.stubOps(id, recvType)
+			}
+			result[id] = scan
 		}
 	}
 	return result, nil
@@ -182,6 +190,10 @@ type packageScan struct {
 	// methods maps a provider type to its methods by name, so the scan can
 	// follow HandleRequest into whatever it delegates dispatch to.
 	methods map[string]map[string]*ast.FuncDecl
+	// funcs and vars are the package's plain functions and its variables, apart
+	// from error values.
+	funcs map[string]*ast.FuncDecl
+	vars  map[string]bool
 }
 
 func scanServiceDir(dir string) (packageScan, error) {
@@ -193,6 +205,8 @@ func scanServiceDir(dir string) (packageScan, error) {
 	pkg := packageScan{
 		serviceTypes: make(map[string]string),
 		methods:      make(map[string]map[string]*ast.FuncDecl),
+		funcs:        make(map[string]*ast.FuncDecl),
+		vars:         make(map[string]bool),
 	}
 	fset := token.NewFileSet()
 
@@ -207,6 +221,18 @@ func scanServiceDir(dir string) (packageScan, error) {
 			return packageScan{}, fmt.Errorf("parse %s: %w", path, err)
 		}
 
+		for _, decl := range file.Decls {
+			gen, ok := decl.(*ast.GenDecl)
+			if !ok || gen.Tok != token.VAR {
+				continue
+			}
+			for _, spec := range gen.Specs {
+				for _, name := range spec.(*ast.ValueSpec).Names {
+					pkg.vars[name.Name] = !strings.HasPrefix(strings.ToLower(name.Name), "err")
+				}
+			}
+		}
+
 		ast.Inspect(file, func(n ast.Node) bool {
 			switch node := n.(type) {
 			case *ast.CallExpr:
@@ -219,6 +245,8 @@ func scanServiceDir(dir string) (packageScan, error) {
 						pkg.methods[recv] = make(map[string]*ast.FuncDecl)
 					}
 					pkg.methods[recv][node.Name.Name] = node
+				} else {
+					pkg.funcs[node.Name.Name] = node
 				}
 			}
 			return true
@@ -237,6 +265,15 @@ func scanServiceDir(dir string) (packageScan, error) {
 func (p packageScan) dispatchedOps(recvType string) (ops, short map[string]bool) {
 	ops = make(map[string]bool)
 	short = make(map[string]bool)
+	for _, fn := range p.dispatchMethods(recvType) {
+		collectCaseLiterals(fn.Body, ops, short)
+	}
+	return ops, short
+}
+
+// dispatchMethods returns HandleRequest and the methods it hands dispatch to.
+func (p packageScan) dispatchMethods(recvType string) []*ast.FuncDecl {
+	var fns []*ast.FuncDecl
 	visited := make(map[string]bool)
 
 	var walk func(name string)
@@ -246,14 +283,13 @@ func (p packageScan) dispatchedOps(recvType string) (ops, short map[string]bool)
 			return
 		}
 		visited[name] = true
-
-		collectCaseLiterals(fn.Body, ops, short)
+		fns = append(fns, fn)
 		for _, delegate := range delegateCalls(fn) {
 			walk(delegate)
 		}
 	}
 	walk("HandleRequest")
-	return ops, short
+	return fns
 }
 
 // wiresCRUDEngine reports whether a provider type opts into the generic CRUD

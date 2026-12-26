@@ -26,7 +26,7 @@ func fidelityFixture() FidelityData {
 	}
 	protocols := map[string]string{"served": "json-1.1", "declines": "rest-json"}
 
-	return BuildFidelityData(modelOps, protocols, providers, autoCRUD)
+	return BuildFidelityData(modelOps, protocols, providers, autoCRUD, nil)
 }
 
 // TestBuildCompatManifestListsEveryRegisteredService is the property the

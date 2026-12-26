@@ -102,6 +102,10 @@ type fidelityService struct {
 	ModelBacked bool              `json:"modelBacked"`
 	Counts      map[string]int    `json:"counts"`
 	Operations  map[string]string `json:"operations,omitempty"`
+	// ClientVerified counts the hand-verified operations that a passing test
+	// calls with a real AWS client.
+	ClientVerified           int      `json:"clientVerified"`
+	ClientVerifiedOperations []string `json:"clientVerifiedOperations,omitempty"`
 }
 
 // handleFidelity handles GET /devcloud/api/fidelity[?service=s3].
@@ -137,8 +141,11 @@ func fidelitySummary(svc fidelity.Service, withOperations bool) fidelityService 
 	entry := fidelityService{
 		ModelBacked: svc.ModelBacked,
 		Counts:      map[string]int{},
+
+		ClientVerified: len(svc.ClientVerified),
 	}
 	if withOperations {
+		entry.ClientVerifiedOperations = svc.ClientVerified
 		entry.Operations = make(map[string]string, len(svc.Operations))
 	}
 	for op, tier := range svc.Operations {

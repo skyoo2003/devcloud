@@ -52,6 +52,9 @@ func TestScanProviders(t *testing.T) {
 		got[id] = scan.Operations
 	}
 
+	assert.True(t, scans["opensearch"].StubOperations["CreateIndex"])
+	assert.Empty(t, scans["s3"].StubOperations, "S3 routes by path, so its case literals are not its dispatch")
+
 	// Every registered service resolves; the count tracks internal/services.
 	assert.GreaterOrEqual(t, len(got), 100, "expected the full service fleet")
 

@@ -283,13 +283,16 @@ def test_sqs_executes_handler(
         )
         event = receive_events(sqs_client, sink["SINK"])[0]["Records"][0]
         assert event["body"] == "한글 + payload & key=value"
-        time.sleep(0.2)
-        assert (
-            sqs_client.get_queue_attributes(
+        # The message is deleted after the handler returns, not when it reports.
+        deadline = time.monotonic() + 10
+        while True:
+            in_flight = sqs_client.get_queue_attributes(
                 QueueUrl=queue, AttributeNames=["ApproximateNumberOfMessagesNotVisible"]
             )["Attributes"]["ApproximateNumberOfMessagesNotVisible"]
-            == "0"
-        )
+            if in_flight == "0" or time.monotonic() > deadline:
+                break
+            time.sleep(0.1)
+        assert in_flight == "0"
     finally:
         runtime_lambda_client.delete_event_source_mapping(UUID=mapping)
         sqs_client.delete_queue(QueueUrl=queue)
