@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'DynamoDB transactions and PartiQL writes reach streams, streams of different tables no longer mix or erase each other, and deleting a table disables its stream.'
+custom:
+  Issue: "0"

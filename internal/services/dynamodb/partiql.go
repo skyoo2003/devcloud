@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
@@ -16,6 +17,8 @@ import (
 type executeStatementRequest struct {
 	Statement  string            `json:"Statement"`
 	Parameters []*AttributeValue `json:"Parameters,omitempty"`
+
+	ReturnValuesOnConditionCheckFailure string `json:"ReturnValuesOnConditionCheckFailure"`
 }
 
 type batchExecuteStatementRequest struct {
@@ -26,26 +29,26 @@ type executeTransactionRequest struct {
 	TransactStatements []executeStatementRequest `json:"TransactStatements"`
 }
 
+var errDuplicateItem = errors.New("Duplicate primary key exists in table") //nolint:staticcheck // DynamoDB's words
+
 func (p *DynamoDBProvider) handleExecuteStatement(body []byte) (*plugin.Response, error) {
 	var req executeStatementRequest
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "failed to parse request", http.StatusBadRequest), nil
 	}
 
-	items, err := p.executePartiQL(req.Statement, req.Parameters)
-	if err != nil {
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	items, failed := p.executePartiQL(req, false)
+	if failed != nil {
+		out := map[string]any{
+			"__type":  strings.TrimSuffix(failed.Code, "Error") + "Exception",
+			"message": failed.Message,
+		}
+		if failed.Item != nil {
+			out["Item"] = failed.Item
+		}
+		return jsonResponse(http.StatusBadRequest, out)
 	}
-
-	out := map[string]any{
-		"Items": items,
-	}
-	bytes, _ := json.Marshal(out)
-	return &plugin.Response{
-		StatusCode:  http.StatusOK,
-		ContentType: "application/x-amz-json-1.0",
-		Body:        bytes,
-	}, nil
+	return jsonResponse(http.StatusOK, map[string]any{"Items": append([]Item{}, items...)})
 }
 
 func (p *DynamoDBProvider) handleBatchExecuteStatement(body []byte) (*plugin.Response, error) {
@@ -56,34 +59,14 @@ func (p *DynamoDBProvider) handleBatchExecuteStatement(body []byte) (*plugin.Res
 
 	var responses []map[string]any
 	for _, stmt := range req.Statements {
-		items, err := p.executePartiQL(stmt.Statement, stmt.Parameters)
-		if err != nil {
-			responses = append(responses, map[string]any{
-				"Error": map[string]string{
-					"Code":    "ValidationException",
-					"Message": err.Error(),
-				},
-			})
+		items, failed := p.executePartiQL(stmt, true)
+		if failed != nil {
+			responses = append(responses, map[string]any{"Error": failed})
 			continue
 		}
-		var item Item
-		if len(items) > 0 {
-			item = items[0]
-		}
-		responses = append(responses, map[string]any{
-			"Item": item,
-		})
+		responses = append(responses, singleItem(items))
 	}
-
-	out := map[string]any{
-		"Responses": responses,
-	}
-	bytes, _ := json.Marshal(out)
-	return &plugin.Response{
-		StatusCode:  http.StatusOK,
-		ContentType: "application/x-amz-json-1.0",
-		Body:        bytes,
-	}, nil
+	return jsonResponse(http.StatusOK, map[string]any{"Responses": responses})
 }
 
 func (p *DynamoDBProvider) handleExecuteTransaction(body []byte) (*plugin.Response, error) {
@@ -93,262 +76,171 @@ func (p *DynamoDBProvider) handleExecuteTransaction(body []byte) (*plugin.Respon
 	}
 
 	var responses []map[string]any
-	for _, stmt := range req.TransactStatements {
-		items, err := p.executePartiQL(stmt.Statement, stmt.Parameters)
-		if err != nil {
-			return jsonError("TransactionCanceledException", fmt.Sprintf("Transaction cancelled: %s", err.Error()), http.StatusBadRequest), nil
+	for i, stmt := range req.TransactStatements {
+		items, failed := p.executePartiQL(stmt, true)
+		if failed != nil {
+			reasons := make([]cancellationReason, len(req.TransactStatements))
+			for j := range reasons {
+				reasons[j].Code = "None"
+			}
+			reasons[i] = *failed
+			return transactionCancelled(reasons)
 		}
-		var item Item
-		if len(items) > 0 {
-			item = items[0]
-		}
-		responses = append(responses, map[string]any{
-			"Item": item,
-		})
+		responses = append(responses, singleItem(items))
 	}
-
-	out := map[string]any{
-		"Responses": responses,
-	}
-	bytes, _ := json.Marshal(out)
-	return &plugin.Response{
-		StatusCode:  http.StatusOK,
-		ContentType: "application/x-amz-json-1.0",
-		Body:        bytes,
-	}, nil
+	return jsonResponse(http.StatusOK, map[string]any{"Responses": responses})
 }
 
-func (p *DynamoDBProvider) executePartiQL(statement string, params []*AttributeValue) ([]Item, error) {
-	stmt := strings.TrimSpace(statement)
-	upper := strings.ToUpper(stmt)
-
-	switch {
-	case strings.HasPrefix(upper, "SELECT"):
-		return p.executeSelect(stmt, params)
-	case strings.HasPrefix(upper, "INSERT"):
-		return p.executeInsert(stmt, params)
-	case strings.HasPrefix(upper, "UPDATE"):
-		return p.executeUpdate(stmt, params)
-	case strings.HasPrefix(upper, "DELETE"):
-		return p.executeDelete(stmt, params)
-	default:
-		return nil, fmt.Errorf("unsupported statement: %s", stmt)
+func singleItem(items []Item) map[string]any {
+	var item Item
+	if len(items) > 0 {
+		item = items[0]
 	}
+	return map[string]any{"Item": item}
 }
 
-func extractTableName(fromClause string) string {
-	from := strings.TrimSpace(fromClause)
-	idx := strings.Index(strings.ToUpper(from), " WHERE ")
-	if idx != -1 {
-		from = strings.TrimSpace(from[:idx])
-	}
-	return strings.Trim(from, "\"'` ")
-}
+// The groups are the verb, the table and the clauses after it.
+var partiQLStatement = regexp.MustCompile(`(?is)^(?:(SELECT)\s+.+?\s+FROM|(INSERT)\s+INTO|(UPDATE)|(DELETE)\s+FROM)\s+(\S+)\s*(.*)$`)
 
-func (p *DynamoDBProvider) executeSelect(stmt string, params []*AttributeValue) ([]Item, error) {
-	upper := strings.ToUpper(stmt)
-	fromIdx := strings.Index(upper, " FROM ")
-	if fromIdx == -1 {
-		return nil, fmt.Errorf("missing FROM clause")
-	}
-
-	fromPart := stmt[fromIdx+6:]
-	tableName := extractTableName(fromPart)
-
-	table, err := p.store.GetTable(tableName)
-	if err != nil {
-		return nil, fmt.Errorf("table %s not found", tableName)
-	}
-
-	// Check if WHERE clause exists
-	whereIdx := strings.Index(upper, " WHERE ")
-	if whereIdx == -1 {
-		return p.store.Scan(tableName, nil, 0)
-	}
-
-	wherePart := strings.TrimSpace(stmt[whereIdx+7:])
-	keyMap, err := parseWhereKey(wherePart, params)
-	if err != nil {
-		// Fallback to Scan and in-memory filter
-		return p.scanAndFilter(tableName, wherePart, params)
-	}
-
-	// Try GetItem
-	pkName := table.PartitionKey.Name
-	if _, ok := keyMap[pkName]; ok {
-		item, err := p.store.GetItem(tableName, keyMap)
-		if err != nil || item == nil {
-			return []Item{}, nil
-		}
-		return []Item{*item}, nil
-	}
-
-	return p.scanAndFilter(tableName, wherePart, params)
-}
-
-func (p *DynamoDBProvider) scanAndFilter(tableName, wherePart string, params []*AttributeValue) ([]Item, error) {
-	items, err := p.store.Scan(tableName, nil, 0)
-	if err != nil {
-		return nil, err
-	}
-	parts := strings.SplitN(wherePart, "=", 2)
-	if len(parts) != 2 {
+// executePartiQL runs one statement. single is set where the response has room
+// for one item, so a SELECT must give the whole key.
+func (p *DynamoDBProvider) executePartiQL(req executeStatementRequest, single bool) ([]Item, *cancellationReason) {
+	items, prior, err := p.runPartiQL(req, single)
+	if err == nil {
 		return items, nil
 	}
-	k := strings.Trim(strings.TrimSpace(parts[0]), "\"'` ")
-	valStr := strings.Trim(strings.TrimSpace(parts[1]), "\"'` ")
-	if valStr == "?" && len(params) > 0 {
-		if params[0].S != nil {
-			valStr = *params[0].S
-		} else if params[0].N != nil {
-			valStr = *params[0].N
+	failed := &cancellationReason{Code: "ValidationError", Message: err.Error()}
+	switch {
+	case errors.Is(err, ErrTableNotFound):
+		failed.Code = "ResourceNotFound"
+	case errors.Is(err, errDuplicateItem):
+		failed.Code = "DuplicateItem"
+	case errors.Is(err, errConditionFailed):
+		failed.Code = "ConditionalCheckFailed"
+		if req.ReturnValuesOnConditionCheckFailure == "ALL_OLD" {
+			failed.Item = attributes(prior)
 		}
 	}
-
-	var matched []Item
-	for _, it := range items {
-		if av, ok := it[k]; ok {
-			var itVal string
-			if av.S != nil {
-				itVal = *av.S
-			} else if av.N != nil {
-				itVal = *av.N
-			}
-			if itVal == valStr {
-				matched = append(matched, it)
-			}
-		}
-	}
-	return matched, nil
+	return nil, failed
 }
 
-func parseWhereKey(where string, params []*AttributeValue) (Item, error) {
-	parts := strings.Split(where, "AND")
-	key := make(Item)
-	paramIdx := 0
-
-	for _, p := range parts {
-		cond := strings.SplitN(strings.TrimSpace(p), "=", 2)
-		if len(cond) != 2 {
-			continue
-		}
-		k := strings.Trim(strings.TrimSpace(cond[0]), "\"'` ")
-		v := strings.TrimSpace(cond[1])
-		if v == "?" {
-			if paramIdx < len(params) {
-				key[k] = params[paramIdx]
-				paramIdx++
-			}
-			continue
-		}
-		valStr := strings.Trim(v, "\"'` ")
-		key[k] = &AttributeValue{S: &valStr}
-	}
-	return key, nil
-}
-
-func (p *DynamoDBProvider) executeInsert(stmt string, params []*AttributeValue) ([]Item, error) {
-	upper := strings.ToUpper(stmt)
-	intoIdx := strings.Index(upper, " INTO ")
-	if intoIdx == -1 {
-		return nil, fmt.Errorf("missing INTO in INSERT")
-	}
-
-	valIdx := strings.Index(upper, " VALUE ")
-	if valIdx == -1 {
-		return nil, fmt.Errorf("missing VALUE in INSERT")
-	}
-
-	tableName := strings.Trim(strings.TrimSpace(stmt[intoIdx+6:valIdx]), "\"'` ")
-	valStr := strings.TrimSpace(stmt[valIdx+7:])
-
-	var item Item
-	if valStr == "?" && len(params) > 0 && params[0].M != nil {
-		item = params[0].M
-	} else {
-		// Replace single quotes with double quotes for valid JSON
-		jsonStr := strings.ReplaceAll(valStr, "'", "\"")
-		var raw map[string]any
-		if err := json.Unmarshal([]byte(jsonStr), &raw); err != nil {
-			return nil, fmt.Errorf("invalid VALUE syntax: %w", err)
-		}
-		item = make(Item)
-		for k, v := range raw {
-			sVal := fmt.Sprint(v)
-			item[k] = &AttributeValue{S: &sVal}
-		}
-	}
-
-	if err := p.store.PutItem(tableName, item); err != nil {
-		return nil, err
-	}
-	return []Item{item}, nil
-}
-
-var updateStatement = regexp.MustCompile(`(?is)^UPDATE\s+(\S+)\s+(.+)$`)
-
-func (p *DynamoDBProvider) executeUpdate(stmt string, params []*AttributeValue) ([]Item, error) {
-	m := updateStatement.FindStringSubmatch(stmt)
+// runPartiQL also returns the item that a write found, if any.
+func (p *DynamoDBProvider) runPartiQL(req executeStatementRequest, single bool) (items []Item, prior *Item, err error) {
+	m := partiQLStatement.FindStringSubmatch(strings.TrimSpace(req.Statement))
 	if m == nil {
-		return nil, fmt.Errorf("invalid UPDATE syntax: missing SET or WHERE")
+		return nil, nil, fmt.Errorf("unsupported statement: %s", req.Statement)
 	}
-	tableName := strings.Trim(m[1], "\"'`")
-	u, key, err := parseUpdateStatement(m[2], params)
+	verb, name := strings.ToUpper(m[1]+m[2]+m[3]+m[4]), strings.Trim(m[5], "\"'`")
+	table, err := p.store.GetTable(name)
 	if err != nil {
-		return nil, err
+		return nil, nil, fmt.Errorf("%w: %s", err, name)
 	}
 
-	prior, err := p.store.GetItem(tableName, key)
-	if err != nil && !errors.Is(err, ErrItemNotFound) {
-		return nil, err
-	}
-	item, err := p.applyUpdate(tableName, key, prior, u)
+	var (
+		inserted Item
+		upd      *update
+		where    condition
+		key      = Item{}
+	)
+	err = parsePartiQL(verb+" statement", m[6], req.Parameters, func(x *exprParser) {
+		if verb == "INSERT" {
+			if !x.acceptWord("VALUE") {
+				x.unexpected()
+			}
+			if inserted = x.constant().M; inserted == nil {
+				x.fail("VALUE must be a tuple")
+			}
+			return
+		}
+		if verb == "UPDATE" {
+			upd = x.parseUpdate()
+			x.updating = false
+		}
+		if !x.acceptWord("WHERE") {
+			x.unexpected()
+		}
+		where = x.parseOr()
+		for _, e := range x.equalities {
+			if slices.Contains(tableKeyNames(table), e.name) {
+				key[e.name] = e.value
+			}
+		}
+	})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	if err := p.store.PutItem(tableName, item); err != nil {
-		return nil, err
+	hasWholeKey := len(key) == len(tableKeyNames(table))
+
+	switch verb {
+	case "INSERT":
+		absent := func(old Item) bool { return old == nil }
+		_, item, err := p.write(name, inserted, absent, replaceWith(inserted))
+		if errors.Is(err, errConditionFailed) {
+			err = errDuplicateItem
+		}
+		return []Item{item}, nil, err
+	case "SELECT":
+		if single && !hasWholeKey {
+			return nil, nil, errors.New("Select statements within BatchExecuteStatement and ExecuteTransaction must specify the primary key in the where clause") //nolint:staticcheck // shown to clients
+		}
+		items, err = p.selectItems(table, key, where)
+		return items, nil, err
 	}
-	return []Item{item}, nil
+
+	if !hasWholeKey {
+		return nil, nil, errors.New("Where clause does not contain a mandatory equality on all key attributes") //nolint:staticcheck // shown to clients
+	}
+	if verb == "DELETE" {
+		// Deleting an item that does not exist succeeds, whatever else is asked.
+		absentOrMatching := func(old Item) bool { return old == nil || where(old) }
+		prior, _, err = p.write(name, key, absentOrMatching, replaceWith(nil))
+		return nil, prior, err
+	}
+	prior, item, err := p.write(name, key, where, p.updater(name, key, upd))
+	return []Item{item}, prior, err
 }
 
-// parseUpdateStatement reads an UPDATE from its first SET or REMOVE on. The
-// WHERE clause gives the key as equalities joined by AND.
-func parseUpdateStatement(src string, params []*AttributeValue) (u *update, key Item, err error) {
-	x := newExprParams(nil, nil)
+// selectItems reads the partition that key names, or the whole table, and keeps
+// what where holds for.
+func (p *DynamoDBProvider) selectItems(table *TableInfo, key Item, where condition) ([]Item, error) {
+	var read []Item
+	var err error
+	if hash := key[table.PartitionKey.Name]; hash != nil {
+		q := ItemQuery{Table: table.Name}
+		if q.PartitionKey, err = attributeStringValue(hash); err != nil {
+			return nil, err
+		}
+		read, err = p.store.Query(q)
+	} else {
+		read, err = p.store.Scan(table.Name, nil, 0)
+	}
+	return slices.DeleteFunc(read, func(item Item) bool { return !where.holds(item) }), err
+}
+
+// parsePartiQL runs read over the clauses of a statement, with params for each ?.
+func parsePartiQL(kind, src string, params []*AttributeValue, read func(*exprParser)) error {
 	for _, v := range params {
 		if err := validateValue(v); err != nil {
-			return nil, nil, err
+			return err
 		}
 	}
-	x.parse("UPDATE statement", src, func(p *exprParser) {
+	x := newExprParams(nil, nil)
+	x.parse(kind, src, func(p *exprParser) {
 		p.partiql, p.arguments, p.tokens = true, params, tokenize(src, partiQLTokens)
-		u = p.parseUpdate()
-		if !p.acceptWord("WHERE") {
-			p.unexpected()
-		}
-		key = Item{}
-		for {
-			name := p.name()
-			p.expect("=")
-			key[name] = p.constant()
-			if !p.acceptWord("AND") {
-				break
-			}
-		}
+		read(p)
 		if len(p.arguments) > 0 {
 			p.fail("Number of parameters in request and statement don't match.")
 		}
 	})
-	return u, key, x.err
+	return x.err
 }
 
 func (p *exprParser) atConstant() bool {
 	return p.partiql && (p.atWord("TRUE") || p.atWord("FALSE") || p.atWord("NULL"))
 }
 
-// constant reads a PartiQL value: a parameter, string, number, boolean, null or
-// list.
+// constant reads a PartiQL value: a parameter, string, number, boolean, null, list
+// or tuple.
 func (p *exprParser) constant() *AttributeValue {
 	sign := ""
 	if p.accept("-") {
@@ -364,7 +256,7 @@ func (p *exprParser) constant() *AttributeValue {
 	yes, no := true, false
 	switch {
 	case sign != "":
-	case p.peek().kind == tokString:
+	case p.peek().kind == tokString || p.peek().kind == tokQuoted: // a tuple written as JSON has "text"
 		s := p.next().val
 		return &AttributeValue{S: &s}
 	case p.peek().kind == tokPosition:
@@ -390,29 +282,21 @@ func (p *exprParser) constant() *AttributeValue {
 			list = append(list, p.constant())
 		}
 		return &AttributeValue{L: list}
+	case p.accept("{"):
+		tuple := Item{}
+		for !p.accept("}") {
+			if len(tuple) > 0 {
+				p.expect(",")
+			}
+			if kind := p.peek().kind; kind != tokString && kind != tokQuoted {
+				p.unexpected()
+			}
+			name := p.next().val
+			p.expect(":")
+			tuple[name] = p.constant()
+		}
+		return &AttributeValue{M: tuple}
 	}
 	p.unexpected()
 	return nil
-}
-
-func (p *DynamoDBProvider) executeDelete(stmt string, params []*AttributeValue) ([]Item, error) {
-	upper := strings.ToUpper(stmt)
-	fromIdx := strings.Index(upper, " FROM ")
-	whereIdx := strings.Index(upper, " WHERE ")
-	if fromIdx == -1 || whereIdx == -1 {
-		return nil, fmt.Errorf("invalid DELETE syntax: missing FROM or WHERE")
-	}
-
-	tableName := strings.Trim(strings.TrimSpace(stmt[fromIdx+6:whereIdx]), "\"'` ")
-	whereClause := strings.TrimSpace(stmt[whereIdx+7:])
-
-	keyMap, err := parseWhereKey(whereClause, params)
-	if err != nil {
-		return nil, err
-	}
-
-	if err := p.store.DeleteItem(tableName, keyMap); err != nil {
-		return nil, err
-	}
-	return []Item{}, nil
 }

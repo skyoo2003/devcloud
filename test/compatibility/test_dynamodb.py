@@ -362,3 +362,70 @@ def test_resource_documents_round_trip(dynamodb_client):
     assert exc.value.response["Error"]["Code"] == "ConditionalCheckFailedException"
     # boto3 does not convert the item inside an error
     assert exc.value.response["Item"]["l"] == {"L": [{"S": "x"}]}
+
+
+def _error_code(call, **kwargs):
+    with pytest.raises(ClientError) as failed:
+        call(**kwargs)
+    return failed.value.response["Error"]["Code"], failed.value.response
+
+
+def test_partiql_writes_respect_existing_items(dynamodb_client):
+    dynamodb_client.create_table(
+        TableName="test-partiql",
+        KeySchema=[
+            {"AttributeName": "pk", "KeyType": "HASH"},
+            {"AttributeName": "sk", "KeyType": "RANGE"},
+        ],
+        AttributeDefinitions=[
+            {"AttributeName": "pk", "AttributeType": "S"},
+            {"AttributeName": "sk", "AttributeType": "N"},
+        ],
+        BillingMode="PAY_PER_REQUEST",
+    )
+    run = dynamodb_client.execute_statement
+    for sk in (1, 2):
+        run(
+            Statement=f"INSERT INTO \"test-partiql\" VALUE {{'pk': 'a', 'sk': {sk}, 'v': 1}}"
+        )
+
+    assert (
+        _error_code(
+            run, Statement="INSERT INTO \"test-partiql\" VALUE {'pk': 'a', 'sk': 1}"
+        )[0]
+        == "DuplicateItemException"
+    )
+    for statement in (
+        "DELETE FROM \"test-partiql\" WHERE pk = 'a' AND sk = 1 AND v = 9",
+        "UPDATE \"test-partiql\" SET v = 2 WHERE pk = 'a' AND sk = 3",
+    ):
+        assert (
+            _error_code(run, Statement=statement)[0]
+            == "ConditionalCheckFailedException"
+        )
+
+    code, response = _error_code(
+        dynamodb_client.execute_transaction,
+        TransactStatements=[
+            {
+                "Statement": "UPDATE \"test-partiql\" SET v = 5 WHERE pk = 'a' AND sk = 1"
+            },
+            {"Statement": "INSERT INTO \"test-partiql\" VALUE {'pk': 'a', 'sk': 2}"},
+        ],
+    )
+    assert code == "TransactionCanceledException"
+    assert [r["Code"] for r in response["CancellationReasons"]] == [
+        "None",
+        "DuplicateItem",
+    ]
+    batch = dynamodb_client.batch_execute_statement(
+        Statements=[
+            {"Statement": "INSERT INTO \"test-partiql\" VALUE {'pk': 'a', 'sk': 2}"}
+        ]
+    )
+    assert batch["Responses"][0]["Error"]["Code"] == "DuplicateItem"
+
+    items = run(
+        Statement='SELECT * FROM "test-partiql" WHERE pk = ?', Parameters=[{"S": "a"}]
+    )["Items"]
+    assert [(i["sk"]["N"], i["v"]["N"]) for i in items] == [("1", "1"), ("2", "1")]

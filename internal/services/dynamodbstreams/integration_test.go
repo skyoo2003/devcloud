@@ -280,6 +280,56 @@ func events(t *testing.T, streams *dynamodbstreams.Provider, arn string) []strin
 	return got
 }
 
+func TestEveryKindOfWriteReachesTheStream(t *testing.T) {
+	streams, ddb := bootStreams(t)
+	arn := createTable(t, ddb, "T", true)
+	for _, w := range []struct {
+		op, body string
+		status   int
+	}{
+		{"TransactWriteItems", `{"TransactItems":[
+			{"Put":{"TableName":"T","Item":{"id":{"S":"a"},"v":{"S":"1"}}}},
+			{"Update":{"TableName":"T","Key":{"id":{"S":"b"}},"UpdateExpression":"SET v = :v","ExpressionAttributeValues":{":v":{"S":"1"}}}},
+			{"Delete":{"TableName":"T","Key":{"id":{"S":"absent"}}}}]}`, 200},
+		{"TransactWriteItems", `{"TransactItems":[
+			{"Put":{"TableName":"T","Item":{"id":{"S":"a"},"v":{"S":"2"}}}},
+			{"Update":{"TableName":"T","Key":{"id":{"S":"b"}},"UpdateExpression":"SET v = :v","ExpressionAttributeValues":{":v":{"S":"2"}}}}]}`, 200},
+		{"TransactWriteItems", `{"TransactItems":[{"Delete":{"TableName":"T","Key":{"id":{"S":"b"}}}}]}`, 200},
+		// Rolled back, so the stream must not see the first write.
+		{"TransactWriteItems", `{"TransactItems":[
+			{"Put":{"TableName":"T","Item":{"id":{"S":"ghost"}}}},
+			{"Put":{"TableName":"T","Item":{"v":{"S":"no key"}}}}]}`, 400},
+		{"ExecuteTransaction", `{"TransactStatements":[
+			{"Statement":"INSERT INTO T VALUE {'id': 'ghost'}"},{"Statement":"UPDATE T SET v = '1' WHERE id = 'absent'"}]}`, 400},
+		{"ExecuteStatement", `{"Statement":"INSERT INTO T VALUE {'id': 'c', 'v': '1'}"}`, 200},
+		{"BatchExecuteStatement", `{"Statements":[{"Statement":"UPDATE T SET v = '2' WHERE id = 'c'"}]}`, 200},
+		{"ExecuteTransaction", `{"TransactStatements":[{"Statement":"DELETE FROM T WHERE id = 'c'"}]}`, 200},
+		{"BatchWriteItem", `{"RequestItems":{"T":[{"DeleteRequest":{"Key":{"id":{"S":"a"}}}}]}}`, 200},
+	} {
+		resp := doJSON(t, ddb, "", w.op, w.body)
+		require.Equal(t, w.status, resp.StatusCode, "%s: %s", w.op, resp.Body)
+	}
+	assert.Equal(t, []string{
+		"INSERT a ->1", "INSERT b ->1", "MODIFY a 1->2", "MODIFY b 1->2", "REMOVE b 2->",
+		"INSERT c ->1", "MODIFY c 1->2", "REMOVE c 2->", "REMOVE a 2->",
+	}, events(t, streams, arn))
+}
+
+func TestDeletedTableStopsItsStream(t *testing.T) {
+	streams, ddb := bootStreams(t)
+	arn := createTable(t, ddb, "T", true)
+	put := `{"TableName":"T","Item":{"id":{"S":"a"},"v":{"S":"1"}}}`
+	doJSON(t, ddb, "", "PutItem", put)
+	doJSON(t, ddb, "", "DeleteTable", `{"TableName":"T"}`)
+	assert.Contains(t, string(doJSON(t, streams, "", "DescribeStream", `{"StreamArn":"`+arn+`"}`).Body), `"DISABLED"`)
+
+	// Older versions left the stream of a deleted table enabled.
+	doJSON(t, streams, "", "EnableStream", `{"StreamArn":"`+arn+`"}`)
+	createTable(t, ddb, "T", false)
+	doJSON(t, ddb, "", "PutItem", put)
+	assert.Equal(t, []string{"INSERT a ->1"}, events(t, streams, arn))
+}
+
 func TestStreamsOfTwoTablesAreSeparate(t *testing.T) {
 	streams, ddb := bootStreams(t)
 	first := createTable(t, ddb, "First", true)

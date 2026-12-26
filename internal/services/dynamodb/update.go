@@ -199,16 +199,19 @@ func (u *update) apply(prior *Item, key Item) (Item, error) {
 	return item, nil
 }
 
-// applyUpdate returns the item that u makes of prior, without storing it.
-func (p *DynamoDBProvider) applyUpdate(tableName string, key Item, prior *Item, u *update) (Item, error) {
-	table, err := p.store.GetTable(tableName)
-	if err != nil {
-		return nil, err
-	}
-	for _, path := range u.paths() {
-		if slices.Contains(tableKeyNames(table), path[0].name) {
-			return nil, exprErrorf("One or more parameter values were invalid: Cannot update attribute %s. This attribute is part of the key", path[0].name)
+// updater returns a function that makes the item u leaves of a prior one, without
+// storing it.
+func (p *DynamoDBProvider) updater(tableName string, key Item, u *update) func(*Item) (Item, error) {
+	return func(prior *Item) (Item, error) {
+		table, err := p.store.GetTable(tableName)
+		if err != nil {
+			return nil, err
 		}
+		for _, path := range u.paths() {
+			if slices.Contains(tableKeyNames(table), path[0].name) {
+				return nil, exprErrorf("One or more parameter values were invalid: Cannot update attribute %s. This attribute is part of the key", path[0].name)
+			}
+		}
+		return u.apply(prior, key)
 	}
-	return u.apply(prior, key)
 }

@@ -24,6 +24,8 @@ import (
 type DynamoDBProvider struct {
 	store *DynamoStore
 	mu    sync.RWMutex // held for a whole request, so reading an item, checking it and writing it back is one step
+
+	afterCommit *[]func() // set only on the provider that allOrNothing passes to its handler
 }
 
 // ServiceID returns the unique identifier for this plugin.
@@ -437,6 +439,9 @@ func (p *DynamoDBProvider) handleDeleteTable(body []byte) (*plugin.Response, err
 		}
 		return nil, err
 	}
+	if sstore := dynamodbstreams.GetGlobalStore(); sstore != nil && info.StreamSpec.Enabled {
+		_ = sstore.SetStreamStatus(info.LatestStreamArn, "DISABLED")
+	}
 
 	return jsonResponse(http.StatusOK, map[string]any{"TableDescription": desc})
 }
@@ -452,12 +457,14 @@ func (p *DynamoDBProvider) handleListTables(_ []byte) (*plugin.Response, error) 
 var errTransactionFailed = errors.New("transaction failed")
 
 // allOrNothing runs a transaction handler and undoes its writes unless it
-// succeeds. The caller must hold p.mu.
+// succeeds. Streams see the writes only once they are committed. The caller must
+// hold p.mu.
 func (p *DynamoDBProvider) allOrNothing(handle func(*DynamoDBProvider, []byte) (*plugin.Response, error), body []byte) (*plugin.Response, error) {
 	var resp *plugin.Response
+	var publish []func()
 	err := p.store.Atomically(func(tx *DynamoStore) error {
 		var err error
-		resp, err = handle(&DynamoDBProvider{store: tx}, body)
+		resp, err = handle(&DynamoDBProvider{store: tx, afterCommit: &publish}, body)
 		if err == nil && resp.StatusCode != http.StatusOK {
 			return errTransactionFailed
 		}
@@ -466,7 +473,58 @@ func (p *DynamoDBProvider) allOrNothing(handle func(*DynamoDBProvider, []byte) (
 	if err != nil && !errors.Is(err, errTransactionFailed) {
 		return nil, err
 	}
+	if err == nil {
+		for _, f := range publish {
+			f()
+		}
+	}
 	return resp, nil
+}
+
+var errConditionFailed = errors.New("The conditional request failed") //nolint:staticcheck // DynamoDB's words
+
+// write is the one path of an item write: it checks cond against the stored
+// item, stores what next makes of it, or deletes it if next returns nil, and
+// publishes the change. prior is the item as it was, also if cond fails.
+func (p *DynamoDBProvider) write(tableName string, key Item, cond condition, next func(prior *Item) (Item, error)) (prior *Item, item Item, err error) {
+	prior, err = p.store.GetItem(tableName, key)
+	if err != nil && !errors.Is(err, ErrItemNotFound) {
+		return nil, nil, err
+	}
+	if !cond.holds(attributes(prior)) {
+		return prior, nil, errConditionFailed
+	}
+	if item, err = next(prior); err != nil {
+		return prior, nil, err
+	}
+	switch {
+	case item != nil:
+		if err := p.store.PutItem(tableName, item); err != nil {
+			return prior, nil, err
+		}
+		p.publishPut(tableName, item, prior)
+	case prior != nil:
+		if err := p.store.DeleteItem(tableName, key); err != nil {
+			return prior, nil, err
+		}
+		p.publishDelete(tableName, *prior)
+	}
+	return prior, item, nil
+}
+
+func replaceWith(item Item) func(*Item) (Item, error) {
+	return func(*Item) (Item, error) { return item, nil }
+}
+
+// writeFailed is the response to an error from write.
+func writeFailed(tableName string, prior *Item, err error, returnValues string) (*plugin.Response, error) {
+	switch {
+	case errors.Is(err, ErrTableNotFound):
+		return tableNotFoundError(tableName), nil
+	case errors.Is(err, errConditionFailed):
+		return conditionFailed(prior, returnValues)
+	}
+	return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 }
 
 // writeRequest is the body of a PutItem, UpdateItem or DeleteItem, or one action
@@ -500,7 +558,7 @@ func attributes(item *Item) Item {
 
 // conditionFailed carries the current item if the request asked for it.
 func conditionFailed(prior *Item, returnValues string) (*plugin.Response, error) {
-	out := map[string]any{"__type": "ConditionalCheckFailedException", "message": "The conditional request failed"}
+	out := map[string]any{"__type": "ConditionalCheckFailedException", "message": errConditionFailed.Error()}
 	if prior != nil && returnValues == "ALL_OLD" {
 		out["Item"] = *prior
 	}
@@ -537,28 +595,10 @@ func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) 
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	// Look up the previous item so we can (a) evaluate conditions and (b)
-	// decide whether the stream event is INSERT or MODIFY.
-	prior, err := p.store.GetItem(req.TableName, req.Item)
-	if err != nil && !errors.Is(err, ErrItemNotFound) {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	prior, _, err := p.write(req.TableName, req.Item, cond, replaceWith(req.Item))
+	if err != nil {
+		return writeFailed(req.TableName, prior, err, req.ReturnValuesOnConditionCheckFailure)
 	}
-
-	if !cond.holds(attributes(prior)) {
-		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
-	}
-
-	if err := p.store.PutItem(req.TableName, req.Item); err != nil {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-
-	p.publishPut(req.TableName, req.Item, prior)
 
 	if req.ReturnValues == "ALL_OLD" {
 		return writeResponse(attributes(prior))
@@ -611,34 +651,11 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	// Fetch the existing item for conditional evaluation and stream publish.
-	prior, fetchErr := p.store.GetItem(req.TableName, req.Key)
-	if fetchErr != nil {
-		if errors.Is(fetchErr, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		if !errors.Is(fetchErr, ErrItemNotFound) {
-			return jsonError("ValidationException", fetchErr.Error(), http.StatusBadRequest), nil
-		}
+	prior, _, err := p.write(req.TableName, req.Key, cond, replaceWith(nil))
+	if err != nil {
+		return writeFailed(req.TableName, prior, err, req.ReturnValuesOnConditionCheckFailure)
 	}
 
-	if !cond.holds(attributes(prior)) {
-		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
-	}
-
-	if err := p.store.DeleteItem(req.TableName, req.Key); err != nil {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		if errors.Is(err, ErrItemNotFound) {
-			return jsonResponse(http.StatusOK, map[string]any{})
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-
-	if prior != nil {
-		p.publishDelete(req.TableName, *prior)
-	}
 	if req.ReturnValues == "ALL_OLD" {
 		return writeResponse(attributes(prior))
 	}
@@ -679,26 +696,10 @@ func (p *DynamoDBProvider) handleUpdateItem(body []byte) (*plugin.Response, erro
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	prior, err := p.store.GetItem(req.TableName, req.Key)
-	if err != nil && !errors.Is(err, ErrItemNotFound) {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-	if !cond.holds(attributes(prior)) {
-		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
-	}
-
-	item, err := p.applyUpdate(req.TableName, req.Key, prior, upd)
+	prior, item, err := p.write(req.TableName, req.Key, cond, p.updater(req.TableName, req.Key, upd))
 	if err != nil {
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+		return writeFailed(req.TableName, prior, err, req.ReturnValuesOnConditionCheckFailure)
 	}
-	if err := p.store.PutItem(req.TableName, item); err != nil {
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-
-	p.publishPut(req.TableName, item, prior)
 
 	paths := upd.paths()
 	switch {
@@ -732,36 +733,13 @@ func (p *DynamoDBProvider) handleBatchWriteItem(body []byte) (*plugin.Response, 
 	for tableName, requests := range req.RequestItems {
 		for _, r := range requests {
 			if r.PutRequest != nil {
-				// Capture prior state for stream emission.
-				prior, getErr := p.store.GetItem(tableName, r.PutRequest.Item)
-				if getErr != nil && !errors.Is(getErr, ErrItemNotFound) && !errors.Is(getErr, ErrTableNotFound) {
-					// Proceed; stream publish is best-effort.
-					prior = nil
+				if prior, _, err := p.write(tableName, r.PutRequest.Item, nil, replaceWith(r.PutRequest.Item)); err != nil {
+					return writeFailed(tableName, prior, err, "")
 				}
-				if err := p.store.PutItem(tableName, r.PutRequest.Item); err != nil {
-					if errors.Is(err, ErrTableNotFound) {
-						return tableNotFoundError(tableName), nil
-					}
-					return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-				}
-				p.publishPut(tableName, r.PutRequest.Item, prior)
 			}
 			if r.DeleteRequest != nil {
-				prior, getErr := p.store.GetItem(tableName, r.DeleteRequest.Key)
-				if getErr != nil && !errors.Is(getErr, ErrItemNotFound) && !errors.Is(getErr, ErrTableNotFound) {
-					prior = nil
-				}
-				if err := p.store.DeleteItem(tableName, r.DeleteRequest.Key); err != nil {
-					if errors.Is(err, ErrTableNotFound) {
-						return tableNotFoundError(tableName), nil
-					}
-					// Ignore ErrItemNotFound for batch deletes.
-					if !errors.Is(err, ErrItemNotFound) {
-						return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-					}
-				}
-				if prior != nil {
-					p.publishDelete(tableName, *prior)
+				if prior, _, err := p.write(tableName, r.DeleteRequest.Key, nil, replaceWith(nil)); err != nil {
+					return writeFailed(tableName, prior, err, "")
 				}
 			}
 		}
@@ -831,14 +809,8 @@ func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Respon
 	}
 
 	// First pass: read every expression and check every condition.
-	type cancellationReason struct {
-		Code    string
-		Message string `json:",omitempty"`
-		Item    Item   `json:",omitempty"`
-	}
 	updates := make([]*update, len(req.TransactItems))
 	reasons := make([]cancellationReason, len(req.TransactItems))
-	codes := make([]string, len(req.TransactItems))
 	cancelled := false
 	for i, ti := range req.TransactItems {
 		reasons[i].Code = "None"
@@ -861,52 +833,58 @@ func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Respon
 			}
 			if !cond.holds(attributes(prior)) {
 				cancelled = true
-				reasons[i] = cancellationReason{Code: "ConditionalCheckFailed", Message: "The conditional request failed"}
+				reasons[i] = cancellationReason{Code: "ConditionalCheckFailed", Message: errConditionFailed.Error()}
 				if w.ReturnValuesOnConditionCheckFailure == "ALL_OLD" {
 					reasons[i].Item = attributes(prior)
 				}
 			}
 		}
-		codes[i] = reasons[i].Code
 	}
 	if cancelled {
-		message := "Transaction cancelled, please refer cancellation reasons for specific reasons [" + strings.Join(codes, ", ") + "]"
-		return jsonResponse(http.StatusBadRequest, map[string]any{
-			"__type":              "TransactionCanceledException",
-			"Message":             message,
-			"message":             message,
-			"CancellationReasons": reasons,
-		})
+		return transactionCancelled(reasons)
 	}
 
 	// Second pass: apply writes.
 	for i, ti := range req.TransactItems {
-		if ti.Put != nil {
-			if err := p.store.PutItem(ti.Put.TableName, ti.Put.Item); err != nil {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
+		w := cmp.Or(ti.Put, ti.Delete, ti.Update)
+		if w == nil {
+			continue
 		}
-		if ti.Delete != nil {
-			if err := p.store.DeleteItem(ti.Delete.TableName, ti.Delete.Key); err != nil && !errors.Is(err, ErrItemNotFound) {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
+		key, next := w.Key, replaceWith(nil)
+		switch {
+		case ti.Put != nil:
+			key, next = w.Item, replaceWith(w.Item)
+		case ti.Update != nil:
+			next = p.updater(w.TableName, w.Key, updates[i])
 		}
-		if ti.Update != nil {
-			prior, err := p.store.GetItem(ti.Update.TableName, ti.Update.Key)
-			if err != nil && !errors.Is(err, ErrItemNotFound) {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
-			item, err := p.applyUpdate(ti.Update.TableName, ti.Update.Key, prior, updates[i])
-			if err != nil {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
-			if err := p.store.PutItem(ti.Update.TableName, item); err != nil {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
+		if prior, _, err := p.write(w.TableName, key, nil, next); err != nil {
+			return writeFailed(w.TableName, prior, err, "")
 		}
 	}
 
 	return jsonResponse(http.StatusOK, map[string]any{})
+}
+
+// cancellationReason says why one action of a transaction, or one statement of a
+// batch, failed.
+type cancellationReason struct {
+	Code    string
+	Message string `json:",omitempty"`
+	Item    Item   `json:",omitempty"`
+}
+
+func transactionCancelled(reasons []cancellationReason) (*plugin.Response, error) {
+	codes := make([]string, len(reasons))
+	for i, r := range reasons {
+		codes[i] = r.Code
+	}
+	message := "Transaction cancelled, please refer cancellation reasons for specific reasons [" + strings.Join(codes, ", ") + "]"
+	return jsonResponse(http.StatusBadRequest, map[string]any{
+		"__type":              "TransactionCanceledException",
+		"Message":             message,
+		"message":             message,
+		"CancellationReasons": reasons,
+	})
 }
 
 func (p *DynamoDBProvider) handleTransactGetItems(body []byte) (*plugin.Response, error) {

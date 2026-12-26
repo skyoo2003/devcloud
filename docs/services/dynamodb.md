@@ -32,8 +32,9 @@ is the per-operation answer.
 | DescribeContinuousBackups / UpdateContinuousBackups | Point-in-time recovery setting (stored only) |
 | TagResource / UntagResource / ListTagsOfResource | Manage table tags |
 
-Writes to a table created with `StreamEnabled` are published to the
-`dynamodbstreams` service, which is what makes DynamoDB Streams -> Lambda event
+Every write to a table with `StreamEnabled`, also from a batch, a transaction or
+PartiQL, is published to the `dynamodbstreams` service once it is committed,
+which is what makes DynamoDB Streams -> Lambda event
 source mappings fire.
 
 ## Expressions
@@ -157,7 +158,15 @@ aws --endpoint-url http://localhost:4747 dynamodb get-item \
   expression uses are not checked. The legacy `AttributeUpdates`, `Expected` and
   `AttributesToGet` parameters are not supported.
 - **No capacity reporting.** Responses carry no `ConsumedCapacity`.
-- **PartiQL subset only**: `ExecuteStatement`, `ExecuteTransaction` and `BatchExecuteStatement` support single-table `SELECT`, `INSERT`, `UPDATE`, and `DELETE`. `WHERE` clauses are limited to simple equality (`=`). No subqueries. Only `UPDATE` takes nested paths, `+` and `-`, `list_append`, and number, boolean, null and list constants; pass maps and sets as parameters. `set_add`, `set_delete` and `RETURNING` are not supported.
+- **PartiQL subset only.** `ExecuteStatement`, `ExecuteTransaction` and
+  `BatchExecuteStatement` support single-table `SELECT`, `INSERT`, `UPDATE` and
+  `DELETE`. `WHERE` takes comparisons, `BETWEEN`, `begins_with`, `contains`,
+  `AND`, `OR`, `NOT` and parentheses. An `UPDATE` or `DELETE`, and a `SELECT` in
+  a batch or transaction, needs an equality on every key attribute. Anything else, such as
+  `IN`, `IS MISSING`, `ORDER BY`, `RETURNING`, an index, a set constant, `set_add`
+  or `set_delete`, is a `ValidationException`. `SELECT` returns whole items,
+  whatever attributes it lists. Up to v1.8.0, `INSERT` stored number and boolean
+  constants as strings; such items keep those values.
 - **Backups and global tables answer from the CRUD engine.** `CreateBackup`, `CreateGlobalTable`, `DescribeContinuousBackups` and their neighbours return stored, plausible shapes with no behaviour behind them. However, `ExportTableToPointInTime`, `ImportTable`, `RestoreTableFromBackup`, and `RestoreTableToPointInTime` are fully handled by the provider (cloning tables and items in SQLite).
 - **No Kinesis active replication.** `EnableKinesisStreamingDestination` and `DisableKinesisStreamingDestination` persist configuration, but write events are not actively replicated to Kinesis streams.
 - No provisioned-throughput accounting or throttling; `BillingMode` is recorded,
