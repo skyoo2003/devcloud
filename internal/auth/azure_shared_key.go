@@ -48,7 +48,7 @@ func (s AzureSharedKey) Authenticate(r *http.Request) (Identity, bool) {
 		}, true
 	}
 
-	if r.Header.Get("x-ms-version") != "" || strings.HasPrefix(r.URL.Path, "/devstoreaccount1") {
+	if r.Header.Get("x-ms-version") != "" || r.URL.Path == "/devstoreaccount1" || strings.HasPrefix(r.URL.Path, "/devstoreaccount1/") {
 		account := "devstoreaccount1"
 		trimmed := strings.Trim(r.URL.Path, "/")
 		if parts := strings.Split(trimmed, "/"); len(parts) > 0 && parts[0] != "" {

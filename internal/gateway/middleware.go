@@ -5,10 +5,8 @@ package gateway
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"fmt"
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/auth"
@@ -26,10 +24,12 @@ func ChainMiddleware(h http.Handler, middlewares ...Middleware) http.Handler {
 	return h
 }
 
-// statusRecorder wraps http.ResponseWriter to capture the HTTP status code.
+// statusRecorder wraps http.ResponseWriter to capture the HTTP status code and,
+// from the router, the service the request went to.
 type statusRecorder struct {
 	http.ResponseWriter
 	statusCode int
+	service    string
 }
 
 func newStatusRecorder(w http.ResponseWriter) *statusRecorder {
@@ -84,34 +84,12 @@ func RequestIDMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-// ErrorRecoveryMiddleware catches panics and returns a 500 InternalError response.
-// It detects the protocol from the request to return XML or JSON as appropriate.
-func ErrorRecoveryMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		defer func() {
-			if rec := recover(); rec != nil {
-				// JSON-protocol services use X-Amz-Target or application/x-amz-json content types.
-				if r.Header.Get("X-Amz-Target") != "" ||
-					strings.Contains(r.Header.Get("Content-Type"), "application/x-amz-json") ||
-					strings.HasPrefix(r.URL.Path, "/2015-03-31/") {
-					w.Header().Set("Content-Type", "application/json")
-					w.WriteHeader(http.StatusInternalServerError)
-					_, _ = fmt.Fprintf(w, `{"__type":"InternalError","message":"%v"}`, rec)
-				} else {
-					w.Header().Set("Content-Type", "application/xml")
-					w.WriteHeader(http.StatusInternalServerError)
-					_, _ = fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?><Error><Code>InternalError</Code><Message>%v</Message></Error>`, rec)
-				}
-			}
-		}()
-		next.ServeHTTP(w, r)
-	})
-}
+// maxBodySize is generous enough for S3 uploads and Lambda code zips. It is a
+// variable for the tests.
+var maxBodySize int64 = 256 << 20 // 256 MiB
 
 // BodyLimitMiddleware restricts the request body size to prevent memory exhaustion.
-// The default limit is 256 MiB, generous enough for S3 uploads and Lambda code zips.
 func BodyLimitMiddleware(next http.Handler) http.Handler {
-	const maxBodySize int64 = 256 << 20 // 256 MiB
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, maxBodySize)
 		next.ServeHTTP(w, r)
@@ -122,8 +100,12 @@ func BodyLimitMiddleware(next http.Handler) http.Handler {
 func CORSMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, PUT, POST, DELETE, HEAD, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Amz-Date, X-Amz-Target, X-Amz-Security-Token")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, PUT, POST, PATCH, DELETE, HEAD, OPTIONS")
+		w.Header().Set("Access-Control-Expose-Headers", "*")
+		// Echoed, since "*" does not cover Authorization.
+		if requested := r.Header.Get("Access-Control-Request-Headers"); requested != "" {
+			w.Header().Set("Access-Control-Allow-Headers", requested)
+		}
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusOK)
 			return

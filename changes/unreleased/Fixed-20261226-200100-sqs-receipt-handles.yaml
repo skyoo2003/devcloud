@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'SQS accepts a delete with an old or used receipt handle, as on AWS. FIFO queues refuse an expired handle.'
+custom:
+  Issue: "260"

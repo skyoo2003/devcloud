@@ -225,3 +225,142 @@ def test_user_metadata_is_limited_to_2_kb(s3_client):
             getattr(s3_client, operation)(**too_large, **extra)
         assert exc.value.response["Error"]["Code"] == "MetadataTooLarge"
     assert s3_client.list_objects_v2(Bucket=bucket)["KeyCount"] == 1
+
+
+def test_unsupported_object_subresources_keep_the_object(s3_client):
+    bucket, key = "subresource-bucket", "k"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key=key, Body=b"data")
+    retention = {"Mode": "GOVERNANCE", "RetainUntilDate": "2030-01-01"}
+    encryption = {"SSEKMS": {"KMSKeyArn": "arn:aws:kms:us-east-1:000000000000:key/x"}}
+    for operation, kwargs, code in (
+        ("put_object_acl", {"ACL": "private"}, "InvalidRequest"),
+        ("put_object_legal_hold", {"LegalHold": {"Status": "ON"}}, "InvalidRequest"),
+        ("put_object_retention", {"Retention": retention}, "InvalidRequest"),
+        (
+            "update_object_encryption",
+            {"ObjectEncryption": encryption},
+            "InvalidRequest",
+        ),
+        ("get_object_acl", {}, "InvalidRequest"),
+        ("get_object_attributes", {"ObjectAttributes": ["ETag"]}, "InvalidRequest"),
+        ("get_object_legal_hold", {}, "InvalidRequest"),
+        ("get_object_retention", {}, "InvalidRequest"),
+        ("get_object_torrent", {}, "InvalidRequest"),
+        ("get_object", {"VersionId": "v1"}, "InvalidArgument"),
+        ("delete_object", {"VersionId": "v1"}, "InvalidArgument"),
+    ):
+        with pytest.raises(ClientError) as exc:
+            getattr(s3_client, operation)(Bucket=bucket, Key=key, **kwargs)
+        assert exc.value.response["Error"]["Code"] == code, operation
+        assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == b"data"
+
+    deleted = s3_client.delete_objects(
+        Bucket=bucket, Delete={"Objects": [{"Key": key, "VersionId": "v1"}]}
+    )
+    assert deleted["Errors"][0]["Code"] == "InvalidArgument"
+    assert "Deleted" not in deleted
+    s3_client.head_object(Bucket=bucket, Key=key)
+
+
+def test_presigned_listing_lists_the_bucket(s3_client):
+    bucket = "presigned-list-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="k", Body=b"x")
+    url = s3_client.generate_presigned_url("list_objects_v2", Params={"Bucket": bucket})
+    with urllib.request.urlopen(url) as response:
+        assert b"<Key>k</Key>" in response.read()
+
+
+def test_copy_object_with_special_characters_in_the_key(s3_client):
+    bucket, key = "copy-encoded-bucket", "dir/a b+é?%.txt"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key=key, Body=b"x", Tagging="team=a%26b&n=1")
+    for source in ({"Bucket": bucket, "Key": key}, f"{bucket}/{key}"):
+        s3_client.copy_object(Bucket=bucket, Key="copy", CopySource=source)
+        assert s3_client.get_object(Bucket=bucket, Key="copy")["Body"].read() == b"x"
+        s3_client.delete_object(Bucket=bucket, Key="copy")
+    s3_client.copy_object(Bucket=bucket, Key="copy", CopySource=source)
+    for name in (key, "copy"):
+        tags = s3_client.get_object_tagging(Bucket=bucket, Key=name)["TagSet"]
+        assert tags == [{"Key": "n", "Value": "1"}, {"Key": "team", "Value": "a&b"}]
+
+
+def test_list_objects_pages(s3_client):
+    bucket = "list-pages-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    for key in ("a/1", "a/2", "b", "c/1", "d"):
+        s3_client.put_object(Bucket=bucket, Key=key, Body=b"x")
+    first = s3_client.list_objects(Bucket=bucket, MaxKeys=2)
+    assert [o["Key"] for o in first["Contents"]] == ["a/1", "a/2"]
+    assert first["IsTruncated"] and "NextMarker" not in first
+
+    for operation in ("list_objects", "list_objects_v2"):
+        paginator = s3_client.get_paginator(operation)
+        for delimiter in ("", "/"):
+            pages = list(
+                paginator.paginate(
+                    Bucket=bucket,
+                    Delimiter=delimiter,
+                    PaginationConfig={"PageSize": 1},
+                )
+            )
+            names = [o["Key"] for page in pages for o in page.get("Contents", [])]
+            names += [
+                p["Prefix"] for page in pages for p in page.get("CommonPrefixes", [])
+            ]
+            expected = ["b", "d", "a/", "c/"]
+            if not delimiter:
+                expected = ["a/1", "a/2", "b", "c/1", "d"]
+            assert names == expected, (operation, delimiter)
+
+
+def test_missing_objects_and_buckets(s3_client):
+    bucket = "missing-objects-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    response = s3_client.delete_object(Bucket=bucket, Key="absent")
+    assert response["ResponseMetadata"]["HTTPStatusCode"] == 204
+    for operation, kwargs in (
+        ("list_objects", {}),
+        ("list_objects_v2", {}),
+        ("list_multipart_uploads", {}),
+        ("get_object", {"Key": "k"}),
+        ("delete_object", {"Key": "k"}),
+        ("delete_objects", {"Delete": {"Objects": [{"Key": "k"}]}}),
+    ):
+        with pytest.raises(ClientError) as exc:
+            getattr(s3_client, operation)(Bucket="absent-bucket-xyz", **kwargs)
+        assert exc.value.response["Error"]["Code"] == "NoSuchBucket", operation
+
+
+def test_integrity_checks_refuse_wrong_data(s3_client):
+    bucket, key = "integrity-bucket", "k"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key=key, Body=b"kept")
+    with pytest.raises(ClientError) as exc:
+        s3_client.put_object(
+            Bucket=bucket, Key=key, Body=b"x", ContentMD5="XUFAKrxLKna5cZ2REBfFkg=="
+        )
+    assert exc.value.response["Error"]["Code"] == "BadDigest"
+
+    upload = {"Bucket": bucket, "Key": key}
+    upload["UploadId"] = s3_client.create_multipart_upload(**upload)["UploadId"]
+    parts = [
+        {
+            "PartNumber": number,
+            "ETag": s3_client.upload_part(**upload, PartNumber=number, Body=body)[
+                "ETag"
+            ],
+        }
+        for number, body in ((1, b"one"), (2, b"two"))
+    ]
+    wrong = [{"PartNumber": 1, "ETag": parts[1]["ETag"]}]
+    for bad, code in ((wrong, "InvalidPart"), (parts[::-1], "InvalidPartOrder")):
+        with pytest.raises(ClientError) as exc:
+            s3_client.complete_multipart_upload(
+                **upload, MultipartUpload={"Parts": bad}
+            )
+        assert exc.value.response["Error"]["Code"] == code
+    assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == b"kept"
+    s3_client.complete_multipart_upload(**upload, MultipartUpload={"Parts": parts})
+    assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == b"onetwo"

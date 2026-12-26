@@ -32,7 +32,7 @@ func TestMappingEnabledState(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "Disabled", got.State)
 	enabled := true
-	got, err = s.UpdateEventSourceMapping(m.UUID, 0, &enabled)
+	got, err = s.UpdateEventSourceMapping(m.UUID, 0, &enabled, nil)
 	require.NoError(t, err)
 	require.Equal(t, "Enabled", got.State)
 }
@@ -181,7 +181,7 @@ func TestLatestUnavailableDoesNotLeaveMapping(t *testing.T) {
 }
 func TestDeleteMappingClearsPollerBatches(t *testing.T) {
 	p := NewEventSourcePoller(newTestLambdaStore(t), 1)
-	p.states["deleted/one"] = &streamPollState{pending: []byte(`{}`)}
+	p.states["deleted/one"] = &streamPollState{pending: []map[string]any{{}}}
 	p.poll(context.Background())
 	require.Empty(t, p.states)
 }
