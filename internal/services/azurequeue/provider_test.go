@@ -5,6 +5,7 @@ package azurequeue
 import (
 	"bytes"
 	"context"
+	"encoding/xml"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -122,4 +123,62 @@ func TestQueueProvider_MessageLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusOK, respPeekEmpty.StatusCode)
 	assert.NotContains(t, string(respPeekEmpty.Body), "hello world")
+}
+
+func TestQueueProvider_ReceiptsAndRanges(t *testing.T) {
+	p := newTestProvider(t)
+	send := func(method, path, body string, headers ...string) *plugin.Response {
+		t.Helper()
+		req := httptest.NewRequest(method, "/devstoreaccount1"+path, bytes.NewReader([]byte(body)))
+		for i := 0; i < len(headers); i += 2 {
+			req.Header.Set(headers[i], headers[i+1])
+		}
+		resp, err := p.HandleRequest(t.Context(), "", req)
+		require.NoError(t, err)
+		return resp
+	}
+	first := func(resp *plugin.Response) (m XMLMessageResponse) {
+		t.Helper()
+		var list XMLQueueMessagesList
+		require.NoError(t, xml.Unmarshal(resp.Body, &list), string(resp.Body))
+		require.Len(t, list.Messages, 1)
+		return list.Messages[0]
+	}
+	assert.Equal(t, 201, send("PUT", "/q", "", "x-ms-meta-a", "1").StatusCode)
+	assert.Equal(t, 204, send("PUT", "/q", "", "x-ms-meta-a", "1").StatusCode)
+	assert.Equal(t, 409, send("PUT", "/q", "", "x-ms-meta-a", "2").StatusCode)
+	assert.Equal(t, 400, send("PUT", "/q?comp=acl", "").StatusCode)
+
+	put := first(send("POST", "/q/messages?messagettl=-1", "<QueueMessage><MessageText>one</MessageText></QueueMessage>"))
+	assert.Equal(t, "Fri, 31 Dec 9999 23:59:59 GMT", put.ExpirationTime)
+	peek := first(send("GET", "/q/messages?peekonly=true", ""))
+	assert.Empty(t, peek.PopReceipt)
+	assert.Empty(t, peek.TimeNextVisible)
+	require.NotNil(t, peek.DequeueCount)
+	assert.Equal(t, 0, *peek.DequeueCount)
+
+	got := first(send("GET", "/q/messages", ""))
+	message := "/q/messages/" + got.MessageID
+	stale := send("DELETE", message+"?popreceipt="+put.PopReceipt, "")
+	assert.Equal(t, "PopReceiptMismatch", stale.Headers["x-ms-error-code"])
+	assert.Equal(t, 400, send("DELETE", message, "").StatusCode)
+
+	update := send("PUT", message+"?visibilitytimeout=0&popreceipt="+got.PopReceipt, "<QueueMessage><MessageText>two</MessageText></QueueMessage>")
+	assert.Equal(t, 204, update.StatusCode)
+	assert.NotEmpty(t, update.Headers["x-ms-time-next-visible"])
+	assert.Equal(t, "two", *first(send("GET", "/q/messages?peekonly=true", "")).MessageText)
+	assert.Equal(t, 400, send("PUT", message+"?visibilitytimeout=0&popreceipt="+got.PopReceipt, "").StatusCode)
+	update = send("PUT", message+"?visibilitytimeout=0&popreceipt="+update.Headers["x-ms-popreceipt"], "")
+	assert.Equal(t, 204, update.StatusCode)
+	assert.Equal(t, "two", *first(send("GET", "/q/messages?peekonly=true", "")).MessageText)
+	assert.Equal(t, 204, send("DELETE", message+"?popreceipt="+update.Headers["x-ms-popreceipt"], "").StatusCode)
+	assert.Equal(t, 404, send("DELETE", message+"?popreceipt="+update.Headers["x-ms-popreceipt"], "").StatusCode)
+
+	for _, call := range [][2]string{
+		{"GET", "numofmessages=0"}, {"GET", "numofmessages=33"}, {"GET", "visibilitytimeout=0"}, {"GET", "visibilitytimeout=x"},
+		{"POST", "messagettl=0"}, {"POST", "messagettl=-2"}, {"POST", "messagettl=5&visibilitytimeout=5"}, {"POST", "visibilitytimeout=604801"},
+	} {
+		resp := send(call[0], "/q/messages?"+call[1], "<QueueMessage><MessageText>x</MessageText></QueueMessage>")
+		assert.Equal(t, "OutOfRangeQueryParameterValue", resp.Headers["x-ms-error-code"], call)
+	}
 }

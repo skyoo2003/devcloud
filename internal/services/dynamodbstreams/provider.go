@@ -461,9 +461,8 @@ func (p *Provider) purgeStream(params map[string]any) (*plugin.Response, error) 
 	if _, err := p.store.GetStreamByARN(streamARN); err != nil {
 		return json10Err("ResourceNotFoundException", "stream not found", http.StatusBadRequest), nil
 	}
-	shardID := DefaultShardID()
 	p.store.buf.mu.Lock()
-	if shard, ok := p.store.buf.shards[shardID]; ok {
+	if shard, ok := p.store.buf.shards[streamARN]; ok {
 		shard.Records = nil
 	}
 	p.store.buf.mu.Unlock()

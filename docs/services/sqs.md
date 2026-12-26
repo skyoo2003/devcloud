@@ -12,7 +12,7 @@ All 23 SQS operations are handled over the JSON 1.0 protocol.
 
 | Operation | Description |
 |-----------|-------------|
-| CreateQueue | Create a new queue (returns existing if name matches); supports FIFO + attributes |
+| CreateQueue | Create a new queue (returns the existing one if name and settings match); supports FIFO + attributes |
 | ListQueues | List queues with optional name prefix filter |
 | GetQueueUrl | Resolve queue name to its URL |
 | DeleteQueue | Delete a queue and all its messages |
@@ -41,8 +41,14 @@ All 23 SQS operations are handled over the JSON 1.0 protocol.
 - **Receive attributes:** `MessageSystemAttributeNames` (or `AttributeNames`) returns
   `ApproximateReceiveCount`, `ApproximateFirstReceiveTimestamp`, `SentTimestamp`, `SenderId`,
   `MessageGroupId`, `MessageDeduplicationId` and `SequenceNumber`.
-- **Dead-letter queues:** a moved message keeps its group, order and receive count. On a FIFO queue the
-  move resets `SentTimestamp` and replaces the deduplication ID with the message ID, as on AWS.
+- **Message attributes:** a receive returns only those that `MessageAttributeNames` asks for: a name, a
+  prefix such as `bar.*`, or `All`. `MD5OfMessageAttributes` covers the attributes in the answer.
+- **Receipt handles:** deleting with an old handle, or again with a used one, succeeds without a change. On a
+  FIFO queue, a handle expires when the visibility timeout ends. A handle that the queue never issued is
+  refused.
+- **Existing queues:** `CreateQueue` with another value for an attribute or for the tags is refused.
+- **Dead-letter queues:** an empty `RedrivePolicy` turns dead-lettering off. A moved message
+  keeps its group, order and receive count. On a FIFO queue the move resets `SentTimestamp` and replaces the deduplication ID with the message ID, as on AWS.
 
 S3 notifications carry no `MessageGroupId`, so a FIFO queue refuses them and DevCloud logs a warning. S3
 does not support FIFO queues on AWS either.

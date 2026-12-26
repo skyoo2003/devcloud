@@ -1,0 +1,4 @@
+kind: Fixed
+body: '`DescribeRule` and `ListRules` return the event pattern of a rule, and `ListRules` its schedule and event bus.'
+custom:
+  Issue: "264"

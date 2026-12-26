@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'SQS refuses a 51st tag, tags with the reserved `aws:` prefix, and a change of `FifoQueue` on an existing queue.'
+custom:
+  Issue: "260"

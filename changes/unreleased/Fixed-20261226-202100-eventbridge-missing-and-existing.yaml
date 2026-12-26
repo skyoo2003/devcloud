@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'EventBridge answers `ResourceNotFoundException` for a missing bus or rule, and `ResourceAlreadyExistsException` for a bus, archive or replay name that is taken.'
+custom:
+  Issue: "264"

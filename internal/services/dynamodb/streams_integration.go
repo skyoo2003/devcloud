@@ -56,6 +56,15 @@ func extractKeys(info *TableInfo, item Item) map[string]any {
 	return itemToGeneric(keys)
 }
 
+// publish waits for the commit inside a transaction.
+func (p *DynamoDBProvider) publish(send func()) {
+	if p.afterCommit != nil {
+		*p.afterCommit = append(*p.afterCommit, send)
+		return
+	}
+	send()
+}
+
 // publishPut emits INSERT (new row) or MODIFY (existing row replaced).
 func (p *DynamoDBProvider) publishPut(tableName string, newItem Item, oldItem *Item) {
 	store := dynamodbstreams.GetGlobalStore()
@@ -65,8 +74,10 @@ func (p *DynamoDBProvider) publishPut(tableName string, newItem Item, oldItem *I
 	if _, ok := store.GetLatestStreamForTable(tableName); !ok {
 		return
 	}
+	// Up to v1.8.0, a deleted table left its stream enabled, so a stream by this
+	// name may belong to an earlier table.
 	info, err := p.store.GetTable(tableName)
-	if err != nil {
+	if err != nil || !info.StreamSpec.Enabled {
 		return
 	}
 	keys := extractKeys(info, newItem)
@@ -77,7 +88,7 @@ func (p *DynamoDBProvider) publishPut(tableName string, newItem Item, oldItem *I
 		oldImg = itemToGeneric(*oldItem)
 		eventName = "MODIFY"
 	}
-	_ = store.PublishRecord(tableName, eventName, keys, newImg, oldImg)
+	p.publish(func() { _ = store.PublishRecord(tableName, eventName, keys, newImg, oldImg) })
 }
 
 // publishDelete emits a REMOVE event for a deleted item.
@@ -90,10 +101,10 @@ func (p *DynamoDBProvider) publishDelete(tableName string, oldItem Item) {
 		return
 	}
 	info, err := p.store.GetTable(tableName)
-	if err != nil {
+	if err != nil || !info.StreamSpec.Enabled {
 		return
 	}
 	keys := extractKeys(info, oldItem)
 	oldImg := itemToGeneric(oldItem)
-	_ = store.PublishRecord(tableName, "REMOVE", keys, nil, oldImg)
+	p.publish(func() { _ = store.PublishRecord(tableName, "REMOVE", keys, nil, oldImg) })
 }

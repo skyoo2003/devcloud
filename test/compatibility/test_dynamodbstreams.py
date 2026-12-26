@@ -85,6 +85,56 @@ def test_streams_receives_putitem_events(
     assert "OldImage" in remove and "NewImage" not in remove
 
 
+def _event_names(dynamodbstreams_client, arn):
+    shard = dynamodbstreams_client.describe_stream(StreamArn=arn)["StreamDescription"][
+        "Shards"
+    ][0]
+    iterator = dynamodbstreams_client.get_shard_iterator(
+        StreamArn=arn, ShardId=shard["ShardId"], ShardIteratorType="TRIM_HORIZON"
+    )["ShardIterator"]
+    records = dynamodbstreams_client.get_records(ShardIterator=iterator)["Records"]
+    return [r["eventName"] for r in records]
+
+
+def test_streams_receive_transactions_and_partiql(
+    dynamodb_client, dynamodbstreams_client, streams_table
+):
+    arn = dynamodb_client.describe_table(TableName=streams_table)["Table"][
+        "LatestStreamArn"
+    ]
+    dynamodb_client.transact_write_items(
+        TransactItems=[
+            {"Put": {"TableName": streams_table, "Item": {"id": {"S": "a"}}}}
+        ]
+    )
+    dynamodb_client.execute_statement(
+        Statement=f"UPDATE \"{streams_table}\" SET v = 1 WHERE id = 'a'"
+    )
+    dynamodb_client.execute_transaction(
+        TransactStatements=[
+            {"Statement": f"DELETE FROM \"{streams_table}\" WHERE id = 'a'"}
+        ]
+    )
+    assert _event_names(dynamodbstreams_client, arn) == ["INSERT", "MODIFY", "REMOVE"]
+
+
+def test_deleted_table_no_longer_feeds_its_stream(
+    dynamodb_client, dynamodbstreams_client, streams_table
+):
+    arn = dynamodb_client.describe_table(TableName=streams_table)["Table"][
+        "LatestStreamArn"
+    ]
+    dynamodb_client.delete_table(TableName=streams_table)
+    dynamodb_client.create_table(
+        TableName=streams_table,
+        KeySchema=[{"AttributeName": "id", "KeyType": "HASH"}],
+        AttributeDefinitions=[{"AttributeName": "id", "AttributeType": "S"}],
+        BillingMode="PAY_PER_REQUEST",
+    )
+    dynamodb_client.put_item(TableName=streams_table, Item={"id": {"S": "a"}})
+    assert _event_names(dynamodbstreams_client, arn) == []
+
+
 def test_stream_tags_lifecycle_raw(
     dynamodb_client, dynamodbstreams_client, streams_table
 ):

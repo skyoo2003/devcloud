@@ -513,7 +513,7 @@ func TestSQSProvider_Query_Redrive(t *testing.T) {
 
 	// Cancel is rejected because the synchronous redrive already completed.
 	cancel := handleForm(t, p, (url.Values{"Action": {"CancelMessageMoveTask"}, "TaskHandle": {handle}}).Encode())
-	assert.Equal(t, 400, cancel.StatusCode)
+	assert.Equal(t, 404, cancel.StatusCode)
 	assert.Contains(t, string(cancel.Body), "ResourceNotFoundException")
 
 	// A plain queue (not a DLQ) cannot start a move task.
@@ -555,4 +555,29 @@ func TestSQSProvider_CreateQueueAppliesTagsAndRedrivePolicy(t *testing.T) {
 		assert.Equal(t, "arn:aws:sqs:us-east-1:000000000000:dlq", q.DeadLetterTargetArn, name)
 		assert.Equal(t, map[string]string{"k": "v"}, q.tags, name)
 	}
+}
+
+func TestSQSProvider_Query_MessageAttributes(t *testing.T) {
+	p := newTestSQSProvider(t)
+	require.NoError(t, p.store.CreateQueue("q", defaultAccountID))
+	queue := p.store.QueueURL(defaultAccountID, "q")
+	send := url.Values{
+		"Action": {"SendMessage"}, "QueueUrl": {queue}, "MessageBody": {"m"},
+		"MessageAttribute.1.Name": {"Count"}, "MessageAttribute.1.Value.DataType": {"Number"}, "MessageAttribute.1.Value.StringValue": {"7"},
+		"MessageAttribute.2.Name": {"Blob"}, "MessageAttribute.2.Value.DataType": {"Binary"}, "MessageAttribute.2.Value.BinaryValue": {"/w=="},
+	}
+	const digest = "<MD5OfMessageAttributes>c672ab3c9518fc521ab7a30470b97de8</MD5OfMessageAttributes>" // recorded from AWS
+	assert.Contains(t, string(handleForm(t, p, send.Encode()).Body), digest)
+
+	receive := url.Values{"Action": {"ReceiveMessage"}, "QueueUrl": {queue}, "VisibilityTimeout": {"0"}}
+	assert.NotContains(t, string(handleForm(t, p, receive.Encode()).Body), "MessageAttribute")
+	receive.Set("MessageAttributeName.1", "All")
+	body := string(handleForm(t, p, receive.Encode()).Body)
+	assert.Contains(t, body, digest)
+	assert.Contains(t, body, "<BinaryValue>/w==</BinaryValue>")
+
+	send.Set("MessageAttribute.2.Value.BinaryValue", "not base64")
+	resp := handleForm(t, p, send.Encode())
+	assert.Equal(t, 400, resp.StatusCode)
+	assert.Contains(t, string(resp.Body), "InvalidParameterValue")
 }

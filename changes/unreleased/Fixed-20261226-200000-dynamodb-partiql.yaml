@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'DynamoDB PartiQL writes no longer overwrite, delete or create an item that a key or `WHERE` condition should protect, and `SELECT` by partition key returns every match.'
+custom:
+  Issue: "266"

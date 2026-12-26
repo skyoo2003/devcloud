@@ -335,3 +335,57 @@ def test_reusable_delegation_set(route53_client):
     # Verify deletion
     listing = route53_client.list_reusable_delegation_sets()
     assert not any(d["Id"] == ds_id for d in listing["DelegationSets"])
+
+
+def test_health_check_caller_reference(route53_client):
+    create = route53_client.create_health_check
+    config = {"Type": "HTTPS", "FullyQualifiedDomainName": "a.example", "Port": 443}
+    first = create(CallerReference="hc-retry", HealthCheckConfig=config)["HealthCheck"]
+    retry = create(CallerReference="hc-retry", HealthCheckConfig=config)["HealthCheck"]
+    assert retry == first
+    assert len(_checks(route53_client, "hc-retry")) == 1
+
+    # Inverted is a setting that DevCloud does not use, but it makes another check.
+    for change in ({"Port": 8443}, {"Inverted": True}):
+        with pytest.raises(route53_client.exceptions.HealthCheckAlreadyExists) as exc:
+            create(CallerReference="hc-retry", HealthCheckConfig=config | change)
+        assert exc.value.response["ResponseMetadata"]["HTTPStatusCode"] == 409
+    route53_client.delete_health_check(HealthCheckId=first["Id"])
+
+
+def _checks(route53_client, reference):
+    checks = route53_client.list_health_checks()["HealthChecks"]
+    return [c for c in checks if c["CallerReference"] == reference]
+
+
+def test_health_check_search_string(route53_client):
+    config = {"Type": "HTTP_STR_MATCH", "FullyQualifiedDomainName": "a.example"}
+    with pytest.raises(route53_client.exceptions.InvalidInput):
+        route53_client.create_health_check(
+            CallerReference="hc-search", HealthCheckConfig=config
+        )
+    check = route53_client.create_health_check(
+        CallerReference="hc-search", HealthCheckConfig=config | {"SearchString": ""}
+    )["HealthCheck"]
+    assert check["HealthCheckConfig"]["SearchString"] == ""
+    got = route53_client.get_health_check(HealthCheckId=check["Id"])["HealthCheck"]
+    assert got == check
+    route53_client.delete_health_check(HealthCheckId=check["Id"])
+
+
+def test_hosted_zone_caller_reference(route53_client):
+    zone = route53_client.create_hosted_zone(
+        Name="twice.example", CallerReference="zone-retry"
+    )["HostedZone"]
+    for name in ("twice.example", "other.example"):
+        with pytest.raises(route53_client.exceptions.HostedZoneAlreadyExists):
+            route53_client.create_hosted_zone(Name=name, CallerReference="zone-retry")
+    ksk = {
+        "HostedZoneId": zone["Id"],
+        "Name": "twice",
+        "KeyManagementServiceArn": "arn:aws:kms:us-east-1:000000000000:key/k",
+        "Status": "ACTIVE",
+    }
+    route53_client.create_key_signing_key(CallerReference="ksk-1", **ksk)
+    with pytest.raises(route53_client.exceptions.KeySigningKeyAlreadyExists):
+        route53_client.create_key_signing_key(CallerReference="ksk-2", **ksk)

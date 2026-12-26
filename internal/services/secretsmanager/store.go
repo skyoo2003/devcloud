@@ -4,12 +4,11 @@
 package secretsmanager
 
 import (
-	"crypto/rand"
 	"database/sql"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -17,9 +16,19 @@ import (
 )
 
 var (
-	ErrSecretNotFound  = errors.New("secret not found")
-	ErrSecretDeleted   = errors.New("secret is scheduled for deletion")
-	ErrVersionNotFound = errors.New("secret version not found")
+	ErrSecretNotFound = &Error{"ResourceNotFoundException", "Secrets Manager can't find the specified secret."}
+	ErrSecretDeleted  = &Error{"InvalidRequestException", "You can't perform this operation on the secret because it was marked for deletion."}
+)
+
+// Error is a refusal that the client gets as it is.
+type Error struct{ Code, Message string }
+
+func (e *Error) Error() string { return e.Message }
+
+const (
+	stageCurrent  = "AWSCURRENT"
+	stagePrevious = "AWSPREVIOUS"
+	stagePending  = "AWSPENDING"
 )
 
 var migrations = []sqlite.Migration{
@@ -57,6 +66,16 @@ var migrations = []sqlite.Migration{
 		ALTER TABLE secrets ADD COLUMN rotation_rules TEXT NOT NULL DEFAULT '';
 		ALTER TABLE secrets ADD COLUMN resource_policy TEXT NOT NULL DEFAULT '';
 	`},
+	// Up to v1.8.0, RotateSecret put an empty version in front of the value.
+	// Drop versions without a value, and make the newest one left current again.
+	{Version: 4, SQL: `
+		DELETE FROM secret_versions
+		WHERE COALESCE(secret_string, '') = '' AND COALESCE(LENGTH(secret_binary), 0) = 0;
+		UPDATE secret_versions
+		SET version_stages = REPLACE(version_stages, 'AWSPREVIOUS', '') || ',AWSCURRENT'
+		WHERE rowid IN (SELECT MAX(rowid) FROM secret_versions GROUP BY secret_arn)
+		  AND secret_arn NOT IN (SELECT secret_arn FROM secret_versions WHERE version_stages LIKE '%AWSCURRENT%');
+	`},
 }
 
 type Secret struct {
@@ -78,10 +97,17 @@ type SecretVersion struct {
 	SecretName    string
 	VersionID     string
 	VersionStages []string
-	SecretBinary  []byte
-	SecretString  string
-	CreatedAt     time.Time
+	SecretValue
+	CreatedAt time.Time
 }
+
+// SecretValue is what a version holds: one of the two, never both.
+type SecretValue struct {
+	String string
+	Binary string // base64, as on the wire and in the database
+}
+
+func (v SecretValue) empty() bool { return v == SecretValue{} }
 
 type SecretStore struct {
 	store *sqlite.Store
@@ -98,13 +124,7 @@ func NewSecretStore(dataDir string) (*SecretStore, error) {
 
 func (s *SecretStore) Close() error { return s.store.Close() }
 
-func randomVersionID() string {
-	b := make([]byte, 16)
-	rand.Read(b) //nolint:errcheck
-	return hex.EncodeToString(b)
-}
-
-func (s *SecretStore) CreateSecret(arn, name, accountID, description, kmsKeyID string, secretString string, secretBinary []byte) (*Secret, error) {
+func (s *SecretStore) CreateSecret(arn, name, accountID, description, kmsKeyID, versionID string, value SecretValue) (*Secret, error) {
 	now := time.Now().Unix()
 	tx, err := s.store.DB().Begin()
 	if err != nil {
@@ -122,13 +142,10 @@ func (s *SecretStore) CreateSecret(arn, name, accountID, description, kmsKeyID s
 		}
 		return nil, err
 	}
-	versionID := randomVersionID()
-	_, err = tx.Exec(
-		`INSERT INTO secret_versions (secret_arn, version_id, version_stages, secret_string, secret_binary, created_at) VALUES (?, ?, 'AWSCURRENT', ?, ?, ?)`,
-		arn, versionID, secretString, secretBinary, now,
-	)
-	if err != nil {
-		return nil, err
+	if !value.empty() {
+		if _, err := putVersion(tx, arn, versionID, value, nil); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
@@ -236,7 +253,8 @@ func (s *SecretStore) PurgeSecret(arn string) error {
 	return tx.Commit()
 }
 
-func (s *SecretStore) PutSecretValue(nameOrARN, secretString string, secretBinary []byte) (*SecretVersion, error) {
+// activeSecret returns a secret that is not scheduled for deletion.
+func (s *SecretStore) activeSecret(nameOrARN string) (*Secret, error) {
 	sec, err := s.GetSecret(nameOrARN)
 	if err != nil {
 		return nil, err
@@ -244,94 +262,213 @@ func (s *SecretStore) PutSecretValue(nameOrARN, secretString string, secretBinar
 	if sec.DeletedAt != nil {
 		return nil, ErrSecretDeleted
 	}
-	now := time.Now().Unix()
+	return sec, nil
+}
+
+func (s *SecretStore) PutSecretValue(nameOrARN, versionID string, value SecretValue, stages []string) (*SecretVersion, error) {
+	sec, err := s.activeSecret(nameOrARN)
+	if err != nil {
+		return nil, err
+	}
 	tx, err := s.store.DB().Begin()
 	if err != nil {
 		return nil, err
 	}
 	defer tx.Rollback() //nolint:errcheck
-
-	// Rotate: AWSCURRENT → AWSPREVIOUS.
-	_, err = tx.Exec(
-		`UPDATE secret_versions SET version_stages = 'AWSPREVIOUS' WHERE secret_arn = ? AND version_stages LIKE '%AWSCURRENT%'`,
-		sec.ARN,
-	)
-	if err != nil {
-		return nil, err
-	}
-	versionID := randomVersionID()
-	_, err = tx.Exec(
-		`INSERT INTO secret_versions (secret_arn, version_id, version_stages, secret_string, secret_binary, created_at) VALUES (?, ?, 'AWSCURRENT', ?, ?, ?)`,
-		sec.ARN, versionID, secretString, secretBinary, now,
-	)
+	attached, err := putVersion(tx, sec.ARN, versionID, value, stages)
 	if err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
 	}
-	return &SecretVersion{SecretARN: sec.ARN, SecretName: sec.Name, VersionID: versionID, VersionStages: []string{"AWSCURRENT"}, SecretString: secretString, SecretBinary: secretBinary, CreatedAt: time.Unix(now, 0)}, nil
+	return &SecretVersion{SecretARN: sec.ARN, SecretName: sec.Name, VersionID: versionID, VersionStages: attached, SecretValue: value}, nil
+}
+
+// putVersion stores a value and returns the stages of its version. Without
+// stages the version becomes AWSCURRENT, and so does the first of a secret.
+func putVersion(tx *sql.Tx, arn, versionID string, value SecretValue, stages []string) ([]string, error) {
+	versions, err := readVersions(tx, arn)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(versions, func(v SecretVersionInfo) bool { return v.VersionID == versionID })
+	if i >= 0 {
+		stored, err := readValue(tx, arn, versionID)
+		if err != nil {
+			return nil, err
+		}
+		if stored == value {
+			return versions[i].VersionStages, nil
+		}
+		// A rotation creates its version before the function supplies the value.
+		if !stored.empty() {
+			return nil, &Error{"ResourceExistsException", fmt.Sprintf("You can't use ClientRequestToken %s because that value is already in use for a version of secret %s.", versionID, arn)}
+		}
+	}
+	if len(stages) == 0 || len(versions) == 0 && !slices.Contains(stages, stageCurrent) {
+		stages = append(slices.Clone(stages), stageCurrent)
+	}
+	// The binary column is a BLOB that has always held base64 text.
+	_, err = tx.Exec(
+		`INSERT INTO secret_versions (secret_arn, version_id, version_stages, secret_string, secret_binary, created_at) VALUES (?, ?, '', ?, ?, ?)
+		 ON CONFLICT (secret_arn, version_id) DO UPDATE SET secret_string = excluded.secret_string, secret_binary = excluded.secret_binary`,
+		arn, versionID, value.String, []byte(value.Binary), time.Now().Unix(),
+	)
+	if err != nil {
+		return nil, err
+	}
+	return attachStages(tx, arn, versionID, stages)
+}
+
+// attachStages moves stages to a version and returns all the stages it then
+// has. Each stage is on one version, and the version that loses AWSCURRENT gets
+// AWSPREVIOUS.
+func attachStages(tx *sql.Tx, arn, versionID string, stages []string) ([]string, error) {
+	versions, err := readVersions(tx, arn)
+	if err != nil {
+		return nil, err
+	}
+	move := func(stage, to string) (from string) {
+		for i := range versions {
+			v := &versions[i]
+			had := slices.Contains(v.VersionStages, stage)
+			switch {
+			case v.VersionID == to && !had:
+				v.VersionStages = append(v.VersionStages, stage)
+			case v.VersionID != to && had:
+				v.VersionStages = slices.DeleteFunc(v.VersionStages, func(s string) bool { return s == stage })
+				from = v.VersionID
+			}
+		}
+		return from
+	}
+	for _, stage := range stages {
+		if from := move(stage, versionID); stage == stageCurrent && from != "" {
+			move(stagePrevious, from)
+		}
+	}
+	var attached []string
+	for _, v := range versions {
+		if v.VersionID == versionID {
+			attached = v.VersionStages
+		}
+		if err := writeStages(tx, arn, v); err != nil {
+			return nil, err
+		}
+	}
+	return attached, nil
+}
+
+func writeStages(tx *sql.Tx, arn string, v SecretVersionInfo) error {
+	_, err := tx.Exec(`UPDATE secret_versions SET version_stages = ? WHERE secret_arn = ? AND version_id = ?`,
+		strings.Join(v.VersionStages, ","), arn, v.VersionID)
+	return err
+}
+
+type querier interface {
+	Query(query string, args ...any) (*sql.Rows, error)
+	QueryRow(query string, args ...any) *sql.Row
+}
+
+// readVersions returns the versions of a secret, oldest first.
+func readVersions(q querier, arn string) ([]SecretVersionInfo, error) {
+	rows, err := q.Query(`SELECT version_id, version_stages, created_at FROM secret_versions WHERE secret_arn = ? ORDER BY rowid`, arn)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = rows.Close() }()
+	var versions []SecretVersionInfo
+	for rows.Next() {
+		var v SecretVersionInfo
+		var stages string
+		var createdAt int64
+		if err := rows.Scan(&v.VersionID, &stages, &createdAt); err != nil {
+			return nil, err
+		}
+		v.CreatedAt = time.Unix(createdAt, 0)
+		v.VersionStages = strings.FieldsFunc(stages, func(r rune) bool { return r == ',' })
+		versions = append(versions, v)
+	}
+	return versions, rows.Err()
+}
+
+func readValue(q querier, arn, versionID string) (SecretValue, error) {
+	var text sql.NullString
+	var binary []byte
+	err := q.QueryRow(`SELECT secret_string, secret_binary FROM secret_versions WHERE secret_arn = ? AND version_id = ?`, arn, versionID).Scan(&text, &binary)
+	return SecretValue{String: text.String, Binary: string(binary)}, err
 }
 
 func (s *SecretStore) GetSecretValue(nameOrARN, versionID, versionStage string) (*SecretVersion, error) {
-	if versionStage == "" {
-		versionStage = "AWSCURRENT"
-	}
-	sec, err := s.GetSecret(nameOrARN)
+	sec, err := s.activeSecret(nameOrARN)
 	if err != nil {
 		return nil, err
 	}
-	var query string
-	var args []any
-	if versionID != "" {
-		query = `SELECT secret_arn, version_id, version_stages, secret_string, secret_binary, created_at FROM secret_versions WHERE secret_arn = ? AND version_id = ?`
-		args = []any{sec.ARN, versionID}
-	} else {
-		query = `SELECT secret_arn, version_id, version_stages, secret_string, secret_binary, created_at FROM secret_versions WHERE secret_arn = ? AND version_stages LIKE ? ORDER BY created_at DESC LIMIT 1`
-		args = []any{sec.ARN, "%" + versionStage + "%"}
-	}
-	row := s.store.DB().QueryRow(query, args...)
-	var v SecretVersion
-	var createdAt int64
-	var stages string
-	var secretString sql.NullString
-	var secretBinary []byte
-	if err := row.Scan(&v.SecretARN, &v.VersionID, &stages, &secretString, &secretBinary, &createdAt); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrVersionNotFound
-		}
+	versions, err := readVersions(s.store.DB(), sec.ARN)
+	if err != nil {
 		return nil, err
 	}
-	v.VersionStages = []string{stages}
-	v.SecretString = secretString.String
-	v.SecretBinary = secretBinary
-	v.CreatedAt = time.Unix(createdAt, 0)
-	v.SecretName = sec.Name
-	return &v, nil
+	notFound := &Error{"ResourceNotFoundException", "Secrets Manager can't find the specified secret value for VersionId: " + versionID}
+	if versionID == "" {
+		if versionStage == "" {
+			versionStage = stageCurrent
+		}
+		notFound.Message = "Secrets Manager can't find the specified secret value for staging label: " + versionStage
+	}
+	for _, v := range slices.Backward(versions) {
+		if versionID != "" && v.VersionID != versionID {
+			continue
+		}
+		if versionStage != "" && !slices.Contains(v.VersionStages, versionStage) {
+			if versionID != "" {
+				return nil, &Error{"InvalidRequestException", "You provided a VersionStage that is not associated to the provided VersionId."}
+			}
+			continue
+		}
+		value, err := readValue(s.store.DB(), sec.ARN, v.VersionID)
+		if err != nil {
+			return nil, err
+		}
+		if value.empty() {
+			return nil, notFound
+		}
+		return &SecretVersion{SecretARN: sec.ARN, SecretName: sec.Name, VersionID: v.VersionID, VersionStages: v.VersionStages, SecretValue: value, CreatedAt: v.CreatedAt}, nil
+	}
+	return nil, notFound
 }
 
-func (s *SecretStore) UpdateSecret(nameOrARN, description, kmsKeyID string) (*Secret, error) {
-	sec, err := s.GetSecret(nameOrARN)
+// UpdateSecret changes the metadata and, when value is not empty, stores it as
+// the current version. A nil description stays as it is.
+func (s *SecretStore) UpdateSecret(nameOrARN string, description *string, kmsKeyID, versionID string, value SecretValue) (*Secret, error) {
+	sec, err := s.activeSecret(nameOrARN)
 	if err != nil {
 		return nil, err
 	}
-	if sec.DeletedAt != nil {
-		return nil, ErrSecretDeleted
-	}
-	if description != "" {
-		sec.Description = description
+	if description != nil {
+		sec.Description = *description
 	}
 	if kmsKeyID != "" {
 		sec.KMSKeyID = kmsKeyID
 	}
-	_, err = s.store.DB().Exec(
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	_, err = tx.Exec(
 		`UPDATE secrets SET description = ?, kms_key_id = ? WHERE arn = ?`,
 		sec.Description, sec.KMSKeyID, sec.ARN,
 	)
 	if err != nil {
 		return nil, err
 	}
-	return sec, nil
+	if !value.empty() {
+		if _, err := putVersion(tx, sec.ARN, versionID, value, nil); err != nil {
+			return nil, err
+		}
+	}
+	return sec, tx.Commit()
 }
 
 func (s *SecretStore) RestoreSecret(nameOrARN string) (*Secret, error) {
@@ -340,7 +477,7 @@ func (s *SecretStore) RestoreSecret(nameOrARN string) (*Secret, error) {
 		return nil, err
 	}
 	if sec.DeletedAt == nil {
-		return nil, fmt.Errorf("secret is not scheduled for deletion")
+		return sec, nil
 	}
 	_, err = s.store.DB().Exec(
 		`UPDATE secrets SET deleted_at = NULL WHERE arn = ?`,
@@ -419,23 +556,53 @@ func (s *SecretStore) UntagResource(nameOrARN string, tagKeys []string) error {
 	return tx.Commit()
 }
 
-// RotateSecret enables rotation and records lambda ARN + rules.
-func (s *SecretStore) RotateSecret(nameOrARN, lambdaARN, rulesJSON string) (*Secret, error) {
-	sec, err := s.GetSecret(nameOrARN)
+// RotateSecret enables rotation and records lambda ARN + rules. With a
+// versionID it also creates the AWSPENDING version that the rotation function
+// fills; it has no value and cannot be read until then. It reports false when
+// that version exists already, which means the request is a repeated one.
+func (s *SecretStore) RotateSecret(arn, lambdaARN, rulesJSON, versionID string) (bool, error) {
+	tx, err := s.store.DB().Begin()
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	_, err = s.store.DB().Exec(
+	defer tx.Rollback() //nolint:errcheck
+	_, err = tx.Exec(
 		`UPDATE secrets SET rotation_enabled = 1, rotation_lambda_arn = ?, rotation_rules = ? WHERE arn = ?`,
-		lambdaARN, rulesJSON, sec.ARN,
+		lambdaARN, rulesJSON, arn,
 	)
 	if err != nil {
-		return nil, err
+		return false, err
 	}
-	sec.RotationEnabled = true
-	sec.RotationLambdaARN = lambdaARN
-	sec.RotationRules = rulesJSON
-	return sec, nil
+	if versionID != "" {
+		versions, err := readVersions(tx, arn)
+		if err != nil {
+			return false, err
+		}
+		for _, v := range versions {
+			if v.VersionID == versionID {
+				return false, nil
+			}
+			if slices.Contains(v.VersionStages, stagePending) && !slices.Contains(v.VersionStages, stageCurrent) {
+				return false, &Error{"InvalidRequestException", "A previous rotation isn't complete. Remove the staging label AWSPENDING from version " + v.VersionID + " to start another one."}
+			}
+		}
+		if _, err := tx.Exec(`INSERT INTO secret_versions (secret_arn, version_id, version_stages, created_at) VALUES (?, ?, '', ?)`, arn, versionID, time.Now().Unix()); err != nil {
+			return false, err
+		}
+		if _, err := attachStages(tx, arn, versionID, []string{stagePending}); err != nil {
+			return false, err
+		}
+	}
+	return true, tx.Commit()
+}
+
+// DropEmptyVersion deletes the version of a rotation that got no value.
+func (s *SecretStore) DropEmptyVersion(arn, versionID string) error {
+	_, err := s.store.DB().Exec(
+		`DELETE FROM secret_versions WHERE secret_arn = ? AND version_id = ? AND secret_string IS NULL AND secret_binary IS NULL`,
+		arn, versionID,
+	)
+	return err
 }
 
 // CancelRotateSecret disables rotation.
@@ -458,10 +625,9 @@ func (s *SecretStore) CancelRotateSecret(nameOrARN string) (*Secret, error) {
 }
 
 type SecretVersionInfo struct {
-	VersionID      string
-	VersionStages  []string
-	CreatedAt      time.Time
-	LastAccessedAt time.Time
+	VersionID     string
+	VersionStages []string
+	CreatedAt     time.Time
 }
 
 // ListSecretVersionIds returns all versions for a secret.
@@ -470,37 +636,16 @@ func (s *SecretStore) ListSecretVersionIds(nameOrARN string, includeDeprecated b
 	if err != nil {
 		return nil, err
 	}
-	query := `SELECT version_id, version_stages, created_at FROM secret_versions WHERE secret_arn = ?`
-	if !includeDeprecated {
-		query += ` AND version_stages != ''`
+	versions, err := readVersions(s.store.DB(), sec.ARN)
+	if includeDeprecated {
+		return versions, err
 	}
-	query += ` ORDER BY created_at`
-	rows, err := s.store.DB().Query(query, sec.ARN)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rows.Close() }()
-	var versions []SecretVersionInfo
-	for rows.Next() {
-		var v SecretVersionInfo
-		var stages string
-		var createdAt int64
-		if err := rows.Scan(&v.VersionID, &stages, &createdAt); err != nil {
-			return nil, err
-		}
-		v.CreatedAt = time.Unix(createdAt, 0)
-		v.LastAccessedAt = v.CreatedAt
-		if stages != "" {
-			v.VersionStages = strings.Split(stages, ",")
-		}
-		versions = append(versions, v)
-	}
-	return versions, rows.Err()
+	return slices.DeleteFunc(versions, func(v SecretVersionInfo) bool { return len(v.VersionStages) == 0 }), err
 }
 
 // UpdateSecretVersionStage moves a stage label between versions.
 func (s *SecretStore) UpdateSecretVersionStage(nameOrARN, stage, moveToVersionID, removeFromVersionID string) error {
-	sec, err := s.GetSecret(nameOrARN)
+	sec, err := s.activeSecret(nameOrARN)
 	if err != nil {
 		return err
 	}
@@ -509,72 +654,45 @@ func (s *SecretStore) UpdateSecretVersionStage(nameOrARN, stage, moveToVersionID
 		return err
 	}
 	defer tx.Rollback() //nolint:errcheck
-
-	// Remove stage from removeFromVersionID if specified.
-	if removeFromVersionID != "" {
-		var stages string
-		err = tx.QueryRow(
-			`SELECT version_stages FROM secret_versions WHERE secret_arn = ? AND version_id = ?`,
-			sec.ARN, removeFromVersionID,
-		).Scan(&stages)
-		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return err
-		}
-		if err == nil {
-			parts := removeStage(strings.Split(stages, ","), stage)
-			_, err = tx.Exec(
-				`UPDATE secret_versions SET version_stages = ? WHERE secret_arn = ? AND version_id = ?`,
-				strings.Join(parts, ","), sec.ARN, removeFromVersionID,
-			)
-			if err != nil {
-				return err
-			}
-		}
+	versions, err := readVersions(tx, sec.ARN)
+	if err != nil {
+		return err
 	}
 
-	// Add stage to moveToVersionID if specified.
-	if moveToVersionID != "" {
-		var stages string
-		err = tx.QueryRow(
-			`SELECT version_stages FROM secret_versions WHERE secret_arn = ? AND version_id = ?`,
-			sec.ARN, moveToVersionID,
-		).Scan(&stages)
-		if err != nil {
-			if errors.Is(err, sql.ErrNoRows) {
-				return ErrVersionNotFound
-			}
-			return err
+	var holder *SecretVersionInfo
+	targetExists := false
+	for i := range versions {
+		if slices.Contains(versions[i].VersionStages, stage) {
+			holder = &versions[i]
 		}
-		parts := addStage(strings.Split(stages, ","), stage)
-		_, err = tx.Exec(
-			`UPDATE secret_versions SET version_stages = ? WHERE secret_arn = ? AND version_id = ?`,
-			strings.Join(parts, ","), sec.ARN, moveToVersionID,
-		)
-		if err != nil {
-			return err
-		}
+		targetExists = targetExists || versions[i].VersionID == moveToVersionID
 	}
-
+	refuse := func(format string, args ...any) error {
+		return &Error{"InvalidParameterException", fmt.Sprintf(format, args...)}
+	}
+	switch {
+	case holder == nil && removeFromVersionID != "":
+		return refuse("Staging label %s isn't currently attached to version %s.", stage, removeFromVersionID)
+	case holder != nil && removeFromVersionID == "":
+		return refuse("The parameter RemoveFromVersionId can't be empty. Staging label %s is currently attached to version %s, so you must explicitly reference that version in RemoveFromVersionId.", stage, holder.VersionID)
+	case holder != nil && removeFromVersionID != holder.VersionID:
+		return refuse("When you move staging label %s, if you specify RemoveFromVersionId, it must be set to the version that currently has the staging label %s.", stage, holder.VersionID)
+	case moveToVersionID == "" && removeFromVersionID == "":
+		return refuse("You must specify MoveToVersionId or RemoveFromVersionId.")
+	case moveToVersionID == "" && stage == stageCurrent:
+		return refuse("You can only move staging label AWSCURRENT to a different secret version. It can't be completely removed.")
+	case moveToVersionID == "":
+		holder.VersionStages = slices.DeleteFunc(holder.VersionStages, func(s string) bool { return s == stage })
+		err = writeStages(tx, sec.ARN, *holder)
+	case !targetExists:
+		return &Error{"ResourceNotFoundException", "Secrets Manager can't find the specified secret version: " + moveToVersionID}
+	default:
+		_, err = attachStages(tx, sec.ARN, moveToVersionID, []string{stage})
+	}
+	if err != nil {
+		return err
+	}
 	return tx.Commit()
-}
-
-func removeStage(stages []string, stage string) []string {
-	var out []string
-	for _, s := range stages {
-		if strings.TrimSpace(s) != stage {
-			out = append(out, s)
-		}
-	}
-	return out
-}
-
-func addStage(stages []string, stage string) []string {
-	for _, s := range stages {
-		if strings.TrimSpace(s) == stage {
-			return stages
-		}
-	}
-	return append(stages, stage)
 }
 
 // PutResourcePolicy stores a resource policy on the secret.
@@ -602,19 +720,4 @@ func (s *SecretStore) GetResourcePolicy(nameOrARN string) (*Secret, error) {
 // DeleteResourcePolicy clears the resource policy.
 func (s *SecretStore) DeleteResourcePolicy(nameOrARN string) (*Secret, error) {
 	return s.PutResourcePolicy(nameOrARN, "")
-}
-
-// BatchGetSecretValues retrieves values for multiple secrets by name or ARN.
-func (s *SecretStore) BatchGetSecretValues(ids []string) ([]*SecretVersion, []error) {
-	results := make([]*SecretVersion, 0, len(ids))
-	errs := make([]error, 0)
-	for _, id := range ids {
-		v, err := s.GetSecretValue(id, "", "AWSCURRENT")
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", id, err))
-			continue
-		}
-		results = append(results, v)
-	}
-	return results, errs
 }

@@ -204,6 +204,105 @@ def test_waiters_after_create_and_update(lambda_client):
     )
 
 
+def _zip(source):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("handler.py", source)
+    return buf.getvalue()
+
+
+def test_active_and_updated_waiters(lambda_client):
+    _create_test_function(lambda_client, "configuration-func")
+    fast = {"Delay": 1, "MaxAttempts": 2}
+    for waiter in ("function_active", "function_updated"):
+        lambda_client.get_waiter(waiter).wait(
+            FunctionName="configuration-func", WaiterConfig=fast
+        )
+    version = lambda_client.publish_version(FunctionName="configuration-func")
+    lambda_client.get_waiter("published_version_active").wait(
+        FunctionName="configuration-func",
+        Qualifier=version["Version"],
+        WaiterConfig=fast,
+    )
+    got = lambda_client.get_function_configuration(
+        FunctionName="configuration-func", Qualifier="1"
+    )
+    assert got["Version"] == "1"
+    assert got["FunctionArn"].endswith(":configuration-func:1")
+
+
+def test_delete_one_version_keeps_the_function(lambda_client):
+    name = "delete-version-func"
+    _create_test_function(lambda_client, name)
+    lambda_client.publish_version(FunctionName=name)
+    lambda_client.publish_version(FunctionName=name)
+    lambda_client.create_alias(FunctionName=name, Name="prod", FunctionVersion="1")
+
+    with pytest.raises(lambda_client.exceptions.ResourceConflictException):
+        lambda_client.delete_function(FunctionName=name, Qualifier="1")
+    with pytest.raises(lambda_client.exceptions.InvalidParameterValueException):
+        lambda_client.delete_function(FunctionName=name, Qualifier="$LATEST")
+    lambda_client.delete_function(FunctionName=name, Qualifier="2")
+
+    versions = lambda_client.list_versions_by_function(FunctionName=name)["Versions"]
+    assert [v["Version"] for v in versions] == ["$LATEST", "1"]
+    alias = lambda_client.get_alias(FunctionName=name, Name="prod")
+    assert alias["FunctionVersion"] == "1"
+
+
+def test_code_from_s3(lambda_client, s3_client):
+    old, new = _zip("old = 1"), _zip("handler = 'a longer body'")
+    s3_client.create_bucket(Bucket="lambda-code")
+    s3_client.put_object(Bucket="lambda-code", Key="a dir/old+1.zip", Body=old)
+    s3_client.put_object(
+        Bucket="lambda-code", Key="new.zip", Body=new, ContentEncoding="gzip"
+    )
+    created = lambda_client.create_function(
+        FunctionName="s3-func",
+        Runtime="python3.12",
+        Role="arn:aws:iam::000000000000:role/test",
+        Handler="handler.handler",
+        Code={"S3Bucket": "lambda-code", "S3Key": "a dir/old+1.zip"},
+    )
+    assert created["CodeSize"] == len(old)
+
+    def update(**code):
+        return lambda_client.update_function_code(FunctionName="s3-func", **code)
+
+    def size():
+        return lambda_client.get_function(FunctionName="s3-func")["Configuration"][
+            "CodeSize"
+        ]
+
+    invalid = lambda_client.exceptions.InvalidParameterValueException
+    for code in (
+        {},
+        {"S3Bucket": "lambda-code", "S3Key": "missing.zip"},
+        {"S3Bucket": "no-such-bucket", "S3Key": "new.zip"},
+        {"S3Bucket": "lambda-code", "S3Key": "new.zip", "S3ObjectVersion": "1"},
+    ):
+        with pytest.raises(invalid):
+            update(**code)
+    update(S3Bucket="lambda-code", S3Key="new.zip", DryRun=True)
+    assert size() == len(old)
+
+    update(S3Bucket="lambda-code", S3Key="new.zip")
+    assert size() == len(new)
+
+
+def test_add_permission_twice_is_a_conflict(lambda_client):
+    _create_test_function(lambda_client, "permission-func")
+    statement = {
+        "FunctionName": "permission-func",
+        "StatementId": "s3",
+        "Action": "lambda:InvokeFunction",
+        "Principal": "s3.amazonaws.com",
+    }
+    lambda_client.add_permission(**statement)
+    with pytest.raises(lambda_client.exceptions.ResourceConflictException):
+        lambda_client.add_permission(**statement)
+
+
 def test_unknown_runtime_is_rejected(lambda_client):
     with pytest.raises(ClientError) as exc:
         lambda_client.create_function(
@@ -232,6 +331,22 @@ def test_event_source_mapping(lambda_client):
     assert updated["BatchSize"] == 10
     mappings = lambda_client.list_event_source_mappings(FunctionName="esm-func")
     assert any(m["UUID"] == uuid for m in mappings["EventSourceMappings"])
+    lambda_client.delete_event_source_mapping(UUID=uuid)
+
+
+def test_event_source_mapping_response_types(lambda_client):
+    _create_test_function(lambda_client, "esm-report-func")
+    report = ["ReportBatchItemFailures"]
+    created = lambda_client.create_event_source_mapping(
+        FunctionName="esm-report-func",
+        EventSourceArn="arn:aws:sqs:us-east-1:000000000000:report-queue",
+        FunctionResponseTypes=report,
+    )
+    assert created["FunctionResponseTypes"] == report
+    uuid = created["UUID"]
+    lambda_client.update_event_source_mapping(UUID=uuid, FunctionResponseTypes=[])
+    got = lambda_client.get_event_source_mapping(UUID=uuid)
+    assert got["FunctionResponseTypes"] == []
     lambda_client.delete_event_source_mapping(UUID=uuid)
 
 

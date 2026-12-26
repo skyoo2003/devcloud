@@ -24,6 +24,8 @@ import (
 type DynamoDBProvider struct {
 	store *DynamoStore
 	mu    sync.RWMutex // held for a whole request, so reading an item, checking it and writing it back is one step
+
+	afterCommit *[]func() // set only on the provider that allOrNothing passes to its handler
 }
 
 // ServiceID returns the unique identifier for this plugin.
@@ -63,7 +65,8 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 
 	switch op {
 	case "GetItem", "BatchGetItem", "TransactGetItems", "Query", "Scan",
-		"DescribeTable", "ListTables", "DescribeTimeToLive", "ListTagsOfResource":
+		"DescribeTable", "ListTables", "DescribeTimeToLive", "ListTagsOfResource",
+		"DescribeBackup", "ListBackups":
 		p.mu.RLock()
 		defer p.mu.RUnlock()
 	default:
@@ -97,7 +100,7 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 	case "BatchGetItem":
 		return p.handleBatchGetItem(body)
 	case "TransactWriteItems":
-		return p.allOrNothing((*DynamoDBProvider).handleTransactWriteItems, body)
+		return p.allOrNothing(once(op, (*DynamoDBProvider).handleTransactWriteItems), body)
 	case "TransactGetItems":
 		return p.handleTransactGetItems(body)
 	case "UpdateTable":
@@ -119,15 +122,23 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 	case "BatchExecuteStatement":
 		return p.handleBatchExecuteStatement(body)
 	case "ExecuteTransaction":
-		return p.allOrNothing((*DynamoDBProvider).handleExecuteTransaction, body)
+		return p.allOrNothing(once(op, (*DynamoDBProvider).handleExecuteTransaction), body)
 	case "EnableKinesisStreamingDestination":
 		return p.handleEnableKinesisStreamingDestination(body)
 	case "DisableKinesisStreamingDestination":
 		return p.handleDisableKinesisStreamingDestination(body)
-	case "ExportTableToPointInTime":
-		return p.handleExportTableToPointInTime(body)
-	case "ImportTable":
-		return p.handleImportTable(body)
+	case "ExportTableToPointInTime", "ImportTable":
+		// The gateway passes an error that names UnsupportedOperation on to the CRUD
+		// engine, which could make up a success.
+		return jsonError("ValidationException", "DevCloud does not support "+op, http.StatusBadRequest), nil
+	case "CreateBackup":
+		return p.handleCreateBackup(body)
+	case "DescribeBackup":
+		return p.handleDescribeBackup(body)
+	case "ListBackups":
+		return p.handleListBackups(body)
+	case "DeleteBackup":
+		return p.handleDeleteBackup(body)
 	case "RestoreTableFromBackup":
 		return p.handleRestoreTableFromBackup(body)
 	case "RestoreTableToPointInTime":
@@ -170,6 +181,25 @@ type gsiRequest struct {
 	Projection projection         `json:"Projection"`
 
 	ProvisionedThroughput Throughput `json:"ProvisionedThroughput"`
+}
+
+// definition takes the type of each key attribute from attrTypes.
+func (g gsiRequest) definition(attrTypes map[string]string) IndexDef {
+	idx := IndexDef{
+		IndexName:      g.IndexName,
+		ProjectionType: g.Projection.ProjectionType,
+
+		NonKeyAttributes: g.Projection.NonKeyAttributes,
+		Throughput:       g.ProvisionedThroughput,
+	}
+	for _, ks := range g.KeySchema {
+		idx.KeySchema = append(idx.KeySchema, KeyDef{
+			Name:    ks.AttributeName,
+			Type:    attrTypes[ks.AttributeName],
+			KeyType: ks.KeyType, // HASH or RANGE
+		})
+	}
+	return idx
 }
 
 type projection struct {
@@ -316,37 +346,10 @@ func (p *DynamoDBProvider) handleCreateTable(body []byte) (*plugin.Response, err
 
 	// Parse GSI/LSI definitions.
 	for _, g := range req.GlobalSecondaryIndexes {
-		idx := IndexDef{
-			IndexName:      g.IndexName,
-			ProjectionType: g.Projection.ProjectionType,
-
-			NonKeyAttributes: g.Projection.NonKeyAttributes,
-			Throughput:       g.ProvisionedThroughput,
-		}
-		for _, ks := range g.KeySchema {
-			idx.KeySchema = append(idx.KeySchema, KeyDef{
-				Name:    ks.AttributeName,
-				Type:    attrTypes[ks.AttributeName],
-				KeyType: ks.KeyType, // HASH or RANGE
-			})
-		}
-		info.GlobalSecondaryIndexes = append(info.GlobalSecondaryIndexes, idx)
+		info.GlobalSecondaryIndexes = append(info.GlobalSecondaryIndexes, g.definition(attrTypes))
 	}
 	for _, l := range req.LocalSecondaryIndexes {
-		idx := IndexDef{
-			IndexName:      l.IndexName,
-			ProjectionType: l.Projection.ProjectionType,
-
-			NonKeyAttributes: l.Projection.NonKeyAttributes,
-		}
-		for _, ks := range l.KeySchema {
-			idx.KeySchema = append(idx.KeySchema, KeyDef{
-				Name:    ks.AttributeName,
-				Type:    attrTypes[ks.AttributeName],
-				KeyType: ks.KeyType,
-			})
-		}
-		info.LocalSecondaryIndexes = append(info.LocalSecondaryIndexes, idx)
+		info.LocalSecondaryIndexes = append(info.LocalSecondaryIndexes, l.definition(attrTypes))
 	}
 
 	// Parse StreamSpecification and register with the streams service.
@@ -437,6 +440,9 @@ func (p *DynamoDBProvider) handleDeleteTable(body []byte) (*plugin.Response, err
 		}
 		return nil, err
 	}
+	if sstore := dynamodbstreams.GetGlobalStore(); sstore != nil && info.StreamSpec.Enabled {
+		_ = sstore.SetStreamStatus(info.LatestStreamArn, "DISABLED")
+	}
 
 	return jsonResponse(http.StatusOK, map[string]any{"TableDescription": desc})
 }
@@ -452,12 +458,14 @@ func (p *DynamoDBProvider) handleListTables(_ []byte) (*plugin.Response, error) 
 var errTransactionFailed = errors.New("transaction failed")
 
 // allOrNothing runs a transaction handler and undoes its writes unless it
-// succeeds. The caller must hold p.mu.
+// succeeds. Streams see the writes only once they are committed. The caller must
+// hold p.mu.
 func (p *DynamoDBProvider) allOrNothing(handle func(*DynamoDBProvider, []byte) (*plugin.Response, error), body []byte) (*plugin.Response, error) {
 	var resp *plugin.Response
+	var publish []func()
 	err := p.store.Atomically(func(tx *DynamoStore) error {
 		var err error
-		resp, err = handle(&DynamoDBProvider{store: tx}, body)
+		resp, err = handle(&DynamoDBProvider{store: tx, afterCommit: &publish}, body)
 		if err == nil && resp.StatusCode != http.StatusOK {
 			return errTransactionFailed
 		}
@@ -466,7 +474,58 @@ func (p *DynamoDBProvider) allOrNothing(handle func(*DynamoDBProvider, []byte) (
 	if err != nil && !errors.Is(err, errTransactionFailed) {
 		return nil, err
 	}
+	if err == nil {
+		for _, f := range publish {
+			f()
+		}
+	}
 	return resp, nil
+}
+
+var errConditionFailed = errors.New("The conditional request failed") //nolint:staticcheck // DynamoDB's words
+
+// write is the one path of an item write: it checks cond against the stored
+// item, stores what next makes of it, or deletes it if next returns nil, and
+// publishes the change. prior is the item as it was, also if cond fails.
+func (p *DynamoDBProvider) write(tableName string, key Item, cond condition, next func(prior *Item) (Item, error)) (prior *Item, item Item, err error) {
+	prior, err = p.store.GetItem(tableName, key)
+	if err != nil && !errors.Is(err, ErrItemNotFound) {
+		return nil, nil, err
+	}
+	if !cond.holds(attributes(prior)) {
+		return prior, nil, errConditionFailed
+	}
+	if item, err = next(prior); err != nil {
+		return prior, nil, err
+	}
+	switch {
+	case item != nil:
+		if err := p.store.PutItem(tableName, item); err != nil {
+			return prior, nil, err
+		}
+		p.publishPut(tableName, item, prior)
+	case prior != nil:
+		if err := p.store.DeleteItem(tableName, key); err != nil {
+			return prior, nil, err
+		}
+		p.publishDelete(tableName, *prior)
+	}
+	return prior, item, nil
+}
+
+func replaceWith(item Item) func(*Item) (Item, error) {
+	return func(*Item) (Item, error) { return item, nil }
+}
+
+// writeFailed is the response to an error from write.
+func writeFailed(tableName string, prior *Item, err error, returnValues string) (*plugin.Response, error) {
+	switch {
+	case errors.Is(err, ErrTableNotFound):
+		return tableNotFoundError(tableName), nil
+	case errors.Is(err, errConditionFailed):
+		return conditionFailed(prior, returnValues)
+	}
+	return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 }
 
 // writeRequest is the body of a PutItem, UpdateItem or DeleteItem, or one action
@@ -500,7 +559,7 @@ func attributes(item *Item) Item {
 
 // conditionFailed carries the current item if the request asked for it.
 func conditionFailed(prior *Item, returnValues string) (*plugin.Response, error) {
-	out := map[string]any{"__type": "ConditionalCheckFailedException", "message": "The conditional request failed"}
+	out := map[string]any{"__type": "ConditionalCheckFailedException", "message": errConditionFailed.Error()}
 	if prior != nil && returnValues == "ALL_OLD" {
 		out["Item"] = *prior
 	}
@@ -537,28 +596,10 @@ func (p *DynamoDBProvider) handlePutItem(body []byte) (*plugin.Response, error) 
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	// Look up the previous item so we can (a) evaluate conditions and (b)
-	// decide whether the stream event is INSERT or MODIFY.
-	prior, err := p.store.GetItem(req.TableName, req.Item)
-	if err != nil && !errors.Is(err, ErrItemNotFound) {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+	prior, _, err := p.write(req.TableName, req.Item, cond, replaceWith(req.Item))
+	if err != nil {
+		return writeFailed(req.TableName, prior, err, req.ReturnValuesOnConditionCheckFailure)
 	}
-
-	if !cond.holds(attributes(prior)) {
-		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
-	}
-
-	if err := p.store.PutItem(req.TableName, req.Item); err != nil {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-
-	p.publishPut(req.TableName, req.Item, prior)
 
 	if req.ReturnValues == "ALL_OLD" {
 		return writeResponse(attributes(prior))
@@ -611,34 +652,11 @@ func (p *DynamoDBProvider) handleDeleteItem(body []byte) (*plugin.Response, erro
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	// Fetch the existing item for conditional evaluation and stream publish.
-	prior, fetchErr := p.store.GetItem(req.TableName, req.Key)
-	if fetchErr != nil {
-		if errors.Is(fetchErr, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		if !errors.Is(fetchErr, ErrItemNotFound) {
-			return jsonError("ValidationException", fetchErr.Error(), http.StatusBadRequest), nil
-		}
+	prior, _, err := p.write(req.TableName, req.Key, cond, replaceWith(nil))
+	if err != nil {
+		return writeFailed(req.TableName, prior, err, req.ReturnValuesOnConditionCheckFailure)
 	}
 
-	if !cond.holds(attributes(prior)) {
-		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
-	}
-
-	if err := p.store.DeleteItem(req.TableName, req.Key); err != nil {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		if errors.Is(err, ErrItemNotFound) {
-			return jsonResponse(http.StatusOK, map[string]any{})
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-
-	if prior != nil {
-		p.publishDelete(req.TableName, *prior)
-	}
 	if req.ReturnValues == "ALL_OLD" {
 		return writeResponse(attributes(prior))
 	}
@@ -679,26 +697,10 @@ func (p *DynamoDBProvider) handleUpdateItem(body []byte) (*plugin.Response, erro
 		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	prior, err := p.store.GetItem(req.TableName, req.Key)
-	if err != nil && !errors.Is(err, ErrItemNotFound) {
-		if errors.Is(err, ErrTableNotFound) {
-			return tableNotFoundError(req.TableName), nil
-		}
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-	if !cond.holds(attributes(prior)) {
-		return conditionFailed(prior, req.ReturnValuesOnConditionCheckFailure)
-	}
-
-	item, err := p.applyUpdate(req.TableName, req.Key, prior, upd)
+	prior, item, err := p.write(req.TableName, req.Key, cond, p.updater(req.TableName, req.Key, upd))
 	if err != nil {
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
+		return writeFailed(req.TableName, prior, err, req.ReturnValuesOnConditionCheckFailure)
 	}
-	if err := p.store.PutItem(req.TableName, item); err != nil {
-		return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-	}
-
-	p.publishPut(req.TableName, item, prior)
 
 	paths := upd.paths()
 	switch {
@@ -732,36 +734,13 @@ func (p *DynamoDBProvider) handleBatchWriteItem(body []byte) (*plugin.Response, 
 	for tableName, requests := range req.RequestItems {
 		for _, r := range requests {
 			if r.PutRequest != nil {
-				// Capture prior state for stream emission.
-				prior, getErr := p.store.GetItem(tableName, r.PutRequest.Item)
-				if getErr != nil && !errors.Is(getErr, ErrItemNotFound) && !errors.Is(getErr, ErrTableNotFound) {
-					// Proceed; stream publish is best-effort.
-					prior = nil
+				if prior, _, err := p.write(tableName, r.PutRequest.Item, nil, replaceWith(r.PutRequest.Item)); err != nil {
+					return writeFailed(tableName, prior, err, "")
 				}
-				if err := p.store.PutItem(tableName, r.PutRequest.Item); err != nil {
-					if errors.Is(err, ErrTableNotFound) {
-						return tableNotFoundError(tableName), nil
-					}
-					return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-				}
-				p.publishPut(tableName, r.PutRequest.Item, prior)
 			}
 			if r.DeleteRequest != nil {
-				prior, getErr := p.store.GetItem(tableName, r.DeleteRequest.Key)
-				if getErr != nil && !errors.Is(getErr, ErrItemNotFound) && !errors.Is(getErr, ErrTableNotFound) {
-					prior = nil
-				}
-				if err := p.store.DeleteItem(tableName, r.DeleteRequest.Key); err != nil {
-					if errors.Is(err, ErrTableNotFound) {
-						return tableNotFoundError(tableName), nil
-					}
-					// Ignore ErrItemNotFound for batch deletes.
-					if !errors.Is(err, ErrItemNotFound) {
-						return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-					}
-				}
-				if prior != nil {
-					p.publishDelete(tableName, *prior)
+				if prior, _, err := p.write(tableName, r.DeleteRequest.Key, nil, replaceWith(nil)); err != nil {
+					return writeFailed(tableName, prior, err, "")
 				}
 			}
 		}
@@ -831,14 +810,8 @@ func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Respon
 	}
 
 	// First pass: read every expression and check every condition.
-	type cancellationReason struct {
-		Code    string
-		Message string `json:",omitempty"`
-		Item    Item   `json:",omitempty"`
-	}
 	updates := make([]*update, len(req.TransactItems))
 	reasons := make([]cancellationReason, len(req.TransactItems))
-	codes := make([]string, len(req.TransactItems))
 	cancelled := false
 	for i, ti := range req.TransactItems {
 		reasons[i].Code = "None"
@@ -861,52 +834,58 @@ func (p *DynamoDBProvider) handleTransactWriteItems(body []byte) (*plugin.Respon
 			}
 			if !cond.holds(attributes(prior)) {
 				cancelled = true
-				reasons[i] = cancellationReason{Code: "ConditionalCheckFailed", Message: "The conditional request failed"}
+				reasons[i] = cancellationReason{Code: "ConditionalCheckFailed", Message: errConditionFailed.Error()}
 				if w.ReturnValuesOnConditionCheckFailure == "ALL_OLD" {
 					reasons[i].Item = attributes(prior)
 				}
 			}
 		}
-		codes[i] = reasons[i].Code
 	}
 	if cancelled {
-		message := "Transaction cancelled, please refer cancellation reasons for specific reasons [" + strings.Join(codes, ", ") + "]"
-		return jsonResponse(http.StatusBadRequest, map[string]any{
-			"__type":              "TransactionCanceledException",
-			"Message":             message,
-			"message":             message,
-			"CancellationReasons": reasons,
-		})
+		return transactionCancelled(reasons)
 	}
 
 	// Second pass: apply writes.
 	for i, ti := range req.TransactItems {
-		if ti.Put != nil {
-			if err := p.store.PutItem(ti.Put.TableName, ti.Put.Item); err != nil {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
+		w := cmp.Or(ti.Put, ti.Delete, ti.Update)
+		if w == nil {
+			continue
 		}
-		if ti.Delete != nil {
-			if err := p.store.DeleteItem(ti.Delete.TableName, ti.Delete.Key); err != nil && !errors.Is(err, ErrItemNotFound) {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
+		key, next := w.Key, replaceWith(nil)
+		switch {
+		case ti.Put != nil:
+			key, next = w.Item, replaceWith(w.Item)
+		case ti.Update != nil:
+			next = p.updater(w.TableName, w.Key, updates[i])
 		}
-		if ti.Update != nil {
-			prior, err := p.store.GetItem(ti.Update.TableName, ti.Update.Key)
-			if err != nil && !errors.Is(err, ErrItemNotFound) {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
-			item, err := p.applyUpdate(ti.Update.TableName, ti.Update.Key, prior, updates[i])
-			if err != nil {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
-			if err := p.store.PutItem(ti.Update.TableName, item); err != nil {
-				return jsonError("ValidationException", err.Error(), http.StatusBadRequest), nil
-			}
+		if prior, _, err := p.write(w.TableName, key, nil, next); err != nil {
+			return writeFailed(w.TableName, prior, err, "")
 		}
 	}
 
 	return jsonResponse(http.StatusOK, map[string]any{})
+}
+
+// cancellationReason says why one action of a transaction, or one statement of a
+// batch, failed.
+type cancellationReason struct {
+	Code    string
+	Message string `json:",omitempty"`
+	Item    Item   `json:",omitempty"`
+}
+
+func transactionCancelled(reasons []cancellationReason) (*plugin.Response, error) {
+	codes := make([]string, len(reasons))
+	for i, r := range reasons {
+		codes[i] = r.Code
+	}
+	message := "Transaction cancelled, please refer cancellation reasons for specific reasons [" + strings.Join(codes, ", ") + "]"
+	return jsonResponse(http.StatusBadRequest, map[string]any{
+		"__type":              "TransactionCanceledException",
+		"Message":             message,
+		"message":             message,
+		"CancellationReasons": reasons,
+	})
 }
 
 func (p *DynamoDBProvider) handleTransactGetItems(body []byte) (*plugin.Response, error) {
@@ -959,9 +938,28 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 
 		ProvisionedThroughput     *Throughput `json:"ProvisionedThroughput"`
 		DeletionProtectionEnabled *bool       `json:"DeletionProtectionEnabled"`
+
+		AttributeDefinitions        []attributeDefinition `json:"AttributeDefinitions"`
+		GlobalSecondaryIndexUpdates []gsiUpdate           `json:"GlobalSecondaryIndexUpdates"`
+
+		ReplicaUpdates            []any `json:"ReplicaUpdates"`
+		GlobalTableWitnessUpdates []any `json:"GlobalTableWitnessUpdates"`
+		VectorIndexUpdates        []any `json:"VectorIndexUpdates"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
+	}
+
+	if len(req.ReplicaUpdates)+len(req.GlobalTableWitnessUpdates)+len(req.VectorIndexUpdates) > 0 {
+		return jsonError("ValidationException", "DevCloud does not support replicas, witnesses and vector indexes", http.StatusBadRequest), nil
+	}
+	table, err := p.store.GetTable(req.TableName)
+	if err != nil {
+		return tableNotFoundError(req.TableName), nil
+	}
+	indexes, failed := updateIndexes(table, req.GlobalSecondaryIndexUpdates, req.AttributeDefinitions)
+	if failed != nil {
+		return failed, nil
 	}
 
 	// We need to know the resulting stream state after update to synchronize
@@ -975,7 +973,8 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 		priorARN   string
 	)
 
-	err := p.store.UpdateTable(req.TableName, func(info *TableInfo) {
+	err = p.store.UpdateTable(req.TableName, func(info *TableInfo) {
+		info.GlobalSecondaryIndexes = indexes
 		if req.BillingMode != "" {
 			info.BillingMode = req.BillingMode
 		}
@@ -1034,6 +1033,79 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 	schema := tableInfoToKeySchema(info)
 	desc := buildTableDescription(*info, schema)
 	return jsonResponse(http.StatusOK, map[string]any{"TableDescription": desc})
+}
+
+// gsiUpdate is one change of a global index. Exactly one field is set.
+type gsiUpdate struct {
+	Create *gsiRequest
+	Update *struct {
+		IndexName             string
+		ProvisionedThroughput *Throughput
+	}
+	Delete *struct{ IndexName string }
+}
+
+// updateIndexes returns the global indexes of a table after updates. A non-nil
+// response is the error to return to the caller.
+func updateIndexes(table *TableInfo, updates []gsiUpdate, defs []attributeDefinition) ([]IndexDef, *plugin.Response) {
+	indexes := slices.Clone(table.GlobalSecondaryIndexes)
+	position := func(name string) int {
+		return slices.IndexFunc(indexes, func(idx IndexDef) bool { return idx.IndexName == name })
+	}
+	invalid := func(format string, args ...any) *plugin.Response {
+		return jsonError("ValidationException", fmt.Sprintf(format, args...), http.StatusBadRequest)
+	}
+	missing := func(name string) *plugin.Response {
+		return jsonError("ResourceNotFoundException", "Requested resource not found: index: "+name, http.StatusBadRequest)
+	}
+	attrTypes := map[string]string{}
+	for _, def := range defs {
+		attrTypes[def.AttributeName] = def.AttributeType
+	}
+	changed := 0
+	for _, u := range updates {
+		if u.Create != nil || u.Delete != nil {
+			if changed++; changed > 1 {
+				return nil, jsonError("LimitExceededException", "Subscriber limit exceeded: Only 1 online index can be created or deleted simultaneously per table", http.StatusBadRequest)
+			}
+		}
+		switch {
+		case u.Create != nil:
+			idx := u.Create.definition(attrTypes)
+			if idx.IndexName == "" || indexKey(idx, "HASH") == nil {
+				return nil, invalid("One or more parameter values were invalid: an index needs an IndexName and a HASH key")
+			}
+			if len(idx.KeySchema) > 2 || len(idx.KeySchema) == 2 && indexKey(idx, "RANGE") == nil {
+				return nil, invalid("DevCloud supports one HASH and one RANGE key for an index")
+			}
+			if findIndex(table, idx.IndexName) != nil {
+				return nil, invalid("Attempting to create an index which already exists")
+			}
+			for _, key := range idx.KeySchema {
+				if key.Type == "" {
+					return nil, invalid("One or more parameter values were invalid: Some index key attributes are not defined in AttributeDefinitions. Keys: [%s], AttributeDefinitions: [%s]", key.Name, strings.Join(attrDefNames(defs), ", "))
+				}
+			}
+			indexes = append(indexes, idx)
+		case u.Update != nil:
+			i := position(u.Update.IndexName)
+			if i < 0 {
+				return nil, missing(u.Update.IndexName)
+			}
+			if u.Update.ProvisionedThroughput != nil {
+				indexes[i].Throughput = *u.Update.ProvisionedThroughput
+			}
+		case u.Delete != nil:
+			i := position(u.Delete.IndexName)
+			if i < 0 {
+				return nil, missing(u.Delete.IndexName)
+			}
+			indexes = slices.Delete(indexes, i, i+1)
+		default:
+			return nil, invalid("One or more parameter values were invalid: a global secondary index update needs a Create, Update or Delete")
+		}
+	}
+	return indexes, nil
 }
 
 // handleContinuousBackups serves the describe and the update operation. They

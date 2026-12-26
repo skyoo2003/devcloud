@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'CloudWatch Logs reads the documented filter pattern syntax in searches, metric filters and subscription filters, and refuses an invalid pattern. A metric filter counts each match.'
+custom:
+  Issue: "263"

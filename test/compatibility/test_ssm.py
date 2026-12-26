@@ -64,6 +64,65 @@ def test_put_parameter_secure_string(ssm_client):
     assert resp["Parameter"]["Type"] == "SecureString"
 
 
+def test_secure_string_needs_decryption(ssm_client):
+    ssm_client.put_parameter(
+        Name="/compat/hidden/p", Value="secret123", Type="SecureString"
+    )
+    reads = [
+        ssm_client.get_parameter(Name="/compat/hidden/p")["Parameter"],
+        ssm_client.get_parameters(Names=["/compat/hidden/p"])["Parameters"][0],
+        ssm_client.get_parameters_by_path(Path="/compat/hidden")["Parameters"][0],
+        ssm_client.get_parameter_history(Name="/compat/hidden/p")["Parameters"][0],
+    ]
+    assert all(p["Value"] and "secret123" not in p["Value"] for p in reads)
+
+
+def test_overwrite_keeps_type_and_description(ssm_client):
+    name = "/compat/keep"
+    ssm_client.put_parameter(
+        Name=name, Value="v1", Type="SecureString", Description="d"
+    )
+    ssm_client.put_parameter(Name=name, Value="v2", Overwrite=True)
+    param = ssm_client.describe_parameters(
+        ParameterFilters=[{"Key": "Name", "Values": [name]}]
+    )["Parameters"][0]
+    assert (param["Type"], param["Description"]) == ("SecureString", "d")
+
+
+def test_selectors(ssm_client):
+    name = "/compat/selected"
+    ssm_client.put_parameter(Name=name, Value="v1", Type="String")
+    ssm_client.put_parameter(Name=name, Value="v2", Overwrite=True)
+    ssm_client.label_parameter_version(Name=name, ParameterVersion=1, Labels=["old"])
+    for selector in ":1", ":old":
+        param = ssm_client.get_parameter(Name=name + selector)["Parameter"]
+        assert (param["Name"], param["Value"]) == (name, "v1")
+        assert param["Selector"] == selector
+    with pytest.raises(ssm_client.exceptions.ParameterVersionNotFound):
+        ssm_client.get_parameter(Name=name + ":9")
+
+
+def test_path_and_delete_parameters(ssm_client):
+    names = ["/compat-p/a/x", "/compat-p/a/b/y", "/compat-p/ab/z"]
+    for name in names:
+        ssm_client.put_parameter(Name=name, Value="old", Type="String")
+
+    def under(path, recursive):
+        resp = ssm_client.get_parameters_by_path(Path=path, Recursive=recursive)
+        return [p["Name"] for p in resp["Parameters"]]
+
+    assert under("/compat-p/a", False) == names[:1]
+    assert sorted(under("/compat-p/a", True)) == sorted(names[:2])
+
+    resp = ssm_client.delete_parameters(Names=[*names, "/compat-p/none"])
+    assert sorted(resp["DeletedParameters"]) == sorted(names)
+    assert resp["InvalidParameters"] == ["/compat-p/none"]
+    assert under("/compat-p", True) == []
+    ssm_client.put_parameter(Name=names[0], Value="new", Type="String")
+    history = ssm_client.get_parameter_history(Name=names[0])["Parameters"]
+    assert [p["Value"] for p in history] == ["new"]
+
+
 def test_put_parameter_with_tags(ssm_client):
     ssm_client.put_parameter(
         Name="/compat/tagged",

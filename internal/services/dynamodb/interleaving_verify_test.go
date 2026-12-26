@@ -80,6 +80,7 @@ const (
 	ok        = "200"
 	condFail  = "ConditionalCheckFailedException"
 	cancelled = "TransactionCanceledException"
+	duplicate = "DuplicateItemException"
 	noTable   = "ResourceNotFoundException"
 )
 
@@ -108,6 +109,7 @@ func when(cond func(table) bool, otherwise string, apply func(table)) func(table
 }
 
 func aAbsent(t table) bool { return t["a"] == nil }
+func aExists(t table) bool { return t["a"] != nil }
 func aIsOne(t table) bool  { return t["a"]["v"] == "1" }
 func bIsOne(t table) bool  { return t["b"]["v"] == "1" }
 func always(table) bool    { return true }
@@ -135,7 +137,13 @@ var requests = []request{
 		when(always, "", putV("8"))},
 	{"ExecuteStatement(UPDATE a SET w=x)", "ExecuteStatement",
 		`{"Statement":"UPDATE T SET w='x' WHERE pk='a'"}`,
-		when(always, "", func(t table) { t.set("a", "w", "x") })},
+		when(aExists, condFail, func(t table) { t.set("a", "w", "x") })},
+	{"ExecuteStatement(INSERT a v=5)", "ExecuteStatement",
+		`{"Statement":"INSERT INTO T VALUE {'pk':'a','v':5}"}`,
+		when(aAbsent, duplicate, putV("5"))},
+	{"ExecuteStatement(DELETE a WHERE v=1)", "ExecuteStatement",
+		`{"Statement":"DELETE FROM T WHERE pk='a' AND v=1"}`,
+		when(func(t table) bool { return aAbsent(t) || aIsOne(t) }, condFail, func(t table) { delete(t, "a") })},
 	{"TransactWriteItems(put a v=9 if a does not exist, put b v=9)", "TransactWriteItems",
 		`{"TransactItems":[{"Put":{"TableName":"T","Item":{"pk":{"S":"a"},"v":{"N":"9"}},"ConditionExpression":"attribute_not_exists(pk)"}},{"Put":{"TableName":"T","Item":{"pk":{"S":"b"},"v":{"N":"9"}}}}]}`,
 		when(aAbsent, cancelled, func(t table) { putV("9")(t); t["b"] = map[string]string{"v": "9"} })},
@@ -430,7 +438,7 @@ func response(r *plugin.Response) string {
 	_ = json.Unmarshal(r.Body, &body)
 	if r.StatusCode != 200 {
 		typ := body.Type[strings.LastIndex(body.Type, "#")+1:]
-		if typ != condFail && typ != cancelled && typ != noTable {
+		if typ != condFail && typ != cancelled && typ != noTable && typ != duplicate {
 			typ += " " + body.Message
 		}
 		return typ

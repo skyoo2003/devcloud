@@ -21,13 +21,15 @@ import (
 
 // Sentinel errors.
 var (
-	ErrFunctionAlreadyExists = errors.New("function already exists")
-	ErrFunctionNotFound      = errors.New("function not found")
-	ErrVersionNotFound       = errors.New("version not found")
-	ErrAliasNotFound         = errors.New("alias not found")
-	ErrAliasAlreadyExists    = errors.New("alias already exists")
-	ErrPermissionNotFound    = errors.New("permission not found")
-	ErrMappingNotFound       = errors.New("event source mapping not found")
+	ErrFunctionAlreadyExists   = errors.New("function already exists")
+	ErrFunctionNotFound        = errors.New("function not found")
+	ErrVersionNotFound         = errors.New("version not found")
+	ErrAliasNotFound           = errors.New("alias not found")
+	ErrAliasAlreadyExists      = errors.New("alias already exists")
+	ErrPermissionNotFound      = errors.New("permission not found")
+	ErrPermissionAlreadyExists = errors.New("permission already exists")
+	ErrVersionInUse            = errors.New("unable to delete version because an alias references it")
+	ErrMappingNotFound         = errors.New("event source mapping not found")
 )
 
 // FunctionInfo holds metadata about a Lambda function.
@@ -46,6 +48,7 @@ type FunctionInfo struct {
 	LastModified time.Time
 	Environment  map[string]string
 	Architecture string // reported only; the host decides what runs
+	Version      string // set by ResolveFunction for a published version
 }
 
 var lambdaMigrations = []sqlite.Migration{
@@ -162,6 +165,9 @@ var lambdaMigrations = []sqlite.Migration{
 		);`,
 	},
 	{Version: 10, SQL: `ALTER TABLE functions ADD COLUMN architecture TEXT NOT NULL DEFAULT 'x86_64';`},
+	// The highest deleted version number, because AWS never uses one twice.
+	{Version: 11, SQL: `ALTER TABLE functions ADD COLUMN last_version INTEGER NOT NULL DEFAULT 0;`},
+	{Version: 12, SQL: `ALTER TABLE event_source_mappings ADD COLUMN report_batch_item_failures INTEGER NOT NULL DEFAULT 0;`},
 }
 
 // LambdaStore is a SQLite-backed store for Lambda function metadata,
@@ -421,6 +427,45 @@ func (s *LambdaStore) DeleteFunction(accountID, functionName string) error {
 	return nil
 }
 
+// DeleteVersion removes one published version. It returns ErrVersionInUse if an
+// alias references the version.
+func (s *LambdaStore) DeleteVersion(accountID, functionName, version string) error {
+	s.codeMu.Lock()
+	defer s.codeMu.Unlock()
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	var alias string
+	err = tx.QueryRow(`SELECT alias_name FROM function_aliases WHERE account_id = ? AND function_name = ? AND function_version = ? LIMIT 1`,
+		accountID, functionName, version).Scan(&alias)
+	if err == nil {
+		return fmt.Errorf("%w: %s", ErrVersionInUse, alias)
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	var path string
+	err = tx.QueryRow(`DELETE FROM function_versions WHERE account_id = ? AND function_name = ? AND version = ? RETURNING code_path`,
+		accountID, functionName, version).Scan(&path)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrVersionNotFound
+	}
+	if err != nil {
+		return err
+	}
+	if _, err := tx.Exec(`UPDATE functions SET last_version = MAX(last_version, CAST(? AS INTEGER)) WHERE account_id = ? AND function_name = ?`,
+		version, accountID, functionName); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	_ = os.Remove(path)
+	return nil
+}
+
 // UpdateFunctionConfiguration updates the configuration fields of an existing function.
 // Only non-zero values are applied. Returns ErrFunctionNotFound if the function does not exist.
 func (s *LambdaStore) UpdateFunctionConfiguration(accountID, functionName, handler, runtime, role, description string, timeout, memorySize int) (*FunctionInfo, error) {
@@ -543,7 +588,9 @@ func (s *LambdaStore) PublishVersion(accountID, functionName string) (*FunctionV
 	// Determine next version number.
 	var maxVer int
 	row := s.store.DB().QueryRow(
-		`SELECT COALESCE(MAX(CAST(version AS INTEGER)), 0) FROM function_versions WHERE function_name = ? AND account_id = ?`,
+		`SELECT MAX(last_version, COALESCE((SELECT MAX(CAST(version AS INTEGER)) FROM function_versions v
+			WHERE v.function_name = f.function_name AND v.account_id = f.account_id), 0))
+		 FROM functions f WHERE function_name = ? AND account_id = ?`,
 		functionName, accountID,
 	)
 	if err := row.Scan(&maxVer); err != nil {
@@ -770,6 +817,9 @@ func (s *LambdaStore) AddPermission(p *FunctionPermission) error {
 		`INSERT INTO function_permissions (function_name, statement_id, action, principal, source_arn, account_id) VALUES (?, ?, ?, ?, ?, ?)`,
 		p.FunctionName, p.StatementID, p.Action, p.Principal, p.SourceARN, p.AccountID,
 	)
+	if sqlite.IsUniqueConstraintError(err) {
+		return ErrPermissionAlreadyExists
+	}
 	return err
 }
 
@@ -879,6 +929,9 @@ type EventSourceMapping struct {
 	AccountID        string
 	State            string
 	CreatedAt        time.Time
+	// ReportBatchItemFailures is whether FunctionResponseTypes has that value,
+	// the only one there is.
+	ReportBatchItemFailures bool
 }
 
 // CreateEventSourceMapping creates a new event source mapping.
@@ -902,8 +955,8 @@ func (s *LambdaStore) CreateEventSourceMapping(m *EventSourceMapping) error {
 	now := time.Now().UTC()
 	m.CreatedAt = now
 	_, err := s.store.DB().Exec(
-		`INSERT INTO event_source_mappings (uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		m.UUID, m.FunctionName, m.EventSourceARN, batchSize, enabled, m.AccountID, state, now, m.StartingPosition,
+		`INSERT INTO event_source_mappings (uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position, report_batch_item_failures) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		m.UUID, m.FunctionName, m.EventSourceARN, batchSize, enabled, m.AccountID, state, now, m.StartingPosition, m.ReportBatchItemFailures,
 	)
 	return err
 }
@@ -911,12 +964,12 @@ func (s *LambdaStore) CreateEventSourceMapping(m *EventSourceMapping) error {
 // GetEventSourceMapping retrieves a mapping by UUID.
 func (s *LambdaStore) GetEventSourceMapping(uuid string) (*EventSourceMapping, error) {
 	row := s.store.DB().QueryRow(
-		`SELECT uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position FROM event_source_mappings WHERE uuid = ?`,
+		`SELECT uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position, report_batch_item_failures FROM event_source_mappings WHERE uuid = ?`,
 		uuid,
 	)
 	var m EventSourceMapping
 	var enabled int
-	err := row.Scan(&m.UUID, &m.FunctionName, &m.EventSourceARN, &m.BatchSize, &enabled, &m.AccountID, &m.State, &m.CreatedAt, &m.StartingPosition)
+	err := row.Scan(&m.UUID, &m.FunctionName, &m.EventSourceARN, &m.BatchSize, &enabled, &m.AccountID, &m.State, &m.CreatedAt, &m.StartingPosition, &m.ReportBatchItemFailures)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrMappingNotFound
@@ -927,8 +980,9 @@ func (s *LambdaStore) GetEventSourceMapping(uuid string) (*EventSourceMapping, e
 	return &m, nil
 }
 
-// UpdateEventSourceMapping updates batchSize and/or enabled for a mapping.
-func (s *LambdaStore) UpdateEventSourceMapping(uuid string, batchSize int, enabled *bool) (*EventSourceMapping, error) {
+// UpdateEventSourceMapping updates the given settings of a mapping. A zero
+// batchSize and a nil pointer keep the stored value.
+func (s *LambdaStore) UpdateEventSourceMapping(uuid string, batchSize int, enabled, reportBatchItemFailures *bool) (*EventSourceMapping, error) {
 	m, err := s.GetEventSourceMapping(uuid)
 	if err != nil {
 		return nil, err
@@ -939,6 +993,9 @@ func (s *LambdaStore) UpdateEventSourceMapping(uuid string, batchSize int, enabl
 	if enabled != nil {
 		m.Enabled = *enabled
 	}
+	if reportBatchItemFailures != nil {
+		m.ReportBatchItemFailures = *reportBatchItemFailures
+	}
 	m.State = "Disabled"
 	if m.Enabled {
 		m.State = "Enabled"
@@ -948,8 +1005,8 @@ func (s *LambdaStore) UpdateEventSourceMapping(uuid string, batchSize int, enabl
 		enabledInt = 1
 	}
 	_, err = s.store.DB().Exec(
-		`UPDATE event_source_mappings SET batch_size = ?, enabled = ?, state = ? WHERE uuid = ?`,
-		m.BatchSize, enabledInt, m.State, uuid,
+		`UPDATE event_source_mappings SET batch_size = ?, enabled = ?, state = ?, report_batch_item_failures = ? WHERE uuid = ?`,
+		m.BatchSize, enabledInt, m.State, m.ReportBatchItemFailures, uuid,
 	)
 	if err != nil {
 		return nil, err
@@ -987,12 +1044,12 @@ func (s *LambdaStore) ListEventSourceMappings(accountID, functionName string) ([
 	var err error
 	if functionName != "" {
 		rows, err = s.store.DB().Query(
-			`SELECT uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position FROM event_source_mappings WHERE account_id = ? AND function_name = ? ORDER BY created_at`,
+			`SELECT uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position, report_batch_item_failures FROM event_source_mappings WHERE account_id = ? AND function_name = ? ORDER BY created_at`,
 			accountID, functionName,
 		)
 	} else {
 		rows, err = s.store.DB().Query(
-			`SELECT uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position FROM event_source_mappings WHERE account_id = ? ORDER BY created_at`,
+			`SELECT uuid, function_name, event_source_arn, batch_size, enabled, account_id, state, created_at, starting_position, report_batch_item_failures FROM event_source_mappings WHERE account_id = ? ORDER BY created_at`,
 			accountID,
 		)
 	}
@@ -1005,7 +1062,7 @@ func (s *LambdaStore) ListEventSourceMappings(accountID, functionName string) ([
 	for rows.Next() {
 		var m EventSourceMapping
 		var enabled int
-		if err := rows.Scan(&m.UUID, &m.FunctionName, &m.EventSourceARN, &m.BatchSize, &enabled, &m.AccountID, &m.State, &m.CreatedAt, &m.StartingPosition); err != nil {
+		if err := rows.Scan(&m.UUID, &m.FunctionName, &m.EventSourceARN, &m.BatchSize, &enabled, &m.AccountID, &m.State, &m.CreatedAt, &m.StartingPosition, &m.ReportBatchItemFailures); err != nil {
 			return nil, err
 		}
 		m.Enabled = enabled == 1

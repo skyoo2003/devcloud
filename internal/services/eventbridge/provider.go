@@ -7,12 +7,14 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -186,6 +188,9 @@ func (p *Provider) createEventBus(params map[string]any) (*plugin.Response, erro
 	} else {
 		err = p.store.CreateEventBus(name, defaultAccountID)
 	}
+	if errors.Is(err, ErrAlreadyExists) {
+		return alreadyExists("Event bus " + name), nil
+	}
 	if err != nil {
 		return canonicalError(err)
 	}
@@ -233,6 +238,9 @@ func (p *Provider) putRule(params map[string]any) (*plugin.Response, error) {
 	if invalid := invalidPattern(eventPattern); invalid != nil {
 		return invalid, nil
 	}
+	if missing, err := p.checkBus(busName); missing != nil || err != nil {
+		return missing, err
+	}
 	if err := p.store.PutRule(name, busName, defaultAccountID, eventPattern, state, scheduleExpression); err != nil {
 		return nil, err
 	}
@@ -243,26 +251,28 @@ func (p *Provider) putRule(params map[string]any) (*plugin.Response, error) {
 func (p *Provider) deleteRule(params map[string]any) (*plugin.Response, error) {
 	name, _ := params["Name"].(string)
 	busName := eventBusName(params)
-	if err := p.store.DeleteRule(name, busName, defaultAccountID); err != nil {
-		return ebError("ResourceNotFoundException", "rule not found", http.StatusBadRequest), nil
+	if missing, err := p.checkBus(busName); missing != nil || err != nil {
+		return missing, err
+	}
+	err := p.store.DeleteRule(name, busName, defaultAccountID)
+	if err != nil && !errors.Is(err, ErrRuleNotFound) { // AWS answers a repeated call with success
+		return nil, err
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
 }
 
 func (p *Provider) listRules(params map[string]any) (*plugin.Response, error) {
 	busName := eventBusName(params)
+	if missing, err := p.checkBus(busName); missing != nil || err != nil {
+		return missing, err
+	}
 	rules, err := p.store.ListRules(busName, defaultAccountID)
 	if err != nil {
 		return nil, err
 	}
 	list := make([]map[string]any, 0, len(rules))
 	for _, r := range rules {
-		arn := ruleARN(r.Name, busName, defaultAccountID)
-		list = append(list, map[string]any{
-			"Name":  r.Name,
-			"Arn":   arn,
-			"State": r.State,
-		})
+		list = append(list, r.description())
 	}
 	return jsonResp(http.StatusOK, map[string]any{"Rules": list})
 }
@@ -270,6 +280,9 @@ func (p *Provider) listRules(params map[string]any) (*plugin.Response, error) {
 func (p *Provider) enableRule(params map[string]any) (*plugin.Response, error) {
 	name, _ := params["Name"].(string)
 	busName := eventBusName(params)
+	if missing, err := p.checkRule(name, busName); missing != nil || err != nil {
+		return missing, err
+	}
 	if err := p.store.EnableRule(name, busName, defaultAccountID); err != nil {
 		return nil, err
 	}
@@ -279,6 +292,9 @@ func (p *Provider) enableRule(params map[string]any) (*plugin.Response, error) {
 func (p *Provider) disableRule(params map[string]any) (*plugin.Response, error) {
 	name, _ := params["Name"].(string)
 	busName := eventBusName(params)
+	if missing, err := p.checkRule(name, busName); missing != nil || err != nil {
+		return missing, err
+	}
 	if err := p.store.DisableRule(name, busName, defaultAccountID); err != nil {
 		return nil, err
 	}
@@ -320,6 +336,9 @@ func (p *Provider) putTargets(params map[string]any) (*plugin.Response, error) {
 			targets = append(targets, target)
 		}
 	}
+	if missing, err := p.checkRule(ruleName, busName); missing != nil || err != nil {
+		return missing, err
+	}
 	if err := p.store.PutTargets(ruleName, busName, defaultAccountID, targets); err != nil {
 		return nil, err
 	}
@@ -336,6 +355,9 @@ func (p *Provider) removeTargets(params map[string]any) (*plugin.Response, error
 			ids = append(ids, s)
 		}
 	}
+	if missing, err := p.checkRule(ruleName, busName); missing != nil || err != nil {
+		return missing, err
+	}
 	if err := p.store.RemoveTargets(ruleName, busName, defaultAccountID, ids); err != nil {
 		return nil, err
 	}
@@ -348,6 +370,9 @@ func (p *Provider) listTargetsByRule(params map[string]any) (*plugin.Response, e
 		return ebError("InvalidParameterException", "Rule is required", http.StatusBadRequest), nil
 	}
 	busName := eventBusName(params)
+	if missing, err := p.checkRule(ruleName, busName); missing != nil || err != nil {
+		return missing, err
+	}
 	targets, err := p.store.ListTargetsByRule(ruleName, busName, defaultAccountID)
 	if err != nil {
 		return nil, err
@@ -402,21 +427,52 @@ func (p *Provider) describeRule(params map[string]any) (*plugin.Response, error)
 		return ebError("InvalidParameterException", "Name is required", http.StatusBadRequest), nil
 	}
 	busName := eventBusName(params)
+	if missing, err := p.checkRule(name, busName); missing != nil || err != nil {
+		return missing, err
+	}
 	rule, err := p.store.GetRule(name, busName, defaultAccountID)
 	if err != nil {
-		return ebError("ResourceNotFoundException", "Rule "+name+" does not exist.", http.StatusBadRequest), nil
+		return nil, err
 	}
-	arn := ruleARN(rule.Name, busName, defaultAccountID)
+	return jsonResp(http.StatusOK, rule.description())
+}
+
+// description returns what DescribeRule and ListRules tell about a rule.
+func (r Rule) description() map[string]any {
 	result := map[string]any{
-		"Name":         rule.Name,
-		"Arn":          arn,
-		"State":        rule.State,
-		"EventBusName": rule.BusName,
+		"Name":         r.Name,
+		"Arn":          ruleARN(r.Name, r.BusName, r.AccountID),
+		"State":        r.State,
+		"EventBusName": r.BusName,
 	}
-	if rule.ScheduleExpression != "" {
-		result["ScheduleExpression"] = rule.ScheduleExpression
+	if r.EventPattern != "" && r.EventPattern != "null" {
+		result["EventPattern"] = r.EventPattern
 	}
-	return jsonResp(http.StatusOK, result)
+	if r.ScheduleExpression != "" {
+		result["ScheduleExpression"] = r.ScheduleExpression
+	}
+	return result
+}
+
+// checkBus returns the error response for a bus that does not exist, or nil.
+func (p *Provider) checkBus(name string) (*plugin.Response, error) {
+	_, err := p.store.GetEventBus(name, defaultAccountID)
+	if errors.Is(err, ErrBusNotFound) {
+		return ebError("ResourceNotFoundException", "Event bus "+name+" does not exist.", http.StatusBadRequest), nil
+	}
+	return nil, err
+}
+
+// checkRule returns the error response for a rule or bus that does not exist, or nil.
+func (p *Provider) checkRule(name, busName string) (*plugin.Response, error) {
+	if missing, err := p.checkBus(busName); missing != nil || err != nil {
+		return missing, err
+	}
+	_, err := p.store.GetRule(name, busName, defaultAccountID)
+	if errors.Is(err, ErrRuleNotFound) {
+		return ebError("ResourceNotFoundException", "Rule "+name+" does not exist on EventBus "+busName+".", http.StatusBadRequest), nil
+	}
+	return nil, err
 }
 
 func (p *Provider) putEvents(params map[string]any) (*plugin.Response, error) {
@@ -497,6 +553,10 @@ func (p *Provider) deliverTarget(t Target, eventJSON []byte) error {
 	if target != "" {
 		req.Header.Set("X-Amz-Target", target)
 	}
+	if parts[2] == "sns" {
+		// The gateway takes the service from the credential scope.
+		req.Header.Set("Authorization", "AWS4-HMAC-SHA256 Credential=test/20260101/us-east-1/sns/aws4_request")
+	}
 	if parts[2] == "lambda" {
 		req.Header.Set("X-Amz-Invocation-Type", "Event")
 		wantStatus = http.StatusAccepted
@@ -525,10 +585,17 @@ func (p *Provider) createArchive(params map[string]any) (*plugin.Response, error
 	if eventSourceARN == "" {
 		return ebError("InvalidParameterException", "EventSourceArn is required", http.StatusBadRequest), nil
 	}
+	busName := busNameFromARN(eventSourceARN)
+	if busName == eventSourceARN {
+		return ebError("ValidationException", "Parameter EventSourceArn is not valid. Reason: Must contain an event bus ARN.", http.StatusBadRequest), nil
+	}
 	description, _ := params["Description"].(string)
 	eventPattern, _ := params["EventPattern"].(string)
 	if invalid := invalidPattern(eventPattern); invalid != nil {
 		return invalid, nil
+	}
+	if missing, err := p.checkBus(busName); missing != nil || err != nil {
+		return missing, err
 	}
 	var retentionDays int
 	if rd, ok := params["RetentionDays"].(float64); ok {
@@ -544,7 +611,11 @@ func (p *Provider) createArchive(params map[string]any) (*plugin.Response, error
 		AccountID:      defaultAccountID,
 		CreatedAt:      time.Now().UTC(),
 	}
-	if err := p.store.CreateArchive(a); err != nil {
+	err := p.store.CreateArchive(a)
+	if errors.Is(err, ErrAlreadyExists) {
+		return alreadyExists("Archive " + archiveName), nil
+	}
+	if err != nil {
 		return nil, err
 	}
 	arn := "arn:aws:events:us-east-1:" + defaultAccountID + ":archive/" + archiveName
@@ -665,9 +736,21 @@ func (p *Provider) startReplay(params map[string]any) (*plugin.Response, error) 
 		archiveName = eventSourceARN[idx+1:]
 	}
 
+	_, err := p.store.GetArchive(archiveName, defaultAccountID)
+	if errors.Is(err, ErrArchiveNotFound) {
+		return ebError("ValidationException", "Parameter EventSourceArn is not valid. Reason: Archive "+archiveName+" does not exist.", http.StatusBadRequest), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+
 	// Parse destination.
 	destinationStr := ""
 	if dest, ok := params["Destination"].(map[string]any); ok {
+		destinationARN, _ := dest["Arn"].(string)
+		if missing, err := p.checkBus(busNameFromARN(destinationARN)); missing != nil || err != nil {
+			return missing, err
+		}
 		destBytes, _ := json.Marshal(dest)
 		destinationStr = string(destBytes)
 	}
@@ -694,7 +777,11 @@ func (p *Provider) startReplay(params map[string]any) (*plugin.Response, error) 
 		AccountID:      defaultAccountID,
 		CreatedAt:      time.Now().UTC(),
 	}
-	if err := p.store.CreateReplay(r); err != nil {
+	err = p.store.CreateReplay(r)
+	if errors.Is(err, ErrAlreadyExists) {
+		return alreadyExists("Replay " + replayName), nil
+	}
+	if err != nil {
 		return nil, err
 	}
 	arn := "arn:aws:events:us-east-1:" + defaultAccountID + ":replay/" + replayName
@@ -802,7 +889,14 @@ func eventBusName(params map[string]any) string {
 	if name == "" {
 		return "default"
 	}
-	return strings.TrimPrefix(name, busARN("", defaultAccountID))
+	return busNameFromARN(name)
+}
+
+var busARNPrefix = regexp.MustCompile(`^arn:[\w-]+:events:[\w-]+:` + defaultAccountID + `:event-bus/`)
+
+// busNameFromARN returns the name in the ARN of a local bus, in any region, or else the text itself.
+func busNameFromARN(arn string) string {
+	return strings.TrimPrefix(arn, busARNPrefix.FindString(arn))
 }
 
 // --- Tags ---
@@ -871,6 +965,10 @@ func (p *Provider) listTagsForResource(params map[string]any) (*plugin.Response,
 		list = append(list, map[string]any{"Key": name, "Value": tags[name]})
 	}
 	return jsonResp(http.StatusOK, map[string]any{"Tags": list})
+}
+
+func alreadyExists(resource string) *plugin.Response {
+	return ebError("ResourceAlreadyExistsException", resource+" already exists.", http.StatusBadRequest)
 }
 
 func ebError(code, message string, status int) *plugin.Response {
