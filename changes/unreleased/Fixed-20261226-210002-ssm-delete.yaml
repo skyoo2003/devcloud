@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'SSM `DeleteParameters` deletes the parameters; before, it only reported success. A parameter created again no longer shows the history and tags of the deleted one.'
 custom:
-  Issue: "0"
+  Issue: "261"

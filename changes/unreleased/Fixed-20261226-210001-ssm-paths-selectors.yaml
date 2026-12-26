@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'SSM `GetParametersByPath` matches whole path levels, and `GetParameter` accepts `name:version` and `name:label`. A label is on one version at a time.'
 custom:
-  Issue: "0"
+  Issue: "261"
