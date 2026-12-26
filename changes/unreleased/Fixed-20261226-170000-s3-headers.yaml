@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 keeps and returns user metadata (`x-amz-meta-*`) and headers such as `Cache-Control`, also for copies and multipart uploads. Before, it dropped them.'
+custom:
+  Issue: 253

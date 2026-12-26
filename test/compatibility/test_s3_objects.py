@@ -1,5 +1,6 @@
 import hashlib
 import os
+import urllib.request
 
 import pytest
 from botocore.exceptions import ClientError
@@ -124,3 +125,103 @@ def test_range_and_conditional_requests(s3_client):
     assert code("put_object", Key=key, IfNoneMatch=etag) == "InvalidArgument"
     assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == b"0123456789"
     s3_client.put_object(Bucket=bucket, Key=key, Body=b"new", IfMatch=etag)
+
+
+HEADERS = {
+    "CacheControl": "max-age=60",
+    "ContentDisposition": 'attachment; filename="a.txt"',
+    "ContentEncoding": "gzip",
+    "ContentLanguage": "ko",
+    "ContentType": "text/plain",
+    "Metadata": {"owner-name": "kim", "empty": ""},
+}
+
+
+def kept(response):
+    return {name: response.get(name) for name in HEADERS}
+
+
+def test_object_headers_are_returned(s3_client, tmp_path):
+    bucket = "headers-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="put", Body=b"x", **HEADERS)
+    assert kept(s3_client.head_object(Bucket=bucket, Key="put")) == HEADERS
+    assert kept(s3_client.get_object(Bucket=bucket, Key="put")) == HEADERS
+
+    # Above 8 MiB boto3 uploads in parts.
+    source = tmp_path / "source"
+    source.write_bytes(os.urandom(9 * 1024 * 1024))
+    s3_client.upload_file(str(source), bucket, "parts", ExtraArgs=HEADERS)
+    assert kept(s3_client.head_object(Bucket=bucket, Key="parts")) == HEADERS
+
+    s3_client.put_object(Bucket=bucket, Key="put", Body=b"y")
+    assert s3_client.head_object(Bucket=bucket, Key="put")["Metadata"] == {}
+
+
+def test_copy_object_metadata_directive(s3_client):
+    bucket = "copy-headers-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(
+        Bucket=bucket, Key="a", Body=b"x", WebsiteRedirectLocation="/b", **HEADERS
+    )
+    source = {"Bucket": bucket, "Key": "a"}
+    s3_client.copy_object(
+        Bucket=bucket, Key="copy", CopySource=source, Metadata={"ignored": "1"}
+    )
+    copy = s3_client.head_object(Bucket=bucket, Key="copy")
+    assert kept(copy) == HEADERS
+    assert "WebsiteRedirectLocation" not in copy
+
+    s3_client.copy_object(
+        Bucket=bucket,
+        Key="a",
+        CopySource=source,
+        MetadataDirective="REPLACE",
+        ContentType="text/csv",
+        Metadata={"new": "1"},
+    )
+    replaced = s3_client.head_object(Bucket=bucket, Key="a")
+    assert replaced["Metadata"] == {"new": "1"}
+    assert replaced["ContentType"] == "text/csv"
+    assert "CacheControl" not in replaced
+
+
+def test_presigned_url_names_the_download(s3_client):
+    bucket = "override-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="k", Body=b"x", CacheControl="no-store")
+    assert s3_client.head_object(Bucket=bucket, Key="k")["ContentType"] == (
+        "binary/octet-stream"
+    )
+    url = s3_client.generate_presigned_url(
+        "get_object",
+        Params={
+            "Bucket": bucket,
+            "Key": "k",
+            "ResponseContentDisposition": 'attachment; filename="a.pdf"',
+            "ResponseContentType": "application/pdf",
+        },
+    )
+    with urllib.request.urlopen(url) as response:
+        assert response.headers["Content-Disposition"] == 'attachment; filename="a.pdf"'
+        assert response.headers["Content-Type"] == "application/pdf"
+        assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_user_metadata_is_limited_to_2_kb(s3_client):
+    bucket = "metadata-limit-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="k", Body=b"x", Metadata={"a": "x" * 2047})
+    too_large = {"Bucket": bucket, "Key": "large", "Metadata": {"a": "x" * 2048}}
+    for operation, extra in (
+        ("put_object", {"Body": b"x"}),
+        ("create_multipart_upload", {}),
+        (
+            "copy_object",
+            {"CopySource": f"{bucket}/k", "MetadataDirective": "REPLACE"},
+        ),
+    ):
+        with pytest.raises(ClientError) as exc:
+            getattr(s3_client, operation)(**too_large, **extra)
+        assert exc.value.response["Error"]["Code"] == "MetadataTooLarge"
+    assert s3_client.list_objects_v2(Bucket=bucket)["KeyCount"] == 1

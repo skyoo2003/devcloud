@@ -93,7 +93,7 @@ func TestDirectoryBucketDeletePreservesNonEmptyAndRollsBack(t *testing.T) {
 	require.Equal(t, 409, partCopyCall(t, p, "DELETE", "/"+directoryTestBucket, nil, nil).StatusCode)
 	require.Equal(t, []byte("keep"), partCopyCall(t, p, "GET", "/"+directoryTestBucket+"/key", nil, directoryAuth(credentials)).Body)
 	require.Equal(t, 204, partCopyCall(t, p, "DELETE", "/"+directoryTestBucket+"/key", nil, directoryAuth(credentials)).StatusCode)
-	require.NoError(t, p.metaStore.CreateMultipartUpload("upload", directoryTestBucket, "key", defaultAccountID))
+	require.NoError(t, p.metaStore.CreateMultipartUpload("upload", directoryTestBucket, "key", defaultAccountID, defaultContentType, nil))
 	require.Equal(t, 409, partCopyCall(t, p, "DELETE", "/"+directoryTestBucket, nil, nil).StatusCode)
 	require.NoError(t, p.metaStore.DeleteMultipartUpload("upload"))
 	_, id := directoryIdentity(t, p, directoryTestBucket)

@@ -18,7 +18,7 @@ func readRenameReceiptTx(ctx context.Context, tx *sql.Tx, accountID, incarnation
 func getRenameObjectMetaTx(ctx context.Context, tx *sql.Tx, bucket, key, accountID string) (*ObjectMeta, error) {
 	var value ObjectMeta
 	var modified int64
-	err := tx.QueryRowContext(ctx, `SELECT bucket,key,size,content_type,etag,account_id,last_modified,file FROM objects WHERE bucket=? AND key=? AND account_id=?`, bucket, key, accountID).Scan(&value.Bucket, &value.Key, &value.Size, &value.ContentType, &value.ETag, &value.AccountID, &modified, &value.File)
+	err := tx.QueryRowContext(ctx, `SELECT bucket,key,size,content_type,etag,account_id,last_modified,file,headers FROM objects WHERE bucket=? AND key=? AND account_id=?`, bucket, key, accountID).Scan(&value.Bucket, &value.Key, &value.Size, &value.ContentType, &value.ETag, &value.AccountID, &modified, &value.File, &value.Headers)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrObjectNotFound
 	}
@@ -47,7 +47,7 @@ func applyRenameMetadataTx(ctx context.Context, tx *sql.Tx, info DirectoryBucket
 		if err != nil {
 			return err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT OR REPLACE INTO objects(bucket,key,size,content_type,etag,account_id,last_modified,file) VALUES (?,?,?,?,?,?,?,?)`, value.Bucket, value.DestinationKey, source.Size, source.ContentType, source.ETag, value.AccountID, source.LastModified.Unix(), source.File)
+		_, err = tx.ExecContext(ctx, `INSERT OR REPLACE INTO objects(bucket,key,size,content_type,etag,account_id,last_modified,file,headers) VALUES (?,?,?,?,?,?,?,?,?)`, value.Bucket, value.DestinationKey, source.Size, source.ContentType, source.ETag, value.AccountID, source.LastModified.Unix(), source.File, source.Headers)
 		if err != nil {
 			return err
 		}

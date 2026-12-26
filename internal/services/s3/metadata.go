@@ -38,16 +38,19 @@ type ObjectMeta struct {
 	LastModified time.Time
 	// File names the object's bytes in the FileStore. It is empty for an object
 	// that v1.5.0 or earlier wrote, whose bytes are at <bucket>/<key>.
-	File string
+	File    string
+	Headers objectHeaders
 }
 
 // MultipartUploadInfo holds metadata about an active multipart upload.
 type MultipartUploadInfo struct {
-	UploadID  string
-	Bucket    string
-	Key       string
-	AccountID string
-	CreatedAt time.Time
+	UploadID    string
+	Bucket      string
+	Key         string
+	AccountID   string
+	CreatedAt   time.Time
+	ContentType string
+	Headers     objectHeaders
 }
 
 // UploadPartInfo holds metadata about a single uploaded part.
@@ -209,6 +212,12 @@ var metadataMigrations = []sqlite.Migration{
 			PRIMARY KEY (bucket, account_id, name)
 		);`,
 	},
+	{
+		Version: 16,
+		SQL: `ALTER TABLE objects ADD COLUMN headers TEXT NOT NULL DEFAULT '';
+		ALTER TABLE multipart_uploads ADD COLUMN headers TEXT NOT NULL DEFAULT '';
+		ALTER TABLE multipart_uploads ADD COLUMN content_type TEXT NOT NULL DEFAULT 'binary/octet-stream';`,
+	},
 }
 
 // MetadataStore is a SQLite-backed store for S3 bucket and object metadata.
@@ -343,9 +352,9 @@ func (s *MetadataStore) PutObjectMeta(meta ObjectMeta) error {
 		return err
 	}
 	if _, err := tx.Exec(
-		`INSERT OR REPLACE INTO objects (bucket, key, size, content_type, etag, account_id, last_modified, file)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
-		meta.Bucket, meta.Key, meta.Size, meta.ContentType, meta.ETag, meta.AccountID, lastModified.Unix(), meta.File,
+		`INSERT OR REPLACE INTO objects (bucket, key, size, content_type, etag, account_id, last_modified, file, headers)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
+		meta.Bucket, meta.Key, meta.Size, meta.ContentType, meta.ETag, meta.AccountID, lastModified.Unix(), meta.File, meta.Headers,
 	); err != nil {
 		return err
 	}
@@ -360,13 +369,13 @@ func quoteETag(etag string) string {
 // GetObjectMeta retrieves metadata for a specific object.
 func (s *MetadataStore) GetObjectMeta(bucket, key, accountID string) (*ObjectMeta, error) {
 	row := s.store.DB().QueryRow(
-		`SELECT bucket, key, size, content_type, etag, account_id, last_modified, file
+		`SELECT bucket, key, size, content_type, etag, account_id, last_modified, file, headers
 		 FROM objects WHERE bucket = ? AND key = ? AND account_id = ?;`,
 		bucket, key, accountID,
 	)
 	var meta ObjectMeta
 	var lastModifiedUnix int64
-	if err := row.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix, &meta.File); err != nil {
+	if err := row.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix, &meta.File, &meta.Headers); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrObjectNotFound
 		}
@@ -411,7 +420,7 @@ func (s *MetadataStore) DeleteObjectMeta(bucket, key, accountID string) error {
 // The prefix is matched with key bounds rather than LIKE, which ignores ASCII
 // case and cannot use the primary key.
 func (s *MetadataStore) ListObjects(bucket, prefix, after, accountID string, maxKeys int) ([]ObjectMeta, error) {
-	query := `SELECT bucket, key, size, content_type, etag, account_id, last_modified, file
+	query := `SELECT bucket, key, size, content_type, etag, account_id, last_modified, file, headers
 	          FROM objects WHERE bucket = ? AND account_id = ?`
 	args := []any{bucket, accountID}
 	if after >= prefix {
@@ -441,7 +450,7 @@ func (s *MetadataStore) ListObjects(bucket, prefix, after, accountID string, max
 	for rows.Next() {
 		var meta ObjectMeta
 		var lastModifiedUnix int64
-		if err := rows.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix, &meta.File); err != nil {
+		if err := rows.Scan(&meta.Bucket, &meta.Key, &meta.Size, &meta.ContentType, &meta.ETag, &meta.AccountID, &lastModifiedUnix, &meta.File, &meta.Headers); err != nil {
 			return nil, err
 		}
 		meta.LastModified = time.Unix(lastModifiedUnix, 0)
@@ -488,10 +497,10 @@ func prefixEnd(prefix string) string {
 // --- Multipart Upload methods ---
 
 // CreateMultipartUpload records a new multipart upload.
-func (s *MetadataStore) CreateMultipartUpload(uploadID, bucket, key, accountID string) error {
+func (s *MetadataStore) CreateMultipartUpload(uploadID, bucket, key, accountID, contentType string, headers objectHeaders) error {
 	_, err := s.store.DB().Exec(
-		`INSERT INTO multipart_uploads (upload_id, bucket, key, account_id, created_at) VALUES (?, ?, ?, ?, ?);`,
-		uploadID, bucket, key, accountID, time.Now().Unix(),
+		`INSERT INTO multipart_uploads (upload_id, bucket, key, account_id, created_at, content_type, headers) VALUES (?, ?, ?, ?, ?, ?, ?);`,
+		uploadID, bucket, key, accountID, time.Now().Unix(), contentType, headers,
 	)
 	return err
 }
@@ -499,12 +508,12 @@ func (s *MetadataStore) CreateMultipartUpload(uploadID, bucket, key, accountID s
 // GetMultipartUpload retrieves a multipart upload by ID.
 func (s *MetadataStore) GetMultipartUpload(uploadID string) (*MultipartUploadInfo, error) {
 	row := s.store.DB().QueryRow(
-		`SELECT upload_id, bucket, key, account_id, created_at FROM multipart_uploads WHERE upload_id = ?;`,
+		`SELECT upload_id, bucket, key, account_id, created_at, content_type, headers FROM multipart_uploads WHERE upload_id = ?;`,
 		uploadID,
 	)
 	var u MultipartUploadInfo
 	var createdAtUnix int64
-	if err := row.Scan(&u.UploadID, &u.Bucket, &u.Key, &u.AccountID, &createdAtUnix); err != nil {
+	if err := row.Scan(&u.UploadID, &u.Bucket, &u.Key, &u.AccountID, &createdAtUnix, &u.ContentType, &u.Headers); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrUploadNotFound
 		}

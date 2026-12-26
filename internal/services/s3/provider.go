@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -346,7 +347,7 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 				return p.selectObjectContent(ctx, bucket, key, req)
 			}
 			if _, ok := q["uploads"]; ok {
-				return p.createMultipartUpload(ctx, bucket, key)
+				return p.createMultipartUpload(ctx, bucket, key, req)
 			}
 			if uploadID := q.Get("uploadId"); uploadID != "" {
 				return p.completeMultipartUpload(ctx, bucket, key, uploadID, req)
@@ -811,6 +812,22 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 		ETag:         srcMeta.ETag,
 		AccountID:    defaultAccountID,
 		LastModified: now,
+		Headers:      srcMeta.Headers,
+	}
+	if headers.Get("x-amz-metadata-directive") == "REPLACE" {
+		destMeta.ContentType = contentTypeFromRequest(headers)
+		if destMeta.Headers, err = headersFromRequest(headers); err != nil {
+			return responseForS3Error(err)
+		}
+	} else {
+		// S3 never copies the redirect.
+		delete(destMeta.Headers, redirectHeader)
+		if redirect := headers.Get(redirectHeader); redirect != "" {
+			if destMeta.Headers == nil {
+				destMeta.Headers = objectHeaders{}
+			}
+			destMeta.Headers[redirectHeader] = redirect
+		}
 	}
 	if err := p.storeObjectWithMetadata(destMeta, data, headers); err != nil {
 		return responseForS3Error(err)
@@ -831,22 +848,23 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 		return nil, err
 	}
 
+	headers, err := headersFromRequest(req.Header)
+	if err != nil {
+		return responseForS3Error(err)
+	}
+
 	sum := md5.Sum(data)
 	etag := fmt.Sprintf("\"%x\"", sum)
-
-	contentType := req.Header.Get("Content-Type")
-	if contentType == "" {
-		contentType = "application/octet-stream"
-	}
 
 	meta := ObjectMeta{
 		Bucket:       bucket,
 		Key:          key,
 		Size:         int64(len(data)),
-		ContentType:  contentType,
+		ContentType:  contentTypeFromRequest(req.Header),
 		ETag:         etag,
 		AccountID:    defaultAccountID,
 		LastModified: time.Now(),
+		Headers:      headers,
 	}
 	if err := p.storeObjectWithMetadata(meta, data, req.Header); err != nil {
 		return responseForS3Error(err)
@@ -879,6 +897,10 @@ func (p *S3Provider) readObject(_ context.Context, bucket, key string, req *http
 			"ETag":          meta.ETag,
 			"Last-Modified": meta.LastModified.UTC().Format(http.TimeFormat),
 		},
+	}
+	maps.Copy(response.Headers, meta.Headers)
+	if err := overrideHeaders(response, req.URL.Query()); err != nil {
+		return responseForS3Error(err)
 	}
 	switch readCondition(req.Header, meta) {
 	case http.StatusPreconditionFailed:
@@ -1061,15 +1083,19 @@ func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Value
 
 // --- Task 10: Multipart Upload ---
 
-func (p *S3Provider) createMultipartUpload(_ context.Context, bucket, key string) (*plugin.Response, error) {
+func (p *S3Provider) createMultipartUpload(_ context.Context, bucket, key string, req *http.Request) (*plugin.Response, error) {
 	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+		return responseForS3Error(err)
+	}
+	headers, err := headersFromRequest(req.Header)
+	if err != nil {
 		return responseForS3Error(err)
 	}
 	uploadID, err := generateUploadID()
 	if err != nil {
 		return nil, err
 	}
-	if err := p.metaStore.CreateMultipartUpload(uploadID, bucket, key, defaultAccountID); err != nil {
+	if err := p.metaStore.CreateMultipartUpload(uploadID, bucket, key, defaultAccountID, contentTypeFromRequest(req.Header), headers); err != nil {
 		return nil, err
 	}
 	// Create directory for parts
@@ -1176,10 +1202,11 @@ func (p *S3Provider) completeMultipartUpload(_ context.Context, bucket, key, upl
 		Bucket:       bucket,
 		Key:          key,
 		Size:         int64(len(finalData)),
-		ContentType:  "application/octet-stream",
+		ContentType:  upload.ContentType,
 		ETag:         etag,
 		AccountID:    defaultAccountID,
 		LastModified: time.Now(),
+		Headers:      upload.Headers,
 	}
 	if err := p.storeObjectWithMetadata(meta, finalData, req.Header); err != nil {
 		return responseForS3Error(err)
