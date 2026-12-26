@@ -98,6 +98,7 @@ func (s *LambdaStore) ResolveFunction(accountID, reference, qualifier string) (*
 		f.Environment = env.Variables
 	}
 	f.CodePath = v.CodePath
+	f.Version = v.Version
 	f.FunctionArn = f.FunctionArn + ":" + v.Version
 	return f, nil
 }
