@@ -5,7 +5,6 @@ package lambda
 import (
 	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -33,6 +32,7 @@ const (
 type LambdaProvider struct {
 	store        *LambdaStore
 	runtime      FunctionInvoker
+	serverPort   int
 	poller       *EventSourcePoller
 	cancel       context.CancelFunc
 	ctx          context.Context
@@ -79,6 +79,7 @@ func (p *LambdaProvider) Init(cfg plugin.PluginConfig) error {
 			serverPort = int(port)
 		}
 	}
+	p.serverPort = serverPort
 	p.runtime = NewRuntime(serverPort)
 	p.ctx, p.cancel = context.WithCancel(context.Background())
 	p.startAsyncInvocations(p.ctx)
@@ -358,18 +359,16 @@ func (p *LambdaProvider) ListResources(_ context.Context) ([]plugin.Resource, er
 
 // createFunctionRequest is the JSON body sent by boto3 for CreateFunction.
 type createFunctionRequest struct {
-	Architectures []string `json:"Architectures"`
-	FunctionName  string   `json:"FunctionName"`
-	Runtime       string   `json:"Runtime"`
-	Handler       string   `json:"Handler"`
-	Role          string   `json:"Role"`
-	Code          struct {
-		ZipFile string `json:"ZipFile"` // base64-encoded
-	} `json:"Code"`
-	Description string               `json:"Description"`
-	Timeout     int                  `json:"Timeout"`
-	MemorySize  int                  `json:"MemorySize"`
-	Environment *functionEnvironment `json:"Environment"`
+	Architectures []string             `json:"Architectures"`
+	FunctionName  string               `json:"FunctionName"`
+	Runtime       string               `json:"Runtime"`
+	Handler       string               `json:"Handler"`
+	Role          string               `json:"Role"`
+	Code          codeSource           `json:"Code"`
+	Description   string               `json:"Description"`
+	Timeout       int                  `json:"Timeout"`
+	MemorySize    int                  `json:"MemorySize"`
+	Environment   *functionEnvironment `json:"Environment"`
 }
 
 func (p *LambdaProvider) createFunction(req *http.Request) (*plugin.Response, error) {
@@ -390,13 +389,12 @@ func (p *LambdaProvider) createFunction(req *http.Request) (*plugin.Response, er
 	if reason := runtimeRejection(body.Runtime, false); reason != "" {
 		return lambdaError("InvalidParameterValueException", reason, http.StatusBadRequest), nil
 	}
-	// Decode the zip bytes from base64.
+	// DevCloud manages container image functions but does not store their image.
 	var codeZip []byte
-	if body.Code.ZipFile != "" {
-		var err error
-		codeZip, err = base64.StdEncoding.DecodeString(body.Code.ZipFile)
-		if err != nil {
-			return lambdaError("InvalidParameterValueException", "Code.ZipFile must be base64-encoded", http.StatusBadRequest), nil
+	if body.Code.ImageUri == "" {
+		var refused *plugin.Response
+		if codeZip, refused = p.readCode(req.Context(), body.Code); refused != nil {
+			return refused, nil
 		}
 	}
 
@@ -520,23 +518,37 @@ func (p *LambdaProvider) updateFunctionConfiguration(name string, req *http.Requ
 
 func (p *LambdaProvider) updateFunctionCode(name string, req *http.Request) (*plugin.Response, error) {
 	var body struct {
-		ZipFile string `json:"ZipFile"`
+		codeSource
+		DryRun bool `json:"DryRun"`
 	}
 	if err := decodeJSON(req, &body); err != nil {
 		return lambdaError("InvalidParameterValueException", "invalid request body", http.StatusBadRequest), nil
 	}
 
-	codeZip, err := base64.StdEncoding.DecodeString(body.ZipFile)
-	if err != nil {
-		return lambdaError("InvalidParameterValueException", "ZipFile must be base64-encoded", http.StatusBadRequest), nil
-	}
-
-	updated, err := p.store.UpdateFunctionCode(defaultAccountID, name, codeZip)
+	updated, err := p.store.GetFunction(defaultAccountID, name)
 	if err != nil {
 		if errors.Is(err, ErrFunctionNotFound) {
 			return notFoundError(name), nil
 		}
 		return nil, err
+	}
+	var codeZip []byte
+	if body.ImageUri == "" {
+		var refused *plugin.Response
+		if codeZip, refused = p.readCode(req.Context(), body.codeSource); refused != nil {
+			return refused, nil
+		}
+	} else if updated.Runtime != "" { // Only image functions have no runtime.
+		return lambdaError("InvalidParameterValueException", "Please do not provide ImageUri when updating a function with packageType Zip.", http.StatusBadRequest), nil
+	}
+	if !body.DryRun {
+		updated, err = p.store.UpdateFunctionCode(defaultAccountID, name, codeZip)
+		if err != nil {
+			if errors.Is(err, ErrFunctionNotFound) {
+				return notFoundError(name), nil
+			}
+			return nil, err
+		}
 	}
 
 	return jsonResp(http.StatusOK, withState(functionConfig(updated), updated.Runtime))

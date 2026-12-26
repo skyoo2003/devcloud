@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Lambda loads function and layer code from S3. `UpdateFunctionCode` with an S3 location, with `DryRun`, or without a source no longer replaces working code with an empty or different archive.'
+custom:
+  Issue: "0"
