@@ -14,6 +14,7 @@
 | Page | What it covers |
 |---|---|
 | [Coverage](coverage.md) | 472 registered / 469 serving, routing and depth targets and their guarantees |
+| [Evaluation](evaluation.md) | Steps of the AWS Emulator Evaluation Suite that match AWS, per service |
 | [Compatibility Policy](compatibility-policy.md) | Stability guarantees across 1.x releases and boundary definitions |
 | [Fidelity Manifest](fidelity-manifest.md) | Per-operation tiers and reliability classifications |
 | [Terraform](terraform.md) | Resources that CI applies, re-plans and destroys, and the provider settings |

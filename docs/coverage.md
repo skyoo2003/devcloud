@@ -49,6 +49,9 @@ services that the engine cannot classify have a hand-written provider, mostly of
 > the evidence supports, plus the 10 services outside AWS. See
 > [The target](#the-target).
 
+How many answers match those recorded from AWS is measured separately, in
+[evaluation.md](evaluation.md).
+
 Every figure on this page is asserted against the binary by
 `go test ./cmd/devcloud/`. Editing one here without the code moving fails CI, and
 so does the reverse. See [Reproducing these numbers](#reproducing-these-numbers).

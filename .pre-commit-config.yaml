@@ -4,16 +4,16 @@ repos:
     rev: v5.0.0
     hooks:
       - id: trailing-whitespace
-        exclude: ^(api/models/|internal/generated/)
+        exclude: ^(api/models/|internal/generated/|test/evaluation/baseline\.json$)
       - id: end-of-file-fixer
-        exclude: ^(api/models/|internal/generated/)
+        exclude: ^(api/models/|internal/generated/|test/evaluation/baseline\.json$)
       - id: check-yaml
         args: [--allow-multiple-documents]
       - id: check-json
       - id: check-merge-conflict
       - id: check-added-large-files
         args: [--maxkb=500]
-        exclude: ^(api/models/|internal/generated/)
+        exclude: ^(api/models/|internal/generated/|test/evaluation/baseline\.json$)
 
   # Go
   - repo: local
