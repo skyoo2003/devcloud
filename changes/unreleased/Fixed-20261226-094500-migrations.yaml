@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'Database upgrades apply every missing migration. In stores that also hold tags, such as KMS, a migration added after the first release was skipped.'
-custom:
-  Issue: 249

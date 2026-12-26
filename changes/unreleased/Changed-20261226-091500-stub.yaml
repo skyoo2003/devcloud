@@ -1,4 +1,0 @@
-kind: Changed
-body: 'New tier `stub` for 1,404 operations that answer without storing or looking up anything. They were filed as `hand-verified`; their answers are unchanged.'
-custom:
-  Issue: 251

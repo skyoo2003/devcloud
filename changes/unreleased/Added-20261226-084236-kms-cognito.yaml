@@ -1,4 +1,0 @@
-kind: Added
-body: 'KMS keeps the key rotation setting, and Cognito user pools honour deletion protection.'
-custom:
-  Issue: 249

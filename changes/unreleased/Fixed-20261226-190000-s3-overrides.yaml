@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'S3 applies `response-*` parameters, so a presigned link can name its download. User metadata over 2 KB is refused. The default content type is `binary/octet-stream`.'
-custom:
-  Issue: 253

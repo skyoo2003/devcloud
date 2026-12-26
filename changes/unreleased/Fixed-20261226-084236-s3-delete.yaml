@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'An S3 DELETE for an unsupported bucket setting no longer deletes the bucket.'
-custom:
-  Issue: 249

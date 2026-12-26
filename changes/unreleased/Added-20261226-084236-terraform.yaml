@@ -1,4 +1,0 @@
-kind: Added
-body: 'CI applies, re-plans and destroys 37 Terraform resources, listed in docs/terraform.md.'
-custom:
-  Issue: 249

@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'SNS reports SQS, Lambda and other subscriptions that need no confirmation as confirmed, and returns the default topic policy.'
-custom:
-  Issue: 249
