@@ -225,3 +225,67 @@ func TestStreamsTagsLifecycle(t *testing.T) {
 	tags2, _ := listOut2["Tags"].([]any)
 	assert.Len(t, tags2, 1)
 }
+
+// bootStreams returns both services on one empty data directory.
+func bootStreams(t *testing.T) (*dynamodbstreams.Provider, *dynamodb.DynamoDBProvider) {
+	t.Helper()
+	dir := t.TempDir()
+	streams := &dynamodbstreams.Provider{}
+	require.NoError(t, streams.Init(plugin.PluginConfig{DataDir: dir}))
+	t.Cleanup(func() { _ = streams.Shutdown(context.Background()) })
+	ddb := &dynamodb.DynamoDBProvider{}
+	require.NoError(t, ddb.Init(plugin.PluginConfig{DataDir: dir}))
+	t.Cleanup(func() { _ = ddb.Shutdown(context.Background()) })
+	return streams, ddb
+}
+
+// createTable creates a table keyed by the string "id" and returns the ARN of
+// its stream, if it has one.
+func createTable(t *testing.T, ddb *dynamodb.DynamoDBProvider, name string, stream bool) string {
+	t.Helper()
+	spec := ""
+	if stream {
+		spec = `,"StreamSpecification":{"StreamEnabled":true,"StreamViewType":"NEW_AND_OLD_IMAGES"}`
+	}
+	resp := doJSON(t, ddb, "", "CreateTable", `{"TableName":"`+name+`","KeySchema":[{"AttributeName":"id","KeyType":"HASH"}],
+		"AttributeDefinitions":[{"AttributeName":"id","AttributeType":"S"}]`+spec+`}`)
+	require.Equal(t, 200, resp.StatusCode, string(resp.Body))
+	var out struct {
+		TableDescription struct{ LatestStreamArn string }
+	}
+	require.NoError(t, json.Unmarshal(resp.Body, &out))
+	return out.TableDescription.LatestStreamArn
+}
+
+// events lists the records of a stream as "NAME id old->new", where old and new
+// are the images' v.
+func events(t *testing.T, streams *dynamodbstreams.Provider, arn string) []string {
+	t.Helper()
+	var iter struct{ ShardIterator string }
+	resp := doJSON(t, streams, "", "GetShardIterator", `{"StreamArn":"`+arn+`","ShardId":"`+dynamodbstreams.DefaultShardID()+`","ShardIteratorType":"TRIM_HORIZON"}`)
+	require.Equal(t, 200, resp.StatusCode, string(resp.Body))
+	require.NoError(t, json.Unmarshal(resp.Body, &iter))
+	type image map[string]struct{ S string }
+	var out struct {
+		Records []struct {
+			EventName string
+			Dynamodb  struct{ Keys, OldImage, NewImage image }
+		}
+	}
+	require.NoError(t, json.Unmarshal(doJSON(t, streams, "", "GetRecords", `{"ShardIterator":"`+iter.ShardIterator+`"}`).Body, &out))
+	got := []string{}
+	for _, r := range out.Records {
+		got = append(got, r.EventName+" "+r.Dynamodb.Keys["id"].S+" "+r.Dynamodb.OldImage["v"].S+"->"+r.Dynamodb.NewImage["v"].S)
+	}
+	return got
+}
+
+func TestStreamsOfTwoTablesAreSeparate(t *testing.T) {
+	streams, ddb := bootStreams(t)
+	first := createTable(t, ddb, "First", true)
+	doJSON(t, ddb, "", "PutItem", `{"TableName":"First","Item":{"id":{"S":"a"},"v":{"S":"1"}}}`)
+	second := createTable(t, ddb, "Second", true)
+	doJSON(t, ddb, "", "PutItem", `{"TableName":"Second","Item":{"id":{"S":"b"},"v":{"S":"1"}}}`)
+	assert.Equal(t, []string{"INSERT a ->1"}, events(t, streams, first))
+	assert.Equal(t, []string{"INSERT b ->1"}, events(t, streams, second))
+}
