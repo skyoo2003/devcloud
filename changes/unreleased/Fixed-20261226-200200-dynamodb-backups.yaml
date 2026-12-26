@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'DynamoDB backups hold the table and its items, and a restore uses the backup it names. Before, it copied an arbitrary table. Backups made by older versions hold no items and cannot be restored.'
 custom:
-  Issue: "0"
+  Issue: "266"
