@@ -269,3 +269,13 @@ func TestBlobProvider_ListPages(t *testing.T) {
 	assert.NotContains(t, body, "<Name>c</Name>")
 	assert.Contains(t, string(send(t, p, "GET", "?comp=list&maxresults=1", "").Body), "<NextMarker>b3RoZXI=</NextMarker>")
 }
+
+func TestBlobProvider_UnknownOperationIsAnError(t *testing.T) {
+	p := newTestProvider(t)
+	// The gateway would answer ErrUnhandledOp for these with a made-up success.
+	for _, call := range [][2]string{{"PUT", "/c"}, {"DELETE", "/c"}, {"GET", "/c"}, {"POST", "/c/b"}, {"PUT", "?restype=service&comp=properties"}} {
+		resp := send(t, p, call[0], call[1], "")
+		assert.Equal(t, 400, resp.StatusCode, call)
+		assert.Equal(t, "InvalidUri", resp.Headers["x-ms-error-code"], call)
+	}
+}

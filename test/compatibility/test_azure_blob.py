@@ -14,6 +14,7 @@ from azure.storage.blob import (
 )
 from conftest import DEVCLOUD_URL
 import pytest
+import requests
 
 
 @pytest.fixture
@@ -225,6 +226,12 @@ def test_blob_refused_operations_keep_the_data(azure_blob_client):
             call()
         assert error.value.status_code == 400
         assert blob.download_blob().readall() == b"keep me"
+    # Without restype=container this names no resource.
+    for method in ("PUT", "DELETE"):
+        response = requests.request(
+            method, container.url, headers={"x-ms-version": "2023-11-03"}
+        )
+        assert response.status_code == 400
     container.delete_container()
 
 

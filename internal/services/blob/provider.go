@@ -289,7 +289,9 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 
 	op, params := generated.MatchOperation(req.Method, uri)
 	if op == "" {
-		return nil, plugin.ErrUnhandledOp
+		// Not ErrUnhandledOp: the gateway's generic engine would match the account
+		// name as a container and answer with a made-up success.
+		return p.errorReply(req, http.StatusBadRequest, "InvalidUri", "DevCloud does not support this Blob Storage operation."), nil
 	}
 	op = refine(op, req)
 
