@@ -17,12 +17,12 @@ denominators, because [routing and depth are two targets](#the-target):
 
 | Tier | Serving target | All registered |
 |---|---|---|
-| `hand-verified` | 3,344 | 3,348 |
+| `hand-verified` | 3,349 | 3,353 |
 | `stub` | 1,377 | 1,404 |
 | `auto-crud` | 8,405 | 16,102 |
 | `unimplemented` | 313 | 553 |
-| **total known** | **13,439** | **21,407** |
-| **hand-verified share** | **24.9%** | **15.6%** |
+| **total known** | **13,444** | **21,412** |
+| **hand-verified share** | **24.9%** | **15.7%** |
 | `clientVerified` | 1,047 | 1,047 |
 
 `clientVerified` counts the `hand-verified` operations that a passing compatibility

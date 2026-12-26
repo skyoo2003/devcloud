@@ -1853,7 +1853,8 @@
       "ListQueues",
       "PeekMessages",
       "PutMessage",
-      "SetQueueMetadata"
+      "SetQueueMetadata",
+      "UpdateMessage"
     ]
   },
   "azuretable": {
@@ -2881,10 +2882,13 @@
   "blob": {
     "protocol": "rest-xml",
     "servedOps": [
+      "AppendBlock",
+      "CopyBlob",
       "CreateContainer",
       "DeleteBlob",
       "DeleteContainer",
       "GetBlob",
+      "GetBlobMetadata",
       "GetBlobProperties",
       "GetContainerProperties",
       "ListBlobs",
@@ -2892,7 +2896,8 @@
       "PutBlob",
       "PutBlock",
       "PutBlockList",
-      "SetBlobMetadata"
+      "SetBlobMetadata",
+      "SetBlobProperties"
     ]
   },
   "braket": {

@@ -99,3 +99,48 @@ def test_azure_table_lifecycle_and_entities(table_endpoint):
         f"{table_endpoint}/Tables('{table_name}')", headers=headers
     )
     assert resp_del_tbl_404.status_code == 404
+
+
+def test_azure_table_conditions_and_queries(table_endpoint):
+    session = requests.Session()
+    session.headers = {
+        "x-ms-version": "2023-11-03",
+        "Accept": "application/json;odata=nometadata",
+    }
+    created = session.post(f"{table_endpoint}/Tables", json={"TableName": "Conditions"})
+    assert created.status_code == 201
+    table = f"{table_endpoint}/Conditions"
+
+    def entity(row):
+        return f"{table}(PartitionKey='a b',RowKey='{row}')"
+
+    # Without If-Match, PUT and PATCH create the entity.
+    assert session.put(entity("1"), json={"n": 1}).status_code == 204
+    assert session.patch(entity("2"), json={"n": 2}).status_code == 204
+    stale = session.get(entity("1")).headers["ETag"]
+    assert session.patch(entity("1"), json={"m": 1}).status_code == 204
+    for call in (session.put, session.patch, session.delete):
+        response = call(entity("1"), json={"n": 9}, headers={"If-Match": stale})
+        assert response.status_code == 412
+    assert session.get(entity("1")).json()["n"] == 1
+
+    def rows(**options):
+        response = session.get(
+            f"{table}()", params={f"${k}": v for k, v in options.items()}
+        )
+        assert response.status_code == 200
+        return [e["RowKey"] for e in response.json()["value"]], response.headers
+
+    assert rows(filter="PartitionKey eq 'a b' and n gt 1")[0] == ["2"]
+    first, headers = rows(top=1)
+    assert first == ["1"]
+    following = session.get(
+        f"{table}()",
+        params={
+            "NextPartitionKey": headers["x-ms-continuation-NextPartitionKey"],
+            "NextRowKey": headers["x-ms-continuation-NextRowKey"],
+        },
+    )
+    assert [e["RowKey"] for e in following.json()["value"]] == ["2"]
+    refused = session.get(f"{table}()", params={"$filter": "startswith(RowKey,'1')"})
+    assert refused.status_code == 400
