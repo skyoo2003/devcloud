@@ -10,7 +10,7 @@ Use the standard boto3 `stepfunctions` client against the DevCloud endpoint.
 
 ## Supported APIs
 
-These 25 operations are `hand-verified`, implemented by the provider, not by the
+These 25 operations are implemented by the provider, not by the
 [CRUD engine](../crud-engine.md).
 
 | Resource | Operations |

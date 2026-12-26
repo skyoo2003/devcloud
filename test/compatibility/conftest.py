@@ -1,3 +1,4 @@
+import json
 import socket
 import subprocess
 import tempfile
@@ -811,6 +812,65 @@ def identitystore_client(devcloud_server):
 @pytest.fixture
 def serverlessrepo_client(devcloud_server):
     return _make_client("serverlessrepo")
+
+
+# These modules ask every service something. A success there says that a service
+# answers, not that the answer was checked.
+UNCHECKED_MODULES = {
+    "test_handverified_is_reachable",
+    "test_no_fabricated_success",
+    "test_service_smoke",
+    "test_unimplemented_ops",
+}
+_calls = []
+_client_verified = {}
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _record_boto3_calls():
+    from botocore.client import BaseClient
+
+    original = BaseClient._make_api_call
+
+    def call(self, operation, params):
+        response = original(self, operation, params)
+        _calls.append((self.meta.service_model.service_name, operation))
+        return response
+
+    BaseClient._make_api_call = call
+    yield
+    BaseClient._make_api_call = original
+
+
+def pytest_runtest_logreport(report):
+    """Keep the operations that succeeded in a test that passed."""
+    if report.when != "call":
+        return
+    module = Path(report.location[0]).stem
+    if report.passed and module not in UNCHECKED_MODULES:
+        for client, operation in _calls:
+            _client_verified.setdefault(client, set()).add(operation)
+    _calls.clear()
+
+
+def pytest_sessionfinish(exitstatus):
+    path = os.environ.get("DEVCLOUD_CLIENT_VERIFIED")
+    if not path or exitstatus != 0:
+        return
+    import _coverage
+
+    manifest = _coverage.load_manifest()
+    # "events" is the client of two services; the gateway sends it to eventbridge.
+    names = {
+        _coverage.boto3_name(service): service
+        for service in sorted(manifest, key=lambda s: s != "cloudwatchevents")
+    }
+    verified = {
+        names[client]: sorted(operations)
+        for client, operations in _client_verified.items()
+        if client in names
+    }
+    Path(path).write_text(json.dumps(verified, indent=2, sort_keys=True) + "\n")
 
 
 def pytest_collection_modifyitems(items):

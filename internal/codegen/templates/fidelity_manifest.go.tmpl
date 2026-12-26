@@ -17,6 +17,9 @@ type Tier string
 const (
 	// TierHandVerified is implemented by the service's provider. Highest fidelity.
 	TierHandVerified Tier = "hand-verified"
+	// TierFixedResponse is answered by the service's provider with the same
+	// result for every request: it reads neither the input nor stored state.
+	TierFixedResponse Tier = "fixed-response"
 	// TierAutoCRUD is served by the generic CRUD engine with plausible,
 	// store-backed responses: no validation, no business logic.
 	TierAutoCRUD Tier = "auto-crud"
@@ -57,6 +60,9 @@ type Service struct {
 	// so without guessing.
 	EngineWired bool
 	Operations  map[string]Tier
+	// ClientVerified lists the hand-verified operations that boto3 calls with
+	// success in a passing compatibility test.
+	ClientVerified []string
 }
 
 // Services maps a registered service ID to its operations.
@@ -66,7 +72,11 @@ var Services = map[string]Service{
 {{- range .Ops }}
 		"{{ .Name }}": Tier{{ .TierConst }},
 {{- end }}
-	}},
+	}{{ if .ClientVerified }}, ClientVerified: []string{
+{{- range .ClientVerified }}
+		"{{ . }}",
+{{- end }}
+	}{{ end }}},
 {{- end }}
 }
 
@@ -84,7 +94,7 @@ func Lookup(service, op string) (Tier, bool) {
 
 // Counts returns the number of operations per tier across every service.
 func Counts() map[Tier]int {
-	counts := make(map[Tier]int, 3)
+	counts := make(map[Tier]int, 4)
 	for _, svc := range Services {
 		for _, tier := range svc.Operations {
 			counts[tier]++

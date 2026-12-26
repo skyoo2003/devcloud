@@ -139,8 +139,14 @@ func publishedFigureEdits(f figures, servingTarget int) []figureEdit {
 			figures: []figureValue{{"Compatibility-tested", f.compatTested}}},
 
 		tierEdit(fidelity.TierHandVerified),
+		tierEdit(fidelity.TierFixedResponse),
 		tierEdit(fidelity.TierAutoCRUD),
 		tierEdit(fidelity.TierUnimplemented),
+		{path: coverage, pattern: tierRowPattern("clientVerified"), render: separatedFigure,
+			figures: []figureValue{
+				{"client-verified operations (serving target)", f.targetClientVerified},
+				{"client-verified operations (all registered)", f.clientVerified},
+			}},
 		{path: coverage, pattern: totalKnownPattern, render: separatedFigure,
 			figures: []figureValue{
 				{"total known operations (serving target)", f.targetTotalKnown},

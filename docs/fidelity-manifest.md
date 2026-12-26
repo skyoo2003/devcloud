@@ -14,8 +14,13 @@ totals are published in [coverage.md](coverage.md).
 | Tier | Meaning | Trust it for |
 |------|---------|--------------|
 | `hand-verified` | The service's provider implements the operation explicitly. | Behaviour, not just shape. Covered by the boto3 suite where tests exist. |
+| `fixed-response` | The service's provider returns the same answer to every request. It reads neither the input nor stored state. | Calls whose answer your app ignores. A `Put` or `Delete` changes nothing. |
 | `auto-crud` | Served by the [generic CRUD engine](crud-engine.md): store-backed, plausible responses with no validation, business logic, or cross-resource integrity. | Wiring your SDK up and round-tripping create -> get -> list -> delete. Nothing else. |
 | `unimplemented` | Not served: the call fails instead of inventing a success. | Knowing early that DevCloud will not serve this call. |
+
+**`clientVerified`** is a separate mark on `hand-verified` operations: a passing
+compatibility test calls the operation with boto3 and gets a success. The other
+`hand-verified` operations have code, and perhaps unit tests, but no such call.
 
 `hand-verified` always wins: the CRUD engine is reached only when a provider's
 dispatch falls through, so a hand-written implementation is never shadowed.
@@ -58,13 +63,15 @@ curl -s 'localhost:4747/devcloud/api/fidelity?service=s3' # per-operation, one s
 {
   "s3": {
     "modelBacked": true,
-    "counts": {"hand-verified": 43, "auto-crud": 64, "unimplemented": 0},
+    "counts": {"hand-verified": 69, "auto-crud": 46},
+    "clientVerified": 32,
+    "clientVerifiedOperations": ["AbortMultipartUpload", "CompleteMultipartUpload", "..."],
     "operations": {"PutObject": "hand-verified", "SelectObjectContent": "hand-verified"}
   }
 }
 ```
 
-The unfiltered response omits `operations`; the full manifest runs to five
+The unfiltered response omits `operations` and `clientVerifiedOperations`; the full manifest runs to five
 figures.
 
 **In Go**: [`internal/generated/fidelity`](../internal/generated/fidelity/manifest_gen.go):
@@ -84,6 +91,12 @@ unimplemented operation reaches its provider and is refused.
 | Operation universe | `api/models/*.json`, including resource-attached operations | every known operation |
 | `auto-crud` | the generated [CRUD registry](crud-engine.md) | engine-servable operations |
 | `hand-verified` | the case literals of each provider's `HandleRequest` dispatch | implemented operations |
+| `fixed-response` | the same case clauses, when they use no variable from outside the clause | operations that ignore the request |
+| `clientVerified` | [`client_verified.json`](../test/compatibility/client_verified.json), written by the compatibility suite | operations called with boto3 |
+
+The `fixed-response` scan reports an operation only when the source leaves no
+doubt, so some fixed answers are still filed as `hand-verified`: for example an
+operation that only echoes its input, and any in the providers below.
 
 Three providers (`s3`, `lambda`, `bedrock`) route on method and path rather than
 an operation name, so they declare their operations explicitly in `pathRoutedOps`
@@ -112,8 +125,8 @@ whole package would file both as operations.
 - **`hand-verified` means "the provider dispatches this operation"**, not "this
   matches AWS byte for byte". Depth varies; `make test-compat` is the stronger
   signal for the services it covers.
-- **A tier share needs its denominator named.** `hand-verified` is 35.1% of the
-  operations inside the [serving target](coverage.md#the-target) and 22.2% of
+- **A tier share needs its denominator named.** `hand-verified` is 26.7% of the
+  operations inside the [serving target](coverage.md#the-target) and 16.8% of
   every operation DevCloud knows about, because the second figure includes the
   long tail that is registered for routing alone. Both are published in
   [coverage.md](coverage.md), and neither is the share "of DevCloud".

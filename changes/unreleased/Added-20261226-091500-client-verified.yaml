@@ -1,0 +1,4 @@
+kind: Added
+body: 'The fidelity API and `docs/coverage.md` show which `hand-verified` operations a boto3 test calls with success, as `clientVerified`.'
+custom:
+  Issue: 0

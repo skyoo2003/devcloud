@@ -1,0 +1,4 @@
+kind: Changed
+body: 'New tier `fixed-response` for 1,146 operations that give the same answer to every request. They were filed as `hand-verified`; their answers are unchanged.'
+custom:
+  Issue: 0

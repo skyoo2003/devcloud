@@ -8,7 +8,7 @@ Both services use the Query protocol (form-encoded requests, XML responses).
 
 ## Supported IAM APIs
 
-These 87 operations are `hand-verified`, implemented by the provider, not by
+These 87 operations are implemented by the provider, not by
 the [CRUD engine](../crud-engine.md). Grouped by the resource they act on;
 [fidelity-manifest.md](../fidelity-manifest.md) is the per-operation answer.
 
@@ -32,7 +32,9 @@ the [CRUD engine](../crud-engine.md). Grouped by the resource they act on;
 
 ## Supported STS APIs
 
-All 11 declared operations are `hand-verified`:
+All 11 declared operations are served by the provider. GetSessionToken,
+GetDelegatedAccessToken and GetWebIdentityToken are `fixed-response`: they ignore
+their input.
 
 | Operation | Description |
 |-----------|-------------|

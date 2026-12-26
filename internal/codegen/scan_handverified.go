@@ -103,6 +103,9 @@ type ProviderScan struct {
 	// HTTP verb by shape. They become operations only where the service's model
 	// declares them; see shortOpNamePattern.
 	ShortOperations []string
+	// FixedOperations are the dispatched names whose answer does not depend on
+	// the request or on stored state; see fixedOps.
+	FixedOperations map[string]bool
 	// EngineWired reports whether the provider hands the operations it does not
 	// implement to the generic CRUD engine, by returning plugin.ErrUnhandledOp.
 	// Only a wired provider's CRUD-shaped operations are actually served, so
@@ -144,11 +147,16 @@ func ScanProviders(servicesDir string) (map[string]ProviderScan, error) {
 		}
 		for id, recvType := range pkg.serviceTypes {
 			ops, short := pkg.dispatchedOps(recvType)
-			result[id] = ProviderScan{
+			scan := ProviderScan{
 				Operations:      opsFor(id, ops),
 				ShortOperations: sortedSet(short),
 				EngineWired:     pkg.wiresCRUDEngine(recvType),
 			}
+			// A path-routed provider's case literals are not its dispatch.
+			if _, ok := pathRoutedOps[id]; !ok {
+				scan.FixedOperations = pkg.fixedOps(recvType)
+			}
+			result[id] = scan
 		}
 	}
 	return result, nil
@@ -237,6 +245,15 @@ func scanServiceDir(dir string) (packageScan, error) {
 func (p packageScan) dispatchedOps(recvType string) (ops, short map[string]bool) {
 	ops = make(map[string]bool)
 	short = make(map[string]bool)
+	for _, fn := range p.dispatchMethods(recvType) {
+		collectCaseLiterals(fn.Body, ops, short)
+	}
+	return ops, short
+}
+
+// dispatchMethods returns HandleRequest and the methods it hands dispatch to.
+func (p packageScan) dispatchMethods(recvType string) []*ast.FuncDecl {
+	var fns []*ast.FuncDecl
 	visited := make(map[string]bool)
 
 	var walk func(name string)
@@ -246,14 +263,13 @@ func (p packageScan) dispatchedOps(recvType string) (ops, short map[string]bool)
 			return
 		}
 		visited[name] = true
-
-		collectCaseLiterals(fn.Body, ops, short)
+		fns = append(fns, fn)
 		for _, delegate := range delegateCalls(fn) {
 			walk(delegate)
 		}
 	}
 	walk("HandleRequest")
-	return ops, short
+	return fns
 }
 
 // wiresCRUDEngine reports whether a provider type opts into the generic CRUD

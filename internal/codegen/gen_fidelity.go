@@ -6,6 +6,7 @@ package codegen
 import (
 	"fmt"
 	"go/format"
+	"slices"
 	"sort"
 )
 
@@ -32,13 +33,16 @@ type FidelityServiceData struct {
 	// prevent.
 	EngineWired bool
 	Ops         []FidelityOpData
+	// ClientVerified are the hand-verified operations a passing test called with
+	// a real AWS client.
+	ClientVerified []string
 }
 
 // FidelityOpData is one operation and the template constant naming its tier.
 type FidelityOpData struct {
 	Name string
 	// TierConst is the suffix of the generated Tier constant: HandVerified,
-	// AutoCRUD or Unimplemented.
+	// FixedResponse, AutoCRUD or Unimplemented.
 	TierConst string
 }
 
@@ -63,6 +67,7 @@ func BuildFidelityData(
 	protocols map[string]string,
 	providers map[string]ProviderScan,
 	autoCRUD []CRUDServiceData,
+	clientCalls map[string][]string,
 ) FidelityData {
 	crudOps := make(map[string]map[string]bool, len(autoCRUD))
 	for _, svc := range autoCRUD {
@@ -125,12 +130,14 @@ func BuildFidelityData(
 		}
 		sort.Strings(names)
 
+		var verified []string
 		ops := make([]FidelityOpData, 0, len(names))
 		for _, name := range names {
-			ops = append(ops, FidelityOpData{
-				Name:      name,
-				TierConst: tierFor(name, hand, served),
-			})
+			tier := tierFor(name, hand, provider.FixedOperations, served)
+			ops = append(ops, FidelityOpData{Name: name, TierConst: tier})
+			if tier == "HandVerified" && slices.Contains(clientCalls[serviceID], name) {
+				verified = append(verified, name)
+			}
 		}
 
 		data.Services = append(data.Services, FidelityServiceData{
@@ -139,6 +146,8 @@ func BuildFidelityData(
 			ModelBacked: len(modelOps[serviceID]) > 0,
 			EngineWired: provider.EngineWired,
 			Ops:         ops,
+
+			ClientVerified: verified,
 		})
 	}
 	return data
@@ -148,8 +157,10 @@ func BuildFidelityData(
 // an engine-wired provider, and is empty for a provider the engine never
 // reaches — so an unwired service can only produce hand-verified or
 // unimplemented, never auto-crud.
-func tierFor(op string, hand, served map[string]bool) string {
+func tierFor(op string, hand, fixed, served map[string]bool) string {
 	switch {
+	case hand[op] && fixed[op]:
+		return "FixedResponse"
 	case hand[op]:
 		return "HandVerified"
 	case served[op]:

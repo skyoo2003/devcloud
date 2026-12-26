@@ -38,6 +38,14 @@ jobs:
         env:
           DEVCLOUD_BIN: dist/devcloud
           DEVCLOUD_COMPAT_TOOLS: ${{ runner.temp }}/devcloud-compat-tools
+          DEVCLOUD_CLIENT_VERIFIED: ${{ github.workspace }}/test/compatibility/client_verified.json
+
+      - name: Check the list of operations verified with a real client
+        run: |
+          git diff --exit-code test/compatibility/client_verified.json || {
+            echo "::error::Apply the diff above to client_verified.json, then run make codegen."
+            exit 1
+          }
 
   lambda-runtime:
     runs-on: ubuntu-latest
