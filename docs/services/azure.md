@@ -8,7 +8,7 @@ DevCloud provides local emulation for Microsoft Azure services on port 4747, cov
 |---|---|---|
 | Blob Storage | `blob` | Filesystem-backed FileStore under `data/blob`. Supports container CRUD, block blobs, append blobs, staged chunk uploads (`PutBlock`, `PutBlockList`), copies within the account, conditional headers, paged listing, and byte-range downloads. Page blobs, access tiers, leases, snapshots, versions and tags are not supported: those calls return `400 UnsupportedQueryParameter` or `400 UnsupportedHeader` and leave the blob as it is. An access tier or tags sent as headers of an upload are ignored. |
 | Queue Storage | `azurequeue` | In-memory message store with optional file persistence under `data/azurequeue`. Supports queue lifecycle, `PutMessage`, `GetMessages` with visibility timeouts, `PeekMessages`, and `DeleteMessage` with pop receipts. |
-| Table Storage | `azuretable` | SQLite-backed OData JSON table and entity engine under `data/azuretable`. Supports table CRUD, entity insert/replace/merge/delete, PartitionKey/RowKey indexing, and queries. |
+| Table Storage | `azuretable` | SQLite-backed OData JSON table and entity engine under `data/azuretable`. Supports table CRUD, entity insert/replace/merge/delete, ETag conditions, PartitionKey/RowKey indexing, and paged queries with `$filter` and `$top`. `$select` is ignored and entity group transactions (`$batch`) are not supported. |
 | Cosmos DB | `cosmosdb` | SQLite-backed NoSQL document store under `data/cosmos`. Supports database CRUD, collection CRUD with partition keys, document CRUD, and system attributes (`_rid`, `_etag`, `_ts`). |
 | Key Vault | `azurekeyvault` | In-memory secret and cryptographic key store. Supports secret creation, versioning, retrieval, soft deletion, and RSA software-backed key generation and management. |
 | App Configuration | `azureappconfig` | In-memory key-value configuration store with ETag tracking, user-defined tags, and label filtering (`?label=...`). |
@@ -57,14 +57,14 @@ Blob reads, writes, copies and deletes honour `If-Match`, `If-None-Match`, `If-M
 | Area | Operation | Method & URI | Notes |
 |---|---|---|---|
 | Tables | `CreateTable` | `POST /{account}/Tables` | Creates table by `TableName` JSON property |
-| Tables | `QueryTables` | `GET /{account}/Tables` | Returns OData JSON collection of existing tables |
+| Tables | `QueryTables` | `GET /{account}/Tables` | Returns OData JSON collection of existing tables; supports `$filter`, `$top` and `NextTableName` |
 | Tables | `DeleteTable` | `DELETE /{account}/Tables('{name}')` | Permanently deletes table and its entities |
 | Entities | `InsertEntity` | `POST /{account}/{table}` | Inserts JSON entity with PartitionKey and RowKey |
 | Entities | `GetEntity` | `GET /{account}/{table}(PartitionKey='{pk}',RowKey='{rk}')` | Retrieves entity by composite key |
-| Entities | `UpdateEntity` | `PUT /{account}/{table}(PartitionKey='{pk}',RowKey='{rk}')` | Overwrites entity properties |
-| Entities | `MergeEntity` | `MERGE /{account}/{table}(PartitionKey='{pk}',RowKey='{rk}')` | Merges entity properties |
-| Entities | `DeleteEntity` | `DELETE /{account}/{table}(PartitionKey='{pk}',RowKey='{rk}')` | Removes entity from table |
-| Entities | `QueryEntities` | `GET /{account}/{table}()` | Queries entities in the table |
+| Entities | `UpdateEntity` | `PUT /{account}/{table}(PartitionKey='{pk}',RowKey='{rk}')` | Replaces the entity. Without `If-Match` it creates an entity that does not exist (Insert Or Replace); a stale `If-Match` returns `412 UpdateConditionNotSatisfied` |
+| Entities | `MergeEntity` | `PATCH` or `MERGE /{account}/{table}(PartitionKey='{pk}',RowKey='{rk}')` | Merges entity properties, with the same `If-Match` rules as `UpdateEntity` |
+| Entities | `DeleteEntity` | `DELETE /{account}/{table}(PartitionKey='{pk}',RowKey='{rk}')` | Removes entity from table. A stale `If-Match` returns `412`; unlike Azure, the header is optional |
+| Entities | `QueryEntities` | `GET /{account}/{table}()` | Queries entities; supports `$filter` and `$top` (at most 1,000 per page, more through the `x-ms-continuation-*` headers). A `$filter` that DevCloud cannot evaluate returns `400 InvalidInput` |
 
 ### Cosmos DB (`cosmosdb`)
 
@@ -80,8 +80,8 @@ Blob reads, writes, copies and deletes honour `If-Match`, `If-None-Match`, `If-M
 | Containers | `DeleteContainer` | `DELETE /dbs/{db}/colls/{coll}` | Deletes container and all documents |
 | Documents | `CreateDocument` | `POST /dbs/{db}/colls/{coll}/docs` | Stores JSON document, assigns `_rid`, `_ts`, `_etag` |
 | Documents | `GetDocument` | `GET /dbs/{db}/colls/{coll}/docs/{doc}` | Retrieves document by ID |
-| Documents | `ReplaceDocument` | `PUT /dbs/{db}/colls/{coll}/docs/{doc}` | Replaces document body |
-| Documents | `DeleteDocument` | `DELETE /dbs/{db}/colls/{coll}/docs/{doc}` | Deletes document |
+| Documents | `ReplaceDocument` | `PUT /dbs/{db}/colls/{coll}/docs/{doc}` | Replaces document body; a stale `If-Match` returns `412` |
+| Documents | `DeleteDocument` | `DELETE /dbs/{db}/colls/{coll}/docs/{doc}` | Deletes document; a stale `If-Match` returns `412` |
 | Documents | `ListDocuments` | `GET /dbs/{db}/colls/{coll}/docs` | Lists documents in container |
 
 ### Key Vault (`azurekeyvault`)

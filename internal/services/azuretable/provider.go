@@ -5,12 +5,16 @@ package azuretable
 import (
 	"context"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -153,12 +157,6 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 	}
 
 	op, params := matchTableOperation(req.Method, uri)
-	if op == "" {
-		op, params = generated.MatchOperation(req.Method, uri)
-	}
-	if op == "" {
-		op, params = generated.MatchOperation(req.Method, req.URL.Path)
-	}
 
 	switch op {
 	case "QueryTables":
@@ -184,16 +182,71 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 	}
 }
 
+const maxResults = 1000 // of one page
+
+// queryOptions reads $filter and $top.
+func queryOptions(query url.Values) (match predicate, limit int, err error) {
+	limit = maxResults
+	if top := query.Get("$top"); top != "" {
+		if limit, err = strconv.Atoi(top); err != nil || limit < 1 || limit > maxResults {
+			return nil, 0, fmt.Errorf("$top must be a number from 1 to %d", maxResults)
+		}
+	}
+	match, err = parseFilter(query.Get("$filter"))
+	return match, limit, err
+}
+
+// A continuation token is opaque to clients. The prefix keeps the token of an
+// empty key from being empty.
+const tokenPrefix = "1!"
+
+func continuationToken(key string) string {
+	return tokenPrefix + base64.RawURLEncoding.EncodeToString([]byte(key))
+}
+
+func parseContinuationToken(token string) (string, error) {
+	if token == "" {
+		return "", nil
+	}
+	encoded, ok := strings.CutPrefix(token, tokenPrefix)
+	key, err := base64.RawURLEncoding.DecodeString(encoded)
+	if err != nil || !ok {
+		return "", errors.New("the continuation token is not valid")
+	}
+	return string(key), nil
+}
+
 func (p *Provider) handleQueryTables(req *http.Request, account string) (*plugin.Response, error) {
+	query := req.URL.Query()
+	match, limit, err := queryOptions(query)
+	if err != nil {
+		return p.errorReply(req, http.StatusBadRequest, "InvalidInput", err.Error()), nil
+	}
+	from, err := parseContinuationToken(query.Get("NextTableName"))
+	if err != nil {
+		return p.errorReply(req, http.StatusBadRequest, "InvalidInput", err.Error()), nil
+	}
 	tables, err := p.store.ListTables(account)
 	if err != nil {
 		return p.errorReply(req, http.StatusInternalServerError, "InternalError", err.Error()), nil
 	}
+	headers := map[string]string{}
+	page := []TableInfo{}
+	for _, t := range tables {
+		if t.TableName < from || !match(Entity{"TableName": t.TableName}) {
+			continue
+		}
+		if len(page) == limit {
+			headers["x-ms-continuation-NextTableName"] = continuationToken(t.TableName)
+			break
+		}
+		page = append(page, t)
+	}
 	type queryTablesResponse struct {
 		Value []TableInfo `json:"value"`
 	}
-	raw, _ := json.Marshal(queryTablesResponse{Value: tables})
-	return p.reply(req, http.StatusOK, nil, raw), nil
+	raw, _ := json.Marshal(queryTablesResponse{Value: page})
+	return p.reply(req, http.StatusOK, headers, raw), nil
 }
 
 func (p *Provider) handleCreateTable(req *http.Request, account string) (*plugin.Response, error) {
@@ -233,7 +286,17 @@ func (p *Provider) handleDeleteTable(req *http.Request, account, tableName strin
 }
 
 func (p *Provider) handleQueryEntities(req *http.Request, account, tableName string) (*plugin.Response, error) {
-	entities, err := p.store.QueryEntities(account, tableName)
+	query := req.URL.Query()
+	match, limit, err := queryOptions(query)
+	if err != nil {
+		return p.errorReply(req, http.StatusBadRequest, "InvalidInput", err.Error()), nil
+	}
+	pk, pkErr := parseContinuationToken(query.Get("NextPartitionKey"))
+	rk, rkErr := parseContinuationToken(query.Get("NextRowKey"))
+	if err := errors.Join(pkErr, rkErr); err != nil {
+		return p.errorReply(req, http.StatusBadRequest, "InvalidInput", err.Error()), nil
+	}
+	entities, next, err := p.store.QueryEntities(account, tableName, match, EntityKey{pk, rk}, limit)
 	if err != nil {
 		if errors.Is(err, ErrTableNotFound) {
 			return p.errorReply(req, http.StatusNotFound, "TableNotFound", "table not found"), nil
@@ -243,8 +306,13 @@ func (p *Provider) handleQueryEntities(req *http.Request, account, tableName str
 	type queryEntitiesResponse struct {
 		Value []Entity `json:"value"`
 	}
+	headers := map[string]string{}
+	if next != nil {
+		headers["x-ms-continuation-NextPartitionKey"] = continuationToken(next.PartitionKey)
+		headers["x-ms-continuation-NextRowKey"] = continuationToken(next.RowKey)
+	}
 	raw, _ := json.Marshal(queryEntitiesResponse{Value: entities})
-	return p.reply(req, http.StatusOK, nil, raw), nil
+	return p.reply(req, http.StatusOK, headers, raw), nil
 }
 
 func (p *Provider) handleInsertEntity(req *http.Request, account, tableName string) (*plugin.Response, error) {
@@ -300,19 +368,28 @@ func (p *Provider) handleUpdateEntity(req *http.Request, account, tableName, pk,
 		return p.errorReply(req, http.StatusBadRequest, "InvalidInput", "invalid entity JSON: "+err.Error()), nil
 	}
 
-	err = p.store.UpdateEntity(account, tableName, pk, rk, entity, merge)
+	etag, err := p.store.UpdateEntity(account, tableName, pk, rk, entity, merge, req.Header.Get("If-Match"))
 	if err != nil {
-		if errors.Is(err, ErrEntityNotFound) || errors.Is(err, ErrTableNotFound) {
+		if errors.Is(err, ErrTableNotFound) {
+			return p.errorReply(req, http.StatusNotFound, "TableNotFound", "table not found"), nil
+		}
+		if errors.Is(err, ErrEntityNotFound) {
 			return p.errorReply(req, http.StatusNotFound, "ResourceNotFound", "entity not found"), nil
+		}
+		if errors.Is(err, ErrConditionNotMet) {
+			return p.errorReply(req, http.StatusPreconditionFailed, "UpdateConditionNotSatisfied", "The update condition specified in the request was not satisfied."), nil
 		}
 		return p.errorReply(req, http.StatusInternalServerError, "InternalError", err.Error()), nil
 	}
-	return p.reply(req, http.StatusNoContent, nil, nil), nil
+	return p.reply(req, http.StatusNoContent, map[string]string{"ETag": etag}, nil), nil
 }
 
 func (p *Provider) handleDeleteEntity(req *http.Request, account, tableName, pk, rk string) (*plugin.Response, error) {
-	err := p.store.DeleteEntity(account, tableName, pk, rk)
+	err := p.store.DeleteEntity(account, tableName, pk, rk, req.Header.Get("If-Match"))
 	if err != nil {
+		if errors.Is(err, ErrConditionNotMet) {
+			return p.errorReply(req, http.StatusPreconditionFailed, "UpdateConditionNotSatisfied", "The update condition specified in the request was not satisfied."), nil
+		}
 		if errors.Is(err, ErrEntityNotFound) || errors.Is(err, ErrTableNotFound) {
 			return p.errorReply(req, http.StatusNotFound, "ResourceNotFound", "entity not found"), nil
 		}
@@ -323,7 +400,10 @@ func (p *Provider) handleDeleteEntity(req *http.Request, account, tableName, pk,
 
 func matchTableOperation(method, uri string) (string, map[string]string) {
 	cleanURI, _, _ := strings.Cut(uri, "?")
-	cleanURI = strings.TrimPrefix(cleanURI, "/")
+	cleanURI, err := url.PathUnescape(strings.TrimPrefix(cleanURI, "/"))
+	if err != nil {
+		return "", nil
+	}
 
 	if cleanURI == "Tables" {
 		if method == http.MethodGet {
@@ -349,14 +429,17 @@ func matchTableOperation(method, uri string) (string, map[string]string) {
 				return "QueryEntities", map[string]string{"table": tableName}
 			}
 		}
-		pk, rk := parseTableKeys(inner)
+		pk, rk, ok := parseTableKeys(inner)
+		if !ok {
+			return "", nil
+		}
 		params := map[string]string{"table": tableName, "partitionKey": pk, "rowKey": rk}
 		switch method {
 		case http.MethodGet:
 			return "GetEntity", params
 		case http.MethodPut:
 			return "UpdateEntity", params
-		case "MERGE":
+		case "MERGE", http.MethodPatch:
 			return "MergeEntity", params
 		case http.MethodDelete:
 			return "DeleteEntity", params
@@ -375,17 +458,19 @@ func matchTableOperation(method, uri string) (string, map[string]string) {
 	return "", nil
 }
 
-func parseTableKeys(s string) (pk string, rk string) {
-	parts := strings.Split(s, ",")
-	for _, part := range parts {
-		trimmed := strings.TrimSpace(part)
-		if strings.HasPrefix(trimmed, "PartitionKey='") && strings.HasSuffix(trimmed, "'") {
-			pk = strings.TrimSuffix(strings.TrimPrefix(trimmed, "PartitionKey='"), "'")
-		} else if strings.HasPrefix(trimmed, "RowKey='") && strings.HasSuffix(trimmed, "'") {
-			rk = strings.TrimSuffix(strings.TrimPrefix(trimmed, "RowKey='"), "'")
-		}
+// tableKeys matches the two keys of an entity. A quote in a key is doubled.
+var tableKeys = regexp.MustCompile(`^\s*(PartitionKey|RowKey)='((?:[^']|'')*)'\s*,\s*(PartitionKey|RowKey)='((?:[^']|'')*)'\s*$`)
+
+func parseTableKeys(s string) (pk, rk string, ok bool) {
+	m := tableKeys.FindStringSubmatch(s)
+	if m == nil || m[1] == m[3] {
+		return "", "", false
 	}
-	return pk, rk
+	pk, rk = strings.ReplaceAll(m[2], "''", "'"), strings.ReplaceAll(m[4], "''", "'")
+	if m[1] == "RowKey" {
+		pk, rk = rk, pk
+	}
+	return pk, rk, true
 }
 
 func init() {

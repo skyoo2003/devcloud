@@ -21,6 +21,7 @@ var (
 	ErrEntityNotFound      = errors.New("EntityNotFound")
 	ErrEntityAlreadyExists = errors.New("EntityAlreadyExists")
 	ErrInvalidTableName    = errors.New("InvalidTableName")
+	ErrConditionNotMet     = errors.New("UpdateConditionNotSatisfied")
 )
 
 type TableInfo struct {
@@ -133,14 +134,25 @@ func (s *Store) ListTables(account string) ([]TableInfo, error) {
 	}
 	defer func() { _ = rows.Close() }()
 
-	var list []TableInfo
+	list := []TableInfo{}
 	for rows.Next() {
 		var name string
-		if err := rows.Scan(&name); err == nil {
-			list = append(list, TableInfo{TableName: name})
+		if err := rows.Scan(&name); err != nil {
+			return nil, err
 		}
+		list = append(list, TableInfo{TableName: name})
 	}
-	return list, nil
+	return list, rows.Err()
+}
+
+// requireTable returns ErrTableNotFound if there is no such table.
+func (s *Store) requireTable(account, name string) error {
+	var count int
+	err := s.store.DB().QueryRow("SELECT COUNT(*) FROM tables WHERE account = ? AND name = ?", account, name).Scan(&count)
+	if err == nil && count == 0 {
+		err = ErrTableNotFound
+	}
+	return err
 }
 
 func (s *Store) InsertEntity(account, tableName string, entity Entity) error {
@@ -151,11 +163,8 @@ func (s *Store) InsertEntity(account, tableName string, entity Entity) error {
 		account = "devstoreaccount1"
 	}
 
-	// Verify table exists
-	var tableCount int
-	err := s.store.DB().QueryRow("SELECT COUNT(*) FROM tables WHERE account = ? AND name = ?", account, tableName).Scan(&tableCount)
-	if err != nil || tableCount == 0 {
-		return ErrTableNotFound
+	if err := s.requireTable(account, tableName); err != nil {
+		return err
 	}
 
 	pk, _ := entity["PartitionKey"].(string)
@@ -213,30 +222,37 @@ func (s *Store) GetEntity(account, tableName, pk, rk string) (Entity, error) {
 	return entity, nil
 }
 
-func (s *Store) UpdateEntity(account, tableName, pk, rk string, entity Entity, merge bool) error {
+// UpdateEntity replaces an entity, or merges properties into it, and returns the
+// new ETag. Without ifMatch it creates an entity that does not exist.
+func (s *Store) UpdateEntity(account, tableName, pk, rk string, entity Entity, merge bool, ifMatch string) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	if account == "" {
 		account = "devstoreaccount1"
 	}
+	if err := s.requireTable(account, tableName); err != nil {
+		return "", err
+	}
 
-	var existingDataStr string
-	err := s.store.DB().QueryRow(
-		"SELECT data FROM entities WHERE account = ? AND table_name = ? AND partition_key = ? AND row_key = ?",
-		account, tableName, pk, rk).Scan(&existingDataStr)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return ErrEntityNotFound
-		}
-		return err
+	existingDataStr, err := s.matchEntity(account, tableName, pk, rk, ifMatch)
+	if err != nil && (!errors.Is(err, ErrEntityNotFound) || ifMatch != "") {
+		return "", err
 	}
 
 	targetEntity := make(Entity)
-	if merge {
-		_ = json.Unmarshal([]byte(existingDataStr), &targetEntity)
+	if merge && err == nil {
+		if err := json.Unmarshal([]byte(existingDataStr), &targetEntity); err != nil {
+			return "", err
+		}
 	}
 	for k, v := range entity {
+		if v == nil {
+			continue // the same as an absent property
+		}
+		if _, typed := entity[k+"@odata.type"]; !typed {
+			delete(targetEntity, k+"@odata.type") // of the value that v replaces
+		}
 		targetEntity[k] = v
 	}
 	targetEntity["PartitionKey"] = pk
@@ -248,16 +264,32 @@ func (s *Store) UpdateEntity(account, tableName, pk, rk string, entity Entity, m
 
 	dataBytes, err := json.Marshal(targetEntity)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	_, err = s.store.DB().Exec(
-		"UPDATE entities SET data = ?, timestamp = ?, etag = ? WHERE account = ? AND table_name = ? AND partition_key = ? AND row_key = ?",
-		string(dataBytes), now, etag, account, tableName, pk, rk)
-	return err
+		"INSERT OR REPLACE INTO entities (account, table_name, partition_key, row_key, data, timestamp, etag) VALUES (?, ?, ?, ?, ?, ?, ?)",
+		account, tableName, pk, rk, string(dataBytes), now, etag)
+	return etag, err
 }
 
-func (s *Store) DeleteEntity(account, tableName, pk, rk string) error {
+// matchEntity returns the stored entity. ifMatch is the ETag that it must have;
+// "" and "*" allow any.
+func (s *Store) matchEntity(account, tableName, pk, rk, ifMatch string) (string, error) {
+	var data, etag string
+	err := s.store.DB().QueryRow(
+		"SELECT data, etag FROM entities WHERE account = ? AND table_name = ? AND partition_key = ? AND row_key = ?",
+		account, tableName, pk, rk).Scan(&data, &etag)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", ErrEntityNotFound
+	}
+	if err == nil && ifMatch != "" && ifMatch != "*" && ifMatch != etag {
+		return "", ErrConditionNotMet
+	}
+	return data, err
+}
+
+func (s *Store) DeleteEntity(account, tableName, pk, rk, ifMatch string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -265,44 +297,58 @@ func (s *Store) DeleteEntity(account, tableName, pk, rk string) error {
 		account = "devstoreaccount1"
 	}
 
-	res, err := s.store.DB().Exec(
-		"DELETE FROM entities WHERE account = ? AND table_name = ? AND partition_key = ? AND row_key = ?",
-		account, tableName, pk, rk)
-	if err != nil {
+	if _, err := s.matchEntity(account, tableName, pk, rk, ifMatch); err != nil {
 		return err
 	}
-	rows, err := res.RowsAffected()
-	if err != nil || rows == 0 {
-		return ErrEntityNotFound
-	}
-	return nil
+	_, err := s.store.DB().Exec(
+		"DELETE FROM entities WHERE account = ? AND table_name = ? AND partition_key = ? AND row_key = ?",
+		account, tableName, pk, rk)
+	return err
 }
 
-func (s *Store) QueryEntities(account, tableName string) ([]Entity, error) {
+// EntityKey is the key of an entity in its table.
+type EntityKey struct{ PartitionKey, RowKey string }
+
+// QueryEntities returns up to limit entities that match, in the order of their
+// keys and starting at from, and the key of the one after them, if any.
+func (s *Store) QueryEntities(account, tableName string, match func(Entity) bool, from EntityKey, limit int) ([]Entity, *EntityKey, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
 	if account == "" {
 		account = "devstoreaccount1"
 	}
+	if err := s.requireTable(account, tableName); err != nil {
+		return nil, nil, err
+	}
 
 	rows, err := s.store.DB().Query(
-		"SELECT data FROM entities WHERE account = ? AND table_name = ? ORDER BY partition_key, row_key ASC",
-		account, tableName)
+		`SELECT partition_key, row_key, data FROM entities WHERE account = ? AND table_name = ?
+			AND (partition_key, row_key) >= (?, ?) ORDER BY partition_key, row_key`,
+		account, tableName, from.PartitionKey, from.RowKey)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer func() { _ = rows.Close() }()
 
-	var list []Entity
+	list := []Entity{}
 	for rows.Next() {
-		var dataStr string
-		if err := rows.Scan(&dataStr); err == nil {
-			var ent Entity
-			if json.Unmarshal([]byte(dataStr), &ent) == nil {
-				list = append(list, ent)
-			}
+		var key EntityKey
+		var data string
+		if err := rows.Scan(&key.PartitionKey, &key.RowKey, &data); err != nil {
+			return nil, nil, err
 		}
+		var ent Entity
+		if err := json.Unmarshal([]byte(data), &ent); err != nil {
+			return nil, nil, fmt.Errorf("read entity %q %q: %w", key.PartitionKey, key.RowKey, err)
+		}
+		if !match(ent) {
+			continue
+		}
+		if len(list) == limit {
+			return list, &key, nil
+		}
+		list = append(list, ent)
 	}
-	return list, nil
+	return list, nil, rows.Err()
 }
