@@ -4,6 +4,7 @@ package s3
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/md5"
 	"crypto/rand"
@@ -25,6 +26,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
 )
@@ -118,6 +120,9 @@ func (p *S3Provider) HandleRequest(ctx context.Context, op string, req *http.Req
 	if req.Body != nil && (req.Method == http.MethodPut || req.Method == http.MethodPost) {
 		data, err := readUpload(req)
 		if err != nil {
+			return responseForS3Error(err)
+		}
+		if err := checkContentMD5(req.Header, data); err != nil {
 			return responseForS3Error(err)
 		}
 		req.Body = heldBody{bytes.NewBuffer(data)}
@@ -239,9 +244,7 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 			if q.Get("list-type") == "2" {
 				return p.listObjectsV2(ctx, bucket, q)
 			}
-			prefix := q.Get("prefix")
-			delimiter := q.Get("delimiter")
-			return p.listObjects(ctx, bucket, prefix, delimiter)
+			return p.listObjects(ctx, bucket, q)
 		}
 		// Object-level subresource checks
 		if _, ok := q["tagging"]; ok {
@@ -410,8 +413,11 @@ type listBucketResult struct {
 	XMLName        xml.Name         `xml:"ListBucketResult"`
 	Name           string           `xml:"Name"`
 	Prefix         string           `xml:"Prefix"`
+	Marker         string           `xml:"Marker"`
+	NextMarker     string           `xml:"NextMarker,omitempty"`
 	Delimiter      string           `xml:"Delimiter,omitempty"`
 	MaxKeys        int              `xml:"MaxKeys"`
+	IsTruncated    bool             `xml:"IsTruncated"`
 	Contents       []objectXML      `xml:"Contents"`
 	CommonPrefixes []commonPrefixes `xml:"CommonPrefixes,omitempty"`
 }
@@ -790,20 +796,24 @@ func (p *S3Provider) headBucket(_ context.Context, bucket string) (*plugin.Respo
 }
 
 func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySource string, headers http.Header) (*plugin.Response, error) {
-	// copySource is "/<bucket>/<key>" or "<bucket>/<key>"
-	copySource = strings.TrimPrefix(copySource, "/")
-	idx := strings.IndexByte(copySource, '/')
-	if idx < 0 {
+	// copySource is "/<bucket>/<key>" or "<bucket>/<key>", URL-encoded. An encoded
+	// "?" belongs to the key, so the version comes off first.
+	copySource, version, hasVersion := strings.Cut(copySource, "?versionId=")
+	if hasVersion && version != "null" {
+		return xmlError("InvalidRequest", "DevCloud keeps no object versions", http.StatusBadRequest), nil
+	}
+	// AWS reads "+" as a space here.
+	source, err := url.QueryUnescape(copySource)
+	srcBucket, srcKey, ok := strings.Cut(strings.TrimPrefix(source, "/"), "/")
+	if err != nil || !ok || !utf8.ValidString(source) {
 		return xmlError("InvalidArgument", "invalid copy source", http.StatusBadRequest), nil
 	}
-	srcBucket := copySource[:idx]
-	srcKey := copySource[idx+1:]
 
 	// Read source object data and metadata
 	srcMeta, err := p.metaStore.GetObjectMeta(srcBucket, srcKey, defaultAccountID)
 	if err != nil {
 		if errors.Is(err, ErrObjectNotFound) {
-			return xmlError("NoSuchKey", fmt.Sprintf("key %q not found", srcKey), http.StatusNotFound), nil
+			return p.noSuchKey(srcBucket, srcKey)
 		}
 		return nil, err
 	}
@@ -842,6 +852,14 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 			destMeta.Headers[redirectHeader] = redirect
 		}
 	}
+	if headers.Get("x-amz-tagging-directive") == "REPLACE" {
+		destMeta.Tags, err = tagsFromHeader(headers.Get(taggingHeader))
+	} else {
+		destMeta.Tags, err = p.metaStore.GetObjectTags(srcBucket, srcKey, defaultAccountID)
+	}
+	if err != nil {
+		return responseForS3Error(err)
+	}
 	if err := p.storeObjectWithMetadata(destMeta, data, headers); err != nil {
 		return responseForS3Error(err)
 	}
@@ -866,6 +884,11 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 		return responseForS3Error(err)
 	}
 
+	tags, err := tagsFromHeader(req.Header.Get(taggingHeader))
+	if err != nil {
+		return responseForS3Error(err)
+	}
+
 	sum := md5.Sum(data)
 	etag := fmt.Sprintf("\"%x\"", sum)
 
@@ -878,6 +901,7 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 		AccountID:    defaultAccountID,
 		LastModified: time.Now(),
 		Headers:      headers,
+		Tags:         tags,
 	}
 	if err := p.storeObjectWithMetadata(meta, data, req.Header); err != nil {
 		return responseForS3Error(err)
@@ -891,13 +915,21 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 	}, nil
 }
 
+// noSuchKey answers for an object that does not exist, or whose bucket does not.
+func (p *S3Provider) noSuchKey(bucket, key string) (*plugin.Response, error) {
+	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+		return responseForS3Error(err)
+	}
+	return xmlError("NoSuchKey", fmt.Sprintf("key %q not found", key), http.StatusNotFound), nil
+}
+
 // readObject serves GetObject and HeadObject. A HEAD response has the headers of
 // the GET, without the body.
 func (p *S3Provider) readObject(_ context.Context, bucket, key string, req *http.Request) (*plugin.Response, error) {
 	meta, err := p.metaStore.GetObjectMeta(bucket, key, defaultAccountID)
 	if err != nil {
 		if errors.Is(err, ErrObjectNotFound) {
-			return xmlError("NoSuchKey", fmt.Sprintf("key %q not found", key), http.StatusNotFound), nil
+			return p.noSuchKey(bucket, key)
 		}
 		return nil, err
 	}
@@ -960,9 +992,12 @@ func (p *S3Provider) readObject(_ context.Context, bucket, key string, req *http
 }
 
 func (p *S3Provider) deleteObject(_ context.Context, bucket, key string) (*plugin.Response, error) {
+	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+		return responseForS3Error(err)
+	}
 	if err := p.removeObject(bucket, key); err != nil {
 		if errors.Is(err, ErrObjectNotFound) {
-			return xmlError("NoSuchKey", fmt.Sprintf("key %q not found", key), http.StatusNotFound), nil
+			return &plugin.Response{StatusCode: http.StatusNoContent}, nil
 		}
 		return nil, err
 	}
@@ -970,75 +1005,59 @@ func (p *S3Provider) deleteObject(_ context.Context, bucket, key string) (*plugi
 	return &plugin.Response{StatusCode: http.StatusNoContent}, nil
 }
 
-func (p *S3Provider) listObjects(_ context.Context, bucket, prefix, delimiter string) (*plugin.Response, error) {
-	objects, err := p.metaStore.ListObjects(bucket, prefix, "", defaultAccountID, 0)
+func (p *S3Provider) listObjects(_ context.Context, bucket string, q url.Values) (*plugin.Response, error) {
+	marker := q.Get("marker")
+	page, err := p.listPage(bucket, marker, q)
 	if err != nil {
-		return nil, err
+		return responseForS3Error(err)
 	}
-
 	result := listBucketResult{
-		Name:      bucket,
-		Prefix:    prefix,
-		Delimiter: delimiter,
-		MaxKeys:   1000,
+		Name:           bucket,
+		Prefix:         q.Get("prefix"),
+		Marker:         marker,
+		Delimiter:      q.Get("delimiter"),
+		MaxKeys:        page.maxKeys,
+		IsTruncated:    page.next != "",
+		Contents:       page.contents,
+		CommonPrefixes: page.prefixes,
 	}
-
-	if delimiter != "" {
-		seen := make(map[string]bool)
-		for _, o := range objects {
-			rest := strings.TrimPrefix(o.Key, prefix)
-			if idx := strings.Index(rest, delimiter); idx >= 0 {
-				cp := prefix + rest[:idx+len(delimiter)]
-				if !seen[cp] {
-					seen[cp] = true
-					result.CommonPrefixes = append(result.CommonPrefixes, commonPrefixes{Prefix: cp})
-				}
-			} else {
-				result.Contents = append(result.Contents, objectXML{
-					Key:          o.Key,
-					LastModified: o.LastModified.UTC().Format(time.RFC3339),
-					ETag:         o.ETag,
-					Size:         o.Size,
-				})
-			}
-		}
-	} else {
-		for _, o := range objects {
-			result.Contents = append(result.Contents, objectXML{
-				Key:          o.Key,
-				LastModified: o.LastModified.UTC().Format(time.RFC3339),
-				ETag:         o.ETag,
-				Size:         o.Size,
-			})
-		}
+	// S3 leaves NextMarker out without a delimiter: the last key does the same.
+	if result.Delimiter != "" {
+		result.NextMarker = page.next
 	}
 	return xmlResponse(http.StatusOK, result)
 }
 
-// --- Task 9: ListObjectsV2 ---
+// objectPage is one page of a bucket listing.
+type objectPage struct {
+	contents []objectXML
+	prefixes []commonPrefixes
+	maxKeys  int
+	next     string // last entry of a page that others follow, or ""
+}
 
-func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Values) (*plugin.Response, error) {
-	prefix := q.Get("prefix")
-	delimiter := q.Get("delimiter")
-	continuationToken := q.Get("continuation-token")
-	startAfter := q.Get("start-after")
-
-	maxKeys := 1000
+// listPage returns the keys, and the groups of keys that the delimiter makes,
+// that sort after the given key or group.
+func (p *S3Provider) listPage(bucket, after string, q url.Values) (*objectPage, error) {
+	page := &objectPage{maxKeys: 1000}
 	if s := q.Get("max-keys"); s != "" {
-		if n, err := strconv.Atoi(s); err == nil && n > 0 {
-			maxKeys = n
+		n, err := strconv.ParseInt(s, 10, 32)
+		if err != nil || n < 0 {
+			return nil, s3Error("InvalidArgument", http.StatusBadRequest, "Argument max-keys must be an integer between 0 and 2147483647")
 		}
+		page.maxKeys = min(int(n), page.maxKeys)
 	}
-
-	// continuation-token takes precedence over start-after
-	after := startAfter
-	if continuationToken != "" {
-		after = continuationToken
+	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+		return nil, err
+	}
+	if page.maxKeys == 0 {
+		return page, nil
 	}
 
 	// One key past the page shows whether it is truncated. Grouping by delimiter
 	// can fold any number of keys into one entry, so it needs them all.
-	limit := maxKeys + 1
+	prefix, delimiter := q.Get("prefix"), q.Get("delimiter")
+	limit := page.maxKeys + 1
 	if delimiter != "" {
 		limit = 0
 	}
@@ -1047,51 +1066,61 @@ func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Value
 		return nil, err
 	}
 
-	result := listBucketV2Result{
-		Xmlns:             "http://s3.amazonaws.com/doc/2006-03-01/",
-		Name:              bucket,
-		Prefix:            prefix,
-		Delimiter:         delimiter,
-		MaxKeys:           maxKeys,
-		ContinuationToken: continuationToken,
-		StartAfter:        startAfter,
-	}
-
-	var lastKey, lastPrefix string
+	last := after
 	for _, o := range objects {
-		var cp string
+		entry, group := o.Key, false
 		if delimiter != "" {
 			rest := strings.TrimPrefix(o.Key, prefix)
 			if idx := strings.Index(rest, delimiter); idx >= 0 {
-				cp = prefix + rest[:idx+len(delimiter)]
+				entry, group = prefix+rest[:idx+len(delimiter)], true
 			}
 		}
-		// Keys are sorted, so those sharing a common prefix are adjacent.
-		if cp != "" && cp == lastPrefix {
-			lastKey = o.Key
+		// Keys are sorted, so this group is on the page or on an earlier one.
+		if group && entry <= last {
 			continue
 		}
-		if result.KeyCount == maxKeys {
-			// The token is the last key covered: the next page starts after it.
-			result.IsTruncated = true
-			result.NextContinuationToken = lastKey
+		if len(page.contents)+len(page.prefixes) == page.maxKeys {
+			page.next = last
 			break
 		}
-		if cp != "" {
-			result.CommonPrefixes = append(result.CommonPrefixes, commonPrefixes{Prefix: cp})
+		if group {
+			page.prefixes = append(page.prefixes, commonPrefixes{Prefix: entry})
 		} else {
-			result.Contents = append(result.Contents, objectXML{
+			page.contents = append(page.contents, objectXML{
 				Key:          o.Key,
 				LastModified: o.LastModified.UTC().Format(time.RFC3339),
 				ETag:         o.ETag,
 				Size:         o.Size,
 			})
 		}
-		result.KeyCount++
-		lastKey, lastPrefix = o.Key, cp
+		last = entry
 	}
+	return page, nil
+}
 
-	return xmlResponse(http.StatusOK, result)
+// --- Task 9: ListObjectsV2 ---
+
+func (p *S3Provider) listObjectsV2(_ context.Context, bucket string, q url.Values) (*plugin.Response, error) {
+	// continuation-token takes precedence over start-after
+	continuationToken, startAfter := q.Get("continuation-token"), q.Get("start-after")
+	page, err := p.listPage(bucket, cmp.Or(continuationToken, startAfter), q)
+	if err != nil {
+		return responseForS3Error(err)
+	}
+	return xmlResponse(http.StatusOK, listBucketV2Result{
+		Xmlns:                 "http://s3.amazonaws.com/doc/2006-03-01/",
+		Name:                  bucket,
+		Prefix:                q.Get("prefix"),
+		Delimiter:             q.Get("delimiter"),
+		MaxKeys:               page.maxKeys,
+		KeyCount:              len(page.contents) + len(page.prefixes),
+		IsTruncated:           page.next != "",
+		Contents:              page.contents,
+		CommonPrefixes:        page.prefixes,
+		ContinuationToken:     continuationToken,
+		NextContinuationToken: page.next,
+		StartAfter:            startAfter,
+	})
 }
 
 // --- Task 10: Multipart Upload ---
@@ -1103,6 +1132,12 @@ func (p *S3Provider) createMultipartUpload(_ context.Context, bucket, key string
 	headers, err := headersFromRequest(req.Header)
 	if err != nil {
 		return responseForS3Error(err)
+	}
+	if tagging := req.Header.Get(taggingHeader); tagging != "" {
+		if _, err := tagsFromHeader(tagging); err != nil {
+			return responseForS3Error(err)
+		}
+		headers[taggingHeader] = tagging // until completion
 	}
 	uploadID, err := generateUploadID()
 	if err != nil {
@@ -1184,18 +1219,29 @@ func (p *S3Provider) completeMultipartUpload(_ context.Context, bucket, key, upl
 	}
 
 	var completeReq completeMultipartUploadRequest
-	if err := xml.Unmarshal(body, &completeReq); err != nil {
+	if err := xml.Unmarshal(body, &completeReq); err != nil || len(completeReq.Parts) == 0 {
+		return xmlError("MalformedXML", "The XML you provided was not well-formed or did not validate against our published schema", http.StatusBadRequest), nil
+	}
+	stored, err := p.metaStore.ListUploadParts(uploadID)
+	if err != nil {
 		return nil, err
 	}
-
-	// Sort parts by part number
-	sort.Slice(completeReq.Parts, func(i, j int) bool {
-		return completeReq.Parts[i].PartNumber < completeReq.Parts[j].PartNumber
-	})
+	etags := make(map[int]string, len(stored))
+	for _, part := range stored {
+		etags[part.PartNumber] = quoteETag(part.ETag)
+	}
+	for i, part := range completeReq.Parts {
+		if i > 0 && part.PartNumber <= completeReq.Parts[i-1].PartNumber {
+			return xmlError("InvalidPartOrder", "The list of parts was not in ascending order. Parts must be ordered by part number.", http.StatusBadRequest), nil
+		}
+	}
 
 	// Concatenate parts
 	var buf bytes.Buffer
 	for _, part := range completeReq.Parts {
+		if etag, ok := etags[part.PartNumber]; !ok || etag != quoteETag(part.ETag) {
+			return xmlError("InvalidPart", fmt.Sprintf("part %d was not uploaded, or its ETag is different", part.PartNumber), http.StatusBadRequest), nil
+		}
 		partFile, err := p.partPath(uploadID, part.PartNumber)
 		if err != nil {
 			return xmlError("InvalidPart", fmt.Sprintf("part %d invalid", part.PartNumber), http.StatusBadRequest), nil
@@ -1211,6 +1257,12 @@ func (p *S3Provider) completeMultipartUpload(_ context.Context, bucket, key, upl
 	sum := md5.Sum(finalData)
 	etag := fmt.Sprintf("\"%x\"", sum)
 
+	tags, err := tagsFromHeader(upload.Headers[taggingHeader])
+	if err != nil {
+		return responseForS3Error(err)
+	}
+	delete(upload.Headers, taggingHeader)
+
 	meta := ObjectMeta{
 		Bucket:       bucket,
 		Key:          key,
@@ -1220,6 +1272,7 @@ func (p *S3Provider) completeMultipartUpload(_ context.Context, bucket, key, upl
 		AccountID:    defaultAccountID,
 		LastModified: time.Now(),
 		Headers:      upload.Headers,
+		Tags:         tags,
 	}
 	if err := p.storeObjectWithMetadata(meta, finalData, req.Header); err != nil {
 		return responseForS3Error(err)
@@ -1274,6 +1327,9 @@ func (p *S3Provider) abortMultipartUpload(_ context.Context, bucket, key, upload
 }
 
 func (p *S3Provider) listMultipartUploads(_ context.Context, bucket string) (*plugin.Response, error) {
+	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+		return responseForS3Error(err)
+	}
 	uploads, err := p.metaStore.ListMultipartUploads(bucket, defaultAccountID)
 	if err != nil {
 		return nil, err
@@ -1323,6 +1379,9 @@ func (p *S3Provider) listParts(_ context.Context, bucket, key, uploadID string) 
 // --- Task 11: DeleteObjects ---
 
 func (p *S3Provider) deleteObjects(_ context.Context, bucket string, req *http.Request) (*plugin.Response, error) {
+	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
+		return responseForS3Error(err)
+	}
 	body, err := io.ReadAll(req.Body)
 	if err != nil {
 		return nil, err

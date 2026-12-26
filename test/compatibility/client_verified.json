@@ -969,6 +969,7 @@
     "HeadObject",
     "ListBuckets",
     "ListMultipartUploads",
+    "ListObjects",
     "ListObjectsV2",
     "ListParts",
     "PutBucketAccelerateConfiguration",

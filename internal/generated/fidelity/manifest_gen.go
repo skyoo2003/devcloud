@@ -19399,6 +19399,7 @@ var Services = map[string]Service{
 		"HeadObject",
 		"ListBuckets",
 		"ListMultipartUploads",
+		"ListObjects",
 		"ListObjectsV2",
 		"ListParts",
 		"PutBucketAccelerateConfiguration",
