@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"net/http"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 
 	generated "github.com/skyoo2003/devcloud/internal/generated/route53"
 	"github.com/skyoo2003/devcloud/internal/plugin"
+	"github.com/skyoo2003/devcloud/internal/shared"
 )
 
 const defaultAccountID = plugin.DefaultAccountID
@@ -212,8 +214,10 @@ func r53Error(code, msg string, status int) *plugin.Response {
 			Code    string `xml:"Code"`
 			Message string `xml:"Message"`
 		} `xml:"Error"`
+		RequestID string `xml:"RequestId"`
 	}
 	body, _ := xml.Marshal(errResp{
+		RequestID: shared.GenerateUUID(),
 		Error: struct {
 			Type    string `xml:"Type"`
 			Code    string `xml:"Code"`
@@ -272,6 +276,9 @@ func (p *Provider) createHostedZone(req *http.Request) (*plugin.Response, error)
 		CreatedAt: time.Now(),
 	}
 	if err := p.store.CreateZone(zone); err != nil {
+		if errors.Is(err, ErrZoneExists) {
+			return r53Error("HostedZoneAlreadyExists", err.Error(), http.StatusConflict), nil
+		}
 		return nil, err
 	}
 
@@ -688,14 +695,18 @@ func healthCheckIDFromPath(path string) string {
 
 func (p *Provider) createHealthCheck(req *http.Request) (*plugin.Response, error) {
 	type hcConfig struct {
-		IPAddress                string `xml:"IPAddress"`
-		Port                     int    `xml:"Port"`
-		Type                     string `xml:"Type"`
-		ResourcePath             string `xml:"ResourcePath"`
-		FullyQualifiedDomainName string `xml:"FullyQualifiedDomainName"`
-		SearchString             string `xml:"SearchString"`
-		RequestInterval          int    `xml:"RequestInterval"`
-		FailureThreshold         int    `xml:"FailureThreshold"`
+		IPAddress                string  `xml:"IPAddress"`
+		Port                     int     `xml:"Port"`
+		Type                     string  `xml:"Type"`
+		ResourcePath             string  `xml:"ResourcePath"`
+		FullyQualifiedDomainName string  `xml:"FullyQualifiedDomainName"`
+		SearchString             *string `xml:"SearchString"`
+		RequestInterval          int     `xml:"RequestInterval"`
+		FailureThreshold         int     `xml:"FailureThreshold"`
+		Other                    []struct {
+			XMLName xml.Name
+			Value   string `xml:",innerxml"`
+		} `xml:",any"`
 	}
 	type input struct {
 		XMLName           xml.Name `xml:"CreateHealthCheckRequest"`
@@ -708,6 +719,16 @@ func (p *Provider) createHealthCheck(req *http.Request) (*plugin.Response, error
 	}
 	if in.HealthCheckConfig.Type == "" {
 		return r53Error("InvalidInput", "HealthCheckConfig.Type is required", http.StatusBadRequest), nil
+	}
+	searchString := ""
+	if in.HealthCheckConfig.SearchString != nil {
+		searchString = *in.HealthCheckConfig.SearchString
+	} else if strings.HasSuffix(in.HealthCheckConfig.Type, "_STR_MATCH") {
+		return r53Error("InvalidInput", "String match health checks must have a search string specified.", http.StatusBadRequest), nil
+	}
+	other := ""
+	for _, setting := range in.HealthCheckConfig.Other {
+		other += setting.XMLName.Local + "=" + setting.Value + "\n"
 	}
 	ri := in.HealthCheckConfig.RequestInterval
 	if ri == 0 {
@@ -725,14 +746,19 @@ func (p *Provider) createHealthCheck(req *http.Request) (*plugin.Response, error
 		Port:                     in.HealthCheckConfig.Port,
 		ResourcePath:             in.HealthCheckConfig.ResourcePath,
 		FullyQualifiedDomainName: in.HealthCheckConfig.FullyQualifiedDomainName,
-		SearchString:             in.HealthCheckConfig.SearchString,
+		SearchString:             searchString,
 		RequestInterval:          ri,
 		FailureThreshold:         ft,
+		OtherSettings:            other,
 		Status:                   "Healthy",
 		AccountID:                defaultAccountID,
 		CreatedAt:                time.Now(),
 	}
-	if err := p.store.CreateHealthCheck(hc); err != nil {
+	hc, err := p.store.CreateHealthCheck(hc)
+	if errors.Is(err, ErrHealthCheckExists) {
+		return r53Error("HealthCheckAlreadyExists", err.Error(), http.StatusConflict), nil
+	}
+	if err != nil {
 		return nil, err
 	}
 	type response struct {
@@ -743,14 +769,14 @@ func (p *Provider) createHealthCheck(req *http.Request) (*plugin.Response, error
 }
 
 type xmlHealthCheckConfig struct {
-	IPAddress                string `xml:"IPAddress,omitempty"`
-	Port                     int    `xml:"Port,omitempty"`
-	Type                     string `xml:"Type"`
-	ResourcePath             string `xml:"ResourcePath,omitempty"`
-	FullyQualifiedDomainName string `xml:"FullyQualifiedDomainName,omitempty"`
-	SearchString             string `xml:"SearchString,omitempty"`
-	RequestInterval          int    `xml:"RequestInterval"`
-	FailureThreshold         int    `xml:"FailureThreshold"`
+	IPAddress                string  `xml:"IPAddress,omitempty"`
+	Port                     int     `xml:"Port,omitempty"`
+	Type                     string  `xml:"Type"`
+	ResourcePath             string  `xml:"ResourcePath,omitempty"`
+	FullyQualifiedDomainName string  `xml:"FullyQualifiedDomainName,omitempty"`
+	SearchString             *string `xml:"SearchString,omitempty"`
+	RequestInterval          int     `xml:"RequestInterval"`
+	FailureThreshold         int     `xml:"FailureThreshold"`
 }
 
 type xmlHealthCheck struct {
@@ -762,6 +788,10 @@ type xmlHealthCheck struct {
 }
 
 func (p *Provider) healthCheckToXML(hc *HealthCheck) xmlHealthCheck {
+	var searchString *string
+	if hc.SearchString != "" || strings.HasSuffix(hc.Type, "_STR_MATCH") { // which can be empty
+		searchString = &hc.SearchString
+	}
 	return xmlHealthCheck{
 		Id:              hc.ID,
 		CallerReference: hc.CallerReference,
@@ -771,7 +801,7 @@ func (p *Provider) healthCheckToXML(hc *HealthCheck) xmlHealthCheck {
 			Type:                     hc.Type,
 			ResourcePath:             hc.ResourcePath,
 			FullyQualifiedDomainName: hc.FullyQualifiedDomainName,
-			SearchString:             hc.SearchString,
+			SearchString:             searchString,
 			RequestInterval:          hc.RequestInterval,
 			FailureThreshold:         hc.FailureThreshold,
 		},
@@ -1410,6 +1440,9 @@ func (p *Provider) createKeySigningKey(req *http.Request) (*plugin.Response, err
 		CreatedAt:    time.Now(),
 	}
 	if err := p.store.CreateKeySigningKey(kss); err != nil {
+		if errors.Is(err, ErrKeySigningKeyExists) {
+			return r53Error("KeySigningKeyAlreadyExists", err.Error(), http.StatusConflict), nil
+		}
 		return nil, err
 	}
 	type xmlKeySigningKey struct {
