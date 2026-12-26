@@ -479,6 +479,9 @@ func (p *Provider) decrypt(params map[string]any) (*plugin.Response, error) {
 	})
 }
 
+// maxRandomBytes is the largest NumberOfBytes that AWS accepts.
+const maxRandomBytes = 1024
+
 // dataKeyLength reads the size from exactly one of KeySpec and NumberOfBytes.
 func dataKeyLength(params map[string]any) (int, *plugin.Response) {
 	spec, _ := params["KeySpec"].(string)
@@ -490,7 +493,7 @@ func dataKeyLength(params map[string]any) (int, *plugin.Response) {
 		return 16, nil
 	case spec == "AES_256":
 		return 32, nil
-	case hasNumber && number >= 1 && number <= 1024:
+	case hasNumber && number >= 1 && number <= maxRandomBytes:
 		return int(number), nil
 	case hasNumber:
 		return 0, kmsError("ValidationException", "NumberOfBytes must be between 1 and 1024", http.StatusBadRequest)
@@ -503,7 +506,7 @@ func (p *Provider) generateDataKey(op string, params map[string]any) (*plugin.Re
 	if resp != nil {
 		return resp, nil
 	}
-	dataKey := make([]byte, size)
+	dataKey := make([]byte, maxRandomBytes)[:size]
 	if _, err := rand.Read(dataKey); err != nil {
 		return nil, err
 	}
@@ -828,10 +831,10 @@ func (p *Provider) mac(op string, params map[string]any) (*plugin.Response, erro
 
 func (p *Provider) generateRandom(params map[string]any) (*plugin.Response, error) {
 	size, _ := params["NumberOfBytes"].(float64)
-	if size < 1 || size > 1024 {
+	if size < 1 || size > maxRandomBytes {
 		return kmsError("ValidationException", "NumberOfBytes must be between 1 and 1024", http.StatusBadRequest), nil
 	}
-	random := make([]byte, int(size))
+	random := make([]byte, maxRandomBytes)[:int(size)]
 	if _, err := rand.Read(random); err != nil {
 		return nil, err
 	}
