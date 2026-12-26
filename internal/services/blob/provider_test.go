@@ -159,7 +159,7 @@ func TestFileStore_PathTraversal(t *testing.T) {
 		_, err := store.CreateContainer("devstoreaccount1", badContainer)
 		assert.ErrorIs(t, err, ErrInvalidName, "container %q should be rejected", badContainer)
 
-		err = store.DeleteContainer("devstoreaccount1", badContainer)
+		err = store.DeleteContainer("devstoreaccount1", badContainer, Conditions{})
 		assert.ErrorIs(t, err, ErrInvalidName, "container %q should be rejected", badContainer)
 
 		_, err = store.GetContainer("devstoreaccount1", badContainer)
@@ -174,7 +174,7 @@ func TestFileStore_PathTraversal(t *testing.T) {
 	for _, name := range []string{"..", "../escape", "../../secret", "/etc/passwd", "a/../../escape", "a\\b"} {
 		_, err := store.PutBlob("devstoreaccount1", "validcont", name, "text/plain", bytes.NewReader([]byte(name)))
 		require.NoError(t, err, name)
-		_, data, err := store.GetBlob("devstoreaccount1", "validcont", name)
+		_, data, err := store.GetBlob("devstoreaccount1", "validcont", name, Conditions{})
 		require.NoError(t, err, name)
 		assert.Equal(t, name, string(data))
 	}
@@ -370,7 +370,7 @@ func TestBlobProvider_ReadsContainersOfOlderReleases(t *testing.T) {
 
 	p := &Provider{}
 	require.NoError(t, p.Init(plugin.PluginConfig{DataDir: dir}))
-	info, data, err := p.store.GetBlob("devstoreaccount1", "c", "folder/a b")
+	info, data, err := p.store.GetBlob("devstoreaccount1", "c", "folder/a b", Conditions{})
 	require.NoError(t, err)
 	assert.Equal(t, "old bytes", string(data))
 	assert.Equal(t, "folder/a b", info.Name)

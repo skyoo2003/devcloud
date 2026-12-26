@@ -40,6 +40,8 @@ type ObjectMeta struct {
 	// that v1.5.0 or earlier wrote, whose bytes are at <bucket>/<key>.
 	File    string
 	Headers objectHeaders
+	// Tags are stored with a new object. Reads leave them out; see GetObjectTags.
+	Tags map[string]string
 }
 
 // MultipartUploadInfo holds metadata about an active multipart upload.
@@ -336,8 +338,8 @@ func (s *MetadataStore) ListBuckets(accountID string) ([]BucketInfo, error) {
 	return buckets, nil
 }
 
-// PutObjectMeta inserts or replaces object metadata. The tags and the restore
-// state of a replaced object do not carry over to the new one.
+// PutObjectMeta inserts or replaces object metadata, with the tags. The tags and
+// the restore state of a replaced object do not carry over to the new one.
 func (s *MetadataStore) PutObjectMeta(meta ObjectMeta) error {
 	lastModified := meta.LastModified
 	if lastModified.IsZero() {
@@ -356,6 +358,9 @@ func (s *MetadataStore) PutObjectMeta(meta ObjectMeta) error {
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);`,
 		meta.Bucket, meta.Key, meta.Size, meta.ContentType, meta.ETag, meta.AccountID, lastModified.Unix(), meta.File, meta.Headers,
 	); err != nil {
+		return err
+	}
+	if err := insertObjectTags(tx, meta.Bucket, meta.Key, meta.AccountID, meta.Tags); err != nil {
 		return err
 	}
 	return tx.Commit()
@@ -743,6 +748,13 @@ func (s *MetadataStore) PutObjectTags(bucket, key, accountID string, tags map[st
 	if _, err := tx.Exec(`DELETE FROM object_tags WHERE bucket = ? AND key = ? AND account_id = ?;`, bucket, key, accountID); err != nil {
 		return err
 	}
+	if err := insertObjectTags(tx, bucket, key, accountID, tags); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func insertObjectTags(tx *sql.Tx, bucket, key, accountID string, tags map[string]string) error {
 	for k, v := range tags {
 		if _, err := tx.Exec(
 			`INSERT INTO object_tags (bucket, key, tag_key, tag_value, account_id) VALUES (?, ?, ?, ?, ?);`,
@@ -751,7 +763,7 @@ func (s *MetadataStore) PutObjectTags(bucket, key, accountID string, tags map[st
 			return err
 		}
 	}
-	return tx.Commit()
+	return nil
 }
 
 // GetObjectTags retrieves all tags for an object.

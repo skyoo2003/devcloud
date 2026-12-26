@@ -7,14 +7,17 @@ import (
 	"database/sql"
 	"errors"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/storage/sqlite"
 )
 
 var (
-	ErrLogGroupNotFound  = errors.New("log group not found")
-	ErrLogStreamNotFound = errors.New("log stream not found")
+	ErrLogGroupNotFound  = errors.New("The specified log group does not exist.")  //nolint:staticcheck // the message AWS gives
+	ErrLogStreamNotFound = errors.New("The specified log stream does not exist.") //nolint:staticcheck // the message AWS gives
+	ErrLogGroupExists    = errors.New("The specified log group already exists")   //nolint:staticcheck // the message AWS gives
+	ErrLogStreamExists   = errors.New("The specified log stream already exists")  //nolint:staticcheck // the message AWS gives
 )
 
 var migrations = []sqlite.Migration{
@@ -78,6 +81,12 @@ var migrations = []sqlite.Migration{
 			PRIMARY KEY (log_group_name, tag_key, account_id)
 		);
 	`},
+	// Up to v1.8.0, PutLogEvents took events for streams that did not exist.
+	{Version: 3, SQL: `
+		INSERT OR IGNORE INTO log_streams (group_name, stream_name, account_id, first_event_ts, last_event_ts)
+			SELECT group_name, stream_name, account_id, MIN(timestamp), MAX(timestamp) FROM log_events
+			GROUP BY group_name, stream_name, account_id;
+	`},
 }
 
 type LogGroup struct {
@@ -122,11 +131,38 @@ func (s *LogsStore) Close() error { return s.store.Close() }
 
 func (s *LogsStore) CreateLogGroup(name, accountID string) error {
 	now := time.Now().Unix()
-	_, err := s.store.DB().Exec(
+	res, err := s.store.DB().Exec(
 		`INSERT INTO log_groups (name, account_id, retention_days, created_at) VALUES (?, ?, 0, ?)
 		 ON CONFLICT(name, account_id) DO NOTHING`,
 		name, accountID, now,
 	)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrLogGroupExists
+	}
+	return nil
+}
+
+// CheckLogGroup returns ErrLogGroupNotFound if the group does not exist.
+func (s *LogsStore) CheckLogGroup(name, accountID string) error {
+	err := s.store.DB().QueryRow(`SELECT 1 FROM log_groups WHERE name = ? AND account_id = ?`, name, accountID).Scan(new(int))
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrLogGroupNotFound
+	}
+	return err
+}
+
+// CheckLogStream returns an error if the group or the stream does not exist.
+func (s *LogsStore) CheckLogStream(groupName, streamName, accountID string) error {
+	if err := s.CheckLogGroup(groupName, accountID); err != nil {
+		return err
+	}
+	err := s.store.DB().QueryRow(`SELECT 1 FROM log_streams WHERE group_name = ? AND stream_name = ? AND account_id = ?`, groupName, streamName, accountID).Scan(new(int))
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrLogStreamNotFound
+	}
 	return err
 }
 
@@ -177,12 +213,21 @@ func (s *LogsStore) DescribeLogGroups(accountID, prefix string) ([]LogGroup, err
 }
 
 func (s *LogsStore) CreateLogStream(groupName, streamName, accountID string) error {
-	_, err := s.store.DB().Exec(
+	if err := s.CheckLogGroup(groupName, accountID); err != nil {
+		return err
+	}
+	res, err := s.store.DB().Exec(
 		`INSERT INTO log_streams (group_name, stream_name, account_id, first_event_ts, last_event_ts) VALUES (?, ?, ?, 0, 0)
 		 ON CONFLICT(group_name, stream_name, account_id) DO NOTHING`,
 		groupName, streamName, accountID,
 	)
-	return err
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrLogStreamExists
+	}
+	return nil
 }
 
 func (s *LogsStore) DeleteLogStream(groupName, streamName, accountID string) error {
@@ -205,6 +250,9 @@ func (s *LogsStore) DeleteLogStream(groupName, streamName, accountID string) err
 }
 
 func (s *LogsStore) DescribeLogStreams(groupName, accountID string) ([]LogStream, error) {
+	if err := s.CheckLogGroup(groupName, accountID); err != nil {
+		return nil, err
+	}
 	rows, err := s.store.DB().Query(
 		`SELECT group_name, stream_name, account_id, first_event_ts, last_event_ts FROM log_streams WHERE group_name = ? AND account_id = ? ORDER BY stream_name`,
 		groupName, accountID,
@@ -271,66 +319,68 @@ func (s *LogsStore) PutLogEvents(groupName, streamName, accountID string, events
 	return tx.Commit()
 }
 
-func (s *LogsStore) GetLogEvents(groupName, streamName, accountID string, startTime, endTime int64, limit int) ([]LogEvent, error) {
-	query := `SELECT id, group_name, stream_name, account_id, timestamp, message, ingestion_time FROM log_events WHERE group_name = ? AND stream_name = ? AND account_id = ?`
-	args := []any{groupName, streamName, accountID}
-	if startTime > 0 {
-		query += " AND timestamp >= ?"
-		args = append(args, startTime)
-	}
-	if endTime > 0 {
-		query += " AND timestamp <= ?"
-		args = append(args, endTime)
-	}
-	query += " ORDER BY timestamp"
-	if limit > 0 {
-		query += " LIMIT ?"
-		args = append(args, limit)
-	}
-	rows, err := s.store.DB().Query(query, args...)
-	if err != nil {
-		return nil, err
-	}
-	defer func() { _ = rows.Close() }()
-	return scanEvents(rows)
+// position is a place between two events, in the order of time and then of arrival.
+type position struct{ timestamp, id int64 }
+
+func (e LogEvent) before() position { return position{e.Timestamp, e.ID} }
+func (e LogEvent) after() position  { return position{e.Timestamp, e.ID + 1} }
+
+// EventQuery selects events of a log group.
+type EventQuery struct {
+	GroupName, AccountID string
+	Streams              []string // nil means every stream
+	StreamPrefix         string
+	Start, End           int64     // inclusive; 0 means no bound
+	Backward             bool      // newest first
+	From                 *position // where to start, instead of at the first event
+	Match                pattern   // nil means every event
+	Limit                int
 }
 
-func (s *LogsStore) FilterLogEvents(groupName, accountID string, startTime, endTime int64, filterPattern string, limit int) ([]LogEvent, error) {
+// QueryEvents returns up to q.Limit events in the direction of the query.
+func (s *LogsStore) QueryEvents(q EventQuery) ([]LogEvent, error) {
 	query := `SELECT id, group_name, stream_name, account_id, timestamp, message, ingestion_time FROM log_events WHERE group_name = ? AND account_id = ?`
-	args := []any{groupName, accountID}
-	if startTime > 0 {
+	args := []any{q.GroupName, q.AccountID}
+	if q.Streams != nil {
+		query += " AND stream_name IN (?" + strings.Repeat(", ?", len(q.Streams)-1) + ")"
+		for _, stream := range q.Streams {
+			args = append(args, stream)
+		}
+	}
+	if q.StreamPrefix != "" {
+		query += " AND substr(stream_name, 1, length(?)) = ?"
+		args = append(args, q.StreamPrefix, q.StreamPrefix)
+	}
+	if q.Start > 0 {
 		query += " AND timestamp >= ?"
-		args = append(args, startTime)
+		args = append(args, q.Start)
 	}
-	if endTime > 0 {
+	if q.End > 0 {
 		query += " AND timestamp <= ?"
-		args = append(args, endTime)
+		args = append(args, q.End)
 	}
-	if filterPattern != "" {
-		query += " AND message LIKE ?"
-		args = append(args, "%"+filterPattern+"%")
+	comparison, order := ">=", "timestamp, id"
+	if q.Backward {
+		comparison, order = "<", "timestamp DESC, id DESC"
 	}
-	query += " ORDER BY timestamp"
-	if limit > 0 {
-		query += " LIMIT ?"
-		args = append(args, limit)
+	if q.From != nil {
+		query += " AND (timestamp, id) " + comparison + " (?, ?)"
+		args = append(args, q.From.timestamp, q.From.id)
 	}
-	rows, err := s.store.DB().Query(query, args...)
+	rows, err := s.store.DB().Query(query+" ORDER BY "+order, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = rows.Close() }()
-	return scanEvents(rows)
-}
-
-func scanEvents(rows *sql.Rows) ([]LogEvent, error) {
 	var events []LogEvent
-	for rows.Next() {
+	for len(events) < q.Limit && rows.Next() {
 		var e LogEvent
 		if err := rows.Scan(&e.ID, &e.GroupName, &e.StreamName, &e.AccountID, &e.Timestamp, &e.Message, &e.IngestionTime); err != nil {
 			return nil, err
 		}
-		events = append(events, e)
+		if q.Match == nil || q.Match(e.Message) {
+			events = append(events, e)
+		}
 	}
 	return events, rows.Err()
 }

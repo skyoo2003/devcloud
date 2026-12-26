@@ -9,11 +9,15 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -145,7 +149,7 @@ func (p *Provider) createLogGroup(params map[string]any) (*plugin.Response, erro
 		return cwlError("InvalidParameterException", "logGroupName is required", http.StatusBadRequest), nil
 	}
 	if err := p.store.CreateLogGroup(name, defaultAccountID); err != nil {
-		return nil, err
+		return storeError(err)
 	}
 	if err := p.store.TagLogGroup(name, defaultAccountID, tagParams(params)); err != nil {
 		return nil, err
@@ -170,7 +174,7 @@ func (p *Provider) deleteLogGroup(params map[string]any) (*plugin.Response, erro
 		return cwlError("InvalidParameterException", "logGroupName is required", http.StatusBadRequest), nil
 	}
 	if err := p.store.DeleteLogGroup(name, defaultAccountID); err != nil {
-		return cwlError("ResourceNotFoundException", "log group not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
 }
@@ -205,7 +209,7 @@ func (p *Provider) createLogStream(params map[string]any) (*plugin.Response, err
 		return cwlError("InvalidParameterException", "logGroupName and logStreamName are required", http.StatusBadRequest), nil
 	}
 	if err := p.store.CreateLogStream(groupName, streamName, defaultAccountID); err != nil {
-		return nil, err
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
 }
@@ -217,7 +221,7 @@ func (p *Provider) deleteLogStream(params map[string]any) (*plugin.Response, err
 		return cwlError("InvalidParameterException", "logGroupName and logStreamName are required", http.StatusBadRequest), nil
 	}
 	if err := p.store.DeleteLogStream(groupName, streamName, defaultAccountID); err != nil {
-		return cwlError("ResourceNotFoundException", "log stream not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
 }
@@ -229,10 +233,14 @@ func (p *Provider) describeLogStreams(params map[string]any) (*plugin.Response, 
 	}
 	streams, err := p.store.DescribeLogStreams(groupName, defaultAccountID)
 	if err != nil {
-		return nil, err
+		return storeError(err)
 	}
+	prefix, _ := params["logStreamNamePrefix"].(string)
 	list := make([]map[string]any, 0, len(streams))
 	for _, s := range streams {
+		if !strings.HasPrefix(s.StreamName, prefix) {
+			continue
+		}
 		list = append(list, map[string]any{
 			"logStreamName":       s.StreamName,
 			"firstEventTimestamp": s.FirstEventTS,
@@ -249,20 +257,8 @@ func (p *Provider) putLogEvents(params map[string]any) (*plugin.Response, error)
 	if groupName == "" || streamName == "" {
 		return cwlError("InvalidParameterException", "logGroupName and logStreamName are required", http.StatusBadRequest), nil
 	}
-	// Check that the log group exists before inserting events.
-	groups, err := p.store.DescribeLogGroups(defaultAccountID, groupName)
-	if err != nil {
-		return nil, err
-	}
-	groupFound := false
-	for _, g := range groups {
-		if g.Name == groupName {
-			groupFound = true
-			break
-		}
-	}
-	if !groupFound {
-		return cwlError("ResourceNotFoundException", "The specified log group does not exist.", http.StatusBadRequest), nil
+	if err := p.store.CheckLogStream(groupName, streamName, defaultAccountID); err != nil {
+		return storeError(err)
 	}
 
 	events := make([]InputLogEvent, 0, len(eventsRaw))
@@ -289,53 +285,145 @@ func (p *Provider) putLogEvents(params map[string]any) (*plugin.Response, error)
 	return jsonResp(http.StatusOK, map[string]any{"nextSequenceToken": "1"})
 }
 
+// eventQuery reads the parameters that GetLogEvents and FilterLogEvents share.
+func eventQuery(params map[string]any) (EventQuery, error) {
+	group, _ := params["logGroupName"].(string)
+	if identifier, _ := params["logGroupIdentifier"].(string); identifier != "" {
+		if group != "" {
+			return EventQuery{}, errors.New("logGroupName and logGroupIdentifier cannot both be given")
+		}
+		group = identifier
+		if strings.HasPrefix(identifier, "arn:") {
+			group = logGroupNameFromARN(identifier)
+		}
+	}
+	if group == "" {
+		return EventQuery{}, errors.New("logGroupName is required")
+	}
+	q := EventQuery{GroupName: group, AccountID: defaultAccountID, Limit: 10000}
+	start, _ := params["startTime"].(float64)
+	end, _ := params["endTime"].(float64)
+	q.Start, q.End = int64(start), int64(end)
+	if limit, ok := params["limit"].(float64); ok {
+		bound := ""
+		if limit < 1 {
+			bound = "greater than or equal to 1"
+		} else if limit > 10000 {
+			bound = "less than or equal to 10000"
+		}
+		if bound != "" {
+			return q, errors.New("1 validation error detected: Value at 'limit' failed to satisfy constraint: Member must have value " + bound)
+		}
+		q.Limit = int(limit)
+	}
+	token, _ := params["nextToken"].(string)
+	if token == "" {
+		return q, nil
+	}
+	parts := pageToken.FindStringSubmatch(token)
+	if parts == nil {
+		return q, errors.New("The specified nextToken is invalid.") //nolint:staticcheck // the message AWS gives
+	}
+	q.Backward = parts[1] == "b"
+	q.From = &position{}
+	q.From.timestamp, _ = strconv.ParseInt(parts[2], 10, 64)
+	q.From.id, _ = strconv.ParseInt(parts[3], 10, 64)
+	return q, nil
+}
+
+// pageToken is a direction and a position, in the form of the tokens of AWS.
+var pageToken = regexp.MustCompile(`^([fb])/(\d{28})(\d{28})/s$`)
+
+func formatToken(direction string, at position) string {
+	return fmt.Sprintf("%s/%028d%028d/s", direction, at.timestamp, at.id)
+}
+
 func (p *Provider) getLogEvents(params map[string]any) (*plugin.Response, error) {
-	groupName, _ := params["logGroupName"].(string)
+	q, err := eventQuery(params)
+	if err != nil {
+		return cwlError("InvalidParameterException", err.Error(), http.StatusBadRequest), nil
+	}
 	streamName, _ := params["logStreamName"].(string)
-	if groupName == "" || streamName == "" {
-		return cwlError("InvalidParameterException", "logGroupName and logStreamName are required", http.StatusBadRequest), nil
+	if streamName == "" {
+		return cwlError("InvalidParameterException", "logStreamName is required", http.StatusBadRequest), nil
 	}
-	var startTime, endTime int64
-	if st, ok := params["startTime"].(float64); ok {
-		startTime = int64(st)
+	if err := p.store.CheckLogStream(q.GroupName, streamName, defaultAccountID); err != nil {
+		return storeError(err)
 	}
-	if et, ok := params["endTime"].(float64); ok {
-		endTime = int64(et)
+	q.Streams = []string{streamName}
+	if q.End > 0 {
+		q.End-- // exclusive here, but not in FilterLogEvents
 	}
-	limit := 0
-	if l, ok := params["limit"].(float64); ok {
-		limit = int(l)
+	if q.From == nil {
+		fromHead, _ := params["startFromHead"].(bool)
+		q.Backward = !fromHead
 	}
-	events, err := p.store.GetLogEvents(groupName, streamName, defaultAccountID, startTime, endTime, limit)
+	events, err := p.store.QueryEvents(q)
+	if err != nil {
+		return nil, err
+	}
+	if q.Backward {
+		slices.Reverse(events) // a page is always in the order of time
+	}
+	// An empty page returns the position it was asked for, which ends pagination.
+	var first, last position
+	if len(events) > 0 {
+		first, last = events[0].before(), events[len(events)-1].after()
+	} else if q.From != nil {
+		first, last = *q.From, *q.From
+	}
+	return jsonResp(http.StatusOK, map[string]any{
+		"events":            eventsToMap(events),
+		"nextForwardToken":  formatToken("f", last),
+		"nextBackwardToken": formatToken("b", first),
+	})
+}
+
+func (p *Provider) filterLogEvents(params map[string]any) (*plugin.Response, error) {
+	q, err := eventQuery(params)
+	if err == nil {
+		filterPattern, _ := params["filterPattern"].(string)
+		q.Match, err = compilePattern(filterPattern)
+	}
+	if err != nil {
+		return cwlError("InvalidParameterException", err.Error(), http.StatusBadRequest), nil
+	}
+	if err := p.store.CheckLogGroup(q.GroupName, defaultAccountID); err != nil {
+		return storeError(err)
+	}
+	q.StreamPrefix, _ = params["logStreamNamePrefix"].(string)
+	names, _ := params["logStreamNames"].([]any)
+	if len(names) > 0 && q.StreamPrefix != "" {
+		return cwlError("InvalidParameterException", "Cannot call FilterLogEvents with both logStreamNames and logStreamNamePrefix", http.StatusBadRequest), nil
+	}
+	for _, n := range names {
+		name, _ := n.(string)
+		if err := p.store.CheckLogStream(q.GroupName, name, defaultAccountID); err != nil {
+			return storeError(err)
+		}
+		q.Streams = append(q.Streams, name)
+	}
+	if fromHead, given := params["startFromHead"].(bool); given && q.From == nil {
+		q.Backward = !fromHead
+	}
+	events, err := p.store.QueryEvents(q)
 	if err != nil {
 		return nil, err
 	}
 	list := eventsToMap(events)
-	return jsonResp(http.StatusOK, map[string]any{"events": list})
-}
-
-func (p *Provider) filterLogEvents(params map[string]any) (*plugin.Response, error) {
-	groupName, _ := params["logGroupName"].(string)
-	if groupName == "" {
-		return cwlError("InvalidParameterException", "logGroupName is required", http.StatusBadRequest), nil
+	for i, e := range events {
+		list[i]["logStreamName"] = e.StreamName
 	}
-	var startTime, endTime int64
-	if st, ok := params["startTime"].(float64); ok {
-		startTime = int64(st)
+	out := map[string]any{"events": list, "searchedLogStreams": []any{}}
+	if len(events) == q.Limit { // there may be more; the last page has no token
+		last := events[len(events)-1]
+		if q.Backward {
+			out["nextToken"] = formatToken("b", last.before())
+		} else {
+			out["nextToken"] = formatToken("f", last.after())
+		}
 	}
-	if et, ok := params["endTime"].(float64); ok {
-		endTime = int64(et)
-	}
-	filterPattern, _ := params["filterPattern"].(string)
-	limit := 0
-	if l, ok := params["limit"].(float64); ok {
-		limit = int(l)
-	}
-	events, err := p.store.FilterLogEvents(groupName, defaultAccountID, startTime, endTime, filterPattern, limit)
-	if err != nil {
-		return nil, err
-	}
-	return jsonResp(http.StatusOK, map[string]any{"events": eventsToMap(events)})
+	return jsonResp(http.StatusOK, out)
 }
 
 // ── Retention ─────────────────────────────────────────────────────────────────
@@ -350,7 +438,7 @@ func (p *Provider) putRetentionPolicy(params map[string]any) (*plugin.Response, 
 		return cwlError("InvalidParameterException", "retentionInDays is required", http.StatusBadRequest), nil
 	}
 	if err := p.store.PutRetentionPolicy(logGroupName, defaultAccountID, int(days)); err != nil {
-		return cwlError("ResourceNotFoundException", "log group not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
 }
@@ -361,7 +449,7 @@ func (p *Provider) deleteRetentionPolicy(params map[string]any) (*plugin.Respons
 		return cwlError("InvalidParameterException", "logGroupName is required", http.StatusBadRequest), nil
 	}
 	if err := p.store.DeleteRetentionPolicy(logGroupName, defaultAccountID); err != nil {
-		return cwlError("ResourceNotFoundException", "log group not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
 }
@@ -398,6 +486,12 @@ func (p *Provider) putMetricFilter(params map[string]any) (*plugin.Response, err
 		MetricValue:     metricValue,
 		DefaultValue:    defaultValue,
 		CreatedAt:       time.Now(),
+	}
+	if _, err := compilePattern(filterPattern); err != nil {
+		return cwlError("InvalidParameterException", err.Error(), http.StatusBadRequest), nil
+	}
+	if err := p.store.CheckLogGroup(logGroupName, defaultAccountID); err != nil {
+		return storeError(err)
 	}
 	if err := p.store.PutMetricFilter(f); err != nil {
 		return nil, err
@@ -467,6 +561,12 @@ func (p *Provider) putSubscriptionFilter(params map[string]any) (*plugin.Respons
 		RoleARN:        roleARN,
 		Distribution:   distribution,
 		CreatedAt:      time.Now(),
+	}
+	if _, err := compilePattern(filterPattern); err != nil {
+		return cwlError("InvalidParameterException", err.Error(), http.StatusBadRequest), nil
+	}
+	if err := p.store.CheckLogGroup(logGroupName, defaultAccountID); err != nil {
+		return storeError(err)
 	}
 	if err := p.store.PutSubscriptionFilter(f); err != nil {
 		return nil, err
@@ -596,32 +696,40 @@ func (p *Provider) dispatchMetricFilters(logGroupName string, events []InputLogE
 		return
 	}
 	for _, f := range filters {
-		// Simple substring match for filter pattern.
-		matched := false
-		for _, e := range events {
-			if f.FilterPattern == "" || strings.Contains(e.Message, f.FilterPattern) {
-				matched = true
-				break
-			}
+		// PutMetricData takes up to 1,000 values.
+		for matched := range slices.Chunk(matchingEvents(f.FilterPattern, events), 1000) {
+			p.putCloudWatchMetric(f.MetricNamespace, f.MetricName, f.MetricValue, len(matched))
 		}
-		if !matched {
-			continue
-		}
-		p.putCloudWatchMetric(f.MetricNamespace, f.MetricName, f.MetricValue)
 	}
 }
 
-func (p *Provider) putCloudWatchMetric(namespace, metricName, metricValue string) {
+// matchingEvents returns the events that match a stored filter pattern.
+func matchingEvents(filterPattern string, events []InputLogEvent) []InputLogEvent {
+	matches, err := compilePattern(filterPattern)
+	if err != nil {
+		// Stored up to v1.8.0, which searched for the text of any pattern.
+		matches = func(message string) bool { return strings.Contains(message, filterPattern) }
+	}
+	var matched []InputLogEvent
+	for _, e := range events {
+		if matches(e.Message) {
+			matched = append(matched, e)
+		}
+	}
+	return matched
+}
+
+// putCloudWatchMetric counts each matching event, as AWS does.
+func (p *Provider) putCloudWatchMetric(namespace, metricName, metricValue string, count int) {
 	url := fmt.Sprintf("http://localhost:%d/", p.serverPort)
+	datum := map[string]any{
+		"MetricName": metricName,
+		"Value":      metricValue,
+		"Unit":       "Count",
+	}
 	payload := map[string]any{
-		"Namespace": namespace,
-		"MetricData": []any{
-			map[string]any{
-				"MetricName": metricName,
-				"Value":      metricValue,
-				"Unit":       "Count",
-			},
-		},
+		"Namespace":  namespace,
+		"MetricData": slices.Repeat([]any{datum}, count),
 	}
 	body, _ := json.Marshal(payload)
 	req, err := http.NewRequest("POST", url, bytes.NewReader(body))
@@ -657,13 +765,7 @@ func (p *Provider) dispatchSubscriptionFilters(logGroupName, streamName string, 
 		return
 	}
 	for _, f := range filters {
-		// Collect matching events.
-		var matchedEvents []InputLogEvent
-		for _, e := range events {
-			if f.FilterPattern == "" || strings.Contains(e.Message, f.FilterPattern) {
-				matchedEvents = append(matchedEvents, e)
-			}
-		}
+		matchedEvents := matchingEvents(f.FilterPattern, events)
 		if len(matchedEvents) == 0 {
 			continue
 		}
@@ -735,9 +837,21 @@ func eventsToMap(events []LogEvent) []map[string]any {
 			"timestamp":     e.Timestamp,
 			"message":       e.Message,
 			"ingestionTime": e.IngestionTime,
+			"eventId":       fmt.Sprintf("%056d", e.ID),
 		})
 	}
 	return list
+}
+
+// storeError answers with the AWS error for a missing or existing resource.
+func storeError(err error) (*plugin.Response, error) {
+	switch {
+	case errors.Is(err, ErrLogGroupNotFound), errors.Is(err, ErrLogStreamNotFound):
+		return cwlError("ResourceNotFoundException", err.Error(), http.StatusBadRequest), nil
+	case errors.Is(err, ErrLogGroupExists), errors.Is(err, ErrLogStreamExists):
+		return cwlError("ResourceAlreadyExistsException", err.Error(), http.StatusBadRequest), nil
+	}
+	return nil, err
 }
 
 func cwlError(code, message string, status int) *plugin.Response {

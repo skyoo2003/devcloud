@@ -3,9 +3,9 @@
 package lambda
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -27,12 +27,15 @@ const (
 	lambdaAPIPrefix  = "/2015-03-31/functions"
 	lambdaTagsPrefix = "/2017-03-31/tags/"
 	lambdaESMPrefix  = "/2015-03-31/event-source-mappings"
+
+	reportBatchItemFailures = "ReportBatchItemFailures"
 )
 
 // LambdaProvider implements plugin.ServicePlugin for the Lambda REST-JSON protocol.
 type LambdaProvider struct {
 	store        *LambdaStore
 	runtime      FunctionInvoker
+	serverPort   int
 	poller       *EventSourcePoller
 	cancel       context.CancelFunc
 	ctx          context.Context
@@ -79,6 +82,7 @@ func (p *LambdaProvider) Init(cfg plugin.PluginConfig) error {
 			serverPort = int(port)
 		}
 	}
+	p.serverPort = serverPort
 	p.runtime = NewRuntime(serverPort)
 	p.ctx, p.cancel = context.WithCancel(context.Background())
 	p.startAsyncInvocations(p.ctx)
@@ -309,7 +313,12 @@ func (p *LambdaProvider) HandleRequest(_ context.Context, _ string, req *http.Re
 
 		// DELETE /2015-03-31/functions/{name}  ->  DeleteFunction
 		case req.Method == http.MethodDelete && !strings.Contains(sub, "/"):
-			return p.deleteFunction(sub)
+			return p.deleteFunction(sub, req.URL.Query().Get("Qualifier"))
+
+		// GET /2015-03-31/functions/{name}/configuration  ->  GetFunctionConfiguration
+		case req.Method == http.MethodGet && strings.HasSuffix(sub, "/configuration"):
+			name := strings.TrimSuffix(sub, "/configuration")
+			return p.getFunctionConfiguration(name, req.URL.Query().Get("Qualifier"))
 
 		// PUT /2015-03-31/functions/{name}/configuration  ->  UpdateFunctionConfiguration
 		case req.Method == http.MethodPut && strings.HasSuffix(sub, "/configuration"):
@@ -358,18 +367,16 @@ func (p *LambdaProvider) ListResources(_ context.Context) ([]plugin.Resource, er
 
 // createFunctionRequest is the JSON body sent by boto3 for CreateFunction.
 type createFunctionRequest struct {
-	Architectures []string `json:"Architectures"`
-	FunctionName  string   `json:"FunctionName"`
-	Runtime       string   `json:"Runtime"`
-	Handler       string   `json:"Handler"`
-	Role          string   `json:"Role"`
-	Code          struct {
-		ZipFile string `json:"ZipFile"` // base64-encoded
-	} `json:"Code"`
-	Description string               `json:"Description"`
-	Timeout     int                  `json:"Timeout"`
-	MemorySize  int                  `json:"MemorySize"`
-	Environment *functionEnvironment `json:"Environment"`
+	Architectures []string             `json:"Architectures"`
+	FunctionName  string               `json:"FunctionName"`
+	Runtime       string               `json:"Runtime"`
+	Handler       string               `json:"Handler"`
+	Role          string               `json:"Role"`
+	Code          codeSource           `json:"Code"`
+	Description   string               `json:"Description"`
+	Timeout       int                  `json:"Timeout"`
+	MemorySize    int                  `json:"MemorySize"`
+	Environment   *functionEnvironment `json:"Environment"`
 }
 
 func (p *LambdaProvider) createFunction(req *http.Request) (*plugin.Response, error) {
@@ -390,13 +397,12 @@ func (p *LambdaProvider) createFunction(req *http.Request) (*plugin.Response, er
 	if reason := runtimeRejection(body.Runtime, false); reason != "" {
 		return lambdaError("InvalidParameterValueException", reason, http.StatusBadRequest), nil
 	}
-	// Decode the zip bytes from base64.
+	// DevCloud manages container image functions but does not store their image.
 	var codeZip []byte
-	if body.Code.ZipFile != "" {
-		var err error
-		codeZip, err = base64.StdEncoding.DecodeString(body.Code.ZipFile)
-		if err != nil {
-			return lambdaError("InvalidParameterValueException", "Code.ZipFile must be base64-encoded", http.StatusBadRequest), nil
+	if body.Code.ImageUri == "" {
+		var refused *plugin.Response
+		if codeZip, refused = p.readCode(req.Context(), body.Code); refused != nil {
+			return refused, nil
 		}
 	}
 
@@ -468,12 +474,35 @@ func (p *LambdaProvider) getFunctionQualified(name, qualifier string) (*plugin.R
 	})
 }
 
-func (p *LambdaProvider) deleteFunction(name string) (*plugin.Response, error) {
-	err := p.store.DeleteFunction(defaultAccountID, name)
+func (p *LambdaProvider) getFunctionConfiguration(name, qualifier string) (*plugin.Response, error) {
+	f, err := p.store.ResolveFunction(defaultAccountID, name, qualifier)
 	if err != nil {
-		if errors.Is(err, ErrFunctionNotFound) {
-			return notFoundError(name), nil
-		}
+		return invocationError(err, name), nil
+	}
+	return jsonResp(http.StatusOK, withState(functionConfig(f), f.Runtime))
+}
+
+func (p *LambdaProvider) deleteFunction(reference, qualifier string) (*plugin.Response, error) {
+	name, version, err := parseFunctionReference(reference, qualifier)
+	if err != nil {
+		return invocationError(err, reference), nil
+	}
+	switch {
+	case version == "":
+		err = p.store.DeleteFunction(defaultAccountID, name)
+	case version == "$LATEST":
+		return lambdaError("InvalidParameterValueException", "$LATEST version cannot be deleted without deleting the function.", http.StatusBadRequest), nil
+	case version[0] < '0' || version[0] > '9':
+		return lambdaError("InvalidParameterValueException", "Deletion of aliases is not currently supported.", http.StatusBadRequest), nil
+	default:
+		err = p.store.DeleteVersion(defaultAccountID, name, version)
+	}
+	switch {
+	case errors.Is(err, ErrFunctionNotFound), errors.Is(err, ErrVersionNotFound):
+		return notFoundError(reference), nil
+	case errors.Is(err, ErrVersionInUse):
+		return lambdaError("ResourceConflictException", err.Error(), http.StatusConflict), nil
+	case err != nil:
 		return nil, err
 	}
 	return &plugin.Response{StatusCode: http.StatusNoContent}, nil
@@ -520,23 +549,37 @@ func (p *LambdaProvider) updateFunctionConfiguration(name string, req *http.Requ
 
 func (p *LambdaProvider) updateFunctionCode(name string, req *http.Request) (*plugin.Response, error) {
 	var body struct {
-		ZipFile string `json:"ZipFile"`
+		codeSource
+		DryRun bool `json:"DryRun"`
 	}
 	if err := decodeJSON(req, &body); err != nil {
 		return lambdaError("InvalidParameterValueException", "invalid request body", http.StatusBadRequest), nil
 	}
 
-	codeZip, err := base64.StdEncoding.DecodeString(body.ZipFile)
-	if err != nil {
-		return lambdaError("InvalidParameterValueException", "ZipFile must be base64-encoded", http.StatusBadRequest), nil
-	}
-
-	updated, err := p.store.UpdateFunctionCode(defaultAccountID, name, codeZip)
+	updated, err := p.store.GetFunction(defaultAccountID, name)
 	if err != nil {
 		if errors.Is(err, ErrFunctionNotFound) {
 			return notFoundError(name), nil
 		}
 		return nil, err
+	}
+	var codeZip []byte
+	if body.ImageUri == "" {
+		var refused *plugin.Response
+		if codeZip, refused = p.readCode(req.Context(), body.codeSource); refused != nil {
+			return refused, nil
+		}
+	} else if updated.Runtime != "" { // Only image functions have no runtime.
+		return lambdaError("InvalidParameterValueException", "Please do not provide ImageUri when updating a function with packageType Zip.", http.StatusBadRequest), nil
+	}
+	if !body.DryRun {
+		updated, err = p.store.UpdateFunctionCode(defaultAccountID, name, codeZip)
+		if err != nil {
+			if errors.Is(err, ErrFunctionNotFound) {
+				return notFoundError(name), nil
+			}
+			return nil, err
+		}
 	}
 
 	return jsonResp(http.StatusOK, withState(functionConfig(updated), updated.Runtime))
@@ -670,9 +713,15 @@ func (p *LambdaProvider) createEventSourceMapping(req *http.Request) (*plugin.Re
 		BatchSize        int    `json:"BatchSize"`
 		Enabled          *bool  `json:"Enabled"`
 		StartingPosition string `json:"StartingPosition"`
+
+		FunctionResponseTypes []string `json:"FunctionResponseTypes"`
 	}
 	if err := decodeJSON(req, &body); err != nil {
 		return lambdaError("InvalidParameterValueException", "invalid request body", http.StatusBadRequest), nil
+	}
+	report, err := reportsBatchItemFailures(body.FunctionResponseTypes)
+	if err != nil {
+		return lambdaError("InvalidParameterValueException", err.Error(), http.StatusBadRequest), nil
 	}
 	enabled := true
 	if body.Enabled != nil {
@@ -698,6 +747,8 @@ func (p *LambdaProvider) createEventSourceMapping(req *http.Request) (*plugin.Re
 		Enabled:          enabled && (!isDynamoDBStreamArn(body.EventSourceArn) || body.StartingPosition != "LATEST"),
 		AccountID:        defaultAccountID,
 		StartingPosition: body.StartingPosition,
+
+		ReportBatchItemFailures: report,
 	}
 	if err := p.store.CreateEventSourceMapping(m); err != nil {
 		return nil, err
@@ -711,7 +762,7 @@ func (p *LambdaProvider) createEventSourceMapping(req *http.Request) (*plugin.Re
 			_ = p.store.DeleteEventSourceMapping(m.UUID)
 			return lambdaError("ServiceException", err.Error(), 503), nil
 		}
-		restored, err := p.store.UpdateEventSourceMapping(m.UUID, 0, &enabled)
+		restored, err := p.store.UpdateEventSourceMapping(m.UUID, 0, &enabled, nil)
 		if err != nil {
 			return nil, err
 		}
@@ -735,11 +786,21 @@ func (p *LambdaProvider) updateEventSourceMapping(uuid string, req *http.Request
 	var body struct {
 		BatchSize int   `json:"BatchSize"`
 		Enabled   *bool `json:"Enabled"`
+
+		FunctionResponseTypes []string `json:"FunctionResponseTypes"`
 	}
 	if err := decodeJSON(req, &body); err != nil {
 		return lambdaError("InvalidParameterValueException", "invalid request body", http.StatusBadRequest), nil
 	}
-	m, err := p.store.UpdateEventSourceMapping(uuid, body.BatchSize, body.Enabled)
+	var report *bool
+	if body.FunctionResponseTypes != nil {
+		on, err := reportsBatchItemFailures(body.FunctionResponseTypes)
+		if err != nil {
+			return lambdaError("InvalidParameterValueException", err.Error(), http.StatusBadRequest), nil
+		}
+		report = &on
+	}
+	m, err := p.store.UpdateEventSourceMapping(uuid, body.BatchSize, body.Enabled, report)
 	if err != nil {
 		if errors.Is(err, ErrMappingNotFound) {
 			return lambdaError("ResourceNotFoundException", "Event source mapping not found", http.StatusNotFound), nil
@@ -776,7 +837,22 @@ func (p *LambdaProvider) listEventSourceMappings(req *http.Request) (*plugin.Res
 	return jsonResp(http.StatusOK, map[string]any{"EventSourceMappings": items})
 }
 
+// reportsBatchItemFailures reports whether a FunctionResponseTypes list holds
+// its only valid value.
+func reportsBatchItemFailures(types []string) (bool, error) {
+	for _, t := range types {
+		if t != reportBatchItemFailures {
+			return false, fmt.Errorf("value %q at 'functionResponseTypes' must be %s", t, reportBatchItemFailures)
+		}
+	}
+	return len(types) > 0, nil
+}
+
 func esmResponse(m *EventSourceMapping) map[string]any {
+	responseTypes := []string{}
+	if m.ReportBatchItemFailures {
+		responseTypes = append(responseTypes, reportBatchItemFailures)
+	}
 	return map[string]any{
 		"UUID":           m.UUID,
 		"FunctionArn":    functionARN(m.FunctionName),
@@ -784,6 +860,8 @@ func esmResponse(m *EventSourceMapping) map[string]any {
 		"BatchSize":      m.BatchSize,
 		"State":          m.State,
 		"LastModified":   m.CreatedAt.Unix(),
+
+		"FunctionResponseTypes": responseTypes,
 	}
 }
 
@@ -839,6 +917,11 @@ func (p *LambdaProvider) addPermission(functionName string, req *http.Request) (
 		AccountID:    defaultAccountID,
 	}
 	if err := p.store.AddPermission(perm); err != nil {
+		if errors.Is(err, ErrPermissionAlreadyExists) {
+			return lambdaError("ResourceConflictException",
+				fmt.Sprintf("The statement id (%s) provided already exists. Please provide a new statement id, or remove the existing statement.", body.StatementId),
+				http.StatusConflict), nil
+		}
 		return nil, err
 	}
 	return jsonResp(http.StatusCreated, map[string]any{"Statement": body.StatementId})
@@ -922,7 +1005,7 @@ func functionConfig(f *FunctionInfo) map[string]any {
 		"MemorySize":    f.MemorySize,
 		"Environment":   map[string]any{"Variables": environmentVariables(f.Environment)},
 		"LastModified":  f.LastModified.UTC().Format("2006-01-02T15:04:05.000+0000"),
-		"Version":       "$LATEST",
+		"Version":       cmp.Or(f.Version, "$LATEST"),
 		"PackageType":   "Zip",
 		"Architectures": []string{f.Architecture},
 	}

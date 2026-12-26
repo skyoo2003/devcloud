@@ -3,8 +3,12 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
+	"encoding/xml"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -30,7 +34,6 @@ func TestGateway_Integration(t *testing.T) {
 	// but serve it through httptest.NewServer so we exercise the real stack.
 	router := NewServiceRouter(reg, nil)
 	handler := ChainMiddleware(router,
-		ErrorRecoveryMiddleware,
 		CORSMiddleware,
 		RequestIDMiddleware,
 		RequestLoggerMiddleware,
@@ -238,5 +241,136 @@ func TestGateway_KeepsDoubleSlashesInS3Keys(t *testing.T) {
 		p.path = ""
 		gw.server.Handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "http://localhost"+target, nil))
 		assert.Equal(t, want, p.path, target)
+	}
+}
+
+type panicPlugin struct {
+	stubPlugin
+	value any
+}
+
+func (p *panicPlugin) Provider() string {
+	return map[string]string{"blob": "azure", "gcs": "gcp"}[p.serviceID]
+}
+
+func (p *panicPlugin) HandleRequest(context.Context, string, *http.Request) (*plugin.Response, error) {
+	panic(p.value)
+}
+
+func newPanicGateway(t *testing.T, value any, logs *admin.LogCollector, services ...string) http.Handler {
+	t.Helper()
+	reg := plugin.NewRegistry()
+	for _, id := range services {
+		reg.Register(id, func() plugin.ServicePlugin { return &panicPlugin{stubPlugin{serviceID: id}, value} })
+		_, err := reg.Init(id, plugin.PluginConfig{})
+		require.NoError(t, err)
+	}
+	return New(0, reg, http.NotFoundHandler(), logs, nil).server.Handler
+}
+
+func TestGateway_PanicIsLoggedAndAnswered(t *testing.T) {
+	const message = `bad "x" <y>`
+	var log bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&log, nil)))
+	defer slog.SetDefault(previous)
+
+	logs := admin.NewLogCollector(10)
+	handler := newPanicGateway(t, message, logs, "s3", "dynamodb", "sqs", "lambda", "blob", "gcs")
+
+	signed := func(service string) string {
+		return "AWS4-HMAC-SHA256 Credential=AKIA/20130524/us-east-1/" + service + "/aws4_request, Signature=abc"
+	}
+	parseXML := func(body []byte) (string, error) {
+		var got struct {
+			Bare  string `xml:"Message"`
+			Query string `xml:"Error>Message"`
+		}
+		err := xml.Unmarshal(body, &got)
+		return got.Bare + got.Query, err
+	}
+	parseJSON := func(body []byte) (string, error) {
+		var got struct {
+			Message string `json:"message"`
+			Error   struct {
+				Message string `json:"message"`
+			} `json:"error"`
+		}
+		err := json.Unmarshal(body, &got)
+		return got.Message + got.Error.Message, err
+	}
+	for _, c := range []struct {
+		name, method, path, body string
+		header                   map[string]string
+		parse                    func([]byte) (string, error)
+	}{
+		{"s3", "PUT", "/b/k", "x", nil, parseXML},
+		{"json", "POST", "/", "{}", map[string]string{"X-Amz-Target": "DynamoDB_20120810.GetItem", "Content-Type": "application/x-amz-json-1.0"}, parseJSON},
+		{"query", "POST", "/", "Action=ListQueues", map[string]string{"Content-Type": "application/x-www-form-urlencoded", "Authorization": signed("sqs")}, parseXML},
+		{"rest-json", "GET", "/2015-03-31/functions", "", map[string]string{"Authorization": signed("lambda")}, parseJSON},
+		{"azure", "GET", "/devstoreaccount1/c/b", "", nil, parseXML},
+		{"gcp", "GET", "/storage/v1/b", "", nil, parseJSON},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			log.Reset()
+			req := httptest.NewRequest(c.method, c.path, strings.NewReader(c.body))
+			for k, v := range c.header {
+				req.Header.Set(k, v)
+			}
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+
+			assert.Equal(t, http.StatusInternalServerError, rec.Code)
+			got, err := c.parse(rec.Body.Bytes())
+			require.NoError(t, err, rec.Body.String())
+			assert.Equal(t, message, got)
+
+			entries := map[string]map[string]any{}
+			for dec := json.NewDecoder(&log); dec.More(); {
+				var entry map[string]any
+				require.NoError(t, dec.Decode(&entry))
+				entries[entry["msg"].(string)] = entry
+			}
+			require.Contains(t, entries, "panic")
+			assert.Equal(t, message, entries["panic"]["error"])
+			assert.Equal(t, c.method, entries["panic"]["method"])
+			assert.Equal(t, c.path, entries["panic"]["path"])
+			assert.Contains(t, entries["panic"]["stack"], "panicPlugin")
+			require.Contains(t, entries, "request")
+			assert.EqualValues(t, http.StatusInternalServerError, entries["request"]["status"])
+			require.NotEmpty(t, logs.Recent(1))
+			assert.Equal(t, c.path, logs.Recent(1)[0].Path)
+			assert.Equal(t, http.StatusInternalServerError, logs.Recent(1)[0].Status)
+		})
+	}
+}
+
+func TestGateway_AbortHandlerPanicReachesTheServer(t *testing.T) {
+	handler := newPanicGateway(t, http.ErrAbortHandler, nil, "s3")
+	assert.PanicsWithValue(t, http.ErrAbortHandler, func() {
+		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/b/k", nil))
+	})
+}
+
+func TestGateway_LogsTheServiceThatAnswered(t *testing.T) {
+	logs := admin.NewLogCollector(10)
+	reg := newRegistryWithStub("s3", &plugin.Response{StatusCode: http.StatusOK})
+	gw := New(0, reg, http.NotFoundHandler(), logs, nil)
+
+	for _, c := range []struct {
+		path, target, want string
+		status             int
+	}{
+		{"/my-bucket/key", "", "s3", http.StatusOK},
+		{"/", "DynamoDB_20120810.ListTables", "dynamodb", http.StatusBadRequest}, // not registered here
+	} {
+		req := httptest.NewRequest(http.MethodPost, c.path, strings.NewReader("{}"))
+		if c.target != "" {
+			req.Header.Set("X-Amz-Target", c.target)
+		}
+		gw.server.Handler.ServeHTTP(httptest.NewRecorder(), req)
+		got := logs.Recent(1)[0]
+		assert.Equal(t, c.want, got.Service)
+		assert.Equal(t, c.status, got.Status)
 	}
 }
