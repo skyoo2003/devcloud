@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
@@ -237,10 +238,81 @@ func (p *Provider) deleteParameter(params map[string]any) (*plugin.Response, err
 	return jsonResp(http.StatusOK, map[string]any{})
 }
 
-func (p *Provider) describeParameters(_ map[string]any) (*plugin.Response, error) {
+// filterParameters keeps the parameters that match one filter. A filter it does
+// not know is an error: ignoring it would return parameters nobody asked for.
+func (p *Provider) filterParameters(list []Parameter, filter map[string]any) ([]Parameter, *plugin.Response, error) {
+	key, _ := filter["Key"].(string)
+	option, _ := filter["Option"].(string)
+	var values []string
+	raw, _ := filter["Values"].([]any)
+	for _, v := range raw {
+		value, _ := v.(string)
+		values = append(values, value)
+	}
+	tagKey, isTag := strings.CutPrefix(key, "tag:")
+	if !isTag && key != "Name" && key != "Path" && key != "Type" {
+		return nil, ssmError("InvalidFilterKey", "The filter key "+key+" is not supported", http.StatusBadRequest), nil
+	}
+
+	var match func(have, want string) bool
+	switch {
+	case key == "Path" && option == "Recursive":
+		match = func(have, want string) bool { return strings.HasPrefix(have, strings.TrimSuffix(want, "/")+"/") }
+	case key == "Path" && (option == "" || option == "OneLevel"):
+		match = func(have, want string) bool {
+			rest, ok := strings.CutPrefix(have, strings.TrimSuffix(want, "/")+"/")
+			return ok && !strings.Contains(rest, "/")
+		}
+	case option == "" || option == "Equals":
+		match = func(have, want string) bool { return have == want }
+	case option == "BeginsWith" && (key == "Name" || key == "Type"):
+		match = strings.HasPrefix
+	case option == "Contains" && key == "Name":
+		match = strings.Contains
+	default:
+		return nil, ssmError("InvalidFilterOption", "The filter option "+option+" is not valid for "+key, http.StatusBadRequest), nil
+	}
+
+	var kept []Parameter
+	for _, param := range list {
+		have, present := param.Name, true
+		switch {
+		case key == "Type":
+			have = param.Type
+		case isTag:
+			tags, err := p.store.ListTags(param.Name, defaultAccountID)
+			if err != nil {
+				return nil, nil, err
+			}
+			i := slices.IndexFunc(tags, func(t Tag) bool { return t.Key == tagKey })
+			if present = i >= 0; present {
+				have = tags[i].Value
+			}
+		}
+		matches := func(want string) bool { return match(have, want) }
+		if present && (isTag && len(values) == 0 || slices.ContainsFunc(values, matches)) {
+			kept = append(kept, param)
+		}
+	}
+	return kept, nil, nil
+}
+
+func (p *Provider) describeParameters(params map[string]any) (*plugin.Response, error) {
 	paramList, err := p.store.DescribeParameters(defaultAccountID)
 	if err != nil {
 		return nil, err
+	}
+	// Filters is the older form of ParameterFilters, without an Option.
+	for _, field := range []string{"ParameterFilters", "Filters"} {
+		filters, _ := params[field].([]any)
+		for _, raw := range filters {
+			filter, _ := raw.(map[string]any)
+			var invalid *plugin.Response
+			paramList, invalid, err = p.filterParameters(paramList, filter)
+			if invalid != nil || err != nil {
+				return invalid, err
+			}
+		}
 	}
 	list := make([]map[string]any, 0, len(paramList))
 	for _, param := range paramList {

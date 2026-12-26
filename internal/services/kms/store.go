@@ -70,6 +70,7 @@ var migrations = []sqlite.Migration{
 			PRIMARY KEY (key_id, policy_name, account_id)
 		);
 	`},
+	{Version: 4, SQL: `ALTER TABLE keys ADD COLUMN rotation_enabled INTEGER NOT NULL DEFAULT 0;`},
 }
 
 type Key struct {
@@ -217,6 +218,19 @@ func (s *KMSStore) ListAliases(accountID string) ([]Alias, error) {
 func (s *KMSStore) UpdateKeyState(keyID, state string) error {
 	_, err := s.store.DB().Exec(`UPDATE keys SET key_state = ? WHERE key_id = ?`, state, keyID)
 	return err
+}
+
+// SetKeyRotation turns the automatic rotation setting on or off.
+func (s *KMSStore) SetKeyRotation(keyID string, enabled bool) error {
+	_, err := s.store.DB().Exec(`UPDATE keys SET rotation_enabled = ? WHERE key_id = ?`, enabled, keyID)
+	return err
+}
+
+// KeyRotation reports the automatic rotation setting.
+func (s *KMSStore) KeyRotation(keyID string) (bool, error) {
+	var enabled bool
+	err := s.store.DB().QueryRow(`SELECT rotation_enabled FROM keys WHERE key_id = ?`, keyID).Scan(&enabled)
+	return enabled, err
 }
 
 // Encrypt encrypts plaintext using AES-256-GCM with the key's material.

@@ -8,9 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/skyoo2003/devcloud/internal/plugin"
-	"io"
 	"io/fs"
-	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -20,14 +18,7 @@ import (
 
 type directoryBucketConfig struct{ Zone, Region string }
 
-func parseDirectoryBucketConfig(bucket string, req *http.Request) (*directoryBucketConfig, error) {
-	if req.Body == nil {
-		return nil, nil
-	}
-	body, err := io.ReadAll(io.LimitReader(req.Body, 1024*1024+1))
-	if err != nil {
-		return nil, err
-	}
+func parseDirectoryBucketConfig(bucket string, body []byte) (*directoryBucketConfig, error) {
 	if len(body) == 0 {
 		return nil, nil
 	}
@@ -39,7 +30,7 @@ func parseDirectoryBucketConfig(bucket string, req *http.Request) (*directoryBuc
 		Location struct{ Type, Name string }
 		Bucket   struct{ Type, DataRedundancy string }
 	}
-	if err = xml.Unmarshal(body, &config); err != nil {
+	if err := xml.Unmarshal(body, &config); err != nil {
 		return nil, s3Error("MalformedXML", 400, "malformed bucket configuration")
 	}
 	if config.Location.Type == "LocalZone" || config.Bucket.DataRedundancy == "SingleLocalZone" {

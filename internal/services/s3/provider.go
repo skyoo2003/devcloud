@@ -178,6 +178,10 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 		}
 	}
 
+	if name := bucketConfigName(q); name != "" && bucket != "" && key == "" {
+		return p.handleBucketConfig(bucket, name, req)
+	}
+
 	switch req.Method {
 	case http.MethodGet:
 		if bucket == "" {
@@ -311,6 +315,10 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 			}
 			if _, ok := q["tagging"]; ok {
 				return p.deleteBucketTagging(ctx, bucket)
+			}
+			// Deleting an unknown setting must never delete the bucket.
+			if _, unhandled := unhandledSubresource(q); unhandled {
+				return nil, plugin.ErrUnhandledOp
 			}
 			return p.deleteBucket(ctx, bucket)
 		}
@@ -665,7 +673,11 @@ func (p *S3Provider) listBuckets(_ context.Context) (*plugin.Response, error) {
 }
 
 func (p *S3Provider) createBucket(_ context.Context, bucket string, req *http.Request) (*plugin.Response, error) {
-	config, err := parseDirectoryBucketConfig(bucket, req)
+	body, err := io.ReadAll(io.LimitReader(req.Body, 1024*1024+1))
+	if err != nil {
+		return nil, err
+	}
+	config, err := parseDirectoryBucketConfig(bucket, body)
 	if err != nil {
 		return responseForS3Error(err)
 	}
@@ -688,6 +700,21 @@ func (p *S3Provider) createBucket(_ context.Context, bucket string, req *http.Re
 	}
 	if err := p.fileStore.CreateBucketDir(defaultAccountID, bucket); err != nil {
 		return nil, err
+	}
+	if len(body) > 0 {
+		var create struct {
+			Tags []tagXML `xml:"Tags>Tag"`
+		}
+		if err := xml.Unmarshal(body, &create); err != nil {
+			return nil, err
+		}
+		tags := make(map[string]string, len(create.Tags))
+		for _, tag := range create.Tags {
+			tags[tag.Key] = tag.Value
+		}
+		if err := p.metaStore.PutBucketTags(bucket, defaultAccountID, tags); err != nil {
+			return nil, err
+		}
 	}
 	return &plugin.Response{StatusCode: http.StatusOK}, nil
 }

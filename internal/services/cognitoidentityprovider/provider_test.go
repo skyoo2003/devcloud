@@ -794,3 +794,16 @@ func TestMFAConfig(t *testing.T) {
 	require.NoError(t, json.Unmarshal(resp.Body, &mfaOut))
 	assert.Equal(t, "ON", mfaOut["MfaConfiguration"])
 }
+
+func TestDeleteUserPool_HonoursDeletionProtection(t *testing.T) {
+	p := newTestProvider(t)
+	var out struct{ UserPool map[string]any }
+	created := cognitoReq(t, p, "CreateUserPool", map[string]any{"PoolName": "p", "DeletionProtection": "ACTIVE"})
+	require.NoError(t, json.Unmarshal(created.Body, &out))
+	id := out.UserPool["Id"]
+	assert.Equal(t, "ACTIVE", out.UserPool["DeletionProtection"])
+
+	assert.Equal(t, 400, cognitoReq(t, p, "DeleteUserPool", map[string]any{"UserPoolId": id}).StatusCode)
+	cognitoReq(t, p, "UpdateUserPool", map[string]any{"UserPoolId": id, "DeletionProtection": "INACTIVE"})
+	assert.Equal(t, 200, cognitoReq(t, p, "DeleteUserPool", map[string]any{"UserPoolId": id}).StatusCode)
+}

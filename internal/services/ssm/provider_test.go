@@ -117,6 +117,33 @@ func TestSSM_DescribeParameters(t *testing.T) {
 	assert.Equal(t, "/desc/p1", params[0].(map[string]any)["Name"])
 }
 
+func TestSSM_DescribeParametersAppliesFilters(t *testing.T) {
+	p := newTestProvider(t)
+	call(t, p, "PutParameter", `{"Name":"/app/a","Value":"v","Type":"String","Tags":[{"Key":"env","Value":"dev"}]}`)
+	call(t, p, "PutParameter", `{"Name":"/app/a/b","Value":"v","Type":"SecureString"}`)
+	call(t, p, "PutParameter", `{"Name":"/other","Value":"v","Type":"String"}`)
+
+	for filters, want := range map[string][]string{
+		`{"ParameterFilters":[{"Key":"Name","Values":["/app/a"]}]}`:                                               {"/app/a"},
+		`{"ParameterFilters":[{"Key":"Name","Option":"BeginsWith","Values":["/app"]}]}`:                           {"/app/a", "/app/a/b"},
+		`{"ParameterFilters":[{"Key":"Path","Values":["/app"]}]}`:                                                 {"/app/a"},
+		`{"ParameterFilters":[{"Key":"Path","Option":"Recursive","Values":["/app"]}]}`:                            {"/app/a", "/app/a/b"},
+		`{"ParameterFilters":[{"Key":"tag:env","Values":["dev"]}]}`:                                               {"/app/a"},
+		`{"ParameterFilters":[{"Key":"Type","Values":["String"]},{"Key":"Name","Values":["/other","/app/a/b"]}]}`: {"/other"},
+		`{"Filters":[{"Key":"Type","Values":["SecureString"]}]}`:                                                  {"/app/a/b"},
+		`{"ParameterFilters":[{"Key":"Name","Values":["/none"]}]}`:                                                {},
+	} {
+		got := []string{}
+		for _, param := range parseJSON(t, call(t, p, "DescribeParameters", filters))["Parameters"].([]any) {
+			got = append(got, param.(map[string]any)["Name"].(string))
+		}
+		assert.ElementsMatch(t, want, got, filters)
+	}
+
+	resp := call(t, p, "DescribeParameters", `{"ParameterFilters":[{"Key":"Tier","Values":["Standard"]}]}`)
+	assert.Equal(t, 400, resp.StatusCode)
+}
+
 func TestSSM_AddRemoveTags(t *testing.T) {
 	p := newTestProvider(t)
 	call(t, p, "PutParameter", `{"Name":"/tagged/p","Value":"v","Type":"String"}`)

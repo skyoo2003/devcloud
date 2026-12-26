@@ -217,6 +217,25 @@ func (s *SecretStore) DeleteSecret(nameOrARN string) error {
 	return nil
 }
 
+// PurgeSecret removes a secret with its versions and tags at once.
+func (s *SecretStore) PurgeSecret(arn string) error {
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	for _, stmt := range []string{
+		`DELETE FROM secret_versions WHERE secret_arn = ?`,
+		`DELETE FROM secret_tags WHERE secret_arn = ?`,
+		`DELETE FROM secrets WHERE arn = ?`,
+	} {
+		if _, err := tx.Exec(stmt, arn); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
 func (s *SecretStore) PutSecretValue(nameOrARN, secretString string, secretBinary []byte) (*SecretVersion, error) {
 	sec, err := s.GetSecret(nameOrARN)
 	if err != nil {

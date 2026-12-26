@@ -11,7 +11,7 @@ M (Map), and the SS / NS / BS sets.
 
 ## Supported APIs
 
-These 29 operations are `hand-verified`, implemented by the provider, not by
+These 31 operations are `hand-verified`, implemented by the provider, not by
 the [CRUD engine](../crud-engine.md). Everything else DynamoDB models is served
 at a lower tier or not at all; [fidelity-manifest.md](../fidelity-manifest.md)
 is the per-operation answer.
@@ -29,6 +29,7 @@ is the per-operation answer.
 | BatchGetItem / BatchWriteItem | Multi-item reads and writes; reads honour `ProjectionExpression` |
 | TransactGetItems / TransactWriteItems | Transactional reads and writes; reads honour `ProjectionExpression` |
 | UpdateTimeToLive / DescribeTimeToLive | Store and read back a table's TTL configuration |
+| DescribeContinuousBackups / UpdateContinuousBackups | Point-in-time recovery setting (stored only) |
 | TagResource / UntagResource / ListTagsOfResource | Manage table tags |
 
 Writes to a table created with `StreamEnabled` are published to the

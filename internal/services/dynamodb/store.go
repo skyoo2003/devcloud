@@ -38,6 +38,15 @@ type IndexDef struct {
 	IndexName      string   `json:"IndexName"`
 	KeySchema      []KeyDef `json:"KeySchema"`
 	ProjectionType string   `json:"ProjectionType"` // ALL, KEYS_ONLY, INCLUDE
+
+	NonKeyAttributes []string   `json:"NonKeyAttributes,omitempty"`
+	Throughput       Throughput `json:"Throughput,omitzero"`
+}
+
+// Throughput is provisioned capacity. DevCloud reports it and does not enforce it.
+type Throughput struct {
+	ReadCapacityUnits  int64 `json:"ReadCapacityUnits"`
+	WriteCapacityUnits int64 `json:"WriteCapacityUnits"`
 }
 
 // TTLConfig stores TTL configuration for a table.
@@ -66,6 +75,10 @@ type TableInfo struct {
 	StreamSpec             StreamSpec `json:"StreamSpecification,omitempty"`
 	LatestStreamArn        string     `json:"LatestStreamArn,omitempty"`
 	LatestStreamLabel      string     `json:"LatestStreamLabel,omitempty"`
+
+	Throughput          Throughput `json:"Throughput,omitzero"`
+	DeletionProtection  bool       `json:"DeletionProtection,omitempty"`
+	PointInTimeRecovery bool       `json:"PointInTimeRecovery,omitempty"`
 }
 
 // AttributeValue mirrors the DynamoDB AttributeValue union type. omitzero, unlike

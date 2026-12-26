@@ -21,7 +21,7 @@ func newTestStore(t *testing.T) *IAMStore {
 func TestIAMStore_CreateAndListUsers(t *testing.T) {
 	store := newTestStore(t)
 
-	user, err := store.CreateUser("123456789012", "alice")
+	user, err := store.CreateUser("123456789012", "/", "alice")
 	require.NoError(t, err)
 	assert.Equal(t, "alice", user.UserName)
 	assert.Equal(t, "123456789012", user.AccountID)
@@ -38,10 +38,10 @@ func TestIAMStore_CreateAndListUsers(t *testing.T) {
 func TestIAMStore_CreateDuplicateUser(t *testing.T) {
 	store := newTestStore(t)
 
-	_, err := store.CreateUser("123456789012", "alice")
+	_, err := store.CreateUser("123456789012", "/", "alice")
 	require.NoError(t, err)
 
-	_, err = store.CreateUser("123456789012", "alice")
+	_, err = store.CreateUser("123456789012", "/", "alice")
 	assert.ErrorIs(t, err, ErrUserAlreadyExists)
 }
 
@@ -49,7 +49,7 @@ func TestIAMStore_CreateAndListRoles(t *testing.T) {
 	store := newTestStore(t)
 
 	policy := `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}`
-	role, err := store.CreateRole("123456789012", "my-role", policy)
+	role, err := store.CreateRole("123456789012", "/", Role{RoleName: "my-role", AssumeRolePolicyDocument: policy})
 	require.NoError(t, err)
 	assert.Equal(t, "my-role", role.RoleName)
 	assert.Equal(t, "123456789012", role.AccountID)
@@ -65,7 +65,7 @@ func TestIAMStore_AttachRolePolicy(t *testing.T) {
 	store := newTestStore(t)
 
 	policy := `{"Version":"2012-10-17","Statement":[]}`
-	_, err := store.CreateRole("123456789012", "my-role", policy)
+	_, err := store.CreateRole("123456789012", "/", Role{RoleName: "my-role", AssumeRolePolicyDocument: policy})
 	require.NoError(t, err)
 
 	err = store.AttachRolePolicy("123456789012", "my-role", "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess")
@@ -75,7 +75,7 @@ func TestIAMStore_AttachRolePolicy(t *testing.T) {
 func TestIAMStore_CreateAccessKey(t *testing.T) {
 	store := newTestStore(t)
 
-	_, err := store.CreateUser("123456789012", "bob")
+	_, err := store.CreateUser("123456789012", "/", "bob")
 	require.NoError(t, err)
 
 	key, err := store.CreateAccessKey("123456789012", "bob")
@@ -193,7 +193,7 @@ func TestIAMStore_InstanceProfileRoundtrip(t *testing.T) {
 	store := newTestStore(t)
 	acct := "123456789012"
 
-	ip, err := store.CreateInstanceProfile(acct, "myip")
+	ip, err := store.CreateInstanceProfile(acct, "/", "myip")
 	require.NoError(t, err)
 	assert.Equal(t, "myip", ip.ProfileName)
 	assert.NotEmpty(t, ip.ProfileID)
@@ -222,9 +222,9 @@ func TestIAMStore_InstanceProfileRoundtrip(t *testing.T) {
 
 func TestIAMStore_CreateDuplicateInstanceProfile(t *testing.T) {
 	store := newTestStore(t)
-	_, err := store.CreateInstanceProfile("123456789012", "dip")
+	_, err := store.CreateInstanceProfile("123456789012", "/", "dip")
 	require.NoError(t, err)
-	_, err = store.CreateInstanceProfile("123456789012", "dip")
+	_, err = store.CreateInstanceProfile("123456789012", "/", "dip")
 	assert.ErrorIs(t, err, ErrInstanceProfileAlreadyExists)
 }
 
@@ -234,7 +234,7 @@ func TestIAMStore_AccessKeyManagement(t *testing.T) {
 	store := newTestStore(t)
 	acct := "123456789012"
 
-	_, err := store.CreateUser(acct, "akuser")
+	_, err := store.CreateUser(acct, "/", "akuser")
 	require.NoError(t, err)
 
 	key, err := store.CreateAccessKey(acct, "akuser")

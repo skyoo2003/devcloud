@@ -4,6 +4,7 @@
 package cognitoidentityprovider
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/base64"
@@ -364,6 +365,8 @@ func poolToMap(pool *UserPool) map[string]any {
 		"SchemaAttributes": schemaAttrs,
 		"CreationDate":     pool.CreatedAt,
 		"LastModifiedDate": pool.UpdatedAt,
+
+		"DeletionProtection": pool.DeletionProtection,
 	}
 }
 
@@ -452,6 +455,8 @@ func (p *Provider) createUserPool(req *http.Request) (*plugin.Response, error) {
 		Policies  map[string]any `json:"Policies"`
 		MFAConfig string         `json:"MfaConfiguration"`
 		Schema    []any          `json:"Schema"`
+
+		DeletionProtection string `json:"DeletionProtection"`
 	}
 	if err := json.NewDecoder(req.Body).Decode(&in); err != nil {
 		return shared.JSONError("InvalidParameterException", "failed to parse request", http.StatusBadRequest), nil
@@ -474,6 +479,8 @@ func (p *Provider) createUserPool(req *http.Request) (*plugin.Response, error) {
 		SchemaAttrs: marshalJSON(in.Schema),
 		CreatedAt:   now(),
 		UpdatedAt:   now(),
+
+		DeletionProtection: cmp.Or(in.DeletionProtection, "INACTIVE"),
 	}
 	if err := p.store.CreateUserPool(pool); err != nil {
 		return nil, err
@@ -515,6 +522,8 @@ func (p *Provider) updateUserPool(req *http.Request) (*plugin.Response, error) {
 		UserPoolId string         `json:"UserPoolId"`
 		Policies   map[string]any `json:"Policies"`
 		MFAConfig  string         `json:"MfaConfiguration"`
+
+		DeletionProtection string `json:"DeletionProtection"`
 	}
 	if err := json.NewDecoder(req.Body).Decode(&in); err != nil {
 		return shared.JSONError("InvalidParameterException", "failed to parse request", http.StatusBadRequest), nil
@@ -532,6 +541,7 @@ func (p *Provider) updateUserPool(req *http.Request) (*plugin.Response, error) {
 	if in.MFAConfig != "" {
 		pool.MFAConfig = in.MFAConfig
 	}
+	pool.DeletionProtection = cmp.Or(in.DeletionProtection, pool.DeletionProtection)
 	pool.UpdatedAt = now()
 	if err := p.store.UpdateUserPool(pool); err != nil {
 		return nil, err
@@ -545,6 +555,9 @@ func (p *Provider) deleteUserPool(req *http.Request) (*plugin.Response, error) {
 	}
 	if err := json.NewDecoder(req.Body).Decode(&in); err != nil {
 		return shared.JSONError("InvalidParameterException", "failed to parse request", http.StatusBadRequest), nil
+	}
+	if pool, err := p.store.GetUserPool(in.UserPoolId); err == nil && pool.DeletionProtection == "ACTIVE" {
+		return shared.JSONError("InvalidParameterException", "The user pool cannot be deleted because deletion protection is activated. Deletion protection must be inactivated first.", http.StatusBadRequest), nil
 	}
 	if err := p.store.DeleteUserPool(in.UserPoolId); err != nil {
 		if err == ErrPoolNotFound {

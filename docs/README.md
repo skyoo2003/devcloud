@@ -16,6 +16,7 @@
 | [Coverage](coverage.md) | 472 registered / 469 serving, routing and depth targets and their guarantees |
 | [Compatibility Policy](compatibility-policy.md) | Stability guarantees across 1.x releases and boundary definitions |
 | [Fidelity Manifest](fidelity-manifest.md) | Per-operation tiers and reliability classifications |
+| [Terraform](terraform.md) | Resources that CI applies, re-plans and destroys, and the provider settings |
 | [CRUD Engine](crud-engine.md) | Generic fallback engine behavior and operational limits |
 | [Services Matrix](services-matrix.md) | Depth by service group, cross-service wiring, and wire protocols |
 | [Demand](demand.md) | Evaluated cloud services and demand measurement methodology |

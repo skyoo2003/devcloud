@@ -212,14 +212,15 @@ func (s *Store) migrate(migrations []Migration) error {
 		return fmt.Errorf("create schema_version: %w", err)
 	}
 
-	var current int
-	row := s.db.QueryRow(`SELECT COALESCE(MAX(version), 0) FROM schema_version`)
-	if err := row.Scan(&current); err != nil {
-		return fmt.Errorf("read schema version: %w", err)
-	}
-
+	// Each version is looked up on its own. The highest one says nothing about
+	// the others: shared.TagMigrations is version 1000 in every store that has it.
 	for _, m := range migrations {
-		if m.Version <= current {
+		var applied bool
+		row := s.db.QueryRow(`SELECT EXISTS (SELECT 1 FROM schema_version WHERE version = ?)`, m.Version)
+		if err := row.Scan(&applied); err != nil {
+			return fmt.Errorf("read schema version: %w", err)
+		}
+		if applied {
 			continue
 		}
 		if err := s.apply(m); err != nil {

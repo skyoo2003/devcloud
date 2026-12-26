@@ -69,8 +69,7 @@ The service is not registered, so nothing routed it. Confirm with
 see [coverage.md](coverage.md#service-not-supported).
 
 **Terraform apply succeeds but the next plan shows drift**
-Some services return defaults real AWS does not echo back, and vice versa. This is
-a known gap. Use `ignore_changes` on the affected attributes, pin DevCloud and the
+CI checks this for the [supported resources](terraform.md) only. For others, use `ignore_changes` on the affected attributes, pin DevCloud and the
 AWS provider together, or file a bug with the exact resource and attributes.
 
 ## Lambda
