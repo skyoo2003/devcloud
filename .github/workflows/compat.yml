@@ -61,3 +61,28 @@ jobs:
         env:
           DEVCLOUD_BIN: dist/devcloud
           DEVCLOUD_LAMBDA_RUNTIME_TESTS: "1"
+
+  evaluation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: aws/aws-emulator-evaluation-suite
+          ref: f50b34c641b6bf6672ece25e44e6ac269475d276
+          path: suite
+      - uses: actions/setup-go@v7
+        with:
+          go-version: "1.26"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build devcloud binary
+        run: CGO_ENABLED=0 go build -o dist/devcloud ./cmd/devcloud
+      - name: Install the evaluation suite
+        run: |
+          pip install uv
+          uv sync --project suite --frozen
+      - name: Compare DevCloud with AWS
+        run: uv run --project suite --frozen python test/evaluation/run.py suite dist/devcloud
