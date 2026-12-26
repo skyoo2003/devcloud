@@ -225,3 +225,48 @@ def test_user_metadata_is_limited_to_2_kb(s3_client):
             getattr(s3_client, operation)(**too_large, **extra)
         assert exc.value.response["Error"]["Code"] == "MetadataTooLarge"
     assert s3_client.list_objects_v2(Bucket=bucket)["KeyCount"] == 1
+
+
+def test_unsupported_object_subresources_keep_the_object(s3_client):
+    bucket, key = "subresource-bucket", "k"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key=key, Body=b"data")
+    retention = {"Mode": "GOVERNANCE", "RetainUntilDate": "2030-01-01"}
+    encryption = {"SSEKMS": {"KMSKeyArn": "arn:aws:kms:us-east-1:000000000000:key/x"}}
+    for operation, kwargs, code in (
+        ("put_object_acl", {"ACL": "private"}, "InvalidRequest"),
+        ("put_object_legal_hold", {"LegalHold": {"Status": "ON"}}, "InvalidRequest"),
+        ("put_object_retention", {"Retention": retention}, "InvalidRequest"),
+        (
+            "update_object_encryption",
+            {"ObjectEncryption": encryption},
+            "InvalidRequest",
+        ),
+        ("get_object_acl", {}, "InvalidRequest"),
+        ("get_object_attributes", {"ObjectAttributes": ["ETag"]}, "InvalidRequest"),
+        ("get_object_legal_hold", {}, "InvalidRequest"),
+        ("get_object_retention", {}, "InvalidRequest"),
+        ("get_object_torrent", {}, "InvalidRequest"),
+        ("get_object", {"VersionId": "v1"}, "InvalidArgument"),
+        ("delete_object", {"VersionId": "v1"}, "InvalidArgument"),
+    ):
+        with pytest.raises(ClientError) as exc:
+            getattr(s3_client, operation)(Bucket=bucket, Key=key, **kwargs)
+        assert exc.value.response["Error"]["Code"] == code, operation
+        assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == b"data"
+
+    deleted = s3_client.delete_objects(
+        Bucket=bucket, Delete={"Objects": [{"Key": key, "VersionId": "v1"}]}
+    )
+    assert deleted["Errors"][0]["Code"] == "InvalidArgument"
+    assert "Deleted" not in deleted
+    s3_client.head_object(Bucket=bucket, Key=key)
+
+
+def test_presigned_listing_lists_the_bucket(s3_client):
+    bucket = "presigned-list-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="k", Body=b"x")
+    url = s3_client.generate_presigned_url("list_objects_v2", Params={"Bucket": bucket})
+    with urllib.request.urlopen(url) as response:
+        assert b"<Key>k</Key>" in response.read()

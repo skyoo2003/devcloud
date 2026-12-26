@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 refuses object sub-resources it lacks, such as `?acl`, `?retention` and `?legal-hold`. Before, `PutObjectAcl` and similar calls replaced the object and reported success.'
+custom:
+  Issue: "0"

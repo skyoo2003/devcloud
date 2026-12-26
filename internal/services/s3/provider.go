@@ -182,6 +182,11 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 	if name := bucketConfigName(q); name != "" && bucket != "" && key == "" {
 		return p.handleBucketConfig(bucket, name, req)
 	}
+	if key != "" {
+		if err := checkObjectParams(req.Method, q); err != nil {
+			return responseForS3Error(err)
+		}
+	}
 
 	switch req.Method {
 	case http.MethodGet:
@@ -242,8 +247,8 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 		if _, ok := q["tagging"]; ok {
 			return p.getObjectTagging(ctx, bucket, key)
 		}
-		if uploadID := q.Get("uploadId"); uploadID != "" {
-			return p.listParts(ctx, bucket, key, uploadID)
+		if q.Has("uploadId") {
+			return p.listParts(ctx, bucket, key, q.Get("uploadId"))
 		}
 		return p.readObject(ctx, bucket, key, req)
 
@@ -292,7 +297,7 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 		if _, hasCopy := req.Header[http.CanonicalHeaderKey("X-Amz-Copy-Source")]; q.Get("x-id") == "UploadPartCopy" || hasCopy && (hasPart || hasUpload) {
 			return p.uploadPartCopy(ctx, bucket, key, q.Get("uploadId"), q.Get("partNumber"), req)
 		}
-		if hasPart {
+		if hasPart || hasUpload {
 			partNumberStr := q.Get("partNumber")
 			uploadID := q.Get("uploadId")
 			return p.uploadPart(ctx, bucket, key, uploadID, partNumberStr, req)
@@ -327,8 +332,8 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 		if _, ok := q["tagging"]; ok {
 			return p.deleteObjectTagging(ctx, bucket, key)
 		}
-		if uploadID := q.Get("uploadId"); uploadID != "" {
-			return p.abortMultipartUpload(ctx, bucket, key, uploadID)
+		if q.Has("uploadId") {
+			return p.abortMultipartUpload(ctx, bucket, key, q.Get("uploadId"))
 		}
 		return p.deleteObject(ctx, bucket, key)
 
@@ -355,6 +360,8 @@ func (p *S3Provider) handleRequestLocked(ctx context.Context, _ string, req *htt
 			if _, ok := q["delete"]; ok {
 				return p.deleteObjects(ctx, bucket, req)
 			}
+			// Not MethodNotAllowed: the gateway hands that to the CRUD engine.
+			return xmlError("InvalidRequest", "POST on an object needs a sub-resource", http.StatusBadRequest), nil
 		}
 		if bucket != "" && key == "" {
 			if _, ok := q["delete"]; ok {
@@ -509,16 +516,26 @@ type deleteObjectsRequest struct {
 }
 
 type deleteObjectEntry struct {
-	Key string `xml:"Key"`
+	Key       string  `xml:"Key"`
+	VersionID *string `xml:"VersionId"`
 }
 
 type deleteObjectsResult struct {
 	XMLName xml.Name           `xml:"DeleteResult"`
 	Deleted []deletedObjectXML `xml:"Deleted"`
+	Errors  []deleteErrorXML   `xml:"Error"`
 }
 
 type deletedObjectXML struct {
-	Key string `xml:"Key"`
+	Key       string  `xml:"Key"`
+	VersionID *string `xml:"VersionId"`
+}
+
+type deleteErrorXML struct {
+	Key       string  `xml:"Key"`
+	VersionID *string `xml:"VersionId"`
+	Code      string  `xml:"Code"`
+	Message   string  `xml:"Message"`
 }
 
 // Tagging XML structs
@@ -566,10 +583,6 @@ var listObjectsParams = map[string]bool{
 	"list-type":   true, // ListObjectsV2
 	"start-after": true, "continuation-token": true, "fetch-owner": true,
 	"expected-bucket-owner": true, "optional-object-attributes": true,
-	// Not a parameter of either listing, but every SDK appends it to a
-	// presigned URL, and dropping the request on it would break every
-	// presigned listing.
-	"x-id": true,
 }
 
 // unhandledSubresource reports the first query parameter that is neither a
@@ -581,7 +594,7 @@ var listObjectsParams = map[string]bool{
 func unhandledSubresource(q url.Values) (string, bool) {
 	names := make([]string, 0, len(q))
 	for name := range q {
-		if !listObjectsParams[name] {
+		if !listObjectsParams[name] && !isRequestParam(name) {
 			names = append(names, name)
 		}
 	}
@@ -1322,6 +1335,10 @@ func (p *S3Provider) deleteObjects(_ context.Context, bucket string, req *http.R
 
 	result := deleteObjectsResult{}
 	for _, obj := range delReq.Objects {
+		if obj.VersionID != nil && checkVersionID(*obj.VersionID) != nil {
+			result.Errors = append(result.Errors, deleteErrorXML{obj.Key, obj.VersionID, "InvalidArgument", invalidVersion})
+			continue
+		}
 		if err := p.removeObject(bucket, obj.Key); err != nil && !errors.Is(err, ErrObjectNotFound) {
 			return nil, err
 		}
