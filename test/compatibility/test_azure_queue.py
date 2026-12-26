@@ -91,3 +91,31 @@ def test_azure_queue_lifecycle(queue_endpoint):
         f"{queue_endpoint}/{queue_name}?comp=metadata", headers=headers
     )
     assert resp_deleted.status_code == 404
+
+
+def test_azure_queue_update_and_receipts(queue_endpoint):
+    headers = {"x-ms-version": "2023-11-03"}
+    messages = f"{queue_endpoint}/test-queue-receipts/messages"
+    requests.put(f"{queue_endpoint}/test-queue-receipts", headers=headers)
+    text = "<QueueMessage><MessageText>{}</MessageText></QueueMessage>"
+
+    def receive(options=""):
+        response = requests.get(messages + options, headers=headers)
+        return ET.fromstring(response.text).find("QueueMessage")
+
+    requests.post(messages, headers=headers, data=text.format("one"))
+    assert receive("?peekonly=true").find("PopReceipt") is None
+    got = receive()
+    message = f"{messages}/{got.find('MessageId').text}"
+    options = {"popreceipt": got.find("PopReceipt").text, "visibilitytimeout": 0}
+    updated = requests.put(
+        message, headers=headers, params=options, data=text.format("two")
+    )
+    assert updated.status_code == 204
+    assert receive("?peekonly=true").find("MessageText").text == "two"
+
+    stale = requests.delete(message, headers=headers, params=options)
+    assert stale.headers["x-ms-error-code"] == "PopReceiptMismatch"
+    options["popreceipt"] = updated.headers["x-ms-popreceipt"]
+    deleted = requests.delete(message, headers=headers, params=options)
+    assert deleted.status_code == 204

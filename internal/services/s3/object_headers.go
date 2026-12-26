@@ -3,8 +3,12 @@
 package s3
 
 import (
+	"bytes"
+	"crypto/md5"
 	"database/sql/driver"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -16,6 +20,7 @@ import (
 const (
 	metaPrefix         = "x-amz-meta-"
 	redirectHeader     = "x-amz-website-redirect-location"
+	taggingHeader      = "x-amz-tagging"
 	defaultContentType = "binary/octet-stream"
 	maxUserMetadata    = 2048
 )
@@ -71,6 +76,41 @@ func headersFromRequest(header http.Header) (objectHeaders, error) {
 		return nil, s3Error("MetadataTooLarge", http.StatusBadRequest, "Your metadata headers exceed the maximum allowed metadata size")
 	}
 	return result, nil
+}
+
+// tagsFromHeader reads the tags of an upload, which are in URL query form.
+func tagsFromHeader(value string) (map[string]string, error) {
+	query, err := url.ParseQuery(value)
+	tags := make(map[string]string, len(query))
+	for name, values := range query {
+		if len(values) != 1 {
+			err = errors.New("duplicate tag")
+		}
+		tags[name] = values[0]
+	}
+	if err != nil {
+		return nil, s3Error("InvalidArgument", http.StatusBadRequest, "The header 'x-amz-tagging' shall be encoded as UTF-8 then URLEncoded URL query parameters without tag name duplicates.")
+	}
+	if len(tags) > 10 {
+		return nil, s3Error("BadRequest", http.StatusBadRequest, "Object tags cannot be greater than 10")
+	}
+	return tags, nil
+}
+
+// checkContentMD5 compares the body with the Content-MD5 header, if there is one.
+func checkContentMD5(header http.Header, body []byte) error {
+	value := header.Get("Content-Md5")
+	if value == "" {
+		return nil
+	}
+	want, err := base64.StdEncoding.DecodeString(value)
+	if err != nil || len(want) != md5.Size {
+		return s3Error("InvalidDigest", http.StatusBadRequest, "The Content-MD5 you specified was invalid.")
+	}
+	if got := md5.Sum(body); !bytes.Equal(got[:], want) {
+		return s3Error("BadDigest", http.StatusBadRequest, "The Content-MD5 you specified did not match what we received.")
+	}
+	return nil
 }
 
 // overrideHeaders applies the response-* parameters of a read, which presigned

@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -18,6 +19,7 @@ import (
 	"github.com/skyoo2003/devcloud/internal/auth"
 	generated "github.com/skyoo2003/devcloud/internal/generated/azurequeue"
 	"github.com/skyoo2003/devcloud/internal/plugin"
+	"github.com/skyoo2003/devcloud/internal/shared/httproute"
 )
 
 type Provider struct {
@@ -139,6 +141,16 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 		op, params = generated.MatchOperation(req.Method, req.URL.Path)
 	}
 
+	if op == "CreateQueue" && req.URL.Query().Get("comp") != "" {
+		return p.errorReply(req, http.StatusBadRequest, "UnsupportedQueryParameter", "DevCloud does not support this value of the comp query parameter."), nil
+	}
+	if op == "" && req.Method == http.MethodPut {
+		var ok bool
+		if params, ok = httproute.MatchURI("/{queue}/messages/{messageid}", uri); ok {
+			op = "UpdateMessage"
+		}
+	}
+
 	switch op {
 	case "ListQueues":
 		return p.handleListQueues(req, account)
@@ -158,6 +170,8 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 		return p.handleGetMessages(req, account, params["queue"], true)
 	case "DeleteMessage":
 		return p.handleDeleteMessage(req, account, params["queue"], params["messageid"])
+	case "UpdateMessage":
+		return p.handleUpdateMessage(req, account, params["queue"], params["messageid"])
 	case "ClearMessages":
 		return p.handleClearMessages(req, account, params["queue"])
 	default:
@@ -202,6 +216,9 @@ func (p *Provider) handleCreateQueue(req *http.Request, account, queue string) (
 	if err != nil {
 		if errors.Is(err, ErrQueueAlreadyExists) {
 			return p.reply(req, http.StatusNoContent, nil, nil), nil
+		}
+		if errors.Is(err, ErrMetadataMismatch) {
+			return p.errorReply(req, http.StatusConflict, "QueueAlreadyExists", "The specified queue already exists."), nil
 		}
 		if errors.Is(err, ErrInvalidQueueName) {
 			return p.errorReply(req, http.StatusBadRequest, "InvalidResourceName", "invalid queue name"), nil
@@ -255,13 +272,32 @@ type XMLPutMessageRequest struct {
 }
 
 type XMLMessageResponse struct {
-	MessageID       string `xml:"MessageId"`
-	InsertionTime   string `xml:"InsertionTime"`
-	ExpirationTime  string `xml:"ExpirationTime"`
-	PopReceipt      string `xml:"PopReceipt"`
-	TimeNextVisible string `xml:"TimeNextVisible"`
-	DequeueCount    int    `xml:"DequeueCount,omitempty"`
-	MessageText     string `xml:"MessageText,omitempty"`
+	MessageID       string  `xml:"MessageId"`
+	InsertionTime   string  `xml:"InsertionTime"`
+	ExpirationTime  string  `xml:"ExpirationTime"`
+	PopReceipt      string  `xml:"PopReceipt,omitempty"`
+	TimeNextVisible string  `xml:"TimeNextVisible,omitempty"`
+	DequeueCount    *int    `xml:"DequeueCount"`
+	MessageText     *string `xml:"MessageText"`
+}
+
+const maxVisibilityTimeout = 7 * 24 * 60 * 60 // seconds
+
+// intQuery reads a query parameter that must be in a range.
+func intQuery(req *http.Request, name string, byDefault, lowest, highest int) (int, error) {
+	v := req.URL.Query().Get(name)
+	if v == "" {
+		return byDefault, nil
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n < lowest || n > highest {
+		return 0, fmt.Errorf("the value of %s must be a number from %d to %d", name, lowest, highest)
+	}
+	return n, nil
+}
+
+func (p *Provider) rangeError(req *http.Request, err error) (*plugin.Response, error) {
+	return p.errorReply(req, http.StatusBadRequest, "OutOfRangeQueryParameterValue", err.Error()), nil
 }
 
 type XMLQueueMessagesList struct {
@@ -279,8 +315,18 @@ func (p *Provider) handlePutMessage(req *http.Request, account, queue string) (*
 		return p.errorReply(req, http.StatusBadRequest, "InvalidXmlDocument", "invalid message XML"), nil
 	}
 
-	visTimeoutSec, _ := strconv.Atoi(req.URL.Query().Get("visibilitytimeout"))
-	ttlSec, _ := strconv.Atoi(req.URL.Query().Get("messagettl"))
+	ttlSec, err := intQuery(req, "messagettl", 7*24*60*60, -1, math.MaxInt32)
+	if err != nil || ttlSec == 0 {
+		return p.rangeError(req, errors.New("messagettl must be a positive number, or -1 for a message that does not expire"))
+	}
+	latest := maxVisibilityTimeout
+	if ttlSec > 0 {
+		latest = min(latest, ttlSec-1)
+	}
+	visTimeoutSec, err := intQuery(req, "visibilitytimeout", 0, 0, latest)
+	if err != nil {
+		return p.rangeError(req, err)
+	}
 
 	msg, err := p.store.PutMessage(account, queue, putReq.Text, time.Duration(visTimeoutSec)*time.Second, time.Duration(ttlSec)*time.Second)
 	if err != nil {
@@ -305,25 +351,20 @@ func (p *Provider) handlePutMessage(req *http.Request, account, queue string) (*
 }
 
 func (p *Provider) handleGetMessages(req *http.Request, account, queue string, peek bool) (*plugin.Response, error) {
-	numMessages := 1
-	if n := req.URL.Query().Get("numofmessages"); n != "" {
-		if parsed, err := strconv.Atoi(n); err == nil && parsed > 0 {
-			numMessages = parsed
-		}
+	numMessages, err := intQuery(req, "numofmessages", 1, 1, 32)
+	if err != nil {
+		return p.rangeError(req, err)
 	}
-	visTimeout := 30 * time.Second
-	if vt := req.URL.Query().Get("visibilitytimeout"); vt != "" {
-		if parsed, err := strconv.Atoi(vt); err == nil && parsed >= 0 {
-			visTimeout = time.Duration(parsed) * time.Second
-		}
+	visTimeout, err := intQuery(req, "visibilitytimeout", 30, 1, maxVisibilityTimeout)
+	if err != nil {
+		return p.rangeError(req, err)
 	}
 
-	var msgs []*QueueMessage
-	var err error
+	var msgs []QueueMessage
 	if peek {
 		msgs, err = p.store.PeekMessages(account, queue, numMessages)
 	} else {
-		msgs, err = p.store.GetMessages(account, queue, numMessages, visTimeout)
+		msgs, err = p.store.GetMessages(account, queue, numMessages, time.Duration(visTimeout)*time.Second)
 	}
 	if err != nil {
 		if errors.Is(err, ErrQueueNotFound) {
@@ -334,15 +375,18 @@ func (p *Provider) handleGetMessages(req *http.Request, account, queue string, p
 
 	var resMsgs []XMLMessageResponse
 	for _, m := range msgs {
-		resMsgs = append(resMsgs, XMLMessageResponse{
-			MessageID:       m.ID,
-			InsertionTime:   m.InsertionTime.Format(http.TimeFormat),
-			ExpirationTime:  m.ExpirationTime.Format(http.TimeFormat),
-			PopReceipt:      m.PopReceipt,
-			TimeNextVisible: m.TimeNextVisible.Format(http.TimeFormat),
-			DequeueCount:    m.DequeueCount,
-			MessageText:     m.Text,
-		})
+		res := XMLMessageResponse{
+			MessageID:      m.ID,
+			InsertionTime:  m.InsertionTime.Format(http.TimeFormat),
+			ExpirationTime: m.ExpirationTime.Format(http.TimeFormat),
+			DequeueCount:   &m.DequeueCount,
+			MessageText:    &m.Text,
+		}
+		if !peek { // a peek does not allow the client to delete the message
+			res.PopReceipt = m.PopReceipt
+			res.TimeNextVisible = m.TimeNextVisible.Format(http.TimeFormat)
+		}
+		resMsgs = append(resMsgs, res)
 	}
 
 	result := XMLQueueMessagesList{Messages: resMsgs}
@@ -353,20 +397,57 @@ func (p *Provider) handleGetMessages(req *http.Request, account, queue string, p
 
 func (p *Provider) handleDeleteMessage(req *http.Request, account, queue, messageID string) (*plugin.Response, error) {
 	popReceipt := req.URL.Query().Get("popreceipt")
-	err := p.store.DeleteMessage(account, queue, messageID, popReceipt)
-	if err != nil {
-		if errors.Is(err, ErrQueueNotFound) {
-			return p.errorReply(req, http.StatusNotFound, "QueueNotFound", "queue not found"), nil
-		}
-		if errors.Is(err, ErrMessageNotFound) {
-			return p.errorReply(req, http.StatusNotFound, "MessageNotFound", "message not found"), nil
-		}
-		if errors.Is(err, ErrPopReceiptMismatch) {
-			return p.errorReply(req, http.StatusBadRequest, "PopReceiptMismatch", "pop receipt mismatch"), nil
-		}
-		return p.errorReply(req, http.StatusInternalServerError, "InternalError", err.Error()), nil
+	if popReceipt == "" {
+		return p.errorReply(req, http.StatusBadRequest, "MissingRequiredQueryParameter", "The query parameter popreceipt is required."), nil
+	}
+	if err := p.store.DeleteMessage(account, queue, messageID, popReceipt); err != nil {
+		return p.messageError(req, err), nil
 	}
 	return p.reply(req, http.StatusNoContent, nil, nil), nil
+}
+
+func (p *Provider) handleUpdateMessage(req *http.Request, account, queue, messageID string) (*plugin.Response, error) {
+	query := req.URL.Query()
+	if query.Get("popreceipt") == "" || query.Get("visibilitytimeout") == "" {
+		return p.errorReply(req, http.StatusBadRequest, "MissingRequiredQueryParameter", "The query parameters popreceipt and visibilitytimeout are required."), nil
+	}
+	visTimeout, err := intQuery(req, "visibilitytimeout", 0, 0, maxVisibilityTimeout)
+	if err != nil {
+		return p.rangeError(req, err)
+	}
+	body, err := io.ReadAll(req.Body)
+	if err != nil {
+		return p.errorReply(req, http.StatusBadRequest, "InvalidXmlDocument", "failed to read body"), nil
+	}
+	var text *string // without a body the message keeps its text
+	if len(body) > 0 {
+		var update XMLPutMessageRequest
+		if err := xml.Unmarshal(body, &update); err != nil {
+			return p.errorReply(req, http.StatusBadRequest, "InvalidXmlDocument", "invalid message XML"), nil
+		}
+		text = &update.Text
+	}
+	msg, err := p.store.UpdateMessage(account, queue, messageID, query.Get("popreceipt"), text, time.Duration(visTimeout)*time.Second)
+	if err != nil {
+		return p.messageError(req, err), nil
+	}
+	return p.reply(req, http.StatusNoContent, map[string]string{
+		"x-ms-popreceipt":        msg.PopReceipt,
+		"x-ms-time-next-visible": msg.TimeNextVisible.Format(http.TimeFormat),
+	}, nil), nil
+}
+
+func (p *Provider) messageError(req *http.Request, err error) *plugin.Response {
+	if errors.Is(err, ErrQueueNotFound) {
+		return p.errorReply(req, http.StatusNotFound, "QueueNotFound", "queue not found")
+	}
+	if errors.Is(err, ErrMessageNotFound) {
+		return p.errorReply(req, http.StatusNotFound, "MessageNotFound", "message not found")
+	}
+	if errors.Is(err, ErrPopReceiptMismatch) {
+		return p.errorReply(req, http.StatusBadRequest, "PopReceiptMismatch", "pop receipt mismatch")
+	}
+	return p.errorReply(req, http.StatusInternalServerError, "InternalError", err.Error())
 }
 
 func (p *Provider) handleClearMessages(req *http.Request, account, queue string) (*plugin.Response, error) {
