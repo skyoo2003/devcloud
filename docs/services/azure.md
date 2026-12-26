@@ -6,7 +6,7 @@ DevCloud provides local emulation for Microsoft Azure services on port 4747, cov
 
 | Service | Identifier | Local limits and backend |
 |---|---|---|
-| Blob Storage | `blob` | Filesystem-backed FileStore under `data/blob`. Supports container CRUD, BlockBlob CRUD, staged chunk uploads (`PutBlock`, `PutBlockList`), listing, and byte-range downloads. |
+| Blob Storage | `blob` | Filesystem-backed FileStore under `data/blob`. Supports container CRUD, block blobs, append blobs, staged chunk uploads (`PutBlock`, `PutBlockList`), copies within the account, conditional headers, paged listing, and byte-range downloads. Page blobs, access tiers, leases, snapshots, versions and tags are not supported: those calls return `400 UnsupportedQueryParameter` or `400 UnsupportedHeader` and leave the blob as it is. An access tier or tags sent as headers of an upload are ignored. |
 | Queue Storage | `azurequeue` | In-memory message store with optional file persistence under `data/azurequeue`. Supports queue lifecycle, `PutMessage`, `GetMessages` with visibility timeouts, `PeekMessages`, and `DeleteMessage` with pop receipts. |
 | Table Storage | `azuretable` | SQLite-backed OData JSON table and entity engine under `data/azuretable`. Supports table CRUD, entity insert/replace/merge/delete, PartitionKey/RowKey indexing, and queries. |
 | Cosmos DB | `cosmosdb` | SQLite-backed NoSQL document store under `data/cosmos`. Supports database CRUD, collection CRUD with partition keys, document CRUD, and system attributes (`_rid`, `_etag`, `_ts`). |
@@ -22,15 +22,21 @@ DevCloud provides local emulation for Microsoft Azure services on port 4747, cov
 | Containers | `CreateContainer` | `PUT /{container}?restype=container` | Returns `201 Created` or `409 ContainerAlreadyExists` |
 | Containers | `DeleteContainer` | `DELETE /{container}?restype=container` | Returns `202 Accepted` or `404 ContainerNotFound` |
 | Containers | `GetContainerProperties` | `GET /{container}?restype=container` | Returns lease state and metadata headers |
-| Containers | `ListContainers` | `GET /?comp=list` | Returns XML `EnumerationResults` listing all containers |
-| Blobs | `PutBlob` | `PUT /{container}/{blob}` | Creates or replaces a BlockBlob; supports preconditions (`If-None-Match`, `If-Match`) and computes MD5 |
+| Containers | `ListContainers` | `GET /?comp=list` | Returns XML `EnumerationResults`; supports `prefix`, `maxresults` and `marker` |
+| Blobs | `PutBlob` | `PUT /{container}/{blob}` | Creates or replaces a block blob, or creates an empty append blob (`x-ms-blob-type: AppendBlob`); stores the `x-ms-blob-content-*` and `x-ms-blob-cache-control` headers |
+| Blobs | `CopyBlob` | `PUT /{container}/{blob}` with `x-ms-copy-source` | Copies a blob that this DevCloud stores in the same account; returns `202` with `x-ms-copy-status: success` |
+| Blobs | `AppendBlock` | `PUT /{container}/{blob}?comp=appendblock` | Adds data to an append blob; supports `x-ms-blob-condition-appendpos` and `x-ms-blob-condition-maxsize` |
 | Blobs | `PutBlock` | `PUT /{container}/{blob}?comp=block&blockid={id}` | Stages an uncommitted block for chunked blob uploads |
 | Blobs | `PutBlockList` | `PUT /{container}/{blob}?comp=blocklist` | Commits staged blocks in sequence to materialize a BlockBlob |
 | Blobs | `SetBlobMetadata` | `PUT /{container}/{blob}?comp=metadata` | Updates user-defined `x-ms-meta-*` headers |
+| Blobs | `SetBlobProperties` | `PUT /{container}/{blob}?comp=properties` | Replaces the content headers of the blob |
+| Blobs | `GetBlobMetadata` | `GET /{container}/{blob}?comp=metadata` | Returns the `x-ms-meta-*` headers without the content |
 | Blobs | `GetBlob` | `GET /{container}/{blob}` | Downloads blob content; supports `Range` and `x-ms-range` requests |
-| Blobs | `GetBlobProperties` | `HEAD /{container}/{blob}` | Returns headers (`x-ms-blob-type: BlockBlob`, size, ETag, Content-MD5) |
+| Blobs | `GetBlobProperties` | `HEAD /{container}/{blob}` | Returns headers (`x-ms-blob-type`, size, ETag, Content-MD5) |
 | Blobs | `DeleteBlob` | `DELETE /{container}/{blob}` | Permanently removes the blob |
-| Blobs | `ListBlobs` | `GET /{container}?restype=container&comp=list` | Returns XML `EnumerationResults` listing blobs in the container |
+| Blobs | `ListBlobs` | `GET /{container}?restype=container&comp=list` | Returns XML `EnumerationResults` listing blobs in the container; supports `prefix`, `delimiter`, `maxresults` and `marker` |
+
+Blob reads, writes, copies and deletes honour `If-Match`, `If-None-Match`, `If-Modified-Since` and `If-Unmodified-Since`. `CopyBlob` also honours the `x-ms-source-if-*` headers.
 
 ### Queue Storage (`azurequeue`)
 

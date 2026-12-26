@@ -2937,10 +2937,13 @@ var Services = map[string]Service{
 		"UpdatePricingRule":                            TierAutoCRUD,
 	}},
 	"blob": {Protocol: "rest-xml", ModelBacked: true, EngineWired: true, Operations: map[string]Tier{
+		"AppendBlock":            TierHandVerified,
+		"CopyBlob":               TierHandVerified,
 		"CreateContainer":        TierHandVerified,
 		"DeleteBlob":             TierHandVerified,
 		"DeleteContainer":        TierHandVerified,
 		"GetBlob":                TierHandVerified,
+		"GetBlobMetadata":        TierHandVerified,
 		"GetBlobProperties":      TierHandVerified,
 		"GetContainerProperties": TierHandVerified,
 		"ListBlobs":              TierHandVerified,
@@ -2949,6 +2952,7 @@ var Services = map[string]Service{
 		"PutBlock":               TierHandVerified,
 		"PutBlockList":           TierHandVerified,
 		"SetBlobMetadata":        TierHandVerified,
+		"SetBlobProperties":      TierHandVerified,
 	}},
 	"braket": {Protocol: "rest-json", ModelBacked: true, EngineWired: true, Operations: map[string]Tier{
 		"CancelJob":            TierAutoCRUD,

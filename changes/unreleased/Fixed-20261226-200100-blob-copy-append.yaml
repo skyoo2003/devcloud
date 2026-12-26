@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Azure Blob copies blobs within the account, sets blob properties and appends to append blobs. Before, these calls emptied or replaced the blob.'
+custom:
+  Issue: "0"

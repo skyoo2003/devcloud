@@ -1,9 +1,17 @@
+from azure.core import MatchConditions
 from azure.core.exceptions import (
     HttpResponseError,
     ResourceExistsError,
+    ResourceModifiedError,
     ResourceNotFoundError,
 )
-from azure.storage.blob import BlobBlock, BlobServiceClient
+from azure.storage.blob import (
+    BlobBlock,
+    BlobPrefix,
+    BlobServiceClient,
+    BlobType,
+    ContentSettings,
+)
 from conftest import DEVCLOUD_URL
 import pytest
 
@@ -217,4 +225,75 @@ def test_blob_refused_operations_keep_the_data(azure_blob_client):
             call()
         assert error.value.status_code == 400
         assert blob.download_blob().readall() == b"keep me"
+    container.delete_container()
+
+
+def test_blob_properties_and_copy(azure_blob_client):
+    container = azure_blob_client.create_container("test-blob-properties")
+    settings = ContentSettings(content_type="text/csv", cache_control="no-store")
+    blob = container.upload_blob(
+        "src", b"a,b", content_settings=settings, metadata={"k": "v"}
+    )
+    assert blob.get_blob_properties().content_settings.content_type == "text/csv"
+    blob.set_http_headers(ContentSettings(content_type="text/plain"))
+    props = blob.get_blob_properties()
+    assert props.content_settings.content_type == "text/plain"
+    assert props.content_settings.cache_control is None
+    assert blob.download_blob().readall() == b"a,b"
+
+    for name, options in (("copy", {}), ("sync copy", {"requires_sync": True})):
+        copy = container.get_blob_client(name)
+        assert copy.start_copy_from_url(blob.url, **options)["copy_status"] == "success"
+        assert copy.download_blob().readall() == b"a,b"
+        props = copy.get_blob_properties()
+        assert (props.copy.status, props.metadata) == ("success", {"k": "v"})
+        assert props.content_settings.content_type == "text/plain"
+    with pytest.raises(ResourceNotFoundError):
+        copy.start_copy_from_url(blob.url + "-missing")
+    assert copy.download_blob().readall() == b"a,b"
+    container.delete_container()
+
+
+def test_blob_append(azure_blob_client):
+    container = azure_blob_client.create_container("test-blob-append")
+    blob = container.get_blob_client("log")
+    blob.create_append_blob()
+    assert blob.append_block(b"one,")["blob_append_offset"] == "0"
+    assert (
+        blob.append_block(b"two", appendpos_condition=4)["blob_committed_block_count"]
+        == 2
+    )
+    with pytest.raises(HttpResponseError) as error:
+        blob.append_block(b"three", appendpos_condition=4)
+    assert error.value.status_code == 412
+    blob.upload_blob(b",three", blob_type=BlobType.AppendBlob)
+    assert blob.download_blob().readall() == b"one,two,three"
+    assert blob.get_blob_properties().blob_type == BlobType.AppendBlob
+    container.delete_container()
+
+
+def test_blob_conditions_and_pages(azure_blob_client):
+    container = azure_blob_client.create_container("test-blob-conditions")
+    for name in ("a", "dir/1", "dir/2", "z"):
+        blob = container.upload_blob(name, b"data")
+    stale = {"etag": '"0x1"', "match_condition": MatchConditions.IfNotModified}
+    for call in (
+        lambda: blob.delete_blob(**stale),
+        lambda: blob.upload_blob(b"new", overwrite=True, **stale),
+        lambda: blob.set_blob_metadata({"a": "b"}, **stale),
+        lambda: blob.download_blob(**stale),
+    ):
+        with pytest.raises(ResourceModifiedError):
+            call()
+    assert blob.download_blob().readall() == b"data"
+
+    names = [b.name for b in container.list_blobs(name_starts_with="dir/")]
+    assert names == ["dir/1", "dir/2"]
+    pages = container.list_blobs(results_per_page=3).by_page()
+    assert [[b.name for b in page] for page in pages] == [
+        ["a", "dir/1", "dir/2"],
+        ["z"],
+    ]
+    walked = [(b.name, isinstance(b, BlobPrefix)) for b in container.walk_blobs()]
+    assert sorted(walked) == [("a", False), ("dir/", True), ("z", False)]
     container.delete_container()
