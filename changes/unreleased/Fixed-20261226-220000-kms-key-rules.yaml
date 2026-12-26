@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'KMS refuses cryptographic operations on disabled keys and keys pending deletion, checks the encryption context, and honours KeySpec and NumberOfBytes for data keys.'
+custom:
+  Issue: "0"

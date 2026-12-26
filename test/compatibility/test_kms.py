@@ -1,5 +1,19 @@
+import hashlib
+
 import pytest
 from botocore.exceptions import ClientError
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec, padding, utils
+
+
+def _new_key(kms_client, **kwargs):
+    return kms_client.create_key(**kwargs)["KeyMetadata"]["KeyId"]
+
+
+def _error_code(call, **kwargs):
+    with pytest.raises(ClientError) as err:
+        call(**kwargs)
+    return err.value.response["Error"]["Code"]
 
 
 def test_create_key(kms_client):
@@ -119,7 +133,9 @@ def test_reencrypt(kms_client):
 
 
 def test_sign_verify(kms_client):
-    key = kms_client.create_key(Description="sign test")
+    key = kms_client.create_key(
+        Description="sign test", KeySpec="RSA_2048", KeyUsage="SIGN_VERIFY"
+    )
     kid = key["KeyMetadata"]["KeyId"]
     msg = b"hello world"
     sig = kms_client.sign(
@@ -201,3 +217,240 @@ def test_tag_unknown_key_is_rejected(kms_client):
             Tags=[{"TagKey": "env", "TagValue": "dev"}],
         )
     assert err.value.response["Error"]["Code"] == "NotFoundException"
+
+
+def test_encryption_context_must_match(kms_client):
+    kid = _new_key(kms_client)
+    context = {"tenant": "a", "app": "web"}
+    blob = kms_client.encrypt(KeyId=kid, Plaintext=b"x", EncryptionContext=context)[
+        "CiphertextBlob"
+    ]
+    same = {"app": "web", "tenant": "a"}
+    assert (
+        kms_client.decrypt(CiphertextBlob=blob, EncryptionContext=same)["Plaintext"]
+        == b"x"
+    )
+    for wrong in ({"tenant": "b", "app": "web"}, {"tenant": "a"}, {}):
+        assert (
+            _error_code(
+                kms_client.decrypt, CiphertextBlob=blob, EncryptionContext=wrong
+            )
+            == "InvalidCiphertextException"
+        )
+    assert (
+        _error_code(kms_client.re_encrypt, CiphertextBlob=blob, DestinationKeyId=kid)
+        == "InvalidCiphertextException"
+    )
+    moved = kms_client.re_encrypt(
+        CiphertextBlob=blob,
+        SourceEncryptionContext=context,
+        DestinationKeyId=_new_key(kms_client),
+        DestinationEncryptionContext={"tenant": "c"},
+    )["CiphertextBlob"]
+    plain = kms_client.decrypt(CiphertextBlob=moved, EncryptionContext={"tenant": "c"})
+    assert plain["Plaintext"] == b"x"
+
+
+def test_decrypt_names_another_key(kms_client):
+    blob = kms_client.encrypt(KeyId=_new_key(kms_client), Plaintext=b"x")
+    code = _error_code(
+        kms_client.decrypt,
+        CiphertextBlob=blob["CiphertextBlob"],
+        KeyId=_new_key(kms_client),
+    )
+    assert code == "IncorrectKeyException"
+
+
+@pytest.mark.parametrize(
+    "stop, code",
+    [
+        ("disable_key", "DisabledException"),
+        ("schedule_key_deletion", "KMSInvalidStateException"),
+    ],
+)
+def test_unusable_key_refuses_cryptography(kms_client, stop, code):
+    kid = _new_key(kms_client)
+    signer = _new_key(kms_client, KeySpec="ECC_NIST_P256", KeyUsage="SIGN_VERIFY")
+    blob = kms_client.encrypt(KeyId=kid, Plaintext=b"x")["CiphertextBlob"]
+    signed = {
+        "KeyId": signer,
+        "Message": b"m",
+        "SigningAlgorithm": "ECDSA_SHA_256",
+    }
+    signature = kms_client.sign(**signed)["Signature"]
+    getattr(kms_client, stop)(KeyId=kid)
+    getattr(kms_client, stop)(KeyId=signer)
+
+    pair = {"KeyId": kid, "KeyPairSpec": "ECC_NIST_P256"}
+    data_key = {"KeyId": kid, "KeySpec": "AES_256"}
+    for call, kwargs in [
+        (kms_client.encrypt, {"KeyId": kid, "Plaintext": b"x"}),
+        (kms_client.decrypt, {"CiphertextBlob": blob}),
+        (kms_client.decrypt, {"CiphertextBlob": blob, "KeyId": kid}),
+        (
+            kms_client.re_encrypt,
+            {"CiphertextBlob": blob, "DestinationKeyId": _new_key(kms_client)},
+        ),
+        (kms_client.generate_data_key, data_key),
+        (kms_client.generate_data_key_without_plaintext, data_key),
+        (kms_client.generate_data_key_pair, pair),
+        (kms_client.generate_data_key_pair_without_plaintext, pair),
+        (kms_client.sign, signed),
+        (kms_client.verify, {**signed, "Signature": signature}),
+    ]:
+        assert _error_code(call, **kwargs) == code
+
+
+def test_pending_deletion_ends_only_by_cancelling(kms_client):
+    kid = _new_key(kms_client)
+    kms_client.schedule_key_deletion(KeyId=kid)
+    for call in (
+        kms_client.enable_key,
+        kms_client.disable_key,
+        kms_client.schedule_key_deletion,
+    ):
+        assert _error_code(call, KeyId=kid) == "KMSInvalidStateException"
+    kms_client.cancel_key_deletion(KeyId=kid)
+    state = kms_client.describe_key(KeyId=kid)["KeyMetadata"]["KeyState"]
+    assert state == "Disabled"
+    assert (
+        _error_code(kms_client.cancel_key_deletion, KeyId=kid)
+        == "KMSInvalidStateException"
+    )
+
+
+def test_data_key_length(kms_client):
+    kid = _new_key(kms_client)
+    for size, kwargs in [
+        (16, {"KeySpec": "AES_128"}),
+        (32, {"KeySpec": "AES_256"}),
+        (64, {"NumberOfBytes": 64}),
+    ]:
+        made = kms_client.generate_data_key(
+            KeyId=kid, EncryptionContext={"a": "b"}, **kwargs
+        )
+        assert len(made["Plaintext"]) == size
+        hidden = kms_client.generate_data_key_without_plaintext(
+            KeyId=kid, EncryptionContext={"a": "b"}, **kwargs
+        )
+        for blob, want in [(made, made["Plaintext"]), (hidden, None)]:
+            plain = kms_client.decrypt(
+                CiphertextBlob=blob["CiphertextBlob"], EncryptionContext={"a": "b"}
+            )["Plaintext"]
+            assert len(plain) == size
+            assert want is None or plain == want
+    for kwargs in ({}, {"KeySpec": "AES_256", "NumberOfBytes": 32}):
+        assert (
+            _error_code(kms_client.generate_data_key, KeyId=kid, **kwargs)
+            == "ValidationException"
+        )
+
+
+def test_signatures_verify_outside(kms_client):
+    """The exported public key accepts the signature without the server."""
+    message = b"hello world"
+    digest = hashlib.sha256(message).digest()
+    rsa_id = _new_key(kms_client, KeySpec="RSA_2048", KeyUsage="SIGN_VERIFY")
+    ec_id = _new_key(kms_client, KeySpec="ECC_NIST_P256", KeyUsage="SIGN_VERIFY")
+    pss = padding.PSS(mgf=padding.MGF1(hashes.SHA256()), salt_length=32)
+    prehashed = utils.Prehashed(hashes.SHA256())
+    for kid, algorithm, args in [
+        (rsa_id, "RSASSA_PKCS1_V1_5_SHA_256", (padding.PKCS1v15(), prehashed)),
+        (rsa_id, "RSASSA_PSS_SHA_256", (pss, prehashed)),
+        (ec_id, "ECDSA_SHA_256", (ec.ECDSA(prehashed),)),
+    ]:
+        exported = kms_client.get_public_key(KeyId=kid)
+        assert algorithm in exported["SigningAlgorithms"]
+        public = serialization.load_der_public_key(exported["PublicKey"])
+        for body, kind in [(message, "RAW"), (digest, "DIGEST")]:
+            signature = kms_client.sign(
+                KeyId=kid, Message=body, MessageType=kind, SigningAlgorithm=algorithm
+            )["Signature"]
+            public.verify(signature, digest, *args)
+            assert kms_client.verify(
+                KeyId=kid,
+                Message=message,
+                Signature=signature,
+                SigningAlgorithm=algorithm,
+            )["SignatureValid"]
+        assert (
+            _error_code(
+                kms_client.verify,
+                KeyId=kid,
+                Message=b"other",
+                Signature=signature,
+                SigningAlgorithm=algorithm,
+            )
+            == "KMSInvalidSignatureException"
+        )
+
+
+def test_rsa_encryption(kms_client):
+    kid = _new_key(kms_client, KeySpec="RSA_2048", KeyUsage="ENCRYPT_DECRYPT")
+    public = serialization.load_der_public_key(
+        kms_client.get_public_key(KeyId=kid)["PublicKey"]
+    )
+    oaep = padding.OAEP(
+        mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None
+    )
+    algorithm = {"KeyId": kid, "EncryptionAlgorithm": "RSAES_OAEP_SHA_256"}
+    inside = kms_client.encrypt(Plaintext=b"in", **algorithm)["CiphertextBlob"]
+    for blob, want in [(inside, b"in"), (public.encrypt(b"out", oaep), b"out")]:
+        got = kms_client.decrypt(CiphertextBlob=blob, **algorithm)
+        assert got["Plaintext"] == want
+
+
+def test_data_key_pair_is_usable(kms_client):
+    kid = _new_key(kms_client)
+    pair = kms_client.generate_data_key_pair(KeyId=kid, KeyPairSpec="ECC_NIST_P256")
+    private = serialization.load_der_private_key(pair["PrivateKeyPlaintext"], None)
+    public = private.public_key().public_bytes(
+        serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    assert public == pair["PublicKey"]
+    opened = kms_client.decrypt(CiphertextBlob=pair["PrivateKeyCiphertextBlob"])
+    assert opened["Plaintext"] == pair["PrivateKeyPlaintext"]
+
+    hidden = kms_client.generate_data_key_pair_without_plaintext(
+        KeyId=kid, KeyPairSpec="ECC_NIST_P256"
+    )
+    assert "PrivateKeyPlaintext" not in hidden
+    opened = kms_client.decrypt(CiphertextBlob=hidden["PrivateKeyCiphertextBlob"])
+    private = serialization.load_der_private_key(opened["Plaintext"], None)
+    public = serialization.load_der_public_key(hidden["PublicKey"])
+    assert private.public_key() == public
+
+
+def test_key_usage_is_enforced(kms_client):
+    symmetric = _new_key(kms_client)
+    signer = _new_key(kms_client, KeySpec="ECC_NIST_P256", KeyUsage="SIGN_VERIFY")
+    algorithm = {"SigningAlgorithm": "ECDSA_SHA_256", "Message": b"m"}
+    for call, kwargs in [
+        (kms_client.sign, {"KeyId": symmetric, **algorithm}),
+        (
+            kms_client.sign,
+            {**algorithm, "KeyId": signer, "SigningAlgorithm": "ECDSA_SHA_384"},
+        ),
+        (kms_client.encrypt, {"KeyId": signer, "Plaintext": b"x"}),
+        (kms_client.generate_data_key, {"KeyId": signer, "KeySpec": "AES_256"}),
+    ]:
+        assert _error_code(call, **kwargs) == "InvalidKeyUsageException"
+
+
+def test_unsupported_requests_are_refused(kms_client):
+    """An honest error, not a success made up by the generic engine."""
+    symmetric = _new_key(kms_client)
+    signer = _new_key(kms_client, KeySpec="ECC_NIST_P256", KeyUsage="SIGN_VERIFY")
+    sign = {"KeyUsage": "SIGN_VERIFY"}
+    for call, kwargs in [
+        (kms_client.create_key, {"KeySpec": "ECC_SECG_P256K1", **sign}),
+        (kms_client.create_key, {"KeySpec": "SM2", **sign}),
+        (kms_client.create_key, {"KeySpec": "ML_DSA_65", **sign}),
+        (kms_client.get_public_key, {"KeyId": symmetric}),
+        (
+            kms_client.generate_data_key_pair,
+            {"KeyId": symmetric, "KeyPairSpec": "SM2"},
+        ),
+        (kms_client.enable_key_rotation, {"KeyId": signer}),
+    ]:
+        assert _error_code(call, **kwargs) == "UnsupportedOperationException"

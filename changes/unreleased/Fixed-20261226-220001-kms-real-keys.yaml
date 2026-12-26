@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'KMS RSA, NIST ECC and Ed25519 keys are real key pairs, so signatures, public keys and RSA ciphertexts work with other tools. Unsupported key specs fail.'
+custom:
+  Issue: "0"
