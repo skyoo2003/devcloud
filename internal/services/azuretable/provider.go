@@ -156,7 +156,11 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 		}
 	}
 
-	op, params := matchTableOperation(req.Method, uri)
+	method := req.Method
+	if method == http.MethodPost && strings.EqualFold(req.Header.Get("X-HTTP-Method"), "MERGE") {
+		method = "MERGE" // the form that the Azure SDKs send
+	}
+	op, params := matchTableOperation(method, uri)
 
 	switch op {
 	case "QueryTables":

@@ -84,6 +84,10 @@ func TestTableProvider_InsertOrReplaceAndMerge(t *testing.T) {
 	assert.NotContains(t, got, "a@odata.type")
 	assert.EqualValues(t, 1, got["b"], "a null property is an absent one")
 	assert.Equal(t, true, got["c"])
+	sdkMerge := send(t, p, "POST", path, `{"b":2}`, "X-HTTP-Method", "MERGE")
+	assert.Equal(t, 204, sdkMerge.StatusCode)
+	assert.Equal(t, true, getEntity(t, p, path)["c"])
+	assert.EqualValues(t, 2, getEntity(t, p, path)["b"])
 	send(t, p, "PUT", path, `{"d":1}`)
 	assert.NotContains(t, getEntity(t, p, path), "a")
 }
