@@ -63,8 +63,7 @@ func (p packageScan) readsInput(recvType string, fn *ast.FuncDecl, body []ast.St
 	start, end := body[0].Pos(), body[len(body)-1].End()
 
 	reads := false
-	var visit func(n ast.Node) bool
-	visit = func(n ast.Node) bool {
+	visit := func(n ast.Node) bool {
 		switch node := n.(type) {
 		case *ast.CallExpr:
 			sel, ok := node.Fun.(*ast.SelectorExpr)
