@@ -9,8 +9,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"mime"
 	"net/http"
+	"runtime/debug"
 	"strings"
 
 	"github.com/skyoo2003/devcloud/internal/admin"
@@ -44,7 +46,30 @@ func NewServiceRouter(registry *plugin.Registry, unrouted *admin.UnroutedCollect
 
 // ServeHTTP implements http.Handler.
 func (sr *ServiceRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	protocol, serviceID := DetectProtocol(r)
+	var (
+		protocol, serviceID string
+		p                   plugin.ServicePlugin
+	)
+	// Recovered here and not in a middleware: only the router knows which error
+	// format the client reads, and the request logs outside it still see the 500.
+	defer func() {
+		if v := recover(); v != nil {
+			if v == http.ErrAbortHandler {
+				panic(v)
+			}
+			service := ""
+			if p != nil {
+				service = p.ServiceID()
+			}
+			slog.Error("panic", "error", fmt.Sprint(v), "method", r.Method, "path", r.URL.Path,
+				"service", service, "stack", string(debug.Stack()))
+			writeInternalError(w, p, protocol, fmt.Sprint(v))
+		}
+	}()
+	protocol, serviceID = DetectProtocol(r)
+	if rec, ok := w.(*statusRecorder); ok {
+		rec.service = serviceID
+	}
 
 	p, ok := sr.registry.Get(serviceID)
 	if !ok {
@@ -139,15 +164,7 @@ func (sr *ServiceRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		if plugin.ProviderOf(p) == "gcp" {
-			writeGCPError(w, http.StatusInternalServerError, "InternalError", err.Error())
-			return
-		}
-		if plugin.ProviderOf(p) == "azure" {
-			writeAzureError(w, http.StatusInternalServerError, "InternalError", err.Error())
-			return
-		}
-		writeAWSError(w, protocol, http.StatusInternalServerError, "InternalError", err.Error())
+		writeInternalError(w, p, protocol, err.Error())
 		return
 	}
 
@@ -269,7 +286,8 @@ func extractOperationName(r *http.Request, protocol string) string {
 	}
 }
 
-// awsXMLError is the REST-XML error envelope, which S3 returns bare.
+// awsXMLError is the REST-XML error envelope, which S3 returns bare. Azure
+// Storage uses the same shape.
 type awsXMLError struct {
 	XMLName xml.Name `xml:"Error"`
 	Code    string   `xml:"Code"`
@@ -353,12 +371,25 @@ func writeAWSError(w http.ResponseWriter, protocol string, status int, code, mes
 	_, _ = w.Write(body)
 }
 
+// writeInternalError reports a server fault in the format p's clients read.
+func writeInternalError(w http.ResponseWriter, p plugin.ServicePlugin, protocol, message string) {
+	switch plugin.ProviderOf(p) {
+	case "gcp":
+		writeGCPError(w, http.StatusInternalServerError, "InternalError", message)
+	case "azure":
+		writeAzureError(w, http.StatusInternalServerError, "InternalError", message)
+	default:
+		writeAWSError(w, protocol, http.StatusInternalServerError, "InternalError", message)
+	}
+}
+
 func writeAzureError(w http.ResponseWriter, status int, code, message string) {
 	w.Header().Set("Content-Type", "application/xml")
 	w.Header().Set("x-ms-error-code", code)
 	w.WriteHeader(status)
-	_, _ = fmt.Fprintf(w, "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Error><Code>%s</Code><Message>%s</Message></Error>",
-		code, message)
+	body, _ := xml.Marshal(awsXMLError{Code: code, Message: message})
+	_, _ = w.Write([]byte(xml.Header))
+	_, _ = w.Write(body)
 }
 
 func writeGCPError(w http.ResponseWriter, status int, code, message string) {

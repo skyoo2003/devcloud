@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Azure Table refuses an update or delete with a stale `If-Match`, creates a new entity on `PUT`, `PATCH` or `MERGE`, reads keys that are encoded in the URL, and accepts the merge requests of the Azure SDKs (`POST` with `X-HTTP-Method: MERGE`).'
+custom:
+  Issue: "256"

@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Kinesis `MergeShards`, `SplitShard` and `UpdateShardCount` use the shards you name and keep unread records in the closed parents. Partition keys map to shards by MD5, and `ListShards` applies filters.'
+custom:
+  Issue: "267"

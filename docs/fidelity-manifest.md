@@ -126,8 +126,8 @@ whole package would file both as operations.
 - **`hand-verified` means "the provider dispatches this operation"**, not "this
   matches AWS byte for byte". Depth varies; `make test-compat` is the stronger
   signal for the services it covers.
-- **A tier share needs its denominator named.** `hand-verified` is 24.9% of the
-  operations inside the [serving target](coverage.md#the-target) and 15.6% of
+- **A tier share needs its denominator named.** `hand-verified` is 25.0% of the
+  operations inside the [serving target](coverage.md#the-target) and 15.7% of
   every operation DevCloud knows about, because the second figure includes the
   long tail that is registered for routing alone. Both are published in
   [coverage.md](coverage.md), and neither is the share "of DevCloud".
@@ -142,7 +142,7 @@ naming the service, the operation, and what you are trying to run locally. Check
 the tier first with the endpoint above so the request is concrete.
 
 Requests beat guesswork. The unpromoted operations are overwhelmingly operational
-surface: DynamoDB backups and global tables, KMS custom key stores and rotation,
+surface: DynamoDB global tables, KMS custom key stores and rotation,
 CloudWatch Insight Rules and Metric Streams, ECR pull-through cache. A local
 inner loop does not call them, while the ones it does call (S3, SQS, Lambda, IAM,
 STS in full) are already `hand-verified`. So v1.0 ships the long tail *declared

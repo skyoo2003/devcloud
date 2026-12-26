@@ -1,6 +1,6 @@
 ---
 name: verify-dynamodb-writes
-description: Check every order in which concurrent DynamoDB writes can interleave in DevCloud's real handlers. Use before finishing any change to internal/services/dynamodb (PutItem, UpdateItem, DeleteItem, BatchWriteItem, TransactWriteItems, TransactGetItems, PartiQL UPDATE, ExecuteTransaction, condition or update expressions, the item store) or to internal/storage/sqlite, and when fixing lost updates, conditional writes or transaction atomicity.
+description: Check every order in which concurrent DynamoDB writes can interleave in DevCloud's real handlers. Use before finishing any change to internal/services/dynamodb (PutItem, UpdateItem, DeleteItem, BatchWriteItem, TransactWriteItems, TransactGetItems, PartiQL writes, ExecuteTransaction, condition or update expressions, the item store) or to internal/storage/sqlite, and when fixing lost updates, conditional writes or transaction atomicity.
 ---
 
 # Verify DynamoDB writes
@@ -63,9 +63,9 @@ Last confirmed to describe the code at commit `3c3ec9011f4cb00964a4283aa729fe821
 
 | File | Functions |
 |---|---|
-| `internal/services/dynamodb/provider.go` | `HandleRequest`, `handlePutItem`, `handleUpdateItem`, `handleDeleteItem`, `handleBatchWriteItem` (puts), `handleTransactWriteItems`, `handleTransactGetItems`, `allOrNothing` |
-| `internal/services/dynamodb/update.go` | `applyUpdate`, `apply` (`SET`, `ADD`) |
-| `internal/services/dynamodb/partiql.go` | `handleExecuteStatement`, `handleExecuteTransaction`, `executePartiQL`, `executeUpdate` |
+| `internal/services/dynamodb/provider.go` | `HandleRequest`, `handlePutItem`, `handleUpdateItem`, `handleDeleteItem`, `handleBatchWriteItem` (puts), `write`, `handleTransactWriteItems`, `handleTransactGetItems`, `allOrNothing` |
+| `internal/services/dynamodb/update.go` | `updater`, `apply` (`SET`, `ADD`) |
+| `internal/services/dynamodb/partiql.go` | `handleExecuteStatement`, `handleExecuteTransaction`, `executePartiQL`, `runPartiQL` |
 | `internal/services/dynamodb/expression.go` | `condition`, for `=` and `attribute_not_exists` |
 | `internal/services/dynamodb/store.go` | `GetItem`, `PutItem`, `DeleteItem`, `Atomically`, `inTx`, `query`, `queryItems` |
 | `internal/storage/sqlite/store.go` | `Open` |
@@ -78,9 +78,9 @@ git diff --stat 3c3ec9011f4cb00964a4283aa729fe82165f5b91 -- internal/services/dy
 
 Any output means: run the check, then read the diff for a new write path, a new kind of shared state, or a changed promise that `requests` does not describe. Replace the commit in this section, in both places, only after you have confirmed that the check still describes the code at the new commit. A green run alone does not confirm that.
 
-**Scope.** 14 requests on items `a` and `b` of one table with only a partition key, from three starting tables: empty, `a` with v=1, and `a` and `b` with v=1. Every single request, every pair and every triple, in every order of steps. A request that is wrong alone is left out of pairs and triples, and a broken pair is left out of triples. The summary lines count what was skipped, so fixing a finding widens the check.
+**Scope.** 16 requests on items `a` and `b` of one table with only a partition key, from three starting tables: empty, `a` with v=1, and `a` and `b` with v=1. Every single request, every pair and every triple, in every order of steps. A request that is wrong alone is left out of pairs and triples, and a broken pair is left out of triples. The summary lines count what was skipped, so fixing a finding widens the check.
 
-**Not covered.** Secondary indexes, stream records, sort keys. `Query`, `Scan`, `BatchGetItem`, batch deletes, PartiQL `INSERT`, `DELETE` and `SELECT`, `BatchExecuteStatement`. Table operations running next to item writes. Four or more requests at once. Races on Go memory between two SQL steps. Whether a request that starts after another has finished sees its result. Crashes and durability. The HTTP gateway.
+**Not covered.** Secondary indexes, stream records, sort keys. `Query`, `Scan`, `BatchGetItem`, batch deletes, PartiQL `SELECT`, `BatchExecuteStatement`, `ClientRequestToken`. Table operations running next to item writes. Four or more requests at once. Races on Go memory between two SQL steps. Whether a request that starts after another has finished sees its result. Crashes and durability. The HTTP gateway.
 
 ## What keeps the property true
 

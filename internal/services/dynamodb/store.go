@@ -4,13 +4,17 @@ package dynamodb
 
 import (
 	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
+
+	sqlitedriver "modernc.org/sqlite"
 
 	"github.com/skyoo2003/devcloud/internal/storage/sqlite"
 )
@@ -174,6 +178,95 @@ var migrations = []sqlite.Migration{
 			created_at DATETIME NOT NULL
 		);
 	`},
+	{Version: 5, SQL: `
+		-- The items of the backups in ddb_backups, as rows of ddb_items.
+		CREATE TABLE ddb_backup_items (
+			backup_arn TEXT NOT NULL,
+			pk         TEXT NOT NULL,
+			sk         TEXT NOT NULL,
+			data       TEXT NOT NULL,
+			PRIMARY KEY (backup_arn, pk, sk)
+		);
+		-- Transactions already done, by ClientRequestToken. created_at is in
+		-- milliseconds.
+		CREATE TABLE ddb_request_tokens (
+			operation  TEXT NOT NULL,
+			token      TEXT NOT NULL,
+			request    TEXT NOT NULL,
+			response   BLOB NOT NULL,
+			created_at INTEGER NOT NULL,
+			PRIMARY KEY (operation, token)
+		);
+		CREATE INDEX idx_ddb_request_tokens_age ON ddb_request_tokens (created_at);
+	`},
+	{Version: 6, SQL: `
+		-- Number keys used to be stored as they were spelled, so 1 and 1.0 were two
+		-- items. Give each number its canonical spelling. If a table has an item for
+		-- more than one spelling, the others keep their row as it is: see itemKey.
+		CREATE TABLE ddb_rekey (
+			table_name TEXT, pk TEXT, sk TEXT, new_pk TEXT, new_sk TEXT,
+			PRIMARY KEY (table_name, pk, sk)
+		);
+		INSERT INTO ddb_rekey
+			SELECT table_name, min(pk), sk, new_pk, new_sk FROM (
+				SELECT i.table_name, i.pk, i.sk,
+					COALESCE(ddb_number_key(t.info, '', 'HASH', i.data), i.pk) AS new_pk,
+					COALESCE(ddb_number_key(t.info, '', 'RANGE', i.data), i.sk) AS new_sk
+				FROM ddb_items i JOIN ddb_tables t ON t.name = i.table_name
+				WHERE t.info LIKE '%"Type":"N"%'
+			) AS k
+			WHERE (pk <> new_pk OR sk <> new_sk) AND NOT EXISTS (
+				SELECT 1 FROM ddb_items c WHERE c.table_name = k.table_name AND c.pk = new_pk AND c.sk = new_sk)
+			GROUP BY table_name, new_pk, new_sk;
+		UPDATE ddb_items SET pk = r.new_pk, sk = r.new_sk FROM ddb_rekey r
+			WHERE ddb_items.table_name = r.table_name AND ddb_items.pk = r.pk AND ddb_items.sk = r.sk;
+		UPDATE ddb_gsi SET item_pk = r.new_pk, item_sk = r.new_sk FROM ddb_rekey r
+			WHERE ddb_gsi.table_name = r.table_name AND ddb_gsi.item_pk = r.pk AND ddb_gsi.item_sk = r.sk;
+		DROP TABLE ddb_rekey;
+		UPDATE ddb_gsi SET
+			gsi_pk = COALESCE(ddb_number_key(t.info, index_name, 'HASH', data), gsi_pk),
+			gsi_sk = COALESCE(ddb_number_key(t.info, index_name, 'RANGE', data), gsi_sk)
+			FROM ddb_tables t WHERE t.name = ddb_gsi.table_name AND t.info LIKE '%"Type":"N"%';
+	`},
+}
+
+func init() {
+	sqlitedriver.MustRegisterDeterministicScalarFunction("ddb_number_key", 4,
+		func(_ *sqlitedriver.FunctionContext, args []driver.Value) (driver.Value, error) {
+			var text [4]string
+			for i, a := range args {
+				text[i], _ = a.(string)
+			}
+			return numberKey(text[0], text[1], text[2], text[3])
+		})
+}
+
+// numberKey returns the canonical number that an item holds in a key of its table
+// or of an index, or nil if it holds no number there. Migration 6 depends on it.
+func numberKey(tableInfo, index, kind, data string) (driver.Value, error) {
+	var table TableInfo
+	if err := json.Unmarshal([]byte(tableInfo), &table); err != nil {
+		return nil, err
+	}
+	var item Item
+	if err := json.Unmarshal([]byte(data), &item); err != nil {
+		return nil, err
+	}
+	key := table.SortKey
+	if kind == "HASH" {
+		key = &table.PartitionKey
+	}
+	if index != "" {
+		idx := findIndex(&table, index)
+		if idx == nil {
+			return nil, nil
+		}
+		key = indexKey(*idx, kind)
+	}
+	if key == nil || typeOf(item[key.Name]) != "N" {
+		return nil, nil
+	}
+	return attributeStringValue(item[key.Name])
 }
 
 // DynamoStore is a SQLite-backed store for DynamoDB tables and items. Table
@@ -266,7 +359,8 @@ func (s *DynamoStore) Close() error {
 	return s.db.Close()
 }
 
-// attributeStringValue extracts the string representation of an AttributeValue key field.
+// attributeStringValue extracts the string representation of an AttributeValue key
+// field. Every spelling of a number has the same one.
 func attributeStringValue(av *AttributeValue) (string, error) {
 	if av == nil {
 		return "", fmt.Errorf("attribute value is nil")
@@ -275,7 +369,11 @@ func attributeStringValue(av *AttributeValue) (string, error) {
 		return *av.S, nil
 	}
 	if av.N != nil {
-		return *av.N, nil
+		n, err := canonicalNumber(*av.N)
+		if err != nil {
+			return *av.N, nil //nolint:nilerr // numbers out of range are stored as they are
+		}
+		return n, nil
 	}
 	if av.B != nil {
 		return string(av.B), nil
@@ -307,8 +405,39 @@ func keyValues(table *TableInfo, item Item) (pk, sk string, err error) {
 	return pk, sk, nil
 }
 
+// itemKey returns the key of the row that holds an item: its canonical key,
+// unless there is a row for exactly the spelling of the number in it. Migration 6
+// leaves such a row where a table already had two spellings of one key.
+func (s *DynamoStore) itemKey(table *TableInfo, item Item) (pk, sk string, err error) {
+	if pk, sk, err = keyValues(table, item); err != nil {
+		return "", "", err
+	}
+	spelledPK, spelledSK := pk, sk
+	if av := item[table.PartitionKey.Name]; av.N != nil {
+		spelledPK = *av.N
+	}
+	if table.SortKey != nil && item[table.SortKey.Name].N != nil {
+		spelledSK = *item[table.SortKey.Name].N
+	}
+	if spelledPK == pk && spelledSK == sk {
+		return pk, sk, nil
+	}
+	rows, err := s.queryItems(`SELECT data FROM ddb_items WHERE table_name = ? AND pk = ? AND sk = ?`,
+		[]any{table.Name, spelledPK, spelledSK})
+	if err == nil && len(rows) > 0 {
+		return spelledPK, spelledSK, nil
+	}
+	return pk, sk, err
+}
+
 // CreateTable creates a new table. Returns ErrTableAlreadyExists if the table exists.
 func (s *DynamoStore) CreateTable(info TableInfo) error {
+	return s.createTable(info, "")
+}
+
+// createTable creates a table with the items that source selects as pk, sk and
+// data, or creates nothing. An empty source selects none.
+func (s *DynamoStore) createTable(info TableInfo, source string, args ...any) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -331,9 +460,22 @@ func (s *DynamoStore) CreateTable(info TableInfo) error {
 		return fmt.Errorf("marshal table info: %w", err)
 	}
 
-	if _, err := s.db.DB().Exec(
-		`INSERT OR REPLACE INTO ddb_tables (name, info) VALUES (?, ?)`, info.Name, string(data)); err != nil {
-		return fmt.Errorf("persist table metadata: %w", err)
+	err = s.inTx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec(
+			`INSERT OR REPLACE INTO ddb_tables (name, info) VALUES (?, ?)`, info.Name, string(data)); err != nil {
+			return fmt.Errorf("persist table metadata: %w", err)
+		}
+		if source == "" {
+			return nil
+		}
+		if _, err := tx.Exec(`INSERT INTO ddb_items (table_name, pk, sk, data) SELECT ?, pk, sk, data FROM `+source,
+			append([]any{info.Name}, args...)...); err != nil {
+			return fmt.Errorf("copy items: %w", err)
+		}
+		return backfill(tx, &info, allIndexes(&info))
+	})
+	if err != nil {
+		return err
 	}
 
 	s.tables[info.Name] = &info
@@ -410,7 +552,8 @@ func (s *DynamoStore) GetTable(name string) (*TableInfo, error) {
 	return &cp, nil
 }
 
-// UpdateTable applies updates to a table's metadata and persists them.
+// UpdateTable applies updates to a table's metadata and persists them. It fills a
+// global index that updates adds, and empties one that it removes.
 func (s *DynamoStore) UpdateTable(name string, updates func(*TableInfo)) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -426,7 +569,26 @@ func (s *DynamoStore) UpdateTable(name string, updates func(*TableInfo)) error {
 	if err != nil {
 		return fmt.Errorf("marshal table info: %w", err)
 	}
-	if _, err := s.db.DB().Exec(`UPDATE ddb_tables SET info = ? WHERE name = ?`, string(data), name); err != nil {
+	err = s.inTx(func(tx *sql.Tx) error {
+		if _, err := tx.Exec(`UPDATE ddb_tables SET info = ? WHERE name = ?`, string(data), name); err != nil {
+			return err
+		}
+		for _, idx := range info.GlobalSecondaryIndexes {
+			if findIndex(&updated, idx.IndexName) == nil {
+				if _, err := tx.Exec(`DELETE FROM ddb_gsi WHERE table_name = ? AND index_name = ?`, name, idx.IndexName); err != nil {
+					return err
+				}
+			}
+		}
+		var added []IndexDef
+		for _, idx := range updated.GlobalSecondaryIndexes {
+			if findIndex(info, idx.IndexName) == nil {
+				added = append(added, idx)
+			}
+		}
+		return backfill(tx, &updated, added)
+	})
+	if err != nil {
 		return err
 	}
 	*info = updated
@@ -446,7 +608,7 @@ func (s *DynamoStore) PutItem(tableName string, item Item) error {
 		return ErrTableNotFound
 	}
 
-	pk, sk, err := keyValues(table, item)
+	pk, sk, err := s.itemKey(table, item)
 	if err != nil {
 		return err
 	}
@@ -483,24 +645,72 @@ func syncItemGSI(tx *sql.Tx, table *TableInfo, itemPK, itemSK string, item Item,
 		return err
 	}
 	for _, idx := range allIndexes(table) {
-		gsiPK, ok, err := indexKeyValue(item, idx, "HASH")
-		if err != nil {
+		if err := indexItem(tx, table, idx, itemPK, itemSK, item, data); err != nil {
 			return err
 		}
-		if !ok {
-			continue // sparse index: item lacks the index HASH attribute
-		}
-		gsiSK, ok, err := indexKeyValue(item, idx, "RANGE")
-		if err != nil {
+	}
+	return nil
+}
+
+// indexItem adds an item to an index, unless the item lacks an index key.
+func indexItem(tx *sql.Tx, table *TableInfo, idx IndexDef, itemPK, itemSK string, item Item, data string) error {
+	gsiPK, ok, err := indexKeyValue(item, idx, "HASH")
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return nil // sparse index: item lacks the index HASH attribute
+	}
+	gsiSK, ok, err := indexKeyValue(item, idx, "RANGE")
+	if err != nil {
+		return err
+	}
+	if indexKey(idx, "RANGE") != nil && !ok {
+		return nil // composite index: item lacks the index RANGE attribute
+	}
+	_, err = tx.Exec(
+		`INSERT OR REPLACE INTO ddb_gsi (table_name, index_name, gsi_pk, gsi_sk, item_pk, item_sk, data) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		table.Name, idx.IndexName, gsiPK, gsiSK, itemPK, itemSK, data)
+	return err
+}
+
+// backfill adds the stored items of a table to indexes that are new to it. Like
+// DynamoDB, it leaves out an item whose key attribute has the wrong type.
+func backfill(tx *sql.Tx, table *TableInfo, indexes []IndexDef) error {
+	if len(indexes) == 0 {
+		return nil
+	}
+	rows, err := tx.Query(`SELECT pk, sk, data FROM ddb_items WHERE table_name = ?`, table.Name)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = rows.Close() }()
+	var stored [][3]string // read first: the transaction has one connection
+	for rows.Next() {
+		var r [3]string
+		if err := rows.Scan(&r[0], &r[1], &r[2]); err != nil {
 			return err
 		}
-		if indexKey(idx, "RANGE") != nil && !ok {
-			continue // composite index: item lacks the index RANGE attribute
-		}
-		if _, err := tx.Exec(
-			`INSERT OR REPLACE INTO ddb_gsi (table_name, index_name, gsi_pk, gsi_sk, item_pk, item_sk, data) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-			table.Name, idx.IndexName, gsiPK, gsiSK, itemPK, itemSK, data); err != nil {
+		stored = append(stored, r)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, r := range stored {
+		var item Item
+		if err := json.Unmarshal([]byte(r[2]), &item); err != nil {
 			return err
+		}
+		for _, idx := range indexes {
+			wrongType := func(key KeyDef) bool {
+				return item[key.Name] != nil && key.Type != "" && typeOf(item[key.Name]) != key.Type
+			}
+			if slices.ContainsFunc(idx.KeySchema, wrongType) {
+				continue
+			}
+			if err := indexItem(tx, table, idx, r[0], r[1], item, r[2]); err != nil {
+				return err
+			}
 		}
 	}
 	return nil
@@ -515,7 +725,7 @@ func (s *DynamoStore) GetItem(tableName string, key Item) (*Item, error) {
 		return nil, ErrTableNotFound
 	}
 
-	pk, sk, err := keyValues(table, key)
+	pk, sk, err := s.itemKey(table, key)
 	if err != nil {
 		return nil, err
 	}
@@ -543,7 +753,7 @@ func (s *DynamoStore) DeleteItem(tableName string, key Item) error {
 		return ErrTableNotFound
 	}
 
-	pk, sk, err := keyValues(table, key)
+	pk, sk, err := s.itemKey(table, key)
 	if err != nil {
 		return err
 	}
@@ -634,7 +844,7 @@ func (s *DynamoStore) Query(q ItemQuery) ([]Item, error) {
 	}
 	var after []any
 	if q.StartAfter != nil {
-		pk, sk, err := keyValues(table, q.StartAfter)
+		pk, sk, err := s.itemKey(table, q.StartAfter)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %w", errBadStartKey, err)
 		}
@@ -669,7 +879,7 @@ func (s *DynamoStore) Scan(tableName string, startAfter Item, limit int) ([]Item
 	}
 	var after []any
 	if startAfter != nil {
-		pk, sk, err := keyValues(table, startAfter)
+		pk, sk, err := s.itemKey(table, startAfter)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %w", errBadStartKey, err)
 		}

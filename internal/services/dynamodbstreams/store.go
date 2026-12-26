@@ -85,8 +85,8 @@ type Iterator struct {
 // StreamBuffer holds in-memory shard and iterator state.
 type StreamBuffer struct {
 	generation string
-	mu         sync.RWMutex
-	shards     map[string]*ShardBuffer // shardID -> ShardBuffer
+	mu         sync.Mutex
+	shards     map[string]*ShardBuffer // stream ARN -> its only shard, as every stream's shard has the same ID
 	iterators  map[string]*Iterator    // iteratorID -> Iterator
 	iterSeq    int64
 	seqCtr     uint64
@@ -98,6 +98,18 @@ func newStreamBuffer() *StreamBuffer {
 		shards:     make(map[string]*ShardBuffer),
 		iterators:  make(map[string]*Iterator),
 	}
+}
+
+// shard returns the stream's shard, or an error if shardID is not its ID. A
+// stream has none in memory until its first use. The caller must hold b.mu.
+func (b *StreamBuffer) shard(streamARN, shardID string) (*ShardBuffer, error) {
+	if shardID != streamShardID(streamARN) {
+		return nil, fmt.Errorf("shard not found: %s", shardID)
+	}
+	if b.shards[streamARN] == nil {
+		b.shards[streamARN] = &ShardBuffer{ID: shardID}
+	}
+	return b.shards[streamARN], nil
 }
 
 // streamShardID returns the canonical default shard ID for a stream ARN.
@@ -168,18 +180,11 @@ func (s *Store) rehydrateIndex() error {
 			return err
 		}
 		s.tableIndex.Store(table, arn)
-		// Also allocate an in-memory shard for the stream.
-		shardID := streamShardID(arn)
-		s.buf.mu.Lock()
-		if _, ok := s.buf.shards[shardID]; !ok {
-			s.buf.shards[shardID] = &ShardBuffer{ID: shardID}
-		}
-		s.buf.mu.Unlock()
 	}
 	return rows.Err()
 }
 
-// CreateStream inserts a new stream and allocates its default shard.
+// CreateStream inserts a new stream.
 func (s *Store) CreateStream(arn, tableName, label, viewType string) (*StreamMeta, error) {
 	now := time.Now().Unix()
 	if viewType == "" {
@@ -193,12 +198,6 @@ func (s *Store) CreateStream(arn, tableName, label, viewType string) (*StreamMet
 	if err != nil {
 		return nil, err
 	}
-	// Allocate default shard in-memory.
-	shardID := streamShardID(arn)
-	s.buf.mu.Lock()
-	s.buf.shards[shardID] = &ShardBuffer{ID: shardID}
-	s.buf.mu.Unlock()
-
 	// Track the active stream for this table (replaces any prior mapping).
 	s.tableIndex.Store(tableName, arn)
 
@@ -280,9 +279,9 @@ func (s *Store) CreateIterator(streamARN, shardID, iteratorType, startSeq string
 	s.buf.mu.Lock()
 	defer s.buf.mu.Unlock()
 
-	shard, ok := s.buf.shards[shardID]
-	if !ok {
-		return "", fmt.Errorf("shard not found: %s", shardID)
+	shard, err := s.buf.shard(streamARN, shardID)
+	if err != nil {
+		return "", err
 	}
 
 	var position int
@@ -320,9 +319,9 @@ func (s *Store) GetRecords(iteratorID string, limit int) ([]StreamRecord, string
 		return nil, "", fmt.Errorf("iterator not found or expired")
 	}
 
-	shard, ok := s.buf.shards[iter.ShardID]
-	if !ok {
-		return nil, "", fmt.Errorf("shard not found: %s", iter.ShardID)
+	shard, err := s.buf.shard(iter.StreamARN, iter.ShardID)
+	if err != nil {
+		return nil, "", err
 	}
 
 	if limit <= 0 {
@@ -408,15 +407,13 @@ func (s *Store) PublishRecord(tableName, eventName string, keys, newImage, oldIm
 		rec.SizeBytes = len(b)
 	}
 
-	shardID := streamShardID(arn)
 	s.buf.mu.Lock()
-	shard, ok := s.buf.shards[shardID]
-	if !ok {
-		shard = &ShardBuffer{ID: shardID}
-		s.buf.shards[shardID] = shard
+	defer s.buf.mu.Unlock()
+	shard, err := s.buf.shard(arn, streamShardID(arn))
+	if err != nil {
+		return err
 	}
 	shard.Records = append(shard.Records, rec)
-	s.buf.mu.Unlock()
 	return nil
 }
 
@@ -528,11 +525,11 @@ func (s *Store) ShardBoundary(streamARN, shardID string) (generation, latestSequ
 	if _, err = s.GetStreamByARN(streamARN); err != nil {
 		return "", "", err
 	}
-	s.buf.mu.RLock()
-	defer s.buf.mu.RUnlock()
-	shard, ok := s.buf.shards[shardID]
-	if !ok {
-		return "", "", fmt.Errorf("shard not found: %s", shardID)
+	s.buf.mu.Lock()
+	defer s.buf.mu.Unlock()
+	shard, err := s.buf.shard(streamARN, shardID)
+	if err != nil {
+		return "", "", err
 	}
 	latestSequence = "0"
 	if len(shard.Records) > 0 {

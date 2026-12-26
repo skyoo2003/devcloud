@@ -6,8 +6,10 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -19,6 +21,7 @@ var (
 	ErrMessageNotFound    = errors.New("MessageNotFound")
 	ErrPopReceiptMismatch = errors.New("PopReceiptMismatch")
 	ErrInvalidQueueName   = errors.New("InvalidQueueName")
+	ErrMetadataMismatch   = errors.New("queue exists with other metadata")
 )
 
 type QueueMessage struct {
@@ -79,7 +82,10 @@ func (s *Store) CreateQueue(account, queue string, metadata map[string]string) e
 	}
 
 	key := s.queueKey(account, queue)
-	if _, exists := s.queues[key]; exists {
+	if q, exists := s.queues[key]; exists {
+		if !maps.Equal(q.Metadata, metadata) {
+			return ErrMetadataMismatch
+		}
 		return ErrQueueAlreadyExists
 	}
 
@@ -123,6 +129,7 @@ func (s *Store) ListQueues(account, prefix string) ([]*Queue, error) {
 			}
 		}
 	}
+	slices.SortFunc(res, func(a, b *Queue) int { return strings.Compare(a.Name, b.Name) })
 	return res, nil
 }
 
@@ -159,6 +166,7 @@ func (s *Store) SetQueueMetadata(account, queue string, meta map[string]string) 
 	return nil
 }
 
+// PutMessage adds a message. With a negative ttl it does not expire.
 func (s *Store) PutMessage(account, queue, text string, visibilityTimeout, ttl time.Duration) (*QueueMessage, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -169,15 +177,16 @@ func (s *Store) PutMessage(account, queue, text string, visibilityTimeout, ttl t
 		return nil, ErrQueueNotFound
 	}
 
-	if ttl <= 0 {
-		ttl = 7 * 24 * time.Hour
-	}
 	now := time.Now().UTC()
+	expires := now.Add(ttl)
+	if ttl < 0 {
+		expires = time.Date(9999, time.December, 31, 23, 59, 59, 0, time.UTC)
+	}
 	msg := &QueueMessage{
 		ID:              randomID(),
 		Text:            text,
 		InsertionTime:   now,
-		ExpirationTime:  now.Add(ttl),
+		ExpirationTime:  expires,
 		PopReceipt:      randomID(),
 		TimeNextVisible: now.Add(visibilityTimeout),
 		DequeueCount:    0,
@@ -186,7 +195,7 @@ func (s *Store) PutMessage(account, queue, text string, visibilityTimeout, ttl t
 	return msg, nil
 }
 
-func (s *Store) GetMessages(account, queue string, numMessages int, visibilityTimeout time.Duration) ([]*QueueMessage, error) {
+func (s *Store) GetMessages(account, queue string, numMessages int, visibilityTimeout time.Duration) ([]QueueMessage, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -196,24 +205,14 @@ func (s *Store) GetMessages(account, queue string, numMessages int, visibilityTi
 		return nil, ErrQueueNotFound
 	}
 
-	if numMessages <= 0 {
-		numMessages = 1
-	}
-	if numMessages > 32 {
-		numMessages = 32
-	}
-	if visibilityTimeout <= 0 {
-		visibilityTimeout = 30 * time.Second
-	}
-
 	now := time.Now().UTC()
-	var visible []*QueueMessage
+	var visible []QueueMessage
 	for _, m := range q.Messages {
 		if m.ExpirationTime.After(now) && !m.TimeNextVisible.After(now) {
 			m.DequeueCount++
 			m.PopReceipt = randomID()
 			m.TimeNextVisible = now.Add(visibilityTimeout)
-			visible = append(visible, m)
+			visible = append(visible, *m)
 			if len(visible) >= numMessages {
 				break
 			}
@@ -222,7 +221,7 @@ func (s *Store) GetMessages(account, queue string, numMessages int, visibilityTi
 	return visible, nil
 }
 
-func (s *Store) PeekMessages(account, queue string, numMessages int) ([]*QueueMessage, error) {
+func (s *Store) PeekMessages(account, queue string, numMessages int) ([]QueueMessage, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 
@@ -232,18 +231,11 @@ func (s *Store) PeekMessages(account, queue string, numMessages int) ([]*QueueMe
 		return nil, ErrQueueNotFound
 	}
 
-	if numMessages <= 0 {
-		numMessages = 1
-	}
-	if numMessages > 32 {
-		numMessages = 32
-	}
-
 	now := time.Now().UTC()
-	var visible []*QueueMessage
+	var visible []QueueMessage
 	for _, m := range q.Messages {
 		if m.ExpirationTime.After(now) && !m.TimeNextVisible.After(now) {
-			visible = append(visible, m)
+			visible = append(visible, *m)
 			if len(visible) >= numMessages {
 				break
 			}
@@ -252,32 +244,53 @@ func (s *Store) PeekMessages(account, queue string, numMessages int) ([]*QueueMe
 	return visible, nil
 }
 
+// findMessage returns a queue and the index of the message that the receipt is
+// for. The caller holds the lock.
+func (s *Store) findMessage(account, queue, messageID, popReceipt string) (*Queue, int, error) {
+	q, exists := s.queues[s.queueKey(account, queue)]
+	if !exists {
+		return nil, 0, ErrQueueNotFound
+	}
+	now := time.Now().UTC()
+	i := slices.IndexFunc(q.Messages, func(m *QueueMessage) bool { return m.ID == messageID && m.ExpirationTime.After(now) })
+	if i < 0 {
+		return nil, 0, ErrMessageNotFound
+	}
+	if q.Messages[i].PopReceipt != popReceipt {
+		return nil, 0, ErrPopReceiptMismatch
+	}
+	return q, i, nil
+}
+
 func (s *Store) DeleteMessage(account, queue, messageID, popReceipt string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	key := s.queueKey(account, queue)
-	q, exists := s.queues[key]
-	if !exists {
-		return ErrQueueNotFound
+	q, i, err := s.findMessage(account, queue, messageID, popReceipt)
+	if err != nil {
+		return err
 	}
-
-	idx := -1
-	for i, m := range q.Messages {
-		if m.ID == messageID {
-			if popReceipt != "" && m.PopReceipt != popReceipt {
-				return ErrPopReceiptMismatch
-			}
-			idx = i
-			break
-		}
-	}
-	if idx == -1 {
-		return ErrMessageNotFound
-	}
-
-	q.Messages = append(q.Messages[:idx], q.Messages[idx+1:]...)
+	q.Messages = slices.Delete(q.Messages, i, i+1)
 	return nil
+}
+
+// UpdateMessage gives a message a new receipt and visibility timeout, and a new
+// text unless text is nil.
+func (s *Store) UpdateMessage(account, queue, messageID, popReceipt string, text *string, visibilityTimeout time.Duration) (QueueMessage, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	q, i, err := s.findMessage(account, queue, messageID, popReceipt)
+	if err != nil {
+		return QueueMessage{}, err
+	}
+	m := q.Messages[i]
+	if text != nil {
+		m.Text = *text
+	}
+	m.PopReceipt = randomID()
+	m.TimeNextVisible = time.Now().UTC().Add(visibilityTimeout)
+	return *m, nil
 }
 
 func (s *Store) ClearMessages(account, queue string) error {

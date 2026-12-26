@@ -7,11 +7,12 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"path/filepath"
-	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -252,14 +253,17 @@ func (p *Provider) describeStream(params map[string]any) (*plugin.Response, erro
 	if err != nil {
 		return jsonErr("ResourceNotFoundException", "stream not found", http.StatusBadRequest), nil
 	}
-	shards := p.buildShardList(st)
+	shards, err := p.store.buffer.listShards(name, shardFilter{})
+	if err != nil {
+		return shardErr(err)
+	}
 	return jsonOK(map[string]any{
 		"StreamDescription": map[string]any{
 			"StreamName":              st.Name,
 			"StreamARN":               st.ARN,
 			"StreamStatus":            st.Status,
 			"StreamModeDetails":       map[string]string{"StreamMode": st.Mode},
-			"Shards":                  shards,
+			"Shards":                  shardList(shards),
 			"HasMoreShards":           false,
 			"RetentionPeriodHours":    st.RetentionHours,
 			"EncryptionType":          st.Encryption,
@@ -338,9 +342,10 @@ func (p *Provider) putRecord(params map[string]any) (*plugin.Response, error) {
 	if err != nil {
 		return jsonErr("ValidationException", "invalid Data", http.StatusBadRequest), nil
 	}
-	shardID, seqNum, err := p.store.buffer.putRecord(name, partitionKey, data, st.ShardCount)
+	explicitHashKey, _ := params["ExplicitHashKey"].(string)
+	shardID, seqNum, err := p.store.buffer.putRecord(name, partitionKey, explicitHashKey, data)
 	if err != nil {
-		return nil, err
+		return shardErr(err)
 	}
 	return jsonOK(map[string]any{
 		"ShardId":        shardID,
@@ -373,11 +378,16 @@ func (p *Provider) putRecords(params map[string]any) (*plugin.Response, error) {
 			})
 			continue
 		}
-		shardID, seqNum, err := p.store.buffer.putRecord(name, pk, data, st.ShardCount)
+		explicitHashKey, _ := rec["ExplicitHashKey"].(string)
+		shardID, seqNum, err := p.store.buffer.putRecord(name, pk, explicitHashKey, data)
 		if err != nil {
+			code := "InternalFailure"
+			if errors.Is(err, errInvalidArgument) {
+				code = "InvalidArgumentException"
+			}
 			failedCount++
 			results = append(results, map[string]any{
-				"ErrorCode":    "InternalFailure",
+				"ErrorCode":    code,
 				"ErrorMessage": err.Error(),
 			})
 			continue
@@ -412,18 +422,9 @@ func (p *Provider) getShardIterator(params map[string]any) (*plugin.Response, er
 	}
 	startingSeqNum, _ := params["StartingSequenceNumber"].(string)
 
-	var ts time.Time
-	if tsVal, ok := params["Timestamp"]; ok {
-		if f, ok := tsVal.(float64); ok {
-			sec := int64(f)
-			nsec := int64((f - float64(sec)) * 1e9)
-			ts = time.Unix(sec, nsec)
-		}
-	}
-
-	iterID, err := p.store.buffer.createIterator(name, shardID, iterType, startingSeqNum, ts)
+	iterID, err := p.store.buffer.createIterator(name, shardID, iterType, startingSeqNum, timeParam(params))
 	if err != nil {
-		return jsonErr("ResourceNotFoundException", err.Error(), http.StatusBadRequest), nil
+		return shardErr(err)
 	}
 	return jsonOK(map[string]any{
 		"ShardIterator": iterID,
@@ -440,25 +441,40 @@ func (p *Provider) getRecords(params map[string]any) (*plugin.Response, error) {
 		limit = 10000
 	}
 
-	records, nextIter, millisBehind, err := p.store.buffer.getRecords(iterID, limit)
+	result, err := p.store.buffer.getRecords(iterID, limit)
 	if err != nil {
 		return jsonErr("ExpiredIteratorException", err.Error(), http.StatusBadRequest), nil
 	}
 
-	recList := make([]map[string]any, 0, len(records))
-	for _, r := range records {
+	recList := make([]map[string]any, 0, len(result.records))
+	for _, r := range result.records {
 		recList = append(recList, map[string]any{
 			"PartitionKey":                r.PartitionKey,
 			"Data":                        base64.StdEncoding.EncodeToString(r.Data),
-			"SequenceNumber":              r.SequenceNumber,
+			"SequenceNumber":              strconv.FormatInt(r.Sequence, 10),
 			"ApproximateArrivalTimestamp": float64(r.Timestamp.UnixMilli()) / 1000.0,
 		})
 	}
-	return jsonOK(map[string]any{
+	out := map[string]any{
 		"Records":            recList,
-		"NextShardIterator":  nextIter,
-		"MillisBehindLatest": millisBehind,
-	})
+		"MillisBehindLatest": result.millisBehind,
+	}
+	// Without it, the client knows that the closed shard has no more records.
+	if result.nextIterator != "" {
+		out["NextShardIterator"] = result.nextIterator
+	}
+	if len(result.children) > 0 {
+		children := make([]map[string]any, 0, len(result.children))
+		for _, c := range result.children {
+			parents := []string{c.ParentID}
+			if c.AdjacentParentID != "" {
+				parents = append(parents, c.AdjacentParentID)
+			}
+			children = append(children, map[string]any{"ShardId": c.ID, "ParentShards": parents, "HashKeyRange": hashKeyRange(c)})
+		}
+		out["ChildShards"] = children
+	}
+	return jsonOK(out)
 }
 
 // --- Shard management ---
@@ -468,13 +484,20 @@ func (p *Provider) listShards(params map[string]any) (*plugin.Response, error) {
 	if name == "" {
 		return jsonErr("ValidationException", "StreamName or StreamARN is required", http.StatusBadRequest), nil
 	}
-	st, err := p.store.GetStream(name)
-	if err != nil {
-		return jsonErr("ResourceNotFoundException", "stream not found", http.StatusBadRequest), nil
+	var filter shardFilter
+	if f, ok := params["ShardFilter"].(map[string]any); ok {
+		filter.Type, _ = f["Type"].(string)
+		filter.ShardID, _ = f["ShardId"].(string)
+		filter.Timestamp = timeParam(f)
+	} else if id, ok := params["ExclusiveStartShardId"].(string); ok {
+		filter = shardFilter{Type: "AFTER_SHARD_ID", ShardID: id}
 	}
-	shards := p.buildShardList(st)
+	shards, err := p.store.buffer.listShards(name, filter)
+	if err != nil {
+		return shardErr(err)
+	}
 	return jsonOK(map[string]any{
-		"Shards": shards,
+		"Shards": shardList(shards),
 	})
 }
 
@@ -483,14 +506,17 @@ func (p *Provider) splitShard(params map[string]any) (*plugin.Response, error) {
 	if name == "" {
 		return jsonErr("ValidationException", "StreamName or StreamARN is required", http.StatusBadRequest), nil
 	}
-	st, err := p.store.GetStream(name)
+	shardID, _ := params["ShardToSplit"].(string)
+	start, _ := params["NewStartingHashKey"].(string)
+	hashKey, err := parseHashKey(start)
 	if err != nil {
-		return jsonErr("ResourceNotFoundException", "stream not found", http.StatusBadRequest), nil
+		return shardErr(err)
 	}
-	if _, err := p.store.buffer.addShard(name); err != nil {
-		return nil, err
+	if err := p.store.reshard(name, func(l *streamShards, now time.Time) error {
+		return l.split(shardID, hashKey, now)
+	}); err != nil {
+		return shardErr(err)
 	}
-	p.store.UpdateShardCount(name, st.ShardCount+1) //nolint:errcheck
 	return jsonOK(map[string]any{})
 }
 
@@ -499,21 +525,19 @@ func (p *Provider) mergeShards(params map[string]any) (*plugin.Response, error) 
 	if name == "" {
 		return jsonErr("ValidationException", "StreamName or StreamARN is required", http.StatusBadRequest), nil
 	}
-	st, err := p.store.GetStream(name)
-	if err != nil {
-		return jsonErr("ResourceNotFoundException", "stream not found", http.StatusBadRequest), nil
+	shardID, _ := params["ShardToMerge"].(string)
+	adjacentID, _ := params["AdjacentShardToMerge"].(string)
+	if err := p.store.reshard(name, func(l *streamShards, now time.Time) error {
+		_, err := l.merge(shardID, adjacentID, now)
+		return err
+	}); err != nil {
+		return shardErr(err)
 	}
-	if st.ShardCount <= 1 {
-		return jsonErr("InvalidArgumentException", "cannot merge below 1 shard", http.StatusBadRequest), nil
-	}
-	// Remove the last shard (simplified)
-	lastShardID := fmt.Sprintf("shardId-%012d", st.ShardCount-1)
-	if err := p.store.buffer.removeShard(name, lastShardID); err != nil {
-		return nil, err
-	}
-	p.store.UpdateShardCount(name, st.ShardCount-1) //nolint:errcheck
 	return jsonOK(map[string]any{})
 }
+
+// maxTargetShardCount is the default limit of AWS.
+const maxTargetShardCount = 10000
 
 func (p *Provider) updateShardCount(params map[string]any) (*plugin.Response, error) {
 	name := p.resolveStreamName(params)
@@ -528,9 +552,14 @@ func (p *Provider) updateShardCount(params map[string]any) (*plugin.Response, er
 	if targetCount <= 0 {
 		return jsonErr("ValidationException", "TargetShardCount must be positive", http.StatusBadRequest), nil
 	}
+	if targetCount > maxTargetShardCount {
+		return jsonErr("LimitExceededException", fmt.Sprintf("TargetShardCount must be at most %d", maxTargetShardCount), http.StatusBadRequest), nil
+	}
 	oldCount := st.ShardCount
-	if err := p.store.UpdateShardCount(name, targetCount); err != nil {
-		return nil, err
+	if err := p.store.reshard(name, func(l *streamShards, now time.Time) error {
+		return l.scale(targetCount, now)
+	}); err != nil {
+		return shardErr(err)
 	}
 	return jsonOK(map[string]any{
 		"StreamName":        name,
@@ -887,25 +916,45 @@ func (p *Provider) resolveStreamName(params map[string]any) string {
 	return ""
 }
 
-func (p *Provider) buildShardList(st *StreamMeta) []map[string]any {
-	shardMap := p.store.buffer.getShards(st.Name)
-	shards := make([]map[string]any, 0, len(shardMap))
-	for _, shard := range shardMap {
-		shards = append(shards, map[string]any{
-			"ShardId": shard.ID,
-			"HashKeyRange": map[string]string{
-				"StartingHashKey": "0",
-				"EndingHashKey":   "340282366920938463463374607431768211455",
-			},
-			"SequenceNumberRange": map[string]string{
-				"StartingSequenceNumber": "0",
-			},
-		})
+func shardList(shards []Shard) []map[string]any {
+	list := make([]map[string]any, 0, len(shards))
+	for _, s := range shards {
+		sequences := map[string]string{"StartingSequenceNumber": strconv.FormatInt(s.StartSequence, 10)}
+		if !s.open() {
+			sequences["EndingSequenceNumber"] = strconv.FormatInt(s.EndSequence, 10)
+		}
+		shard := map[string]any{"ShardId": s.ID, "HashKeyRange": hashKeyRange(s), "SequenceNumberRange": sequences}
+		if s.ParentID != "" {
+			shard["ParentShardId"] = s.ParentID
+		}
+		if s.AdjacentParentID != "" {
+			shard["AdjacentParentShardId"] = s.AdjacentParentID
+		}
+		list = append(list, shard)
 	}
-	sort.Slice(shards, func(i, j int) bool {
-		return shards[i]["ShardId"].(string) < shards[j]["ShardId"].(string)
-	})
-	return shards
+	return list
+}
+
+func hashKeyRange(s Shard) map[string]string {
+	return map[string]string{"StartingHashKey": s.HashStart.String(), "EndingHashKey": s.HashEnd.String()}
+}
+
+// shardErr answers an error of the shard operations.
+func shardErr(err error) (*plugin.Response, error) {
+	switch {
+	case errors.Is(err, errStreamNotFound), errors.Is(err, errShardNotFound):
+		return jsonErr("ResourceNotFoundException", err.Error(), http.StatusBadRequest), nil
+	case errors.Is(err, errInvalidArgument):
+		return jsonErr("InvalidArgumentException", err.Error(), http.StatusBadRequest), nil
+	}
+	return nil, err
+}
+
+// timeParam reads Timestamp, in seconds since the Unix epoch.
+func timeParam(params map[string]any) time.Time {
+	f, _ := params["Timestamp"].(float64)
+	sec := int64(f)
+	return time.Unix(sec, int64((f-float64(sec))*1e9))
 }
 
 func extractData(v any) ([]byte, error) {

@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'SSM returns a `SecureString` value only with `WithDecryption`, and `PutParameter` with `Overwrite` keeps the type and description that the request leaves out.'
+custom:
+  Issue: "261"

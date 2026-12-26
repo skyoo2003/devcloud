@@ -51,6 +51,13 @@ An entry without Source, DetailType or Detail fails with `InvalidArgument`, and 
 whose Detail is not a JSON object fails with `MalformedDetail`. The other entries of
 the request are still sent, and the response keeps the order of the request.
 
+## Missing and existing resources
+
+Rule and target operations on a missing bus or rule answer
+`ResourceNotFoundException`. Deleting a missing rule succeeds, as on AWS.
+Creating an event bus, archive or replay whose name is taken answers
+`ResourceAlreadyExistsException`. `StartReplay` needs an existing archive.
+
 ## Partner event sources
 
 `CreatePartnerEventSource` creates a PENDING source. Names follow
@@ -125,6 +132,8 @@ unaddressable rows are retained without inventing resources or grants.
 Rules and targets stored by v1.6.0 are kept. A stored pattern that AWS would refuse
 matches nothing and logs a warning. A stored rule with neither a pattern nor a
 schedule still receives every event, although PutRule no longer accepts one.
+Migration 1003 creates the bus of each stored rule whose bus does not exist, because
+versions up to v1.8.0 accepted such rules.
 
 Go tests cover upgrades, rollback, import retries and concurrent policy mutations.
 The boto3 compatibility suite verifies all four newly supported operations,
@@ -166,6 +175,7 @@ aws --endpoint-url=http://localhost:4747 events put-events --entries '[{"Source"
 ```
 
 ## Known Limitations
+- **Deleting a rule deletes its targets**: AWS refuses to delete a rule that still has targets.
 - **Scheduled rules do not fire**: `ScheduleExpression` (`rate` and `cron`) is stored and returned, but nothing runs on the schedule.
 - **Archives and replays**: Only their configuration is stored. Events are not archived, and a replay sends nothing.
 - **Wildcard complexity**: AWS rejects patterns whose wildcards are too complex; DevCloud accepts them.

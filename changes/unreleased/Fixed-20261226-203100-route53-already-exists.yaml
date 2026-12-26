@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Route 53 refuses a hosted zone whose caller reference is taken with `HostedZoneAlreadyExists`, and a key-signing key whose name is taken with `KeySigningKeyAlreadyExists`.'
+custom:
+  Issue: "265"
