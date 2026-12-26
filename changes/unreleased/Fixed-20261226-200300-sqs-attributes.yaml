@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'SQS turns dead-lettering off for an empty `RedrivePolicy`, and refuses `CreateQueue` for an existing name with different attributes or tags.'
 custom:
-  Issue: "0"
+  Issue: "260"
