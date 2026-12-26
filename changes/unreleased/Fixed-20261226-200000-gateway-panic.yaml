@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'A fault inside a service is now logged with its stack trace, and the client gets a valid error in its own format. Before, nothing was logged and the body could be invalid.'
 custom:
-  Issue: "0"
+  Issue: "258"

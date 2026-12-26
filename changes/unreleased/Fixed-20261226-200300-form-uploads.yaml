@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'An unsigned upload with the form content type is stored in S3 even if it contains `Action=`, and the 256 MiB body limit also covers keys that contain `//`.'
 custom:
-  Issue: "0"
+  Issue: "258"

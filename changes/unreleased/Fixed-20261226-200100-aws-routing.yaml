@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'S3 buckets can have names such as `secrets-backup`, `kv-store` or `identity-docs`: requests with an AWS signature always go to AWS services.'
 custom:
-  Issue: "0"
+  Issue: "258"
