@@ -7,10 +7,13 @@ import (
 	"crypto/md5"
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
+	"reflect"
 	"slices"
 	"sort"
 	"strconv"
@@ -21,19 +24,19 @@ import (
 
 // Sentinel errors.
 var (
-	ErrQueueAlreadyExists = errors.New("queue already exists")
-	ErrQueueNotFound      = errors.New("queue not found")
-	ErrReceiptInvalid     = errors.New("receipt handle is invalid")
+	ErrQueueNotFound  error = &RequestError{"AWS.SimpleQueueService.NonExistentQueue", "The specified queue does not exist."}
+	ErrReceiptInvalid error = &RequestError{"ReceiptHandleIsInvalid", "The input receipt handle is invalid."}
+
 	ErrSourceNotDLQ       = errors.New("source queue is not configured as a dead-letter queue")
 	ErrTaskNotFound       = errors.New("message move task not found")
 	ErrTaskNotCancellable = errors.New("message move task is not running and cannot be cancelled")
 	ErrAmbiguousDest      = errors.New("DestinationArn is required because the dead-letter queue has more than one source queue")
 )
 
-// SendError is a send that the queue refuses because of its parameters.
-type SendError struct{ Code, Message string }
+// RequestError is a refusal with the code and message that AWS gives.
+type RequestError struct{ Code, Message string }
 
-func (e *SendError) Error() string { return e.Message }
+func (e *RequestError) Error() string { return e.Message }
 
 // QueueInfo holds metadata about an SQS queue.
 type QueueInfo struct {
@@ -80,6 +83,7 @@ func (m *Message) receives() int { return m.earlierReceives + m.receiveCount }
 // queue is an internal per-queue data structure.
 type queue struct {
 	info       QueueInfo
+	secret     string // signs receipt handles
 	messages   []*Message
 	attributes map[string]string
 	mu         sync.Mutex
@@ -128,16 +132,46 @@ func (q *queue) checkSend(opts SendMessageFIFOOptions) error {
 			reason = "The request include parameter that is not valid for this queue type."
 		}
 		if reason != "" {
-			return &SendError{"InvalidParameterValue", fmt.Sprintf("Value %d for parameter DelaySeconds is invalid. Reason: %s", *d, reason)}
+			return &RequestError{"InvalidParameterValue", fmt.Sprintf("Value %d for parameter DelaySeconds is invalid. Reason: %s", *d, reason)}
 		}
 	}
 	if q.IsFIFO && opts.MessageGroupID == "" {
-		return &SendError{"MissingParameter", "The request must contain the parameter MessageGroupId."}
+		return &RequestError{"MissingParameter", "The request must contain the parameter MessageGroupId."}
 	}
 	if q.IsFIFO && opts.MessageDeduplicationID == "" && q.attributes["ContentBasedDeduplication"] != "true" {
-		return &SendError{"InvalidParameterValue", "The queue should either have ContentBasedDeduplication enabled or MessageDeduplicationId provided explicitly"}
+		return &RequestError{"InvalidParameterValue", "The queue should either have ContentBasedDeduplication enabled or MessageDeduplicationId provided explicitly"}
 	}
 	return nil
+}
+
+// receiptHandle returns a new handle for a message. It is signed, so that a
+// handle of a message that is gone can be told from one never issued.
+func (q *queue) receiptHandle(messageID string) string {
+	handle := messageID + randomID(8)
+	return handle + q.sign(handle)
+}
+
+func (q *queue) sign(handle string) string { return sha256Hex(q.secret + handle)[:16] }
+
+// messageByHandle returns the message a receipt handle refers to, or nil if it
+// is gone or was received again since. The caller holds q.mu.
+func (q *queue) messageByHandle(handle string) (*Message, error) {
+	if len(handle) != 64 || q.sign(handle[:48]) != handle[48:] {
+		return nil, ErrReceiptInvalid
+	}
+	for _, msg := range q.messages {
+		if msg.deleted || msg.MessageID != handle[:32] {
+			continue
+		}
+		current := msg.ReceiptHandle == handle
+		if q.IsFIFO && (!current || !time.Now().Before(msg.invisibleUntil)) {
+			return nil, &RequestError{"InvalidParameterValue", fmt.Sprintf("Value %s for parameter ReceiptHandle is invalid. Reason: The receipt handle has expired.", handle)}
+		}
+		if current {
+			return msg, nil
+		}
+	}
+	return nil, nil
 }
 
 // wake releases every receive waiting on q. Call it, holding q.mu, after any
@@ -200,21 +234,27 @@ func (s *QueueStore) QueueURL(accountID, name string) string {
 }
 
 // CreateQueue creates a new queue with the given name under accountID.
-// Returns ErrQueueAlreadyExists if the queue already exists.
 func (s *QueueStore) CreateQueue(name, accountID string) error {
 	return s.CreateQueueWithAttributes(name, accountID, nil)
 }
 
 // CreateQueueWithAttributes creates a new queue with the given name, accountID, and initial attributes.
-// Returns ErrQueueAlreadyExists if the queue already exists.
 func (s *QueueStore) CreateQueueWithAttributes(name, accountID string, attrs map[string]string) error {
+	return s.CreateTaggedQueue(name, accountID, attrs, nil)
+}
+
+// CreateTaggedQueue creates a new queue. If the queue exists, it succeeds without
+// a change, unless an attribute or the tags given differ from those of the queue.
+func (s *QueueStore) CreateTaggedQueue(name, accountID string, attrs, tags map[string]string) error {
 	key := queueKey(accountID, name)
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	if _, exists := s.queues[key]; exists {
-		return ErrQueueAlreadyExists
+	if q, exists := s.queues[key]; exists {
+		q.mu.Lock()
+		defer q.mu.Unlock()
+		return q.checkSame(attrs, tags)
 	}
 
 	isFIFO := strings.HasSuffix(name, ".fifo")
@@ -229,6 +269,7 @@ func (s *QueueStore) CreateQueueWithAttributes(name, accountID string, attrs map
 			AccountID: accountID,
 			CreatedAt: time.Now(),
 		},
+		secret:     randomID(16),
 		messages:   make([]*Message, 0),
 		changed:    make(chan struct{}),
 		attributes: make(map[string]string),
@@ -237,17 +278,73 @@ func (s *QueueStore) CreateQueueWithAttributes(name, accountID string, attrs map
 		dedupCache: make(map[string]time.Time),
 	}
 
-	// Preserve queue settings, including the visibility window consumers use.
-	for key, value := range attrs {
-		q.attributes[key] = value
+	if err := q.setAttributes(attrs); err != nil {
+		return err
 	}
 	// Store FIFO attributes so GetQueueAttributes returns them
 	if isFIFO {
 		q.attributes["FifoQueue"] = "true"
 	}
+	maps.Copy(q.tags, tags)
 
 	s.queues[key] = q
 	return nil
+}
+
+// defaultAttributes are the values of attributes that were never set.
+var defaultAttributes = map[string]string{
+	"VisibilityTimeout":             "30",
+	"MaximumMessageSize":            "1048576",
+	"MessageRetentionPeriod":        "345600",
+	"DelaySeconds":                  "0",
+	"ReceiveMessageWaitTimeSeconds": "0",
+}
+
+// unreportedDefaults are defaults that GetQueueAttributes leaves out.
+var unreportedDefaults = map[string]string{
+	"FifoQueue":                    "false",
+	"ContentBasedDeduplication":    "false",
+	"DeduplicationScope":           "queue",
+	"FifoThroughputLimit":          "perQueue",
+	"KmsDataKeyReusePeriodSeconds": "300",
+	"SqsManagedSseEnabled":         "true",
+}
+
+// checkSame reports a difference between q and what a CreateQueue asks for. The
+// caller holds q.mu.
+func (q *queue) checkSame(attrs, tags map[string]string) error {
+	const exists = "A queue already exists with the same name and a different value for "
+	for _, name := range slices.Sorted(maps.Keys(attrs)) {
+		have, ok := q.attributes[name]
+		if !ok {
+			have = defaultAttributes[name] + unreportedDefaults[name]
+		}
+		if have != attrs[name] && !samePolicy(have, attrs[name]) {
+			return &RequestError{"QueueAlreadyExists", exists + "attribute " + name}
+		}
+	}
+	if len(tags) > 0 && !maps.Equal(tags, q.tags) {
+		return &RequestError{"QueueAlreadyExists", exists + "tags"}
+	}
+	return nil
+}
+
+// samePolicy reports whether a and b are JSON documents that differ at most in
+// layout and in statement IDs, which AWS does not compare.
+func samePolicy(a, b string) bool {
+	var documents [2]map[string]any
+	for i, text := range []string{a, b} {
+		if json.Unmarshal([]byte(text), &documents[i]) != nil {
+			return false
+		}
+		statements, _ := documents[i]["Statement"].([]any)
+		for _, statement := range statements {
+			if fields, ok := statement.(map[string]any); ok {
+				delete(fields, "Sid")
+			}
+		}
+	}
+	return reflect.DeepEqual(documents[0], documents[1])
 }
 
 // DeleteQueue removes the queue identified by name and accountID.
@@ -321,6 +418,32 @@ func md5Hex(s string) string {
 func sha256Hex(s string) string {
 	sum := sha256.Sum256([]byte(s))
 	return hex.EncodeToString(sum[:])
+}
+
+// md5OfAttributes returns the digest of message attributes that SDKs verify, or
+// "" if there are none.
+func md5OfAttributes(attrs map[string]MessageAttribute) string {
+	if len(attrs) == 0 {
+		return ""
+	}
+	var data []byte
+	add := func(field string) {
+		data = binary.BigEndian.AppendUint32(data, uint32(len(field)))
+		data = append(data, field...)
+	}
+	for _, name := range slices.Sorted(maps.Keys(attrs)) {
+		attr := attrs[name]
+		add(name)
+		add(attr.DataType)
+		if strings.HasPrefix(attr.DataType, "Binary") {
+			data = append(data, 2)
+			add(string(attr.BinaryValue))
+		} else {
+			data = append(data, 1)
+			add(attr.StringValue)
+		}
+	}
+	return md5Hex(string(data))
 }
 
 // SendMessage enqueues a message onto the named queue.
@@ -410,7 +533,6 @@ func (s *QueueStore) SendMessageFull(queueName, accountID, body string, attrs ma
 		MessageID:              msgID,
 		Body:                   body,
 		MD5OfBody:              md5Hex(body),
-		ReceiptHandle:          randomID(32),
 		SentTimestamp:          now,
 		MessageAttributes:      attrs,
 		MessageGroupID:         fifoOpts.MessageGroupID,
@@ -478,12 +600,8 @@ func (s *QueueStore) GetQueueAttributes(queueName, accountID string, attributeNa
 		"ApproximateNumberOfMessagesDelayed":    fmt.Sprintf("%d", approxDelayed),
 		"CreatedTimestamp":                      fmt.Sprintf("%d", q.info.CreatedAt.Unix()),
 		"LastModifiedTimestamp":                 fmt.Sprintf("%d", q.info.CreatedAt.Unix()),
-		"VisibilityTimeout":                     "30",
-		"MaximumMessageSize":                    "262144",
-		"MessageRetentionPeriod":                "345600",
-		"DelaySeconds":                          "0",
-		"ReceiveMessageWaitTimeSeconds":         "0",
 	}
+	maps.Copy(builtIn, defaultAttributes)
 
 	// Override built-in defaults with stored attributes
 	for k, v := range q.attributes {
@@ -514,23 +632,32 @@ func (s *QueueStore) SetQueueAttributes(queueName, accountID string, attrs map[s
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
+	return q.setAttributes(attrs)
+}
+
+// setAttributes changes the attributes of q. The caller holds q.mu.
+func (q *queue) setAttributes(attrs map[string]string) error {
+	if v, ok := attrs["RedrivePolicy"]; ok {
+		var policy struct {
+			MaxReceiveCount     any    `json:"maxReceiveCount"`
+			DeadLetterTargetArn string `json:"deadLetterTargetArn"`
+		}
+		if v != "" && json.Unmarshal([]byte(v), &policy) != nil {
+			return &RequestError{"InvalidAttributeValue", "Invalid value for the parameter RedrivePolicy. Reason: Redrive policy is not a valid JSON map."}
+		}
+		q.DeadLetterTargetArn, q.MaxReceiveCount = policy.DeadLetterTargetArn, 0
+		switch n := policy.MaxReceiveCount.(type) {
+		case float64:
+			q.MaxReceiveCount = int(n)
+		case string:
+			q.MaxReceiveCount, _ = strconv.Atoi(n)
+		}
+	}
 	for k, v := range attrs {
-		q.attributes[k] = v
-		// Parse RedrivePolicy for DLQ support
-		if k == "RedrivePolicy" {
-			var policy struct {
-				MaxReceiveCount     interface{} `json:"maxReceiveCount"`
-				DeadLetterTargetArn string      `json:"deadLetterTargetArn"`
-			}
-			if err := json.Unmarshal([]byte(v), &policy); err == nil {
-				q.DeadLetterTargetArn = policy.DeadLetterTargetArn
-				switch n := policy.MaxReceiveCount.(type) {
-				case float64:
-					q.MaxReceiveCount = int(n)
-				case string:
-					_, _ = fmt.Sscanf(n, "%d", &q.MaxReceiveCount)
-				}
-			}
+		if v == "" { // an empty value takes the attribute off the queue
+			delete(q.attributes, k)
+		} else {
+			q.attributes[k] = v
 		}
 	}
 	// On a FIFO queue a new delay also applies to messages already sent.
@@ -636,7 +763,6 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 				MessageID:              msg.MessageID,
 				Body:                   msg.Body,
 				MD5OfBody:              msg.MD5OfBody,
-				ReceiptHandle:          randomID(32),
 				SentTimestamp:          msg.SentTimestamp,
 				MessageAttributes:      msg.MessageAttributes,
 				MessageGroupID:         msg.MessageGroupID,
@@ -660,7 +786,7 @@ func (s *QueueStore) ReceiveMessage(queueName, accountID string, maxMessages, vi
 			msg.firstReceived = now
 		}
 		// Generate a fresh receipt handle each time the message is delivered.
-		msg.ReceiptHandle = randomID(32)
+		msg.ReceiptHandle = q.receiptHandle(msg.MessageID)
 		delivered := *msg
 		result = append(result, &delivered)
 	}
@@ -767,19 +893,22 @@ func (s *QueueStore) ChangeMessageVisibility(accountID, queueName, receiptHandle
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	for _, msg := range q.messages {
-		if msg.ReceiptHandle == receiptHandle && !msg.deleted {
-			msg.invisibleUntil = time.Now().Add(time.Duration(visibilityTimeout) * time.Second)
-			q.wake()
-			return nil
-		}
+	msg, err := q.messageByHandle(receiptHandle)
+	if err != nil {
+		return err
 	}
-	return errors.New("message not found")
+	if msg == nil {
+		return &RequestError{"InvalidParameterValue", fmt.Sprintf("Value %s for parameter ReceiptHandle is invalid. Reason: Message does not exist or is not available for visibility timeout change.", receiptHandle)}
+	}
+	msg.invisibleUntil = time.Now().Add(time.Duration(visibilityTimeout) * time.Second)
+	q.wake()
+	return nil
 }
 
 // DeleteMessage permanently removes the message identified by receiptHandle
 // from the named queue.
-// Returns ErrQueueNotFound or ErrReceiptInvalid on failure.
+// As on AWS, it succeeds without a change if the message is gone, or if a
+// standard queue has delivered it again since.
 func (s *QueueStore) DeleteMessage(queueName, accountID, receiptHandle string) error {
 	key := queueKey(accountID, queueName)
 
@@ -794,18 +923,11 @@ func (s *QueueStore) DeleteMessage(queueName, accountID, receiptHandle string) e
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	found := false
-	for _, msg := range q.messages {
-		if msg.ReceiptHandle == receiptHandle {
-			msg.deleted = true
-			found = true
-			break
-		}
+	msg, err := q.messageByHandle(receiptHandle)
+	if msg == nil {
+		return err
 	}
-
-	if !found {
-		return ErrReceiptInvalid
-	}
+	msg.deleted = true
 
 	// Compact: remove all deleted messages to prevent unbounded growth.
 	alive := q.messages[:0]
@@ -1013,7 +1135,7 @@ func (s *QueueStore) StartMessageMoveTask(sourceArn, destArn string, maxRate int
 
 	dst.mu.Lock()
 	for _, m := range moved {
-		m.ReceiptHandle = randomID(32)
+		m.ReceiptHandle = ""
 		m.invisibleUntil = time.Time{}
 		m.receiveCount = 0
 		m.earlierReceives = 0

@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'SQS errors name their SDK exception, so `except client.exceptions.QueueDoesNotExist` works.'
+custom:
+  Issue: "0"

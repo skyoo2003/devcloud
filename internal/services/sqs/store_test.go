@@ -31,8 +31,8 @@ func TestQueueStore_CreateDuplicate(t *testing.T) {
 	err := store.CreateQueue("dup-queue", testAccount)
 	require.NoError(t, err)
 
-	err = store.CreateQueue("dup-queue", testAccount)
-	assert.ErrorIs(t, err, ErrQueueAlreadyExists)
+	assert.NoError(t, store.CreateQueue("dup-queue", testAccount))
+	assert.Error(t, store.CreateQueueWithAttributes("dup-queue", testAccount, map[string]string{"DelaySeconds": "1"}))
 }
 
 func TestQueueStore_SendAndReceive(t *testing.T) {
