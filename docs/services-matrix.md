@@ -43,7 +43,7 @@ The `tier1` / `tier2` / `tier3` tokens accepted by `DEVCLOUD_SERVICES` represent
 ### GCP
 | Service | Identifier | Protocol | Depth |
 |---------|------------|----------|-------|
-| Cloud Storage | `gcs` | REST-JSON | Hand-written bucket/object CRUD, media/resumable uploads, downloads, CRC32c checksums |
+| Cloud Storage | `gcs` | REST-JSON | Hand-written bucket/object CRUD, media/multipart uploads, preconditions, range downloads, CRC32c checksums |
 | Secret Manager | `gcpsecrets` | REST-JSON | Hand-written secret lifecycle, version management, payload access, and destruction |
 | Cloud Pub/Sub | `gcppubsub` | REST-JSON | Hand-written topic/subscription lifecycle, batch publishing, message pull/ack delivery |
 

@@ -1,8 +1,10 @@
+import io
 import uuid
 
 import pytest
 import requests
 from conftest import DEVCLOUD_URL
+from google.api_core import exceptions
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import storage
 
@@ -169,3 +171,41 @@ def test_gcs_client_library(devcloud_server):
         blob.delete()
     bucket.delete()
     assert client.lookup_bucket(bucket.name) is None
+
+
+def test_gcs_client_library_preconditions_and_listing(devcloud_server):
+    client = storage.Client(
+        project="sdk-proj",
+        credentials=AnonymousCredentials(),
+        client_options={"api_endpoint": DEVCLOUD_URL},
+    )
+    bucket = client.create_bucket("sdk-" + uuid.uuid4().hex[:12])
+    blob = bucket.blob("dir/k")
+    blob.upload_from_string("0123456789", if_generation_match=0)
+    first = blob.generation
+    assert first and blob.metageneration == 1
+    with pytest.raises(exceptions.PreconditionFailed):
+        bucket.blob("dir/k").upload_from_string("lost", if_generation_match=0)
+    with pytest.raises(exceptions.ClientError) as refused:
+        bucket.blob("dir/k").upload_from_file(io.BytesIO(b"lost"))  # resumable
+    assert refused.value.code == 400
+    assert bucket.blob("dir/k").download_as_bytes() == b"0123456789"
+    assert bucket.blob("dir/k").download_as_bytes(start=2, end=4) == b"234"
+    with blob.open("rb", chunk_size=4) as stream:
+        assert stream.read() == b"0123456789"
+
+    blob.upload_from_string("second", if_generation_match=first)
+    with pytest.raises(exceptions.PreconditionFailed):
+        blob.delete(if_generation_match=first)
+    with pytest.raises(exceptions.PreconditionFailed):
+        bucket.blob("dir/k").download_as_bytes(if_generation_match=first)
+    assert bucket.get_blob("dir/k", generation=first) is None
+
+    for name in ("a", "b", "dir/l", "z"):
+        bucket.blob(name).upload_from_string(name)
+    listing = client.list_blobs(bucket, delimiter="/", page_size=2)
+    assert [b.name for b in listing] == ["a", "b", "z"]
+    assert listing.prefixes == {"dir/"}
+    assert listing.page_number == 2
+    assert [b.name for b in client.list_blobs(bucket, max_results=2)] == ["a", "b"]
+    bucket.delete(force=True)
