@@ -5,10 +5,8 @@ package gateway
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"fmt"
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/auth"
@@ -80,30 +78,6 @@ func RequestIDMiddleware(next http.Handler) http.Handler {
 		rand.Read(b[:]) //nolint:errcheck
 		requestID := hex.EncodeToString(b[:])
 		w.Header().Set("X-Amz-Request-Id", requestID)
-		next.ServeHTTP(w, r)
-	})
-}
-
-// ErrorRecoveryMiddleware catches panics and returns a 500 InternalError response.
-// It detects the protocol from the request to return XML or JSON as appropriate.
-func ErrorRecoveryMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		defer func() {
-			if rec := recover(); rec != nil {
-				// JSON-protocol services use X-Amz-Target or application/x-amz-json content types.
-				if r.Header.Get("X-Amz-Target") != "" ||
-					strings.Contains(r.Header.Get("Content-Type"), "application/x-amz-json") ||
-					strings.HasPrefix(r.URL.Path, "/2015-03-31/") {
-					w.Header().Set("Content-Type", "application/json")
-					w.WriteHeader(http.StatusInternalServerError)
-					_, _ = fmt.Fprintf(w, `{"__type":"InternalError","message":"%v"}`, rec)
-				} else {
-					w.Header().Set("Content-Type", "application/xml")
-					w.WriteHeader(http.StatusInternalServerError)
-					_, _ = fmt.Fprintf(w, `<?xml version="1.0" encoding="UTF-8"?><Error><Code>InternalError</Code><Message>%v</Message></Error>`, rec)
-				}
-			}
-		}()
 		next.ServeHTTP(w, r)
 	})
 }

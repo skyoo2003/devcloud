@@ -11,7 +11,6 @@ Client (AWS SDK, Azure SDK, Google Cloud SDK, Terraform, CDK, CLI)
 API Gateway (port 4747)
   │
   ├─ Middleware Chain
-  │   ├─ ErrorRecovery (panic recovery)
   │   ├─ BodyLimit (request size limiting)
   │   ├─ CORS (cross-origin handling)
   │   ├─ RequestID (request correlation IDs)
@@ -47,6 +46,7 @@ Protocol & Provider Detector
   ▼
 Service Router -> Plugin Registry -> ServicePlugin.HandleRequest()
   │
+  ├─ panics -> error log with stack, 500 InternalError in the client's protocol
   ├─ returns plugin.ErrUnhandledOp -> generic CRUD engine (docs/crud-engine.md)
   │
   ▼

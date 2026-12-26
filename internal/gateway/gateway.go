@@ -98,7 +98,6 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 	// IdentityMiddleware is innermost so the identity is on the context before
 	// anything that reads it — the log collector above, and every plugin.
 	awsHandler := ChainMiddleware(serviceHandler,
-		ErrorRecoveryMiddleware,
 		BodyLimitMiddleware,
 		CORSMiddleware,
 		RequestIDMiddleware,
