@@ -23,7 +23,7 @@ denominators, because [routing and depth are two targets](#the-target):
 | `unimplemented` | 313 | 553 |
 | **total known** | **13,444** | **21,412** |
 | **hand-verified share** | **24.9%** | **15.7%** |
-| `clientVerified` | 1,045 | 1,045 |
+| `clientVerified` | 1,047 | 1,047 |
 
 `clientVerified` counts the `hand-verified` operations that a passing compatibility
 test calls with boto3. A `stub` operation answers without storing anything or
