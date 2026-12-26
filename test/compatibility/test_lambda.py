@@ -334,6 +334,22 @@ def test_event_source_mapping(lambda_client):
     lambda_client.delete_event_source_mapping(UUID=uuid)
 
 
+def test_event_source_mapping_response_types(lambda_client):
+    _create_test_function(lambda_client, "esm-report-func")
+    report = ["ReportBatchItemFailures"]
+    created = lambda_client.create_event_source_mapping(
+        FunctionName="esm-report-func",
+        EventSourceArn="arn:aws:sqs:us-east-1:000000000000:report-queue",
+        FunctionResponseTypes=report,
+    )
+    assert created["FunctionResponseTypes"] == report
+    uuid = created["UUID"]
+    lambda_client.update_event_source_mapping(UUID=uuid, FunctionResponseTypes=[])
+    got = lambda_client.get_event_source_mapping(UUID=uuid)
+    assert got["FunctionResponseTypes"] == []
+    lambda_client.delete_event_source_mapping(UUID=uuid)
+
+
 def test_invoke_without_docker_returns_service_error(tmp_path):
     import os
     import subprocess

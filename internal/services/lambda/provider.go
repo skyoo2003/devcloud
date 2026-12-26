@@ -27,6 +27,8 @@ const (
 	lambdaAPIPrefix  = "/2015-03-31/functions"
 	lambdaTagsPrefix = "/2017-03-31/tags/"
 	lambdaESMPrefix  = "/2015-03-31/event-source-mappings"
+
+	reportBatchItemFailures = "ReportBatchItemFailures"
 )
 
 // LambdaProvider implements plugin.ServicePlugin for the Lambda REST-JSON protocol.
@@ -711,9 +713,15 @@ func (p *LambdaProvider) createEventSourceMapping(req *http.Request) (*plugin.Re
 		BatchSize        int    `json:"BatchSize"`
 		Enabled          *bool  `json:"Enabled"`
 		StartingPosition string `json:"StartingPosition"`
+
+		FunctionResponseTypes []string `json:"FunctionResponseTypes"`
 	}
 	if err := decodeJSON(req, &body); err != nil {
 		return lambdaError("InvalidParameterValueException", "invalid request body", http.StatusBadRequest), nil
+	}
+	report, err := reportsBatchItemFailures(body.FunctionResponseTypes)
+	if err != nil {
+		return lambdaError("InvalidParameterValueException", err.Error(), http.StatusBadRequest), nil
 	}
 	enabled := true
 	if body.Enabled != nil {
@@ -739,6 +747,8 @@ func (p *LambdaProvider) createEventSourceMapping(req *http.Request) (*plugin.Re
 		Enabled:          enabled && (!isDynamoDBStreamArn(body.EventSourceArn) || body.StartingPosition != "LATEST"),
 		AccountID:        defaultAccountID,
 		StartingPosition: body.StartingPosition,
+
+		ReportBatchItemFailures: report,
 	}
 	if err := p.store.CreateEventSourceMapping(m); err != nil {
 		return nil, err
@@ -752,7 +762,7 @@ func (p *LambdaProvider) createEventSourceMapping(req *http.Request) (*plugin.Re
 			_ = p.store.DeleteEventSourceMapping(m.UUID)
 			return lambdaError("ServiceException", err.Error(), 503), nil
 		}
-		restored, err := p.store.UpdateEventSourceMapping(m.UUID, 0, &enabled)
+		restored, err := p.store.UpdateEventSourceMapping(m.UUID, 0, &enabled, nil)
 		if err != nil {
 			return nil, err
 		}
@@ -776,11 +786,21 @@ func (p *LambdaProvider) updateEventSourceMapping(uuid string, req *http.Request
 	var body struct {
 		BatchSize int   `json:"BatchSize"`
 		Enabled   *bool `json:"Enabled"`
+
+		FunctionResponseTypes []string `json:"FunctionResponseTypes"`
 	}
 	if err := decodeJSON(req, &body); err != nil {
 		return lambdaError("InvalidParameterValueException", "invalid request body", http.StatusBadRequest), nil
 	}
-	m, err := p.store.UpdateEventSourceMapping(uuid, body.BatchSize, body.Enabled)
+	var report *bool
+	if body.FunctionResponseTypes != nil {
+		on, err := reportsBatchItemFailures(body.FunctionResponseTypes)
+		if err != nil {
+			return lambdaError("InvalidParameterValueException", err.Error(), http.StatusBadRequest), nil
+		}
+		report = &on
+	}
+	m, err := p.store.UpdateEventSourceMapping(uuid, body.BatchSize, body.Enabled, report)
 	if err != nil {
 		if errors.Is(err, ErrMappingNotFound) {
 			return lambdaError("ResourceNotFoundException", "Event source mapping not found", http.StatusNotFound), nil
@@ -817,7 +837,22 @@ func (p *LambdaProvider) listEventSourceMappings(req *http.Request) (*plugin.Res
 	return jsonResp(http.StatusOK, map[string]any{"EventSourceMappings": items})
 }
 
+// reportsBatchItemFailures reports whether a FunctionResponseTypes list holds
+// its only valid value.
+func reportsBatchItemFailures(types []string) (bool, error) {
+	for _, t := range types {
+		if t != reportBatchItemFailures {
+			return false, fmt.Errorf("value %q at 'functionResponseTypes' must be %s", t, reportBatchItemFailures)
+		}
+	}
+	return len(types) > 0, nil
+}
+
 func esmResponse(m *EventSourceMapping) map[string]any {
+	responseTypes := []string{}
+	if m.ReportBatchItemFailures {
+		responseTypes = append(responseTypes, reportBatchItemFailures)
+	}
 	return map[string]any{
 		"UUID":           m.UUID,
 		"FunctionArn":    functionARN(m.FunctionName),
@@ -825,6 +860,8 @@ func esmResponse(m *EventSourceMapping) map[string]any {
 		"BatchSize":      m.BatchSize,
 		"State":          m.State,
 		"LastModified":   m.CreatedAt.Unix(),
+
+		"FunctionResponseTypes": responseTypes,
 	}
 }
 

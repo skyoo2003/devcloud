@@ -137,3 +137,11 @@ The queue holds 64 events. When it is full, a new event is rejected with 429, an
 the sending service logs a warning and drops it. The queue is in memory, so a
 restart loses the events that have not run. DevCloud does not run a failed event
 again, while AWS tries two more times.
+
+## Event source mappings
+
+DevCloud polls SQS queues and DynamoDB streams. It stores mappings for other sources, such as Kinesis, but does not poll them.
+
+`FunctionResponseTypes: ["ReportBatchItemFailures"]` turns on partial batch responses, with the [conditions AWS documents](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html). For SQS, only the messages in `batchItemFailures` stay in the queue. For a stream, DevCloud retries from the first failed record. A malformed response or an unknown identifier fails the whole batch.
+
+DevCloud v1.8.0 and earlier did not store `FunctionResponseTypes`. Set it again on a mapping from those versions with `UpdateEventSourceMapping`.
