@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -230,7 +231,22 @@ type sqsErrorResponse struct {
 	} `xml:"Error"`
 }
 
+// errorCode returns the code, message and status of an error that the store gives.
+func errorCode(err error) (code, message string, status int) {
+	var refused *RequestError
+	if !errors.As(err, &refused) {
+		return "InternalError", err.Error(), http.StatusInternalServerError
+	}
+	return refused.Code, refused.Message, http.StatusBadRequest
+}
+
+// notFoundCodes are the codes that SQS answers with status 404.
+var notFoundCodes = []string{"ReceiptHandleIsInvalid", "ResourceNotFoundException"}
+
 func sqsError(code, message string, status int) *plugin.Response {
+	if slices.Contains(notFoundCodes, code) {
+		status = http.StatusNotFound
+	}
 	e := sqsErrorResponse{}
 	e.Error.Code = code
 	e.Error.Message = message
@@ -280,8 +296,9 @@ type getQueueUrlResponse struct {
 type sendMessageResponse struct {
 	XMLName xml.Name `xml:"SendMessageResponse"`
 	Result  struct {
-		MessageId        string `xml:"MessageId"`
-		MD5OfMessageBody string `xml:"MD5OfMessageBody"`
+		MessageId              string `xml:"MessageId"`
+		MD5OfMessageBody       string `xml:"MD5OfMessageBody"`
+		MD5OfMessageAttributes string `xml:"MD5OfMessageAttributes,omitempty"`
 	} `xml:"SendMessageResult"`
 }
 
@@ -295,12 +312,13 @@ type receiveResult struct {
 }
 
 type messageXML struct {
-	MessageId         string                `xml:"MessageId"`
-	ReceiptHandle     string                `xml:"ReceiptHandle"`
-	Body              string                `xml:"Body"`
-	MD5OfBody         string                `xml:"MD5OfBody"`
-	Attributes        []xmlAttribute        `xml:"Attribute,omitempty"`
-	MessageAttributes []messageAttributeXML `xml:"MessageAttribute,omitempty"`
+	MessageId              string                `xml:"MessageId"`
+	ReceiptHandle          string                `xml:"ReceiptHandle"`
+	Body                   string                `xml:"Body"`
+	MD5OfBody              string                `xml:"MD5OfBody"`
+	MD5OfMessageAttributes string                `xml:"MD5OfMessageAttributes,omitempty"`
+	Attributes             []xmlAttribute        `xml:"Attribute,omitempty"`
+	MessageAttributes      []messageAttributeXML `xml:"MessageAttribute,omitempty"`
 }
 
 type deleteMessageResponse struct {
@@ -377,17 +395,40 @@ type messageAttributeXML struct {
 type messageAttributeValueXML struct {
 	DataType    string `xml:"DataType"`
 	StringValue string `xml:"StringValue,omitempty"`
+	BinaryValue string `xml:"BinaryValue,omitempty"` // base64
 }
 
 // --- JSON response helpers ---
 
+// errorShapes are the names of error shapes that differ from the Query code.
+var errorShapes = map[string]string{
+	"AWS.SimpleQueueService.NonExistentQueue": "com.amazonaws.sqs#QueueDoesNotExist",
+	"QueueAlreadyExists":                      "com.amazonaws.sqs#QueueNameExists",
+	"InvalidParameterValue":                   "com.amazon.coral.service#InvalidParameterValueException",
+	"MissingParameter":                        "com.amazon.coral.service#MissingRequiredParameterException",
+}
+
+// jsonError takes the Query code of an error. The model has the awsQueryCompatible
+// trait: the body names the error's shape, and a header carries the Query code.
 func jsonError(code, message string, status int) *plugin.Response {
+	if slices.Contains(notFoundCodes, code) {
+		status = http.StatusNotFound
+	}
+	shape := errorShapes[code]
+	if shape == "" {
+		shape = "com.amazonaws.sqs#" + strings.TrimPrefix(code, "AWS.SimpleQueueService.")
+	}
+	fault := "Sender"
+	if status >= http.StatusInternalServerError {
+		fault = "Receiver"
+	}
 	body, _ := json.Marshal(map[string]any{
-		"__type":  code,
+		"__type":  shape,
 		"message": message,
 	})
 	return &plugin.Response{
 		StatusCode:  status,
+		Headers:     map[string]string{"x-amzn-query-error": code + ";" + fault},
 		ContentType: "application/x-amz-json-1.0",
 		Body:        body,
 	}
@@ -428,15 +469,6 @@ func intParam(params map[string]any, key string, defaultVal int) int {
 	return defaultVal
 }
 
-// sendErrorCode returns the AWS code and message for a failed send.
-func sendErrorCode(err error) (code, message string) {
-	var refused *SendError
-	if errors.As(err, &refused) {
-		return refused.Code, refused.Message
-	}
-	return "AWS.SimpleQueueService.NonExistentQueue", "queue not found"
-}
-
 // sendOptions reads the FIFO and delay options of a message or batch entry.
 func sendOptions(params map[string]any) SendMessageFIFOOptions {
 	opts := SendMessageFIFOOptions{
@@ -474,20 +506,29 @@ func systemAttributes(m *Message, names []string) map[string]string {
 
 // --- JSON protocol operation implementations ---
 
-// createTaggedQueue leaves a queue that exists as it is.
-func (p *SQSProvider) createTaggedQueue(name string, attrs, tags map[string]string) error {
-	err := p.store.CreateQueueWithAttributes(name, defaultAccountID, attrs)
-	if err == ErrQueueAlreadyExists {
-		return nil
+// requestedAttributes returns the attributes of m that names asks for: a name, a
+// prefix such as "bar.*", or everything with "All" or ".*".
+func requestedAttributes(m *Message, names []string) map[string]MessageAttribute {
+	attrs := maps.Clone(m.MessageAttributes)
+	maps.DeleteFunc(attrs, func(name string, _ MessageAttribute) bool {
+		return !slices.ContainsFunc(names, func(asked string) bool {
+			prefix, isPrefix := strings.CutSuffix(asked, ".*")
+			return asked == name || asked == "All" || isPrefix && strings.HasPrefix(name, prefix)
+		})
+	})
+	return attrs
+}
+
+// stringList returns the strings of a JSON array parameter.
+func stringList(param any) []string {
+	list, _ := param.([]any)
+	var out []string
+	for _, v := range list {
+		if s, ok := v.(string); ok {
+			out = append(out, s)
+		}
 	}
-	if err != nil {
-		return err
-	}
-	// Setting the attributes is what applies a RedrivePolicy.
-	if err := p.store.SetQueueAttributes(name, defaultAccountID, attrs); err != nil {
-		return err
-	}
-	return p.store.TagQueue(name, defaultAccountID, tags)
+	return out
 }
 
 // stringMap returns the string values of a JSON object parameter.
@@ -508,8 +549,8 @@ func (p *SQSProvider) createQueueJSON(params map[string]any) (*plugin.Response, 
 		return jsonError("MissingParameter", "QueueName is required", http.StatusBadRequest), nil
 	}
 
-	if err := p.createTaggedQueue(name, stringMap(params["Attributes"]), stringMap(params["tags"])); err != nil {
-		return nil, err
+	if err := p.store.CreateTaggedQueue(name, defaultAccountID, stringMap(params["Attributes"]), stringMap(params["tags"])); err != nil {
+		return jsonError(errorCode(err)), nil
 	}
 
 	qURL := p.store.QueueURL(defaultAccountID, name)
@@ -535,7 +576,7 @@ func (p *SQSProvider) getQueueUrlJSON(params map[string]any) (*plugin.Response, 
 
 	_, err := p.store.GetQueueUrl(name, defaultAccountID)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	qURL := p.store.QueueURL(defaultAccountID, name)
@@ -552,19 +593,25 @@ func (p *SQSProvider) sendMessageJSON(params map[string]any) (*plugin.Response, 
 		return jsonError("MissingParameter", "MessageBody is required", http.StatusBadRequest), nil
 	}
 
-	attrs := parseJSONMessageAttributes(params)
+	attrs, err := parseJSONMessageAttributes(params)
+	if err != nil {
+		return jsonError(errorCode(err)), nil
+	}
 
 	name := queueNameFromURL(queueURL)
 	msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, sendOptions(params))
 	if err != nil {
-		code, message := sendErrorCode(err)
-		return jsonError(code, message, http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
-	return jsonResp(http.StatusOK, map[string]string{
+	sent := map[string]string{
 		"MessageId":        msgID,
 		"MD5OfMessageBody": md5Hex(body),
-	})
+	}
+	if digest := md5OfAttributes(attrs); digest != "" {
+		sent["MD5OfMessageAttributes"] = digest
+	}
+	return jsonResp(http.StatusOK, sent)
 }
 
 func (p *SQSProvider) receiveMessageJSON(ctx context.Context, params map[string]any) (*plugin.Response, error) {
@@ -590,7 +637,7 @@ func (p *SQSProvider) receiveMessageJSON(ctx context.Context, params map[string]
 	name := queueNameFromURL(queueURL)
 	msgs, err := p.store.ReceiveMessageWait(ctx, name, defaultAccountID, maxMessages, visibilityTimeout, wait)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	type msgAttrJSON struct {
@@ -599,36 +646,32 @@ func (p *SQSProvider) receiveMessageJSON(ctx context.Context, params map[string]
 		BinaryValue []byte `json:"BinaryValue,omitempty"`
 	}
 	type msgJSON struct {
-		MessageId         string                 `json:"MessageId"`
-		ReceiptHandle     string                 `json:"ReceiptHandle"`
-		Body              string                 `json:"Body"`
-		MD5OfBody         string                 `json:"MD5OfBody"`
-		MessageAttributes map[string]msgAttrJSON `json:"MessageAttributes,omitempty"`
-		Attributes        map[string]string      `json:"Attributes,omitempty"`
+		MessageId              string                 `json:"MessageId"`
+		ReceiptHandle          string                 `json:"ReceiptHandle"`
+		Body                   string                 `json:"Body"`
+		MD5OfBody              string                 `json:"MD5OfBody"`
+		MD5OfMessageAttributes string                 `json:"MD5OfMessageAttributes,omitempty"`
+		MessageAttributes      map[string]msgAttrJSON `json:"MessageAttributes,omitempty"`
+		Attributes             map[string]string      `json:"Attributes,omitempty"`
 	}
 
-	var names []string
-	for _, param := range []string{"AttributeNames", "MessageSystemAttributeNames"} {
-		list, _ := params[param].([]any)
-		for _, v := range list {
-			if s, ok := v.(string); ok {
-				names = append(names, s)
-			}
-		}
-	}
+	names := append(stringList(params["AttributeNames"]), stringList(params["MessageSystemAttributeNames"])...)
+	attributeNames := stringList(params["MessageAttributeNames"])
 
 	result := make([]msgJSON, 0, len(msgs))
 	for _, m := range msgs {
+		attrs := requestedAttributes(m, attributeNames)
 		mj := msgJSON{
-			MessageId:     m.MessageID,
-			ReceiptHandle: m.ReceiptHandle,
-			Body:          m.Body,
-			MD5OfBody:     m.MD5OfBody,
-			Attributes:    systemAttributes(m, names),
+			MessageId:              m.MessageID,
+			ReceiptHandle:          m.ReceiptHandle,
+			Body:                   m.Body,
+			MD5OfBody:              m.MD5OfBody,
+			MD5OfMessageAttributes: md5OfAttributes(attrs),
+			Attributes:             systemAttributes(m, names),
 		}
-		if len(m.MessageAttributes) > 0 {
+		if len(attrs) > 0 {
 			mj.MessageAttributes = make(map[string]msgAttrJSON)
-			for k, v := range m.MessageAttributes {
+			for k, v := range attrs {
 				mj.MessageAttributes[k] = msgAttrJSON(v)
 			}
 		}
@@ -650,7 +693,7 @@ func (p *SQSProvider) deleteMessageJSON(params map[string]any) (*plugin.Response
 	name := queueNameFromURL(queueURL)
 	err := p.store.DeleteMessage(name, defaultAccountID, receiptHandle)
 	if err != nil {
-		return jsonError("ReceiptHandleIsInvalid", "receipt handle is invalid", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -665,7 +708,7 @@ func (p *SQSProvider) deleteQueueJSON(params map[string]any) (*plugin.Response, 
 	name := queueNameFromURL(queueURL)
 	err := p.store.DeleteQueue(name, defaultAccountID)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -694,7 +737,7 @@ func (p *SQSProvider) getQueueAttributesJSON(params map[string]any) (*plugin.Res
 	name := queueNameFromURL(queueURL)
 	attrs, err := p.store.GetQueueAttributes(name, defaultAccountID, attrNames)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{"Attributes": attrs})
@@ -720,7 +763,7 @@ func (p *SQSProvider) setQueueAttributesJSON(params map[string]any) (*plugin.Res
 	name := queueNameFromURL(queueURL)
 	err := p.store.SetQueueAttributes(name, defaultAccountID, attrs)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -735,7 +778,7 @@ func (p *SQSProvider) purgeQueueJSON(params map[string]any) (*plugin.Response, e
 	name := queueNameFromURL(queueURL)
 	err := p.store.PurgeQueue(name, defaultAccountID)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -750,7 +793,7 @@ func (p *SQSProvider) listDeadLetterSourceQueuesJSON(params map[string]any) (*pl
 	name := queueNameFromURL(queueURL)
 	urls, err := p.store.ListDeadLetterSourceQueues(name, defaultAccountID)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	// Wire member name is lowercase "queueUrls" for this op (per the SQS JSON model),
@@ -825,15 +868,19 @@ func (p *SQSProvider) cancelMessageMoveTaskJSON(params map[string]any) (*plugin.
 	return jsonResp(http.StatusOK, map[string]any{"ApproximateNumberOfMessagesMoved": moved})
 }
 
+func binaryError(name string) error {
+	return &RequestError{"InvalidParameterValue", fmt.Sprintf("The BinaryValue of message attribute '%s' is not valid base64.", name)}
+}
+
 // parseJSONMessageAttributes extracts MessageAttributes from JSON params.
-func parseJSONMessageAttributes(params map[string]any) map[string]MessageAttribute {
+func parseJSONMessageAttributes(params map[string]any) (map[string]MessageAttribute, error) {
 	raw, ok := params["MessageAttributes"]
 	if !ok {
-		return nil
+		return nil, nil
 	}
 	m, ok := raw.(map[string]any)
 	if !ok {
-		return nil
+		return nil, nil
 	}
 	attrs := make(map[string]MessageAttribute)
 	for k, v := range m {
@@ -848,12 +895,19 @@ func parseJSONMessageAttributes(params map[string]any) map[string]MessageAttribu
 		if sv, ok := vm["StringValue"].(string); ok {
 			attr.StringValue = sv
 		}
+		if bv, ok := vm["BinaryValue"].(string); ok {
+			value, err := base64.StdEncoding.DecodeString(bv)
+			if err != nil {
+				return nil, binaryError(k)
+			}
+			attr.BinaryValue = value
+		}
 		attrs[k] = attr
 	}
 	if len(attrs) == 0 {
-		return nil
+		return nil, nil
 	}
-	return attrs
+	return attrs, nil
 }
 
 // --- helpers ---
@@ -873,6 +927,15 @@ func queueNameFromURL(rawURL string) string {
 
 // --- SQS operation implementations ---
 
+// formList reads PREFIX and PREFIX.N form parameters.
+func formList(req *http.Request, prefix string) []string {
+	out := slices.Clone(req.Form[prefix])
+	for i := 1; req.FormValue(fmt.Sprintf("%s.%d", prefix, i)) != ""; i++ {
+		out = append(out, req.FormValue(fmt.Sprintf("%s.%d", prefix, i)))
+	}
+	return out
+}
+
 // formMap reads PREFIX.N.KEY and PREFIX.N.Value form parameters.
 func formMap(req *http.Request, prefix, key string) map[string]string {
 	out := map[string]string{}
@@ -891,8 +954,8 @@ func (p *SQSProvider) createQueue(req *http.Request) (*plugin.Response, error) {
 		return sqsError("MissingParameter", "QueueName is required", http.StatusBadRequest), nil
 	}
 
-	if err := p.createTaggedQueue(name, formMap(req, "Attribute", "Name"), formMap(req, "Tag", "Key")); err != nil {
-		return nil, err
+	if err := p.store.CreateTaggedQueue(name, defaultAccountID, formMap(req, "Attribute", "Name"), formMap(req, "Tag", "Key")); err != nil {
+		return sqsError(errorCode(err)), nil
 	}
 
 	qURL := p.store.QueueURL(defaultAccountID, name)
@@ -923,7 +986,7 @@ func (p *SQSProvider) getQueueUrl(req *http.Request) (*plugin.Response, error) {
 
 	_, err := p.store.GetQueueUrl(name, defaultAccountID)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	qURL := p.store.QueueURL(defaultAccountID, name)
@@ -942,7 +1005,10 @@ func (p *SQSProvider) sendMessage(req *http.Request) (*plugin.Response, error) {
 		return sqsError("MissingParameter", "MessageBody is required", http.StatusBadRequest), nil
 	}
 
-	attrs := parseFormMessageAttributes(req)
+	attrs, err := parseFormMessageAttributes(req)
+	if err != nil {
+		return sqsError(errorCode(err)), nil
+	}
 
 	opts := SendMessageFIFOOptions{MessageGroupID: req.FormValue("MessageGroupId"), MessageDeduplicationID: req.FormValue("MessageDeduplicationId")}
 	if s := req.FormValue("DelaySeconds"); s != "" {
@@ -956,13 +1022,13 @@ func (p *SQSProvider) sendMessage(req *http.Request) (*plugin.Response, error) {
 	name := queueNameFromURL(queueURL)
 	msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, opts)
 	if err != nil {
-		code, message := sendErrorCode(err)
-		return sqsError(code, message, http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	resp := sendMessageResponse{}
 	resp.Result.MessageId = msgID
 	resp.Result.MD5OfMessageBody = md5Hex(body)
+	resp.Result.MD5OfMessageAttributes = md5OfAttributes(attrs)
 	return xmlResp(http.StatusOK, resp)
 }
 
@@ -998,34 +1064,32 @@ func (p *SQSProvider) receiveMessage(ctx context.Context, req *http.Request) (*p
 	name := queueNameFromURL(queueURL)
 	msgs, err := p.store.ReceiveMessageWait(ctx, name, defaultAccountID, maxMessages, visibilityTimeout, wait)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
-	var names []string
-	for _, param := range []string{"AttributeName", "MessageSystemAttributeName"} {
-		names = append(names, req.Form[param]...)
-		for i := 1; req.FormValue(fmt.Sprintf("%s.%d", param, i)) != ""; i++ {
-			names = append(names, req.FormValue(fmt.Sprintf("%s.%d", param, i)))
-		}
-	}
+	names := append(formList(req, "AttributeName"), formList(req, "MessageSystemAttributeName")...)
+	attributeNames := formList(req, "MessageAttributeName")
 
 	resp := receiveMessageResponse{}
 	for _, m := range msgs {
+		attrs := requestedAttributes(m, attributeNames)
 		mx := messageXML{
-			MessageId:     m.MessageID,
-			ReceiptHandle: m.ReceiptHandle,
-			Body:          m.Body,
-			MD5OfBody:     m.MD5OfBody,
+			MessageId:              m.MessageID,
+			ReceiptHandle:          m.ReceiptHandle,
+			Body:                   m.Body,
+			MD5OfBody:              m.MD5OfBody,
+			MD5OfMessageAttributes: md5OfAttributes(attrs),
 		}
 		for name, value := range systemAttributes(m, names) {
 			mx.Attributes = append(mx.Attributes, xmlAttribute{Name: name, Value: value})
 		}
-		for attrName, attr := range m.MessageAttributes {
+		for attrName, attr := range attrs {
 			mx.MessageAttributes = append(mx.MessageAttributes, messageAttributeXML{
 				Name: attrName,
 				Value: messageAttributeValueXML{
 					DataType:    attr.DataType,
 					StringValue: attr.StringValue,
+					BinaryValue: base64.StdEncoding.EncodeToString(attr.BinaryValue),
 				},
 			})
 		}
@@ -1047,7 +1111,7 @@ func (p *SQSProvider) deleteMessage(req *http.Request) (*plugin.Response, error)
 	name := queueNameFromURL(queueURL)
 	err := p.store.DeleteMessage(name, defaultAccountID, receiptHandle)
 	if err != nil {
-		return sqsError("ReceiptHandleIsInvalid", "receipt handle is invalid", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	return xmlResp(http.StatusOK, deleteMessageResponse{})
@@ -1062,7 +1126,7 @@ func (p *SQSProvider) deleteQueue(req *http.Request) (*plugin.Response, error) {
 	name := queueNameFromURL(queueURL)
 	err := p.store.DeleteQueue(name, defaultAccountID)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	return xmlResp(http.StatusOK, deleteQueueResponse{})
@@ -1090,7 +1154,7 @@ func (p *SQSProvider) getQueueAttributes(req *http.Request) (*plugin.Response, e
 	name := queueNameFromURL(queueURL)
 	attrs, err := p.store.GetQueueAttributes(name, defaultAccountID, attrNames)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	resp := getQueueAttributesResponse{}
@@ -1120,7 +1184,7 @@ func (p *SQSProvider) setQueueAttributes(req *http.Request) (*plugin.Response, e
 	name := queueNameFromURL(queueURL)
 	err := p.store.SetQueueAttributes(name, defaultAccountID, attrs)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	return xmlResp(http.StatusOK, setQueueAttributesResponse{})
@@ -1135,7 +1199,7 @@ func (p *SQSProvider) purgeQueue(req *http.Request) (*plugin.Response, error) {
 	name := queueNameFromURL(queueURL)
 	err := p.store.PurgeQueue(name, defaultAccountID)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	return xmlResp(http.StatusOK, purgeQueueResponse{})
@@ -1167,7 +1231,7 @@ func (p *SQSProvider) listDeadLetterSourceQueues(req *http.Request) (*plugin.Res
 	name := queueNameFromURL(queueURL)
 	urls, err := p.store.ListDeadLetterSourceQueues(name, defaultAccountID)
 	if err != nil {
-		return sqsError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return sqsError(errorCode(err)), nil
 	}
 
 	resp := listDeadLetterSourceQueuesResponse{}
@@ -1248,7 +1312,7 @@ func (p *SQSProvider) cancelMessageMoveTask(req *http.Request) (*plugin.Response
 }
 
 // parseFormMessageAttributes extracts MessageAttribute.N.* from form values.
-func parseFormMessageAttributes(req *http.Request) map[string]MessageAttribute {
+func parseFormMessageAttributes(req *http.Request) (map[string]MessageAttribute, error) {
 	attrs := make(map[string]MessageAttribute)
 	for i := 1; ; i++ {
 		name := req.FormValue(fmt.Sprintf("MessageAttribute.%d.Name", i))
@@ -1257,7 +1321,10 @@ func parseFormMessageAttributes(req *http.Request) map[string]MessageAttribute {
 		}
 		dataType := req.FormValue(fmt.Sprintf("MessageAttribute.%d.Value.DataType", i))
 		stringValue := req.FormValue(fmt.Sprintf("MessageAttribute.%d.Value.StringValue", i))
-		binaryValue, _ := base64.StdEncoding.DecodeString(req.FormValue(fmt.Sprintf("MessageAttribute.%d.Value.BinaryValue", i)))
+		binaryValue, err := base64.StdEncoding.DecodeString(req.FormValue(fmt.Sprintf("MessageAttribute.%d.Value.BinaryValue", i)))
+		if err != nil {
+			return nil, binaryError(name)
+		}
 		attrs[name] = MessageAttribute{
 			DataType:    dataType,
 			StringValue: stringValue,
@@ -1265,9 +1332,9 @@ func parseFormMessageAttributes(req *http.Request) map[string]MessageAttribute {
 		}
 	}
 	if len(attrs) == 0 {
-		return nil
+		return nil, nil
 	}
-	return attrs
+	return attrs, nil
 }
 
 // --- Batch operations ---
@@ -1286,9 +1353,10 @@ func (p *SQSProvider) sendMessageBatchJSON(params map[string]any) (*plugin.Respo
 	name := queueNameFromURL(queueURL)
 
 	type successEntry struct {
-		Id               string `json:"Id"`
-		MessageId        string `json:"MessageId"`
-		MD5OfMessageBody string `json:"MD5OfMessageBody"`
+		Id                     string `json:"Id"`
+		MessageId              string `json:"MessageId"`
+		MD5OfMessageBody       string `json:"MD5OfMessageBody"`
+		MD5OfMessageAttributes string `json:"MD5OfMessageAttributes,omitempty"`
 	}
 	type failEntry struct {
 		Id          string `json:"Id"`
@@ -1300,9 +1368,15 @@ func (p *SQSProvider) sendMessageBatchJSON(params map[string]any) (*plugin.Respo
 	// AWS refuses the whole batch when an entry lacks a FIFO identifier.
 	for _, e := range entries {
 		entry, _ := e.(map[string]any)
-		var refused *SendError
-		if errors.As(p.store.CheckSend(name, defaultAccountID, sendOptions(entry)), &refused) {
-			return jsonError("InvalidParameterValue", refused.Message, http.StatusBadRequest), nil
+		err := p.store.CheckSend(name, defaultAccountID, sendOptions(entry))
+		if err == nil {
+			_, err = parseJSONMessageAttributes(entry)
+		}
+		if err == ErrQueueNotFound {
+			return jsonError(errorCode(err)), nil
+		}
+		if err != nil {
+			return jsonError("InvalidParameterValue", err.Error(), http.StatusBadRequest), nil
 		}
 	}
 
@@ -1325,10 +1399,10 @@ func (p *SQSProvider) sendMessageBatchJSON(params map[string]any) (*plugin.Respo
 			})
 			continue
 		}
-		attrs := parseJSONMessageAttributes(entry)
+		attrs, _ := parseJSONMessageAttributes(entry) // checked above
 		msgID, err := p.store.SendMessageFull(name, defaultAccountID, body, attrs, sendOptions(entry))
 		if err != nil {
-			code, message := sendErrorCode(err)
+			code, message, _ := errorCode(err)
 			failed = append(failed, failEntry{
 				Id:          id,
 				Code:        code,
@@ -1338,9 +1412,10 @@ func (p *SQSProvider) sendMessageBatchJSON(params map[string]any) (*plugin.Respo
 			continue
 		}
 		successful = append(successful, successEntry{
-			Id:               id,
-			MessageId:        msgID,
-			MD5OfMessageBody: md5Hex(body),
+			Id:                     id,
+			MessageId:              msgID,
+			MD5OfMessageBody:       md5Hex(body),
+			MD5OfMessageAttributes: md5OfAttributes(attrs),
 		})
 	}
 
@@ -1391,11 +1466,15 @@ func (p *SQSProvider) deleteMessageBatchJSON(params map[string]any) (*plugin.Res
 		id := shared.StrParam(entry, "Id")
 		receiptHandle := shared.StrParam(entry, "ReceiptHandle")
 		err := p.store.DeleteMessage(name, defaultAccountID, receiptHandle)
+		if err == ErrQueueNotFound {
+			return jsonError(errorCode(err)), nil
+		}
 		if err != nil {
+			code, message, _ := errorCode(err)
 			failed = append(failed, failEntry{
 				Id:          id,
-				Code:        "ReceiptHandleIsInvalid",
-				Message:     "receipt handle is invalid",
+				Code:        code,
+				Message:     message,
 				SenderFault: true,
 			})
 			continue
@@ -1451,11 +1530,15 @@ func (p *SQSProvider) changeMessageVisibilityBatchJSON(params map[string]any) (*
 		receiptHandle := shared.StrParam(entry, "ReceiptHandle")
 		vt := intParam(entry, "VisibilityTimeout", 30)
 		err := p.store.ChangeMessageVisibility(defaultAccountID, name, receiptHandle, vt)
+		if err == ErrQueueNotFound {
+			return jsonError(errorCode(err)), nil
+		}
 		if err != nil {
+			code, message, _ := errorCode(err)
 			failed = append(failed, failEntry{
 				Id:          id,
-				Code:        "ReceiptHandleIsInvalid",
-				Message:     "receipt handle is invalid",
+				Code:        code,
+				Message:     message,
 				SenderFault: true,
 			})
 			continue
@@ -1490,7 +1573,7 @@ func (p *SQSProvider) changeMessageVisibilityJSON(params map[string]any) (*plugi
 	name := queueNameFromURL(queueURL)
 	err := p.store.ChangeMessageVisibility(defaultAccountID, name, receiptHandle, vt)
 	if err != nil {
-		return jsonError("ReceiptHandleIsInvalid", "receipt handle is invalid", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -1507,7 +1590,7 @@ func (p *SQSProvider) tagQueueJSON(params map[string]any) (*plugin.Response, err
 	name := queueNameFromURL(queueURL)
 	err := p.store.TagQueue(name, defaultAccountID, stringMap(params["Tags"]))
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -1533,7 +1616,7 @@ func (p *SQSProvider) untagQueueJSON(params map[string]any) (*plugin.Response, e
 	name := queueNameFromURL(queueURL)
 	err := p.store.UntagQueue(name, defaultAccountID, tagKeys)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{})
@@ -1548,7 +1631,7 @@ func (p *SQSProvider) listQueueTagsJSON(params map[string]any) (*plugin.Response
 	name := queueNameFromURL(queueURL)
 	tags, err := p.store.ListQueueTags(name, defaultAccountID)
 	if err != nil {
-		return jsonError("AWS.SimpleQueueService.NonExistentQueue", "queue not found", http.StatusBadRequest), nil
+		return jsonError(errorCode(err)), nil
 	}
 
 	return jsonResp(http.StatusOK, map[string]any{"Tags": tags})

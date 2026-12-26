@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/skyoo2003/devcloud/internal/plugin"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -125,6 +126,9 @@ func (p *EventSourcePoller) pollSQS(ctx context.Context, m EventSourceMapping) {
 		"MaxNumberOfMessages": batchSize,
 		"WaitTimeSeconds":     0,
 		"VisibilityTimeout":   visibility,
+
+		"AttributeNames":        []string{"All"},
+		"MessageAttributeNames": []string{"All"},
 	})
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL, bytes.NewReader(receiveBody))
 	if err != nil {
@@ -147,6 +151,10 @@ func (p *EventSourcePoller) pollSQS(ctx context.Context, m EventSourceMapping) {
 			MessageId     string `json:"MessageId"`
 			Body          string `json:"Body"`
 			ReceiptHandle string `json:"ReceiptHandle"`
+			MD5OfBody     string `json:"MD5OfBody"`
+
+			Attributes        map[string]string               `json:"Attributes"`
+			MessageAttributes map[string]receivedSQSAttribute `json:"MessageAttributes"`
 		} `json:"Messages"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
@@ -158,13 +166,31 @@ func (p *EventSourcePoller) pollSQS(ctx context.Context, m EventSourceMapping) {
 
 	// Build SQS event payload for Lambda.
 	records := make([]map[string]any, 0, len(result.Messages))
+	ids := make([]string, 0, len(result.Messages))
 	for _, msg := range result.Messages {
+		ids = append(ids, msg.MessageId)
+		attributes := msg.Attributes
+		if attributes == nil {
+			attributes = map[string]string{}
+		}
+		messageAttributes := make(map[string]sqsEventAttribute, len(msg.MessageAttributes))
+		for name, a := range msg.MessageAttributes {
+			messageAttributes[name] = sqsEventAttribute{
+				DataType: a.DataType, StringValue: a.StringValue, BinaryValue: a.BinaryValue,
+				StringListValues: []string{}, BinaryListValues: []string{},
+			}
+		}
 		records = append(records, map[string]any{
 			"messageId":      msg.MessageId,
 			"body":           msg.Body,
 			"receiptHandle":  msg.ReceiptHandle,
 			"eventSource":    "aws:sqs",
 			"eventSourceARN": m.EventSourceARN,
+			"awsRegion":      parts[3],
+
+			"attributes":        attributes,
+			"messageAttributes": messageAttributes,
+			"md5OfBody":         msg.MD5OfBody,
 		})
 	}
 	event, _ := json.Marshal(map[string]any{"Records": records})
@@ -185,10 +211,14 @@ func (p *EventSourcePoller) pollSQS(ctx context.Context, m EventSourceMapping) {
 		slog.Warn("lambda invoke failed for SQS event", "function", m.FunctionName, "err", err)
 		return
 	}
+	failed := failedItems(m, invokeResp.Body, ids)
 	_ = invokeResp.Body.Close()
 
-	// Delete messages on successful invocation.
+	// The messages that stay become visible again after the visibility timeout.
 	for _, msg := range result.Messages {
+		if failed[msg.MessageId] {
+			continue
+		}
 		delBody, _ := json.Marshal(map[string]any{
 			"QueueUrl":      queueURL,
 			"ReceiptHandle": msg.ReceiptHandle,
@@ -205,12 +235,62 @@ func (p *EventSourcePoller) pollSQS(ctx context.Context, m EventSourceMapping) {
 		}
 	}
 
-	slog.Debug("processed SQS messages for lambda", "function", m.FunctionName, "count", len(result.Messages))
+	slog.Debug("processed SQS messages for lambda", "function", m.FunctionName, "count", len(result.Messages), "failed", len(failed))
+}
+
+type receivedSQSAttribute struct {
+	DataType    string
+	StringValue *string
+	BinaryValue *string // base64, in the request and in the event
+}
+
+type sqsEventAttribute struct {
+	DataType         string   `json:"dataType"`
+	StringValue      *string  `json:"stringValue,omitempty"`
+	BinaryValue      *string  `json:"binaryValue,omitempty"`
+	StringListValues []string `json:"stringListValues"`
+	BinaryListValues []string `json:"binaryListValues"`
+}
+
+// failedItems returns which of the batch's identifiers the function reported as
+// failed. All of them failed if the response is malformed or names an identifier
+// that is not in the batch.
+func failedItems(m EventSourceMapping, response io.Reader, ids []string) map[string]bool {
+	failed := make(map[string]bool)
+	if !m.ReportBatchItemFailures {
+		return failed
+	}
+	inBatch := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		inBatch[id] = true
+	}
+	body, err := io.ReadAll(response)
+	if err != nil {
+		return inBatch
+	}
+	if len(body) == 0 {
+		return failed
+	}
+	var out struct {
+		BatchItemFailures []struct {
+			ItemIdentifier string `json:"itemIdentifier"`
+		} `json:"batchItemFailures"`
+	}
+	if err := json.Unmarshal(body, &out); err != nil {
+		return inBatch
+	}
+	for _, item := range out.BatchItemFailures {
+		if !inBatch[item.ItemIdentifier] {
+			return inBatch
+		}
+		failed[item.ItemIdentifier] = true
+	}
+	return failed
 }
 
 type streamPollState struct {
-	generation, iterator, next, sequence string
-	pending                              []byte
+	generation, iterator, next string
+	pending                    []map[string]any // each has a sequence number
 }
 type shardDescription struct {
 	StreamDescription struct {
@@ -346,20 +426,19 @@ func (p *EventSourcePoller) pollStreamShard(ctx context.Context, m EventSourceMa
 		}
 		for _, record := range out.Records {
 			record["eventSourceARN"] = m.EventSourceARN
+			if streamSequence(record) == "" {
+				return
+			}
 		}
-		dynamo, ok := out.Records[len(out.Records)-1]["dynamodb"].(map[string]any)
-		if !ok {
-			return
-		}
-		sequence, ok := dynamo["SequenceNumber"].(string)
-		if !ok || sequence == "" {
-			return
-		}
-		state.sequence = sequence
-		state.pending, _ = json.Marshal(map[string]any{"Records": out.Records})
+		state.pending = out.Records
 	}
+	ids := make([]string, 0, len(state.pending))
+	for _, record := range state.pending {
+		ids = append(ids, streamSequence(record))
+	}
+	event, _ := json.Marshal(map[string]any{"Records": state.pending})
 	invokeURL := fmt.Sprintf("http://localhost:%d/2015-03-31/functions/%s/invocations", p.port, url.PathEscape(m.FunctionName))
-	req, err := http.NewRequestWithContext(ctx, "POST", invokeURL, bytes.NewReader(state.pending))
+	req, err := http.NewRequestWithContext(ctx, "POST", invokeURL, bytes.NewReader(event))
 	if err != nil {
 		return
 	}
@@ -369,16 +448,33 @@ func (p *EventSourcePoller) pollStreamShard(ctx context.Context, m EventSourceMa
 	if err != nil {
 		return
 	}
+	failed := failedItems(m, resp.Body, ids)
 	_ = resp.Body.Close()
 	if resp.StatusCode != 200 || resp.Header.Get("X-Amz-Function-Error") != "" {
 		slog.Warn("Lambda stream batch failed", "function", m.FunctionName)
 		return
 	}
-	if err := p.store.SaveStreamCheckpoint(m.UUID, shard, StreamCheckpoint{generation, state.sequence}); err != nil {
+	// A stream keeps its order, so everything from the first failure is retried.
+	done := 0
+	for done < len(ids) && !failed[ids[done]] {
+		done++
+	}
+	if done == 0 {
 		return
 	}
-	state.pending = nil
-	state.iterator = state.next
+	if err := p.store.SaveStreamCheckpoint(m.UUID, shard, StreamCheckpoint{generation, ids[done-1]}); err != nil {
+		return
+	}
+	state.pending = state.pending[done:]
+	if len(state.pending) == 0 {
+		state.iterator = state.next
+	}
+}
+
+func streamSequence(record map[string]any) string {
+	dynamo, _ := record["dynamodb"].(map[string]any)
+	sequence, _ := dynamo["SequenceNumber"].(string)
+	return sequence
 }
 func extractQueueNameFromArn(arn string) string {
 	parts := strings.Split(arn, ":")

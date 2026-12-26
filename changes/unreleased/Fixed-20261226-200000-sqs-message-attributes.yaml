@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'SQS keeps binary message attributes, returns only the attributes a receive asks for, and adds `MD5OfMessageAttributes`.'
+custom:
+  Issue: "260"

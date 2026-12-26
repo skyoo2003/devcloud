@@ -10924,7 +10924,6 @@
 "sso-admin/region-read-and-error-paths-r2": 1,
 "sso-admin/tagging-error-paths-r2": 3,
 "sso-admin/trusted-token-issuer-lifecycle": 1,
-"sso-oidc/start-device-authorization-invalid-request-error": 1,
 "stepfunctions/activity-crud-lifecycle": 3,
 "stepfunctions/activity-lifecycle": 7,
 "stepfunctions/activity-list-next-token-length-bounds": 4,

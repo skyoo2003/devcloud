@@ -128,7 +128,7 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 
 	switch op {
 	case "ListBuckets":
-		return p.handleListBuckets(project)
+		return p.handleListBuckets(project, req.URL.Query())
 	case "InsertBucket":
 		return p.handleInsertBucket(project, req)
 	case "GetBucket":
@@ -136,31 +136,44 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 	case "DeleteBucket":
 		return p.handleDeleteBucket(project, params["bucket"])
 	case "ListObjects":
-		return p.handleListObjects(project, params["bucket"], req.URL.Query().Get("prefix"))
+		return p.handleListObjects(project, params["bucket"], req.URL.Query())
 	case "GetObject":
 		return p.handleGetObject(project, params["bucket"], params["object"], req)
 	case "InsertObject":
 		return p.handleInsertObject(project, params["bucket"], req)
 	case "DeleteObject":
-		return p.handleDeleteObject(project, params["bucket"], params["object"])
+		return p.handleDeleteObject(project, params["bucket"], params["object"], req)
 	default:
 		return p.errorReply(http.StatusBadRequest, "unknownAction", "operation not handled: "+req.Method+" "+req.URL.Path), nil
 	}
 }
 
-func (p *Provider) handleListBuckets(project string) (*plugin.Response, error) {
+func (p *Provider) handleListBuckets(project string, query url.Values) (*plugin.Response, error) {
 	buckets, err := p.store.ListBuckets(project)
 	if err != nil {
 		return p.errorReply(http.StatusInternalServerError, "internalError", err.Error()), nil
 	}
 	type listBucketsResponse struct {
-		Kind  string       `json:"kind"`
-		Items []BucketInfo `json:"items"`
+		Kind          string       `json:"kind"`
+		NextPageToken string       `json:"nextPageToken,omitempty"`
+		Items         []BucketInfo `json:"items"`
 	}
-	return p.jsonReply(http.StatusOK, listBucketsResponse{
-		Kind:  "storage#buckets",
-		Items: buckets,
-	}), nil
+	byName := map[string]BucketInfo{}
+	names := make([]string, len(buckets))
+	for i, b := range buckets {
+		names[i], byName[b.Name] = b.Name, b
+	}
+	page, next, err := listPage(names, url.Values{
+		"prefix": query["prefix"], "maxResults": query["maxResults"], "pageToken": query["pageToken"],
+	})
+	if err != nil {
+		return p.objectError(err), nil
+	}
+	res := listBucketsResponse{Kind: "storage#buckets", NextPageToken: next, Items: []BucketInfo{}}
+	for _, e := range page {
+		res.Items = append(res.Items, byName[e.name])
+	}
+	return p.jsonReply(http.StatusOK, res), nil
 }
 
 func (p *Provider) handleInsertBucket(project string, req *http.Request) (*plugin.Response, error) {
@@ -226,59 +239,114 @@ func (p *Provider) handleDeleteBucket(project, bucket string) (*plugin.Response,
 	}, nil
 }
 
-func (p *Provider) handleListObjects(project, bucket, prefix string) (*plugin.Response, error) {
-	objects, err := p.store.ListObjects(project, bucket, prefix)
+// objectError answers for an error of a request on objects.
+func (p *Provider) objectError(err error) *plugin.Response {
+	switch {
+	case errors.Is(err, ErrBucketNotFound):
+		return p.errorReply(http.StatusNotFound, "notFound", "bucket not found")
+	case errors.Is(err, ErrObjectNotFound):
+		return p.errorReply(http.StatusNotFound, "notFound", "object not found")
+	case errors.Is(err, ErrInvalidName):
+		return p.errorReply(http.StatusBadRequest, "invalid", "invalid object name")
+	case errors.Is(err, errInvalidParameter):
+		return p.errorReply(http.StatusBadRequest, "invalidParameter", err.Error())
+	case errors.Is(err, ErrConditionNotMet):
+		return p.errorReply(http.StatusPreconditionFailed, "conditionNotMet", "At least one of the pre-conditions you specified did not hold.")
+	case errors.Is(err, ErrNotModified):
+		return &plugin.Response{StatusCode: http.StatusNotModified, Headers: map[string]string{}}
+	}
+	return p.errorReply(http.StatusInternalServerError, "internalError", err.Error())
+}
+
+func (p *Provider) handleListObjects(project, bucket string, query url.Values) (*plugin.Response, error) {
+	objects, err := p.store.ListObjects(project, bucket)
 	if err != nil {
-		if errors.Is(err, ErrBucketNotFound) {
-			return p.errorReply(http.StatusNotFound, "notFound", "bucket not found"), nil
-		}
-		return p.errorReply(http.StatusInternalServerError, "internalError", err.Error()), nil
+		return p.objectError(err), nil
 	}
 	type listObjectsResponse struct {
-		Kind  string       `json:"kind"`
-		Items []ObjectInfo `json:"items"`
+		Kind          string       `json:"kind"`
+		NextPageToken string       `json:"nextPageToken,omitempty"`
+		Prefixes      []string     `json:"prefixes,omitempty"`
+		Items         []ObjectInfo `json:"items"`
 	}
-	return p.jsonReply(http.StatusOK, listObjectsResponse{
-		Kind:  "storage#objects",
-		Items: objects,
-	}), nil
+	byName := make(map[string]ObjectInfo, len(objects))
+	names := make([]string, len(objects))
+	for i, o := range objects {
+		names[i], byName[o.Name] = o.Name, o
+	}
+	page, next, err := listPage(names, query)
+	if err != nil {
+		return p.objectError(err), nil
+	}
+	res := listObjectsResponse{Kind: "storage#objects", NextPageToken: next, Items: []ObjectInfo{}}
+	for _, e := range page {
+		if e.prefix {
+			res.Prefixes = append(res.Prefixes, e.name)
+		} else {
+			res.Items = append(res.Items, byName[e.name])
+		}
+	}
+	return p.jsonReply(http.StatusOK, res), nil
 }
 
 func (p *Provider) handleGetObject(project, bucket, object string, req *http.Request) (*plugin.Response, error) {
-	alt := req.URL.Query().Get("alt")
-	if alt == "media" {
-		info, data, err := p.store.GetObject(project, bucket, object)
+	conds, err := parseConditions(req)
+	if err != nil {
+		return p.objectError(err), nil
+	}
+	if req.URL.Query().Get("alt") != "media" {
+		info, err := p.store.GetObjectMetadata(project, bucket, object, conds)
 		if err != nil {
-			if errors.Is(err, ErrObjectNotFound) || errors.Is(err, ErrBucketNotFound) {
-				return p.errorReply(http.StatusNotFound, "notFound", "object not found"), nil
-			}
-			return p.errorReply(http.StatusInternalServerError, "internalError", err.Error()), nil
+			return p.objectError(err), nil
 		}
-		headers := map[string]string{
-			"Content-Type":   info.ContentType,
-			"ETag":           info.ETag,
-			"Content-Length": fmt.Sprintf("%d", len(data)),
-			"x-goog-hash":    fmt.Sprintf("crc32c=%s,md5=%s", info.CRC32c, info.MD5Hash),
-		}
-		return &plugin.Response{
-			StatusCode:  http.StatusOK,
-			Headers:     headers,
-			Body:        data,
-			ContentType: info.ContentType,
-		}, nil
+		return p.jsonReply(http.StatusOK, info), nil
 	}
 
-	info, err := p.store.GetObjectMetadata(project, bucket, object)
+	info, data, err := p.store.GetObject(project, bucket, object, conds)
 	if err != nil {
-		if errors.Is(err, ErrObjectNotFound) || errors.Is(err, ErrBucketNotFound) {
-			return p.errorReply(http.StatusNotFound, "notFound", "object not found"), nil
-		}
-		return p.errorReply(http.StatusInternalServerError, "internalError", err.Error()), nil
+		return p.objectError(err), nil
 	}
-	return p.jsonReply(http.StatusOK, info), nil
+	size := len(data)
+	start, end, partial, err := parseRange(req.Header.Get("Range"), int64(size))
+	if err != nil {
+		resp := p.errorReply(http.StatusRequestedRangeNotSatisfiable, "requestedRangeNotSatisfiable", err.Error())
+		resp.Headers["Content-Range"] = fmt.Sprintf("bytes */%d", size)
+		return resp, nil
+	}
+	data = data[start:end]
+	resp := &plugin.Response{
+		StatusCode: http.StatusOK,
+		Headers: map[string]string{
+			"Content-Type":          info.ContentType,
+			"ETag":                  info.ETag,
+			"Accept-Ranges":         "bytes",
+			"Content-Length":        fmt.Sprintf("%d", len(data)),
+			"x-goog-generation":     fmt.Sprintf("%d", info.Generation),
+			"x-goog-metageneration": fmt.Sprintf("%d", info.Metageneration),
+			"x-goog-hash":           fmt.Sprintf("crc32c=%s,md5=%s", info.CRC32c, info.MD5Hash),
+		},
+		Body:        data,
+		ContentType: info.ContentType,
+	}
+	if partial {
+		resp.StatusCode = http.StatusPartialContent
+		resp.Headers["Content-Range"] = fmt.Sprintf("bytes %d-%d/%d", start, end-1, size)
+	}
+	return resp, nil
 }
 
 func (p *Provider) handleInsertObject(project, bucket string, req *http.Request) (*plugin.Response, error) {
+	uploadType := req.URL.Query().Get("uploadType")
+	switch uploadType {
+	case "", "media", "multipart":
+	default:
+		return p.errorReply(http.StatusBadRequest, "invalidParameter", "DevCloud supports only the upload types media and multipart, not "+uploadType), nil
+	}
+	conds, err := parseConditions(req)
+	if err != nil {
+		return p.objectError(err), nil
+	}
+
 	contentType := req.Header.Get("Content-Type")
 	mediaType, params, _ := mime.ParseMediaType(contentType)
 
@@ -343,27 +411,21 @@ func (p *Provider) handleInsertObject(project, bucket string, req *http.Request)
 		return p.errorReply(http.StatusBadRequest, "required", "object name is required"), nil
 	}
 
-	info, err := p.store.PutObject(project, bucket, objectName, objContentType, payload, meta)
+	info, err := p.store.PutObject(project, bucket, objectName, objContentType, payload, meta, conds)
 	if err != nil {
-		if errors.Is(err, ErrBucketNotFound) {
-			return p.errorReply(http.StatusNotFound, "notFound", "bucket not found"), nil
-		}
-		if errors.Is(err, ErrInvalidName) {
-			return p.errorReply(http.StatusBadRequest, "invalid", "invalid object name"), nil
-		}
-		return p.errorReply(http.StatusInternalServerError, "internalError", err.Error()), nil
+		return p.objectError(err), nil
 	}
 
 	return p.jsonReply(http.StatusOK, info), nil
 }
 
-func (p *Provider) handleDeleteObject(project, bucket, object string) (*plugin.Response, error) {
-	err := p.store.DeleteObject(project, bucket, object)
+func (p *Provider) handleDeleteObject(project, bucket, object string, req *http.Request) (*plugin.Response, error) {
+	conds, err := parseConditions(req)
 	if err != nil {
-		if errors.Is(err, ErrObjectNotFound) || errors.Is(err, ErrBucketNotFound) {
-			return p.errorReply(http.StatusNotFound, "notFound", "object not found"), nil
-		}
-		return p.errorReply(http.StatusInternalServerError, "internalError", err.Error()), nil
+		return p.objectError(err), nil
+	}
+	if err := p.store.DeleteObject(project, bucket, object, conds); err != nil {
+		return p.objectError(err), nil
 	}
 	return &plugin.Response{
 		StatusCode: http.StatusNoContent,
