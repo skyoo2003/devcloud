@@ -226,9 +226,8 @@ func TestFilterDeliveryReusesConnections(t *testing.T) {
 	p.serverPort = s.Listener.Addr().(*net.TCPAddr).Port
 	call(t, p, "CreateLogGroup", `{"logGroupName":"g"}`)
 	call(t, p, "CreateLogStream", `{"logGroupName":"g","logStreamName":"s"}`)
-	putEvent := func() http.Header {
+	delivered := func() http.Header {
 		t.Helper()
-		require.Equal(t, 200, call(t, p, "PutLogEvents", `{"logGroupName":"g","logStreamName":"s","logEvents":[{"timestamp":1,"message":"x"}]}`).StatusCode)
 		select {
 		case h := <-requests:
 			return h
@@ -238,16 +237,21 @@ func TestFilterDeliveryReusesConnections(t *testing.T) {
 		}
 	}
 
-	call(t, p, "PutSubscriptionFilter", `{"filterName":"f","logGroupName":"g","filterPattern":"","destinationArn":"arn:aws:lambda:us-east-1:000000000000:function:fn"}`)
-	assert.Equal(t, "Event", putEvent().Get("X-Amz-Invocation-Type"))
-	call(t, p, "DeleteSubscriptionFilter", `{"filterName":"f","logGroupName":"g"}`)
-
 	call(t, p, "PutMetricFilter", `{"filterName":"m","logGroupName":"g","filterPattern":"","metricTransformations":[{"metricName":"M","metricNamespace":"N","metricValue":"1"}]}`)
 	for range 30 {
-		putEvent()
+		// Called directly because it returns after the response was read.
+		// PutLogEvents runs it in the background, where deliveries can overlap.
+		p.dispatchMetricFilters("g", []InputLogEvent{{Timestamp: 1, Message: "x"}})
+		delivered()
 	}
-	// Two deliveries can overlap, so this allows more than one connection.
-	assert.Less(t, opened.Load(), int32(10))
+	assert.Equal(t, int32(1), opened.Load())
+
+	call(t, p, "PutSubscriptionFilter", `{"filterName":"f","logGroupName":"g","filterPattern":"","destinationArn":"arn:aws:lambda:us-east-1:000000000000:function:fn"}`)
+	require.Equal(t, 200, call(t, p, "PutLogEvents", `{"logGroupName":"g","logStreamName":"s","logEvents":[{"timestamp":1,"message":"x"}]}`).StatusCode)
+	// Both filters deliver, in either order. Only the Lambda call has the header.
+	assert.ElementsMatch(t, []string{"", "Event"}, []string{
+		delivered().Get("X-Amz-Invocation-Type"), delivered().Get("X-Amz-Invocation-Type"),
+	})
 }
 
 func TestCreateLogGroup_KeepsTagsUntilDeleted(t *testing.T) {
