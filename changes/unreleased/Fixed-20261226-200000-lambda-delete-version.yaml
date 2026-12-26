@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'Lambda `DeleteFunction` with a `Qualifier` deletes only that version, and refuses `$LATEST` and a version that an alias uses. Before, it deleted the whole function.'
 custom:
-  Issue: "0"
+  Issue: "257"

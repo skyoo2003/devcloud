@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'Lambda event source mappings store and apply `ReportBatchItemFailures`, so only failed messages stay in SQS. SQS events carry `attributes`, `messageAttributes`, `md5OfBody` and `awsRegion`.'
 custom:
-  Issue: "0"
+  Issue: "257"
