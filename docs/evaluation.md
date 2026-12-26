@@ -9,7 +9,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 <!-- results -->
 | Service | Steps that match AWS | Share |
 |---|---|---|
-| **all** | 50,370 of 151,007 | 33% |
+| **all** | 50,363 of 151,007 | 33% |
 | abuse-signal | 5 of 23 | 22% |
 | accessanalyzer | 20 of 85 | 24% |
 | account | 9 of 38 | 24% |
@@ -325,7 +325,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | sagemaker-featurestore-runtime | 2 of 17 | 12% |
 | sagemaker-metrics | 2 of 26 | 8% |
 | sagemaker-runtime | 19 of 74 | 26% |
-| sagemaker | 920 of 2,132 | 43% |
+| sagemaker | 913 of 2,132 | 43% |
 | sagemakerjobruntime | 0 of 31 | 0% |
 | sagemakertrainingsessionruntime | 5 of 34 | 15% |
 | savingsplans | 1 of 27 | 4% |
