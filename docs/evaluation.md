@@ -9,7 +9,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 <!-- results -->
 | Service | Steps that match AWS | Share |
 |---|---|---|
-| **all** | 49,672 of 151,007 | 33% |
+| **all** | 50,370 of 151,007 | 33% |
 | abuse-signal | 5 of 23 | 22% |
 | accessanalyzer | 20 of 85 | 24% |
 | account | 9 of 38 | 24% |
@@ -97,7 +97,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | codestar-connections | 45 of 98 | 46% |
 | codestar-notifications | 34 of 95 | 36% |
 | cognito-identity | 404 of 965 | 42% |
-| cognito-idp | 1,789 of 3,982 | 45% |
+| cognito-idp | 1,790 of 3,982 | 45% |
 | comprehend | 69 of 247 | 28% |
 | comprehendmedical | 0 of 32 | 0% |
 | compute-optimizer-automation | 4 of 13 | 31% |
@@ -137,7 +137,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | ds-data | 0 of 26 | 0% |
 | ds | 48 of 176 | 27% |
 | dsql | 6 of 96 | 6% |
-| dynamodb | 6,665 of 11,606 | 57% |
+| dynamodb | 6,767 of 11,606 | 58% |
 | dynamodbstreams | 39 of 110 | 35% |
 | ebs | 2 of 95 | 2% |
 | ec2-instance-connect | 21 of 28 | 75% |
@@ -181,7 +181,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | guardduty | 28 of 562 | 5% |
 | health | 0 of 5 | 0% |
 | healthlake | 19 of 82 | 23% |
-| iam | 950 of 3,019 | 31% |
+| iam | 976 of 3,019 | 32% |
 | identitystore | 50 of 66 | 76% |
 | imagebuilder | 124 of 530 | 23% |
 | inspector-scan | 0 of 11 | 0% |
@@ -211,12 +211,12 @@ and counts the steps whose answer matches. Unlike the tiers in
 | kinesis | 434 of 1,061 | 41% |
 | kinesisanalyticsv2 | 76 of 199 | 38% |
 | kinesisvideo | 14 of 145 | 10% |
-| kms | 386 of 1,321 | 29% |
+| kms | 395 of 1,321 | 30% |
 | lakeformation | 113 of 264 | 43% |
 | lambda-core | 36 of 123 | 29% |
 | lambda-microvms | 57 of 232 | 25% |
 | lambda-web | 19 of 62 | 31% |
-| lambda | 1,336 of 3,501 | 38% |
+| lambda | 1,339 of 3,501 | 38% |
 | launch-wizard | 5 of 33 | 15% |
 | lexv2-models | 91 of 607 | 15% |
 | lexv2-runtime | 6 of 49 | 12% |
@@ -225,7 +225,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | license-manager | 61 of 248 | 25% |
 | lightsail | 140 of 561 | 25% |
 | location | 129 of 333 | 39% |
-| logs | 1,091 of 2,540 | 43% |
+| logs | 1,105 of 2,540 | 44% |
 | macie2 | 1 of 29 | 3% |
 | mailmanager | 19 of 56 | 34% |
 | marketplace-agreement | 13 of 50 | 26% |
@@ -316,7 +316,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | route53resolver | 249 of 594 | 42% |
 | rtbfabric | 9 of 54 | 17% |
 | rum | 73 of 283 | 26% |
-| s3 | 5,788 of 13,527 | 43% |
+| s3 | 6,277 of 13,527 | 46% |
 | s3control | 126 of 546 | 23% |
 | s3files | 50 of 79 | 63% |
 | s3outposts | 5 of 15 | 33% |
@@ -331,7 +331,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | savingsplans | 1 of 27 | 4% |
 | scheduler | 441 of 692 | 64% |
 | schemas | 2 of 298 | 1% |
-| secretsmanager | 302 of 1,054 | 29% |
+| secretsmanager | 339 of 1,054 | 32% |
 | security-ir | 1 of 2 | 50% |
 | securityagent | 50 of 250 | 20% |
 | securityhub | 12 of 95 | 13% |
@@ -347,13 +347,13 @@ and counts the steps whose answer matches. Unlike the tiers in
 | signer | 5 of 54 | 9% |
 | signin | 3 of 20 | 15% |
 | simpledbv2 | 4 of 23 | 17% |
-| sns | 223 of 480 | 46% |
+| sns | 228 of 480 | 48% |
 | socialmessaging | 0 of 71 | 0% |
-| sqs | 484 of 1,129 | 43% |
+| sqs | 495 of 1,129 | 44% |
 | ssm-guiconnect | 1 of 10 | 10% |
 | ssm-quicksetup | 10 of 36 | 28% |
 | ssm-sap | 5 of 36 | 14% |
-| ssm | 881 of 2,874 | 31% |
+| ssm | 882 of 2,874 | 31% |
 | sso-admin | 36 of 83 | 43% |
 | sso-oidc | 1 of 6 | 17% |
 | sso | 0 of 24 | 0% |
