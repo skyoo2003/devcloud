@@ -18,6 +18,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/skyoo2003/devcloud/internal/shared"
 	"github.com/skyoo2003/devcloud/internal/shared/objectfiles"
 )
 
@@ -192,7 +193,7 @@ func (fs *FileStore) CreateContainer(account, container string) (*ContainerInfo,
 		return nil, err
 	}
 
-	now := time.Now().UTC()
+	now := shared.UniqueTime()
 	etag := fmt.Sprintf("\"0x%X\"", now.UnixNano())
 	info := &ContainerInfo{
 		Name:      container,
@@ -382,7 +383,7 @@ func save(dir objectfiles.Dir, account, container, blob string, opts PutBlobOpti
 		return nil, err
 	}
 
-	now := time.Now().UTC()
+	now := shared.UniqueTime()
 	props := opts.Properties
 	if props.ContentType == "" {
 		props.ContentType = "application/octet-stream"
@@ -536,7 +537,7 @@ func (fs *FileStore) CopyBlob(account, container, blob string, source CopySource
 	if err != nil {
 		return nil, err
 	}
-	now := time.Now().UTC()
+	now := shared.UniqueTime()
 	info := *from
 	info.Name, info.Container = blob, container
 	info.LastModified, info.ETag, info.CreatedAt = now, newETag(now), now
@@ -587,7 +588,7 @@ func (fs *FileStore) AppendBlock(account, container, blob string, data []byte, c
 	}
 	info.Size += int64(len(data))
 	info.Blocks++
-	info.LastModified = time.Now().UTC()
+	info.LastModified = shared.UniqueTime()
 	info.ETag = newETag(info.LastModified)
 	return info, offset, replace(dir, blob, io.MultiReader(bytes.NewReader(old), bytes.NewReader(data)), info)
 }
@@ -632,7 +633,7 @@ func (fs *FileStore) update(account, container, blob string, conds Conditions, c
 		return nil, err
 	}
 	change(info)
-	info.LastModified = time.Now().UTC()
+	info.LastModified = shared.UniqueTime()
 	info.ETag = newETag(info.LastModified)
 	if err := dir.Commit(blob, file, info); err != nil {
 		return nil, err
@@ -663,7 +664,7 @@ func (fs *FileStore) SetContainerMetadata(account, container string, metadata ma
 	}
 
 	info.Metadata = metadata
-	info.ETag = fmt.Sprintf("\"0x%X\"", time.Now().UTC().UnixNano())
+	info.ETag = fmt.Sprintf("\"0x%X\"", shared.UniqueTime().UnixNano())
 
 	newBytes, err := json.Marshal(&info)
 	if err != nil {

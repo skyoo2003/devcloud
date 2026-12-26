@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/skyoo2003/devcloud/internal/shared"
 	"github.com/skyoo2003/devcloud/internal/storage/sqlite"
 )
 
@@ -95,7 +96,7 @@ func (s *Store) CreateTable(account, name string) error {
 	}
 
 	_, err = s.store.DB().Exec("INSERT INTO tables (account, name, created_at) VALUES (?, ?, ?)",
-		account, name, time.Now().UTC())
+		account, name, shared.UniqueTime())
 	return err
 }
 
@@ -173,7 +174,7 @@ func (s *Store) InsertEntity(account, tableName string, entity Entity) error {
 		return errors.New("PartitionKey and RowKey are required")
 	}
 
-	now := time.Now().UTC()
+	now := shared.UniqueTime()
 	etag := fmt.Sprintf("W/\"datetime'%s'\"", now.Format(time.RFC3339Nano))
 	entity["Timestamp"] = now.Format(time.RFC3339)
 	entity["odata.etag"] = etag
@@ -257,7 +258,7 @@ func (s *Store) UpdateEntity(account, tableName, pk, rk string, entity Entity, m
 	}
 	targetEntity["PartitionKey"] = pk
 	targetEntity["RowKey"] = rk
-	now := time.Now().UTC()
+	now := shared.UniqueTime()
 	etag := fmt.Sprintf("W/\"datetime'%s'\"", now.Format(time.RFC3339Nano))
 	targetEntity["Timestamp"] = now.Format(time.RFC3339)
 	targetEntity["odata.etag"] = etag
