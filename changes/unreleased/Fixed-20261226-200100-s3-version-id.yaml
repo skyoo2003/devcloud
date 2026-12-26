@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'S3 refuses a version ID it never issued. Before, `DeleteObject` and `DeleteObjects` with one deleted the current object. Presigned bucket listings return the objects.'
 custom:
-  Issue: "0"
+  Issue: "255"
