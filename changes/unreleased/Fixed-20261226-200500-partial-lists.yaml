@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Azure Table, Cosmos DB and the RDS Data API report a failed read instead of a partial list. Cosmos DB refuses a stale `If-Match`.'
+custom:
+  Issue: "256"

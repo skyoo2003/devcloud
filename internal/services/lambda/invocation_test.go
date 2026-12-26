@@ -25,7 +25,7 @@ func TestInvokeDryRun(t *testing.T) {
 }
 func TestEnvironmentUpdatePreservesOrClears(t *testing.T) {
 	p := newTestLambdaProvider(t)
-	req := httptest.NewRequest("POST", "/", strings.NewReader(`{"FunctionName":"env","Runtime":"python3.12","Handler":"index.handler","Environment":{"Variables":{"MODE":"v1"}}}`))
+	req := httptest.NewRequest("POST", "/", strings.NewReader(`{"FunctionName":"env","Runtime":"python3.12","Handler":"index.handler","Code":{"ZipFile":"emlw"},"Environment":{"Variables":{"MODE":"v1"}}}`))
 	resp, err := p.createFunction(req)
 	require.NoError(t, err)
 	require.Contains(t, string(resp.Body), `"MODE":"v1"`)

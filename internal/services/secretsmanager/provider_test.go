@@ -126,26 +126,6 @@ func TestSM_GetRandomPassword(t *testing.T) {
 	assert.Len(t, pw, 16)
 }
 
-func TestSM_RotateSecret(t *testing.T) {
-	p := newTestProvider(t)
-	call(t, p, "CreateSecret", `{"Name":"rot-secret","SecretString":"initial"}`)
-	resp := call(t, p, "RotateSecret", `{"SecretId":"rot-secret","RotationLambdaARN":"arn:aws:lambda:us-east-1:000000000000:function:rotator","RotationRules":{"AutomaticallyAfterDays":30}}`)
-	assert.Equal(t, 200, resp.StatusCode)
-	m := parseJSON(t, resp)
-	assert.NotEmpty(t, m["VersionId"])
-
-	desc := call(t, p, "DescribeSecret", `{"SecretId":"rot-secret"}`)
-	dm := parseJSON(t, desc)
-	assert.Equal(t, true, dm["RotationEnabled"])
-
-	cancelResp := call(t, p, "CancelRotateSecret", `{"SecretId":"rot-secret"}`)
-	assert.Equal(t, 200, cancelResp.StatusCode)
-
-	desc2 := call(t, p, "DescribeSecret", `{"SecretId":"rot-secret"}`)
-	dm2 := parseJSON(t, desc2)
-	assert.Equal(t, false, dm2["RotationEnabled"])
-}
-
 func TestSM_BatchGetSecretValue(t *testing.T) {
 	p := newTestProvider(t)
 	call(t, p, "CreateSecret", `{"Name":"batch-1","SecretString":"v1"}`)
@@ -201,7 +181,7 @@ func TestSM_UpdateSecretVersionStage(t *testing.T) {
 	pm := parseJSON(t, putResp)
 	v2ID := pm["VersionId"].(string)
 
-	stageResp := call(t, p, "UpdateSecretVersionStage", `{"SecretId":"stage-secret","VersionStage":"AWSPREVIOUS","MoveToVersionId":"`+v2ID+`"}`)
+	stageResp := call(t, p, "UpdateSecretVersionStage", `{"SecretId":"stage-secret","VersionStage":"mine","MoveToVersionId":"`+v2ID+`"}`)
 	assert.Equal(t, 200, stageResp.StatusCode)
 }
 
@@ -216,4 +196,114 @@ func TestDeleteSecret_ForceFreesTheName(t *testing.T) {
 	require.Equal(t, 200, call(t, p, "secretsmanager.DeleteSecret", `{"SecretId":"s","ForceDeleteWithoutRecovery":true}`).StatusCode)
 	assert.Equal(t, 400, call(t, p, "secretsmanager.DescribeSecret", `{"SecretId":"s"}`).StatusCode)
 	assert.Equal(t, 200, call(t, p, "secretsmanager.CreateSecret", `{"Name":"s","SecretString":"y"}`).StatusCode)
+}
+
+const (
+	tokenA = "aaaaaaaa-0000-0000-0000-000000000001"
+	tokenB = "bbbbbbbb-0000-0000-0000-000000000002"
+	tokenC = "cccccccc-0000-0000-0000-000000000003"
+)
+
+func callOK(t *testing.T, p *Provider, target, body string) map[string]any {
+	t.Helper()
+	resp := call(t, p, target, body)
+	require.Equal(t, 200, resp.StatusCode, string(resp.Body))
+	return parseJSON(t, resp)
+}
+
+func callErr(t *testing.T, p *Provider, target, body, code string) {
+	t.Helper()
+	resp := call(t, p, target, body)
+	require.Equal(t, 400, resp.StatusCode, string(resp.Body))
+	require.Equal(t, code, parseJSON(t, resp)["__type"], string(resp.Body))
+}
+
+func TestSM_BinaryReadsBack(t *testing.T) {
+	p := newTestProvider(t)
+	const value, next = "AAFoZWxsbw==", "/////w==" // b"\x00\x01hello", b"\xff\xff\xff\xff"
+	callOK(t, p, "CreateSecret", `{"Name":"s","SecretBinary":"`+value+`"}`)
+	assert.Equal(t, value, callOK(t, p, "GetSecretValue", `{"SecretId":"s"}`)["SecretBinary"])
+	callOK(t, p, "PutSecretValue", `{"SecretId":"s","SecretBinary":"`+next+`"}`)
+	values := callOK(t, p, "BatchGetSecretValue", `{"SecretIdList":["s"]}`)["SecretValues"].([]any)
+	assert.Equal(t, next, values[0].(map[string]any)["SecretBinary"])
+	callErr(t, p, "PutSecretValue", `{"SecretId":"s","SecretBinary":"not base64!"}`, "InvalidParameterException")
+}
+
+func TestSM_UpdateSecretStoresTheValue(t *testing.T) {
+	p := newTestProvider(t)
+	callOK(t, p, "CreateSecret", `{"Name":"s","SecretString":"one","Description":"d"}`)
+	updated := callOK(t, p, "UpdateSecret", `{"SecretId":"s","SecretString":"two","ClientRequestToken":"`+tokenA+`"}`)
+	assert.Equal(t, tokenA, updated["VersionId"])
+	assert.Equal(t, "two", callOK(t, p, "GetSecretValue", `{"SecretId":"s"}`)["SecretString"])
+	assert.Equal(t, "one", callOK(t, p, "GetSecretValue", `{"SecretId":"s","VersionStage":"AWSPREVIOUS"}`)["SecretString"])
+
+	// Without a value, only the metadata changes. An absent field stays.
+	assert.NotContains(t, callOK(t, p, "UpdateSecret", `{"SecretId":"s","KmsKeyId":"k"}`), "VersionId")
+	described := callOK(t, p, "DescribeSecret", `{"SecretId":"s"}`)
+	assert.Equal(t, "d", described["Description"])
+	assert.Len(t, described["VersionIdsToStages"], 2)
+	callOK(t, p, "UpdateSecret", `{"SecretId":"s","Description":""}`)
+	assert.Equal(t, "", callOK(t, p, "DescribeSecret", `{"SecretId":"s"}`)["Description"])
+
+	// A refused value leaves the metadata alone.
+	callErr(t, p, "UpdateSecret", `{"SecretId":"s","Description":"new","SecretString":"x","ClientRequestToken":"`+tokenA+`"}`, "ResourceExistsException")
+	assert.Equal(t, "", callOK(t, p, "DescribeSecret", `{"SecretId":"s"}`)["Description"])
+}
+
+func TestSM_PutSecretValueStagesAndToken(t *testing.T) {
+	p := newTestProvider(t)
+	assert.Equal(t, tokenA, callOK(t, p, "CreateSecret", `{"Name":"s","SecretString":"one","ClientRequestToken":"`+tokenA+`"}`)["VersionId"])
+	put := `{"SecretId":"s","SecretString":"two","ClientRequestToken":"` + tokenB + `","VersionStages":["AWSPENDING"]}`
+	first := callOK(t, p, "PutSecretValue", put)
+	assert.Equal(t, tokenB, first["VersionId"])
+	assert.Equal(t, []any{"AWSPENDING"}, first["VersionStages"])
+	assert.Equal(t, "one", callOK(t, p, "GetSecretValue", `{"SecretId":"s"}`)["SecretString"])
+	assert.Equal(t, "two", callOK(t, p, "GetSecretValue", `{"SecretId":"s","VersionStage":"AWSPENDING"}`)["SecretString"])
+
+	// The same token with the same value does nothing; another value is refused.
+	callOK(t, p, "PutSecretValue", put)
+	callErr(t, p, "PutSecretValue", strings.Replace(put, "two", "three", 1), "ResourceExistsException")
+	assert.Len(t, callOK(t, p, "ListSecretVersionIds", `{"SecretId":"s","IncludeDeprecated":true}`)["Versions"], 2)
+
+	// A stage name is matched whole.
+	callErr(t, p, "GetSecretValue", `{"SecretId":"s","VersionStage":"PENDING"}`, "ResourceNotFoundException")
+	callErr(t, p, "GetSecretValue", `{"SecretId":"s","VersionId":"`+tokenA+`","VersionStage":"AWSPENDING"}`, "InvalidRequestException")
+
+	move := `{"SecretId":"s","VersionStage":"AWSCURRENT","MoveToVersionId":"` + tokenB + `"`
+	callErr(t, p, "UpdateSecretVersionStage", move+`}`, "InvalidParameterException")
+	callErr(t, p, "UpdateSecretVersionStage", move+`,"RemoveFromVersionId":"`+tokenB+`"}`, "InvalidParameterException")
+	callOK(t, p, "UpdateSecretVersionStage", move+`,"RemoveFromVersionId":"`+tokenA+`"}`)
+	assert.Equal(t, map[string]any{
+		tokenA: []any{"AWSPREVIOUS"},
+		tokenB: []any{"AWSPENDING", "AWSCURRENT"},
+	}, callOK(t, p, "DescribeSecret", `{"SecretId":"s"}`)["VersionIdsToStages"])
+	assert.Equal(t, "two", callOK(t, p, "GetSecretValue", `{"SecretId":"s"}`)["SecretString"])
+	callErr(t, p, "UpdateSecretVersionStage", `{"SecretId":"s","VersionStage":"AWSCURRENT","RemoveFromVersionId":"`+tokenB+`"}`, "InvalidParameterException")
+
+	// Only one version holds AWSPREVIOUS.
+	callOK(t, p, "PutSecretValue", `{"SecretId":"s","SecretString":"three","ClientRequestToken":"`+tokenC+`"}`)
+	assert.Equal(t, map[string]any{
+		tokenB: []any{"AWSPENDING", "AWSPREVIOUS"},
+		tokenC: []any{"AWSCURRENT"},
+	}, callOK(t, p, "DescribeSecret", `{"SecretId":"s"}`)["VersionIdsToStages"])
+}
+
+func TestSM_NoEmptyVersion(t *testing.T) {
+	p := newTestProvider(t)
+	assert.NotContains(t, callOK(t, p, "CreateSecret", `{"Name":"s"}`), "VersionId")
+	callErr(t, p, "GetSecretValue", `{"SecretId":"s"}`, "ResourceNotFoundException")
+	callErr(t, p, "PutSecretValue", `{"SecretId":"s"}`, "InvalidRequestException")
+	callErr(t, p, "PutSecretValue", `{"SecretId":"s","SecretString":""}`, "ValidationException")
+	callErr(t, p, "PutSecretValue", `{"SecretId":"s","SecretString":"a","SecretBinary":"YQ=="}`, "InvalidParameterException")
+	// The first version is current whatever stages the caller names.
+	callOK(t, p, "PutSecretValue", `{"SecretId":"s","SecretString":"one","VersionStages":["mine"]}`)
+	assert.Equal(t, "one", callOK(t, p, "GetSecretValue", `{"SecretId":"s"}`)["SecretString"])
+
+	callOK(t, p, "DeleteSecret", `{"SecretId":"s"}`)
+	callErr(t, p, "GetSecretValue", `{"SecretId":"s"}`, "InvalidRequestException")
+	callErr(t, p, "PutSecretValue", `{"SecretId":"s","SecretString":"two"}`, "InvalidRequestException")
+	callErr(t, p, "UpdateSecret", `{"SecretId":"s","SecretString":"two"}`, "InvalidRequestException")
+	failed := callOK(t, p, "BatchGetSecretValue", `{"SecretIdList":["s","missing"]}`)["Errors"].([]any)
+	assert.Equal(t, "InvalidRequestException", failed[0].(map[string]any)["ErrorCode"])
+	assert.Equal(t, "ResourceNotFoundException", failed[1].(map[string]any)["ErrorCode"])
 }

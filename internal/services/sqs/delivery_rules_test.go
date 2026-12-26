@@ -264,6 +264,9 @@ func TestSendMessage_RejectsWhatTheQueueTypeDoesNotAllow(t *testing.T) {
 					assert.Equal(t, wantMessages, stored+delayed, protocol)
 				} else {
 					assert.Equal(t, 400, status, protocol)
+					if protocol != "query" {
+						wantCode = errorShapes[wantCode]
+					}
 					assert.Equal(t, wantCode, code, protocol)
 					assert.Zero(t, stored+delayed, protocol)
 				}

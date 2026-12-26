@@ -6,12 +6,15 @@ package ssm
 import (
 	"context"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -81,6 +84,8 @@ func (p *Provider) HandleRequest(_ context.Context, op string, req *http.Request
 		return p.getParametersByPath(params)
 	case "DeleteParameter":
 		return p.deleteParameter(params)
+	case "DeleteParameters":
+		return p.deleteParameters(params)
 	case "DescribeParameters":
 		return p.describeParameters(params)
 	case "ListTagsForResource":
@@ -137,10 +142,10 @@ func (p *Provider) putParameter(params map[string]any) (*plugin.Response, error)
 		return ssmError("InvalidParameterException", "Name and Value are required", http.StatusBadRequest), nil
 	}
 	paramType, _ := params["Type"].(string)
-	if paramType == "" {
-		paramType = "String"
+	var description *string
+	if d, ok := params["Description"].(string); ok {
+		description = &d
 	}
-	description, _ := params["Description"].(string)
 	overwrite := false
 	if ow, ok := params["Overwrite"].(bool); ok {
 		overwrite = ow
@@ -174,36 +179,58 @@ func (p *Provider) getParameter(params map[string]any) (*plugin.Response, error)
 	if name == "" {
 		return ssmError("InvalidParameterException", "Name is required", http.StatusBadRequest), nil
 	}
-	param, err := p.store.GetParameter(name, defaultAccountID)
-	if err != nil {
+	param, selector, err := p.store.FindParameter(name, defaultAccountID)
+	switch {
+	case errors.Is(err, ErrParameterNotFound):
 		return ssmError("ParameterNotFound", fmt.Sprintf("parameter not found: %s", name), http.StatusBadRequest), nil
+	case errors.Is(err, ErrVersionNotFound):
+		return versionNotFound(name), nil
+	case err != nil:
+		return nil, err
 	}
 	return jsonResp(http.StatusOK, map[string]any{
-		"Parameter": paramToMap(param),
+		"Parameter": paramToMap(param, selector, params),
 	})
 }
 
+func versionNotFound(reference string) *plugin.Response {
+	name, selector, _ := strings.Cut(reference, ":")
+	return ssmError("ParameterVersionNotFound", fmt.Sprintf("Systems Manager could not find version %s of %s. Verify the version and try again.", selector, name), http.StatusBadRequest)
+}
+
 func (p *Provider) getParameters(params map[string]any) (*plugin.Response, error) {
-	namesRaw, ok := params["Names"].([]any)
+	names, ok := uniqueNames(params)
 	if !ok {
 		return ssmError("InvalidParameterException", "Names is required", http.StatusBadRequest), nil
 	}
-	names := make([]string, 0, len(namesRaw))
-	for _, n := range namesRaw {
-		if s, ok := n.(string); ok {
-			names = append(names, s)
+	found, invalid := []map[string]any{}, []string{}
+	for _, name := range names {
+		param, selector, err := p.store.FindParameter(name, defaultAccountID)
+		switch {
+		case errors.Is(err, ErrParameterNotFound), errors.Is(err, ErrVersionNotFound):
+			invalid = append(invalid, name)
+		case err != nil:
+			return nil, err
+		default:
+			found = append(found, paramToMap(param, selector, params))
 		}
 	}
-	found, invalid := p.store.GetParameters(names, defaultAccountID)
-	paramList := make([]map[string]any, 0, len(found))
-	for _, param := range found {
-		p2 := param
-		paramList = append(paramList, paramToMap(&p2))
-	}
 	return jsonResp(http.StatusOK, map[string]any{
-		"Parameters":        paramList,
+		"Parameters":        found,
 		"InvalidParameters": invalid,
 	})
+}
+
+// uniqueNames reads Names. AWS answers a repeated name once.
+func uniqueNames(params map[string]any) ([]string, bool) {
+	raw, ok := params["Names"].([]any)
+	var names []string
+	for _, n := range raw {
+		if name, ok := n.(string); ok && !slices.Contains(names, name) {
+			names = append(names, name)
+		}
+	}
+	return names, ok
 }
 
 func (p *Provider) getParametersByPath(params map[string]any) (*plugin.Response, error) {
@@ -221,8 +248,7 @@ func (p *Provider) getParametersByPath(params map[string]any) (*plugin.Response,
 	}
 	list := make([]map[string]any, 0, len(paramList))
 	for _, param := range paramList {
-		p2 := param
-		list = append(list, paramToMap(&p2))
+		list = append(list, paramToMap(&param, "", params))
 	}
 	return jsonResp(http.StatusOK, map[string]any{"Parameters": list})
 }
@@ -232,10 +258,31 @@ func (p *Provider) deleteParameter(params map[string]any) (*plugin.Response, err
 	if name == "" {
 		return ssmError("InvalidParameterException", "Name is required", http.StatusBadRequest), nil
 	}
-	if err := p.store.DeleteParameter(name, defaultAccountID); err != nil {
+	if err := p.store.DeleteParameter(name, defaultAccountID); errors.Is(err, ErrParameterNotFound) {
 		return ssmError("ParameterNotFound", "parameter not found", http.StatusBadRequest), nil
+	} else if err != nil {
+		return nil, err
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
+}
+
+func (p *Provider) deleteParameters(params map[string]any) (*plugin.Response, error) {
+	names, ok := uniqueNames(params)
+	if !ok {
+		return ssmError("InvalidParameterException", "Names is required", http.StatusBadRequest), nil
+	}
+	deleted, invalid := []string{}, []string{}
+	for _, name := range names {
+		switch err := p.store.DeleteParameter(name, defaultAccountID); {
+		case errors.Is(err, ErrParameterNotFound):
+			invalid = append(invalid, name)
+		case err != nil:
+			return nil, err
+		default:
+			deleted = append(deleted, name)
+		}
+	}
+	return jsonResp(http.StatusOK, map[string]any{"DeletedParameters": deleted, "InvalidParameters": invalid})
 }
 
 // filterParameters keeps the parameters that match one filter. A filter it does
@@ -388,6 +435,11 @@ func (p *Provider) removeTagsFromResource(params map[string]any) (*plugin.Respon
 	return jsonResp(http.StatusOK, map[string]any{})
 }
 
+var (
+	validLabel    = regexp.MustCompile(`^[A-Za-z_.-][A-Za-z0-9_.-]{0,99}$`)
+	reservedLabel = regexp.MustCompile(`^(?i:aws|ssm)`)
+)
+
 // labelParameterVersion labels a specific version of a parameter.
 func (p *Provider) labelParameterVersion(params map[string]any) (*plugin.Response, error) {
 	name, _ := params["Name"].(string)
@@ -398,10 +450,13 @@ func (p *Provider) labelParameterVersion(params map[string]any) (*plugin.Respons
 	if !ok {
 		return ssmError("InvalidParameterException", "Labels is required", http.StatusBadRequest), nil
 	}
-	labels := make([]string, 0, len(labelsRaw))
-	for _, l := range labelsRaw {
-		if s, ok := l.(string); ok && s != "" {
-			labels = append(labels, s)
+	labels, invalid := []string{}, []string{}
+	for _, raw := range labelsRaw {
+		l, _ := raw.(string)
+		if validLabel.MatchString(l) && !reservedLabel.MatchString(l) {
+			labels = append(labels, l)
+		} else {
+			invalid = append(invalid, l)
 		}
 	}
 	// ParameterVersion is optional; default to current version.
@@ -409,21 +464,23 @@ func (p *Provider) labelParameterVersion(params map[string]any) (*plugin.Respons
 	if v, ok := params["ParameterVersion"].(float64); ok {
 		version = int(v)
 	}
+	param, err := p.store.GetParameter(name, defaultAccountID)
+	if errors.Is(err, ErrParameterNotFound) {
+		return ssmError("ParameterNotFound", fmt.Sprintf("parameter not found: %s", name), http.StatusBadRequest), nil
+	} else if err != nil {
+		return nil, err
+	}
 	if version == 0 {
-		param, err := p.store.GetParameter(name, defaultAccountID)
-		if err != nil {
-			return ssmError("ParameterNotFound", fmt.Sprintf("parameter not found: %s", name), http.StatusBadRequest), nil
-		}
 		version = param.Version
 	}
 	if err := p.store.LabelParameterVersion(name, defaultAccountID, version, labels); err != nil {
-		if err == ErrParameterNotFound {
-			return ssmError("ParameterNotFound", "parameter version not found", http.StatusBadRequest), nil
+		if errors.Is(err, ErrVersionNotFound) {
+			return versionNotFound(fmt.Sprintf("%s:%d", name, version)), nil
 		}
 		return nil, err
 	}
 	return jsonResp(http.StatusOK, map[string]any{
-		"InvalidLabels":    []string{},
+		"InvalidLabels":    invalid,
 		"ParameterVersion": version,
 	})
 }
@@ -438,12 +495,15 @@ func (p *Provider) getParameterHistory(params map[string]any) (*plugin.Response,
 	if err != nil {
 		return nil, err
 	}
+	if len(history) == 0 {
+		return ssmError("ParameterNotFound", fmt.Sprintf("parameter not found: %s", name), http.StatusBadRequest), nil
+	}
 	list := make([]map[string]any, 0, len(history))
 	for _, h := range history {
 		entry := map[string]any{
 			"Name":             h.Name,
 			"Type":             h.Type,
-			"Value":            h.Value,
+			"Value":            visibleValue(h.Name, h.Type, h.Value, h.Version, params),
 			"Version":          h.Version,
 			"Description":      h.Description,
 			"LastModifiedDate": h.LastModified.Unix(),
@@ -619,14 +679,28 @@ func (p *Provider) terminateSession(params map[string]any) (*plugin.Response, er
 	})
 }
 
-func paramToMap(p *Parameter) map[string]any {
-	return map[string]any{
+func paramToMap(p *Parameter, selector string, request map[string]any) map[string]any {
+	m := map[string]any{
 		"Name":             p.Name,
 		"Type":             p.Type,
-		"Value":            p.Value,
+		"Value":            visibleValue(p.Name, p.Type, p.Value, p.Version, request),
 		"Version":          p.Version,
 		"LastModifiedDate": p.LastModified.Unix(),
 	}
+	if selector != "" {
+		m["Selector"] = selector
+	}
+	return m
+}
+
+// visibleValue returns the value of a SecureString only to a request with
+// WithDecryption. Without it AWS returns ciphertext; DevCloud keeps the value
+// unencrypted, so it returns a placeholder in the same base64 form.
+func visibleValue(name, paramType, value string, version int, request map[string]any) string {
+	if decrypt, _ := request["WithDecryption"].(bool); decrypt || paramType != "SecureString" {
+		return value
+	}
+	return base64.StdEncoding.EncodeToString(fmt.Appendf(nil, "DevCloud encrypted value of %s:%d. Use WithDecryption to read it.", name, version))
 }
 
 func documentToMap(d *Document) map[string]any {

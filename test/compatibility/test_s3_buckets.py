@@ -1,4 +1,5 @@
 import pytest
+import requests
 from botocore.exceptions import ClientError
 
 
@@ -39,3 +40,19 @@ def test_create_bucket_duplicate(s3_client):
     s3_client.create_bucket(Bucket="dup-bucket")
     resp = s3_client.create_bucket(Bucket="dup-bucket")
     assert resp["ResponseMetadata"]["HTTPStatusCode"] == 200
+
+
+@pytest.mark.parametrize(
+    "bucket",
+    ["secrets-backup", "kv-store", "identity-docs", "secrets", "devstoreaccount1"],
+)
+def test_bucket_named_like_another_api(s3_client, bucket):
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="v1/projects/k", Body=b"data")
+    params = {"Bucket": bucket, "Key": "v1/projects/k"}
+    assert s3_client.get_object(**params)["Body"].read() == b"data"
+    url = s3_client.generate_presigned_url("get_object", Params=params)
+    assert requests.get(url).content == b"data"
+    assert bucket in [b["Name"] for b in s3_client.list_buckets()["Buckets"]]
+    s3_client.delete_object(**params)
+    s3_client.delete_bucket(Bucket=bucket)

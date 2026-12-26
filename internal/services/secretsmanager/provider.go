@@ -6,12 +6,15 @@ package secretsmanager
 import (
 	"context"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
@@ -22,7 +25,13 @@ const defaultAccountID = plugin.DefaultAccountID
 const defaultRegion = shared.DefaultRegion
 
 type Provider struct {
-	store *SecretStore
+	store      *SecretStore
+	serverPort int
+
+	// Rotations run in the background, until Shutdown cancels them.
+	rotationCtx    context.Context
+	rotationCancel context.CancelFunc
+	rotationWG     sync.WaitGroup
 }
 
 func (p *Provider) ServiceID() string             { return "secretsmanager" }
@@ -34,6 +43,10 @@ func (p *Provider) Init(cfg plugin.PluginConfig) error {
 	if dataDir == "" {
 		dataDir = "."
 	}
+	if port, ok := cfg.Options["server_port"].(int); ok {
+		p.serverPort = port
+	}
+	p.rotationCtx, p.rotationCancel = context.WithCancel(context.Background())
 	var err error
 	p.store, err = NewSecretStore(filepath.Join(dataDir, "secretsmanager"))
 	return err
@@ -41,6 +54,8 @@ func (p *Provider) Init(cfg plugin.PluginConfig) error {
 
 func (p *Provider) Shutdown(_ context.Context) error {
 	if p.store != nil {
+		p.rotationCancel()
+		p.rotationWG.Wait()
 		return p.store.Close()
 	}
 	return nil
@@ -176,20 +191,50 @@ func (p *Provider) createSecret(params map[string]any) (*plugin.Response, error)
 	}
 	description, _ := params["Description"].(string)
 	kmsKeyID, _ := params["KmsKeyId"].(string)
-	secretString, _ := params["SecretString"].(string)
-	var secretBinary []byte
-	if sb, ok := params["SecretBinary"].(string); ok && sb != "" {
-		secretBinary = []byte(sb)
+	value, versionID, err := versionParams(params)
+	if err != nil {
+		return storeError(err)
 	}
 	arn := fmt.Sprintf("arn:aws:secretsmanager:%s:%s:secret:%s", defaultRegion, defaultAccountID, name)
-	sec, err := p.store.CreateSecret(arn, name, defaultAccountID, description, kmsKeyID, secretString, secretBinary)
+	sec, err := p.store.CreateSecret(arn, name, defaultAccountID, description, kmsKeyID, versionID, value)
 	if err != nil {
 		return smError("ResourceExistsException", err.Error(), http.StatusBadRequest), nil
 	}
-	return jsonResp(http.StatusOK, map[string]any{
-		"ARN":  sec.ARN,
-		"Name": sec.Name,
-	})
+	resp := map[string]any{"ARN": sec.ARN, "Name": sec.Name}
+	if !value.empty() {
+		resp["VersionId"] = versionID
+	}
+	return jsonResp(http.StatusOK, resp)
+}
+
+// versionParams reads the value and the ID of a new version. The value is empty
+// when the request has none.
+func versionParams(params map[string]any) (value SecretValue, versionID string, err error) {
+	invalid := func(code, message string) (SecretValue, string, error) {
+		return SecretValue{}, "", &Error{code, message}
+	}
+	text, hasText := params["SecretString"].(string)
+	binary, hasBinary := params["SecretBinary"].(string)
+	switch {
+	case hasText && hasBinary:
+		return invalid("InvalidParameterException", "You can't specify both a binary secret value and a string secret value in the same secret.")
+	case hasText && text == "":
+		return invalid("ValidationException", "1 validation error detected: Value at 'secretString' failed to satisfy constraint: Member must have length greater than or equal to 1")
+	case hasBinary && binary == "":
+		return invalid("ValidationException", "1 validation error detected: Value at 'secretBinary' failed to satisfy constraint: Member must have length greater than or equal to 1")
+	}
+	raw, err := base64.StdEncoding.DecodeString(binary)
+	if err != nil {
+		return invalid("InvalidParameterException", "SecretBinary is not valid base64")
+	}
+	versionID, _ = params["ClientRequestToken"].(string)
+	if versionID == "" {
+		versionID = shared.GenerateUUID()
+	}
+	if len(versionID) < 32 || len(versionID) > 64 {
+		return invalid("ValidationException", "1 validation error detected: Value '"+versionID+"' at 'clientRequestToken' failed to satisfy constraint: Member must have length between 32 and 64")
+	}
+	return SecretValue{String: text, Binary: base64.StdEncoding.EncodeToString(raw)}, versionID, nil
 }
 
 func (p *Provider) getSecretValue(params map[string]any) (*plugin.Response, error) {
@@ -201,21 +246,26 @@ func (p *Provider) getSecretValue(params map[string]any) (*plugin.Response, erro
 	versionStage, _ := params["VersionStage"].(string)
 	v, err := p.store.GetSecretValue(secretID, versionID, versionStage)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
+	return jsonResp(http.StatusOK, valueResponse(v))
+}
+
+func valueResponse(v *SecretVersion) map[string]any {
 	result := map[string]any{
 		"ARN":           v.SecretARN,
+		"Name":          v.SecretName,
 		"VersionId":     v.VersionID,
 		"VersionStages": v.VersionStages,
 		"CreatedDate":   v.CreatedAt.Unix(),
 	}
-	if v.SecretString != "" {
-		result["SecretString"] = v.SecretString
+	if v.String != "" {
+		result["SecretString"] = v.String
 	}
-	if len(v.SecretBinary) > 0 {
-		result["SecretBinary"] = v.SecretBinary
+	if v.Binary != "" {
+		result["SecretBinary"] = v.Binary
 	}
-	return jsonResp(http.StatusOK, result)
+	return result
 }
 
 func (p *Provider) putSecretValue(params map[string]any) (*plugin.Response, error) {
@@ -223,20 +273,38 @@ func (p *Provider) putSecretValue(params map[string]any) (*plugin.Response, erro
 	if secretID == "" {
 		return smError("InvalidParameterException", "SecretId is required", http.StatusBadRequest), nil
 	}
-	secretString, _ := params["SecretString"].(string)
-	var secretBinary []byte
-	if sb, ok := params["SecretBinary"].(string); ok {
-		secretBinary = []byte(sb)
-	}
-	v, err := p.store.PutSecretValue(secretID, secretString, secretBinary)
+	value, versionID, err := versionParams(params)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
+	}
+	if value.empty() {
+		return smError("InvalidRequestException", "You must provide either SecretString or SecretBinary.", http.StatusBadRequest), nil
+	}
+	var stages []string
+	rawStages, _ := params["VersionStages"].([]any)
+	for _, raw := range rawStages {
+		stage, _ := raw.(string)
+		if !validStage(stage) {
+			return smError("InvalidParameterException", "invalid staging label: "+stage, http.StatusBadRequest), nil
+		}
+		stages = append(stages, stage)
+	}
+	v, err := p.store.PutSecretValue(secretID, versionID, value, stages)
+	if err != nil {
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":           v.SecretARN,
+		"Name":          v.SecretName,
 		"VersionId":     v.VersionID,
 		"VersionStages": v.VersionStages,
 	})
+}
+
+// validStage refuses a comma because the store separates the labels of a
+// version with commas. AWS accepts it.
+func validStage(stage string) bool {
+	return stage != "" && len(stage) <= 256 && !strings.Contains(stage, ",")
 }
 
 func (p *Provider) deleteSecret(params map[string]any) (*plugin.Response, error) {
@@ -246,7 +314,7 @@ func (p *Provider) deleteSecret(params map[string]any) (*plugin.Response, error)
 	}
 	sec, err := p.store.GetSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	resp := map[string]any{"ARN": sec.ARN, "Name": sec.Name}
 	if force, _ := params["ForceDeleteWithoutRecovery"].(bool); force {
@@ -257,7 +325,7 @@ func (p *Provider) deleteSecret(params map[string]any) (*plugin.Response, error)
 		return jsonResp(http.StatusOK, resp)
 	}
 	if err := p.store.DeleteSecret(secretID); err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	days, ok := params["RecoveryWindowInDays"].(float64)
 	if !ok {
@@ -291,7 +359,7 @@ func (p *Provider) describeSecret(params map[string]any) (*plugin.Response, erro
 	}
 	sec, err := p.store.GetSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	result := map[string]any{
 		"ARN":             sec.ARN,
@@ -313,6 +381,15 @@ func (p *Provider) describeSecret(params map[string]any) (*plugin.Response, erro
 			result["RotationRules"] = rules
 		}
 	}
+	versions, err := p.store.ListSecretVersionIds(sec.ARN, false)
+	if err != nil {
+		return storeError(err)
+	}
+	stages := map[string][]string{}
+	for _, v := range versions {
+		stages[v.VersionID] = v.VersionStages
+	}
+	result["VersionIdsToStages"] = stages
 	tags, err := p.store.GetTags(sec.ARN)
 	if err == nil && len(tags) > 0 {
 		tagList := make([]map[string]string, 0, len(tags))
@@ -329,16 +406,24 @@ func (p *Provider) updateSecret(params map[string]any) (*plugin.Response, error)
 	if secretID == "" {
 		return smError("InvalidParameterException", "SecretId is required", http.StatusBadRequest), nil
 	}
-	description, _ := params["Description"].(string)
-	kmsKeyID, _ := params["KmsKeyId"].(string)
-	sec, err := p.store.UpdateSecret(secretID, description, kmsKeyID)
+	value, versionID, err := versionParams(params)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
-	return jsonResp(http.StatusOK, map[string]any{
-		"ARN":  sec.ARN,
-		"Name": sec.Name,
-	})
+	var description *string
+	if d, ok := params["Description"].(string); ok {
+		description = &d
+	}
+	kmsKeyID, _ := params["KmsKeyId"].(string)
+	sec, err := p.store.UpdateSecret(secretID, description, kmsKeyID, versionID, value)
+	if err != nil {
+		return storeError(err)
+	}
+	resp := map[string]any{"ARN": sec.ARN, "Name": sec.Name}
+	if !value.empty() {
+		resp["VersionId"] = versionID
+	}
+	return jsonResp(http.StatusOK, resp)
 }
 
 func (p *Provider) tagResource(params map[string]any) (*plugin.Response, error) {
@@ -358,7 +443,7 @@ func (p *Provider) tagResource(params map[string]any) (*plugin.Response, error) 
 		tags = append(tags, Tag{Key: key, Value: value})
 	}
 	if err := p.store.TagResource(secretID, tags); err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
 }
@@ -370,7 +455,7 @@ func (p *Provider) restoreSecret(params map[string]any) (*plugin.Response, error
 	}
 	sec, err := p.store.RestoreSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":  sec.ARN,
@@ -391,36 +476,9 @@ func (p *Provider) untagResource(params map[string]any) (*plugin.Response, error
 		}
 	}
 	if err := p.store.UntagResource(secretID, keys); err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{})
-}
-
-func (p *Provider) rotateSecret(params map[string]any) (*plugin.Response, error) {
-	secretID, _ := params["SecretId"].(string)
-	if secretID == "" {
-		return smError("InvalidParameterException", "SecretId is required", http.StatusBadRequest), nil
-	}
-	lambdaARN, _ := params["RotationLambdaARN"].(string)
-	var rulesJSON string
-	if rules, ok := params["RotationRules"].(map[string]any); ok {
-		b, _ := json.Marshal(rules)
-		rulesJSON = string(b)
-	}
-	_, err := p.store.RotateSecret(secretID, lambdaARN, rulesJSON)
-	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
-	}
-	// Create a new version to represent the rotation.
-	v, err := p.store.PutSecretValue(secretID, "", nil)
-	if err != nil {
-		return smError("InternalServiceError", err.Error(), http.StatusInternalServerError), nil
-	}
-	return jsonResp(http.StatusOK, map[string]any{
-		"ARN":       v.SecretARN,
-		"Name":      v.SecretName,
-		"VersionId": v.VersionID,
-	})
 }
 
 func (p *Provider) cancelRotateSecret(params map[string]any) (*plugin.Response, error) {
@@ -430,7 +488,7 @@ func (p *Provider) cancelRotateSecret(params map[string]any) (*plugin.Response, 
 	}
 	sec, err := p.store.CancelRotateSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":  sec.ARN,
@@ -523,25 +581,21 @@ func (p *Provider) batchGetSecretValue(params map[string]any) (*plugin.Response,
 			ids = append(ids, s.ARN)
 		}
 	}
-	values, _ := p.store.BatchGetSecretValues(ids)
-	list := make([]map[string]any, 0, len(values))
-	for _, v := range values {
-		item := map[string]any{
-			"ARN":           v.SecretARN,
-			"Name":          v.SecretName,
-			"VersionId":     v.VersionID,
-			"VersionStages": v.VersionStages,
-			"CreatedDate":   v.CreatedAt.Unix(),
+	list := make([]map[string]any, 0, len(ids))
+	failed := []map[string]any{}
+	for _, id := range ids {
+		v, err := p.store.GetSecretValue(id, "", "")
+		var refused *Error
+		switch {
+		case errors.As(err, &refused):
+			failed = append(failed, map[string]any{"SecretId": id, "ErrorCode": refused.Code, "Message": refused.Message})
+		case err != nil:
+			return nil, err
+		default:
+			list = append(list, valueResponse(v))
 		}
-		if v.SecretString != "" {
-			item["SecretString"] = v.SecretString
-		}
-		if len(v.SecretBinary) > 0 {
-			item["SecretBinary"] = v.SecretBinary
-		}
-		list = append(list, item)
 	}
-	return jsonResp(http.StatusOK, map[string]any{"SecretValues": list, "Errors": []any{}})
+	return jsonResp(http.StatusOK, map[string]any{"SecretValues": list, "Errors": failed})
 }
 
 func (p *Provider) listSecretVersionIds(params map[string]any) (*plugin.Response, error) {
@@ -552,7 +606,7 @@ func (p *Provider) listSecretVersionIds(params map[string]any) (*plugin.Response
 	includeDeprecated, _ := params["IncludeDeprecated"].(bool)
 	versions, err := p.store.ListSecretVersionIds(secretID, includeDeprecated)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	list := make([]map[string]any, 0, len(versions))
 	for _, v := range versions {
@@ -560,7 +614,7 @@ func (p *Provider) listSecretVersionIds(params map[string]any) (*plugin.Response
 			"VersionId":        v.VersionID,
 			"VersionStages":    v.VersionStages,
 			"CreatedDate":      v.CreatedAt.Unix(),
-			"LastAccessedDate": v.LastAccessedAt.Unix(),
+			"LastAccessedDate": v.CreatedAt.Unix(),
 		})
 	}
 	return jsonResp(http.StatusOK, map[string]any{"Versions": list})
@@ -572,17 +626,17 @@ func (p *Provider) updateSecretVersionStage(params map[string]any) (*plugin.Resp
 		return smError("InvalidParameterException", "SecretId is required", http.StatusBadRequest), nil
 	}
 	stage, _ := params["VersionStage"].(string)
-	if stage == "" {
-		return smError("InvalidParameterException", "VersionStage is required", http.StatusBadRequest), nil
+	if !validStage(stage) {
+		return smError("InvalidParameterException", "VersionStage is missing or invalid", http.StatusBadRequest), nil
 	}
 	moveToVersionID, _ := params["MoveToVersionId"].(string)
 	removeFromVersionID, _ := params["RemoveFromVersionId"].(string)
 	sec, err := p.store.GetSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	if err := p.store.UpdateSecretVersionStage(secretID, stage, moveToVersionID, removeFromVersionID); err != nil {
-		return smError("ResourceNotFoundException", err.Error(), http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":  sec.ARN,
@@ -598,7 +652,7 @@ func (p *Provider) putResourcePolicy(params map[string]any) (*plugin.Response, e
 	policy, _ := params["ResourcePolicy"].(string)
 	sec, err := p.store.PutResourcePolicy(secretID, policy)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":  sec.ARN,
@@ -613,7 +667,7 @@ func (p *Provider) getResourcePolicy(params map[string]any) (*plugin.Response, e
 	}
 	sec, err := p.store.GetResourcePolicy(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	resp := map[string]any{"ARN": sec.ARN, "Name": sec.Name}
 	if sec.ResourcePolicy != "" {
@@ -629,7 +683,7 @@ func (p *Provider) deleteResourcePolicy(params map[string]any) (*plugin.Response
 	}
 	sec, err := p.store.DeleteResourcePolicy(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":  sec.ARN,
@@ -652,7 +706,7 @@ func (p *Provider) replicateSecretToRegions(params map[string]any) (*plugin.Resp
 	}
 	sec, err := p.store.GetSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	replicaList := []map[string]any{}
 	if regions, ok := params["AddReplicaRegions"].([]any); ok {
@@ -682,7 +736,7 @@ func (p *Provider) stopReplicationToReplica(params map[string]any) (*plugin.Resp
 	}
 	sec, err := p.store.GetSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{"ARN": sec.ARN})
 }
@@ -694,7 +748,7 @@ func (p *Provider) removeRegionsFromReplication(params map[string]any) (*plugin.
 	}
 	sec, err := p.store.GetSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":               sec.ARN,
@@ -709,7 +763,7 @@ func (p *Provider) listTagsForResource(params map[string]any) (*plugin.Response,
 	}
 	sec, err := p.store.GetSecret(secretID)
 	if err != nil {
-		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	tags, _ := p.store.GetTags(sec.ARN)
 	list := make([]map[string]string, 0, len(tags))
@@ -728,7 +782,7 @@ func (p *Provider) describeSecretVersion(params map[string]any) (*plugin.Respons
 	versionStage, _ := params["VersionStage"].(string)
 	v, err := p.store.GetSecretValue(secretID, versionID, versionStage)
 	if err != nil {
-		return smError("ResourceNotFoundException", "version not found", http.StatusBadRequest), nil
+		return storeError(err)
 	}
 	return jsonResp(http.StatusOK, map[string]any{
 		"ARN":           v.SecretARN,
@@ -737,6 +791,16 @@ func (p *Provider) describeSecretVersion(params map[string]any) (*plugin.Respons
 		"VersionStages": v.VersionStages,
 		"CreatedDate":   v.CreatedAt.Unix(),
 	})
+}
+
+// storeError answers a refusal as a client error and anything else as a server
+// error.
+func storeError(err error) (*plugin.Response, error) {
+	var refused *Error
+	if errors.As(err, &refused) {
+		return smError(refused.Code, refused.Message, http.StatusBadRequest), nil
+	}
+	return nil, err
 }
 
 func smError(code, message string, status int) *plugin.Response {
