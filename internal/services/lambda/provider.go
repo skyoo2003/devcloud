@@ -3,6 +3,7 @@
 package lambda
 
 import (
+	"cmp"
 	"context"
 	"crypto/rand"
 	"encoding/json"
@@ -310,7 +311,12 @@ func (p *LambdaProvider) HandleRequest(_ context.Context, _ string, req *http.Re
 
 		// DELETE /2015-03-31/functions/{name}  ->  DeleteFunction
 		case req.Method == http.MethodDelete && !strings.Contains(sub, "/"):
-			return p.deleteFunction(sub)
+			return p.deleteFunction(sub, req.URL.Query().Get("Qualifier"))
+
+		// GET /2015-03-31/functions/{name}/configuration  ->  GetFunctionConfiguration
+		case req.Method == http.MethodGet && strings.HasSuffix(sub, "/configuration"):
+			name := strings.TrimSuffix(sub, "/configuration")
+			return p.getFunctionConfiguration(name, req.URL.Query().Get("Qualifier"))
 
 		// PUT /2015-03-31/functions/{name}/configuration  ->  UpdateFunctionConfiguration
 		case req.Method == http.MethodPut && strings.HasSuffix(sub, "/configuration"):
@@ -466,12 +472,35 @@ func (p *LambdaProvider) getFunctionQualified(name, qualifier string) (*plugin.R
 	})
 }
 
-func (p *LambdaProvider) deleteFunction(name string) (*plugin.Response, error) {
-	err := p.store.DeleteFunction(defaultAccountID, name)
+func (p *LambdaProvider) getFunctionConfiguration(name, qualifier string) (*plugin.Response, error) {
+	f, err := p.store.ResolveFunction(defaultAccountID, name, qualifier)
 	if err != nil {
-		if errors.Is(err, ErrFunctionNotFound) {
-			return notFoundError(name), nil
-		}
+		return invocationError(err, name), nil
+	}
+	return jsonResp(http.StatusOK, withState(functionConfig(f), f.Runtime))
+}
+
+func (p *LambdaProvider) deleteFunction(reference, qualifier string) (*plugin.Response, error) {
+	name, version, err := parseFunctionReference(reference, qualifier)
+	if err != nil {
+		return invocationError(err, reference), nil
+	}
+	switch {
+	case version == "":
+		err = p.store.DeleteFunction(defaultAccountID, name)
+	case version == "$LATEST":
+		return lambdaError("InvalidParameterValueException", "$LATEST version cannot be deleted without deleting the function.", http.StatusBadRequest), nil
+	case version[0] < '0' || version[0] > '9':
+		return lambdaError("InvalidParameterValueException", "Deletion of aliases is not currently supported.", http.StatusBadRequest), nil
+	default:
+		err = p.store.DeleteVersion(defaultAccountID, name, version)
+	}
+	switch {
+	case errors.Is(err, ErrFunctionNotFound), errors.Is(err, ErrVersionNotFound):
+		return notFoundError(reference), nil
+	case errors.Is(err, ErrVersionInUse):
+		return lambdaError("ResourceConflictException", err.Error(), http.StatusConflict), nil
+	case err != nil:
 		return nil, err
 	}
 	return &plugin.Response{StatusCode: http.StatusNoContent}, nil
@@ -851,6 +880,11 @@ func (p *LambdaProvider) addPermission(functionName string, req *http.Request) (
 		AccountID:    defaultAccountID,
 	}
 	if err := p.store.AddPermission(perm); err != nil {
+		if errors.Is(err, ErrPermissionAlreadyExists) {
+			return lambdaError("ResourceConflictException",
+				fmt.Sprintf("The statement id (%s) provided already exists. Please provide a new statement id, or remove the existing statement.", body.StatementId),
+				http.StatusConflict), nil
+		}
 		return nil, err
 	}
 	return jsonResp(http.StatusCreated, map[string]any{"Statement": body.StatementId})
@@ -934,7 +968,7 @@ func functionConfig(f *FunctionInfo) map[string]any {
 		"MemorySize":    f.MemorySize,
 		"Environment":   map[string]any{"Variables": environmentVariables(f.Environment)},
 		"LastModified":  f.LastModified.UTC().Format("2006-01-02T15:04:05.000+0000"),
-		"Version":       "$LATEST",
+		"Version":       cmp.Or(f.Version, "$LATEST"),
 		"PackageType":   "Zip",
 		"Architectures": []string{f.Architecture},
 	}

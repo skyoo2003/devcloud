@@ -13403,6 +13403,7 @@ var Services = map[string]Service{
 		"UpdateFunctionUrlConfig":                TierAutoCRUD,
 		"UpdateLayer":                            TierAutoCRUD,
 	}, ClientVerified: []string{
+		"AddPermission",
 		"CreateAlias",
 		"CreateEventSourceMapping",
 		"CreateFunction",
