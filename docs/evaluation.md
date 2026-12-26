@@ -9,7 +9,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 <!-- results -->
 | Service | Steps that match AWS | Share |
 |---|---|---|
-| **all** | 50,370 of 151,007 | 33% |
+| **all** | 50,369 of 151,007 | 33% |
 | abuse-signal | 5 of 23 | 22% |
 | accessanalyzer | 20 of 85 | 24% |
 | account | 9 of 38 | 24% |
@@ -355,7 +355,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 | ssm-sap | 5 of 36 | 14% |
 | ssm | 882 of 2,874 | 31% |
 | sso-admin | 36 of 83 | 43% |
-| sso-oidc | 1 of 6 | 17% |
+| sso-oidc | 0 of 6 | 0% |
 | sso | 0 of 24 | 0% |
 | stepfunctions | 673 of 1,485 | 45% |
 | storagegateway | 19 of 185 | 10% |

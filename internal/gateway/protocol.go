@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strings"
 
 	"github.com/skyoo2003/devcloud/internal/auth"
@@ -19,11 +20,14 @@ import (
 // type and the target service ID.
 //
 // Detection order:
-//  1. X-Amz-Target header → JSON protocol (e.g. DynamoDB)
-//  2. Content-Type application/x-www-form-urlencoded with Action= body → Query protocol (SQS/IAM/STS)
-//  3. Default → REST-XML / S3
+//  1. Identity endpoints, then GCP and Azure — unless the request carries an AWS
+//     signature, because an S3 bucket can have the name of any of their paths
+//  2. X-Amz-Target header → JSON protocol (e.g. DynamoDB)
+//  3. POST or GET with Content-Type application/x-www-form-urlencoded and an
+//     Action= body → Query protocol (SQS/IAM/STS)
+//  4. Default → REST-XML / S3
 func DetectProtocol(r *http.Request) (protocol string, serviceID string) {
-	if strings.HasPrefix(r.URL.Path, "/devcloud/identity") || strings.HasPrefix(r.URL.Path, "/identity") {
+	if underPath(r, "/devcloud/identity") || underPath(r, "/identity") && !isAWSSigned(r) {
 		return "rest-json", "identity"
 	}
 	if isGCPRequest(r) {
@@ -51,9 +55,11 @@ func DetectProtocol(r *http.Request) (protocol string, serviceID string) {
 		})
 	}
 
-	// 2. Query protocol via application/x-www-form-urlencoded
+	// 2. Query protocol via application/x-www-form-urlencoded. Not for a PUT:
+	// curl --data-binary gives any S3 upload this content type.
 	contentType := r.Header.Get("Content-Type")
-	if strings.Contains(contentType, "application/x-www-form-urlencoded") {
+	if (r.Method == http.MethodPost || r.Method == http.MethodGet) &&
+		strings.Contains(contentType, "application/x-www-form-urlencoded") {
 		bodyBytes, err := io.ReadAll(r.Body)
 		if err == nil {
 			// Restore the body so downstream handlers can read it again.
@@ -65,10 +71,11 @@ func DetectProtocol(r *http.Request) (protocol string, serviceID string) {
 		}
 	}
 
-	// 2.5. RPC-v2-CBOR protocol (e.g. PartnerCentral Revenue Measurement)
-	if r.Header.Get("smithy-protocol") == "rpc-v2-cbor" ||
+	// 2.5. RPC-v2-CBOR protocol (e.g. PartnerCentral Revenue Measurement). S3
+	// can have a bucket named "service" and store CBOR objects.
+	if serviceFromSigV4(r) != "s3" && (r.Header.Get("smithy-protocol") == "rpc-v2-cbor" ||
 		strings.Contains(r.Header.Get("Content-Type"), "application/cbor") ||
-		strings.HasPrefix(r.URL.Path, "/service/") {
+		strings.HasPrefix(r.URL.Path, "/service/")) {
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 		svc := ""
 		if len(parts) >= 2 && parts[0] == "service" {
@@ -487,7 +494,23 @@ func serviceFromQueryRequest(r *http.Request, body string) string {
 	return "sqs"
 }
 
+// underPath reports whether the request path is prefix or below it. A longer
+// first segment, such as /secrets-backup for /secrets, is an S3 bucket.
+func underPath(r *http.Request, prefix string) bool {
+	return r.URL.Path == prefix || strings.HasPrefix(r.URL.Path, prefix+"/")
+}
+
+// isAWSSigned reports whether the request carries an AWS signature. Signature
+// Version 2 counts because boto3 still presigns S3 links with it by default.
+func isAWSSigned(r *http.Request) bool {
+	_, ok := auth.SigV4{}.Authenticate(r)
+	return ok || strings.Contains(r.URL.RawQuery, "AWSAccessKeyId=")
+}
+
 func isAzureRequest(r *http.Request) bool {
+	if isAWSSigned(r) {
+		return false
+	}
 	if id, ok := auth.FromContext(r.Context()); ok && id.Provider == "azure" {
 		return true
 	}
@@ -498,11 +521,8 @@ func isAzureRequest(r *http.Request) bool {
 		r.Header.Get("x-ms-documentdb-partitionkey") != "" {
 		return true
 	}
-	if strings.HasPrefix(r.URL.Path, "/devstoreaccount1") {
-		return true
-	}
 	if strings.Contains(r.Host, "vault.azure.net") || strings.Contains(r.Host, "azconfig.io") ||
-		strings.HasPrefix(r.URL.Path, "/secrets") || strings.HasPrefix(r.URL.Path, "/kv") {
+		underPath(r, "/secrets") || underPath(r, "/kv") {
 		return true
 	}
 	authz := r.Header.Get("Authorization")
@@ -513,45 +533,100 @@ func isAzureRequest(r *http.Request) bool {
 	return false
 }
 
-func detectAzureService(r *http.Request) (string, string) {
-	path := r.URL.Path
-	trimmed := strings.TrimPrefix(path, "/devstoreaccount1")
-	trimmed = strings.TrimPrefix(trimmed, "/")
+// azureSDK finds the storage service in the User-Agent of the official SDKs,
+// e.g. "azsdk-python-storage-queue/12.9.0" or "azsdk-go-azblob/v1.3.0".
+var azureSDK = regexp.MustCompile(`(?i)azsdk-[a-z]+-[a-z.-]*(blob|queue|table)`)
 
-	if strings.HasPrefix(trimmed, "dbs") ||
-		r.Header.Get("x-ms-documentdb-partitionkey") != "" ||
-		strings.Contains(r.Header.Get("Authorization"), "type=master") {
+// detectAzureService separates services that in Azure have a host each, but
+// here can share one account path. Blob is the default, since a container or
+// blob can have the name of any other service's path.
+func detectAzureService(r *http.Request) (string, string) {
+	if strings.Contains(r.Host, "vault.azure.net") {
+		return "rest-json", "azurekeyvault"
+	}
+	if strings.Contains(r.Host, "azconfig.io") {
+		return "rest-json", "azureappconfig"
+	}
+	if m := azureSDK.FindStringSubmatch(r.UserAgent()); m != nil {
+		switch strings.ToLower(m[1]) {
+		case "queue":
+			return "rest-xml", "azurequeue"
+		case "table":
+			return "rest-json", "azuretable"
+		}
+		return "rest-xml", "blob"
+	}
+	// The Cosmos SDKs URL-encode this header: type%3Dmaster%26ver...
+	authz := r.Header.Get("Authorization")
+	if r.Header.Get("x-ms-documentdb-partitionkey") != "" ||
+		strings.HasPrefix(authz, "type=") || strings.HasPrefix(authz, "type%3D") {
+		return "rest-json", "cosmosdb"
+	}
+	q := r.URL.Query()
+	if r.Header.Get("x-ms-blob-type") != "" || q.Get("restype") == "container" || q.Has("sr") {
+		return "rest-xml", "blob"
+	}
+	if underPath(r, "/dbs") && !strings.HasPrefix(authz, "SharedKey") {
 		return "rest-json", "cosmosdb"
 	}
 
-	if strings.HasPrefix(trimmed, "Tables") ||
-		strings.HasPrefix(trimmed, "table/") ||
-		strings.Contains(r.Header.Get("Accept"), "odata") ||
-		strings.Contains(r.Header.Get("Content-Type"), "odata") {
+	segments := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
+	id, storage := auth.AzureSharedKey{}.Authenticate(r)
+	if storage && segments[0] == id.AccessKeyID {
+		segments = segments[1:]
+	}
+	if len(segments) == 0 {
+		return "rest-xml", "blob"
+	}
+
+	if !storage {
+		switch segments[0] {
+		case "secrets", "keys":
+			return "rest-json", "azurekeyvault"
+		case "kv":
+			return "rest-json", "azureappconfig"
+		}
+	}
+
+	// A container name has neither capitals nor parentheses.
+	if strings.Contains(r.Header.Get("Accept"), "odata") ||
+		strings.Contains(r.Header.Get("Content-Type"), "odata") ||
+		segments[0] == "Tables" || strings.Contains(segments[0], "(") {
 		return "rest-json", "azuretable"
 	}
-
-	if strings.Contains(trimmed, "messages") ||
-		trimmed == "queue" ||
-		strings.HasPrefix(trimmed, "queue/") ||
-		strings.HasPrefix(trimmed, "queue?") ||
-		r.URL.Query().Get("comp") == "messages" {
+	if isAzureQueuePath(r.Method, segments, q) {
 		return "rest-xml", "azurequeue"
 	}
-
-	if strings.HasPrefix(trimmed, "secrets") || strings.HasPrefix(trimmed, "keys") ||
-		strings.Contains(r.Host, "vault.azure.net") {
-		return "rest-json", "azurekeyvault"
-	}
-
-	if strings.HasPrefix(trimmed, "kv") || strings.Contains(r.Host, "azconfig.io") {
-		return "rest-json", "azureappconfig"
-	}
-
 	return "rest-xml", "blob"
 }
 
+// isAzureQueuePath reports whether a path without its account has the shape of
+// a Queue operation: /{queue} or /{queue}/messages[/{id}], also below /queue.
+// GET and DELETE of /{name}/messages fit Blob as well, and count as Queue.
+func isAzureQueuePath(method string, segments []string, q url.Values) bool {
+	comp := q.Get("comp")
+	if segments[0] == "queue" {
+		if len(segments) == 1 {
+			return comp == "list"
+		}
+		segments = segments[1:]
+	}
+	switch {
+	case len(segments) == 1:
+		return method == http.MethodPut || method == http.MethodDelete || comp == "metadata"
+	case segments[1] != "messages":
+		return false
+	case len(segments) == 2:
+		return method == http.MethodGet || method == http.MethodPost || method == http.MethodDelete
+	default:
+		return len(segments) == 3 && q.Has("popreceipt")
+	}
+}
+
 func isGCPRequest(r *http.Request) bool {
+	if isAWSSigned(r) {
+		return false
+	}
 	if id, ok := auth.FromContext(r.Context()); ok && id.Provider == "gcp" {
 		return true
 	}
@@ -576,11 +651,14 @@ func detectGCPService(r *http.Request) (string, string) {
 	if strings.HasPrefix(path, "/storage/v1/") || strings.HasPrefix(path, "/upload/storage/v1/") || strings.HasPrefix(path, "/download/storage/v1/") {
 		return "rest-json", "gcs"
 	}
-	if strings.Contains(path, "/secrets") {
-		return "rest-json", "gcpsecrets"
-	}
-	if strings.Contains(path, "/topics") || strings.Contains(path, "/subscriptions") {
-		return "rest-json", "gcppubsub"
+	// /v1/projects/{project}/{kind}: a project or resource can be named like a kind.
+	if parts := strings.Split(path, "/"); len(parts) > 4 {
+		switch parts[4] {
+		case "secrets":
+			return "rest-json", "gcpsecrets"
+		case "topics", "subscriptions":
+			return "rest-json", "gcppubsub"
+		}
 	}
 	return "rest-json", "gcs"
 }
