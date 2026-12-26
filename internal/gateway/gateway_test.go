@@ -351,3 +351,26 @@ func TestGateway_AbortHandlerPanicReachesTheServer(t *testing.T) {
 		handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/b/k", nil))
 	})
 }
+
+func TestGateway_LogsTheServiceThatAnswered(t *testing.T) {
+	logs := admin.NewLogCollector(10)
+	reg := newRegistryWithStub("s3", &plugin.Response{StatusCode: http.StatusOK})
+	gw := New(0, reg, http.NotFoundHandler(), logs, nil)
+
+	for _, c := range []struct {
+		path, target, want string
+		status             int
+	}{
+		{"/my-bucket/key", "", "s3", http.StatusOK},
+		{"/", "DynamoDB_20120810.ListTables", "dynamodb", http.StatusBadRequest}, // not registered here
+	} {
+		req := httptest.NewRequest(http.MethodPost, c.path, strings.NewReader("{}"))
+		if c.target != "" {
+			req.Header.Set("X-Amz-Target", c.target)
+		}
+		gw.server.Handler.ServeHTTP(httptest.NewRecorder(), req)
+		got := logs.Recent(1)[0]
+		assert.Equal(t, c.want, got.Service)
+		assert.Equal(t, c.status, got.Status)
+	}
+}

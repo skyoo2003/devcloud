@@ -26,6 +26,17 @@ func TestCORSMiddleware(t *testing.T) {
 	}))
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest("OPTIONS", "/", nil)
+	// What a browser sends for a PATCH from AWS SDK for JavaScript v3.
+	const requested = "amz-sdk-invocation-id,amz-sdk-request,authorization,content-type,x-amz-content-sha256,x-amz-date,x-amz-user-agent"
+	req.Header.Set("Access-Control-Request-Method", "PATCH")
+	req.Header.Set("Access-Control-Request-Headers", requested)
 	handler.ServeHTTP(rec, req)
 	assert.Equal(t, "*", rec.Header().Get("Access-Control-Allow-Origin"))
+	assert.Equal(t, requested, rec.Header().Get("Access-Control-Allow-Headers"))
+	assert.Contains(t, rec.Header().Get("Access-Control-Allow-Methods"), "PATCH")
+
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
+	assert.Equal(t, "*", rec.Header().Get("Access-Control-Expose-Headers"))
+	assert.Empty(t, rec.Header().Get("Access-Control-Allow-Credentials"))
 }

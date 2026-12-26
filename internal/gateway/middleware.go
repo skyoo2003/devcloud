@@ -24,10 +24,12 @@ func ChainMiddleware(h http.Handler, middlewares ...Middleware) http.Handler {
 	return h
 }
 
-// statusRecorder wraps http.ResponseWriter to capture the HTTP status code.
+// statusRecorder wraps http.ResponseWriter to capture the HTTP status code and,
+// from the router, the service the request went to.
 type statusRecorder struct {
 	http.ResponseWriter
 	statusCode int
+	service    string
 }
 
 func newStatusRecorder(w http.ResponseWriter) *statusRecorder {
@@ -98,8 +100,12 @@ func BodyLimitMiddleware(next http.Handler) http.Handler {
 func CORSMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, PUT, POST, DELETE, HEAD, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Amz-Date, X-Amz-Target, X-Amz-Security-Token")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, PUT, POST, PATCH, DELETE, HEAD, OPTIONS")
+		w.Header().Set("Access-Control-Expose-Headers", "*")
+		// Echoed, since "*" does not cover Authorization.
+		if requested := r.Header.Get("Access-Control-Request-Headers"); requested != "" {
+			w.Header().Set("Access-Control-Allow-Headers", requested)
+		}
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusOK)
 			return

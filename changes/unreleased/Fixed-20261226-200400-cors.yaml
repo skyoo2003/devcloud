@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Browser clients such as AWS SDK for JavaScript v3 pass the CORS preflight with any request header, can use `PATCH`, and can read response headers such as `ETag`.'
+custom:
+  Issue: "0"

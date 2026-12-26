@@ -63,6 +63,9 @@ func (sr *ServiceRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}()
 	protocol, serviceID = DetectProtocol(r)
+	if rec, ok := w.(*statusRecorder); ok {
+		rec.service = serviceID
+	}
 
 	p, ok := sr.registry.Get(serviceID)
 	if !ok {
