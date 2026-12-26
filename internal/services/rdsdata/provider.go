@@ -184,6 +184,9 @@ func (p *Provider) handleExecuteStatement(ctx context.Context, body []byte) (*pl
 			records = append(records, rowFields)
 			jsonRows = append(jsonRows, jsonRow)
 		}
+		if err := rows.Err(); err != nil {
+			return errorResponse(http.StatusBadRequest, "BadRequestException", err.Error())
+		}
 
 		out := generated.ExecuteStatementResponse{
 			ColumnMetadata: columnMetadata,
