@@ -716,6 +716,8 @@
     "GenerateDataKeyPair",
     "GenerateDataKeyPairWithoutPlaintext",
     "GenerateDataKeyWithoutPlaintext",
+    "GenerateMac",
+    "GenerateRandom",
     "GetKeyPolicy",
     "GetKeyRotationStatus",
     "GetPublicKey",
@@ -733,7 +735,8 @@
     "TagResource",
     "UntagResource",
     "UpdateKeyDescription",
-    "Verify"
+    "Verify",
+    "VerifyMac"
   ],
   "lakeformation": [
     "CreateLFTag",

@@ -13205,6 +13205,7 @@ var Services = map[string]Service{
 		"GenerateDataKeyPair",
 		"GenerateDataKeyPairWithoutPlaintext",
 		"GenerateDataKeyWithoutPlaintext",
+		"GenerateMac",
 		"GetKeyPolicy",
 		"GetKeyRotationStatus",
 		"GetPublicKey",
@@ -13223,6 +13224,7 @@ var Services = map[string]Service{
 		"UntagResource",
 		"UpdateKeyDescription",
 		"Verify",
+		"VerifyMac",
 	}},
 	"lakeformation": {Protocol: "rest-json", ModelBacked: true, EngineWired: false, Operations: map[string]Tier{
 		"AddLFTagsToResource":                              TierStub,
