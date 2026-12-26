@@ -67,6 +67,22 @@ func TestOpen_AppliesNewMigrations(t *testing.T) {
 // gets wrong: consecutive integers past 2^53 (which collapse to one double) and
 // near-equal high-precision decimals. It also covers numeric-vs-text ordering,
 // signs, and the non-numeric byte-order fallback.
+func TestOpen_AppliesAMigrationBelowTheHighestVersion(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "test.db")
+	first := Migration{Version: 1, SQL: `CREATE TABLE t (a TEXT)`}
+	tags := Migration{Version: 1000, SQL: `CREATE TABLE tags (k TEXT)`}
+	old, err := Open(path, []Migration{first, tags})
+	require.NoError(t, err)
+	require.NoError(t, old.Close())
+
+	added := Migration{Version: 2, SQL: `ALTER TABLE t ADD COLUMN b TEXT`}
+	store, err := Open(path, []Migration{first, added, tags})
+	require.NoError(t, err)
+	defer func() { _ = store.Close() }()
+	_, err = store.DB().Exec(`INSERT INTO t (a, b) VALUES ('1', '2')`)
+	require.NoError(t, err)
+}
+
 func TestCompareNumericText(t *testing.T) {
 	cases := []struct {
 		a, b string
