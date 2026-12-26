@@ -1,4 +1,8 @@
-from azure.core.exceptions import ResourceExistsError, ResourceNotFoundError
+from azure.core.exceptions import (
+    HttpResponseError,
+    ResourceExistsError,
+    ResourceNotFoundError,
+)
 from azure.storage.blob import BlobBlock, BlobServiceClient
 from conftest import DEVCLOUD_URL
 import pytest
@@ -195,4 +199,22 @@ def test_blob_names_stay_separate(azure_blob_client):
     assert [b.name for b in container.list_blobs()] == names
     for name in names:
         assert container.download_blob(name).readall().decode() == "bytes of " + name
+    container.delete_container()
+
+
+def test_blob_refused_operations_keep_the_data(azure_blob_client):
+    container = azure_blob_client.create_container("test-blob-refused")
+    blob = container.upload_blob("b", b"keep me")
+    for call in (
+        lambda: blob.set_standard_blob_tier("Cool"),
+        lambda: blob.set_blob_tags({"a": "b"}),
+        lambda: blob.create_snapshot(),
+        lambda: blob.acquire_lease(),
+        lambda: blob.create_page_blob(512),
+        lambda: blob.start_copy_from_url("http://elsewhere.invalid/c/b"),
+    ):
+        with pytest.raises(HttpResponseError) as error:
+            call()
+        assert error.value.status_code == 400
+        assert blob.download_blob().readall() == b"keep me"
     container.delete_container()

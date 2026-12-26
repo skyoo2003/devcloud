@@ -117,6 +117,38 @@ func (p *Provider) errorReply(req *http.Request, status int, code, message strin
 	}
 }
 
+// unsupported returns the error for a request that asks for more than op does.
+// The router matches the path alone when it does not know comp, so without this
+// check any unknown PUT is a Put Blob that replaces the blob with its body.
+func unsupported(op string, req *http.Request) (code, message string) {
+	query := req.URL.Query()
+	comp := strings.Join(query["comp"], ",")
+	switch op {
+	case "PutBlob", "DeleteBlob", "CreateContainer", "DeleteContainer":
+		if comp != "" {
+			return "UnsupportedQueryParameter", "DevCloud does not support this value of the comp query parameter."
+		}
+	case "GetBlob", "GetBlobProperties":
+		if comp != "" && comp != "metadata" {
+			return "UnsupportedQueryParameter", "DevCloud does not support this value of the comp query parameter."
+		}
+	}
+	for _, name := range []string{"snapshot", "versionid", "deletetype"} {
+		if query.Has(name) {
+			return "UnsupportedQueryParameter", "DevCloud does not keep snapshots or versions of a blob."
+		}
+	}
+	for _, name := range []string{"x-ms-copy-source", "x-ms-structured-body"} {
+		if req.Header.Get(name) != "" {
+			return "UnsupportedHeader", "DevCloud does not support the header " + name + " for this operation."
+		}
+	}
+	if blobType := req.Header.Get("x-ms-blob-type"); op == "PutBlob" && blobType != "" && blobType != "BlockBlob" {
+		return "UnsupportedHeader", "DevCloud supports only block blobs."
+	}
+	return "", ""
+}
+
 func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Request) (*plugin.Response, error) {
 	account := "devstoreaccount1"
 	if id, ok := auth.FromContext(ctx); ok && id.AccessKeyID != "" {
@@ -158,6 +190,9 @@ func (p *Provider) HandleRequest(ctx context.Context, _ string, req *http.Reques
 			return p.errorReply(req, http.StatusBadRequest, "InvalidUri", "The requested URI does not represent any resource on the server."), nil
 		}
 		params["blob"] = name
+	}
+	if code, message := unsupported(op, req); code != "" {
+		return p.errorReply(req, http.StatusBadRequest, code, message), nil
 	}
 
 	switch op {
