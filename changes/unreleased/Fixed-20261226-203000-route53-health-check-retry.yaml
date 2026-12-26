@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'A repeated Route 53 `CreateHealthCheck` returns the existing health check, or `HealthCheckAlreadyExists` if the settings differ. Before, it failed with HTTP 500.'
+custom:
+  Issue: "0"

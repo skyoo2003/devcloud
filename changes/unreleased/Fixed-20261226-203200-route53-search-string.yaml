@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Route 53 refuses a string match health check without a search string, and returns an empty search string.'
+custom:
+  Issue: "0"
