@@ -38,7 +38,8 @@ type token struct {
 var (
 	// The groups follow the order of the token kinds.
 	expressionTokens = regexp.MustCompile(`^(?:([A-Za-z][A-Za-z0-9_]*)|(:[A-Za-z0-9_]+)|(#[A-Za-z0-9_]+)|([0-9]+)|(<>|<=|>=|[=<>(),.\[\]+-])|(.))`)
-	partiQLTokens    = regexp.MustCompile(`^(?:([A-Za-z_][A-Za-z0-9_]*)|(:[A-Za-z0-9_]+)|(#[A-Za-z0-9_]+)|([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|(<>|<=|>=|[=<>(),.\[\]+-])|([^'"?])|('(?:[^']|'')*')|("(?:[^"]|"")*")|(\?))`)
+	// PartiQL has no :placeholders, and a colon before a value in a tuple.
+	partiQLTokens = regexp.MustCompile(`^(?:([A-Za-z_][A-Za-z0-9_]*)|([^\x00-\x{10FFFF}])|(#[A-Za-z0-9_]+)|([0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|(<>|<=|>=|[=<>(),.\[\]{}:+-])|([^'"?])|('(?:[^']|'')*')|("(?:[^"]|"")*")|(\?))`)
 )
 
 func tokenize(src string, syntax *regexp.Regexp) []token {
@@ -177,9 +178,15 @@ type exprParser struct {
 	tokens []token
 	pos    int
 
-	updating  bool // size is only for conditions, the other functions only for updates
-	partiql   bool
-	arguments []*AttributeValue // values for each ? still to come
+	updating   bool // size is only for conditions, the other functions only for updates
+	partiql    bool
+	arguments  []*AttributeValue // values for each ? still to come
+	equalities []equality        // what a PartiQL condition requires of attributes, whatever else it says
+}
+
+type equality struct {
+	name  string
+	value *AttributeValue
 }
 
 // condition is a parsed condition or filter. A nil condition always holds.
@@ -384,9 +391,11 @@ func (p *exprParser) requireType(op string, o operand, types ...string) {
 }
 
 func (p *exprParser) parseOr() condition {
+	required := len(p.equalities)
 	left := p.parseAnd()
 	for p.acceptWord("OR") {
 		a, b := left, p.parseAnd()
+		p.equalities = p.equalities[:required]
 		left = func(item Item) bool { return a(item) || b(item) }
 	}
 	return left
@@ -403,7 +412,9 @@ func (p *exprParser) parseAnd() condition {
 
 func (p *exprParser) parseNot() condition {
 	if p.acceptWord("NOT") {
+		required := len(p.equalities)
 		c := p.parseNot()
+		p.equalities = p.equalities[:required]
 		return func(item Item) bool { return !c(item) }
 	}
 	if p.accept("(") {
@@ -511,11 +522,17 @@ func (p *exprParser) comparison() condition {
 			return slices.ContainsFunc(choices, func(o operand) bool { return equalValues(v, o.value(item)) })
 		}
 	}
+	if p.partiql && p.acceptWord("IS") {
+		return p.isType(left)
+	}
 	op := p.comparator()
 	right := p.operand()
 	if op != "=" && op != "<>" {
 		p.requireType(op, left, "S", "N", "B")
 		p.requireType(op, right, "S", "N", "B")
+	}
+	if op == "=" && len(left.path) == 1 && right.literal != nil {
+		p.equalities = append(p.equalities, equality{left.path[0].name, right.literal})
 	}
 	return func(item Item) bool { return compareValues(op, left.value(item), right.value(item)) }
 }

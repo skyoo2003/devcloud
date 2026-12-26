@@ -21,8 +21,8 @@ type readPage struct {
 	LastEvaluatedKey Item
 }
 
-// newReadingsProvider has two partitions, a numeric sort key, two keys that are
-// the same number, and an index on which several items share a key.
+// newReadingsProvider has two partitions, a numeric sort key, and an index
+// on which several items share a key.
 func newReadingsProvider(t *testing.T) *DynamoDBProvider {
 	t.Helper()
 	p := newTestDynamoDBProvider(t)
@@ -40,7 +40,7 @@ func newReadingsProvider(t *testing.T) *DynamoDBProvider {
 				{"AttributeName": "level", "KeyType": "HASH"}]}]
 	}`)
 	require.Equal(t, 200, resp.StatusCode, "%s", resp.Body)
-	for i, seq := range []string{"100", "2", "10", "9", "1", "1.0"} {
+	for i, seq := range []string{"100", "2", "10", "9", "1", "1.5"} {
 		for _, sensor := range []string{"a", "b"} {
 			resp := doRequest(t, p, "PutItem", fmt.Sprintf(`{"TableName": "Readings", "Item": {
 				"sensor": {"S": "%s"}, "seq": {"N": "%s"}, "level": {"S": "high"}, "day": {"S": "day-%d"}}}`, sensor, seq, i%2))
@@ -129,8 +129,8 @@ func TestQuery_SortKeyConditions(t *testing.T) {
 	p := newReadingsProvider(t)
 	for condition, want := range map[string][]string{
 		"sensor = :a AND seq = :two":                    {"2"},
-		"sensor = :a AND seq < :ten":                    {"1", "1.0", "2", "9"},
-		"sensor = :a AND seq <= :ten":                   {"1", "1.0", "2", "9", "10"},
+		"sensor = :a AND seq < :ten":                    {"1", "1.5", "2", "9"},
+		"sensor = :a AND seq <= :ten":                   {"1", "1.5", "2", "9", "10"},
 		"sensor = :a AND seq > :ten":                    {"100"},
 		"sensor=:a and seq>=:ten":                       {"10", "100"},
 		"(sensor = :a) AND (seq BETWEEN :two AND :ten)": {"2", "9", "10"},

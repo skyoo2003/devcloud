@@ -362,3 +362,208 @@ def test_resource_documents_round_trip(dynamodb_client):
     assert exc.value.response["Error"]["Code"] == "ConditionalCheckFailedException"
     # boto3 does not convert the item inside an error
     assert exc.value.response["Item"]["l"] == {"L": [{"S": "x"}]}
+
+
+def _error_code(call, **kwargs):
+    with pytest.raises(ClientError) as failed:
+        call(**kwargs)
+    return failed.value.response["Error"]["Code"], failed.value.response
+
+
+def test_partiql_writes_respect_existing_items(dynamodb_client):
+    dynamodb_client.create_table(
+        TableName="test-partiql",
+        KeySchema=[
+            {"AttributeName": "pk", "KeyType": "HASH"},
+            {"AttributeName": "sk", "KeyType": "RANGE"},
+        ],
+        AttributeDefinitions=[
+            {"AttributeName": "pk", "AttributeType": "S"},
+            {"AttributeName": "sk", "AttributeType": "N"},
+        ],
+        BillingMode="PAY_PER_REQUEST",
+    )
+    run = dynamodb_client.execute_statement
+    for sk in (1, 2):
+        run(
+            Statement=f"INSERT INTO \"test-partiql\" VALUE {{'pk': 'a', 'sk': {sk}, 'v': 1}}"
+        )
+
+    assert (
+        _error_code(
+            run, Statement="INSERT INTO \"test-partiql\" VALUE {'pk': 'a', 'sk': 1}"
+        )[0]
+        == "DuplicateItemException"
+    )
+    for statement in (
+        "DELETE FROM \"test-partiql\" WHERE pk = 'a' AND sk = 1 AND v = 9",
+        "UPDATE \"test-partiql\" SET v = 2 WHERE pk = 'a' AND sk = 3",
+    ):
+        assert (
+            _error_code(run, Statement=statement)[0]
+            == "ConditionalCheckFailedException"
+        )
+
+    code, response = _error_code(
+        dynamodb_client.execute_transaction,
+        TransactStatements=[
+            {
+                "Statement": "UPDATE \"test-partiql\" SET v = 5 WHERE pk = 'a' AND sk = 1"
+            },
+            {"Statement": "INSERT INTO \"test-partiql\" VALUE {'pk': 'a', 'sk': 2}"},
+        ],
+    )
+    assert code == "TransactionCanceledException"
+    assert [r["Code"] for r in response["CancellationReasons"]] == [
+        "None",
+        "DuplicateItem",
+    ]
+    batch = dynamodb_client.batch_execute_statement(
+        Statements=[
+            {"Statement": "INSERT INTO \"test-partiql\" VALUE {'pk': 'a', 'sk': 2}"}
+        ]
+    )
+    assert batch["Responses"][0]["Error"]["Code"] == "DuplicateItem"
+
+    items = run(
+        Statement='SELECT * FROM "test-partiql" WHERE pk = ?', Parameters=[{"S": "a"}]
+    )["Items"]
+    assert [(i["sk"]["N"], i["v"]["N"]) for i in items] == [("1", "1"), ("2", "1")]
+
+
+def _keyed_table(client, name, key_type="S"):
+    client.create_table(
+        TableName=name,
+        KeySchema=[{"AttributeName": "pk", "KeyType": "HASH"}],
+        AttributeDefinitions=[{"AttributeName": "pk", "AttributeType": key_type}],
+        BillingMode="PAY_PER_REQUEST",
+    )
+
+
+def test_backup_restores_the_table_it_was_made_from(dynamodb_client):
+    _keyed_table(dynamodb_client, "test-backup-source")
+    dynamodb_client.put_item(TableName="test-backup-source", Item={"pk": {"S": "a"}})
+    arn = dynamodb_client.create_backup(
+        TableName="test-backup-source", BackupName="nightly"
+    )["BackupDetails"]["BackupArn"]
+    dynamodb_client.put_item(
+        TableName="test-backup-source", Item={"pk": {"S": "later"}}
+    )
+
+    listed = dynamodb_client.list_backups(TableName="test-backup-source")
+    assert [b["BackupArn"] for b in listed["BackupSummaries"]] == [arn]
+    described = dynamodb_client.describe_backup(BackupArn=arn)["BackupDescription"]
+    assert described["SourceTableDetails"]["ItemCount"] == 1
+
+    restored = dynamodb_client.restore_table_from_backup(
+        TargetTableName="test-backup-target", BackupArn=arn
+    )["TableDescription"]
+    assert restored["TableName"] == "test-backup-target"
+    items = dynamodb_client.scan(TableName="test-backup-target")["Items"]
+    assert items == [{"pk": {"S": "a"}}]
+    with pytest.raises(dynamodb_client.exceptions.TableAlreadyExistsException):
+        dynamodb_client.restore_table_from_backup(
+            TargetTableName="test-backup-target", BackupArn=arn
+        )
+    dynamodb_client.restore_table_to_point_in_time(
+        SourceTableName="test-backup-source",
+        TargetTableName="test-pitr-target",
+        UseLatestRestorableTime=True,
+    )
+    assert dynamodb_client.scan(TableName="test-pitr-target")["Count"] == 2
+
+    dynamodb_client.delete_backup(BackupArn=arn)
+    with pytest.raises(dynamodb_client.exceptions.BackupNotFoundException):
+        dynamodb_client.restore_table_from_backup(
+            TargetTableName="test-backup-gone", BackupArn=arn
+        )
+
+
+def test_export_and_import_do_not_claim_success(dynamodb_client):
+    with pytest.raises(ClientError):
+        dynamodb_client.export_table_to_point_in_time(
+            TableArn="arn:aws:dynamodb:us-east-1:000000000000:table/t", S3Bucket="b"
+        )
+    with pytest.raises(ClientError):
+        dynamodb_client.import_table(
+            S3BucketSource={"S3Bucket": "b"},
+            InputFormat="CSV",
+            TableCreationParameters={
+                "TableName": "test-imported",
+                "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}],
+                "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}],
+                "BillingMode": "PAY_PER_REQUEST",
+            },
+        )
+    assert "test-imported" not in dynamodb_client.list_tables()["TableNames"]
+
+
+def test_update_table_adds_and_removes_an_index(dynamodb_client):
+    _keyed_table(dynamodb_client, "test-add-index")
+    dynamodb_client.put_item(
+        TableName="test-add-index", Item={"pk": {"S": "a"}, "g": {"S": "x"}}
+    )
+    dynamodb_client.update_table(
+        TableName="test-add-index",
+        AttributeDefinitions=[
+            {"AttributeName": "pk", "AttributeType": "S"},
+            {"AttributeName": "g", "AttributeType": "S"},
+        ],
+        GlobalSecondaryIndexUpdates=[
+            {
+                "Create": {
+                    "IndexName": "by-g",
+                    "KeySchema": [{"AttributeName": "g", "KeyType": "HASH"}],
+                    "Projection": {"ProjectionType": "ALL"},
+                }
+            }
+        ],
+    )
+    found = dynamodb_client.query(
+        TableName="test-add-index",
+        IndexName="by-g",
+        KeyConditionExpression="g = :g",
+        ExpressionAttributeValues={":g": {"S": "x"}},
+    )
+    assert found["Count"] == 1
+    dynamodb_client.update_table(
+        TableName="test-add-index",
+        GlobalSecondaryIndexUpdates=[{"Delete": {"IndexName": "by-g"}}],
+    )
+    table = dynamodb_client.describe_table(TableName="test-add-index")["Table"]
+    assert "GlobalSecondaryIndexes" not in table
+
+
+def test_client_request_token_applies_a_transaction_once(dynamodb_client):
+    _keyed_table(dynamodb_client, "test-token")
+
+    def add(amount):
+        dynamodb_client.transact_write_items(
+            ClientRequestToken="same-token",
+            TransactItems=[
+                {
+                    "Update": {
+                        "TableName": "test-token",
+                        "Key": {"pk": {"S": "a"}},
+                        "UpdateExpression": "ADD v :n",
+                        "ExpressionAttributeValues": {":n": {"N": amount}},
+                    }
+                }
+            ],
+        )
+
+    add("1")
+    add("1")
+    with pytest.raises(dynamodb_client.exceptions.IdempotentParameterMismatchException):
+        add("2")
+    item = dynamodb_client.get_item(TableName="test-token", Key={"pk": {"S": "a"}})
+    assert item["Item"]["v"]["N"] == "1"
+
+
+def test_number_key_has_one_spelling(dynamodb_client):
+    _keyed_table(dynamodb_client, "test-number-key", "N")
+    for spelling in ("1", "1.0"):
+        dynamodb_client.put_item(
+            TableName="test-number-key", Item={"pk": {"N": spelling}}
+        )
+    assert dynamodb_client.scan(TableName="test-number-key")["Count"] == 1

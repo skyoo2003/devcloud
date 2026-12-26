@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'DynamoDB `ExportTableToPointInTime` and `ImportTable` return an error. Before, they reported a completed job without doing anything.'
+custom:
+  Issue: "266"

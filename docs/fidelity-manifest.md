@@ -142,7 +142,7 @@ naming the service, the operation, and what you are trying to run locally. Check
 the tier first with the endpoint above so the request is concrete.
 
 Requests beat guesswork. The unpromoted operations are overwhelmingly operational
-surface: DynamoDB backups and global tables, KMS custom key stores and rotation,
+surface: DynamoDB global tables, KMS custom key stores and rotation,
 CloudWatch Insight Rules and Metric Streams, ECR pull-through cache. A local
 inner loop does not call them, while the ones it does call (S3, SQS, Lambda, IAM,
 STS in full) are already `hand-verified`. So v1.0 ships the long tail *declared
