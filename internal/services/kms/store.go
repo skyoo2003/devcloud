@@ -3,15 +3,12 @@
 package kms
 
 import (
-	"crypto/aes"
-	"crypto/cipher"
-	"crypto/hmac"
+	"crypto"
 	"crypto/rand"
-	"crypto/sha256"
+	"crypto/x509"
 	"database/sql"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io"
 
 	"github.com/skyoo2003/devcloud/internal/shared"
@@ -71,6 +68,9 @@ var migrations = []sqlite.Migration{
 		);
 	`},
 	{Version: 4, SQL: `ALTER TABLE keys ADD COLUMN rotation_enabled INTEGER NOT NULL DEFAULT 0;`},
+	// PKCS #8. NULL in an asymmetric key from a release up to v1.8.0, whose
+	// key_material still opens the ciphertexts that release made with it.
+	{Version: 5, SQL: `ALTER TABLE keys ADD COLUMN private_key BLOB;`},
 }
 
 type Key struct {
@@ -121,11 +121,17 @@ func (s *KMSStore) CreateKey(keyID, arn, accountID, description, keySpec, keyUsa
 	if err != nil {
 		return nil, err
 	}
+	var private []byte
+	if signingAlgorithms(keySpec) != nil {
+		if private, err = newPrivateKeyDER(keySpec); err != nil {
+			return nil, err
+		}
+	}
 	now := time.Now().Unix()
 	_, err = s.store.DB().Exec(
-		`INSERT INTO keys (key_id, arn, account_id, description, key_state, key_spec, key_usage, key_material, created_at)
-		 VALUES (?, ?, ?, ?, 'Enabled', ?, ?, ?, ?)`,
-		keyID, arn, accountID, description, keySpec, keyUsage, material, now,
+		`INSERT INTO keys (key_id, arn, account_id, description, key_state, key_spec, key_usage, key_material, private_key, created_at)
+		 VALUES (?, ?, ?, ?, 'Enabled', ?, ?, ?, ?, ?)`,
+		keyID, arn, accountID, description, keySpec, keyUsage, material, private, now,
 	)
 	if err != nil {
 		return nil, err
@@ -135,6 +141,40 @@ func (s *KMSStore) CreateKey(keyID, arn, accountID, description, keySpec, keyUsa
 		KeyState: "Enabled", KeySpec: keySpec, KeyUsage: keyUsage,
 		KeyMaterial: material, CreatedAt: time.Unix(now, 0),
 	}, nil
+}
+
+func newPrivateKeyDER(spec string) ([]byte, error) {
+	private, err := generatePrivateKey(spec)
+	if err != nil {
+		return nil, err
+	}
+	return x509.MarshalPKCS8PrivateKey(private)
+}
+
+// PrivateKey returns the key pair of an asymmetric key. A key from a release up
+// to v1.8.0 has none, and gets it here: no usable public key was ever exported.
+func (s *KMSStore) PrivateKey(k *Key) (crypto.Signer, error) {
+	const query = `SELECT private_key FROM keys WHERE key_id = ?`
+	var der []byte
+	if err := s.store.DB().QueryRow(query, k.KeyID).Scan(&der); err != nil {
+		return nil, err
+	}
+	if der == nil {
+		made, err := newPrivateKeyDER(k.KeySpec)
+		if err != nil {
+			return nil, err
+		}
+		// Of two first uses, the first to write wins and both read its key.
+		if _, err := s.store.DB().Exec(
+			`UPDATE keys SET private_key = ? WHERE key_id = ? AND private_key IS NULL`, made, k.KeyID,
+		); err != nil {
+			return nil, err
+		}
+		if err := s.store.DB().QueryRow(query, k.KeyID).Scan(&der); err != nil {
+			return nil, err
+		}
+	}
+	return parsePrivateKey(der)
 }
 
 func (s *KMSStore) GetKey(keyID string) (*Key, error) {
@@ -233,65 +273,10 @@ func (s *KMSStore) KeyRotation(keyID string) (bool, error) {
 	return enabled, err
 }
 
-// Encrypt encrypts plaintext using AES-256-GCM with the key's material.
-// Returns hex-encoded ciphertext with a 12-byte nonce prefix.
-func Encrypt(key *Key, plaintext []byte) ([]byte, error) {
-	block, err := aes.NewCipher(key.KeyMaterial)
-	if err != nil {
-		return nil, err
-	}
-	gcm, err := cipher.NewGCM(block)
-	if err != nil {
-		return nil, err
-	}
-	nonce := make([]byte, gcm.NonceSize())
-	if _, err := io.ReadFull(rand.Reader, nonce); err != nil {
-		return nil, err
-	}
-	ciphertext := gcm.Seal(nonce, nonce, plaintext, nil)
-	dst := make([]byte, hex.EncodedLen(len(ciphertext)))
-	hex.Encode(dst, ciphertext)
-	return dst, nil
-}
-
-// Decrypt decrypts hex-encoded ciphertext produced by Encrypt.
-func Decrypt(key *Key, ciphertextHex []byte) ([]byte, error) {
-	ciphertext, err := hex.DecodeString(string(ciphertextHex))
-	if err != nil {
-		return nil, fmt.Errorf("invalid ciphertext encoding: %w", err)
-	}
-	block, err := aes.NewCipher(key.KeyMaterial)
-	if err != nil {
-		return nil, err
-	}
-	gcm, err := cipher.NewGCM(block)
-	if err != nil {
-		return nil, err
-	}
-	if len(ciphertext) < gcm.NonceSize() {
-		return nil, errors.New("ciphertext too short")
-	}
-	nonce, ct := ciphertext[:gcm.NonceSize()], ciphertext[gcm.NonceSize():]
-	return gcm.Open(nil, nonce, ct, nil)
-}
-
 func randomHex(n int) string {
 	b := make([]byte, n)
 	rand.Read(b) //nolint:errcheck
 	return hex.EncodeToString(b)
-}
-
-// HMACSign computes HMAC-SHA256 of message using the key's material.
-func HMACSign(key *Key, message []byte) []byte {
-	mac := hmac.New(sha256.New, key.KeyMaterial)
-	mac.Write(message)
-	return mac.Sum(nil)
-}
-
-// HMACVerify checks whether signature matches HMAC-SHA256 of message.
-func HMACVerify(key *Key, message, signature []byte) bool {
-	expected := HMACSign(key, message)
-	return hmac.Equal(expected, signature)
 }
 
 // --- Key extensions ---
@@ -306,8 +291,9 @@ func (s *KMSStore) SetDeletionDate(keyID string, deletionDate int64) error {
 	return err
 }
 
+// CancelDeletion leaves the key disabled, as AWS does.
 func (s *KMSStore) CancelDeletion(keyID string) error {
-	_, err := s.store.DB().Exec(`UPDATE keys SET key_state = 'Enabled', deletion_date = 0 WHERE key_id = ?`, keyID)
+	_, err := s.store.DB().Exec(`UPDATE keys SET key_state = 'Disabled', deletion_date = 0 WHERE key_id = ?`, keyID)
 	return err
 }
 

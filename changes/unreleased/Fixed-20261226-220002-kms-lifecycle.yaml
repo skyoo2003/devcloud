@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'KMS keys pending deletion can no longer be enabled or disabled, and CancelKeyDeletion leaves the key disabled, as in AWS.'
+custom:
+  Issue: "268"

@@ -17,13 +17,13 @@ denominators, because [routing and depth are two targets](#the-target):
 
 | Tier | Serving target | All registered |
 |---|---|---|
-| `hand-verified` | 3,354 | 3,358 |
-| `stub` | 1,378 | 1,405 |
-| `auto-crud` | 8,399 | 16,096 |
+| `hand-verified` | 3,356 | 3,360 |
+| `stub` | 1,379 | 1,406 |
+| `auto-crud` | 8,396 | 16,093 |
 | `unimplemented` | 313 | 553 |
 | **total known** | **13,444** | **21,412** |
-| **hand-verified share** | **24.9%** | **15.7%** |
-| `clientVerified` | 1,068 | 1,068 |
+| **hand-verified share** | **25.0%** | **15.7%** |
+| `clientVerified` | 1,073 | 1,073 |
 
 `clientVerified` counts the `hand-verified` operations that a passing compatibility
 test calls with boto3. A `stub` operation answers without storing anything or

@@ -87,7 +87,7 @@ func TestKMS_GenerateDataKey(t *testing.T) {
 	cr := parseJSON(t, callJSON(t, p, "TrentService.CreateKey", `{}`))
 	keyID := cr["KeyMetadata"].(map[string]any)["KeyId"].(string)
 
-	resp := callJSON(t, p, "TrentService.GenerateDataKey", `{"KeyId":"`+keyID+`"}`)
+	resp := callJSON(t, p, "TrentService.GenerateDataKey", `{"KeyId":"`+keyID+`","KeySpec":"AES_256"}`)
 	assert.Equal(t, 200, resp.StatusCode)
 	m := parseJSON(t, resp)
 	assert.NotEmpty(t, m["Plaintext"])
@@ -153,7 +153,7 @@ func TestKMS_GenerateDataKeyPair(t *testing.T) {
 	m := parseJSON(t, resp)
 	assert.NotEmpty(t, m["PublicKey"])
 	assert.NotEmpty(t, m["PrivateKeyPlaintext"])
-	assert.NotEmpty(t, m["PrivateKeyCiphertext"])
+	assert.NotEmpty(t, m["PrivateKeyCiphertextBlob"])
 }
 
 func TestKMS_GenerateDataKeyPairWithoutPlaintext(t *testing.T) {
@@ -165,7 +165,7 @@ func TestKMS_GenerateDataKeyPairWithoutPlaintext(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode)
 	m := parseJSON(t, resp)
 	assert.NotEmpty(t, m["PublicKey"])
-	assert.NotEmpty(t, m["PrivateKeyCiphertext"])
+	assert.NotEmpty(t, m["PrivateKeyCiphertextBlob"])
 	_, hasPlaintext := m["PrivateKeyPlaintext"]
 	assert.False(t, hasPlaintext)
 }
@@ -197,7 +197,7 @@ func TestKMS_ReEncrypt(t *testing.T) {
 
 func TestKMS_SignVerify(t *testing.T) {
 	p := newTestProvider(t)
-	cr := parseJSON(t, callJSON(t, p, "TrentService.CreateKey", `{}`))
+	cr := parseJSON(t, callJSON(t, p, "TrentService.CreateKey", `{"KeySpec":"RSA_2048","KeyUsage":"SIGN_VERIFY"}`))
 	keyID := cr["KeyMetadata"].(map[string]any)["KeyId"].(string)
 
 	message := base64.StdEncoding.EncodeToString([]byte("hello world"))
@@ -217,7 +217,7 @@ func TestKMS_SignVerify(t *testing.T) {
 
 func TestKMS_GetPublicKey(t *testing.T) {
 	p := newTestProvider(t)
-	cr := parseJSON(t, callJSON(t, p, "TrentService.CreateKey", `{}`))
+	cr := parseJSON(t, callJSON(t, p, "TrentService.CreateKey", `{"KeySpec":"RSA_2048","KeyUsage":"SIGN_VERIFY"}`))
 	keyID := cr["KeyMetadata"].(map[string]any)["KeyId"].(string)
 
 	resp := callJSON(t, p, "TrentService.GetPublicKey", `{"KeyId":"`+keyID+`"}`)
@@ -240,7 +240,7 @@ func TestKMS_ScheduleAndCancelKeyDeletion(t *testing.T) {
 	cancelResp := callJSON(t, p, "TrentService.CancelKeyDeletion", `{"KeyId":"`+keyID+`"}`)
 	assert.Equal(t, 200, cancelResp.StatusCode)
 	cm := parseJSON(t, cancelResp)
-	assert.Equal(t, "Enabled", cm["KeyState"])
+	assert.Equal(t, "Disabled", cm["KeyState"], "AWS leaves the key disabled")
 }
 
 func TestKMS_UpdateKeyDescription(t *testing.T) {

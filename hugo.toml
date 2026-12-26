@@ -112,6 +112,21 @@ enableGitInfo = true
     parent = 'services-matrix'
     pageRef = '/services/sns'
     weight = 87
+  [[menu.before]]
+    identifier = 'secretsmanager'
+    parent = 'services-matrix'
+    pageRef = '/services/secretsmanager'
+    weight = 88
+  [[menu.before]]
+    identifier = 'ssm'
+    parent = 'services-matrix'
+    pageRef = '/services/ssm'
+    weight = 89
+  [[menu.before]]
+    identifier = 'kms'
+    parent = 'services-matrix'
+    pageRef = '/services/kms'
+    weight = 90
 
   [[menu.before]]
     identifier = 'demand'

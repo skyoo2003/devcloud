@@ -731,9 +731,14 @@
     "EnableKeyRotation",
     "Encrypt",
     "GenerateDataKey",
+    "GenerateDataKeyPair",
+    "GenerateDataKeyPairWithoutPlaintext",
     "GenerateDataKeyWithoutPlaintext",
+    "GenerateMac",
+    "GenerateRandom",
     "GetKeyPolicy",
     "GetKeyRotationStatus",
+    "GetPublicKey",
     "ListAliases",
     "ListGrants",
     "ListKeyPolicies",
@@ -748,7 +753,8 @@
     "TagResource",
     "UntagResource",
     "UpdateKeyDescription",
-    "Verify"
+    "Verify",
+    "VerifyMac"
   ],
   "lakeformation": [
     "CreateLFTag",

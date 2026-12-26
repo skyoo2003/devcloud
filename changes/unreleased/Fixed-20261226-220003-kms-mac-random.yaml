@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'KMS `GenerateMac`, `VerifyMac` and `GenerateRandom` return real MACs and random bytes instead of an empty success.'
+custom:
+  Issue: "268"
