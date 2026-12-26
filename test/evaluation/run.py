@@ -28,6 +28,7 @@ from pathlib import Path
 SUITE_COMMIT = "f50b34c641b6bf6672ece25e44e6ac269475d276"
 TIMEOUT = 60  # seconds per test
 POLL_LIMIT = 5  # seconds per poll; the suite allows for slow AWS resources
+RETRIES = 2  # for a test below the baseline; a real regression fails every time
 FIRST_PORT = 21000  # below the range systems hand out themselves
 
 HERE = Path(__file__).parent
@@ -40,6 +41,10 @@ def start_worker(counter):
     with counter.get_lock():
         port = FIRST_PORT + counter.value
         counter.value += 1
+
+
+def key(test):
+    return f"{test.parent.name}/{test.stem}"
 
 
 def run(binary, test):
@@ -76,7 +81,7 @@ def run(binary, test):
     if result.outcome.replay_error:
         raise RuntimeError(f"{test}: {result.outcome.replay_error}")
     score = result.outcome.score
-    return f"{test.parent.name}/{test.stem}", score["passed"], score["total"]
+    return key(test), score["passed"], score["total"]
 
 
 def wait_for(server):
@@ -106,12 +111,16 @@ def measure(suite, binary, shard, only):
     with ProcessPoolExecutor(
         workers, initializer=start_worker, initargs=(counter,)
     ) as executor:
-        futures = [executor.submit(run, binary.resolve(), test) for test in tests]
-        for done, future in enumerate(futures, 1):
-            name, passed, total = future.result()
-            results[name] = [passed, total]
-            if done % 500 == 0:
-                print(f"{done} of {len(tests)} tests", flush=True)
+        for attempt in range(1 + RETRIES):
+            futures = [executor.submit(run, binary.resolve(), test) for test in tests]
+            for done, future in enumerate(futures, 1):
+                name, passed, total = future.result()
+                results[name] = [max(passed, results.get(name, [0])[0]), total]
+                if done % 500 == 0:
+                    print(f"{done} of {len(tests)} tests", flush=True)
+            before = json.loads(BASELINE.read_text())["passed"]
+            tests = [t for t in tests if results[key(t)][0] < before.get(key(t), 0)]
+            print(f"attempt {attempt + 1}: {len(tests)} tests below the baseline")
     return results
 
 

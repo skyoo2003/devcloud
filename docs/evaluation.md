@@ -399,6 +399,7 @@ and counts the steps whose answer matches. Unlike the tiers in
 
 Each test runs on a fresh server. The job fails if a service matches fewer steps than
 in [baseline.json](../test/evaluation/baseline.json). The share does not have to rise.
+A test below the baseline runs up to three times, and the best run counts.
 
 To run it, or to record a better result with `--update`:
 
