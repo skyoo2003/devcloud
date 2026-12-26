@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Cloud Storage honours generation and metageneration preconditions. Before, an upload with ifGenerationMatch=0 overwrote an existing object.'
+custom:
+  Issue: "0"

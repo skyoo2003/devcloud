@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Cloud Storage refuses resumable uploads, which it does not support. Before, it stored the JSON of the request as the object.'
+custom:
+  Issue: "0"

@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Cloud Storage downloads honour the Range header, and lists honour delimiter, maxResults, pageToken, startOffset and endOffset.'
+custom:
+  Issue: "0"

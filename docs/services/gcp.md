@@ -16,19 +16,21 @@ DevCloud provides local emulation for Google Cloud Platform services on port 474
 
 | Area | Operation | Method & URI | Notes |
 |---|---|---|---|
-| Buckets | `ListBuckets` | `GET /storage/v1/b?project={project}` | Returns JSON list of buckets in the project |
+| Buckets | `ListBuckets` | `GET /storage/v1/b?project={project}` | Returns JSON list of buckets in the project. Supports `prefix`, `maxResults` and `pageToken` |
 | Buckets | `InsertBucket` | `POST /storage/v1/b` | Creates a new bucket (`201 Created` or `409 Conflict`) |
 | Buckets | `GetBucket` | `GET /storage/v1/b/{bucket}` | Returns bucket metadata and timestamps |
 | Buckets | `DeleteBucket` | `DELETE /storage/v1/b/{bucket}` | Deletes bucket (`204 No Content` or `404 Not Found`) |
-| Objects | `ListObjects` | `GET /storage/v1/b/{bucket}/o` | Lists objects within a bucket |
-| Objects | `InsertObject` | `POST /upload/storage/v1/b/{bucket}/o?uploadType=media&name={name}` | Uploads raw binary object payload |
-| Objects | `GetObject` | `GET /storage/v1/b/{bucket}/o/{object}?alt=media` | Downloads object binary content with checksums. The `/download/storage/v1/...` path of the client libraries works too |
-| Objects | `GetObjectMetadata` | `GET /storage/v1/b/{bucket}/o/{object}` | Returns object JSON metadata (size, contentType, md5Hash, crc32c) |
+| Objects | `ListObjects` | `GET /storage/v1/b/{bucket}/o` | Lists objects within a bucket in pages of up to 1,000. Supports `prefix`, `delimiter`, `includeTrailingDelimiter`, `startOffset`, `endOffset`, `maxResults` and `pageToken`; `matchGlob`, `filter` and `softDeleted` return `400` |
+| Objects | `InsertObject` | `POST /upload/storage/v1/b/{bucket}/o?uploadType=media&name={name}` | Uploads raw binary object payload; `uploadType=multipart` adds metadata |
+| Objects | `GetObject` | `GET /storage/v1/b/{bucket}/o/{object}?alt=media` | Downloads object binary content with checksums. Supports a `Range` header with one range. The `/download/storage/v1/...` path of the client libraries works too |
+| Objects | `GetObjectMetadata` | `GET /storage/v1/b/{bucket}/o/{object}` | Returns object JSON metadata (size, contentType, md5Hash, crc32c, generation) |
 | Objects | `DeleteObject` | `DELETE /storage/v1/b/{bucket}/o/{object}` | Removes object (`204 No Content` or `404 Not Found`) |
 
 Bucket names are global, as on Google Cloud: a request needs the project only to create or list buckets.
 
-Resumable uploads (`uploadType=resumable`) are not supported. The Python client library uses them for files over 8 MiB.
+Uploads, reads and deletes of objects honour `ifGenerationMatch` and `ifMetagenerationMatch` (`412 Precondition Failed`), and `ifGenerationNotMatch` and `ifMetagenerationNotMatch` (`304 Not Modified`). Reads also honour `If-Match` and `If-None-Match`. DevCloud keeps only the live version of an object, so another `generation` returns `404 Not Found`. Bucket requests ignore preconditions.
+
+Resumable uploads (`uploadType=resumable`) are not supported and return `400 Bad Request`. The Python client library uses them for files over 8 MiB and for streams of unknown size.
 
 ### Secret Manager (`gcpsecrets`)
 

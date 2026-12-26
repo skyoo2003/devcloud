@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -55,6 +56,21 @@ type ObjectInfo struct {
 	TimeCreated time.Time         `json:"timeCreated"`
 	Updated     time.Time         `json:"updated"`
 	Metadata    map[string]string `json:"metadata,omitempty"`
+
+	Generation     int64 `json:"generation,string"`
+	Metageneration int64 `json:"metageneration,string"` // always 1: nothing changes metadata alone
+}
+
+// complete adds what records of DevCloud v1.8.0 and earlier do not have. Their
+// ETag is the time of the upload, which is the generation too.
+func (o *ObjectInfo) complete() {
+	if o.Generation == 0 {
+		var err error
+		if o.Generation, err = strconv.ParseInt(strings.Trim(o.ETag, `"`), 10, 64); err != nil {
+			o.Generation = o.Updated.UnixNano()
+		}
+		o.Metageneration = 1
+	}
 }
 
 type FileStore struct {
@@ -296,7 +312,7 @@ func computeCRC32cBase64(data []byte) string {
 	return base64.StdEncoding.EncodeToString(b)
 }
 
-func (fs *FileStore) PutObject(project, bucket, object, contentType string, data []byte, metadata map[string]string) (*ObjectInfo, error) {
+func (fs *FileStore) PutObject(project, bucket, object, contentType string, data []byte, metadata map[string]string, conds conditions) (*ObjectInfo, error) {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
@@ -306,6 +322,13 @@ func (fs *FileStore) PutObject(project, bucket, object, contentType string, data
 	}
 	if object == "" {
 		return nil, ErrInvalidName
+	}
+	_, live, _, err := fs.findObject(project, bucket, object)
+	if err != nil && !errors.Is(err, ErrObjectNotFound) {
+		return nil, err
+	}
+	if err := conds.check(live); err != nil {
+		return nil, err
 	}
 	file, err := dir.Write(bytes.NewReader(data))
 	if err != nil {
@@ -329,6 +352,9 @@ func (fs *FileStore) PutObject(project, bucket, object, contentType string, data
 		TimeCreated: now,
 		Updated:     now,
 		Metadata:    metadata,
+
+		Generation:     now.UnixNano(),
+		Metageneration: 1,
 	}
 
 	if err := dir.Commit(object, file, info); err != nil {
@@ -337,12 +363,15 @@ func (fs *FileStore) PutObject(project, bucket, object, contentType string, data
 	return info, nil
 }
 
-func (fs *FileStore) GetObject(project, bucket, object string) (*ObjectInfo, []byte, error) {
+func (fs *FileStore) GetObject(project, bucket, object string, conds conditions) (*ObjectInfo, []byte, error) {
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
 	dir, info, file, err := fs.findObject(project, bucket, object)
 	if err != nil {
+		return nil, nil, err
+	}
+	if err := conds.check(info); err != nil {
 		return nil, nil, err
 	}
 	data, err := dir.Read(file)
@@ -361,35 +390,40 @@ func (fs *FileStore) findObject(project, bucket, object string) (objectfiles.Dir
 	file, err := dir.Get(object, &info)
 	if errors.Is(err, os.ErrNotExist) {
 		return "", nil, "", ErrObjectNotFound
+	} else if err != nil {
+		return "", nil, "", err
 	}
-	return dir, &info, file, err
+	info.complete()
+	return dir, &info, file, nil
 }
 
-func (fs *FileStore) GetObjectMetadata(project, bucket, object string) (*ObjectInfo, error) {
+func (fs *FileStore) GetObjectMetadata(project, bucket, object string, conds conditions) (*ObjectInfo, error) {
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
 	_, info, _, err := fs.findObject(project, bucket, object)
-	return info, err
+	if err != nil {
+		return nil, err
+	}
+	return info, conds.check(info)
 }
 
-func (fs *FileStore) DeleteObject(project, bucket, object string) error {
+func (fs *FileStore) DeleteObject(project, bucket, object string, conds conditions) error {
 	fs.mu.Lock()
 	defer fs.mu.Unlock()
 
-	dir, err := fs.objects(project, bucket)
+	dir, info, _, err := fs.findObject(project, bucket, object)
 	if err != nil {
 		return err
 	}
-	if err := dir.Delete(object); errors.Is(err, os.ErrNotExist) {
-		return ErrObjectNotFound
-	} else if err != nil {
+	if err := conds.check(info); err != nil {
 		return err
 	}
-	return nil
+	return dir.Delete(object)
 }
 
-func (fs *FileStore) ListObjects(project, bucket, prefix string) ([]ObjectInfo, error) {
+// ListObjects returns the objects of a bucket in the order of their names.
+func (fs *FileStore) ListObjects(project, bucket string) ([]ObjectInfo, error) {
 	fs.mu.RLock()
 	defer fs.mu.RUnlock()
 
@@ -397,15 +431,12 @@ func (fs *FileStore) ListObjects(project, bucket, prefix string) ([]ObjectInfo, 
 	if err != nil {
 		return nil, err
 	}
-	all, err := objectfiles.List[ObjectInfo](dir)
+	objects, err := objectfiles.List[ObjectInfo](dir)
 	if err != nil {
 		return nil, err
 	}
-	objects := []ObjectInfo{}
-	for _, o := range all {
-		if strings.HasPrefix(o.Name, prefix) {
-			objects = append(objects, o)
-		}
+	for i := range objects {
+		objects[i].complete()
 	}
 	sort.Slice(objects, func(i, j int) bool {
 		return objects[i].Name < objects[j].Name
