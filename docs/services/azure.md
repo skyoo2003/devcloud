@@ -7,7 +7,7 @@ DevCloud provides local emulation for Microsoft Azure services on port 4747, cov
 | Service | Identifier | Local limits and backend |
 |---|---|---|
 | Blob Storage | `blob` | Filesystem-backed FileStore under `data/blob`. Supports container CRUD, block blobs, append blobs, staged chunk uploads (`PutBlock`, `PutBlockList`), copies within the account, conditional headers, paged listing, and byte-range downloads. Page blobs, access tiers, leases, snapshots, versions and tags are not supported: those calls return `400 UnsupportedQueryParameter` or `400 UnsupportedHeader` and leave the blob as it is. An access tier or tags sent as headers of an upload are ignored. |
-| Queue Storage | `azurequeue` | In-memory message store with optional file persistence under `data/azurequeue`. Supports queue lifecycle, `PutMessage`, `GetMessages` with visibility timeouts, `PeekMessages`, and `DeleteMessage` with pop receipts. |
+| Queue Storage | `azurequeue` | In-memory message store: queues and messages are lost when DevCloud stops. Supports queue lifecycle, `PutMessage`, `GetMessages` with visibility timeouts, `PeekMessages`, and `UpdateMessage` and `DeleteMessage` with pop receipts. |
 | Table Storage | `azuretable` | SQLite-backed OData JSON table and entity engine under `data/azuretable`. Supports table CRUD, entity insert/replace/merge/delete, ETag conditions, PartitionKey/RowKey indexing, and paged queries with `$filter` and `$top`. `$select` is ignored and entity group transactions (`$batch`) are not supported. |
 | Cosmos DB | `cosmosdb` | SQLite-backed NoSQL document store under `data/cosmos`. Supports database CRUD, collection CRUD with partition keys, document CRUD, and system attributes (`_rid`, `_etag`, `_ts`). |
 | Key Vault | `azurekeyvault` | In-memory secret and cryptographic key store. Supports secret creation, versioning, retrieval, soft deletion, and RSA software-backed key generation and management. |
@@ -42,14 +42,15 @@ Blob reads, writes, copies and deletes honour `If-Match`, `If-None-Match`, `If-M
 
 | Area | Operation | Method & URI | Notes |
 |---|---|---|---|
-| Queues | `CreateQueue` | `PUT /{account}/{queue}` | Returns `201 Created` or `204 No Content` |
+| Queues | `CreateQueue` | `PUT /{account}/{queue}` | Returns `201 Created`, `204 No Content` if the queue exists with the same metadata, or `409 QueueAlreadyExists` |
 | Queues | `DeleteQueue` | `DELETE /{account}/{queue}` | Returns `204 No Content` or `404 QueueNotFound` |
 | Queues | `ListQueues` | `GET /{account}?comp=list` | Returns XML `QueueList` |
 | Queues | `GetQueueMetadata` | `GET /{account}/{queue}?comp=metadata` | Returns message count and custom metadata |
 | Messages | `PutMessage` | `POST /{account}/{queue}/messages` | Enqueues XML payload; returns message ID and insertion time |
 | Messages | `GetMessages` | `GET /{account}/{queue}/messages` | Dequeues messages, sets visibility timeout, and returns pop receipt |
 | Messages | `PeekMessages` | `GET /{account}/{queue}/messages?peekonly=true` | Reads front of queue without altering visibility timeout |
-| Messages | `DeleteMessage` | `DELETE /{account}/{queue}/messages/{id}?popreceipt={rcpt}` | Deletes message matching pop receipt |
+| Messages | `DeleteMessage` | `DELETE /{account}/{queue}/messages/{id}?popreceipt={rcpt}` | Deletes message matching pop receipt; a stale receipt returns `400 PopReceiptMismatch` |
+| Messages | `UpdateMessage` | `PUT /{account}/{queue}/messages/{id}?popreceipt={rcpt}&visibilitytimeout={seconds}` | Changes the visibility timeout and, with a body, the text; returns a new pop receipt |
 | Messages | `ClearMessages` | `DELETE /{account}/{queue}/messages` | Purges all messages from the queue |
 
 ### Table Storage (`azuretable`)

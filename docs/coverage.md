@@ -17,11 +17,11 @@ denominators, because [routing and depth are two targets](#the-target):
 
 | Tier | Serving target | All registered |
 |---|---|---|
-| `hand-verified` | 3,348 | 3,352 |
+| `hand-verified` | 3,349 | 3,353 |
 | `stub` | 1,377 | 1,404 |
 | `auto-crud` | 8,405 | 16,102 |
 | `unimplemented` | 313 | 553 |
-| **total known** | **13,443** | **21,411** |
+| **total known** | **13,444** | **21,412** |
 | **hand-verified share** | **24.9%** | **15.7%** |
 | `clientVerified` | 1,045 | 1,045 |
 

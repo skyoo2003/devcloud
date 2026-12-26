@@ -1853,7 +1853,8 @@
       "ListQueues",
       "PeekMessages",
       "PutMessage",
-      "SetQueueMetadata"
+      "SetQueueMetadata",
+      "UpdateMessage"
     ]
   },
   "azuretable": {

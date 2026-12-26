@@ -1900,6 +1900,7 @@ var Services = map[string]Service{
 		"PeekMessages":     TierHandVerified,
 		"PutMessage":       TierHandVerified,
 		"SetQueueMetadata": TierHandVerified,
+		"UpdateMessage":    TierHandVerified,
 	}},
 	"azuretable": {Protocol: "rest-json", ModelBacked: true, EngineWired: false, Operations: map[string]Tier{
 		"CreateTable":   TierHandVerified,
