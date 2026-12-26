@@ -160,3 +160,18 @@ func TestRDSDataExecuteStatementLifecycle(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
+
+func TestRDSDataErrorAfterTheFirstRow(t *testing.T) {
+	p := &Provider{}
+	require.NoError(t, p.Init(plugin.PluginConfig{DataDir: t.TempDir()}))
+	defer func() { _ = p.Shutdown(context.Background()) }()
+
+	req, err := http.NewRequestWithContext(t.Context(), "POST", "/Execute", strings.NewReader(`{
+		"resourceArn": "arn:aws:rds:us-east-1:123456789012:cluster:c", "database": "d",
+		"sql": "SELECT abs(x) FROM (SELECT 1 AS x UNION ALL SELECT -9223372036854775807 - 1)"
+	}`))
+	require.NoError(t, err)
+	resp, err := p.HandleRequest(t.Context(), "ExecuteStatement", req)
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusBadRequest, resp.StatusCode, string(resp.Body))
+}

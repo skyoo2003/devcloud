@@ -52,3 +52,36 @@ func TestS3NotificationOutlivesRequest(t *testing.T) {
 		t.Fatal("notification canceled with request")
 	}
 }
+
+func TestMatchesEvent(t *testing.T) {
+	for _, tc := range []struct {
+		pattern, event string
+		want           bool
+	}{
+		{"s3:ObjectCreated:Put", "ObjectCreated:Put", true},
+		{"s3:ObjectCreated:*", "ObjectCreated:Copy", true},
+		{"s3:ObjectCreated:Put", "ObjectCreated:Copy", false},
+		{"s3:ObjectRemoved:*", "ObjectCreated:Put", false},
+		{"s3:ObjectRemoved:Delete", "ObjectRemoved:DeleteMarkerCreated", false},
+	} {
+		require.Equal(t, tc.want, matchesEvent([]string{tc.pattern}, tc.event), tc)
+	}
+}
+
+func TestMatchesKeyFilter(t *testing.T) {
+	for _, tc := range []struct {
+		rules []filterRule
+		key   string
+		want  bool
+	}{
+		{nil, "any", true},
+		{[]filterRule{{"prefix", "images/"}, {"suffix", ".jpg"}}, "images/a.jpg", true},
+		{[]filterRule{{"prefix", "images/"}, {"suffix", ".jpg"}}, "images/a.png", false},
+		{[]filterRule{{"prefix", "images/"}, {"suffix", ".jpg"}}, "logs/a.jpg", false},
+		// S3 returns the names capitalized, and takes the values URL-encoded.
+		{[]filterRule{{"Prefix", "red+flower%2B"}}, "red flower+.jpg", true},
+		{[]filterRule{{"Suffix", "100%"}}, "at 100%", true},
+	} {
+		require.Equal(t, tc.want, matchesKey(tc.rules, tc.key), tc)
+	}
+}

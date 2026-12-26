@@ -361,8 +361,11 @@ func (p *Provider) handleReplaceDocument(req *http.Request, account, dbID, collI
 		return p.errorReply(req, http.StatusBadRequest, "BadRequest", "invalid json: "+err.Error()), nil
 	}
 
-	replaced, err := p.store.ReplaceDocument(account, dbID, collID, docID, doc)
+	replaced, err := p.store.ReplaceDocument(account, dbID, collID, docID, doc, req.Header.Get("If-Match"))
 	if err != nil {
+		if errors.Is(err, ErrPreconditionFailed) {
+			return p.errorReply(req, http.StatusPreconditionFailed, "PreconditionFailed", "the document does not have the ETag in If-Match"), nil
+		}
 		if errors.Is(err, ErrDocumentNotFound) {
 			return p.errorReply(req, http.StatusNotFound, "NotFound", "document not found"), nil
 		}
@@ -374,8 +377,11 @@ func (p *Provider) handleReplaceDocument(req *http.Request, account, dbID, collI
 }
 
 func (p *Provider) handleDeleteDocument(req *http.Request, account, dbID, collID, docID string) (*plugin.Response, error) {
-	err := p.store.DeleteDocument(account, dbID, collID, docID)
+	err := p.store.DeleteDocument(account, dbID, collID, docID, req.Header.Get("If-Match"))
 	if err != nil {
+		if errors.Is(err, ErrPreconditionFailed) {
+			return p.errorReply(req, http.StatusPreconditionFailed, "PreconditionFailed", "the document does not have the ETag in If-Match"), nil
+		}
 		if errors.Is(err, ErrDocumentNotFound) {
 			return p.errorReply(req, http.StatusNotFound, "NotFound", "document not found"), nil
 		}

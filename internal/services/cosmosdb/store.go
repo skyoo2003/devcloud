@@ -23,6 +23,7 @@ var (
 	ErrContainerAlreadyExists = errors.New("ContainerAlreadyExists")
 	ErrDocumentNotFound       = errors.New("DocumentNotFound")
 	ErrDocumentAlreadyExists  = errors.New("DocumentAlreadyExists")
+	ErrPreconditionFailed     = errors.New("PreconditionFailed")
 )
 
 type DatabaseInfo struct {
@@ -192,15 +193,16 @@ func (s *Store) ListDatabases(account string) ([]DatabaseInfo, error) {
 	}
 	defer func() { _ = rows.Close() }()
 
-	var list []DatabaseInfo
+	list := []DatabaseInfo{}
 	for rows.Next() {
 		var id, rid, etag string
 		var ts int64
-		if err := rows.Scan(&id, &rid, &ts, &etag); err == nil {
-			list = append(list, DatabaseInfo{ID: id, RID: rid, TS: ts, ETag: etag})
+		if err := rows.Scan(&id, &rid, &ts, &etag); err != nil {
+			return nil, err
 		}
+		list = append(list, DatabaseInfo{ID: id, RID: rid, TS: ts, ETag: etag})
 	}
-	return list, nil
+	return list, rows.Err()
 }
 
 func (s *Store) CreateContainer(account, dbID, id string, partitionKey any) (*ContainerInfo, error) {
@@ -258,7 +260,9 @@ func (s *Store) GetContainer(account, dbID, id string) (*ContainerInfo, error) {
 	}
 
 	var pk any
-	_ = json.Unmarshal([]byte(pkStr), &pk)
+	if err := json.Unmarshal([]byte(pkStr), &pk); err != nil {
+		return nil, err
+	}
 	return &ContainerInfo{ID: id, RID: rid, TS: ts, ETag: etag, PartitionKey: pk}, nil
 }
 
@@ -297,17 +301,20 @@ func (s *Store) ListContainers(account, dbID string) ([]ContainerInfo, error) {
 	}
 	defer func() { _ = rows.Close() }()
 
-	var list []ContainerInfo
+	list := []ContainerInfo{}
 	for rows.Next() {
 		var id, rid, pkStr, etag string
 		var ts int64
-		if err := rows.Scan(&id, &rid, &pkStr, &ts, &etag); err == nil {
-			var pk any
-			_ = json.Unmarshal([]byte(pkStr), &pk)
-			list = append(list, ContainerInfo{ID: id, RID: rid, TS: ts, ETag: etag, PartitionKey: pk})
+		if err := rows.Scan(&id, &rid, &pkStr, &ts, &etag); err != nil {
+			return nil, err
 		}
+		var pk any
+		if err := json.Unmarshal([]byte(pkStr), &pk); err != nil {
+			return nil, fmt.Errorf("read the partition key of container %q: %w", id, err)
+		}
+		list = append(list, ContainerInfo{ID: id, RID: rid, TS: ts, ETag: etag, PartitionKey: pk})
 	}
-	return list, nil
+	return list, rows.Err()
 }
 
 func (s *Store) CreateDocument(account, dbID, collID string, doc Document) (Document, error) {
@@ -379,12 +386,16 @@ func (s *Store) GetDocument(account, dbID, collID, docID string) (Document, erro
 	return doc, nil
 }
 
-func (s *Store) ReplaceDocument(account, dbID, collID, docID string, doc Document) (Document, error) {
+func (s *Store) ReplaceDocument(account, dbID, collID, docID string, doc Document, ifMatch string) (Document, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
 	if account == "" {
 		account = "devstoreaccount1"
+	}
+
+	if err := s.matchDocument(account, dbID, collID, docID, ifMatch); err != nil {
+		return nil, err
 	}
 
 	doc["id"] = docID
@@ -400,20 +411,32 @@ func (s *Store) ReplaceDocument(account, dbID, collID, docID string, doc Documen
 		return nil, err
 	}
 
-	res, err := s.store.DB().Exec(
+	_, err = s.store.DB().Exec(
 		"UPDATE documents SET data = ?, ts = ?, etag = ? WHERE account = ? AND database_id = ? AND container_id = ? AND id = ?",
 		string(dataBytes), ts, etag, account, dbID, collID, docID)
 	if err != nil {
 		return nil, err
 	}
-	rows, err := res.RowsAffected()
-	if err != nil || rows == 0 {
-		return nil, ErrDocumentNotFound
-	}
 	return doc, nil
 }
 
-func (s *Store) DeleteDocument(account, dbID, collID, docID string) error {
+// matchDocument checks that a document exists and has the ETag ifMatch. "" and
+// "*" allow any.
+func (s *Store) matchDocument(account, dbID, collID, docID, ifMatch string) error {
+	var etag string
+	err := s.store.DB().QueryRow(
+		"SELECT etag FROM documents WHERE account = ? AND database_id = ? AND container_id = ? AND id = ?",
+		account, dbID, collID, docID).Scan(&etag)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrDocumentNotFound
+	}
+	if err == nil && ifMatch != "" && ifMatch != "*" && ifMatch != etag {
+		return ErrPreconditionFailed
+	}
+	return err
+}
+
+func (s *Store) DeleteDocument(account, dbID, collID, docID, ifMatch string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -421,17 +444,13 @@ func (s *Store) DeleteDocument(account, dbID, collID, docID string) error {
 		account = "devstoreaccount1"
 	}
 
-	res, err := s.store.DB().Exec(
-		"DELETE FROM documents WHERE account = ? AND database_id = ? AND container_id = ? AND id = ?",
-		account, dbID, collID, docID)
-	if err != nil {
+	if err := s.matchDocument(account, dbID, collID, docID, ifMatch); err != nil {
 		return err
 	}
-	rows, err := res.RowsAffected()
-	if err != nil || rows == 0 {
-		return ErrDocumentNotFound
-	}
-	return nil
+	_, err := s.store.DB().Exec(
+		"DELETE FROM documents WHERE account = ? AND database_id = ? AND container_id = ? AND id = ?",
+		account, dbID, collID, docID)
+	return err
 }
 
 func (s *Store) ListDocuments(account, dbID, collID string) ([]Document, error) {
@@ -443,22 +462,24 @@ func (s *Store) ListDocuments(account, dbID, collID string) ([]Document, error) 
 	}
 
 	rows, err := s.store.DB().Query(
-		"SELECT data FROM documents WHERE account = ? AND database_id = ? AND container_id = ? ORDER BY id ASC",
+		"SELECT id, data FROM documents WHERE account = ? AND database_id = ? AND container_id = ? ORDER BY id ASC",
 		account, dbID, collID)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = rows.Close() }()
 
-	var list []Document
+	list := []Document{}
 	for rows.Next() {
-		var dataStr string
-		if err := rows.Scan(&dataStr); err == nil {
-			var doc Document
-			if json.Unmarshal([]byte(dataStr), &doc) == nil {
-				list = append(list, doc)
-			}
+		var id, dataStr string
+		if err := rows.Scan(&id, &dataStr); err != nil {
+			return nil, err
 		}
+		var doc Document
+		if err := json.Unmarshal([]byte(dataStr), &doc); err != nil {
+			return nil, fmt.Errorf("read document %q: %w", id, err)
+		}
+		list = append(list, doc)
 	}
-	return list, nil
+	return list, rows.Err()
 }
