@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/skyoo2003/devcloud/internal/shared"
 	"github.com/skyoo2003/devcloud/internal/shared/objectfiles"
 )
 
@@ -170,7 +171,7 @@ func (fs *FileStore) CreateBucket(project, bucket, location, storageClass string
 	if storageClass == "" {
 		storageClass = "STANDARD"
 	}
-	now := time.Now().UTC()
+	now := shared.UniqueTime()
 	info := &BucketInfo{
 		Kind:         "storage#bucket",
 		ID:           bucket,
@@ -338,7 +339,7 @@ func (fs *FileStore) PutObject(project, bucket, object, contentType string, data
 	if contentType == "" {
 		contentType = "application/octet-stream"
 	}
-	now := time.Now().UTC()
+	now := shared.UniqueTime()
 	info := &ObjectInfo{
 		Kind:        "storage#object",
 		ID:          fmt.Sprintf("%s/%s/%d", bucket, object, now.UnixNano()),

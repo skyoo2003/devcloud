@@ -133,12 +133,12 @@ func listPage(names []string, query url.Values) (page []entry, next string, err 
 	}
 	size := maxPageSize
 	if v := query.Get("maxResults"); v != "" {
-		n, err := strconv.ParseUint(v, 10, 32)
-		if err != nil {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
 			return nil, "", fmt.Errorf("%w for maxResults", errInvalidParameter)
 		}
 		if n > 0 {
-			size = min(size, int(n))
+			size = min(size, n)
 		}
 	}
 	after, err := base64.RawURLEncoding.DecodeString(query.Get("pageToken"))
