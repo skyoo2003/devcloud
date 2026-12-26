@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'Azure Queue supports Update Message and a time to live of -1, requires a pop receipt to delete, and refuses values that are out of range.'
 custom:
-  Issue: "0"
+  Issue: "256"

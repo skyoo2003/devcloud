@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'Azure Blob refuses calls it does not support, such as set tier, lease, snapshot and tags. Before, each one reported success and emptied the blob.'
 custom:
-  Issue: "0"
+  Issue: "256"

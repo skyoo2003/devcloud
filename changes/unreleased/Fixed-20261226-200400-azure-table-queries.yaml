@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'Azure Table applies `$filter` and `$top` and returns at most 1,000 entities per page with continuation headers. A filter it cannot evaluate is refused.'
 custom:
-  Issue: "0"
+  Issue: "256"

@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'Azure Blob honours conditional headers on every call, keeps the content type and other headers that SDKs set, and applies `prefix`, `delimiter` and paging to lists.'
 custom:
-  Issue: "0"
+  Issue: "256"
