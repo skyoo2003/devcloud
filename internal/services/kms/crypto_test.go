@@ -217,7 +217,7 @@ func TestCreateKeyRefusesWhatItCannotUse(t *testing.T) {
 	p := newTestProvider(t)
 	for _, c := range []struct{ spec, usage, code string }{
 		{"ECC_SECG_P256K1", signVerify, "UnsupportedOperationException"},
-		{"HMAC_256", "GENERATE_VERIFY_MAC", "UnsupportedOperationException"},
+		{"HMAC_256", signVerify, "ValidationException"},
 		{"ECC_NIST_P256", "KEY_AGREEMENT", "UnsupportedOperationException"},
 		{"RSA_2048", "", "ValidationException"},
 		{"RSA_1024", signVerify, "ValidationException"},

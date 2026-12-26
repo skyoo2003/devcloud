@@ -9,15 +9,14 @@
 | `RSA_2048`, `RSA_3072`, `RSA_4096` | `ENCRYPT_DECRYPT` | `RSAES_OAEP_SHA_1`, `RSAES_OAEP_SHA_256` |
 | `ECC_NIST_P256`, `ECC_NIST_P384`, `ECC_NIST_P521` | `SIGN_VERIFY` | `ECDSA_SHA_256`, `ECDSA_SHA_384`, `ECDSA_SHA_512` |
 | `ECC_NIST_EDWARDS25519` | `SIGN_VERIFY` | `ED25519_SHA_512`, `ED25519_PH_SHA_512` |
+| `HMAC_224`, `HMAC_256`, `HMAC_384`, `HMAC_512` | `GENERATE_VERIFY_MAC` | the `HMAC_SHA_*` of the same size |
 
 The key pairs are real. `GetPublicKey` returns a DER X.509 public key, so any
 library can verify a signature from `Sign` or encrypt for `Decrypt`.
 
-`CreateKey` refuses `ECC_SECG_P256K1`, `SM2`, the `HMAC_*`, `ML_DSA_*` and
-`ML_KEM_*` specs and the usage `KEY_AGREEMENT` with
-`UnsupportedOperationException`. `DeriveSharedSecret` is not implemented. Do not
-use `GenerateMac`, `VerifyMac` or `GenerateRandom`: a generic engine answers
-them with success, but without a MAC or random bytes.
+`CreateKey` refuses `ECC_SECG_P256K1`, `SM2`, the `ML_DSA_*` and `ML_KEM_*` specs
+and the usage `KEY_AGREEMENT` with `UnsupportedOperationException`.
+`DeriveSharedSecret` is not implemented.
 
 ## Key state
 

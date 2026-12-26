@@ -454,3 +454,31 @@ def test_unsupported_requests_are_refused(kms_client):
         (kms_client.enable_key_rotation, {"KeyId": signer}),
     ]:
         assert _error_code(call, **kwargs) == "UnsupportedOperationException"
+
+
+@pytest.mark.parametrize("size", [224, 256, 384, 512])
+def test_hmac_key(kms_client, size):
+    created = kms_client.create_key(
+        KeySpec=f"HMAC_{size}", KeyUsage="GENERATE_VERIFY_MAC"
+    )["KeyMetadata"]
+    algorithm = f"HMAC_SHA_{size}"
+    assert created["MacAlgorithms"] == [algorithm]
+    request = {"KeyId": created["KeyId"], "MacAlgorithm": algorithm}
+
+    mac = kms_client.generate_mac(Message=b"order 42", **request)["Mac"]
+    assert len(mac) * 8 == size
+    assert kms_client.verify_mac(Message=b"order 42", Mac=mac, **request)["MacValid"]
+    verify = {"Message": b"order 43", "Mac": mac, **request}
+    assert _error_code(kms_client.verify_mac, **verify) == "KMSInvalidMacException"
+
+    encrypt = {"KeyId": created["KeyId"], "Plaintext": b"x"}
+    assert _error_code(kms_client.encrypt, **encrypt) == "InvalidKeyUsageException"
+    kms_client.disable_key(KeyId=created["KeyId"])
+    generate = {"Message": b"order 42", **request}
+    assert _error_code(kms_client.generate_mac, **generate) == "DisabledException"
+
+
+def test_generate_random(kms_client):
+    first = kms_client.generate_random(NumberOfBytes=40)["Plaintext"]
+    assert len(first) == 40
+    assert first != kms_client.generate_random(NumberOfBytes=40)["Plaintext"]

@@ -219,7 +219,9 @@ func isUnimplementedResponse(resp *plugin.Response) bool {
 		return false
 	}
 	return bytes.Contains(resp.Body, []byte("NotImplemented")) ||
-		bytes.Contains(resp.Body, []byte("UnsupportedOperation")) ||
+		bytes.Contains(resp.Body, []byte("UnsupportedOperation")) &&
+			// The name of a real AWS refusal, which KMS uses.
+			!bytes.Contains(resp.Body, []byte("UnsupportedOperationException")) ||
 		bytes.Contains(resp.Body, []byte("MethodNotAllowed"))
 }
 

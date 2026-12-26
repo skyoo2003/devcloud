@@ -122,7 +122,7 @@ func (s *KMSStore) CreateKey(keyID, arn, accountID, description, keySpec, keyUsa
 		return nil, err
 	}
 	var private []byte
-	if keySpec != symmetricSpec {
+	if signingAlgorithms(keySpec) != nil {
 		if private, err = newPrivateKeyDER(keySpec); err != nil {
 			return nil, err
 		}

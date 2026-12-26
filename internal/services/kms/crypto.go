@@ -30,6 +30,7 @@ const (
 	ed25519PH      = "ED25519_PH_SHA_512"
 	encryptDecrypt = "ENCRYPT_DECRYPT"
 	signVerify     = "SIGN_VERIFY"
+	generateVerify = "GENERATE_VERIFY_MAC"
 )
 
 var (
@@ -42,10 +43,13 @@ var (
 		"ECC_NIST_P384": elliptic.P384(),
 		"ECC_NIST_P521": elliptic.P521(),
 	}
+	macHashes = map[string]crypto.Hash{
+		"HMAC_SHA_224": crypto.SHA224, "HMAC_SHA_256": crypto.SHA256,
+		"HMAC_SHA_384": crypto.SHA384, "HMAC_SHA_512": crypto.SHA512,
+	}
 	// Specs that AWS knows and DevCloud has no implementation for.
 	unsupportedSpecs = []string{
 		"ECC_SECG_P256K1", "SM2",
-		"HMAC_224", "HMAC_256", "HMAC_384", "HMAC_512",
 		"ML_DSA_44", "ML_DSA_65", "ML_DSA_87",
 		"ML_KEM_512", "ML_KEM_768", "ML_KEM_1024",
 	}
@@ -103,6 +107,15 @@ func encryptionAlgorithms(spec string) []string {
 	}
 	if _, ok := rsaBits[spec]; ok {
 		return []string{"RSAES_OAEP_SHA_1", "RSAES_OAEP_SHA_256"}
+	}
+	return nil
+}
+
+// macAlgorithms returns the one algorithm of an HMAC key spec.
+func macAlgorithms(spec string) []string {
+	size, _ := strings.CutPrefix(spec, "HMAC_")
+	if algorithm := "HMAC_SHA_" + size; macHashes[algorithm] != 0 {
+		return []string{algorithm}
 	}
 	return nil
 }

@@ -3,9 +3,9 @@
 package kms
 
 import (
-	"bytes"
 	"context"
 	"crypto"
+	"crypto/hmac"
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/x509"
@@ -95,6 +95,10 @@ func (p *Provider) HandleRequest(_ context.Context, op string, req *http.Request
 		return p.generateDataKeyPair(action, params)
 	case "ReEncrypt":
 		return p.reEncrypt(params)
+	case "GenerateMac", "VerifyMac":
+		return p.mac(action, params)
+	case "GenerateRandom":
+		return p.generateRandom(params)
 	case "Sign":
 		return p.sign(params)
 	case "Verify":
@@ -190,17 +194,17 @@ func (p *Provider) createKey(params map[string]any) (*plugin.Response, error) {
 
 // checkNewKey refuses a key that DevCloud could store but not use.
 func checkNewKey(spec, usage string) *plugin.Response {
-	encrypts, signs := encryptionAlgorithms(spec) != nil, signingAlgorithms(spec) != nil
+	encrypts, signs, macs := encryptionAlgorithms(spec) != nil, signingAlgorithms(spec) != nil, macAlgorithms(spec) != nil
 	switch {
 	case slices.Contains(unsupportedSpecs, spec):
 		return kmsError("UnsupportedOperationException", "KeySpec "+spec+" is not supported in DevCloud", http.StatusBadRequest)
-	case !encrypts && !signs:
+	case !encrypts && !signs && !macs:
 		return kmsError("ValidationException", "KeySpec "+spec+" is not valid", http.StatusBadRequest)
 	case usage == "" && spec != symmetricSpec:
 		return kmsError("ValidationException", "You must specify a KeyUsage value for all KMS keys except for symmetric encryption keys.", http.StatusBadRequest)
 	case usage == "KEY_AGREEMENT" && curves[spec] != nil:
 		return kmsError("UnsupportedOperationException", "KeyUsage KEY_AGREEMENT is not supported in DevCloud", http.StatusBadRequest)
-	case usage == "", usage == encryptDecrypt && encrypts, usage == signVerify && signs:
+	case usage == "", usage == encryptDecrypt && encrypts, usage == signVerify && signs, usage == generateVerify && macs:
 		return nil
 	}
 	return kmsError("ValidationException", "KeyUsage "+usage+" is not compatible with KeySpec "+spec, http.StatusBadRequest)
@@ -789,6 +793,51 @@ func (p *Provider) verify(params map[string]any) (*plugin.Response, error) {
 	})
 }
 
+// mac serves GenerateMac and VerifyMac.
+func (p *Provider) mac(op string, params map[string]any) (*plugin.Response, error) {
+	message, resp := binaryParam(params, "Message")
+	if resp != nil {
+		return resp, nil
+	}
+	keyID, _ := params["KeyId"].(string)
+	k, resp := p.usableKey(op, keyID, generateVerify)
+	if resp != nil {
+		return resp, nil
+	}
+	algorithm, _ := params["MacAlgorithm"].(string)
+	if resp := algorithmError(k, algorithm, macAlgorithms(k.KeySpec)); resp != nil {
+		return resp, nil
+	}
+	h := hmac.New(macHashes[algorithm].New, k.KeyMaterial)
+	h.Write(message)
+	out := map[string]any{"KeyId": k.ARN, "KeyOrigin": "AWS_KMS", "MacAlgorithm": algorithm}
+	if op == "GenerateMac" {
+		out["Mac"] = h.Sum(nil)
+		return jsonResp(http.StatusOK, out)
+	}
+	given, resp := binaryParam(params, "Mac")
+	if resp != nil {
+		return resp, nil
+	}
+	if !hmac.Equal(h.Sum(nil), given) {
+		return kmsError("KMSInvalidMacException", "The MAC is not valid for this key, message and algorithm", http.StatusBadRequest), nil
+	}
+	out["MacValid"] = true
+	return jsonResp(http.StatusOK, out)
+}
+
+func (p *Provider) generateRandom(params map[string]any) (*plugin.Response, error) {
+	size, _ := params["NumberOfBytes"].(float64)
+	if size < 1 || size > 1024 {
+		return kmsError("ValidationException", "NumberOfBytes must be between 1 and 1024", http.StatusBadRequest), nil
+	}
+	random := make([]byte, int(size))
+	if _, err := rand.Read(random); err != nil {
+		return nil, err
+	}
+	return jsonResp(http.StatusOK, map[string]any{"Plaintext": random})
+}
+
 // getPublicKey works on a disabled key, as in AWS.
 func (p *Provider) getPublicKey(params map[string]any) (*plugin.Response, error) {
 	keyID, _ := params["KeyId"].(string)
@@ -1179,6 +1228,8 @@ func (p *Provider) resolveKey(keyID string) (*Key, error) {
 // addAlgorithms lists the algorithms that the usage of the key allows.
 func addAlgorithms(out map[string]any, k *Key) {
 	switch k.KeyUsage {
+	case generateVerify:
+		out["MacAlgorithms"] = macAlgorithms(k.KeySpec)
 	case signVerify:
 		out["SigningAlgorithms"] = signingAlgorithms(k.KeySpec)
 	case encryptDecrypt:
@@ -1222,9 +1273,6 @@ func kmsError(code, message string, status int) *plugin.Response {
 		"__type":  code,
 		"message": message,
 	})
-	// The gateway takes this name in an error body as "not implemented" and may
-	// answer with a made-up success. The JSON escape reads the same to a client.
-	b = bytes.ReplaceAll(b, []byte("UnsupportedOperation"), []byte(`\u0055nsupportedOperation`))
 	return &plugin.Response{
 		StatusCode:  status,
 		Body:        b,

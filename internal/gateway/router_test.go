@@ -228,6 +228,23 @@ func TestServiceRouter_SuccessBodyNamingAnErrorIsNotReplaced(t *testing.T) {
 	}
 }
 
+// A provider that refuses with UnsupportedOperationException, as KMS does, does
+// implement the operation. The engine must not replace the refusal.
+func TestServiceRouter_UnsupportedOperationExceptionReachesTheCaller(t *testing.T) {
+	const svc = "gwrefusesvc"
+	crud.Register(svc, map[string]crud.OpMeta{
+		"ListWidgets": {Verb: "List", Resource: "WWidget", OutputListKey: "Widgets",
+			Method: "GET", URI: "/v1/widgets"},
+	})
+	body := `{"__type":"UnsupportedOperationException"}`
+	reg := newRegistryWithStub(svc, &plugin.Response{
+		StatusCode: http.StatusBadRequest, ContentType: "application/json", Body: []byte(body)})
+	w := httptest.NewRecorder()
+	NewServiceRouter(reg, nil).ServeHTTP(w, restJSONRequest(svc, http.MethodGet, "/v1/widgets", ""))
+	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.JSONEq(t, body, w.Body.String())
+}
+
 // TestServiceRouter_RESTJSONUnmatchedPathDeclinesCleanly is the guarantee the
 // coverage claim rests on: a registered service that cannot serve a request
 // must answer with an AWS error, never a fabricated success.
