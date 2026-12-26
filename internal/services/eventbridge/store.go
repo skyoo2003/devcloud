@@ -95,6 +95,13 @@ var migrations = []sqlite.Migration{
 		UPDATE OR IGNORE rules SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:event-bus/%';
 		UPDATE OR IGNORE targets SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:event-bus/%';
 	`},
+	{Version: 1003, SQL: `
+		-- Up to v1.8.0 a bus ARN of another region was taken for a name, and PutRule accepted a bus that did not exist.
+		UPDATE OR IGNORE rules SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:events:%:' || account_id || ':event-bus/%';
+		UPDATE OR IGNORE targets SET bus_name = substr(bus_name, instr(bus_name, ':event-bus/') + 11) WHERE bus_name LIKE 'arn:%:events:%:' || account_id || ':event-bus/%';
+		INSERT OR IGNORE INTO event_buses (name, arn, account_id)
+			SELECT DISTINCT bus_name, 'arn:aws:events:us-east-1:' || account_id || ':event-bus/' || bus_name, account_id FROM rules WHERE bus_name NOT LIKE 'arn:%';
+	`},
 }
 
 type EventBus struct {
@@ -249,13 +256,24 @@ func ruleARN(name, busName, accountID string) string {
 	return "arn:aws:events:us-east-1:" + accountID + ":rule/" + busName + "/" + name
 }
 
+// insertNew runs an INSERT that ends in ON CONFLICT DO NOTHING.
+func (s *EBStore) insertNew(query string, args ...any) error {
+	res, err := s.store.DB().Exec(query, args...)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrAlreadyExists
+	}
+	return nil
+}
+
 func (s *EBStore) CreateEventBus(name, accountID string) error {
 	arn := busARN(name, accountID)
-	_, err := s.store.DB().Exec(
+	return s.insertNew(
 		`INSERT INTO event_buses (name, arn, account_id) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`,
 		name, arn, accountID,
 	)
-	return err
 }
 
 func (s *EBStore) DeleteEventBus(name, accountID string) error {
@@ -352,17 +370,27 @@ func (s *EBStore) PutRule(name, busName, accountID, eventPattern, state, schedul
 	return err
 }
 
+// DeleteRule also deletes the targets of the rule, which nothing could reach afterwards.
 func (s *EBStore) DeleteRule(name, busName, accountID string) error {
-	res, err := s.store.DB().Exec(
-		`DELETE FROM rules WHERE name = ? AND bus_name = ? AND account_id = ?`,
-		name, busName, accountID,
-	)
+	err := s.withStateTx(func(tx *sql.Tx) error {
+		res, err := tx.Exec(
+			`DELETE FROM rules WHERE name = ? AND bus_name = ? AND account_id = ?`,
+			name, busName, accountID,
+		)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n == 0 {
+			return ErrRuleNotFound
+		}
+		_, err = tx.Exec(
+			`DELETE FROM targets WHERE rule_name = ? AND bus_name = ? AND account_id = ?`,
+			name, busName, accountID,
+		)
+		return err
+	})
 	if err != nil {
 		return err
-	}
-	n, _ := res.RowsAffected()
-	if n == 0 {
-		return ErrRuleNotFound
 	}
 	return s.tags.DeleteAllTags(ruleARN(name, busName, accountID))
 }
@@ -506,12 +534,11 @@ type Archive struct {
 }
 
 func (s *EBStore) CreateArchive(a Archive) error {
-	_, err := s.store.DB().Exec(
+	return s.insertNew(
 		`INSERT INTO archives (archive_name, event_source_arn, description, event_pattern, retention_days, state, account_id, created_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
 		a.ArchiveName, a.EventSourceARN, a.Description, a.EventPattern, a.RetentionDays, a.State, a.AccountID, a.CreatedAt,
 	)
-	return err
 }
 
 func (s *EBStore) GetArchive(archiveName, accountID string) (*Archive, error) {
@@ -602,12 +629,11 @@ type Replay struct {
 }
 
 func (s *EBStore) CreateReplay(r Replay) error {
-	_, err := s.store.DB().Exec(
+	return s.insertNew(
 		`INSERT INTO replays (replay_name, archive_name, event_source_arn, destination, event_start_time, event_end_time, state, account_id, created_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`,
 		r.ReplayName, r.ArchiveName, r.EventSourceARN, r.Destination, r.EventStartTime, r.EventEndTime, r.State, r.AccountID, r.CreatedAt,
 	)
-	return err
 }
 
 func (s *EBStore) GetReplay(replayName, accountID string) (*Replay, error) {
