@@ -8,7 +8,7 @@ Both services use the Query protocol (form-encoded requests, XML responses).
 
 ## Supported IAM APIs
 
-These 86 operations are `hand-verified`, implemented by the provider, not by
+These 87 operations are implemented by the provider, not by
 the [CRUD engine](../crud-engine.md). Grouped by the resource they act on;
 [fidelity-manifest.md](../fidelity-manifest.md) is the per-operation answer.
 
@@ -17,7 +17,7 @@ the [CRUD engine](../crud-engine.md). Grouped by the resource they act on;
 | Users | CreateUser, GetUser, UpdateUser, DeleteUser, ListUsers |
 | Groups | CreateGroup, GetGroup, DeleteGroup, ListGroups, AddUserToGroup, RemoveUserFromGroup |
 | Roles | CreateRole, GetRole, DeleteRole, ListRoles, UpdateAssumeRolePolicy |
-| Instance profiles | CreateInstanceProfile, GetInstanceProfile, DeleteInstanceProfile, ListInstanceProfiles, AddRoleToInstanceProfile, RemoveRoleFromInstanceProfile |
+| Instance profiles | CreateInstanceProfile, GetInstanceProfile, DeleteInstanceProfile, ListInstanceProfiles, ListInstanceProfilesForRole, AddRoleToInstanceProfile, RemoveRoleFromInstanceProfile |
 | Managed policies | CreatePolicy, GetPolicy, DeletePolicy, CreatePolicyVersion, GetPolicyVersion, ListPolicyVersions, SetDefaultPolicyVersion |
 | Policy attachment | Attach/Detach {User,Group,Role}Policy, ListAttached{User,Group,Role}Policies |
 | Inline policies | Put/Get/Delete {User,Group,Role}Policy, List{User,Group,Role}Policies |
@@ -32,7 +32,9 @@ the [CRUD engine](../crud-engine.md). Grouped by the resource they act on;
 
 ## Supported STS APIs
 
-All 11 declared operations are `hand-verified`:
+All 11 declared operations are served by the provider. GetDelegatedAccessToken,
+GetWebIdentityToken and DecodeAuthorizationMessage are `stub`s: they return
+made-up values.
 
 | Operation | Description |
 |-----------|-------------|

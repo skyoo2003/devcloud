@@ -23,6 +23,7 @@ def run_command(
     *,
     cwd: Path | None = None,
     env: Mapping[str, str] | None = None,
+    timeout: float | None = None,
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         argv,
@@ -31,6 +32,7 @@ def run_command(
         capture_output=True,
         text=True,
         check=False,
+        timeout=timeout,
     )
 
 

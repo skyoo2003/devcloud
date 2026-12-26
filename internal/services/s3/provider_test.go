@@ -614,8 +614,7 @@ func TestS3Provider_UnhandledBucketSubresourceDeclines(t *testing.T) {
 	require.NoError(t, err)
 
 	unhandled := []string{
-		"analytics", "inventory", "metrics", "replication",
-		"lifecycle", "encryption", "versions", "object-lock",
+		"analytics", "inventory", "metrics", "versions",
 	}
 	for _, sub := range unhandled {
 		t.Run(sub, func(t *testing.T) {
@@ -654,7 +653,7 @@ func TestS3Provider_UnhandledPutBucketSubresourceDeclines(t *testing.T) {
 	p := newTestProvider(t)
 	defer func() { _ = p.Shutdown(context.Background()) }()
 
-	resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/sub-bucket?accelerate", nil))
+	resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest("PUT", "/sub-bucket?analytics", nil))
 	assert.Nil(t, resp)
 	assert.ErrorIs(t, err, plugin.ErrUnhandledOp)
 }

@@ -13,6 +13,7 @@ import (
 // validTiers is the closed set of fidelity tiers. See docs/fidelity-manifest.md.
 var validTiers = map[fidelity.Tier]bool{
 	fidelity.TierHandVerified:  true,
+	fidelity.TierStub:          true,
 	fidelity.TierAutoCRUD:      true,
 	fidelity.TierUnimplemented: true,
 }
@@ -46,7 +47,7 @@ func TestFidelityManifestCoverage(t *testing.T) {
 			if !validTiers[tier] {
 				t.Errorf("%s/%s: tier %q is not a declared tier", id, op, tier)
 			}
-			if tier == fidelity.TierHandVerified || tier == fidelity.TierAutoCRUD {
+			if tier != fidelity.TierUnimplemented {
 				served++
 			}
 		}

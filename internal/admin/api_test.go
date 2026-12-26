@@ -257,6 +257,8 @@ func TestAPI_Fidelity(t *testing.T) {
 	var detail map[string]fidelityService
 	require.NoError(t, json.NewDecoder(w.Body).Decode(&detail))
 	assert.Equal(t, "hand-verified", detail["s3"].Operations["PutObject"])
+	assert.Contains(t, detail["s3"].ClientVerifiedOperations, "PutObject")
+	assert.Len(t, detail["s3"].ClientVerifiedOperations, summary["s3"].ClientVerified)
 }
 
 func TestAPI_FidelityUnknownService(t *testing.T) {

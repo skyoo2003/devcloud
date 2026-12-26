@@ -3,6 +3,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -29,6 +30,7 @@ func main() {
 	templateDir := flag.String("templates", "./internal/codegen/templates", "Directory containing Go templates")
 	scaffoldDir := flag.String("scaffold-output", "", "Output directory for scaffold files (provider.go, register.go)")
 	servicesDir := flag.String("services-dir", "./internal/services", "Directory containing hand-written providers, scanned for the fidelity manifest")
+	clientVerified := flag.String("client-verified", "./test/compatibility/client_verified.json", "Operations the compatibility suite called with a real client")
 	flag.Parse()
 
 	entries, err := os.ReadDir(*modelsDir)
@@ -161,7 +163,16 @@ func main() {
 		// Built once and shared: the compat manifest is a projection of the
 		// fidelity data, so deriving it from anything else would let the two
 		// disagree about which operations a service serves.
-		fidelityData := codegen.BuildFidelityData(modelOps, protocols, providers, crudServices)
+		var clientCalls map[string][]string
+		raw, err := os.ReadFile(*clientVerified)
+		if err == nil {
+			err = json.Unmarshal(raw, &clientCalls)
+		}
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error reading client-verified operations: %v\n", err)
+			os.Exit(1)
+		}
+		fidelityData := codegen.BuildFidelityData(modelOps, protocols, providers, crudServices, clientCalls)
 
 		if err := writeFidelityManifest(gen, *outputDir, fidelityData); err != nil {
 			fmt.Fprintf(os.Stderr, "Error writing fidelity manifest: %v\n", err)

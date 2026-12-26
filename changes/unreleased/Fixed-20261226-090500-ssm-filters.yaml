@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'SSM `DescribeParameters` applies the filters it is given. It returned every parameter.'
+custom:
+  Issue: 249

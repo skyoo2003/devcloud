@@ -284,7 +284,7 @@ func (p *Provider) handleListImages(params map[string]any) (*plugin.Response, er
 func (p *Provider) handleGetAuthorizationToken(_ map[string]any) (*plugin.Response, error) {
 	// Return a static base64-encoded token valid for 12 hours.
 	token := base64.StdEncoding.EncodeToString([]byte("AWS:devcloud-token"))
-	expiry := time.Now().UTC().Add(12 * time.Hour).Format(time.RFC3339)
+	expiry := time.Now().Add(12 * time.Hour).Unix()
 	return ecrJSON(http.StatusOK, map[string]any{
 		"authorizationData": []map[string]any{
 			{
@@ -797,7 +797,9 @@ func repoToMap(r *Repository) map[string]any {
 		"repositoryName": r.Name,
 		"registryId":     r.RegistryID,
 		"repositoryUri":  r.URI,
-		"createdAt":      r.CreatedAt.Format(time.RFC3339),
+		"createdAt":      r.CreatedAt.Unix(),
+		// Pushing an existing tag always moves it.
+		"imageTagMutability": "MUTABLE",
 	}
 }
 
@@ -819,7 +821,7 @@ func imageDetailToMap(img *Image) map[string]any {
 		"imageDigest":      img.ImageDigest,
 		"imageTags":        []string{img.ImageTag},
 		"imageSizeInBytes": img.SizeBytes,
-		"imagePushedAt":    img.PushedAt.Format(time.RFC3339),
+		"imagePushedAt":    img.PushedAt.Unix(),
 	}
 }
 

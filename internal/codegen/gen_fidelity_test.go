@@ -47,7 +47,7 @@ func TestBuildFidelityDataUsesGatewayFallback(t *testing.T) {
 		{ServiceID: "unwired", Ops: []crudOpData{{Op: "CreateThing", Verb: "Create"}}},
 	}
 
-	data := BuildFidelityData(modelOps, map[string]string{"demo": "json-1.1"}, providers, autoCRUD)
+	data := BuildFidelityData(modelOps, map[string]string{"demo": "json-1.1"}, providers, autoCRUD, nil)
 
 	assert.Equal(t, "AutoCRUD", tierOf(t, data, "wired", "CreateThing"))
 	assert.Equal(t, "AutoCRUD", tierOf(t, data, "unwired", "CreateThing"),
@@ -79,7 +79,7 @@ func TestBuildFidelityDataPromotesShortDeclaredOperations(t *testing.T) {
 		},
 	}
 
-	data := BuildFidelityData(modelOps, map[string]string{"svc": "rest-json"}, providers, nil)
+	data := BuildFidelityData(modelOps, map[string]string{"svc": "rest-json"}, providers, nil, nil)
 
 	assert.Equal(t, "HandVerified", tierOf(t, data, "svc", "Tag"),
 		"the model declares Tag and the provider dispatches it, so it is served")
@@ -109,8 +109,23 @@ func TestBuildFidelityDataHandVerifiedBeatsWiring(t *testing.T) {
 		{ServiceID: "svc", Ops: []crudOpData{{Op: "CreateThing", Verb: "Create"}}},
 	}
 
-	data := BuildFidelityData(modelOps, map[string]string{"demo": "json-1.1"}, providers, autoCRUD)
+	data := BuildFidelityData(modelOps, map[string]string{"demo": "json-1.1"}, providers, autoCRUD, nil)
 
 	assert.Equal(t, "HandVerified", tierOf(t, data, "svc", "CreateThing"),
 		"hand-verified outranks both auto-crud and unimplemented")
+}
+
+func TestBuildFidelityDataSeparatesStubs(t *testing.T) {
+	providers := map[string]ProviderScan{"svc": {
+		Operations:     []string{"CreateThing", "PutPolicy"},
+		StubOperations: map[string]bool{"PutPolicy": true},
+	}}
+	calls := map[string][]string{"svc": {"CreateThing", "PutPolicy"}}
+
+	data := BuildFidelityData(nil, nil, providers, nil, calls)
+
+	assert.Equal(t, "HandVerified", tierOf(t, data, "svc", "CreateThing"))
+	assert.Equal(t, "Stub", tierOf(t, data, "svc", "PutPolicy"))
+	assert.Equal(t, []string{"CreateThing"}, data.Services[0].ClientVerified,
+		"a client call does not verify an operation that ignores its input")
 }

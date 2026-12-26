@@ -44,6 +44,8 @@ type Role struct {
 	Arn                      string
 	AccountID                string
 	AssumeRolePolicyDocument string
+	Description              string
+	MaxSessionDuration       int
 	CreatedAt                time.Time
 }
 
@@ -54,6 +56,7 @@ type Policy struct {
 	Arn            string
 	AccountID      string
 	PolicyDocument string
+	Description    string
 	CreatedAt      time.Time
 }
 
@@ -319,6 +322,15 @@ var iamMigrations = []sqlite.Migration{
 			token_version TEXT NOT NULL DEFAULT 'v1Token'
 		);`,
 	},
+	{
+		Version: 18,
+		SQL: `ALTER TABLE roles ADD COLUMN description TEXT NOT NULL DEFAULT '';
+		ALTER TABLE roles ADD COLUMN max_session_duration INTEGER NOT NULL DEFAULT 3600;
+		ALTER TABLE policies ADD COLUMN description TEXT NOT NULL DEFAULT '';
+		INSERT INTO policy_versions (policy_arn, version_id, document, is_default, created_at)
+			SELECT arn, 'v1', policy_document, 1, created_at FROM policies
+			WHERE arn NOT IN (SELECT policy_arn FROM policy_versions);`,
+	},
 }
 
 // IAMStore is a SQLite-backed store for IAM entities.
@@ -357,12 +369,12 @@ func (s *IAMStore) db() *sql.DB {
 }
 
 // CreateUser creates a new IAM user for the given account.
-func (s *IAMStore) CreateUser(accountID, userName string) (*User, error) {
+func (s *IAMStore) CreateUser(accountID, path, userName string) (*User, error) {
 	userID, err := generateID()
 	if err != nil {
 		return nil, fmt.Errorf("generate user id: %w", err)
 	}
-	arn := fmt.Sprintf("arn:aws:iam::%s:user/%s", accountID, userName)
+	arn := fmt.Sprintf("arn:aws:iam::%s:user%s%s", accountID, path, userName)
 	now := time.Now().UTC()
 
 	_, err = s.db().Exec(
@@ -423,22 +435,41 @@ func (s *IAMStore) DeleteUser(accountID, userName string) error {
 	if rows == 0 {
 		return ErrUserNotFound
 	}
+	for _, table := range []string{"user_policies", "user_inline_policies", "user_tags"} {
+		if _, err := s.db().Exec(`DELETE FROM `+table+` WHERE user_name = ? AND account_id = ?;`, userName, accountID); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
 // CreatePolicy creates a new IAM managed policy.
-func (s *IAMStore) CreatePolicy(accountID, policyName, policyDocument string) (*Policy, error) {
+func (s *IAMStore) CreatePolicy(accountID, path, policyName, policyDocument, description string) (*Policy, error) {
 	policyID, err := generateID()
 	if err != nil {
 		return nil, fmt.Errorf("generate policy id: %w", err)
 	}
-	arn := fmt.Sprintf("arn:aws:iam::%s:policy/%s", accountID, policyName)
+	arn := fmt.Sprintf("arn:aws:iam::%s:policy%s%s", accountID, path, policyName)
 	now := time.Now().UTC()
 
-	_, err = s.db().Exec(
-		`INSERT INTO policies (policy_name, policy_id, arn, account_id, policy_document, created_at) VALUES (?, ?, ?, ?, ?, ?);`,
-		policyName, policyID, arn, accountID, policyDocument, now,
+	tx, err := s.db().Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	_, err = tx.Exec(
+		`INSERT INTO policies (policy_name, policy_id, arn, account_id, policy_document, description, created_at) VALUES (?, ?, ?, ?, ?, ?, ?);`,
+		policyName, policyID, arn, accountID, policyDocument, description, now,
 	)
+	if err == nil {
+		_, err = tx.Exec(
+			`INSERT INTO policy_versions (policy_arn, version_id, document, is_default, created_at) VALUES (?, 'v1', ?, 1, ?);`,
+			arn, policyDocument, now,
+		)
+	}
+	if err == nil {
+		err = tx.Commit()
+	}
 	if err != nil {
 		if sqlite.IsUniqueConstraintError(err) {
 			return nil, ErrPolicyAlreadyExists
@@ -452,6 +483,7 @@ func (s *IAMStore) CreatePolicy(accountID, policyName, policyDocument string) (*
 		Arn:            arn,
 		AccountID:      accountID,
 		PolicyDocument: policyDocument,
+		Description:    description,
 		CreatedAt:      now,
 	}, nil
 }
@@ -478,18 +510,20 @@ func (s *IAMStore) ListAttachedRolePolicies(accountID, roleName string) ([]strin
 	return arns, rows.Err()
 }
 
-// CreateRole creates a new IAM role for the given account.
-func (s *IAMStore) CreateRole(accountID, roleName, assumeRolePolicy string) (*Role, error) {
+// CreateRole stores r as a new IAM role and fills in its ID, ARN and creation time.
+func (s *IAMStore) CreateRole(accountID, path string, r Role) (*Role, error) {
 	roleID, err := generateID()
 	if err != nil {
 		return nil, fmt.Errorf("generate role id: %w", err)
 	}
-	arn := fmt.Sprintf("arn:aws:iam::%s:role/%s", accountID, roleName)
-	now := time.Now().UTC()
+	r.RoleID = roleID
+	r.AccountID = accountID
+	r.Arn = fmt.Sprintf("arn:aws:iam::%s:role%s%s", accountID, path, r.RoleName)
+	r.CreatedAt = time.Now().UTC()
 
 	_, err = s.db().Exec(
-		`INSERT INTO roles (role_name, role_id, arn, account_id, assume_role_policy, created_at) VALUES (?, ?, ?, ?, ?, ?);`,
-		roleName, roleID, arn, accountID, assumeRolePolicy, now,
+		`INSERT INTO roles (`+roleColumns+`) VALUES (?, ?, ?, ?, ?, ?, ?, ?);`,
+		r.RoleName, r.RoleID, r.Arn, r.AccountID, r.AssumeRolePolicyDocument, r.Description, r.MaxSessionDuration, r.CreatedAt,
 	)
 	if err != nil {
 		if sqlite.IsUniqueConstraintError(err) {
@@ -497,21 +531,21 @@ func (s *IAMStore) CreateRole(accountID, roleName, assumeRolePolicy string) (*Ro
 		}
 		return nil, err
 	}
+	return &r, nil
+}
 
-	return &Role{
-		RoleName:                 roleName,
-		RoleID:                   roleID,
-		Arn:                      arn,
-		AccountID:                accountID,
-		AssumeRolePolicyDocument: assumeRolePolicy,
-		CreatedAt:                now,
-	}, nil
+const roleColumns = `role_name, role_id, arn, account_id, assume_role_policy, description, max_session_duration, created_at`
+
+func scanRole(scan func(...any) error) (*Role, error) {
+	var r Role
+	err := scan(&r.RoleName, &r.RoleID, &r.Arn, &r.AccountID, &r.AssumeRolePolicyDocument, &r.Description, &r.MaxSessionDuration, &r.CreatedAt)
+	return &r, err
 }
 
 // ListRoles returns all IAM roles for the given account.
 func (s *IAMStore) ListRoles(accountID string) ([]Role, error) {
 	rows, err := s.db().Query(
-		`SELECT role_name, role_id, arn, account_id, assume_role_policy, created_at FROM roles WHERE account_id = ? ORDER BY role_name;`,
+		`SELECT `+roleColumns+` FROM roles WHERE account_id = ? ORDER BY role_name;`,
 		accountID,
 	)
 	if err != nil {
@@ -521,11 +555,11 @@ func (s *IAMStore) ListRoles(accountID string) ([]Role, error) {
 
 	var roles []Role
 	for rows.Next() {
-		var r Role
-		if err := rows.Scan(&r.RoleName, &r.RoleID, &r.Arn, &r.AccountID, &r.AssumeRolePolicyDocument, &r.CreatedAt); err != nil {
+		r, err := scanRole(rows.Scan)
+		if err != nil {
 			return nil, err
 		}
-		roles = append(roles, r)
+		roles = append(roles, *r)
 	}
 	return roles, rows.Err()
 }
@@ -548,10 +582,9 @@ func (s *IAMStore) GetUser(accountID, userName string) (*User, error) {
 
 // UpdateUser renames an IAM user. Returns ErrUserNotFound if not found.
 func (s *IAMStore) UpdateUser(accountID, oldName, newName string) error {
-	newArn := fmt.Sprintf("arn:aws:iam::%s:user/%s", accountID, newName)
 	result, err := s.db().Exec(
-		`UPDATE users SET user_name = ?, arn = ? WHERE user_name = ? AND account_id = ?;`,
-		newName, newArn, oldName, accountID,
+		`UPDATE users SET user_name = ?, arn = substr(arn, 1, length(arn) - length(user_name)) || ? WHERE user_name = ? AND account_id = ?;`,
+		newName, newName, oldName, accountID,
 	)
 	if err != nil {
 		return err
@@ -565,18 +598,17 @@ func (s *IAMStore) UpdateUser(accountID, oldName, newName string) error {
 
 // GetRole returns an IAM role by name. Returns ErrRoleNotFound if not found.
 func (s *IAMStore) GetRole(accountID, roleName string) (*Role, error) {
-	var r Role
-	err := s.db().QueryRow(
-		`SELECT role_name, role_id, arn, account_id, assume_role_policy, created_at FROM roles WHERE role_name = ? AND account_id = ?;`,
+	r, err := scanRole(s.db().QueryRow(
+		`SELECT `+roleColumns+` FROM roles WHERE role_name = ? AND account_id = ?;`,
 		roleName, accountID,
-	).Scan(&r.RoleName, &r.RoleID, &r.Arn, &r.AccountID, &r.AssumeRolePolicyDocument, &r.CreatedAt)
+	).Scan)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrRoleNotFound
 		}
 		return nil, err
 	}
-	return &r, nil
+	return r, nil
 }
 
 // DeleteRole deletes an IAM role. Returns ErrRoleNotFound if not found.
@@ -592,7 +624,11 @@ func (s *IAMStore) DeleteRole(accountID, roleName string) error {
 	if rows == 0 {
 		return ErrRoleNotFound
 	}
-	_, _ = s.db().Exec(`DELETE FROM role_policies WHERE role_name = ? AND account_id = ?;`, roleName, accountID)
+	for _, table := range []string{"role_policies", "role_inline_policies", "role_tags", "instance_profile_roles"} {
+		if _, err := s.db().Exec(`DELETE FROM `+table+` WHERE role_name = ? AND account_id = ?;`, roleName, accountID); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -670,9 +706,9 @@ type PolicyVersion struct {
 func (s *IAMStore) GetPolicyByArn(policyArn string) (*Policy, error) {
 	var p Policy
 	err := s.db().QueryRow(
-		`SELECT policy_name, policy_id, arn, account_id, policy_document, created_at FROM policies WHERE arn = ?;`,
+		`SELECT policy_name, policy_id, arn, account_id, policy_document, description, created_at FROM policies WHERE arn = ?;`,
 		policyArn,
-	).Scan(&p.PolicyName, &p.PolicyID, &p.Arn, &p.AccountID, &p.PolicyDocument, &p.CreatedAt)
+	).Scan(&p.PolicyName, &p.PolicyID, &p.Arn, &p.AccountID, &p.PolicyDocument, &p.Description, &p.CreatedAt)
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, ErrPolicyNotFound
@@ -680,6 +716,19 @@ func (s *IAMStore) GetPolicyByArn(policyArn string) (*Policy, error) {
 		return nil, err
 	}
 	return &p, nil
+}
+
+// PolicyUsage returns a policy's default version and how many identities it is
+// attached to.
+func (s *IAMStore) PolicyUsage(policyArn string) (defaultVersion string, attachments int, err error) {
+	err = s.db().QueryRow(
+		`SELECT COALESCE((SELECT version_id FROM policy_versions WHERE policy_arn = ?1 AND is_default = 1), 'v1'),
+			(SELECT COUNT(*) FROM role_policies WHERE policy_arn = ?1) +
+			(SELECT COUNT(*) FROM user_policies WHERE policy_arn = ?1) +
+			(SELECT COUNT(*) FROM group_policies WHERE policy_arn = ?1);`,
+		policyArn,
+	).Scan(&defaultVersion, &attachments)
+	return defaultVersion, attachments, err
 }
 
 // DeletePolicy deletes a managed policy and all its attachments.
@@ -1092,12 +1141,12 @@ func (s *IAMStore) ListRoleTags(accountID, roleName string) (map[string]string, 
 // --- Instance profile store methods ---
 
 // CreateInstanceProfile creates a new IAM instance profile.
-func (s *IAMStore) CreateInstanceProfile(accountID, profileName string) (*InstanceProfile, error) {
+func (s *IAMStore) CreateInstanceProfile(accountID, path, profileName string) (*InstanceProfile, error) {
 	profileID, err := generateID()
 	if err != nil {
 		return nil, fmt.Errorf("generate instance profile id: %w", err)
 	}
-	arn := fmt.Sprintf("arn:aws:iam::%s:instance-profile/%s", accountID, profileName)
+	arn := fmt.Sprintf("arn:aws:iam::%s:instance-profile%s%s", accountID, path, profileName)
 	now := time.Now().UTC()
 
 	_, err = s.db().Exec(

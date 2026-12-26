@@ -187,3 +187,56 @@ func TestDynamoDBProvider_Scan(t *testing.T) {
 	require.True(t, ok)
 	assert.Equal(t, float64(2), count)
 }
+
+func TestDynamoDBProvider_DescribesTheTableAsCreated(t *testing.T) {
+	p := newTestDynamoDBProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+	describe := func() map[string]any {
+		t.Helper()
+		var out struct{ Table map[string]any }
+		require.NoError(t, json.Unmarshal(doRequest(t, p, "DescribeTable", `{"TableName":"T"}`).Body, &out))
+		return out.Table
+	}
+	created := doRequest(t, p, "CreateTable", `{"TableName":"T","DeletionProtectionEnabled":true,
+		"KeySchema":[{"AttributeName":"pk","KeyType":"HASH"}],
+		"AttributeDefinitions":[{"AttributeName":"pk","AttributeType":"S"},{"AttributeName":"g","AttributeType":"N"}],
+		"ProvisionedThroughput":{"ReadCapacityUnits":5,"WriteCapacityUnits":6},
+		"GlobalSecondaryIndexes":[{"IndexName":"i","KeySchema":[{"AttributeName":"g","KeyType":"HASH"}],
+			"Projection":{"ProjectionType":"INCLUDE","NonKeyAttributes":["x"]},
+			"ProvisionedThroughput":{"ReadCapacityUnits":1,"WriteCapacityUnits":2}}],
+		"Tags":[{"Key":"k","Value":"v"}]}`)
+	require.Equal(t, 200, created.StatusCode)
+
+	table := describe()
+	assert.Equal(t, []any{
+		map[string]any{"AttributeName": "pk", "AttributeType": "S"},
+		map[string]any{"AttributeName": "g", "AttributeType": "N"},
+	}, table["AttributeDefinitions"])
+	assert.Equal(t, map[string]any{"ReadCapacityUnits": 5.0, "WriteCapacityUnits": 6.0}, table["ProvisionedThroughput"])
+	assert.NotContains(t, table, "BillingModeSummary")
+	index := table["GlobalSecondaryIndexes"].([]any)[0].(map[string]any)
+	assert.Equal(t, "ACTIVE", index["IndexStatus"])
+	assert.Equal(t, map[string]any{"ProjectionType": "INCLUDE", "NonKeyAttributes": []any{"x"}}, index["Projection"])
+	assert.Equal(t, map[string]any{"ReadCapacityUnits": 1.0, "WriteCapacityUnits": 2.0}, index["ProvisionedThroughput"])
+
+	arn := table["TableArn"].(string)
+	assert.Contains(t, string(doRequest(t, p, "ListTagsOfResource", `{"ResourceArn":"`+arn+`"}`).Body), `"Key":"k"`)
+
+	assert.Equal(t, 400, doRequest(t, p, "DeleteTable", `{"TableName":"T"}`).StatusCode, "protected table")
+	require.Equal(t, 200, doRequest(t, p, "UpdateTable", `{"TableName":"T","BillingMode":"PAY_PER_REQUEST","DeletionProtectionEnabled":false}`).StatusCode)
+	table = describe()
+	assert.Equal(t, map[string]any{"BillingMode": "PAY_PER_REQUEST"}, table["BillingModeSummary"])
+	assert.Equal(t, map[string]any{"ReadCapacityUnits": 0.0, "WriteCapacityUnits": 0.0}, table["ProvisionedThroughput"])
+	assert.Equal(t, 200, doRequest(t, p, "DeleteTable", `{"TableName":"T"}`).StatusCode)
+}
+
+func TestDynamoDBProvider_ContinuousBackups(t *testing.T) {
+	p := newTestDynamoDBProvider(t)
+	defer func() { _ = p.Shutdown(context.Background()) }()
+	assert.Contains(t, string(doRequest(t, p, "DescribeContinuousBackups", `{"TableName":"T"}`).Body), "TableNotFoundException")
+	doRequest(t, p, "CreateTable", `{"TableName":"T","KeySchema":[{"AttributeName":"pk","KeyType":"HASH"}],"AttributeDefinitions":[{"AttributeName":"pk","AttributeType":"S"}]}`)
+
+	assert.Contains(t, string(doRequest(t, p, "DescribeContinuousBackups", `{"TableName":"T"}`).Body), `"PointInTimeRecoveryStatus":"DISABLED"`)
+	doRequest(t, p, "UpdateContinuousBackups", `{"TableName":"T","PointInTimeRecoverySpecification":{"PointInTimeRecoveryEnabled":true}}`)
+	assert.Contains(t, string(doRequest(t, p, "DescribeContinuousBackups", `{"TableName":"T"}`).Body), `"PointInTimeRecoveryStatus":"ENABLED"`)
+}

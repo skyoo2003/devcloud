@@ -41,7 +41,7 @@ For services with a persistent backend (S3, DynamoDB, Lambda, IAM/STS), yes, und
 Most apps using the core services (S3, SQS, DynamoDB, Lambda, IAM, STS) and common integration services (SNS, CloudWatch, KMS, Secrets Manager, EventBridge, CloudFormation) work with only an `endpoint_url` change. The 1,462-test boto3 suite runs green in CI on every push; what that does and does not promise is spelled out in [compatibility-policy.md](compatibility-policy.md#wire-behaviour--scoped-to-the-compatibility-suite).
 
 **What about Terraform / CDK?**
-Point the AWS provider or CDK at `http://localhost:4747` with dummy credentials. CI does not run `terraform plan`, `terraform apply`, or a CDK deploy against DevCloud, so treat every resource as untested, including common ones such as `aws_s3_bucket`. Complex IAM policies and deeply CSP-coupled resources are out of scope.
+CI applies, re-plans and destroys the resources listed in [terraform.md](terraform.md), which also shows the provider settings. Treat every other resource as untested. CI runs no CDK deploy. Complex IAM policies and deeply CSP-coupled resources are out of scope.
 
 **Does it enforce IAM policies?**
 Not by default. IAM accepts policy documents for round-trip compatibility but does not evaluate them. Policy simulation (`SimulateCustomPolicy`, `SimulatePrincipalPolicy`) unconditionally returns `allowed`. No per-request enforcement is implemented.

@@ -73,11 +73,11 @@ JSON responses **only gain fields**: no documented key is removed or repurposed.
 | `GET /devcloud/api/services` | array of `id`, `name`, `status`, `resourceCount` |
 | `GET /devcloud/api/services/{id}/resources` | array of `type`, `id`, `name` |
 | `GET /devcloud/api/logs` | array of `method`, `path`, `status`, `duration`, `timestamp`, `service`; newest first; `?limit=` honoured |
-| `GET /devcloud/api/fidelity` | object keyed by service id, each with `modelBacked` and `counts`; `?service=<id>` adds `operations` |
+| `GET /devcloud/api/fidelity` | object keyed by service id, each with `modelBacked`, `counts` and `clientVerified`; `?service=<id>` adds `operations` and `clientVerifiedOperations` |
 
 ### Fidelity tier names
 
-`hand-verified`, `auto-crud` and `unimplemented` keep the meanings given in
+`hand-verified`, `stub`, `auto-crud` and `unimplemented` keep the meanings given in
 [fidelity-manifest.md](fidelity-manifest.md). The set does not shrink, and a name is never
 reused for a different meaning.
 
@@ -131,8 +131,9 @@ Depending on any of the following will break, and breaking it is **not** a major
   faithful*: store-backed responses echoing your input plus synthesized ids and ARNs, with no
   validation, no cross-resource integrity, no pagination correctness and no business logic.
   Their shape and content may change in any release. Use them to wire an SDK up, nothing more.
-- **Hand-verified operations with no compatibility test.** Of 4,642 hand-verified operations,
-  only what the suite covers is promised. The rest are best-effort.
+- **Hand-verified operations with no compatibility test.** Only the operations marked
+  [`clientVerified`](fidelity-manifest.md#tiers) are covered by the suite, and only what it
+  asserts is promised. The rest are best-effort.
 - **Data durability.** Stores are local development stores. Several are in-memory and
   per-process; on-disk layouts under `data_dir` may change format between releases without a
   migration. Do not treat DevCloud as a database.

@@ -33,11 +33,30 @@ jobs:
       - name: Install pinned compatibility clients
         run: ./scripts/install-compat-tools.sh "$RUNNER_TEMP/devcloud-compat-tools"
 
+      - name: Download the releases that test_upgrade.py upgrades from
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for version in v1.0.0 v1.7.0; do
+            dir="$RUNNER_TEMP/old/$version"
+            gh release download "$version" -R "$GITHUB_REPOSITORY" -D "$dir" -p '*linux_amd64.tar.gz' -p CHECKSUMS
+            (cd "$dir" && sha256sum -c --ignore-missing CHECKSUMS && tar xzf ./*.tar.gz devcloud)
+          done
+
       - name: Run compatibility tests
         run: pytest test/compatibility/ -v --tb=short
         env:
           DEVCLOUD_BIN: dist/devcloud
+          DEVCLOUD_OLD_RELEASES: ${{ runner.temp }}/old
           DEVCLOUD_COMPAT_TOOLS: ${{ runner.temp }}/devcloud-compat-tools
+          DEVCLOUD_CLIENT_VERIFIED: ${{ github.workspace }}/test/compatibility/client_verified.json
+
+      - name: Check the list of operations verified with a real client
+        run: |
+          git diff --exit-code test/compatibility/client_verified.json || {
+            echo "::error::Apply the diff above to client_verified.json, then run make codegen."
+            exit 1
+          }
 
   lambda-runtime:
     runs-on: ubuntu-latest

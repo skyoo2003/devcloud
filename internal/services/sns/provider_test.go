@@ -207,3 +207,31 @@ func TestSNS_ConfirmSubscription(t *testing.T) {
 	assert.Equal(t, 200, resp.StatusCode)
 	assert.Contains(t, string(resp.Body), "SubscriptionArn")
 }
+
+func TestSubscribe_OnlyWebAndMailEndpointsNeedConfirmation(t *testing.T) {
+	p := newTestProvider(t)
+	created := handle(t, p, "Action=CreateTopic&Name=t&Tags.member.1.Key=k&Tags.member.1.Value=v")
+	require.Equal(t, 200, created.StatusCode)
+	const topic = "arn:aws:sns:us-east-1:000000000000:t"
+	assert.Contains(t, string(handle(t, p, "Action=ListTagsForResource&ResourceArn="+topic).Body), "<Key>k</Key>")
+
+	for protocol, pending := range map[string]string{"sqs": "false", "lambda": "false", "https": "true", "email": "true"} {
+		body := string(handle(t, p, "Action=Subscribe&TopicArn="+topic+"&Protocol="+protocol+"&Endpoint=e").Body)
+		_, rest, _ := strings.Cut(body, "<SubscriptionArn>")
+		arn, _, _ := strings.Cut(rest, "<")
+		attrs := string(handle(t, p, "Action=GetSubscriptionAttributes&SubscriptionArn="+arn).Body)
+		assert.Contains(t, attrs, "<key>PendingConfirmation</key><value>"+pending+"</value>", protocol)
+	}
+}
+
+func TestGetTopicAttributes_DefaultPolicyGivesWayToAStoredOne(t *testing.T) {
+	p := newTestProvider(t)
+	handle(t, p, "Action=CreateTopic&Name=t")
+	const topic = "arn:aws:sns:us-east-1:000000000000:t"
+	assert.Contains(t, string(handle(t, p, "Action=GetTopicAttributes&TopicArn="+topic).Body), "__default_policy_ID")
+
+	handle(t, p, "Action=SetTopicAttributes&TopicArn="+topic+"&AttributeName=Policy&AttributeValue=%7B%7D")
+	body := string(handle(t, p, "Action=GetTopicAttributes&TopicArn="+topic).Body)
+	assert.Contains(t, body, "<key>Policy</key><value>{}</value>")
+	assert.NotContains(t, body, "__default_policy_ID")
+}

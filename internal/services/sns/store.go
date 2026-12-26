@@ -9,6 +9,7 @@ import (
 	"errors"
 	"maps"
 	"path/filepath"
+	"slices"
 	"sync"
 	"time"
 
@@ -76,6 +77,7 @@ var migrations = []sqlite.Migration{
 	 CREATE TABLE IF NOT EXISTS sns_publish_dedup(topic_arn TEXT NOT NULL, scope TEXT NOT NULL, dedup_id TEXT NOT NULL, document_json BLOB NOT NULL, expires_at INTEGER NOT NULL, PRIMARY KEY(topic_arn,scope,dedup_id));
 	 CREATE TABLE IF NOT EXISTS sns_legacy_imports(resource TEXT NOT NULL, resource_id TEXT NOT NULL, document_json BLOB NOT NULL, status TEXT NOT NULL, PRIMARY KEY(resource,resource_id));
 	`},
+	{Version: 5, SQL: `UPDATE subscriptions SET confirmed = 1 WHERE protocol NOT IN ('http', 'https', 'email', 'email-json');`},
 }
 
 type Topic struct {
@@ -189,14 +191,16 @@ func (s *SNSStore) Subscribe(arn, topicARN, protocol, endpoint, accountID string
 	if err != nil {
 		return nil, err
 	}
+	// Only web and mail endpoints have to answer a confirmation message.
+	confirmed := !slices.Contains([]string{"http", "https", "email", "email-json"}, protocol)
 	_, err = s.store.DB().Exec(
-		`INSERT INTO subscriptions (arn, topic_arn, protocol, endpoint, account_id, confirmed, attributes) VALUES (?, ?, ?, ?, ?, 0, ?)`,
-		arn, topicARN, protocol, endpoint, accountID, string(raw),
+		`INSERT INTO subscriptions (arn, topic_arn, protocol, endpoint, account_id, confirmed, attributes) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		arn, topicARN, protocol, endpoint, accountID, confirmed, string(raw),
 	)
 	if err != nil {
 		return nil, err
 	}
-	return &Subscription{ARN: arn, TopicARN: topicARN, Protocol: protocol, Endpoint: endpoint, AccountID: accountID, Attributes: stored}, nil
+	return &Subscription{ARN: arn, TopicARN: topicARN, Protocol: protocol, Endpoint: endpoint, AccountID: accountID, Confirmed: confirmed, Attributes: stored}, nil
 }
 
 func (s *SNSStore) Unsubscribe(arn string) error {

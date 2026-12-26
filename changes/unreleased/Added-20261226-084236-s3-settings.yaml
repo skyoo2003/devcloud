@@ -1,0 +1,4 @@
+kind: Added
+body: 'S3 stores ten more bucket settings, such as lifecycle, encryption, website and public access block. It does not act on them.'
+custom:
+  Issue: 249

@@ -104,6 +104,8 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 		return p.handleUpdateTable(body)
 	case "DescribeTimeToLive":
 		return p.handleDescribeTimeToLive(body)
+	case "DescribeContinuousBackups", "UpdateContinuousBackups":
+		return p.handleContinuousBackups(body)
 	case "UpdateTimeToLive":
 		return p.handleUpdateTimeToLive(body)
 	case "TagResource":
@@ -165,9 +167,14 @@ type attributeDefinition struct {
 type gsiRequest struct {
 	IndexName  string             `json:"IndexName"`
 	KeySchema  []keySchemaElement `json:"KeySchema"`
-	Projection struct {
-		ProjectionType string `json:"ProjectionType"`
-	} `json:"Projection"`
+	Projection projection         `json:"Projection"`
+
+	ProvisionedThroughput Throughput `json:"ProvisionedThroughput"`
+}
+
+type projection struct {
+	ProjectionType   string   `json:"ProjectionType"`
+	NonKeyAttributes []string `json:"NonKeyAttributes,omitempty"`
 }
 
 type streamSpecRequest struct {
@@ -183,6 +190,23 @@ type createTableRequest struct {
 	LocalSecondaryIndexes  []gsiRequest          `json:"LocalSecondaryIndexes"`
 	BillingMode            string                `json:"BillingMode"`
 	StreamSpecification    *streamSpecRequest    `json:"StreamSpecification,omitempty"`
+	ProvisionedThroughput  Throughput            `json:"ProvisionedThroughput"`
+
+	DeletionProtectionEnabled bool  `json:"DeletionProtectionEnabled"`
+	Tags                      []tag `json:"Tags"`
+}
+
+type tag struct {
+	Key   string `json:"Key"`
+	Value string `json:"Value"`
+}
+
+func tagMap(tags []tag) map[string]string {
+	out := make(map[string]string, len(tags))
+	for _, t := range tags {
+		out[t.Key] = t.Value
+	}
+	return out
 }
 
 type streamSpecResponse struct {
@@ -199,6 +223,37 @@ type tableDescriptionResponse struct {
 	LatestStreamArn     string              `json:"LatestStreamArn,omitempty"`
 	LatestStreamLabel   string              `json:"LatestStreamLabel,omitempty"`
 	StreamSpecification *streamSpecResponse `json:"StreamSpecification,omitempty"`
+
+	AttributeDefinitions      []attributeDefinition `json:"AttributeDefinitions"`
+	BillingModeSummary        *billingModeSummary   `json:"BillingModeSummary,omitempty"`
+	ProvisionedThroughput     Throughput            `json:"ProvisionedThroughput"`
+	WarmThroughput            warmThroughput        `json:"WarmThroughput"`
+	DeletionProtectionEnabled bool                  `json:"DeletionProtectionEnabled"`
+	GlobalSecondaryIndexes    []indexDescription    `json:"GlobalSecondaryIndexes,omitempty"`
+	LocalSecondaryIndexes     []indexDescription    `json:"LocalSecondaryIndexes,omitempty"`
+}
+
+type billingModeSummary struct {
+	BillingMode string `json:"BillingMode"`
+}
+
+type warmThroughput struct {
+	ReadUnitsPerSecond  int64  `json:"ReadUnitsPerSecond"`
+	WriteUnitsPerSecond int64  `json:"WriteUnitsPerSecond"`
+	Status              string `json:"Status"`
+}
+
+// indexDescription describes a global or local index. The last three fields are
+// for global ones only.
+type indexDescription struct {
+	IndexName  string             `json:"IndexName"`
+	IndexArn   string             `json:"IndexArn"`
+	KeySchema  []keySchemaElement `json:"KeySchema"`
+	Projection projection         `json:"Projection"`
+
+	IndexStatus           string          `json:"IndexStatus,omitempty"`
+	ProvisionedThroughput *Throughput     `json:"ProvisionedThroughput,omitempty"`
+	WarmThroughput        *warmThroughput `json:"WarmThroughput,omitempty"`
 }
 
 // --- operation handlers ---
@@ -238,6 +293,9 @@ func (p *DynamoDBProvider) handleCreateTable(body []byte) (*plugin.Response, err
 		Name:        req.TableName,
 		Status:      "ACTIVE",
 		BillingMode: req.BillingMode,
+
+		Throughput:         req.ProvisionedThroughput,
+		DeletionProtection: req.DeletionProtectionEnabled,
 	}
 
 	for _, ks := range req.KeySchema {
@@ -261,6 +319,9 @@ func (p *DynamoDBProvider) handleCreateTable(body []byte) (*plugin.Response, err
 		idx := IndexDef{
 			IndexName:      g.IndexName,
 			ProjectionType: g.Projection.ProjectionType,
+
+			NonKeyAttributes: g.Projection.NonKeyAttributes,
+			Throughput:       g.ProvisionedThroughput,
 		}
 		for _, ks := range g.KeySchema {
 			idx.KeySchema = append(idx.KeySchema, KeyDef{
@@ -275,6 +336,8 @@ func (p *DynamoDBProvider) handleCreateTable(body []byte) (*plugin.Response, err
 		idx := IndexDef{
 			IndexName:      l.IndexName,
 			ProjectionType: l.Projection.ProjectionType,
+
+			NonKeyAttributes: l.Projection.NonKeyAttributes,
 		}
 		for _, ks := range l.KeySchema {
 			idx.KeySchema = append(idx.KeySchema, KeyDef{
@@ -318,8 +381,16 @@ func (p *DynamoDBProvider) handleCreateTable(body []byte) (*plugin.Response, err
 		}
 	}
 
-	schema := tableInfoToKeySchema(&info)
-	desc := buildTableDescription(info, schema)
+	created, err := p.store.GetTable(info.Name)
+	if err != nil {
+		return nil, err
+	}
+	if len(req.Tags) > 0 {
+		if err := p.store.PutTags(created.TableArn, tagMap(req.Tags)); err != nil {
+			return nil, err
+		}
+	}
+	desc := buildTableDescription(*created, tableInfoToKeySchema(created))
 	return jsonResponse(http.StatusOK, map[string]any{"TableDescription": desc})
 }
 
@@ -350,6 +421,10 @@ func (p *DynamoDBProvider) handleDeleteTable(body []byte) (*plugin.Response, err
 			return tableNotFoundError(req.TableName), nil
 		}
 		return nil, err
+	}
+
+	if info.DeletionProtection {
+		return jsonError("ValidationException", "Resource cannot be deleted as it is currently protected against deletion. Disable deletion protection first.", http.StatusBadRequest), nil
 	}
 
 	// Build the description before deleting.
@@ -881,6 +956,9 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 		TableName           string             `json:"TableName"`
 		BillingMode         string             `json:"BillingMode"`
 		StreamSpecification *streamSpecRequest `json:"StreamSpecification,omitempty"`
+
+		ProvisionedThroughput     *Throughput `json:"ProvisionedThroughput"`
+		DeletionProtectionEnabled *bool       `json:"DeletionProtectionEnabled"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
@@ -900,6 +978,14 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 	err := p.store.UpdateTable(req.TableName, func(info *TableInfo) {
 		if req.BillingMode != "" {
 			info.BillingMode = req.BillingMode
+		}
+		if info.BillingMode == billingOnDemand {
+			info.Throughput = Throughput{}
+		} else if req.ProvisionedThroughput != nil {
+			info.Throughput = *req.ProvisionedThroughput
+		}
+		if req.DeletionProtectionEnabled != nil {
+			info.DeletionProtection = *req.DeletionProtectionEnabled
 		}
 		if req.StreamSpecification == nil {
 			return
@@ -948,6 +1034,43 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 	schema := tableInfoToKeySchema(info)
 	desc := buildTableDescription(*info, schema)
 	return jsonResponse(http.StatusOK, map[string]any{"TableDescription": desc})
+}
+
+// handleContinuousBackups serves the describe and the update operation. They
+// answer alike, and only the update carries a specification.
+func (p *DynamoDBProvider) handleContinuousBackups(body []byte) (*plugin.Response, error) {
+	var req struct {
+		TableName     string `json:"TableName"`
+		Specification *struct {
+			Enabled bool `json:"PointInTimeRecoveryEnabled"`
+		} `json:"PointInTimeRecoverySpecification"`
+	}
+	if err := json.Unmarshal(body, &req); err != nil {
+		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
+	}
+	if req.Specification != nil {
+		err := p.store.UpdateTable(req.TableName, func(info *TableInfo) {
+			info.PointInTimeRecovery = req.Specification.Enabled
+		})
+		if err != nil && !errors.Is(err, ErrTableNotFound) {
+			return nil, err
+		}
+	}
+	info, err := p.store.GetTable(req.TableName)
+	if errors.Is(err, ErrTableNotFound) {
+		return jsonError("com.amazonaws.dynamodb.v20120810#TableNotFoundException", "Table not found: "+req.TableName, http.StatusBadRequest), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	recovery := map[string]any{"PointInTimeRecoveryStatus": "DISABLED"}
+	if info.PointInTimeRecovery {
+		recovery = map[string]any{"PointInTimeRecoveryStatus": "ENABLED", "RecoveryPeriodInDays": 35}
+	}
+	return jsonResponse(http.StatusOK, map[string]any{"ContinuousBackupsDescription": map[string]any{
+		"ContinuousBackupsStatus":        "ENABLED",
+		"PointInTimeRecoveryDescription": recovery,
+	}})
 }
 
 func (p *DynamoDBProvider) handleDescribeTimeToLive(body []byte) (*plugin.Response, error) {
@@ -1020,20 +1143,13 @@ func (p *DynamoDBProvider) handleUpdateTimeToLive(body []byte) (*plugin.Response
 func (p *DynamoDBProvider) handleTagResource(body []byte) (*plugin.Response, error) {
 	var req struct {
 		ResourceArn string `json:"ResourceArn"`
-		Tags        []struct {
-			Key   string `json:"Key"`
-			Value string `json:"Value"`
-		} `json:"Tags"`
+		Tags        []tag  `json:"Tags"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
 	}
 
-	tags := make(map[string]string, len(req.Tags))
-	for _, t := range req.Tags {
-		tags[t.Key] = t.Value
-	}
-	if err := p.store.PutTags(req.ResourceArn, tags); err != nil {
+	if err := p.store.PutTags(req.ResourceArn, tagMap(req.Tags)); err != nil {
 		return nil, err
 	}
 
@@ -1096,6 +1212,22 @@ func buildTableDescription(info TableInfo, keySchema []keySchemaElement) tableDe
 		TableArn:         info.TableArn,
 		KeySchema:        keySchema,
 		CreationDateTime: float64(info.CreatedAt.UnixNano()) / float64(time.Second),
+
+		AttributeDefinitions:      attributeDefinitions(info),
+		ProvisionedThroughput:     info.Throughput,
+		WarmThroughput:            warm(info, info.Throughput),
+		DeletionProtectionEnabled: info.DeletionProtection,
+	}
+	if info.BillingMode == billingOnDemand {
+		desc.BillingModeSummary = &billingModeSummary{BillingMode: billingOnDemand}
+	}
+	for _, index := range info.GlobalSecondaryIndexes {
+		d, w := describeIndex(info, index), warm(info, index.Throughput)
+		d.IndexStatus, d.ProvisionedThroughput, d.WarmThroughput = "ACTIVE", &index.Throughput, &w
+		desc.GlobalSecondaryIndexes = append(desc.GlobalSecondaryIndexes, d)
+	}
+	for _, index := range info.LocalSecondaryIndexes {
+		desc.LocalSecondaryIndexes = append(desc.LocalSecondaryIndexes, describeIndex(info, index))
 	}
 	if info.StreamSpec.Enabled {
 		desc.StreamSpecification = &streamSpecResponse{
@@ -1108,6 +1240,48 @@ func buildTableDescription(info TableInfo, keySchema []keySchemaElement) tableDe
 		desc.LatestStreamLabel = info.LatestStreamLabel
 	}
 	return desc
+}
+
+const billingOnDemand = "PAY_PER_REQUEST"
+
+// warm returns what AWS reports for a new table: the on-demand base rate, or the
+// provisioned capacity.
+func warm(info TableInfo, t Throughput) warmThroughput {
+	if info.BillingMode == billingOnDemand {
+		t = Throughput{ReadCapacityUnits: 12000, WriteCapacityUnits: 4000}
+	}
+	return warmThroughput{t.ReadCapacityUnits, t.WriteCapacityUnits, "ACTIVE"}
+}
+
+func describeIndex(info TableInfo, index IndexDef) indexDescription {
+	d := indexDescription{
+		IndexName:  index.IndexName,
+		IndexArn:   info.TableArn + "/index/" + index.IndexName,
+		Projection: projection{index.ProjectionType, index.NonKeyAttributes},
+	}
+	for _, key := range index.KeySchema {
+		d.KeySchema = append(d.KeySchema, keySchemaElement{key.Name, key.KeyType})
+	}
+	return d
+}
+
+// attributeDefinitions lists the key attributes of the table and its indexes,
+// the only ones a definition may name.
+func attributeDefinitions(info TableInfo) []attributeDefinition {
+	keys := []KeyDef{info.PartitionKey}
+	if info.SortKey != nil {
+		keys = append(keys, *info.SortKey)
+	}
+	for _, index := range slices.Concat(info.GlobalSecondaryIndexes, info.LocalSecondaryIndexes) {
+		keys = append(keys, index.KeySchema...)
+	}
+	var defs []attributeDefinition
+	for _, key := range keys {
+		if def := (attributeDefinition{key.Name, key.Type}); !slices.Contains(defs, def) {
+			defs = append(defs, def)
+		}
+	}
+	return defs
 }
 
 // tableInfoToKeySchema converts a TableInfo back into a KeySchema slice.

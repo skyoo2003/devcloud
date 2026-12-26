@@ -539,3 +539,20 @@ func xmlField(t *testing.T, body []byte, tag string) string {
 	}
 	return s[i : i+j]
 }
+
+func TestSQSProvider_CreateQueueAppliesTagsAndRedrivePolicy(t *testing.T) {
+	p := newTestSQSProvider(t)
+	const policy = `{"deadLetterTargetArn":"arn:aws:sqs:us-east-1:000000000000:dlq","maxReceiveCount":3}`
+	handleJSON(t, p, "CreateQueue", map[string]any{
+		"QueueName": "json", "Attributes": map[string]any{"RedrivePolicy": policy}, "tags": map[string]any{"k": "v"},
+	})
+	handleForm(t, p, "Action=CreateQueue&QueueName=form&Attribute.1.Name=RedrivePolicy&Attribute.1.Value="+url.QueryEscape(policy)+"&Tag.1.Key=k&Tag.1.Value=v")
+
+	for _, name := range []string{"json", "form"} {
+		q := p.store.queues[queueKey(defaultAccountID, name)]
+		require.NotNil(t, q, name)
+		assert.Equal(t, 3, q.MaxReceiveCount, name)
+		assert.Equal(t, "arn:aws:sqs:us-east-1:000000000000:dlq", q.DeadLetterTargetArn, name)
+		assert.Equal(t, map[string]string{"k": "v"}, q.tags, name)
+	}
+}

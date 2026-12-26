@@ -141,7 +141,8 @@ func (s *LogsStore) DeleteLogGroup(name, accountID string) error {
 	}
 	_, _ = s.store.DB().Exec(`DELETE FROM log_streams WHERE group_name = ? AND account_id = ?`, name, accountID)
 	_, _ = s.store.DB().Exec(`DELETE FROM log_events WHERE group_name = ? AND account_id = ?`, name, accountID)
-	return nil
+	_, err = s.store.DB().Exec(`DELETE FROM log_group_tags WHERE log_group_name = ? AND account_id = ?`, name, accountID)
+	return err
 }
 
 func (s *LogsStore) DescribeLogGroups(accountID, prefix string) ([]LogGroup, error) {

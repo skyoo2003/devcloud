@@ -249,3 +249,15 @@ func TestFilterDeliveryReusesConnections(t *testing.T) {
 	// Two deliveries can overlap, so this allows more than one connection.
 	assert.Less(t, opened.Load(), int32(10))
 }
+
+func TestCreateLogGroup_KeepsTagsUntilDeleted(t *testing.T) {
+	p := newTestProvider(t)
+	call(t, p, "Logs_20140328.CreateLogGroup", `{"logGroupName":"g","tags":{"k":"v"}}`)
+	group := parseJSON(t, call(t, p, "Logs_20140328.DescribeLogGroups", `{}`))["logGroups"].([]any)[0].(map[string]any)
+	list := `{"resourceArn":"` + group["logGroupArn"].(string) + `"}`
+	assert.Equal(t, map[string]any{"k": "v"}, parseJSON(t, call(t, p, "Logs_20140328.ListTagsForResource", list))["tags"])
+
+	call(t, p, "Logs_20140328.DeleteLogGroup", `{"logGroupName":"g"}`)
+	call(t, p, "Logs_20140328.CreateLogGroup", `{"logGroupName":"g"}`)
+	assert.Empty(t, parseJSON(t, call(t, p, "Logs_20140328.ListTagsForResource", list))["tags"])
+}

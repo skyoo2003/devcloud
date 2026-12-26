@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
 	"github.com/skyoo2003/devcloud/internal/shared"
@@ -247,10 +248,23 @@ func (p *Provider) deleteSecret(params map[string]any) (*plugin.Response, error)
 	if err != nil {
 		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
 	}
+	resp := map[string]any{"ARN": sec.ARN, "Name": sec.Name}
+	if force, _ := params["ForceDeleteWithoutRecovery"].(bool); force {
+		if err := p.store.PurgeSecret(sec.ARN); err != nil {
+			return nil, err
+		}
+		resp["DeletionDate"] = time.Now().Unix()
+		return jsonResp(http.StatusOK, resp)
+	}
 	if err := p.store.DeleteSecret(secretID); err != nil {
 		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
 	}
-	return jsonResp(http.StatusOK, map[string]any{"ARN": sec.ARN, "Name": sec.Name})
+	days, ok := params["RecoveryWindowInDays"].(float64)
+	if !ok {
+		days = 30
+	}
+	resp["DeletionDate"] = time.Now().AddDate(0, 0, int(days)).Unix()
+	return jsonResp(http.StatusOK, resp)
 }
 
 func (p *Provider) listSecrets(_ map[string]any) (*plugin.Response, error) {
@@ -286,6 +300,9 @@ func (p *Provider) describeSecret(params map[string]any) (*plugin.Response, erro
 		"KmsKeyId":        sec.KMSKeyID,
 		"CreatedDate":     sec.CreatedAt.Unix(),
 		"RotationEnabled": sec.RotationEnabled,
+	}
+	if sec.DeletedAt != nil {
+		result["DeletedDate"] = sec.DeletedAt.Unix()
 	}
 	if sec.RotationLambdaARN != "" {
 		result["RotationLambdaARN"] = sec.RotationLambdaARN
@@ -598,11 +615,11 @@ func (p *Provider) getResourcePolicy(params map[string]any) (*plugin.Response, e
 	if err != nil {
 		return smError("ResourceNotFoundException", "secret not found", http.StatusBadRequest), nil
 	}
-	return jsonResp(http.StatusOK, map[string]any{
-		"ARN":            sec.ARN,
-		"Name":           sec.Name,
-		"ResourcePolicy": sec.ResourcePolicy,
-	})
+	resp := map[string]any{"ARN": sec.ARN, "Name": sec.Name}
+	if sec.ResourcePolicy != "" {
+		resp["ResourcePolicy"] = sec.ResourcePolicy
+	}
+	return jsonResp(http.StatusOK, resp)
 }
 
 func (p *Provider) deleteResourcePolicy(params map[string]any) (*plugin.Response, error) {

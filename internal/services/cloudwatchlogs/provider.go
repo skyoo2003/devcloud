@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/skyoo2003/devcloud/internal/plugin"
+	"github.com/skyoo2003/devcloud/internal/shared"
 )
 
 const defaultAccountID = plugin.DefaultAccountID
@@ -146,7 +147,21 @@ func (p *Provider) createLogGroup(params map[string]any) (*plugin.Response, erro
 	if err := p.store.CreateLogGroup(name, defaultAccountID); err != nil {
 		return nil, err
 	}
+	if err := p.store.TagLogGroup(name, defaultAccountID, tagParams(params)); err != nil {
+		return nil, err
+	}
 	return jsonResp(http.StatusOK, map[string]any{})
+}
+
+func tagParams(params map[string]any) map[string]string {
+	raw, _ := params["tags"].(map[string]any)
+	tags := make(map[string]string, len(raw))
+	for k, v := range raw {
+		if s, ok := v.(string); ok {
+			tags[k] = s
+		}
+	}
+	return tags
 }
 
 func (p *Provider) deleteLogGroup(params map[string]any) (*plugin.Response, error) {
@@ -168,9 +183,12 @@ func (p *Provider) describeLogGroups(params map[string]any) (*plugin.Response, e
 	}
 	list := make([]map[string]any, 0, len(groups))
 	for _, g := range groups {
+		arn := fmt.Sprintf("arn:aws:logs:%s:%s:log-group:%s", shared.DefaultRegion, defaultAccountID, g.Name)
 		item := map[string]any{
 			"logGroupName": g.Name,
 			"creationTime": g.CreatedAt.UnixMilli(),
+			"arn":          arn + ":*",
+			"logGroupArn":  arn,
 		}
 		if g.RetentionDays > 0 {
 			item["retentionInDays"] = g.RetentionDays
@@ -516,14 +534,7 @@ func (p *Provider) tagResource(params map[string]any) (*plugin.Response, error) 
 	if logGroupName == "" {
 		return cwlError("InvalidParameterException", "logGroupName or resourceArn is required", http.StatusBadRequest), nil
 	}
-	tagsRaw, _ := params["tags"].(map[string]any)
-	tags := make(map[string]string, len(tagsRaw))
-	for k, v := range tagsRaw {
-		if sv, ok := v.(string); ok {
-			tags[k] = sv
-		}
-	}
-	if err := p.store.TagLogGroup(logGroupName, defaultAccountID, tags); err != nil {
+	if err := p.store.TagLogGroup(logGroupName, defaultAccountID, tagParams(params)); err != nil {
 		return nil, err
 	}
 	return jsonResp(http.StatusOK, map[string]any{})

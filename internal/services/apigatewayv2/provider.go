@@ -360,6 +360,8 @@ func (p *Provider) createAPI(params map[string]any) (*plugin.Response, error) {
 		Description:    shared.StrParam(params, "description"),
 		RouteSelection: shared.StrParamDefault(params, "routeSelectionExpression", "$request.method $request.path"),
 		APIEndpoint:    apiEndpoint,
+
+		APIKeySelection: shared.StrParamDefault(params, "apiKeySelectionExpression", "$request.header.x-api-key"),
 	}
 
 	if err := p.store.CreateAPI(a); err != nil {
@@ -1180,6 +1182,8 @@ func apiToMap(a *API, tags map[string]string) map[string]any {
 		"apiEndpoint":              a.APIEndpoint,
 		"createdDate":              a.CreatedAt.UTC().Format("2006-01-02T15:04:05Z"),
 		"tags":                     tags,
+
+		"apiKeySelectionExpression": a.APIKeySelection,
 	}
 }
 

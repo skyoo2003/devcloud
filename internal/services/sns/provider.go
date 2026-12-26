@@ -10,8 +10,11 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -154,6 +157,15 @@ func (p *Provider) ListResources(_ context.Context) ([]plugin.Resource, error) {
 
 // --- operation handlers ---
 
+// defaultDeliveryPolicy is what SNS reports for a topic without its own policy.
+const defaultDeliveryPolicy = `{"http":{"defaultHealthyRetryPolicy":{"minDelayTarget":20,"maxDelayTarget":20,"numRetries":3,"numMaxDelayRetries":0,"numNoDelayRetries":0,"numMinDelayRetries":0,"backoffFunction":"linear"},"disableSubscriptionOverrides":false,"defaultRequestPolicy":{"headerContentType":"text/plain; charset=UTF-8"}}}`
+
+// defaultTopicPolicy is the access policy SNS gives a new topic: only the owner
+// may use it.
+func defaultTopicPolicy(topic *Topic) string {
+	return fmt.Sprintf(`{"Version":"2008-10-17","Id":"__default_policy_ID","Statement":[{"Sid":"__default_statement_ID","Effect":"Allow","Principal":{"AWS":"*"},"Action":["SNS:GetTopicAttributes","SNS:SetTopicAttributes","SNS:AddPermission","SNS:RemovePermission","SNS:DeleteTopic","SNS:Subscribe","SNS:ListSubscriptionsByTopic","SNS:Publish"],"Resource":%q,"Condition":{"StringEquals":{"AWS:SourceOwner":%q}}}]}`, topic.ARN, topic.AccountID)
+}
+
 func (p *Provider) createTopic(req *http.Request) (*plugin.Response, error) {
 	name := req.FormValue("Name")
 	if name == "" {
@@ -167,6 +179,9 @@ func (p *Provider) createTopic(req *http.Request) (*plugin.Response, error) {
 	t, err := p.store.CreateTopicWithAttributes(arn, name, defaultAccountID, attrs)
 	if err != nil {
 		return canonicalSNSError(err)
+	}
+	if err := p.store.TagResource(t.ARN, requestTags(req)); err != nil {
+		return nil, err
 	}
 	type result struct {
 		TopicArn string `xml:"TopicArn"`
@@ -344,18 +359,24 @@ func (p *Provider) getTopicAttributes(req *http.Request) (*plugin.Response, erro
 		XMLName xml.Name `xml:"GetTopicAttributesResponse"`
 		Result  result   `xml:"GetTopicAttributesResult"`
 	}
-	attrs := []entry{
-		{Key: "TopicArn", Value: topic.ARN},
-		{Key: "DisplayName", Value: topic.Name},
-		{Key: "Owner", Value: topic.AccountID},
-		{Key: "Policy", Value: ""},
-		{Key: "SubscriptionsConfirmed", Value: fmt.Sprintf("%d", confirmedCount)},
-		{Key: "SubscriptionsPending", Value: fmt.Sprintf("%d", len(subs)-confirmedCount)},
-		{Key: "SubscriptionsDeleted", Value: "0"},
+	values := map[string]string{
+		"TopicArn":                topic.ARN,
+		"DisplayName":             "",
+		"Owner":                   topic.AccountID,
+		"Policy":                  defaultTopicPolicy(topic),
+		"SubscriptionsConfirmed":  strconv.Itoa(confirmedCount),
+		"SubscriptionsPending":    strconv.Itoa(len(subs) - confirmedCount),
+		"SubscriptionsDeleted":    "0",
+		"EffectiveDeliveryPolicy": defaultDeliveryPolicy,
 	}
-	// Include any custom attributes stored on the topic
 	for k, v := range topic.Attributes {
-		attrs = append(attrs, entry{Key: k, Value: v})
+		if v != "" {
+			values[k] = v
+		}
+	}
+	attrs := make([]entry, 0, len(values))
+	for _, k := range slices.Sorted(maps.Keys(values)) {
+		attrs = append(attrs, entry{Key: k, Value: values[k]})
 	}
 	return xmlResp(http.StatusOK, response{Result: result{Attributes: attrs}})
 }
@@ -426,6 +447,8 @@ func (p *Provider) getSubscriptionAttributes(req *http.Request) (*plugin.Respons
 		{Key: "Protocol", Value: sub.Protocol},
 		{Key: "Endpoint", Value: sub.Endpoint},
 		{Key: "Owner", Value: sub.AccountID},
+		{Key: "PendingConfirmation", Value: strconv.FormatBool(!sub.Confirmed)},
+		{Key: "ConfirmationWasAuthenticated", Value: strconv.FormatBool(sub.Confirmed)},
 	}
 	for k, v := range attrs {
 		entries = append(entries, entry{Key: k, Value: v})
@@ -480,21 +503,23 @@ func (p *Provider) removePermission(req *http.Request) (*plugin.Response, error)
 	return xmlResp(http.StatusOK, response{})
 }
 
+func requestTags(req *http.Request) map[string]string {
+	tags := map[string]string{}
+	for i := 1; ; i++ {
+		k := req.FormValue(fmt.Sprintf("Tags.member.%d.Key", i))
+		if k == "" {
+			return tags
+		}
+		tags[k] = req.FormValue(fmt.Sprintf("Tags.member.%d.Value", i))
+	}
+}
+
 func (p *Provider) tagResource(req *http.Request) (*plugin.Response, error) {
 	resourceARN := req.FormValue("ResourceArn")
 	if resourceARN == "" {
 		return snsError("InvalidParameter", "ResourceArn is required", http.StatusBadRequest), nil
 	}
-	tags := map[string]string{}
-	for i := 1; ; i++ {
-		k := req.FormValue(fmt.Sprintf("Tags.member.%d.Key", i))
-		v := req.FormValue(fmt.Sprintf("Tags.member.%d.Value", i))
-		if k == "" {
-			break
-		}
-		tags[k] = v
-	}
-	if err := p.store.TagResource(resourceARN, tags); err != nil {
+	if err := p.store.TagResource(resourceARN, requestTags(req)); err != nil {
 		return nil, err
 	}
 	type result struct {

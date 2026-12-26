@@ -192,8 +192,9 @@ func TestLambdaProvider_PublishVersion(t *testing.T) {
 	var listResult map[string]any
 	require.NoError(t, json.Unmarshal(listResp.Body, &listResult))
 	versions := listResult["Versions"].([]any)
-	assert.Len(t, versions, 1)
-	assert.Equal(t, "1", versions[0].(map[string]any)["Version"])
+	require.Len(t, versions, 2)
+	assert.Equal(t, "$LATEST", versions[0].(map[string]any)["Version"])
+	assert.Equal(t, "1", versions[1].(map[string]any)["Version"])
 }
 
 // --- Task 24: Aliases ---
