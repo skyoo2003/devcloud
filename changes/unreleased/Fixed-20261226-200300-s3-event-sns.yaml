@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 delivers event notifications to the SNS topics in a bucket configuration. Before, it stored the topics and sent nothing.'
+custom:
+  Issue: "0"

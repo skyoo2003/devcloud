@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 notifications match exact event names such as `s3:ObjectCreated:Put`, apply prefix and suffix filters, and fire for `DeleteObjects`. Object keys in events are URL-encoded.'
+custom:
+  Issue: "0"

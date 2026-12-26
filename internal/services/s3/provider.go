@@ -1339,8 +1339,12 @@ func (p *S3Provider) deleteObjects(_ context.Context, bucket string, req *http.R
 			result.Errors = append(result.Errors, deleteErrorXML{obj.Key, obj.VersionID, "InvalidArgument", invalidVersion})
 			continue
 		}
-		if err := p.removeObject(bucket, obj.Key); err != nil && !errors.Is(err, ErrObjectNotFound) {
+		err := p.removeObject(bucket, obj.Key)
+		if err != nil && !errors.Is(err, ErrObjectNotFound) {
 			return nil, err
+		}
+		if err == nil {
+			p.emitS3Event(context.Background(), bucket, obj.Key, 0, "ObjectRemoved:Delete")
 		}
 		result.Deleted = append(result.Deleted, deletedObjectXML(obj))
 	}

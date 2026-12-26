@@ -19389,6 +19389,7 @@ var Services = map[string]Service{
 		"DeleteObjects",
 		"GetBucketAccelerateConfiguration",
 		"GetBucketCors",
+		"GetBucketNotificationConfiguration",
 		"GetBucketPolicy",
 		"GetBucketTagging",
 		"GetBucketVersioning",
