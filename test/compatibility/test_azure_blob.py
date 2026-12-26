@@ -196,3 +196,19 @@ def test_blob_names_stay_separate(azure_blob_client):
     for name in names:
         assert container.download_blob(name).readall().decode() == "bytes of " + name
     container.delete_container()
+
+
+@pytest.mark.parametrize(
+    "container_name", ["messages-archive", "keys-backup", "secrets", "dbs", "queue"]
+)
+def test_blob_container_named_like_another_service(azure_blob_client, container_name):
+    container = azure_blob_client.create_container(container_name)
+    names = ["messages", "messages/1.txt", "x/messages"]
+    for name in names:
+        container.upload_blob(name, "bytes of " + name)
+    assert [b.name for b in container.list_blobs()] == names
+    for name in names:
+        assert container.download_blob(name).readall().decode() == "bytes of " + name
+        container.delete_blob(name)
+    assert list(container.list_blobs()) == []
+    container.delete_container()

@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Azure SDKs for Blob, Queue and Table reach their own service on one account path, also for containers and blobs with names such as `keys-backup` or `messages`.'
+custom:
+  Issue: "0"

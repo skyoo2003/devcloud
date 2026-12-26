@@ -98,7 +98,6 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 	// IdentityMiddleware is innermost so the identity is on the context before
 	// anything that reads it — the log collector above, and every plugin.
 	awsHandler := ChainMiddleware(serviceHandler,
-		BodyLimitMiddleware,
 		CORSMiddleware,
 		RequestIDMiddleware,
 		RequestLoggerMiddleware,
@@ -112,13 +111,14 @@ func New(port int, registry *plugin.Registry, adminAPI http.Handler, logCollecto
 
 	srv := &http.Server{
 		Addr: fmt.Sprintf(":%d", port),
-		Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Outermost, since hasSlashesInKey can read the body to find the service.
+		Handler: BodyLimitMiddleware(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if hasSlashesInKey(r) {
 				awsHandler.ServeHTTP(w, r)
 				return
 			}
 			mux.ServeHTTP(w, r)
-		}),
+		})),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       5 * time.Minute,
 		IdleTimeout:       120 * time.Second,

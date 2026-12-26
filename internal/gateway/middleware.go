@@ -82,10 +82,12 @@ func RequestIDMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+// maxBodySize is generous enough for S3 uploads and Lambda code zips. It is a
+// variable for the tests.
+var maxBodySize int64 = 256 << 20 // 256 MiB
+
 // BodyLimitMiddleware restricts the request body size to prevent memory exhaustion.
-// The default limit is 256 MiB, generous enough for S3 uploads and Lambda code zips.
 func BodyLimitMiddleware(next http.Handler) http.Handler {
-	const maxBodySize int64 = 256 << 20 // 256 MiB
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, maxBodySize)
 		next.ServeHTTP(w, r)

@@ -101,6 +101,31 @@ DevCloud provides local emulation for Microsoft Azure services on port 4747, cov
 | Key-Values | `DeleteKeyValue` | `DELETE /kv/{key}?label={label}` | Removes key-value entity from configuration store |
 | Key-Values | `ListKeyValues` | `GET /kv?key={filter}&label={filter}` | Lists key-values with key and label filtering support |
 
+## One account path for three services
+
+Azure gives Blob, Queue and Table Storage a host each. Here they can share the
+endpoint `http://localhost:4747/devstoreaccount1`. The official SDKs name
+themselves in the `User-Agent` header, so their requests always reach the right
+service. For other clients, DevCloud looks at the headers and the path:
+
+- `x-ms-blob-type`, `restype=container` or a blob SAS (`sr=`) means Blob.
+- An OData `Accept` or `Content-Type`, `Tables` or `{table}(...)` means Table.
+- `PUT` or `DELETE /{name}`, `/{name}?comp=metadata` and `/{name}/messages` mean
+  Queue. You can also put `/queue` before the queue name.
+- Everything else means Blob.
+
+Without an SDK, these requests fit both services:
+
+- `GET` or `DELETE /{container}/messages` reaches Queue, so a blob named exactly
+  `messages` needs a SAS or an SDK.
+- `GET /devstoreaccount1?comp=list` lists containers. Use
+  `/devstoreaccount1/queue?comp=list` for queues.
+- `DELETE /devstoreaccount1/queue/{name}` deletes a queue, not a blob in a
+  container named `queue`.
+
+Cosmos DB requests below `/devstoreaccount1` need their `type=master`
+`Authorization` header. Key Vault and App Configuration have no account path.
+
 ## Configuration
 
 In `devcloud.yaml`, Azure services are configured under `providers.azure`:

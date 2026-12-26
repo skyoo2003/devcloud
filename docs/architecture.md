@@ -24,22 +24,24 @@ API Gateway (port 4747)
   ▼
 Protocol & Provider Detector
   │
+  ├─ AWS signature (SigV4 header or presigned) -> AWS Detector, whatever the path
+  │
   ├─ GCP Detector (/storage/v1/, /v1/projects/*, Google headers)
   │   ├─ /storage/v1/*, /upload/storage/v1/*   -> Google Cloud Storage (gcs)
   │   ├─ /v1/projects/*/secrets*               -> GCP Secret Manager (gcpsecrets)
   │   └─ /v1/projects/*/topics*, subscriptions -> GCP Cloud Pub/Sub (gcppubsub)
   │
   ├─ Azure Detector (x-ms-* headers, SharedKey auth, /devstoreaccount1, /secrets, /kv)
-  │   ├─ /devstoreaccount1, blob headers       -> Azure Blob Storage (blob)
-  │   ├─ /devstoreaccount1/queue, comp=messages-> Azure Queue Storage (azurequeue)
-  │   ├─ /devstoreaccount1/Tables, OData JSON  -> Azure Table Storage (azuretable)
-  │   ├─ /dbs, x-ms-documentdb-* headers       -> Azure Cosmos DB (cosmosdb)
-  │   ├─ /secrets, /keys, vault.azure.net      -> Azure Key Vault (azurekeyvault)
-  │   └─ /kv, azconfig.io                      -> Azure App Configuration (azureappconfig)
+  │   ├─ vault.azure.net, /secrets, /keys      -> Azure Key Vault (azurekeyvault)
+  │   ├─ azconfig.io, /kv                      -> Azure App Configuration (azureappconfig)
+  │   ├─ type=... auth, /dbs                   -> Azure Cosmos DB (cosmosdb)
+  │   ├─ OData headers, Tables, name(...)      -> Azure Table Storage (azuretable)
+  │   ├─ /{queue}, /{queue}/messages           -> Azure Queue Storage (azurequeue)
+  │   └─ Default                               -> Azure Blob Storage (blob)
   │
   └─ AWS Detector
       ├─ X-Amz-Target header present           -> JSON protocol (DynamoDB, ECS, Kinesis)
-      ├─ x-www-form-urlencoded + Action=       -> Query protocol (IAM, STS, SNS, RDS, EC2)
+      ├─ form POST or GET with Action=         -> Query protocol (IAM, STS, SNS, RDS, EC2)
       ├─ SigV4 credential scope                -> REST-JSON (Lambda, ACM, API Gateway)
       └─ Default                               -> REST-XML (S3)
   │
@@ -52,6 +54,11 @@ Service Router -> Plugin Registry -> ServicePlugin.HandleRequest()
   ▼
 Storage Backend & Workload Engine -> Response Serializer -> HTTP Response
 ```
+
+The paths `/devcloud/api/` and `/devcloud/identity` belong to DevCloud even for
+signed requests, so objects below them in a bucket named `devcloud` are not
+reachable. See [Azure Services](services/azure.md#one-account-path-for-three-services)
+for how Blob, Queue and Table share an account path.
 
 ## Plugin System
 
