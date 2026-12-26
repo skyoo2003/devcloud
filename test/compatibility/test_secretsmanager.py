@@ -1,3 +1,7 @@
+import io
+import uuid
+import zipfile
+
 import pytest
 from botocore.exceptions import ClientError
 
@@ -100,17 +104,90 @@ def test_random_password_exclude_chars(secretsmanager_client):
     assert not any(c in pw for c in "!@#$%^&*()")
 
 
-def test_rotate_secret(secretsmanager_client):
+def test_rotate_secret_keeps_the_value(secretsmanager_client, lambda_client):
     secretsmanager_client.create_secret(Name="rot-secret", SecretString="initial")
+    with pytest.raises(ClientError) as exc:
+        secretsmanager_client.rotate_secret(
+            SecretId="rot-secret",
+            RotationLambdaARN="arn:aws:lambda:us-east-1:000000000000:function:missing",
+        )
+    assert exc.value.response["Error"]["Code"] == "AccessDeniedException"
+
+    code = io.BytesIO()
+    with zipfile.ZipFile(code, "w") as archive:
+        archive.writestr("index.py", "def handler(event, context): raise ValueError")
+    function = lambda_client.create_function(
+        FunctionName="failing-rotator",
+        Runtime="python3.12",
+        Role="arn:aws:iam::000000000000:role/r",
+        Handler="index.handler",
+        Code={"ZipFile": code.getvalue()},
+    )
     resp = secretsmanager_client.rotate_secret(
         SecretId="rot-secret",
-        RotationLambdaARN="arn:aws:lambda:us-east-1:000000000000:function:rotator",
+        RotationLambdaARN=function["FunctionArn"],
         RotationRules={"AutomaticallyAfterDays": 30},
     )
     assert "VersionId" in resp
     desc = secretsmanager_client.describe_secret(SecretId="rot-secret")
     assert desc["RotationEnabled"] is True
+    value = secretsmanager_client.get_secret_value(SecretId="rot-secret")
+    assert value["SecretString"] == "initial"
     secretsmanager_client.cancel_rotate_secret(SecretId="rot-secret")
+    lambda_client.delete_function(FunctionName="failing-rotator")
+
+
+def test_binary_reads_back(secretsmanager_client):
+    value = b"\x00\x01hello"
+    secretsmanager_client.create_secret(Name="bin-secret", SecretBinary=value)
+    resp = secretsmanager_client.get_secret_value(SecretId="bin-secret")
+    assert resp["SecretBinary"] == value
+    secretsmanager_client.put_secret_value(
+        SecretId="bin-secret", SecretBinary=bytes(256)
+    )
+    resp = secretsmanager_client.batch_get_secret_value(SecretIdList=["bin-secret"])
+    assert resp["SecretValues"][0]["SecretBinary"] == bytes(256)
+
+
+def test_update_secret_value(secretsmanager_client):
+    secretsmanager_client.create_secret(Name="upd-value", SecretString="old")
+    version = secretsmanager_client.update_secret(
+        SecretId="upd-value", SecretString="new"
+    )["VersionId"]
+    resp = secretsmanager_client.get_secret_value(SecretId="upd-value")
+    assert (resp["SecretString"], resp["VersionId"]) == ("new", version)
+    previous = secretsmanager_client.get_secret_value(
+        SecretId="upd-value", VersionStage="AWSPREVIOUS"
+    )
+    assert previous["SecretString"] == "old"
+
+
+def test_put_secret_value_stages_and_token(secretsmanager_client):
+    secretsmanager_client.create_secret(Name="staged", SecretString="current")
+    token = str(uuid.uuid4())
+
+    def put(value):
+        return secretsmanager_client.put_secret_value(
+            SecretId="staged",
+            SecretString=value,
+            ClientRequestToken=token,
+            VersionStages=["AWSPENDING"],
+        )
+
+    assert put("pending")["VersionStages"] == ["AWSPENDING"]
+    assert put("pending")["VersionId"] == token
+    with pytest.raises(ClientError) as exc:
+        put("other")
+    assert exc.value.response["Error"]["Code"] == "ResourceExistsException"
+
+    def get(**selector):
+        resp = secretsmanager_client.get_secret_value(SecretId="staged", **selector)
+        return resp["SecretString"]
+
+    assert get() == "current"
+    assert get(VersionStage="AWSPENDING") == get(VersionId=token) == "pending"
+    stages = secretsmanager_client.describe_secret(SecretId="staged")
+    assert ["AWSPENDING"] in stages["VersionIdsToStages"].values()
 
 
 def test_batch_get_secret_value(secretsmanager_client):
@@ -150,7 +227,7 @@ def test_validate_resource_policy(secretsmanager_client):
 
 
 def test_update_secret_version_stage(secretsmanager_client):
-    secretsmanager_client.create_secret(Name="stage-secret", SecretString="v1")
+    resp0 = secretsmanager_client.create_secret(Name="stage-secret", SecretString="v1")
     resp1 = secretsmanager_client.put_secret_value(
         SecretId="stage-secret",
         SecretString="v2",
@@ -158,6 +235,10 @@ def test_update_secret_version_stage(secretsmanager_client):
     v2_id = resp1["VersionId"]
     secretsmanager_client.update_secret_version_stage(
         SecretId="stage-secret",
-        VersionStage="AWSPREVIOUS",
-        MoveToVersionId=v2_id,
+        VersionStage="AWSCURRENT",
+        MoveToVersionId=resp0["VersionId"],
+        RemoveFromVersionId=v2_id,
     )
+    resp = secretsmanager_client.get_secret_value(SecretId="stage-secret")
+    assert resp["SecretString"] == "v1"
+    assert resp["VersionStages"] == ["AWSCURRENT"]
