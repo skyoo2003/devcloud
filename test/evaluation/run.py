@@ -1,19 +1,20 @@
 """Measure DevCloud against recorded AWS answers.
 
-Runs a fixed selection of the wire tests of the AWS Emulator Evaluation Suite
+Runs the wire tests of the AWS Emulator Evaluation Suite
 (https://github.com/aws/aws-emulator-evaluation-suite), each on a fresh server,
 and counts the steps whose answer matches the recorded one.
 
     uv run --project SUITE python test/evaluation/run.py SUITE dist/devcloud
 
-Exits 1 if a service passes fewer steps than in baseline.json. --update writes
+--shard 2/4 runs the second of four parts. --out writes the counts to a file, and
+--merge reads such files instead of running tests. A full result is compared with
+baseline.json: the script exits 1 if a service passes fewer steps. --update writes
 the new counts there and to docs/evaluation.md.
 """
 
 import argparse
-import hashlib
-import itertools
 import json
+import multiprocessing
 import os
 import re
 import socket
@@ -21,37 +22,35 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 SUITE_COMMIT = "f50b34c641b6bf6672ece25e44e6ac269475d276"
-SERVICES = (
-    "apigateway cloudformation dynamodb events iam kms lambda logs s3 "
-    "secretsmanager sns sqs stepfunctions sts"
-).split()
-TESTS_PER_SERVICE = 25
 TIMEOUT = 60  # seconds per test
-WORKERS = 16  # the tests mostly wait between retries
+POLL_LIMIT = 5  # seconds per poll; the suite allows for slow AWS resources
+FIRST_PORT = 21000  # below the range systems hand out themselves
 
 HERE = Path(__file__).parent
 BASELINE = HERE / "baseline.json"
 PAGE = HERE.parents[1] / "docs" / "evaluation.md"
-PORTS = itertools.count(21000)  # below the range systems hand out themselves
 
 
-def select(suite, service):
-    """The same tests every time, spread evenly over the service."""
-    files = (suite / "wire" / service).glob("*.json")
-    order = sorted(files, key=lambda f: hashlib.sha256(f.name.encode()).digest())
-    return order[:TESTS_PER_SERVICE]
+def start_worker(counter):
+    global port
+    with counter.get_lock():
+        port = FIRST_PORT + counter.value
+        counter.value += 1
 
 
 def run(binary, test):
-    """Return how many steps of one test passed, and how many it has."""
-    port = next(PORTS)
+    """Return the test's name, how many of its steps passed, and how many it has.
+
+    The suite runs inside the worker because loading its AWS models takes seconds.
+    """
+    from botocore.credentials import Credentials
+    from fidelity_tests_runner.wire.run import load_fixture, run_fixture
+
     with tempfile.TemporaryDirectory() as directory:
-        report = Path(directory, "report.json")
         server = subprocess.Popen(
             [binary],
             cwd=directory,
@@ -61,100 +60,137 @@ def run(binary, test):
             stderr=subprocess.DEVNULL,
         )
         try:
-            wait_for(port)
-            if server.poll() is not None:
-                raise RuntimeError(f"port {port} is in use")
-            result = subprocess.run(
-                ["fidelity-tests-runner", "run", test, "--auth", "off"]
-                + ["--endpoint", f"http://127.0.0.1:{port}", "--region", "us-east-1"]
-                + ["--timeout", str(TIMEOUT), "--report", report],
-                capture_output=True,
-                text=True,
-                timeout=TIMEOUT + 60,
+            wait_for(server)
+            result = run_fixture(
+                test,
+                load_fixture(test),
+                endpoint=f"http://127.0.0.1:{port}",
+                region="us-east-1",
+                credentials=Credentials("test", "test"),
+                budget_s=TIMEOUT,
+                poll_cap_s=POLL_LIMIT,
             )
-            if not report.exists():
-                raise RuntimeError(f"{test.name}: {result.stdout}{result.stderr}")
-            score = json.loads(report.read_text())["fixture"]["score"]
-            return score["passed"], score["total"]
         finally:
             server.kill()
             server.wait()
+    if result.outcome.replay_error:
+        raise RuntimeError(f"{test}: {result.outcome.replay_error}")
+    score = result.outcome.score
+    return f"{test.parent.name}/{test.stem}", score["passed"], score["total"]
 
 
-def wait_for(port):
-    for _ in range(100):
+def wait_for(server):
+    for _ in range(300):
+        if server.poll() is not None:
+            raise RuntimeError(f"DevCloud did not start on port {port}")
         try:
             socket.create_connection(("127.0.0.1", port), 1).close()
             return
         except OSError:
-            time.sleep(0.1)
+            time.sleep(0.05)
     raise RuntimeError("DevCloud did not start")
 
 
-def totals(tests):
-    return sum(p for p, _ in tests.values()), sum(t for _, t in tests.values())
-
-
-def table(results):
-    rows = ["| Service | Steps that match AWS | Share |", "|---|---|---|"]
-    counts = {service: totals(tests) for service, tests in results.items()}
-    everything = tuple(map(sum, zip(*counts.values())))
-    for service, (passed, total) in [*counts.items(), ("**all**", everything)]:
-        rows.append(f"| {service} | {passed:,} of {total:,} | {passed / total:.0%} |")
-    return "\n".join(rows)
-
-
-def write_page(results):
-    marker = re.compile(r"(<!-- results -->\n).*(\n<!-- /results -->)", re.S)
-    PAGE.write_text(marker.sub(rf"\1{table(results)}\2", PAGE.read_text()))
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", type=Path)
-    parser.add_argument("binary", type=Path)
-    parser.add_argument("--update", action="store_true")
-    args = parser.parse_args()
-
+def measure(suite, binary, shard, only):
     commit = subprocess.run(
-        ["git", "-C", args.suite, "rev-parse", "HEAD"], capture_output=True, text=True
+        ["git", "-C", suite, "rev-parse", "HEAD"], capture_output=True, text=True
     ).stdout.strip()
     if commit != SUITE_COMMIT:
         sys.exit(f"suite is at {commit}, expected {SUITE_COMMIT}")
 
-    binary = args.binary.resolve()
-    jobs = [(s, test) for s in SERVICES for test in select(args.suite.resolve(), s)]
-    with ThreadPoolExecutor(WORKERS) as executor:
-        scores = executor.map(lambda job: run(binary, job[1]), jobs)
-        results = defaultdict(dict)
-        for (service, test), score in zip(jobs, scores):
-            results[service][test.stem] = score
-    print(table(results))
+    index, count = map(int, shard.split("/"))
+    tests = sorted(suite.resolve().glob(f"wire/{only}/*.json"))[index - 1 :: count]
+    workers = 4 * os.cpu_count()  # the tests mostly wait between retries
+    counter = multiprocessing.Value("i", 0)
+    results = {}
+    with ProcessPoolExecutor(
+        workers, initializer=start_worker, initargs=(counter,)
+    ) as executor:
+        futures = [executor.submit(run, binary.resolve(), test) for test in tests]
+        for done, future in enumerate(futures, 1):
+            name, passed, total = future.result()
+            results[name] = [passed, total]
+            if done % 500 == 0:
+                print(f"{done} of {len(tests)} tests", flush=True)
+    return results
 
-    if args.update:
-        lines = [
-            f"{json.dumps(service)}: {{\n"
-            + ",\n".join(
-                f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in tests.items()
+
+def by_service(results):
+    """Passed and total steps per service."""
+    counts = {}
+    for name, (passed, total) in sorted(results.items()):
+        before = counts.get(name.split("/")[0], (0, 0))
+        counts[name.split("/")[0]] = (before[0] + passed, before[1] + total)
+    return counts
+
+
+def table(counts):
+    everything = tuple(map(sum, zip(*counts.values())))
+    rows = ["| Service | Steps that match AWS | Share |", "|---|---|---|"]
+    for service, (passed, total) in [("**all**", everything), *counts.items()]:
+        rows.append(f"| {service} | {passed:,} of {total:,} | {passed / total:.0%} |")
+    return "\n".join(rows)
+
+
+def update(results):
+    # Tests that pass no step are left out: they are two thirds of the file.
+    baseline = {
+        "steps": {
+            service: total for service, (_, total) in by_service(results).items()
+        },
+        "passed": {
+            name: passed for name, (passed, _) in sorted(results.items()) if passed
+        },
+    }
+    BASELINE.write_text(json.dumps(baseline, indent=0) + "\n")
+    marker = re.compile(r"(<!-- results -->\n).*(\n<!-- /results -->)", re.S)
+    rows = table(by_service(results))
+    PAGE.write_text(marker.sub(rf"\1{rows}\2", PAGE.read_text()))
+
+
+def compare(results):
+    """Print what changed since the baseline; return whether a service got worse."""
+    before = json.loads(BASELINE.read_text())["passed"]
+    changes = {}
+    for name, (passed, _) in results.items():
+        if passed != before.get(name, 0):
+            line = f"  {name}: {before.get(name, 0)} -> {passed}"
+            total, lines = changes.get(name.split("/")[0], (0, []))
+            changes[name.split("/")[0]] = (
+                total + passed - before.get(name, 0),
+                [*lines, line],
             )
-            + "\n}"
-            for service, tests in results.items()
-        ]
-        BASELINE.write_text("{\n" + ",\n".join(lines) + "\n}\n")
-        write_page(results)
-        return
+    for service, (change, lines) in sorted(changes.items()):
+        print(f"\n{service}: {change:+d} steps", *lines, sep="\n")
+    return any(change < 0 for change, _ in changes.values())
 
-    fell = False
-    for service, before in json.loads(BASELINE.read_text()).items():
-        after = results[service]
-        change = totals(after)[0] - totals(before)[0]
-        if change:
-            print(f"\n{service}: {change:+d} steps")
-            for name, (passed, total) in before.items():
-                if after[name][0] != passed:
-                    print(f"  {name}: {passed} -> {after[name][0]} of {total}")
-        fell |= change < 0
-    if fell:
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suite", type=Path, nargs="?")
+    parser.add_argument("binary", type=Path, nargs="?")
+    parser.add_argument("--shard", default="1/1")
+    parser.add_argument("--only", default="*", help="one service; skips the baseline")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--merge", type=Path, nargs="+")
+    parser.add_argument("--update", action="store_true")
+    args = parser.parse_args()
+
+    if args.merge:
+        results = {}
+        for path in args.merge:
+            results |= json.loads(path.read_text())
+    else:
+        results = measure(args.suite, args.binary, args.shard, args.only)
+    if args.out:
+        args.out.write_text(json.dumps(results))
+        return
+    print(table(by_service(results)))
+    if args.only != "*":
+        return
+    if args.update:
+        update(results)
+    elif compare(results):
         sys.exit("\nA service matches AWS in fewer steps than before.")
 
 

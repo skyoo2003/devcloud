@@ -64,7 +64,10 @@ jobs:
 
   evaluation:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/checkout@v6
@@ -84,5 +87,23 @@ jobs:
         run: |
           pip install uv
           uv sync --project suite --frozen
-      - name: Compare DevCloud with AWS
-        run: uv run --project suite --frozen python test/evaluation/run.py suite dist/devcloud
+      - name: Replay the recorded AWS requests
+        run: >
+          uv run --project suite --frozen python test/evaluation/run.py suite dist/devcloud
+          --shard ${{ matrix.shard }}/4 --out counts-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: evaluation-${{ matrix.shard }}
+          path: counts-${{ matrix.shard }}.json
+
+  evaluation-result:
+    needs: evaluation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: evaluation-*
+          merge-multiple: true
+      - name: Compare with the baseline
+        run: python3 test/evaluation/run.py --merge counts-*.json
