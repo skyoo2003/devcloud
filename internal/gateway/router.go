@@ -57,8 +57,12 @@ func (sr *ServiceRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if v == http.ErrAbortHandler {
 				panic(v)
 			}
+			service := ""
+			if p != nil {
+				service = p.ServiceID()
+			}
 			slog.Error("panic", "error", fmt.Sprint(v), "method", r.Method, "path", r.URL.Path,
-				"service", serviceID, "stack", string(debug.Stack()))
+				"service", service, "stack", string(debug.Stack()))
 			writeInternalError(w, p, protocol, fmt.Sprint(v))
 		}
 	}()
