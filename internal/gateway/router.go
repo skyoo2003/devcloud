@@ -166,8 +166,9 @@ func (sr *ServiceRouter) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	// Write response headers from the plugin.
 	for k, v := range resp.Headers {
-		if strings.HasPrefix(strings.ToLower(k), "x-ms-") {
-			w.Header()[strings.ToLower(k)] = []string{v}
+		// Clients read metadata names from these headers, in the case they get.
+		if name := strings.ToLower(k); strings.HasPrefix(name, "x-ms-") || strings.HasPrefix(name, "x-amz-meta-") {
+			w.Header()[name] = []string{v}
 		} else {
 			w.Header().Set(k, v)
 		}

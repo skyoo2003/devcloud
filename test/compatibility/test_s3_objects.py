@@ -124,3 +124,62 @@ def test_range_and_conditional_requests(s3_client):
     assert code("put_object", Key=key, IfNoneMatch=etag) == "InvalidArgument"
     assert s3_client.get_object(Bucket=bucket, Key=key)["Body"].read() == b"0123456789"
     s3_client.put_object(Bucket=bucket, Key=key, Body=b"new", IfMatch=etag)
+
+
+HEADERS = {
+    "CacheControl": "max-age=60",
+    "ContentDisposition": 'attachment; filename="a.txt"',
+    "ContentEncoding": "gzip",
+    "ContentLanguage": "ko",
+    "ContentType": "text/plain",
+    "Metadata": {"owner-name": "kim", "empty": ""},
+}
+
+
+def kept(response):
+    return {name: response.get(name) for name in HEADERS}
+
+
+def test_object_headers_are_returned(s3_client, tmp_path):
+    bucket = "headers-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="put", Body=b"x", **HEADERS)
+    assert kept(s3_client.head_object(Bucket=bucket, Key="put")) == HEADERS
+    assert kept(s3_client.get_object(Bucket=bucket, Key="put")) == HEADERS
+
+    # Above 8 MiB boto3 uploads in parts.
+    source = tmp_path / "source"
+    source.write_bytes(os.urandom(9 * 1024 * 1024))
+    s3_client.upload_file(str(source), bucket, "parts", ExtraArgs=HEADERS)
+    assert kept(s3_client.head_object(Bucket=bucket, Key="parts")) == HEADERS
+
+    s3_client.put_object(Bucket=bucket, Key="put", Body=b"y")
+    assert s3_client.head_object(Bucket=bucket, Key="put")["Metadata"] == {}
+
+
+def test_copy_object_metadata_directive(s3_client):
+    bucket = "copy-headers-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(
+        Bucket=bucket, Key="a", Body=b"x", WebsiteRedirectLocation="/b", **HEADERS
+    )
+    source = {"Bucket": bucket, "Key": "a"}
+    s3_client.copy_object(
+        Bucket=bucket, Key="copy", CopySource=source, Metadata={"ignored": "1"}
+    )
+    copy = s3_client.head_object(Bucket=bucket, Key="copy")
+    assert kept(copy) == HEADERS
+    assert "WebsiteRedirectLocation" not in copy
+
+    s3_client.copy_object(
+        Bucket=bucket,
+        Key="a",
+        CopySource=source,
+        MetadataDirective="REPLACE",
+        ContentType="text/csv",
+        Metadata={"new": "1"},
+    )
+    replaced = s3_client.head_object(Bucket=bucket, Key="a")
+    assert replaced["Metadata"] == {"new": "1"}
+    assert replaced["ContentType"] == "text/csv"
+    assert "CacheControl" not in replaced
