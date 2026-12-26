@@ -1,4 +1,0 @@
-kind: Added
-body: '`docs/evaluation.md` publishes how many steps of the AWS Emulator Evaluation Suite match AWS, per service. CI fails when a service matches fewer.'
-custom:
-  Issue: 250

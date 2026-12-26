@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'SNS topics, SQS queues, log groups, S3 buckets and DynamoDB tables keep the tags given at creation. SQS also applies a RedrivePolicy given there.'
-custom:
-  Issue: 249

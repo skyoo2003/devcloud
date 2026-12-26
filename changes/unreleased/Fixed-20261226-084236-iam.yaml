@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'IAM returns the paths, tags, descriptions and session durations it was given, and URL-encodes policy documents as AWS does. A new policy starts at version v1.'
-custom:
-  Issue: 249

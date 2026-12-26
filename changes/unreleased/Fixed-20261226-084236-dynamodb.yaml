@@ -1,4 +1,0 @@
-kind: Fixed
-body: 'DynamoDB DescribeTable returns attributes, capacity, billing mode and indexes. Deletion protection and point-in-time recovery settings are kept, and a protected table cannot be deleted.'
-custom:
-  Issue: 249
