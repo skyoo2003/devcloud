@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'CloudWatch Logs refuses events and reads for a missing log stream, and a group or stream that already exists. Before, it answered with success.'
 custom:
-  Issue: "0"
+  Issue: "263"
