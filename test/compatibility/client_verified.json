@@ -1182,6 +1182,7 @@
     "CreateDocument",
     "DeleteDocument",
     "DeleteParameter",
+    "DeleteParameters",
     "DescribeDocument",
     "DescribeParameters",
     "GetDocument",

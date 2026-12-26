@@ -7,6 +7,8 @@ import (
 	"database/sql"
 	"errors"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,6 +18,7 @@ import (
 var (
 	ErrParameterNotFound = errors.New("parameter not found")
 	ErrParameterExists   = errors.New("parameter already exists")
+	ErrVersionNotFound   = errors.New("parameter version not found")
 	ErrDocumentNotFound  = errors.New("document not found")
 	ErrDocumentExists    = errors.New("document already exists")
 )
@@ -73,6 +76,19 @@ var migrations = []sqlite.Migration{
 			PRIMARY KEY (name, account_id, version)
 		);
 	`},
+	// Up to v1.8.0 the history outlived its parameter, and a parameter created
+	// again kept the old values in it. Drop what belongs to no parameter, and
+	// make the entry of each present version equal to the parameter.
+	{Version: 3, SQL: `
+		DELETE FROM parameter_history WHERE NOT EXISTS (
+			SELECT 1 FROM parameters p
+			WHERE p.name = parameter_history.name AND p.account_id = parameter_history.account_id
+			  AND p.version >= parameter_history.version);
+		INSERT INTO parameter_history (name, account_id, version, value, type, description, last_modified, labels)
+		SELECT name, account_id, version, value, type, description, last_modified, '' FROM parameters WHERE true
+		ON CONFLICT (name, account_id, version) DO UPDATE SET
+			value = excluded.value, type = excluded.type, description = excluded.description, last_modified = excluded.last_modified;
+	`},
 }
 
 type Parameter struct {
@@ -124,49 +140,100 @@ func NewSSMStore(dataDir string) (*SSMStore, error) {
 func (s *SSMStore) Close() error { return s.store.Close() }
 
 // PutParameter creates or overwrites a parameter. overwrite=false returns ErrParameterExists if it exists.
-func (s *SSMStore) PutParameter(name, accountID, paramType, value, description string, overwrite bool) (*Parameter, error) {
-	now := time.Now().Unix()
-	existing, err := s.GetParameter(name, accountID)
-	if err == nil {
-		// Parameter exists.
-		if !overwrite {
-			return nil, ErrParameterExists
-		}
-		newVersion := existing.Version + 1
-		_, err = s.store.DB().Exec(
-			`UPDATE parameters SET type = ?, value = ?, description = ?, version = ?, last_modified = ? WHERE name = ? AND account_id = ?`,
-			paramType, value, description, newVersion, now, name, accountID,
-		)
-		if err != nil {
+// An overwrite keeps the type when paramType is empty, and the description when
+// it is nil.
+func (s *SSMStore) PutParameter(name, accountID, paramType, value string, description *string, overwrite bool) (*Parameter, error) {
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	p, err := getParameter(tx, name, accountID)
+	switch {
+	case errors.Is(err, ErrParameterNotFound):
+		// Earlier releases left the history and tags of a deleted parameter.
+		if err := forget(tx, name, accountID); err != nil {
 			return nil, err
 		}
-		param := &Parameter{Name: name, AccountID: accountID, Type: paramType, Value: value, Description: description, Version: newVersion, LastModified: time.Unix(now, 0)}
-		_ = s.insertHistory(param)
-		return param, nil
+		p = &Parameter{Name: name, AccountID: accountID, Type: "String"}
+	case err != nil:
+		return nil, err
+	case !overwrite:
+		return nil, ErrParameterExists
 	}
-	// Create new.
-	_, err = s.store.DB().Exec(
-		`INSERT INTO parameters (name, account_id, type, value, description, version, last_modified) VALUES (?, ?, ?, ?, ?, 1, ?)`,
-		name, accountID, paramType, value, description, now,
+	if paramType != "" {
+		p.Type = paramType
+	}
+	if description != nil {
+		p.Description = *description
+	}
+	p.Value = value
+	p.Version++
+	p.LastModified = time.Unix(time.Now().Unix(), 0)
+	_, err = tx.Exec(
+		`INSERT INTO parameters (name, account_id, type, value, description, version, last_modified) VALUES (?, ?, ?, ?, ?, ?, ?)
+		 ON CONFLICT (name, account_id) DO UPDATE SET type = excluded.type, value = excluded.value,
+			description = excluded.description, version = excluded.version, last_modified = excluded.last_modified`,
+		name, accountID, p.Type, p.Value, p.Description, p.Version, p.LastModified.Unix(),
 	)
 	if err != nil {
 		return nil, err
 	}
-	param := &Parameter{Name: name, AccountID: accountID, Type: paramType, Value: value, Description: description, Version: 1, LastModified: time.Unix(now, 0)}
-	_ = s.insertHistory(param)
-	return param, nil
+	_, err = tx.Exec(
+		`INSERT INTO parameter_history (name, account_id, version, value, type, description, last_modified, labels) VALUES (?, ?, ?, ?, ?, ?, ?, '')`,
+		name, accountID, p.Version, p.Value, p.Type, p.Description, p.LastModified.Unix(),
+	)
+	if err != nil {
+		return nil, err
+	}
+	return p, tx.Commit()
 }
 
-func (s *SSMStore) insertHistory(p *Parameter) error {
-	_, err := s.store.DB().Exec(
-		`INSERT OR IGNORE INTO parameter_history (name, account_id, version, value, type, description, last_modified, labels) VALUES (?, ?, ?, ?, ?, ?, ?, '')`,
-		p.Name, p.AccountID, p.Version, p.Value, p.Type, p.Description, p.LastModified.Unix(),
+// forget deletes the history and tags of a parameter. Tags carry no resource
+// type, so those of a document with the same name stay.
+func forget(tx *sql.Tx, name, accountID string) error {
+	if _, err := tx.Exec(`DELETE FROM parameter_history WHERE name = ? AND account_id = ?`, name, accountID); err != nil {
+		return err
+	}
+	_, err := tx.Exec(
+		`DELETE FROM parameter_tags WHERE name = ? AND account_id = ?
+		 AND NOT EXISTS (SELECT 1 FROM documents d WHERE d.name = parameter_tags.name AND d.account_id = parameter_tags.account_id)`,
+		name, accountID,
 	)
 	return err
 }
 
 func (s *SSMStore) GetParameter(name, accountID string) (*Parameter, error) {
-	row := s.store.DB().QueryRow(
+	return getParameter(s.store.DB(), name, accountID)
+}
+
+// FindParameter also accepts a name with a selector, name:version or
+// name:label, and returns the selector as ":version" or ":label".
+func (s *SSMStore) FindParameter(reference, accountID string) (*Parameter, string, error) {
+	name, selector, ok := strings.Cut(reference, ":")
+	p, err := s.GetParameter(name, accountID)
+	if err != nil || !ok {
+		return p, "", err
+	}
+	history, err := s.GetParameterHistory(name, accountID)
+	if err != nil {
+		return nil, "", err
+	}
+	for _, h := range slices.Backward(history) {
+		if strconv.Itoa(h.Version) == selector || slices.Contains(h.Labels, selector) {
+			return &Parameter{
+				Name: h.Name, AccountID: h.AccountID, Type: h.Type, Value: h.Value,
+				Description: h.Description, Version: h.Version, LastModified: h.LastModified,
+			}, ":" + selector, nil
+		}
+	}
+	return nil, "", ErrVersionNotFound
+}
+
+func getParameter(q interface {
+	QueryRow(query string, args ...any) *sql.Row
+}, name, accountID string) (*Parameter, error) {
+	row := q.QueryRow(
 		`SELECT name, account_id, type, value, description, version, last_modified FROM parameters WHERE name = ? AND account_id = ?`,
 		name, accountID,
 	)
@@ -186,25 +253,11 @@ func scanParameter(row *sql.Row) (*Parameter, error) {
 	return &p, nil
 }
 
-func (s *SSMStore) GetParameters(names []string, accountID string) ([]Parameter, []string) {
-	var found []Parameter
-	var invalid []string
-	for _, name := range names {
-		p, err := s.GetParameter(name, accountID)
-		if err != nil {
-			invalid = append(invalid, name)
-		} else {
-			found = append(found, *p)
-		}
-	}
-	return found, invalid
-}
-
 func (s *SSMStore) GetParametersByPath(path, accountID string, recursive bool) ([]Parameter, error) {
-	pattern := path + "%"
+	prefix := strings.TrimSuffix(path, "/") + "/"
 	rows, err := s.store.DB().Query(
-		`SELECT name, account_id, type, value, description, version, last_modified FROM parameters WHERE account_id = ? AND name LIKE ? ORDER BY name`,
-		accountID, pattern,
+		`SELECT name, account_id, type, value, description, version, last_modified FROM parameters WHERE account_id = ? AND substr(name, 1, length(?)) = ? ORDER BY name`,
+		accountID, prefix, prefix,
 	)
 	if err != nil {
 		return nil, err
@@ -219,11 +272,8 @@ func (s *SSMStore) GetParametersByPath(path, accountID string, recursive bool) (
 		}
 		p.LastModified = time.Unix(lastModified, 0)
 		// For non-recursive, filter out deeper-nested names.
-		if !recursive {
-			suffix := strings.TrimPrefix(p.Name, path)
-			if strings.Contains(strings.TrimPrefix(suffix, "/"), "/") {
-				continue
-			}
+		if !recursive && strings.Contains(p.Name[len(prefix):], "/") {
+			continue
 		}
 		params = append(params, p)
 	}
@@ -231,7 +281,12 @@ func (s *SSMStore) GetParametersByPath(path, accountID string, recursive bool) (
 }
 
 func (s *SSMStore) DeleteParameter(name, accountID string) error {
-	res, err := s.store.DB().Exec(`DELETE FROM parameters WHERE name = ? AND account_id = ?`, name, accountID)
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	res, err := tx.Exec(`DELETE FROM parameters WHERE name = ? AND account_id = ?`, name, accountID)
 	if err != nil {
 		return err
 	}
@@ -239,7 +294,10 @@ func (s *SSMStore) DeleteParameter(name, accountID string) error {
 	if n == 0 {
 		return ErrParameterNotFound
 	}
-	return nil
+	if err := forget(tx, name, accountID); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
 type Tag struct {
@@ -333,41 +391,34 @@ func (s *SSMStore) GetParameterHistory(name, accountID string) ([]ParameterHisto
 	return history, rows.Err()
 }
 
-// LabelParameterVersion adds labels to a specific version of a parameter.
+// LabelParameterVersion moves labels to a version of a parameter. A label is on
+// one version at a time.
 func (s *SSMStore) LabelParameterVersion(name, accountID string, version int, labels []string) error {
-	var existing string
-	row := s.store.DB().QueryRow(
-		`SELECT labels FROM parameter_history WHERE name = ? AND account_id = ? AND version = ?`,
-		name, accountID, version,
-	)
-	if err := row.Scan(&existing); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return ErrParameterNotFound
-		}
+	history, err := s.GetParameterHistory(name, accountID)
+	if err != nil {
 		return err
 	}
-	var allLabels []string
-	if existing != "" {
-		allLabels = strings.Split(existing, ",")
+	if !slices.ContainsFunc(history, func(h ParameterHistory) bool { return h.Version == version }) {
+		return ErrVersionNotFound
 	}
-	for _, l := range labels {
-		found := false
-		for _, el := range allLabels {
-			if el == l {
-				found = true
-				break
-			}
+	tx, err := s.store.DB().Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback() //nolint:errcheck
+	for _, h := range history {
+		kept := slices.DeleteFunc(h.Labels, func(l string) bool { return slices.Contains(labels, l) })
+		if h.Version == version {
+			kept = append(kept, labels...)
 		}
-		if !found {
-			allLabels = append(allLabels, l)
+		if _, err := tx.Exec(
+			`UPDATE parameter_history SET labels = ? WHERE name = ? AND account_id = ? AND version = ?`,
+			strings.Join(kept, ","), name, accountID, h.Version,
+		); err != nil {
+			return err
 		}
 	}
-	newLabels := strings.Join(allLabels, ",")
-	_, err := s.store.DB().Exec(
-		`UPDATE parameter_history SET labels = ? WHERE name = ? AND account_id = ? AND version = ?`,
-		newLabels, name, accountID, version,
-	)
-	return err
+	return tx.Commit()
 }
 
 // Document operations
