@@ -42,7 +42,7 @@ type FidelityServiceData struct {
 type FidelityOpData struct {
 	Name string
 	// TierConst is the suffix of the generated Tier constant: HandVerified,
-	// FixedResponse, AutoCRUD or Unimplemented.
+	// Stub, AutoCRUD or Unimplemented.
 	TierConst string
 }
 
@@ -133,7 +133,7 @@ func BuildFidelityData(
 		var verified []string
 		ops := make([]FidelityOpData, 0, len(names))
 		for _, name := range names {
-			tier := tierFor(name, hand, provider.FixedOperations, served)
+			tier := tierFor(name, hand, provider.StubOperations, served)
 			ops = append(ops, FidelityOpData{Name: name, TierConst: tier})
 			if tier == "HandVerified" && slices.Contains(clientCalls[serviceID], name) {
 				verified = append(verified, name)
@@ -157,10 +157,10 @@ func BuildFidelityData(
 // an engine-wired provider, and is empty for a provider the engine never
 // reaches — so an unwired service can only produce hand-verified or
 // unimplemented, never auto-crud.
-func tierFor(op string, hand, fixed, served map[string]bool) string {
+func tierFor(op string, hand, stubs, served map[string]bool) string {
 	switch {
-	case hand[op] && fixed[op]:
-		return "FixedResponse"
+	case hand[op] && stubs[op]:
+		return "Stub"
 	case hand[op]:
 		return "HandVerified"
 	case served[op]:

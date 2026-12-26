@@ -14,7 +14,7 @@ totals are published in [coverage.md](coverage.md).
 | Tier | Meaning | Trust it for |
 |------|---------|--------------|
 | `hand-verified` | The service's provider implements the operation explicitly. | Behaviour, not just shape. Covered by the boto3 suite where tests exist. |
-| `fixed-response` | The service's provider returns the same answer to every request. It reads neither the input nor stored state. | Calls whose answer your app ignores. A `Put` or `Delete` changes nothing. |
+| `stub` | The service's provider answers with a constant or a copy of the input. It stores nothing and looks nothing up. | Calls whose answer and effect your app ignores. A `Create` creates nothing. |
 | `auto-crud` | Served by the [generic CRUD engine](crud-engine.md): store-backed, plausible responses with no validation, business logic, or cross-resource integrity. | Wiring your SDK up and round-tripping create -> get -> list -> delete. Nothing else. |
 | `unimplemented` | Not served: the call fails instead of inventing a success. | Knowing early that DevCloud will not serve this call. |
 
@@ -91,12 +91,13 @@ unimplemented operation reaches its provider and is refused.
 | Operation universe | `api/models/*.json`, including resource-attached operations | every known operation |
 | `auto-crud` | the generated [CRUD registry](crud-engine.md) | engine-servable operations |
 | `hand-verified` | the case literals of each provider's `HandleRequest` dispatch | implemented operations |
-| `fixed-response` | the same case clauses, when they use no variable from outside the clause | operations that ignore the request |
+| `stub` | the same case clauses, when neither they nor what they call use the provider's state | operations without effect |
 | `clientVerified` | [`client_verified.json`](../test/compatibility/client_verified.json), written by the compatibility suite | operations called with boto3 |
 
-The `fixed-response` scan reports an operation only when the source leaves no
-doubt, so some fixed answers are still filed as `hand-verified`: for example an
-operation that only echoes its input, and any in the providers below.
+The `stub` scan reports an operation only when the source leaves no doubt, and it
+does not cover the providers below. Operations that need no state to do their work,
+such as `TestEventPattern` or `AssumeRole`, are listed in `statelessOps`
+(`internal/codegen/scan_stubs.go`) and stay `hand-verified`.
 
 Three providers (`s3`, `lambda`, `bedrock`) route on method and path rather than
 an operation name, so they declare their operations explicitly in `pathRoutedOps`
@@ -125,8 +126,8 @@ whole package would file both as operations.
 - **`hand-verified` means "the provider dispatches this operation"**, not "this
   matches AWS byte for byte". Depth varies; `make test-compat` is the stronger
   signal for the services it covers.
-- **A tier share needs its denominator named.** `hand-verified` is 26.7% of the
-  operations inside the [serving target](coverage.md#the-target) and 16.8% of
+- **A tier share needs its denominator named.** `hand-verified` is 24.9% of the
+  operations inside the [serving target](coverage.md#the-target) and 15.6% of
   every operation DevCloud knows about, because the second figure includes the
   long tail that is registered for routing alone. Both are published in
   [coverage.md](coverage.md), and neither is the share "of DevCloud".

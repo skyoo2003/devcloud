@@ -317,7 +317,7 @@ func TestPublishedOperationTiersMatchTheManifest(t *testing.T) {
 
 	for _, tier := range []fidelity.Tier{
 		fidelity.TierHandVerified,
-		fidelity.TierFixedResponse,
+		fidelity.TierStub,
 		fidelity.TierAutoCRUD,
 		fidelity.TierUnimplemented,
 	} {

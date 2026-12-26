@@ -139,7 +139,7 @@ func publishedFigureEdits(f figures, servingTarget int) []figureEdit {
 			figures: []figureValue{{"Compatibility-tested", f.compatTested}}},
 
 		tierEdit(fidelity.TierHandVerified),
-		tierEdit(fidelity.TierFixedResponse),
+		tierEdit(fidelity.TierStub),
 		tierEdit(fidelity.TierAutoCRUD),
 		tierEdit(fidelity.TierUnimplemented),
 		{path: coverage, pattern: tierRowPattern("clientVerified"), render: separatedFigure,

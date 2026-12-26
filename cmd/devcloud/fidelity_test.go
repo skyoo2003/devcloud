@@ -13,7 +13,7 @@ import (
 // validTiers is the closed set of fidelity tiers. See docs/fidelity-manifest.md.
 var validTiers = map[fidelity.Tier]bool{
 	fidelity.TierHandVerified:  true,
-	fidelity.TierFixedResponse: true,
+	fidelity.TierStub:          true,
 	fidelity.TierAutoCRUD:      true,
 	fidelity.TierUnimplemented: true,
 }

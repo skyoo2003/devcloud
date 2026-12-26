@@ -17,9 +17,9 @@ type Tier string
 const (
 	// TierHandVerified is implemented by the service's provider. Highest fidelity.
 	TierHandVerified Tier = "hand-verified"
-	// TierFixedResponse is answered by the service's provider with the same
-	// result for every request: it reads neither the input nor stored state.
-	TierFixedResponse Tier = "fixed-response"
+	// TierStub is answered by the service's provider without using stored state:
+	// a constant, or a copy of the input. The call succeeds and has no effect.
+	TierStub Tier = "stub"
 	// TierAutoCRUD is served by the generic CRUD engine with plausible,
 	// store-backed responses: no validation, no business logic.
 	TierAutoCRUD Tier = "auto-crud"

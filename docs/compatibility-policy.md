@@ -77,7 +77,7 @@ JSON responses **only gain fields**: no documented key is removed or repurposed.
 
 ### Fidelity tier names
 
-`hand-verified`, `fixed-response`, `auto-crud` and `unimplemented` keep the meanings given in
+`hand-verified`, `stub`, `auto-crud` and `unimplemented` keep the meanings given in
 [fidelity-manifest.md](fidelity-manifest.md). The set does not shrink, and a name is never
 reused for a different meaning.
 

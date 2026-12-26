@@ -17,17 +17,17 @@ denominators, because [routing and depth are two targets](#the-target):
 
 | Tier | Serving target | All registered |
 |---|---|---|
-| `hand-verified` | 3,585 | 3,606 |
-| `fixed-response` | 1,136 | 1,146 |
+| `hand-verified` | 3,344 | 3,348 |
+| `stub` | 1,377 | 1,404 |
 | `auto-crud` | 8,405 | 16,102 |
 | `unimplemented` | 313 | 553 |
 | **total known** | **13,439** | **21,407** |
-| **hand-verified share** | **26.7%** | **16.8%** |
-| `clientVerified` | 1,046 | 1,046 |
+| **hand-verified share** | **24.9%** | **15.6%** |
+| `clientVerified` | 1,037 | 1,037 |
 
 `clientVerified` counts the `hand-verified` operations that a passing compatibility
-test calls with boto3. A `fixed-response` operation gives every caller the same
-answer, so DevCloud does not count it as implemented.
+test calls with boto3. A `stub` operation answers without storing anything or
+looking anything up, so DevCloud does not count it as implemented.
 
 The **serving target** column is the depth promise: every registered service
 except the 257 the [demand study](demand.md) found too little demand for. The **all
@@ -38,9 +38,9 @@ them well.
 So the two shares answer different questions, and reading the right-hand one as
 a fidelity regression is the mistake this split exists to prevent. Registering
 257 more services did not make any operation less faithful; it enlarged a
-denominator. Of those operations, 21 are `hand-verified`: the eight
-hand-written providers for the services the engine cannot classify, and that is
-the whole intended depth of the long tail. Promotion out of it happens
+denominator. Of those operations, 4 are `hand-verified`. Eight
+services that the engine cannot classify have a hand-written provider, mostly of
+`stub`s, and that is the whole intended depth of the long tail. Promotion out of it happens
 [on request, with a use case](fidelity-manifest.md#getting-an-operation-promoted).
 
 > **Two targets, not one: routing is 472 of 472, depth is 215.** Every service

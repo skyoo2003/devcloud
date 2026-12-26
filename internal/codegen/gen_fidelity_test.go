@@ -115,17 +115,17 @@ func TestBuildFidelityDataHandVerifiedBeatsWiring(t *testing.T) {
 		"hand-verified outranks both auto-crud and unimplemented")
 }
 
-func TestBuildFidelityDataSeparatesFixedResponses(t *testing.T) {
+func TestBuildFidelityDataSeparatesStubs(t *testing.T) {
 	providers := map[string]ProviderScan{"svc": {
-		Operations:      []string{"CreateThing", "PutPolicy"},
-		FixedOperations: map[string]bool{"PutPolicy": true},
+		Operations:     []string{"CreateThing", "PutPolicy"},
+		StubOperations: map[string]bool{"PutPolicy": true},
 	}}
 	calls := map[string][]string{"svc": {"CreateThing", "PutPolicy"}}
 
 	data := BuildFidelityData(nil, nil, providers, nil, calls)
 
 	assert.Equal(t, "HandVerified", tierOf(t, data, "svc", "CreateThing"))
-	assert.Equal(t, "FixedResponse", tierOf(t, data, "svc", "PutPolicy"))
+	assert.Equal(t, "Stub", tierOf(t, data, "svc", "PutPolicy"))
 	assert.Equal(t, []string{"CreateThing"}, data.Services[0].ClientVerified,
 		"a client call does not verify an operation that ignores its input")
 }

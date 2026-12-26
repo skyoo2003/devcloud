@@ -32,9 +32,9 @@ the [CRUD engine](../crud-engine.md). Grouped by the resource they act on;
 
 ## Supported STS APIs
 
-All 11 declared operations are served by the provider. GetSessionToken,
-GetDelegatedAccessToken and GetWebIdentityToken are `fixed-response`: they ignore
-their input.
+All 11 declared operations are served by the provider. GetDelegatedAccessToken,
+GetWebIdentityToken and DecodeAuthorizationMessage are `stub`s: they return
+made-up values.
 
 | Operation | Description |
 |-----------|-------------|
