@@ -112,6 +112,17 @@ func (p *waitingPlugin) Drain() func() {
 	return func() {}
 }
 
+// serveInBackground makes the test wait for the request when it ends. Its log
+// line would otherwise land in the next test.
+func serveInBackground(t *testing.T, gw *Gateway, r *http.Request) {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		gw.server.Handler.ServeHTTP(httptest.NewRecorder(), r)
+	}()
+	t.Cleanup(func() { <-done })
+}
+
 func TestGateway_MaintenanceEndsWaitingRequests(t *testing.T) {
 	p := &waitingPlugin{
 		stubPlugin: stubPlugin{serviceID: "s3", response: &plugin.Response{StatusCode: http.StatusOK}},
@@ -124,7 +135,7 @@ func TestGateway_MaintenanceEndsWaitingRequests(t *testing.T) {
 	require.NoError(t, err)
 	gw := New(0, reg, http.NotFoundHandler(), nil, nil)
 
-	go gw.server.Handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/", nil))
+	serveInBackground(t, gw, httptest.NewRequest(http.MethodGet, "/", nil))
 	<-p.waiting
 
 	done := make(chan error, 1)
@@ -167,7 +178,7 @@ func TestGateway_MaintenanceGivesUpOnAStuckRequest(t *testing.T) {
 	require.NoError(t, err)
 	gw := New(0, reg, http.NotFoundHandler(), nil, nil)
 	gw.resetWait = 50 * time.Millisecond
-	go gw.server.Handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPut, "/b", nil))
+	serveInBackground(t, gw, httptest.NewRequest(http.MethodPut, "/b", nil))
 	<-p.started
 
 	ran := false
