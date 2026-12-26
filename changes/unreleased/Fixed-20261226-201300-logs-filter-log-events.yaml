@@ -1,0 +1,4 @@
+kind: Fixed
+body: '`FilterLogEvents` applies log stream names, prefixes and `startFromHead`, returns pages, and names the log stream of each event.'
+custom:
+  Issue: "0"
