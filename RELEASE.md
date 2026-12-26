@@ -11,7 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org): `vMAJOR.MINOR.PATCH`.
 
 | Pipeline | Trigger | Produces |
 |----------|---------|----------|
-| **Release** ([`release.yml`](.github/workflows/release.yml)) | pushing a `v*` tag, or manual dispatch | GitHub Release with binaries and checksums, versioned `*-alpine` images, a Homebrew formula |
+| **Release** ([`release.yml`](.github/workflows/release.yml)) | pushing a `v*` tag, or manual dispatch | GitHub Release with binaries and checksums, versioned `*-alpine` images, a Homebrew cask |
 | **CD** ([`cd.yml`](.github/workflows/cd.yml)) | every successful CI run on a push | rolling multi-arch `latest` / branch images to GHCR |
 
 CD keeps `ghcr.io/skyoo2003/devcloud:latest` current with `main`. This document
@@ -148,7 +148,7 @@ rather than from a failed tag. The rest are only caught here.
 - **Builds and publishes**: binaries for darwin/linux/windows x amd64/arm64 as
   `tar.gz` (`zip` on Windows) with a SHA-256 `CHECKSUMS` file; container images
   tagged `v1.1.0-alpine`, `v1.1-alpine`, `v1-alpine`, `latest-alpine`; the
-  Homebrew formula; and a GitHub Release whose notes come from
+  Homebrew cask; and a GitHub Release whose notes come from
   `changes/v1.1.0.md`.
 
 Config: [`.goreleaser.yaml`](.goreleaser.yaml).
@@ -160,18 +160,30 @@ is no separate docs site to version.
 
 ## Homebrew tap
 
-GoReleaser's `brews` section publishes `Formula/devcloud.rb` to a separate tap
-repository: `homebrew-tap` under the same owner, named by `HOMEBREW_TAP_OWNER` /
+GoReleaser's `homebrew_casks` section publishes `Casks/devcloud.rb` to a separate
+tap repository: `homebrew-tap` under the same owner, named by `HOMEBREW_TAP_OWNER` /
 `HOMEBREW_TAP_REPO` in [`release.yml`](.github/workflows/release.yml).
 
 The job's own `GITHUB_TOKEN` cannot write to another repository, so the workflow
 mints a short-lived token from a GitHub App installed **only** on the tap repo,
 using the `TAP_APP_ID` and `TAP_APP_PRIVATE_KEY` secrets. If a release fails at
-the formula step, check that the App is still installed and neither secret has
+the cask step, check that the App is still installed and neither secret has
 expired. Token minting is skipped on a dry run.
 
-The formula's `test` block only asserts the `-h` usage text: `devcloud` is a
-long-running server with no subcommands, so actually starting it would hang.
+### Retiring the formula, once
+
+Releases up to v1.7.0 published a formula. GoReleaser does not migrate it, so
+finish the tap by hand **after** the first release that pushes
+`Casks/devcloud.rb`. In one commit to the tap:
+
+- add `"devcloud": "skyoo2003/tap"` to `tap_migrations.json`, keeping the entries
+  already there;
+- delete `Formula/devcloud.rb` and the `devcloud.rb` copy at the tap root.
+
+Until the formula is gone it wins over the cask, so
+`brew install skyoo2003/tap/devcloud` keeps installing the old version and the
+migration never fires. Deleting it before the cask exists leaves that command with
+nothing to resolve.
 
 ## Dry run
 
