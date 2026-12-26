@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'EventBridge delivers events to SNS topic targets. Before, delivery failed with HTTP 501.'
 custom:
-  Issue: "0"
+  Issue: "264"

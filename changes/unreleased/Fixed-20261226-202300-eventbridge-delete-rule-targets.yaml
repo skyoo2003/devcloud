@@ -1,4 +1,4 @@
 kind: Fixed
 body: 'Deleting an EventBridge rule deletes its targets, so a new rule with the same name starts without them.'
 custom:
-  Issue: "0"
+  Issue: "264"
