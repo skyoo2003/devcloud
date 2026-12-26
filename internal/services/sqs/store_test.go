@@ -496,3 +496,35 @@ func TestQueueStore_TwoQueuesAreEachOthersDLQ(t *testing.T) {
 		assert.Equal(t, messages, left, "moving between queues must not lose messages")
 	})
 }
+
+func TestQueueStore_RefusedTagsChangeNothing(t *testing.T) {
+	store := NewQueueStore(0)
+	many := map[string]string{}
+	for i := range 51 {
+		many[fmt.Sprintf("k%d", i)] = "v"
+	}
+	for _, tags := range []map[string]string{many, {"aws:owner": "x", "a": "b"}} {
+		var refused *RequestError
+		require.ErrorAs(t, store.CreateTaggedQueue("refused", testAccount, nil, tags), &refused)
+		assert.Equal(t, "InvalidParameterValue", refused.Code)
+		assert.Empty(t, store.ListQueues(testAccount, ""))
+	}
+
+	delete(many, "k50")
+	require.NoError(t, store.CreateTaggedQueue("full", testAccount, nil, many))
+	require.NoError(t, store.TagQueue("full", testAccount, map[string]string{"k0": "new"}))
+	assert.Error(t, store.TagQueue("full", testAccount, map[string]string{"k50": "v"}))
+	tags, err := store.ListQueueTags("full", testAccount)
+	require.NoError(t, err)
+	assert.Len(t, tags, 50)
+	assert.Equal(t, "new", tags["k0"])
+}
+
+func TestQueueStore_QueueTypeIsFixed(t *testing.T) {
+	store := NewQueueStore(0)
+	fifo := map[string]string{"FifoQueue": "true"}
+	require.NoError(t, store.CreateTaggedQueue("q.fifo", testAccount, fifo, nil))
+	require.NoError(t, store.SetQueueAttributes("q.fifo", testAccount, fifo))
+	assert.Error(t, store.SetQueueAttributes("q.fifo", testAccount, map[string]string{"FifoQueue": "false"}))
+	require.NoError(t, store.CreateTaggedQueue("q.fifo", testAccount, fifo, nil), "the type did not change")
+}

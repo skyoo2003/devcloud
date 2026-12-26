@@ -257,6 +257,9 @@ func (s *QueueStore) CreateTaggedQueue(name, accountID string, attrs, tags map[s
 		return q.checkSame(attrs, tags)
 	}
 
+	if err := checkTags(name, tags, len(tags)); err != nil {
+		return err
+	}
 	isFIFO := strings.HasSuffix(name, ".fifo")
 	if attrs["FifoQueue"] == "true" {
 		isFIFO = true
@@ -632,6 +635,9 @@ func (s *QueueStore) SetQueueAttributes(queueName, accountID string, attrs map[s
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
+	if v, ok := attrs["FifoQueue"]; ok && (v == "true") != q.IsFIFO {
+		return &RequestError{"InvalidAttributeValue", "Invalid value for the parameter FifoQueue. Reason: Modifying queue type is not supported."}
+	}
 	return q.setAttributes(attrs)
 }
 
@@ -946,6 +952,19 @@ func (s *QueueStore) DeleteMessage(queueName, accountID, receiptHandle string) e
 	return nil
 }
 
+// checkTags refuses reserved keys and more than 50 tags on one queue.
+func checkTags(queueName string, tags map[string]string, total int) error {
+	for k := range tags {
+		if strings.HasPrefix(strings.ToLower(k), "aws:") {
+			return &RequestError{"InvalidParameterValue", "Caller is an end user and not allowed to mutate system tags"}
+		}
+	}
+	if total > 50 {
+		return &RequestError{"InvalidParameterValue", fmt.Sprintf("Too many tags added for queue %s.", queueName)}
+	}
+	return nil
+}
+
 // TagQueue adds or updates tags on the named queue.
 func (s *QueueStore) TagQueue(queueName, accountID string, tags map[string]string) error {
 	key := queueKey(accountID, queueName)
@@ -961,9 +980,16 @@ func (s *QueueStore) TagQueue(queueName, accountID string, tags map[string]strin
 	q.mu.Lock()
 	defer q.mu.Unlock()
 
-	for k, v := range tags {
-		q.tags[k] = v
+	total := len(q.tags)
+	for k := range tags {
+		if _, exists := q.tags[k]; !exists {
+			total++
+		}
 	}
+	if err := checkTags(queueName, tags, total); err != nil {
+		return err
+	}
+	maps.Copy(q.tags, tags)
 	return nil
 }
 
