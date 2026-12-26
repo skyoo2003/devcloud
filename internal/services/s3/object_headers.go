@@ -7,13 +7,17 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strings"
+
+	"github.com/skyoo2003/devcloud/internal/plugin"
 )
 
 const (
 	metaPrefix         = "x-amz-meta-"
 	redirectHeader     = "x-amz-website-redirect-location"
-	defaultContentType = "application/octet-stream"
+	defaultContentType = "binary/octet-stream"
+	maxUserMetadata    = 2048
 )
 
 // objectHeaders are the headers of an upload that reads return: the user
@@ -43,8 +47,9 @@ func (h *objectHeaders) Scan(value any) error {
 	return json.Unmarshal([]byte(text), h)
 }
 
-func headersFromRequest(header http.Header) objectHeaders {
+func headersFromRequest(header http.Header) (objectHeaders, error) {
 	result := objectHeaders{}
+	metadataSize := 0
 	for name, values := range header {
 		name = strings.ToLower(name)
 		value := strings.Join(values, ",")
@@ -56,12 +61,36 @@ func headersFromRequest(header http.Header) objectHeaders {
 			if !strings.HasPrefix(name, metaPrefix) {
 				continue
 			}
+			metadataSize += len(name) - len(metaPrefix) + len(value)
 		}
 		if value != "" || strings.HasPrefix(name, metaPrefix) {
 			result[name] = value
 		}
 	}
-	return result
+	if metadataSize > maxUserMetadata {
+		return nil, s3Error("MetadataTooLarge", http.StatusBadRequest, "Your metadata headers exceed the maximum allowed metadata size")
+	}
+	return result, nil
+}
+
+// overrideHeaders applies the response-* parameters of a read, which presigned
+// links use to name a download.
+func overrideHeaders(response *plugin.Response, query url.Values) error {
+	for name := range query {
+		header, ok := strings.CutPrefix(name, "response-")
+		if !ok {
+			continue
+		}
+		switch header {
+		case "content-type":
+			response.ContentType = query.Get(name)
+		case "cache-control", "content-disposition", "content-encoding", "content-language", "expires":
+			response.Headers[header] = query.Get(name)
+		default:
+			return s3Error("InvalidArgument", http.StatusBadRequest, name+" is not in the set of overridable response headers. Please refer to the S3 API documentation for a complete list of overridable response headers.")
+		}
+	}
+	return nil
 }
 
 // withoutAWSChunked removes the encoding that describes the upload, not the object.

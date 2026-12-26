@@ -216,7 +216,7 @@ var metadataMigrations = []sqlite.Migration{
 		Version: 16,
 		SQL: `ALTER TABLE objects ADD COLUMN headers TEXT NOT NULL DEFAULT '';
 		ALTER TABLE multipart_uploads ADD COLUMN headers TEXT NOT NULL DEFAULT '';
-		ALTER TABLE multipart_uploads ADD COLUMN content_type TEXT NOT NULL DEFAULT 'application/octet-stream';`,
+		ALTER TABLE multipart_uploads ADD COLUMN content_type TEXT NOT NULL DEFAULT 'binary/octet-stream';`,
 	},
 }
 

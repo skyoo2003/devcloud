@@ -1,5 +1,6 @@
 import hashlib
 import os
+import urllib.request
 
 import pytest
 from botocore.exceptions import ClientError
@@ -183,3 +184,44 @@ def test_copy_object_metadata_directive(s3_client):
     assert replaced["Metadata"] == {"new": "1"}
     assert replaced["ContentType"] == "text/csv"
     assert "CacheControl" not in replaced
+
+
+def test_presigned_url_names_the_download(s3_client):
+    bucket = "override-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="k", Body=b"x", CacheControl="no-store")
+    assert s3_client.head_object(Bucket=bucket, Key="k")["ContentType"] == (
+        "binary/octet-stream"
+    )
+    url = s3_client.generate_presigned_url(
+        "get_object",
+        Params={
+            "Bucket": bucket,
+            "Key": "k",
+            "ResponseContentDisposition": 'attachment; filename="a.pdf"',
+            "ResponseContentType": "application/pdf",
+        },
+    )
+    with urllib.request.urlopen(url) as response:
+        assert response.headers["Content-Disposition"] == 'attachment; filename="a.pdf"'
+        assert response.headers["Content-Type"] == "application/pdf"
+        assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_user_metadata_is_limited_to_2_kb(s3_client):
+    bucket = "metadata-limit-bucket"
+    s3_client.create_bucket(Bucket=bucket)
+    s3_client.put_object(Bucket=bucket, Key="k", Body=b"x", Metadata={"a": "x" * 2047})
+    too_large = {"Bucket": bucket, "Key": "large", "Metadata": {"a": "x" * 2048}}
+    for operation, extra in (
+        ("put_object", {"Body": b"x"}),
+        ("create_multipart_upload", {}),
+        (
+            "copy_object",
+            {"CopySource": f"{bucket}/k", "MetadataDirective": "REPLACE"},
+        ),
+    ):
+        with pytest.raises(ClientError) as exc:
+            getattr(s3_client, operation)(**too_large, **extra)
+        assert exc.value.response["Error"]["Code"] == "MetadataTooLarge"
+    assert s3_client.list_objects_v2(Bucket=bucket)["KeyCount"] == 1

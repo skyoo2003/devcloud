@@ -10,15 +10,18 @@ import (
 )
 
 func TestHeadersFromRequest(t *testing.T) {
-	got := headersFromRequest(http.Header{
+	got, err := headersFromRequest(http.Header{
 		"X-Amz-Meta-Owner": {"kim", "lee"},
 		"Content-Encoding": {"aws-chunked, gzip"},
 		"Expires":          {"0"},
 		"Authorization":    {"secret"},
 		"Content-Type":     {"text/plain"},
 	})
+	require.NoError(t, err)
 	require.Equal(t, objectHeaders{"x-amz-meta-owner": "kim,lee", "content-encoding": "gzip", "expires": "0"}, got)
-	require.Empty(t, headersFromRequest(http.Header{"Content-Encoding": {"aws-chunked"}}))
+	got, err = headersFromRequest(http.Header{"Content-Encoding": {"aws-chunked"}})
+	require.NoError(t, err)
+	require.Empty(t, got)
 }
 
 func TestRenameKeepsHeaders(t *testing.T) {

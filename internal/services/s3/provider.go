@@ -816,7 +816,9 @@ func (p *S3Provider) copyObject(_ context.Context, destBucket, destKey, copySour
 	}
 	if headers.Get("x-amz-metadata-directive") == "REPLACE" {
 		destMeta.ContentType = contentTypeFromRequest(headers)
-		destMeta.Headers = headersFromRequest(headers)
+		if destMeta.Headers, err = headersFromRequest(headers); err != nil {
+			return responseForS3Error(err)
+		}
 	} else {
 		// S3 never copies the redirect.
 		delete(destMeta.Headers, redirectHeader)
@@ -846,6 +848,11 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 		return nil, err
 	}
 
+	headers, err := headersFromRequest(req.Header)
+	if err != nil {
+		return responseForS3Error(err)
+	}
+
 	sum := md5.Sum(data)
 	etag := fmt.Sprintf("\"%x\"", sum)
 
@@ -857,7 +864,7 @@ func (p *S3Provider) putObject(_ context.Context, bucket, key string, req *http.
 		ETag:         etag,
 		AccountID:    defaultAccountID,
 		LastModified: time.Now(),
-		Headers:      headersFromRequest(req.Header),
+		Headers:      headers,
 	}
 	if err := p.storeObjectWithMetadata(meta, data, req.Header); err != nil {
 		return responseForS3Error(err)
@@ -891,6 +898,10 @@ func (p *S3Provider) readObject(_ context.Context, bucket, key string, req *http
 			"Last-Modified": meta.LastModified.UTC().Format(http.TimeFormat),
 		},
 	}
+	maps.Copy(response.Headers, meta.Headers)
+	if err := overrideHeaders(response, req.URL.Query()); err != nil {
+		return responseForS3Error(err)
+	}
 	switch readCondition(req.Header, meta) {
 	case http.StatusPreconditionFailed:
 		return xmlError("PreconditionFailed", "At least one of the preconditions you specified did not hold.", http.StatusPreconditionFailed), nil
@@ -898,8 +909,6 @@ func (p *S3Provider) readObject(_ context.Context, bucket, key string, req *http
 		response.StatusCode = http.StatusNotModified
 		return response, nil
 	}
-
-	maps.Copy(response.Headers, meta.Headers)
 
 	// shortcut: the parts of a completed upload are not recorded, so every object
 	// has one part, record them if a client needs to download by part number.
@@ -1078,11 +1087,15 @@ func (p *S3Provider) createMultipartUpload(_ context.Context, bucket, key string
 	if _, err := p.metaStore.GetBucketInfo(bucket, defaultAccountID); err != nil {
 		return responseForS3Error(err)
 	}
+	headers, err := headersFromRequest(req.Header)
+	if err != nil {
+		return responseForS3Error(err)
+	}
 	uploadID, err := generateUploadID()
 	if err != nil {
 		return nil, err
 	}
-	if err := p.metaStore.CreateMultipartUpload(uploadID, bucket, key, defaultAccountID, contentTypeFromRequest(req.Header), headersFromRequest(req.Header)); err != nil {
+	if err := p.metaStore.CreateMultipartUpload(uploadID, bucket, key, defaultAccountID, contentTypeFromRequest(req.Header), headers); err != nil {
 		return nil, err
 	}
 	// Create directory for parts
