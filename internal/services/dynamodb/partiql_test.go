@@ -101,36 +101,6 @@ func TestDynamoDBPartiQLAndAdvanced(t *testing.T) {
 	resp, err = p.HandleRequest(ctx, "DisableKinesisStreamingDestination", reqWithBody(body))
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
-
-	// 7. ExportTableToPointInTime
-	exportReq := map[string]any{
-		"TableArn": "arn:aws:dynamodb:us-east-1:000000000000:table/Users",
-		"S3Bucket": "backup-bucket",
-	}
-	body, _ = json.Marshal(exportReq)
-	resp, err = p.HandleRequest(ctx, "ExportTableToPointInTime", reqWithBody(body))
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-
-	// 8. RestoreTableToPointInTime
-	pitrReq := map[string]any{
-		"SourceTableName": "Users",
-		"TargetTableName": "Users-Restored",
-	}
-	body, _ = json.Marshal(pitrReq)
-	resp, err = p.HandleRequest(ctx, "RestoreTableToPointInTime", reqWithBody(body))
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
-
-	// 9. RestoreTableFromBackup
-	backupReq := map[string]any{
-		"TargetTableName": "Users-FromBackup",
-		"BackupArn":       "arn:aws:dynamodb:us-east-1:000000000000:table/Users/backup/b1",
-	}
-	body, _ = json.Marshal(backupReq)
-	resp, err = p.HandleRequest(ctx, "RestoreTableFromBackup", reqWithBody(body))
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
 }
 
 func reqWithBody(b []byte) *http.Request {

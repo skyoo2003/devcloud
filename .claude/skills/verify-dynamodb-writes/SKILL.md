@@ -1,6 +1,6 @@
 ---
 name: verify-dynamodb-writes
-description: Check every order in which concurrent DynamoDB writes can interleave in DevCloud's real handlers. Use before finishing any change to internal/services/dynamodb (PutItem, UpdateItem, DeleteItem, BatchWriteItem, TransactWriteItems, TransactGetItems, PartiQL UPDATE, ExecuteTransaction, condition or update expressions, the item store) or to internal/storage/sqlite, and when fixing lost updates, conditional writes or transaction atomicity.
+description: Check every order in which concurrent DynamoDB writes can interleave in DevCloud's real handlers. Use before finishing any change to internal/services/dynamodb (PutItem, UpdateItem, DeleteItem, BatchWriteItem, TransactWriteItems, TransactGetItems, PartiQL writes, ExecuteTransaction, condition or update expressions, the item store) or to internal/storage/sqlite, and when fixing lost updates, conditional writes or transaction atomicity.
 ---
 
 # Verify DynamoDB writes
@@ -63,9 +63,9 @@ Last confirmed to describe the code at commit `3c3ec9011f4cb00964a4283aa729fe821
 
 | File | Functions |
 |---|---|
-| `internal/services/dynamodb/provider.go` | `HandleRequest`, `handlePutItem`, `handleUpdateItem`, `handleDeleteItem`, `handleBatchWriteItem` (puts), `handleTransactWriteItems`, `handleTransactGetItems`, `allOrNothing` |
-| `internal/services/dynamodb/update.go` | `applyUpdate`, `apply` (`SET`, `ADD`) |
-| `internal/services/dynamodb/partiql.go` | `handleExecuteStatement`, `handleExecuteTransaction`, `executePartiQL`, `executeUpdate` |
+| `internal/services/dynamodb/provider.go` | `HandleRequest`, `handlePutItem`, `handleUpdateItem`, `handleDeleteItem`, `handleBatchWriteItem` (puts), `write`, `handleTransactWriteItems`, `handleTransactGetItems`, `allOrNothing` |
+| `internal/services/dynamodb/update.go` | `updater`, `apply` (`SET`, `ADD`) |
+| `internal/services/dynamodb/partiql.go` | `handleExecuteStatement`, `handleExecuteTransaction`, `executePartiQL`, `runPartiQL` |
 | `internal/services/dynamodb/expression.go` | `condition`, for `=` and `attribute_not_exists` |
 | `internal/services/dynamodb/store.go` | `GetItem`, `PutItem`, `DeleteItem`, `Atomically`, `inTx`, `query`, `queryItems` |
 | `internal/storage/sqlite/store.go` | `Open` |

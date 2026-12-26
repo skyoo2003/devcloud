@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'DynamoDB number keys such as `1` and `1.0` are the same item. An upgrade corrects stored keys and keeps every item of a table that holds both.'
+custom:
+  Issue: "0"

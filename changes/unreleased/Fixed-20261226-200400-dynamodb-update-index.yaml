@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'DynamoDB `UpdateTable` creates, fills, changes and deletes global secondary indexes. Before, it reported success and changed nothing.'
+custom:
+  Issue: "0"

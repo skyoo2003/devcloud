@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'DynamoDB applies a transaction only once when it is sent again with the same `ClientRequestToken` within 10 minutes.'
+custom:
+  Issue: "0"

@@ -11,7 +11,7 @@ M (Map), and the SS / NS / BS sets.
 
 ## Supported APIs
 
-These 31 operations are `hand-verified`, implemented by the provider, not by
+These 33 operations are `hand-verified`, implemented by the provider, not by
 the [CRUD engine](../crud-engine.md). Everything else DynamoDB models is served
 at a lower tier or not at all; [fidelity-manifest.md](../fidelity-manifest.md)
 is the per-operation answer.
@@ -19,7 +19,7 @@ is the per-operation answer.
 | Operation | Description |
 |-----------|-------------|
 | CreateTable | Create table with partition key (HASH), optional sort key (RANGE), GSIs, LSIs and a StreamSpecification |
-| UpdateTable / DescribeTable / DeleteTable / ListTables | Manage and inspect tables |
+| UpdateTable / DescribeTable / DeleteTable / ListTables | Manage and inspect tables. `UpdateTable` creates, fills, changes and deletes global indexes; replicas, witnesses and vector indexes are refused |
 | PutItem | Insert or overwrite an item; honours `ConditionExpression` and `ReturnValues` |
 | GetItem | Retrieve an item by primary key; honours `ProjectionExpression` |
 | UpdateItem | Apply an `UpdateExpression` to one item; honours `ConditionExpression` and `ReturnValues` |
@@ -27,15 +27,30 @@ is the per-operation answer.
 | Query | Query by partition key and an optional sort key condition, against the table or a named `IndexName`; honours `FilterExpression`, `ProjectionExpression`, `ScanIndexForward`, `Limit` and `ExclusiveStartKey` |
 | Scan | Full table scan; honours `FilterExpression`, `ProjectionExpression`, `Limit` and `ExclusiveStartKey` |
 | BatchGetItem / BatchWriteItem | Multi-item reads and writes; reads honour `ProjectionExpression` |
-| TransactGetItems / TransactWriteItems | Transactional reads and writes; reads honour `ProjectionExpression` |
+| TransactGetItems / TransactWriteItems | Transactional reads and writes; reads honour `ProjectionExpression`, writes honour `ClientRequestToken` for 10 minutes, as does ExecuteTransaction |
 | UpdateTimeToLive / DescribeTimeToLive | Store and read back a table's TTL configuration |
 | DescribeContinuousBackups / UpdateContinuousBackups | Point-in-time recovery setting (stored only) |
+| CreateBackup / DescribeBackup / ListBackups / DeleteBackup | On-demand backups of a table, its indexes and its items |
+| RestoreTableFromBackup / RestoreTableToPointInTime | Create a table from a backup, or from the current state of another table |
 | TagResource / UntagResource / ListTagsOfResource | Manage table tags |
 
 Every write to a table with `StreamEnabled`, also from a batch, a transaction or
 PartiQL, is published to the `dynamodbstreams` service once it is committed,
 which is what makes DynamoDB Streams -> Lambda event
 source mappings fire.
+
+## Number keys
+
+A number key has one spelling: `1`, `1.0` and `1e0` are the same item. Up to
+v1.8.0 each spelling was its own item. The first start after an upgrade corrects
+the stored keys. If a table holds an item for more than one spelling of a number,
+all of them stay. `Scan` returns them all, and `GetItem`, `UpdateItem` and
+`DeleteItem` reach each one by exactly the spelling it was written with, but
+`Query` on the number finds only one. To clean up, delete the ones you do not
+need.
+
+Responses return a number as it was written, while DynamoDB trims leading and
+trailing zeros.
 
 ## Expressions
 
@@ -167,7 +182,14 @@ aws --endpoint-url http://localhost:4747 dynamodb get-item \
   or `set_delete`, is a `ValidationException`. `SELECT` returns whole items,
   whatever attributes it lists. Up to v1.8.0, `INSERT` stored number and boolean
   constants as strings; such items keep those values.
-- **Backups and global tables answer from the CRUD engine.** `CreateBackup`, `CreateGlobalTable`, `DescribeContinuousBackups` and their neighbours return stored, plausible shapes with no behaviour behind them. However, `ExportTableToPointInTime`, `ImportTable`, `RestoreTableFromBackup`, and `RestoreTableToPointInTime` are fully handled by the provider (cloning tables and items in SQLite).
+- **No table history.** `RestoreTableToPointInTime` restores the current state of
+  the source table, also if point-in-time recovery is off, and refuses a
+  `RestoreDateTime`. Backups made by v1.8.0 or older hold no items: they are not
+  listed, and restoring one is a `BackupNotFoundException`.
+- **No export or import.** `ExportTableToPointInTime` and `ImportTable` return a
+  `ValidationException`.
+- **Global tables answer from the CRUD engine.** `CreateGlobalTable` and its
+  neighbours return stored, plausible shapes with no behaviour behind them.
 - **No Kinesis active replication.** `EnableKinesisStreamingDestination` and `DisableKinesisStreamingDestination` persist configuration, but write events are not actively replicated to Kinesis streams.
 - No provisioned-throughput accounting or throttling; `BillingMode` is recorded,
   never enforced

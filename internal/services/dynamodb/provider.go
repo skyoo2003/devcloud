@@ -65,7 +65,8 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 
 	switch op {
 	case "GetItem", "BatchGetItem", "TransactGetItems", "Query", "Scan",
-		"DescribeTable", "ListTables", "DescribeTimeToLive", "ListTagsOfResource":
+		"DescribeTable", "ListTables", "DescribeTimeToLive", "ListTagsOfResource",
+		"DescribeBackup", "ListBackups":
 		p.mu.RLock()
 		defer p.mu.RUnlock()
 	default:
@@ -99,7 +100,7 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 	case "BatchGetItem":
 		return p.handleBatchGetItem(body)
 	case "TransactWriteItems":
-		return p.allOrNothing((*DynamoDBProvider).handleTransactWriteItems, body)
+		return p.allOrNothing(once(op, (*DynamoDBProvider).handleTransactWriteItems), body)
 	case "TransactGetItems":
 		return p.handleTransactGetItems(body)
 	case "UpdateTable":
@@ -121,15 +122,23 @@ func (p *DynamoDBProvider) HandleRequest(_ context.Context, op string, req *http
 	case "BatchExecuteStatement":
 		return p.handleBatchExecuteStatement(body)
 	case "ExecuteTransaction":
-		return p.allOrNothing((*DynamoDBProvider).handleExecuteTransaction, body)
+		return p.allOrNothing(once(op, (*DynamoDBProvider).handleExecuteTransaction), body)
 	case "EnableKinesisStreamingDestination":
 		return p.handleEnableKinesisStreamingDestination(body)
 	case "DisableKinesisStreamingDestination":
 		return p.handleDisableKinesisStreamingDestination(body)
-	case "ExportTableToPointInTime":
-		return p.handleExportTableToPointInTime(body)
-	case "ImportTable":
-		return p.handleImportTable(body)
+	case "ExportTableToPointInTime", "ImportTable":
+		// The gateway passes an error that names UnsupportedOperation on to the CRUD
+		// engine, which could make up a success.
+		return jsonError("ValidationException", "DevCloud does not support "+op, http.StatusBadRequest), nil
+	case "CreateBackup":
+		return p.handleCreateBackup(body)
+	case "DescribeBackup":
+		return p.handleDescribeBackup(body)
+	case "ListBackups":
+		return p.handleListBackups(body)
+	case "DeleteBackup":
+		return p.handleDeleteBackup(body)
 	case "RestoreTableFromBackup":
 		return p.handleRestoreTableFromBackup(body)
 	case "RestoreTableToPointInTime":
@@ -172,6 +181,25 @@ type gsiRequest struct {
 	Projection projection         `json:"Projection"`
 
 	ProvisionedThroughput Throughput `json:"ProvisionedThroughput"`
+}
+
+// definition takes the type of each key attribute from attrTypes.
+func (g gsiRequest) definition(attrTypes map[string]string) IndexDef {
+	idx := IndexDef{
+		IndexName:      g.IndexName,
+		ProjectionType: g.Projection.ProjectionType,
+
+		NonKeyAttributes: g.Projection.NonKeyAttributes,
+		Throughput:       g.ProvisionedThroughput,
+	}
+	for _, ks := range g.KeySchema {
+		idx.KeySchema = append(idx.KeySchema, KeyDef{
+			Name:    ks.AttributeName,
+			Type:    attrTypes[ks.AttributeName],
+			KeyType: ks.KeyType, // HASH or RANGE
+		})
+	}
+	return idx
 }
 
 type projection struct {
@@ -318,37 +346,10 @@ func (p *DynamoDBProvider) handleCreateTable(body []byte) (*plugin.Response, err
 
 	// Parse GSI/LSI definitions.
 	for _, g := range req.GlobalSecondaryIndexes {
-		idx := IndexDef{
-			IndexName:      g.IndexName,
-			ProjectionType: g.Projection.ProjectionType,
-
-			NonKeyAttributes: g.Projection.NonKeyAttributes,
-			Throughput:       g.ProvisionedThroughput,
-		}
-		for _, ks := range g.KeySchema {
-			idx.KeySchema = append(idx.KeySchema, KeyDef{
-				Name:    ks.AttributeName,
-				Type:    attrTypes[ks.AttributeName],
-				KeyType: ks.KeyType, // HASH or RANGE
-			})
-		}
-		info.GlobalSecondaryIndexes = append(info.GlobalSecondaryIndexes, idx)
+		info.GlobalSecondaryIndexes = append(info.GlobalSecondaryIndexes, g.definition(attrTypes))
 	}
 	for _, l := range req.LocalSecondaryIndexes {
-		idx := IndexDef{
-			IndexName:      l.IndexName,
-			ProjectionType: l.Projection.ProjectionType,
-
-			NonKeyAttributes: l.Projection.NonKeyAttributes,
-		}
-		for _, ks := range l.KeySchema {
-			idx.KeySchema = append(idx.KeySchema, KeyDef{
-				Name:    ks.AttributeName,
-				Type:    attrTypes[ks.AttributeName],
-				KeyType: ks.KeyType,
-			})
-		}
-		info.LocalSecondaryIndexes = append(info.LocalSecondaryIndexes, idx)
+		info.LocalSecondaryIndexes = append(info.LocalSecondaryIndexes, l.definition(attrTypes))
 	}
 
 	// Parse StreamSpecification and register with the streams service.
@@ -937,9 +938,28 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 
 		ProvisionedThroughput     *Throughput `json:"ProvisionedThroughput"`
 		DeletionProtectionEnabled *bool       `json:"DeletionProtectionEnabled"`
+
+		AttributeDefinitions        []attributeDefinition `json:"AttributeDefinitions"`
+		GlobalSecondaryIndexUpdates []gsiUpdate           `json:"GlobalSecondaryIndexUpdates"`
+
+		ReplicaUpdates            []any `json:"ReplicaUpdates"`
+		GlobalTableWitnessUpdates []any `json:"GlobalTableWitnessUpdates"`
+		VectorIndexUpdates        []any `json:"VectorIndexUpdates"`
 	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		return jsonError("SerializationException", "invalid JSON body", http.StatusBadRequest), nil
+	}
+
+	if len(req.ReplicaUpdates)+len(req.GlobalTableWitnessUpdates)+len(req.VectorIndexUpdates) > 0 {
+		return jsonError("ValidationException", "DevCloud does not support replicas, witnesses and vector indexes", http.StatusBadRequest), nil
+	}
+	table, err := p.store.GetTable(req.TableName)
+	if err != nil {
+		return tableNotFoundError(req.TableName), nil
+	}
+	indexes, failed := updateIndexes(table, req.GlobalSecondaryIndexUpdates, req.AttributeDefinitions)
+	if failed != nil {
+		return failed, nil
 	}
 
 	// We need to know the resulting stream state after update to synchronize
@@ -953,7 +973,8 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 		priorARN   string
 	)
 
-	err := p.store.UpdateTable(req.TableName, func(info *TableInfo) {
+	err = p.store.UpdateTable(req.TableName, func(info *TableInfo) {
+		info.GlobalSecondaryIndexes = indexes
 		if req.BillingMode != "" {
 			info.BillingMode = req.BillingMode
 		}
@@ -1012,6 +1033,79 @@ func (p *DynamoDBProvider) handleUpdateTable(body []byte) (*plugin.Response, err
 	schema := tableInfoToKeySchema(info)
 	desc := buildTableDescription(*info, schema)
 	return jsonResponse(http.StatusOK, map[string]any{"TableDescription": desc})
+}
+
+// gsiUpdate is one change of a global index. Exactly one field is set.
+type gsiUpdate struct {
+	Create *gsiRequest
+	Update *struct {
+		IndexName             string
+		ProvisionedThroughput *Throughput
+	}
+	Delete *struct{ IndexName string }
+}
+
+// updateIndexes returns the global indexes of a table after updates. A non-nil
+// response is the error to return to the caller.
+func updateIndexes(table *TableInfo, updates []gsiUpdate, defs []attributeDefinition) ([]IndexDef, *plugin.Response) {
+	indexes := slices.Clone(table.GlobalSecondaryIndexes)
+	position := func(name string) int {
+		return slices.IndexFunc(indexes, func(idx IndexDef) bool { return idx.IndexName == name })
+	}
+	invalid := func(format string, args ...any) *plugin.Response {
+		return jsonError("ValidationException", fmt.Sprintf(format, args...), http.StatusBadRequest)
+	}
+	missing := func(name string) *plugin.Response {
+		return jsonError("ResourceNotFoundException", "Requested resource not found: index: "+name, http.StatusBadRequest)
+	}
+	attrTypes := map[string]string{}
+	for _, def := range defs {
+		attrTypes[def.AttributeName] = def.AttributeType
+	}
+	changed := 0
+	for _, u := range updates {
+		if u.Create != nil || u.Delete != nil {
+			if changed++; changed > 1 {
+				return nil, jsonError("LimitExceededException", "Subscriber limit exceeded: Only 1 online index can be created or deleted simultaneously per table", http.StatusBadRequest)
+			}
+		}
+		switch {
+		case u.Create != nil:
+			idx := u.Create.definition(attrTypes)
+			if idx.IndexName == "" || indexKey(idx, "HASH") == nil {
+				return nil, invalid("One or more parameter values were invalid: an index needs an IndexName and a HASH key")
+			}
+			if len(idx.KeySchema) > 2 || len(idx.KeySchema) == 2 && indexKey(idx, "RANGE") == nil {
+				return nil, invalid("DevCloud supports one HASH and one RANGE key for an index")
+			}
+			if findIndex(table, idx.IndexName) != nil {
+				return nil, invalid("Attempting to create an index which already exists")
+			}
+			for _, key := range idx.KeySchema {
+				if key.Type == "" {
+					return nil, invalid("One or more parameter values were invalid: Some index key attributes are not defined in AttributeDefinitions. Keys: [%s], AttributeDefinitions: [%s]", key.Name, strings.Join(attrDefNames(defs), ", "))
+				}
+			}
+			indexes = append(indexes, idx)
+		case u.Update != nil:
+			i := position(u.Update.IndexName)
+			if i < 0 {
+				return nil, missing(u.Update.IndexName)
+			}
+			if u.Update.ProvisionedThroughput != nil {
+				indexes[i].Throughput = *u.Update.ProvisionedThroughput
+			}
+		case u.Delete != nil:
+			i := position(u.Delete.IndexName)
+			if i < 0 {
+				return nil, missing(u.Delete.IndexName)
+			}
+			indexes = slices.Delete(indexes, i, i+1)
+		default:
+			return nil, invalid("One or more parameter values were invalid: a global secondary index update needs a Create, Update or Delete")
+		}
+	}
+	return indexes, nil
 }
 
 // handleContinuousBackups serves the describe and the update operation. They
