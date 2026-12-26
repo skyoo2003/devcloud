@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 `ListObjects` applies `max-keys` and `marker`. A request for a bucket that does not exist returns `NoSuchBucket`, and `DeleteObject` for a missing key returns 204.'
+custom:
+  Issue: "255"
