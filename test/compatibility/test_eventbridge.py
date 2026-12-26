@@ -695,3 +695,133 @@ def test_put_events_delivers_matching_event_to_sqs(events_client, sqs_client):
         events_client.remove_targets(Rule=name, Ids=["1"])
         events_client.delete_rule(Name=name)
         sqs_client.delete_queue(QueueUrl=queue_url)
+
+
+def test_rules_are_described_completely(events_client):
+    bus = f"bus-{uuid.uuid4().hex}"
+    pattern = '{"source": ["a"],  "detail": {"n": [1.0]}}'
+    events_client.create_event_bus(Name=bus)
+    arn = events_client.put_rule(Name="p", EventBusName=bus, EventPattern=pattern)[
+        "RuleArn"
+    ]
+    want = {
+        "Name": "p",
+        "Arn": arn,
+        "State": "ENABLED",
+        "EventBusName": bus,
+        "EventPattern": pattern,
+    }
+    described = events_client.describe_rule(Name="p", EventBusName=bus)
+    assert {k: v for k, v in described.items() if k != "ResponseMetadata"} == want
+    assert events_client.list_rules(EventBusName=bus)["Rules"] == [want]
+
+    # A rule with only a schedule has no pattern.
+    events_client.put_rule(Name=bus, ScheduleExpression="rate(5 minutes)")
+    described = events_client.describe_rule(Name=bus)
+    assert described["ScheduleExpression"] == "rate(5 minutes)"
+    assert "EventPattern" not in described
+
+
+def test_missing_bus_or_rule(events_client):
+    missing = f"missing-{uuid.uuid4().hex}"
+    pattern = '{"source": ["a"]}'
+    targets = [{"Id": "1", "Arn": "arn:aws:sqs:us-east-1:000000000000:q"}]
+    region = "arn:aws:events:us-east-1:000000000000"
+    rule_calls = (
+        lambda **bus: events_client.put_targets(Rule=missing, Targets=targets, **bus),
+        lambda **bus: events_client.remove_targets(Rule=missing, Ids=["1"], **bus),
+        lambda **bus: events_client.list_targets_by_rule(Rule=missing, **bus),
+        lambda **bus: events_client.describe_rule(Name=missing, **bus),
+        lambda **bus: events_client.enable_rule(Name=missing, **bus),
+        lambda **bus: events_client.disable_rule(Name=missing, **bus),
+    )
+    bus_calls = (
+        lambda **bus: events_client.put_rule(Name="r", EventPattern=pattern, **bus),
+        lambda **bus: events_client.list_rules(**bus),
+        lambda **bus: events_client.delete_rule(Name="r", **bus),
+        lambda EventBusName: events_client.create_archive(
+            ArchiveName=missing, EventSourceArn=f"{region}:event-bus/{EventBusName}"
+        ),
+    )
+    for calls, bus, message in (
+        (rule_calls, {}, f"Rule {missing} does not exist on EventBus default."),
+        (
+            rule_calls + bus_calls,
+            {"EventBusName": missing},
+            f"Event bus {missing} does not exist.",
+        ),
+    ):
+        for call in calls:
+            with pytest.raises(
+                events_client.exceptions.ResourceNotFoundException
+            ) as exc:
+                call(**bus)
+            assert exc.value.response["Error"]["Message"] == message
+
+    events_client.delete_rule(Name=missing)  # AWS documents that this succeeds
+    with pytest.raises(ClientError) as exc:
+        events_client.start_replay(
+            ReplayName=missing,
+            EventSourceArn=f"{region}:archive/{missing}",
+            EventStartTime=1,
+            EventEndTime=2,
+            Destination={"Arn": f"{region}:event-bus/default"},
+        )
+    assert exc.value.response["Error"]["Code"] == "ValidationException"
+
+
+def test_existing_names_are_refused(events_client):
+    name = f"taken-{uuid.uuid4().hex}"
+    region = "arn:aws:events:us-east-1:000000000000"
+    creates = (
+        lambda: events_client.create_event_bus(Name=name),
+        lambda: events_client.create_archive(
+            ArchiveName=name, EventSourceArn=f"{region}:event-bus/{name}"
+        ),
+        lambda: events_client.start_replay(
+            ReplayName=name,
+            EventSourceArn=f"{region}:archive/{name}",
+            EventStartTime=1,
+            EventEndTime=2,
+            Destination={"Arn": f"{region}:event-bus/{name}"},
+        ),
+    )
+    for create in creates:
+        create()
+        with pytest.raises(
+            events_client.exceptions.ResourceAlreadyExistsException
+        ) as exc:
+            create()
+        assert name in exc.value.response["Error"]["Message"]
+
+
+def test_deleted_rule_leaves_no_targets(events_client):
+    rule = {"Name": f"rule-{uuid.uuid4().hex}", "EventPattern": '{"source": ["a"]}'}
+    events_client.put_rule(**rule)
+    events_client.put_targets(
+        Rule=rule["Name"],
+        Targets=[{"Id": "1", "Arn": "arn:aws:sqs:us-east-1:000000000000:q"}],
+    )
+    events_client.delete_rule(Name=rule["Name"])
+    events_client.put_rule(**rule)
+    assert events_client.list_targets_by_rule(Rule=rule["Name"])["Targets"] == []
+
+
+def test_put_events_delivers_to_sns(events_client, sns_client, sqs_client):
+    name = f"sns-{uuid.uuid4().hex}"
+    queue_url = sqs_client.create_queue(QueueName=name)["QueueUrl"]
+    topic = sns_client.create_topic(Name=name)["TopicArn"]
+    sns_client.subscribe(
+        TopicArn=topic,
+        Protocol="sqs",
+        Endpoint=f"arn:aws:sqs:us-east-1:000000000000:{name}",
+    )
+    events_client.put_rule(Name=name, EventPattern=json.dumps({"source": [name]}))
+    events_client.put_targets(Rule=name, Targets=[{"Id": "1", "Arn": topic}])
+    events_client.put_events(
+        Entries=[{"Source": name, "DetailType": "T", "Detail": '{"text": "a+b & 가"}'}]
+    )
+    notification = _receive_partner_message(sqs_client, queue_url)
+    assert notification is not None, "nothing was delivered"
+    assert notification["TopicArn"] == topic
+    assert json.loads(notification["Message"])["detail"] == {"text": "a+b & 가"}

@@ -4,7 +4,6 @@ package lambda
 
 import (
 	"database/sql"
-	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -116,14 +115,10 @@ func (s *LambdaStore) RemoveLayerVersionPermission(name string, version int, acc
 // Layer HTTP handlers on LambdaProvider
 
 type publishLayerVersionInput struct {
-	Content struct {
-		ZipFile  string `json:"ZipFile"`
-		S3Bucket string `json:"S3Bucket"`
-		S3Key    string `json:"S3Key"`
-	} `json:"Content"`
-	Description        string   `json:"Description"`
-	CompatibleRuntimes []string `json:"CompatibleRuntimes"`
-	LicenseInfo        string   `json:"LicenseInfo"`
+	Content            codeSource `json:"Content"`
+	Description        string     `json:"Description"`
+	CompatibleRuntimes []string   `json:"CompatibleRuntimes"`
+	LicenseInfo        string     `json:"LicenseInfo"`
 }
 
 func (p *LambdaProvider) publishLayerVersion(name string, req *http.Request) (*plugin.Response, error) {
@@ -133,12 +128,9 @@ func (p *LambdaProvider) publishLayerVersion(name string, req *http.Request) (*p
 		_ = json.Unmarshal(body, &in)
 	}
 
-	var zipBytes []byte
-	if in.Content.ZipFile != "" {
-		decoded, err := base64.StdEncoding.DecodeString(in.Content.ZipFile)
-		if err == nil {
-			zipBytes = decoded
-		}
+	zipBytes, refused := p.readCode(req.Context(), in.Content)
+	if refused != nil {
+		return refused, nil
 	}
 
 	info, err := p.store.PublishLayerVersion(name, defaultAccountID, in.Description, in.LicenseInfo, in.CompatibleRuntimes, zipBytes)

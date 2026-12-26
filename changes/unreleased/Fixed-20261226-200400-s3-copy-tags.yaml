@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'S3 `CopyObject` decodes the source key, so keys with spaces, `+` or non-ASCII letters copy. Tags in `x-amz-tagging` are stored, and copies keep the tags of the source.'
+custom:
+  Issue: "255"

@@ -7,7 +7,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"path/filepath"
 	"time"
 
@@ -17,6 +16,9 @@ import (
 
 var (
 	ErrZoneNotFound                  = errors.New("hosted zone not found")
+	ErrZoneExists                    = errors.New("A hosted zone has already been created with the specified caller reference.")            //nolint:staticcheck // the message AWS gives
+	ErrHealthCheckExists             = errors.New("A different health check has already been created with the specified caller reference.") //nolint:staticcheck // the message AWS gives
+	ErrKeySigningKeyExists           = errors.New("a key-signing key with this name already exists")
 	ErrZoneNotEmpty                  = errors.New("hosted zone contains record sets")
 	ErrRecordNotFound                = errors.New("record set not found")
 	ErrHealthCheckNotFound           = errors.New("health check not found")
@@ -124,6 +126,7 @@ var migrations = []sqlite.Migration{
 			created_at        DATETIME NOT NULL
 		);
 	`},
+	{Version: 3, SQL: `ALTER TABLE health_checks ADD COLUMN other_settings TEXT NOT NULL DEFAULT ''`},
 }
 
 type HostedZone struct {
@@ -170,16 +173,21 @@ func NewRoute53Store(dataDir string) (*Route53Store, error) {
 func (s *Route53Store) Close() error { return s.store.Close() }
 
 func (s *Route53Store) CreateZone(zone *HostedZone) error {
-	_, err := s.store.DB().Exec(
+	// Up to v1.8.0 zones could share a caller reference, so no index can enforce this.
+	res, err := s.store.DB().Exec(
 		`INSERT INTO hosted_zones (id, name, account_id, caller_ref, comment, record_count, created_at)
-		 VALUES (?, ?, ?, ?, ?, 0, ?)`,
+		 SELECT ?, ?, ?, ?, ?, 0, ?
+		 WHERE NOT EXISTS (SELECT 1 FROM hosted_zones WHERE caller_ref = ? AND account_id = ? AND caller_ref != '')`,
 		zone.ID, zone.Name, zone.AccountID, zone.CallerRef, zone.Comment,
-		zone.CreatedAt.Unix(),
+		zone.CreatedAt.Unix(), zone.CallerRef, zone.AccountID,
 	)
-	if sqlite.IsUniqueConstraintError(err) {
-		return fmt.Errorf("zone %s already exists", zone.ID)
+	if err != nil {
+		return err
 	}
-	return err
+	if n, _ := res.RowsAffected(); n == 0 {
+		return ErrZoneExists
+	}
+	return nil
 }
 
 func (s *Route53Store) GetZone(id, accountID string) (*HostedZone, error) {
@@ -358,33 +366,50 @@ type HealthCheck struct {
 	SearchString             string
 	RequestInterval          int
 	FailureThreshold         int
+	OtherSettings            string // settings that DevCloud accepts but does not use
 	Status                   string
 	AccountID                string
 	CreatedAt                time.Time
 }
 
-func (s *Route53Store) CreateHealthCheck(hc *HealthCheck) error {
+// CreateHealthCheck returns the check it created, or the one that an earlier request
+// with the same caller reference and settings created.
+func (s *Route53Store) CreateHealthCheck(hc *HealthCheck) (*HealthCheck, error) {
 	_, err := s.store.DB().Exec(
 		`INSERT INTO health_checks
 		 (health_check_id, caller_reference, type, ip_address, port, resource_path,
 		  fully_qualified_domain_name, search_string, request_interval, failure_threshold,
-		  status, account_id, created_at)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		  other_settings, status, account_id, created_at)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		hc.ID, hc.CallerReference, hc.Type, hc.IPAddress, hc.Port, hc.ResourcePath,
 		hc.FullyQualifiedDomainName, hc.SearchString, hc.RequestInterval, hc.FailureThreshold,
-		hc.Status, hc.AccountID, hc.CreatedAt.UTC().Format(time.RFC3339),
+		hc.OtherSettings, hc.Status, hc.AccountID, hc.CreatedAt.UTC().Format(time.RFC3339),
 	)
-	if sqlite.IsUniqueConstraintError(err) {
-		return fmt.Errorf("health check with caller reference already exists")
+	if !sqlite.IsUniqueConstraintError(err) {
+		return hc, err
 	}
-	return err
+	existing, err := scanHealthCheck(s.store.DB().QueryRow(
+		`SELECT health_check_id, caller_reference, type, ip_address, port, resource_path,
+		        fully_qualified_domain_name, search_string, request_interval, failure_threshold,
+		        other_settings, status, account_id, created_at
+		 FROM health_checks WHERE caller_reference = ? AND account_id = ?`, hc.CallerReference, hc.AccountID,
+	))
+	if err != nil {
+		return nil, err
+	}
+	requested := *hc
+	requested.ID, requested.Status, requested.CreatedAt = existing.ID, existing.Status, existing.CreatedAt
+	if requested != *existing {
+		return nil, ErrHealthCheckExists
+	}
+	return existing, nil
 }
 
 func (s *Route53Store) GetHealthCheck(id, accountID string) (*HealthCheck, error) {
 	row := s.store.DB().QueryRow(
 		`SELECT health_check_id, caller_reference, type, ip_address, port, resource_path,
 		        fully_qualified_domain_name, search_string, request_interval, failure_threshold,
-		        status, account_id, created_at
+		        other_settings, status, account_id, created_at
 		 FROM health_checks WHERE health_check_id = ? AND account_id = ?`, id, accountID,
 	)
 	return scanHealthCheck(row)
@@ -394,7 +419,7 @@ func (s *Route53Store) ListHealthChecks(accountID string) ([]HealthCheck, error)
 	rows, err := s.store.DB().Query(
 		`SELECT health_check_id, caller_reference, type, ip_address, port, resource_path,
 		        fully_qualified_domain_name, search_string, request_interval, failure_threshold,
-		        status, account_id, created_at
+		        other_settings, status, account_id, created_at
 		 FROM health_checks WHERE account_id = ? ORDER BY created_at`, accountID,
 	)
 	if err != nil {
@@ -452,7 +477,7 @@ func scanHealthCheck(s sqlite.Scanner) (*HealthCheck, error) {
 	err := s.Scan(
 		&hc.ID, &hc.CallerReference, &hc.Type, &ip, &port, &rp,
 		&fqdn, &ss, &hc.RequestInterval, &hc.FailureThreshold,
-		&hc.Status, &hc.AccountID, &createdAtStr,
+		&hc.OtherSettings, &hc.Status, &hc.AccountID, &createdAtStr,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -786,6 +811,9 @@ func (s *Route53Store) CreateKeySigningKey(kss *KeySigningKey) error {
 		 VALUES (?, ?, ?, ?, ?)`,
 		kss.HostedZoneID, kss.Name, kss.KeyID, kss.State, kss.CreatedAt.UTC().Format(time.RFC3339),
 	)
+	if sqlite.IsUniqueConstraintError(err) {
+		return ErrKeySigningKeyExists
+	}
 	return err
 }
 

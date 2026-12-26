@@ -67,20 +67,27 @@ Host AWS credentials are never inherited; defaults are `test`/`test` and region 
 
 ## Supported APIs
 
-These 35 operations are hand-verified at the scope exercised by the compatibility test suite:
+These 36 operations are hand-verified at the scope exercised by the compatibility test suite:
 
 | Operation | Behaviour |
 |---|---|
 | Invoke | Actual handler result; RequestResponse, Event, DryRun and Tail logs |
-| CreateFunction | ZIP archive and configuration including environment variables |
-| ListFunctions / GetFunction / DeleteFunction | Function management lifecycle |
-| UpdateFunctionCode / UpdateFunctionConfiguration | Code and configuration updates |
+| CreateFunction | ZIP archive, inline or from DevCloud S3, and configuration including environment variables |
+| ListFunctions / GetFunction / GetFunctionConfiguration | Functions, versions and aliases |
+| DeleteFunction | The whole function, or only the version in `Qualifier` |
+| UpdateFunctionCode / UpdateFunctionConfiguration | Code, inline or from DevCloud S3, and configuration updates |
 | PublishVersion / ListVersionsByFunction | Separate immutable ZIP and configuration snapshots |
 | CreateAlias / GetAlias / UpdateAlias / DeleteAlias / ListAliases | Version references |
 | CreateEventSourceMapping / GetEventSourceMapping / UpdateEventSourceMapping | SQS and DynamoDB Streams mappings and Enabled state |
 | DeleteEventSourceMapping / ListEventSourceMappings | Mapping management lifecycle |
 | AddPermission / GetPolicy / RemovePermission | Stored resource policies |
 | TagResource / UntagResource / ListTags | Function tags |
+
+### Function code
+
+`S3Bucket` and `S3Key` read the archive from DevCloud S3 when the request arrives. A missing bucket or key, a request without any code, and `S3ObjectVersion` return `InvalidParameterValueException`: DevCloud S3 keeps no object versions. Layers follow the same rules. `UpdateFunctionCode` with `DryRun` checks the source and changes nothing.
+
+A function that was created from S3 with v1.8.0 or earlier has no code, because DevCloud ignored the S3 location. Run `UpdateFunctionCode` again to load it.
 
 ## boto3 Example
 
@@ -130,3 +137,11 @@ The queue holds 64 events. When it is full, a new event is rejected with 429, an
 the sending service logs a warning and drops it. The queue is in memory, so a
 restart loses the events that have not run. DevCloud does not run a failed event
 again, while AWS tries two more times.
+
+## Event source mappings
+
+DevCloud polls SQS queues and DynamoDB streams. It stores mappings for other sources, such as Kinesis, but does not poll them.
+
+`FunctionResponseTypes: ["ReportBatchItemFailures"]` turns on partial batch responses, with the [conditions AWS documents](https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html). For SQS, only the messages in `batchItemFailures` stay in the queue. For a stream, DevCloud retries from the first failed record. A malformed response or an unknown identifier fails the whole batch.
+
+DevCloud v1.8.0 and earlier did not store `FunctionResponseTypes`. Set it again on a mapping from those versions with `UpdateEventSourceMapping`.
