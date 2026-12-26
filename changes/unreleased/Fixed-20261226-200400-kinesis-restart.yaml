@@ -1,0 +1,4 @@
+kind: Fixed
+body: 'Kinesis streams keep their shards over a restart, so `PutRecord` and `ListShards` work again. The records themselves are still only in memory.'
+custom:
+  Issue: "0"

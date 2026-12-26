@@ -691,7 +691,15 @@
     "DeleteStream",
     "DescribeStream",
     "DescribeStreamSummary",
-    "ListStreams"
+    "GetRecords",
+    "GetShardIterator",
+    "ListShards",
+    "ListStreams",
+    "MergeShards",
+    "PutRecord",
+    "PutRecords",
+    "SplitShard",
+    "UpdateShardCount"
   ],
   "kinesisanalyticsv2": [
     "CreateApplication",
