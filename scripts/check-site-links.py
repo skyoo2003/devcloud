@@ -17,12 +17,13 @@ a file path on GitHub that may not exist either. Hugo's own refLinksErrorLevel
 does not apply, because nothing here uses refs.
 
 So the check runs after the build, against the output: every /devcloud/ URL the
-site emits must correspond to a file under public/. Exits non-zero with the
-offending link and the page it came from.
+site emits must correspond to a file under public/, and its #fragment to an id on
+that page. Exits non-zero with the offending link and the page it came from.
 """
 
 from __future__ import annotations
 
+import html
 import pathlib
 import re
 import sys
@@ -33,9 +34,15 @@ PUBLIC = pathlib.Path(__file__).resolve().parent.parent / "public"
 # Minified output drops the quotes, so both forms have to match.
 HREF = re.compile(r"""(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
 
+ID = re.compile(r"""\sid=(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
 
-def targets(html: str):
-    for match in HREF.finditer(html):
+
+def ids(page: pathlib.Path) -> set[str]:
+    return {"".join(m) for m in ID.findall(page.read_text(encoding="utf-8"))}
+
+
+def targets(text: str):
+    for match in HREF.finditer(text):
         yield match.group(1) or match.group(2) or match.group(3)
 
 
@@ -51,20 +58,29 @@ def main() -> int:
 
     broken: list[tuple[str, str]] = []
     checked = 0
+    anchors = {page: ids(page) for page in pages}
 
     for page in pages:
         source = page.relative_to(PUBLIC)
         for target in targets(page.read_text(encoding="utf-8")):
-            path = urlsplit(target).path
+            url = urlsplit(target)
+            path = url.path
             # Only site-internal links are ours to guarantee. Absolute URLs are
-            # the GitHub fallbacks and outbound references; fragments and
-            # mailto: have no file behind them.
-            if not path.startswith("/devcloud/"):
+            # the GitHub fallbacks and outbound references; mailto: has no file
+            # behind it.
+            if target.startswith("#"):
+                candidates = [page]
+            elif path.startswith("/devcloud/"):
+                relative = unquote(path[len("/devcloud/") :]).strip("/")
+                candidates = [PUBLIC / relative, PUBLIC / relative / "index.html"]
+            else:
                 continue
             checked += 1
-            relative = unquote(path[len("/devcloud/") :]).strip("/")
-            candidates = [PUBLIC / relative, PUBLIC / relative / "index.html"]
-            if not any(candidate.exists() for candidate in candidates):
+            found = [candidate for candidate in candidates if candidate.exists()]
+            fragment = unquote(html.unescape(url.fragment))
+            if not found or (
+                fragment and not any(fragment in anchors.get(f, ()) for f in found)
+            ):
                 broken.append((target, str(source)))
 
     if broken:
@@ -72,7 +88,7 @@ def main() -> int:
         for target, source in sorted(set(broken)):
             print(f"  {target}  (from {source})", file=sys.stderr)
         print(
-            "\nA page was probably renamed or removed without updating the "
+            "\nA page or heading was probably renamed or removed without updating the "
             "docs/*.md that link to it, or hugo.toml's [menu.before] still "
             "lists it.",
             file=sys.stderr,

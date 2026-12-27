@@ -22,6 +22,18 @@ docker compose -f deployments/docker-compose.yml up
 
 Builds from source and starts the server on port 4747 with `./data` mounted. To select specific services, set `DEVCLOUD_SERVICES` (for example, `DEVCLOUD_SERVICES=s3,sqs,dynamodb,iam,sts,lambda`). See [Configuration](configuration.md#devcloud_services) for details.
 
+## Install a Binary
+
+On macOS and Linux, install DevCloud with Homebrew:
+
+```bash
+brew install skyoo2003/tap/devcloud
+devcloud
+```
+
+For Windows, or without Homebrew, download the archive for your platform from the
+[latest release](https://github.com/skyoo2003/devcloud/releases/latest).
+
 ## Build from Source
 
 ```bash
@@ -103,6 +115,7 @@ Opt-in by setting `admin.enabled: true` in your configuration:
 | `GET /devcloud/api/logs` | Recent API request logs (`?limit=100`) |
 | `GET /devcloud/api/fidelity` | Per-operation fidelity tiers (`?service=s3`) |
 | `GET /devcloud/api/unrouted` | Log of requests sent to unhandled or unmapped services |
+| `DELETE /devcloud/api/data` | Deletes all local data |
 
 ## Next Steps
 

@@ -57,7 +57,9 @@ These integrations execute real workflows locally:
 | DynamoDB -> DynamoDB Streams | Write paths publish stream change records |
 | DynamoDB Streams -> Lambda | `lambda/eventsource.go` polls stream shards |
 | SQS -> Lambda | Event source polling worker |
-| S3 -> Lambda | `s3/notifications.go` on PUT events |
+| S3 -> SQS / SNS / Lambda | `s3/notifications.go` when an object is created or deleted |
+| CloudWatch Logs -> Lambda / CloudWatch | Subscription filters invoke functions, and metric filters send metric values |
+| Secrets Manager -> Lambda | `RotateSecret` runs the rotation function |
 | EventBridge -> SQS / SNS / Lambda | Rule matching and target dispatch |
 | SNS -> SQS / Lambda | Topic publish delivers to queues and invokes functions, with filter policies |
 
@@ -65,15 +67,15 @@ These integrations execute real workflows locally:
 
 | Protocol | Content type | Example services |
 |----------|--------------|------------------|
-| JSON 1.0 | `application/x-amz-json-1.0` | DynamoDB, DynamoDB Streams, Kinesis |
-| JSON 1.1 | `application/x-amz-json-1.1` | ECS, Lambda, Batch, CloudWatch Logs, Step Functions |
-| REST-JSON | `application/json` | ACM, API Gateway, GCS, GCP Secrets, Azure Key Vault, App Config |
+| JSON 1.0 | `application/x-amz-json-1.0` | DynamoDB, DynamoDB Streams, SQS, Step Functions |
+| JSON 1.1 | `application/x-amz-json-1.1` | ECS, ACM, Kinesis, CloudWatch Logs |
+| REST-JSON | `application/json` | Lambda, Batch, API Gateway, GCS, GCP Secrets, Azure Key Vault, App Config |
 | REST-XML | `application/xml` | S3, Route53, CloudFront, Azure Blob, Azure Queue |
 | Query | `application/x-www-form-urlencoded` | IAM, STS, SQS, SNS, RDS, EC2, AutoScaling |
 | EC2 Query | `application/x-www-form-urlencoded` | EC2 (EC2-compliant XML with `<requestId>`) |
 | RPC-v2 CBOR | `application/cbor` | Partner Central Revenue Measurement |
 
-SQS supports both Query and JSON protocols, auto-detected per request.
+SQS supports both JSON 1.0, which current SDKs send, and the older Query protocol. DevCloud detects the protocol of each request.
 
 ## Verification
 

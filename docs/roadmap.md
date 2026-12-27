@@ -52,6 +52,16 @@ Expanded multi-cloud services, unified routing, and universal execution:
 - [x] **Federated Identity Playground**: Built-in OIDC discovery issuer, JWKS endpoint, and cross-cloud STS token exchange.
 - [x] **Azure and GCP Smoke Tests**: Automated HTTP smoke tests across all registered Azure and GCP services on port 4747.
 
+## Phase 5: Correctness and Evidence (Complete, shipped in v1.5.0 to v1.9.0)
+
+Made answers match the providers more closely, and published the evidence:
+
+- [x] **Complete AWS routing** (v1.5.0): every service that AWS publishes gets a local answer.
+- [x] **Data safety** (v1.6.0): one process per data directory, resets that delete only DevCloud data, and a shutdown that waits for requests.
+- [x] **Core service behavior** (v1.7.0): DynamoDB expressions, SQS FIFO order, EventBridge patterns, SNS filter policies, and S3 conditional requests.
+- [x] **Published evidence** (v1.8.0): [Terraform resources](terraform.md) that CI applies, the [AWS Emulator Evaluation Suite](evaluation.md) results, and the `stub` tier and `clientVerified` mark in the [fidelity manifest](fidelity-manifest.md).
+- [x] **No false success** (v1.9.0): S3, Azure Blob, DynamoDB, and Lambda calls that DevCloud does not support fail instead of changing data, and KMS uses real keys.
+
 ## Out of Scope
 
 - Production multi-tenant hosting or high-availability clustering

@@ -17,7 +17,7 @@ DevCloud provides local emulation for Google Cloud Platform services on port 474
 | Area | Operation | Method & URI | Notes |
 |---|---|---|---|
 | Buckets | `ListBuckets` | `GET /storage/v1/b?project={project}` | Returns JSON list of buckets in the project. Supports `prefix`, `maxResults` and `pageToken` |
-| Buckets | `InsertBucket` | `POST /storage/v1/b` | Creates a new bucket (`201 Created` or `409 Conflict`) |
+| Buckets | `InsertBucket` | `POST /storage/v1/b` | Creates a new bucket (`200 OK` or `409 Conflict`) |
 | Buckets | `GetBucket` | `GET /storage/v1/b/{bucket}` | Returns bucket metadata and timestamps |
 | Buckets | `DeleteBucket` | `DELETE /storage/v1/b/{bucket}` | Deletes bucket (`204 No Content` or `404 Not Found`) |
 | Objects | `ListObjects` | `GET /storage/v1/b/{bucket}/o` | Lists objects within a bucket in pages of up to 1,000. Supports `prefix`, `delimiter`, `includeTrailingDelimiter`, `startOffset`, `endOffset`, `maxResults` and `pageToken`; `matchGlob`, `filter` and `softDeleted` return `400` |

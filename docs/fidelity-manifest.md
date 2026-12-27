@@ -29,10 +29,10 @@ dispatch falls through, so a hand-written implementation is never shadowed.
 
 There is no single error. It depends on how the owning provider declines:
 
-| How the provider declines | Error | Status | Providers |
+| How the provider declines | Error | Status | Examples |
 |---|---|---|---|
-| Returns `ErrUnhandledOp`, and the CRUD engine cannot classify the operation either; [`gateway/router.go`](../internal/gateway/router.go) emits the fallback | `InvalidAction` | 400 | 155 |
-| Its dispatch `default:` answers directly | `NotImplemented` | 501 | 32 |
+| Returns `ErrUnhandledOp`, and the CRUD engine cannot classify the operation either; [`gateway/router.go`](../internal/gateway/router.go) emits the fallback | `InvalidAction` | 400 | `sqs` on JSON |
+| Its dispatch `default:` answers directly | `NotImplemented` | 501 | `sfn`, and `sqs` on Query |
 | Its dispatch `default:` answers in its own vocabulary | `UnsupportedOperation` / `MethodNotAllowed` | 400 / 405 | `iot`, `iotwireless`, `apigatewayv2`, `backup`, `bedrock`, `s3` |
 
 A service can even differ by protocol: `sqs` returns `NotImplemented` (501) on
@@ -64,7 +64,7 @@ curl -s 'localhost:4747/devcloud/api/fidelity?service=s3' # per-operation, one s
   "s3": {
     "modelBacked": true,
     "counts": {"hand-verified": 69, "auto-crud": 46},
-    "clientVerified": 32,
+    "clientVerified": 38,
     "clientVerifiedOperations": ["AbortMultipartUpload", "CompleteMultipartUpload", "..."],
     "operations": {"PutObject": "hand-verified", "SelectObjectContent": "hand-verified"}
   }

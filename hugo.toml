@@ -132,6 +132,16 @@ enableGitInfo = true
     pageRef = '/services/kms'
     weight = 170
   [[menu.before]]
+    identifier = 'cloudwatchlogs'
+    parent = 'services-matrix'
+    pageRef = '/services/cloudwatchlogs'
+    weight = 172
+  [[menu.before]]
+    identifier = 'kinesis'
+    parent = 'services-matrix'
+    pageRef = '/services/kinesis'
+    weight = 174
+  [[menu.before]]
     identifier = 'azure'
     parent = 'services-matrix'
     pageRef = '/services/azure'

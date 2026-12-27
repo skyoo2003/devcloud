@@ -87,9 +87,9 @@ appears, and every operation the CRUD engine serves is present and not filed as
 [`cmd/devcloud/fidelity_test.go`](../cmd/devcloud/fidelity_test.go).
 
 What no test can catch is an operation that never reaches the manifest at all. That is bounded
-rather than eliminated: for the 451 services with an in-tree Smithy model the operation universe
+rather than eliminated: for services with an in-tree Smithy model, the operation universe
 comes from the model, so an operation losing its implementation reclassifies to `unimplemented`
-instead of disappearing. For the 11 without one, the universe *is* what the providers serve, so
+instead of disappearing. For the others, the universe *is* what the providers serve, so
 the manifest lists no unimplemented tail for them. `modelBacked` on
 `GET /devcloud/api/fidelity` reports which is which.
 
@@ -126,7 +126,7 @@ against a wrong answer fails on the real cloud. After v1.6.0 this applied to:
 
 Depending on any of the following will break, and breaking it is **not** a major-version event.
 
-- **`auto-crud` response content.** 14,082 operations are served by the
+- **`auto-crud` response content.** The operations of this tier ([current count](coverage.md)) are served by the
   [generic CRUD engine](crud-engine.md) at fidelity that is deliberately *plausible, not
   faithful*: store-backed responses echoing your input plus synthesized ids and ARNs, with no
   validation, no cross-resource integrity, no pagination correctness and no business logic.
@@ -192,5 +192,5 @@ version, event delivery and SDK callback assertions in `test_lambda_runtime.py`.
 `lambda-runtime` CI job enables them with `DEVCLOUD_LAMBDA_RUNTIME_TESTS=1`; its
 missing runtime/image failures cannot be skipped. The ordinary suite checks
 management and explicit runtime-unavailable errors. This does not promise AWS
-parity for warm containers, IAM policy evaluation, async retry/DLQ, partial
-batches or durable stream records. See [Lambda limits](services/lambda.md).
+parity for warm containers, IAM policy evaluation, async retry/DLQ or
+durable stream records. See [Lambda limits](services/lambda.md).

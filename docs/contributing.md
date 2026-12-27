@@ -80,7 +80,7 @@ make codegen-s3   # one service
 | Piece | Where |
 |---|---|
 | Models | `api/models/*.json` |
-| Sources | `internal/codegen/source.go`: `ModelSource` per format; `SmithySource` today |
+| Sources | `internal/codegen/source.go`: `ModelSource` per format: `SmithySource` and `OpenAPISource` |
 | Generator | `internal/codegen/generator.go` + `internal/codegen/templates/` |
 | Output | `internal/generated/{service}/`: `types.go`, `router.go`, `errors.go`, `base_provider.go` |
 
