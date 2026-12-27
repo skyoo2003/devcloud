@@ -1,10 +1,10 @@
 {{- /*
   Copy of the theme's baseof.html with a site-wide header and footer added: the
-  theme has no hook above <main>. Compare with themes/hugo-book/layouts/baseof.html
+  theme has no hook above the page container. Compare with themes/hugo-book/layouts/baseof.html
   when the submodule moves.
 */ -}}
 <!DOCTYPE html>
-<html lang="{{ default .Site.Language.Name .Site.Language.Locale }}" dir="{{ default "ltr" .Site.Language.Direction }}" data-theme="{{ default "light" .Site.Params.BookTheme }}">
+<html lang="{{ default .Language.Name .Language.Locale }}" dir="{{ default "ltr" .Site.Language.Direction }}" data-theme="{{ default "light" .Site.Params.BookTheme }}">
 <head>
   {{ partial "docs/html-head" . }}
   {{ partial "docs/inject/head" . }}
@@ -13,14 +13,14 @@
   <a class="skip-link" href="#content">Skip to content</a>
   {{ partial "site-header" . }}
 
-  <main class="container flex">
+  <div class="book-container flex">
     <aside class="book-menu">
       <div class="book-menu-content">
         {{ partial "docs/menu" . }}
       </div>
     </aside>
 
-    <div class="book-page" id="content" tabindex="-1">
+    <main class="book-page" id="content" tabindex="-1">
       {{ block "main" . }}
       {{ if in .TableOfContents "<li" }}
       <details class="mobile-toc">
@@ -39,7 +39,7 @@
       {{ end }}
 
       <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
-    </div>
+    </main>
 
     {{ block "toc-container" . }}
     <aside class="book-toc">
@@ -51,7 +51,7 @@
       </div>
     </aside>
     {{ end }}
-  </main>
+  </div>
 
   <footer class="site-footer">
     <p>Apache License 2.0. DevCloud is an independent project, not affiliated with any cloud provider.</p>

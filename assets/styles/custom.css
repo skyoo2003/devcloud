@@ -1,6 +1,7 @@
 :root {
   --header-height: 3.5rem;
   --border-radius: 0.5rem;
+  --content-max-width: none;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --body-background: light-dark(#ffffff, #0b1120);
@@ -57,7 +58,7 @@ body {
   display: flex;
   align-items: center;
   gap: 1rem;
-  max-width: var(--container-max-width);
+  max-width: var(--layout-max-width);
   height: var(--header-height);
   margin: 0 auto;
   padding: 0 1rem;
@@ -82,7 +83,7 @@ body {
     margin-inline-start: -0.75rem;
     cursor: pointer;
   }
-  .book-icon { filter: brightness(0) invert(1); }
+  .book-icon { width: 1.5rem; height: 1.5rem; filter: brightness(0) invert(1); }
 }
 
 .site-tabs {
@@ -276,7 +277,7 @@ body {
   position: relative;
   z-index: 2;
   margin-top: 3rem;
-  padding: 1.5rem max(1rem, calc((100vw - var(--container-max-width)) / 2));
+  padding: 1.5rem max(1rem, calc((100vw - var(--layout-max-width)) / 2));
   background: #0b1326;
   color: #cbd5e1;
   font-size: 0.875rem;
@@ -287,8 +288,8 @@ body {
 }
 
 .book-kind-home {
-  .book-page { max-width: 64rem; margin: 0 auto; }
-  main { max-width: none; background: radial-gradient(ellipse 70% 28rem at 50% 0, var(--accent-soft), transparent 72%); }
+  .book-page { width: 100%; max-width: 64rem; margin: 0 auto; }
+  .book-container { max-width: none; background: radial-gradient(ellipse 70% 28rem at 50% 0, var(--accent-soft), transparent 72%); }
 }
 
 .hero {
