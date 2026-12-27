@@ -258,9 +258,7 @@ curl -s localhost:4747/devcloud/api/unrouted | jq .
 ```
 
 The list also holds services that `DEVCLOUD_SERVICES` or a `services` block turned
-off. Do not request those.
-
-Paste that into a [service request](https://github.com/skyoo2003/devcloud/issues/new?template=service_request.yml).
+off. Paste the other entries into a [service request](https://github.com/skyoo2003/devcloud/issues/new?template=service_request.yml).
 One report outranks all three proxies, because it is demand rather than a
 stand-in for it, and it is what moves a service from the 257 into the target.
 
