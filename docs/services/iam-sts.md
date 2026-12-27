@@ -32,9 +32,10 @@ the [CRUD engine](../crud-engine.md). Grouped by the resource they act on;
 
 ## Supported STS APIs
 
-All 11 declared operations are served by the provider. GetDelegatedAccessToken,
+The provider serves these operations. GetDelegatedAccessToken,
 GetWebIdentityToken and DecodeAuthorizationMessage are `stub`s: they return
-made-up values.
+made-up values. GetCertificate, GetScopedCredentials, GetTrustBundles and
+IssueWorkloadIdentityContext are not implemented.
 
 | Operation | Description |
 |-----------|-------------|

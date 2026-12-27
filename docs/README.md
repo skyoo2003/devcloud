@@ -7,7 +7,7 @@
 | [Getting Started](getting-started.md) | Installation, first run, and multi-cloud SDK examples |
 | [Configuration](configuration.md) | YAML options, environment variable overrides, and runtime settings |
 | [Architecture](architecture.md) | System design, universal workload runtime, codegen pipeline, and multi-CSP routing |
-| [Roadmap](roadmap.md) | Multi-cloud milestones, delivered capabilities, and upcoming priorities |
+| [Roadmap](roadmap.md) | Multi-cloud milestones, delivered capabilities, and what is out of scope |
 
 ## Reliability and coverage
 
@@ -24,7 +24,7 @@
 
 ## Service references
 
-[S3](services/s3.md) | [SQS](services/sqs.md) | [SNS](services/sns.md) | [DynamoDB](services/dynamodb.md) | [Lambda](services/lambda.md) | [IAM / STS](services/iam-sts.md) | [EventBridge](services/eventbridge.md) | [Step Functions](services/stepfunctions.md) | [Secrets Manager](services/secretsmanager.md) | [SSM](services/ssm.md) | [KMS](services/kms.md) | [Azure](services/azure.md) | [GCP](services/gcp.md) | [Federated Identity](services/federated-identity.md)
+[S3](services/s3.md) | [SQS](services/sqs.md) | [SNS](services/sns.md) | [DynamoDB](services/dynamodb.md) | [Lambda](services/lambda.md) | [IAM / STS](services/iam-sts.md) | [EventBridge](services/eventbridge.md) | [Step Functions](services/stepfunctions.md) | [Secrets Manager](services/secretsmanager.md) | [SSM](services/ssm.md) | [KMS](services/kms.md) | [CloudWatch Logs](services/cloudwatchlogs.md) | [Kinesis](services/kinesis.md) | [Azure](services/azure.md) | [GCP](services/gcp.md) | [Federated Identity](services/federated-identity.md)
 
 ## Problem solving
 

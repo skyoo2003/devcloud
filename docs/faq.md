@@ -27,18 +27,18 @@ Compatibility targets the SDK surface, not the full behavioural model of a real 
 See [coverage.md](coverage.md) for the counts and what they promise, and [services-matrix.md](services-matrix.md) for depth by group. Per-operation depth is queryable at runtime via the [fidelity manifest](fidelity-manifest.md).
 
 **Does it work on Windows?**
-Developed and tested on Linux and macOS. WSL2 is expected to work but is not in the CI matrix; native Windows is unsupported. Contributions welcome.
+Yes. Each release has Windows binaries for amd64 and arm64, and CI runs the Go tests on Windows. The compatibility suite runs only on Linux. WSL2 is not tested in CI.
 
 **Can I run it in CI?**
 Yes: start DevCloud as a service container and point your tests at `http://localhost:4747`. The image starts in well under a second and needs no external dependencies.
 
 **Does data persist across restarts?**
-For services with a persistent backend (S3, DynamoDB, Lambda, IAM/STS), yes, under each service's `data_dir`. SQS is in-memory and loses state. See [configuration.md](configuration.md#data-directories).
+For services with a persistent backend (S3, DynamoDB, Lambda, IAM/STS), yes, under each service's `data_dir`. SQS and some other services are in-memory and lose state. See [configuration.md](configuration.md#data-directories).
 
 ## Compatibility
 
 **Will my existing boto3 code work?**
-Most apps using the core services (S3, SQS, DynamoDB, Lambda, IAM, STS) and common integration services (SNS, CloudWatch, KMS, Secrets Manager, EventBridge, CloudFormation) work with only an `endpoint_url` change. The 1,462-test boto3 suite runs green in CI on every push; what that does and does not promise is spelled out in [compatibility-policy.md](compatibility-policy.md#wire-behaviour--scoped-to-the-compatibility-suite).
+Most apps using the core services (S3, SQS, DynamoDB, Lambda, IAM, STS) and common integration services (SNS, CloudWatch, KMS, Secrets Manager, EventBridge, CloudFormation) work with only an `endpoint_url` change. The compatibility suite runs green in CI on every push; what that does and does not promise is spelled out in [compatibility-policy.md](compatibility-policy.md#wire-behaviour-scoped-to-the-compatibility-suite).
 
 **What about Terraform / CDK?**
 CI applies, re-plans and destroys the resources listed in [terraform.md](terraform.md), which also shows the provider settings. Treat every other resource as untested. CI runs no CDK deploy. Complex IAM policies and deeply CSP-coupled resources are out of scope.

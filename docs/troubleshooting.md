@@ -80,6 +80,11 @@ The client has no DevCloud endpoint. DevCloud never forwards a call to AWS. Pass
 CI checks this for the [supported resources](terraform.md) only. For others, use `ignore_changes` on the affected attributes, pin DevCloud and the
 AWS provider together, or file a bug with the exact resource and attributes.
 
+**A browser client fails with a CORS error**
+DevCloud answers every preflight request and allows any origin, so look for a
+request that does not reach it, such as a wrong port or endpoint. v1.8.0 and
+earlier refused some request headers of the AWS SDK for JavaScript v3.
+
 ## Lambda
 
 **Invoke returns `ServiceException` (503)**
@@ -107,7 +112,7 @@ admin:
 ```
 
 Restart afterwards. The routes are `services`, `services/{id}/resources`, `logs`,
-`fidelity` and `unrouted`: there is no `health` route, and no bundled UI (the web
+`fidelity`, `unrouted` and `data` (`DELETE` only): there is no `health` route, and no bundled UI (the web
 dashboard is a separate repository).
 
 ## Still stuck?

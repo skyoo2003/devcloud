@@ -28,7 +28,7 @@ type ServicePlugin interface {
 | `ServiceName()` | Human-readable name for logs and the admin API. Non-empty, constant, safe before `Init`. |
 | `Protocol()` | One of the [`ProtocolType`](#protocols) constants. Constant; safe before `Init`. |
 | `Init(config)` | Called once at startup before any request. Open stores, read `config.Options`. A non-nil error aborts startup (services in the fixed init order) or skips the service (others). |
-| `Shutdown(ctx)` | Called once at graceful shutdown, 15s budget. Flush and close. Idempotent-friendly. |
+| `Shutdown(ctx)` | Called once at graceful shutdown, after requests have finished or 15s have passed. All services share a 5s budget. Flush and close. Idempotent-friendly. |
 | `HandleRequest(ctx, op, req)` | Handle one API call. See [operation names](#operation-names): `op` may be `""` for REST protocols, in which case derive it yourself. Return a `*Response`; return a Go `error` only for unexpected internal failures (the gateway wraps those as `500 InternalError`). **Model AWS errors as a normal `*Response`.** |
 | `ListResources(ctx)` | The resources this service currently holds, for the admin API. May be empty. |
 
@@ -43,9 +43,9 @@ for the service:
 | Constant | Value | Example services |
 |----------|-------|------------------|
 | `ProtocolRESTXML` | `rest-xml` | S3, Route53, CloudFront |
-| `ProtocolRESTJSON` | `rest-json` | Lambda, ACM, API Gateway |
-| `ProtocolJSON10` | `json-1.0` | DynamoDB, SQS, Kinesis |
-| `ProtocolJSON11` | `json-1.1` | ECS, DMS, and many others |
+| `ProtocolRESTJSON` | `rest-json` | Batch, API Gateway |
+| `ProtocolJSON10` | `json-1.0` | DynamoDB, Step Functions |
+| `ProtocolJSON11` | `json-1.1` | ECS, ACM, Kinesis, and many others |
 | `ProtocolQuery` | `query` | IAM, STS, SNS, RDS, EC2 |
 
 ## Operation names

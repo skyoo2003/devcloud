@@ -67,7 +67,7 @@ Host AWS credentials are never inherited; defaults are `test`/`test` and region 
 
 ## Supported APIs
 
-These 36 operations are hand-verified at the scope exercised by the compatibility test suite:
+These are the main `hand-verified` operations. The [fidelity manifest](../fidelity-manifest.md) lists every operation and its tier.
 
 | Operation | Behaviour |
 |---|---|

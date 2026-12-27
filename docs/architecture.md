@@ -42,7 +42,7 @@ Protocol & Provider Detector
   └─ AWS Detector
       ├─ X-Amz-Target header present           -> JSON protocol (DynamoDB, ECS, Kinesis)
       ├─ form POST or GET with Action=         -> Query protocol (IAM, STS, SNS, RDS, EC2)
-      ├─ SigV4 credential scope                -> REST-JSON (Lambda, ACM, API Gateway)
+      ├─ SigV4 credential scope                -> REST-JSON (Lambda, Batch, API Gateway)
       └─ Default                               -> REST-XML (S3)
   │
   ▼
@@ -83,9 +83,9 @@ Plugins register themselves in the `Registry` at startup. The gateway routes req
 | Protocol | Request format | Response | Example services |
 |----------|----------------|----------|------------------|
 | REST-XML | HTTP path/headers | XML | S3, Route53, CloudFront, Azure Blob, Azure Queue |
-| REST-JSON | JSON body, REST path | JSON | Lambda, GCS, GCP Secrets, GCP Pub/Sub, Azure Cosmos, Key Vault, App Config |
-| JSON 1.0 | JSON body, `X-Amz-Target` | JSON | DynamoDB, SQS, Kinesis |
-| JSON 1.1 | JSON body, `X-Amz-Target` | JSON | ECS, Batch, CloudWatch Logs, Step Functions |
+| REST-JSON | JSON body, REST path | JSON | Lambda, Batch, GCS, GCP Secrets, GCP Pub/Sub, Azure Cosmos, Key Vault, App Config |
+| JSON 1.0 | JSON body, `X-Amz-Target` | JSON | DynamoDB, SQS, Step Functions |
+| JSON 1.1 | JSON body, `X-Amz-Target` | JSON | ECS, ACM, Kinesis, CloudWatch Logs |
 | Query | Form-encoded body with `Action=` | XML | IAM, STS, SNS, RDS, EC2 |
 | EC2 Query | Form-encoded body with `Action=` | XML (`<requestId>`) | EC2 |
 | RPC-v2 CBOR | Binary CBOR payload | CBOR | Partner Central Revenue Measurement |
@@ -153,7 +153,7 @@ make codegen-s3   # single service during template development
 3. Register service factories and initialize services in dependency order (IAM precedes STS; STS receives the IAM store).
 4. Set up the event bus, log collector, and admin API.
 5. Initialize the gateway with middleware chains and the multi-cloud service router.
-6. On SIGINT or SIGTERM, shut down gracefully within a 15-second budget.
+6. On SIGINT or SIGTERM, wait up to 15 seconds for requests in progress, then give services 5 seconds to clean up.
 
 ## Directory Structure
 
