@@ -26,8 +26,7 @@ docker-run:
 	docker run -p 4747:4747 -v $(PWD)/data:/app/data devcloud/devcloud
 
 # Serves docs/ as the site published to skyoo2003.github.io/devcloud.
-# Requires the extended edition (the theme compiles SCSS) and the theme
-# submodule: git submodule update --init
+# Requires the theme submodule: git submodule update --init
 docs-serve:
 	hugo server --buildDrafts
 
