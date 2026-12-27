@@ -171,9 +171,16 @@ rather than Hugo `ref` shortcodes.
 Adding a page takes two steps:
 
 1. Write `docs/<name>.md` starting with an `# H1`, which becomes its title.
-2. Add it to `[menu.before]` in `hugo.toml`. The sidebar is defined there
-   because Hugo would otherwise sort pages alphabetically, and every entry needs
-   its own `identifier`: entries without one collapse into a single link.
+2. Add it to `[menu.before]` in `hugo.toml`, with a `parent` to place it in a
+   group. The sidebar, the header tabs and the previous/next links are defined
+   there because Hugo would otherwise sort pages alphabetically, and every entry
+   needs its own `identifier`: entries without one collapse into a single link.
+   The build warns about a page that has no entry.
+
+The landing page is `layouts/home.html`. It takes its code samples from
+[Getting Started](getting-started.md) by heading, so renaming one of those
+headings fails the build until the layout is updated, and it lays out the tables
+in `docs/README.md` as cards.
 
 Then run `make docs-build`. Links that leave `docs/` (to source files or to
 root files like `CONTRIBUTING.md`) are rewritten to point at GitHub, which also

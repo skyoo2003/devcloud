@@ -27,6 +27,8 @@ enableGitInfo = true
   target = 'content/_index.md'
 
 [markup]
+  [markup.highlight]
+    style = 'github-dark'
   [markup.goldmark.renderer]
     unsafe = true
   [markup.tableOfContents]
@@ -41,7 +43,7 @@ enableGitInfo = true
 #
 # Every entry needs an explicit `identifier`. Entries carrying only `pageRef`
 # all share the empty identifier and collapse into a single surviving link.
-# Names are omitted on purpose: the theme falls back to the page title, which
+# Names are mostly omitted on purpose: the theme falls back to the page title, which
 # layouts/_partials/docs/title.html reads from each document's H1.
 [menu]
   [[menu.before]]
@@ -50,108 +52,150 @@ enableGitInfo = true
     weight = 10
   [[menu.before]]
     identifier = 'configuration'
+    parent = 'getting-started'
     pageRef = '/configuration'
     weight = 20
   [[menu.before]]
-    identifier = 'architecture'
-    pageRef = '/architecture'
+    identifier = 'terraform'
+    parent = 'getting-started'
+    pageRef = '/terraform'
     weight = 30
   [[menu.before]]
-    identifier = 'coverage'
-    pageRef = '/coverage'
+    identifier = 'troubleshooting'
+    parent = 'getting-started'
+    pageRef = '/troubleshooting'
     weight = 40
   [[menu.before]]
-    identifier = 'compatibility-policy'
-    pageRef = '/compatibility-policy'
+    identifier = 'faq'
+    parent = 'getting-started'
+    pageRef = '/faq'
     weight = 50
-  [[menu.before]]
-    identifier = 'fidelity-manifest'
-    pageRef = '/fidelity-manifest'
-    weight = 60
-  [[menu.before]]
-    identifier = 'crud-engine'
-    pageRef = '/crud-engine'
-    weight = 70
 
   [[menu.before]]
     identifier = 'services-matrix'
+    name = 'Services'
     pageRef = '/services-matrix'
-    weight = 80
+    weight = 60
   [[menu.before]]
     identifier = 's3'
     parent = 'services-matrix'
     pageRef = '/services/s3'
-    weight = 81
+    weight = 70
   [[menu.before]]
     identifier = 'sqs'
     parent = 'services-matrix'
     pageRef = '/services/sqs'
-    weight = 82
-  [[menu.before]]
-    identifier = 'dynamodb'
-    parent = 'services-matrix'
-    pageRef = '/services/dynamodb'
-    weight = 83
-  [[menu.before]]
-    identifier = 'lambda'
-    parent = 'services-matrix'
-    pageRef = '/services/lambda'
-    weight = 84
-  [[menu.before]]
-    identifier = 'iam-sts'
-    parent = 'services-matrix'
-    pageRef = '/services/iam-sts'
-    weight = 85
-  [[menu.before]]
-    identifier = 'eventbridge'
-    parent = 'services-matrix'
-    pageRef = '/services/eventbridge'
-    weight = 86
+    weight = 80
   [[menu.before]]
     identifier = 'sns'
     parent = 'services-matrix'
     pageRef = '/services/sns'
-    weight = 87
+    weight = 90
+  [[menu.before]]
+    identifier = 'dynamodb'
+    parent = 'services-matrix'
+    pageRef = '/services/dynamodb'
+    weight = 100
+  [[menu.before]]
+    identifier = 'lambda'
+    parent = 'services-matrix'
+    pageRef = '/services/lambda'
+    weight = 110
+  [[menu.before]]
+    identifier = 'iam-sts'
+    parent = 'services-matrix'
+    pageRef = '/services/iam-sts'
+    weight = 120
+  [[menu.before]]
+    identifier = 'eventbridge'
+    parent = 'services-matrix'
+    pageRef = '/services/eventbridge'
+    weight = 130
+  [[menu.before]]
+    identifier = 'stepfunctions'
+    parent = 'services-matrix'
+    pageRef = '/services/stepfunctions'
+    weight = 140
   [[menu.before]]
     identifier = 'secretsmanager'
     parent = 'services-matrix'
     pageRef = '/services/secretsmanager'
-    weight = 88
+    weight = 150
   [[menu.before]]
     identifier = 'ssm'
     parent = 'services-matrix'
     pageRef = '/services/ssm'
-    weight = 89
+    weight = 160
   [[menu.before]]
     identifier = 'kms'
     parent = 'services-matrix'
     pageRef = '/services/kms'
-    weight = 90
+    weight = 170
+  [[menu.before]]
+    identifier = 'azure'
+    parent = 'services-matrix'
+    pageRef = '/services/azure'
+    weight = 180
+  [[menu.before]]
+    identifier = 'gcp'
+    parent = 'services-matrix'
+    pageRef = '/services/gcp'
+    weight = 190
+  [[menu.before]]
+    identifier = 'federated-identity'
+    parent = 'services-matrix'
+    pageRef = '/services/federated-identity'
+    weight = 200
 
   [[menu.before]]
+    identifier = 'coverage'
+    pageRef = '/coverage'
+    weight = 210
+  [[menu.before]]
+    identifier = 'evaluation'
+    parent = 'coverage'
+    pageRef = '/evaluation'
+    weight = 220
+  [[menu.before]]
+    identifier = 'compatibility-policy'
+    parent = 'coverage'
+    pageRef = '/compatibility-policy'
+    weight = 230
+  [[menu.before]]
+    identifier = 'fidelity-manifest'
+    parent = 'coverage'
+    pageRef = '/fidelity-manifest'
+    weight = 240
+  [[menu.before]]
+    identifier = 'crud-engine'
+    parent = 'coverage'
+    pageRef = '/crud-engine'
+    weight = 250
+  [[menu.before]]
     identifier = 'demand'
+    parent = 'coverage'
     pageRef = '/demand'
-    weight = 90
+    weight = 260
+
   [[menu.before]]
-    identifier = 'roadmap'
-    pageRef = '/roadmap'
-    weight = 100
-  [[menu.before]]
-    identifier = 'faq'
-    pageRef = '/faq'
-    weight = 110
-  [[menu.before]]
-    identifier = 'troubleshooting'
-    pageRef = '/troubleshooting'
-    weight = 120
-  [[menu.before]]
-    identifier = 'contributing'
-    pageRef = '/contributing'
-    weight = 130
+    identifier = 'architecture'
+    pageRef = '/architecture'
+    weight = 270
   [[menu.before]]
     identifier = 'plugin-api'
+    parent = 'architecture'
     pageRef = '/plugin-api'
-    weight = 140
+    weight = 280
+  [[menu.before]]
+    identifier = 'contributing'
+    parent = 'architecture'
+    pageRef = '/contributing'
+    weight = 290
+  [[menu.before]]
+    identifier = 'roadmap'
+    parent = 'architecture'
+    pageRef = '/roadmap'
+    weight = 300
 
   [[menu.after]]
     name = 'GitHub'

@@ -1,0 +1,64 @@
+{{ define "main" }}
+<div class="markdown home">
+  <section class="hero">
+    <p class="hero-pill">Open source, single binary, one port</p>
+    <h1><span>Build against a local cloud.</span> <span>Ship to the real one.</span></h1>
+    <p class="hero-subtitle">DevCloud emulates AWS, Azure, and GCP APIs on <code>localhost:4747</code>, so you can develop and test without a cloud account.</p>
+    <p class="hero-actions">
+      <a class="button button-primary" href="{{ (.Site.GetPage "/getting-started").RelPermalink }}">Get started</a>
+      <a class="button" href="{{ (.Site.GetPage "/services-matrix").RelPermalink }}">Browse services</a>
+      <a class="button" href="{{ .Site.Params.BookRepo }}">View on GitHub</a>
+    </p>
+    {{ partial "getting-started-sample" "## Run with Docker" }}
+  </section>
+
+  <section aria-labelledby="connect">
+    <h2 id="connect">Point your SDK at it</h2>
+    <div class="book-tabs">
+      {{- range $i, $tab := slice
+        (dict "name" "AWS" "heading" "### AWS (boto3)")
+        (dict "name" "Azure" "heading" "### Azure (Python SDK)")
+        (dict "name" "GCP" "heading" "### GCP (Python SDK)")
+      }}
+      <input type="radio" class="toggle" name="sdk" id="sdk-{{ $i }}"{{ if not $i }} checked{{ end }} />
+      <label for="sdk-{{ $i }}">{{ $tab.name }}</label>
+      <div class="book-tabs-content">{{ partial "getting-started-sample" $tab.heading }}</div>
+      {{- end }}
+    </div>
+  </section>
+
+  <section aria-labelledby="why">
+    <h2 id="why">Why DevCloud</h2>
+    <ul class="cards">
+      <li>
+        <h3>Work offline</h3>
+        <p>No VPN, no cloud credentials, and no bill for running integration tests.</p>
+        <a href="{{ (.Site.GetPage "/configuration").RelPermalink }}">Configuration</a>
+      </li>
+      <li>
+        <h3>Three clouds on one port</h3>
+        <p>AWS, Azure, and GCP requests are routed through a single endpoint. AWS goes deepest.</p>
+        <a href="{{ (.Site.GetPage "/architecture").RelPermalink }}">Architecture</a>
+      </li>
+      <li>
+        <h3>Know what to trust</h3>
+        <p>Every operation is labelled as hand-written, served by a generic engine, a stub, or unimplemented.</p>
+        <a href="{{ (.Site.GetPage "/fidelity-manifest").RelPermalink }}">Fidelity manifest</a>
+      </li>
+      <li>
+        <h3>Run Lambda handlers</h3>
+        <p>Python and Node.js functions execute in containers through Docker, Podman, or nerdctl.</p>
+        <a href="{{ (.Site.GetPage "/services/lambda").RelPermalink }}">Lambda</a>
+      </li>
+    </ul>
+  </section>
+
+  <div class="readme-cards">
+    {{ .Content | replaceRE `(?s)^\s*<h1.*?</h1>` "" | safeHTML }}
+  </div>
+</div>
+{{ end }}
+
+{{ define "toc-container" }}
+<!-- not empty: Go ignores an empty define and keeps the default block -->
+{{ end }}
