@@ -1,0 +1,27 @@
+{{- /*
+  The theme's version follows the content tree, which is alphabetical here and
+  contradicts the sidebar.
+*/ -}}
+{{- $pages := slice -}}
+{{- range .Site.Menus.before -}}
+  {{- $pages = $pages | append .Page -}}
+  {{- range .Children }}{{ $pages = $pages | append .Page }}{{ end -}}
+{{- end -}}
+
+{{- $at := -1 -}}
+{{- range $i, $p := $pages -}}
+  {{- if eq $p.RelPermalink $.RelPermalink }}{{ $at = $i }}{{ end -}}
+{{- end -}}
+
+{{- if lt $at 0 -}}
+  {{- if .File }}{{ warnf "docs/%s is missing from [menu.before] in hugo.toml" .File.Path }}{{ end -}}
+{{- else -}}
+<nav class="prev-next" aria-label="Previous and next page">
+  {{- if gt $at 0 }}{{ with index $pages (sub $at 1) }}
+  <a href="{{ .RelPermalink }}" rel="prev"><small>Previous</small>{{ partial "docs/title" . }}</a>
+  {{- end }}{{ end }}
+  {{- if lt $at (sub (len $pages) 1) }}{{ with index $pages (add $at 1) }}
+  <a href="{{ .RelPermalink }}" rel="next"><small>Next</small>{{ partial "docs/title" . }}</a>
+  {{- end }}{{ end }}
+</nav>
+{{- end -}}

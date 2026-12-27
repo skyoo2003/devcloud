@@ -1,0 +1,7 @@
+<nav aria-label="Documentation">
+{{ partial "docs/menu-hugo" (dict "Page" .Page "Menu" .Site.Menus.before) }}
+</nav>
+
+{{ with resources.Get "menu-reset.js" | resources.Minify }}
+  <script>{{ .Content | safeJS }}</script>
+{{ end }}

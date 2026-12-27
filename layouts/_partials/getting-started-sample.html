@@ -1,0 +1,8 @@
+{{- $html := "" -}}
+{{- $parts := split (site.GetPage "/getting-started").RawContent (printf "\n%s\n" .) -}}
+{{- with findRESubmatch "(?s)```(\\w+)\\n(.*?)\\n```" (index $parts 1 | default "") 1 -}}
+  {{- $html = transform.Highlight (index . 0 2) (index . 0 1) -}}
+{{- else -}}
+  {{- errorf "layouts/home.html shows the code under %q, which docs/getting-started.md no longer has" . -}}
+{{- end -}}
+{{- return $html -}}
