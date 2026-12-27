@@ -2,6 +2,8 @@ baseURL = 'https://skyoo2003.github.io/devcloud/'
 title = 'DevCloud'
 theme = 'hugo-book'
 enableGitInfo = true
+# No document has tags or categories, so their list pages would be empty.
+disableKinds = ['taxonomy', 'term']
 
 # docs/ is mounted rather than copied: the same files serve github.com readers
 # (README.md links straight into them) and this site, so they must stay free of
@@ -14,13 +16,8 @@ enableGitInfo = true
   source = 'docs'
   target = 'content'
   # Without this, README.md is built a second time as /readme/, duplicating the
-  # home page. Hugo deprecated `excludeFiles` in v0.153.0 in favour of `files`,
-  # but as of v0.165.0 `files` does not filter mounts — every pattern tried
-  # ('!README.md', '{**,!README.md}', list forms) was silently ignored and let
-  # README.md through. Reordering the mounts so the file mount claims it first
-  # does not work either. Revisit when `files` actually filters; until then this
-  # is the only key that does the job, at the cost of one deprecation warning.
-  excludeFiles = ['README.md']
+  # home page. The space after `!` is required: '!README.md' excludes every file.
+  files = ['! README.md']
 
 [[module.mounts]]
   source = 'docs/README.md'

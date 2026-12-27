@@ -6,7 +6,7 @@
 - Python 3.10+ with pip (compatibility tests)
 - Container runtime (Docker, Podman, or nerdctl; optional for Lambda runtime and integration tests)
 - `pre-commit` (optional but recommended)
-- Hugo extended 0.165+ (optional: only to preview this documentation as a site)
+- Hugo 0.165+ (optional: only to preview this documentation as a site)
 
 No C toolchain and no SQLite headers: the SQLite driver is pure Go, which is why
 everything here builds with `CGO_ENABLED=0`.
