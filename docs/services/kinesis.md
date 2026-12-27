@@ -14,9 +14,10 @@ settings and shards, but every shard is empty.
 | Consumers | Register, deregister, describe and list |
 | Tags | Stream tags and resource tags |
 
-`SubscribeToShard`, resource policies, account settings and limits are `stub`s:
-they answer, but store nothing and look nothing up. Use `GetRecords` to read a
-stream. The queue record operations, such as `ReceiveQueueRecords`, are not
+`SubscribeToShard` always returns `InvalidArgumentException`. Use `GetRecords` to
+read a stream. Resource policies, account settings, limits, `UpdateMaxRecordSize`
+and `UpdateStreamWarmThroughput` are `stub`s: they answer, but store nothing and
+look nothing up. The queue record operations, such as `ReceiveQueueRecords`, are not
 implemented.
 
 ## Shards

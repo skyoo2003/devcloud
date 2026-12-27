@@ -63,7 +63,7 @@ def main() -> int:
     for page in pages:
         source = page.relative_to(PUBLIC)
         for target in targets(page.read_text(encoding="utf-8")):
-            url = urlsplit(target)
+            url = urlsplit(html.unescape(target))
             path = url.path
             # Only site-internal links are ours to guarantee. Absolute URLs are
             # the GitHub fallbacks and outbound references; mailto: has no file
@@ -77,7 +77,7 @@ def main() -> int:
                 continue
             checked += 1
             found = [candidate for candidate in candidates if candidate.exists()]
-            fragment = unquote(html.unescape(url.fragment))
+            fragment = unquote(url.fragment)
             if not found or (
                 fragment and not any(fragment in anchors.get(f, ()) for f in found)
             ):

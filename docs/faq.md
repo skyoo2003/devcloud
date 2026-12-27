@@ -33,7 +33,7 @@ Yes. Each release has Windows binaries for amd64 and arm64, and CI runs the Go t
 Yes: start DevCloud as a service container and point your tests at `http://localhost:4747`. The image starts in well under a second and needs no external dependencies.
 
 **Does data persist across restarts?**
-For services with a persistent backend (S3, DynamoDB, Lambda, IAM/STS), yes, under each service's `data_dir`. SQS is in-memory and loses state. See [configuration.md](configuration.md#data-directories).
+For services with a persistent backend (S3, DynamoDB, Lambda, IAM/STS), yes, under each service's `data_dir`. SQS and some other services are in-memory and lose state. See [configuration.md](configuration.md#data-directories).
 
 ## Compatibility
 

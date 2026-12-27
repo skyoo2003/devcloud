@@ -56,8 +56,8 @@ DevCloud serves as a local on-ramp to cloud providers, not a production replacem
 |---------|----------|---------|------|
 | Blob Storage | REST-XML | Filesystem + SQLite | [docs/services/azure.md](docs/services/azure.md) |
 | Queue Storage | REST-XML | In-memory | [docs/services/azure.md](docs/services/azure.md) |
-| Table Storage | REST-JSON (OData) | In-memory / SQLite | [docs/services/azure.md](docs/services/azure.md) |
-| Cosmos DB | REST-JSON | In-memory / SQLite | [docs/services/azure.md](docs/services/azure.md) |
+| Table Storage | REST-JSON (OData) | SQLite | [docs/services/azure.md](docs/services/azure.md) |
+| Cosmos DB | REST-JSON | SQLite | [docs/services/azure.md](docs/services/azure.md) |
 | Key Vault | REST-JSON | In-memory | [docs/services/azure.md](docs/services/azure.md) |
 | App Configuration | REST-JSON | In-memory | [docs/services/azure.md](docs/services/azure.md) |
 

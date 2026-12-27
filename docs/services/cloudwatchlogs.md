@@ -22,8 +22,9 @@ filters are stored in SQLite and survive a restart.
 - `PutLogEvents` needs an existing group and stream. For a missing one, it
   returns `ResourceNotFoundException`. It does not refuse events that are too
   old, too new or out of order.
-- `GetLogEvents` returns the latest events first in pages, unless
-  `startFromHead` is set. Its `endTime` is exclusive.
+- `GetLogEvents` starts with the page of the latest events, unless
+  `startFromHead` is set. The events in a page are in time order, oldest first.
+  Its `endTime` is exclusive.
 - `FilterLogEvents` applies log stream names, the name prefix, the limit and the
   page token. It names the log stream of each event.
 
@@ -36,10 +37,19 @@ for space-delimited messages. An invalid pattern returns
 `InvalidParameterException`.
 
 - **Metric filters** send one CloudWatch value for each event that matches.
+  `metricValue` must be a number: a field such as `$.latency` is sent as 0.
+  DevCloud uses only the first metric transformation, and ignores its default
+  value and dimensions.
 - **Subscription filters** invoke a Lambda function
   [asynchronously](lambda.md#asynchronous-invocation), with the compressed
   payload that AWS sends. DevCloud stores other destinations, such as Kinesis,
   but delivers nothing to them.
+
+## Limits
+
+- `DescribeLogStreams` returns every stream in name order. It applies
+  `logStreamNamePrefix`, but not `orderBy`, `descending` or `limit`.
+- The retention period is stored, but DevCloud never deletes old events.
 
 ## Upgrades
 
