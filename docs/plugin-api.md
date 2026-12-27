@@ -133,9 +133,10 @@ func init() {
 ```
 
 Blank-import the package in
-[`cmd/devcloud/imports.go`](../cmd/devcloud/imports.go) so its `init()` runs, and
-enable it in [`internal/config/default.yaml`](../internal/config/default.yaml) so
-it is initialized at startup. Full checklist:
+[`cmd/devcloud/imports.go`](../cmd/devcloud/imports.go) so its `init()` runs.
+`scripts/generate-imports.sh` writes that file. A registered service starts by
+default. Do not add a `services` block to `internal/config/default.yaml`: it would
+turn off every AWS service that it does not list. Full checklist:
 [contributing.md](contributing.md#adding-a-new-aws-service).
 
 The registry also exposes `RegisteredServices()` (all registered IDs) and

@@ -46,12 +46,12 @@ removed or repurposed. Defined in [`internal/config/config.go`](../internal/conf
 | Variable | Meaning |
 |---|---|
 | `DEVCLOUD_PORT` | Overrides `server.port`. |
-| `DEVCLOUD_SERVICES` | Names the running service set. `all`, a comma-separated list of service ids, or the `tier1` / `tier2` / `tier3` shortcuts. Unknown tokens are treated as literal service names. |
-| `DEVCLOUD_DATA_DIR` | Base directory; each service stores under `<base>/<id>`. Overrides `data_dir`. |
+| `DEVCLOUD_SERVICES` | Names the AWS services that run. `all`, a comma-separated list of service ids, or the `tier1` / `tier2` / `tier3` shortcuts. Unknown tokens are treated as literal service names. |
+| `DEVCLOUD_DATA_DIR` | Base directory; each AWS service stores under `<base>/<id>`, and each other service under `<base>/<provider>/<id>`. Overrides `data_dir`. |
 
 Environment overrides config file, and that precedence is guaranteed.
 
-When `DEVCLOUD_SERVICES` names services, it decides membership on its own: it
+When `DEVCLOUD_SERVICES` names services, it decides on its own which AWS services run: it
 starts a service the `services` block omits and stops one the block enables. It
 replaces the block's selection rather than intersecting with it. The literal
 `all` is the exception: it switches the filter off and hands the decision back

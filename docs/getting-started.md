@@ -20,7 +20,7 @@ Generic resources persist by default alongside service data. To reset local envi
 docker compose -f deployments/docker-compose.yml up
 ```
 
-Builds from source and starts the server on port 4747 with `./data` mounted. To select specific services, set `DEVCLOUD_SERVICES` (for example, `DEVCLOUD_SERVICES=s3,sqs,dynamodb,iam,sts,lambda`). See [Configuration](configuration.md#devcloud_services) for details.
+Builds from source and starts the server on port 4747 with `./data` mounted. By default it starts six AWS services (S3, SQS, DynamoDB, IAM, STS, and Lambda) and all Azure and GCP services. To select other AWS services, set `DEVCLOUD_SERVICES` in your shell, for example `DEVCLOUD_SERVICES=s3,sns`, or `DEVCLOUD_SERVICES=all`. See [Configuration](configuration.md#devcloud_services) for details.
 
 ## Build from Source
 

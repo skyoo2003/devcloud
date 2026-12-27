@@ -1,0 +1,4 @@
+kind: Fixed
+body: '`DEVCLOUD_SERVICES=tier2` starts Cognito and Step Functions, and Docker Compose takes `DEVCLOUD_SERVICES` from the shell. Before, both were ignored.'
+custom:
+  Issue: "275"

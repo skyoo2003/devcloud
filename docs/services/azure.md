@@ -6,10 +6,10 @@ DevCloud provides local emulation for Microsoft Azure services on port 4747, cov
 
 | Service | Identifier | Local limits and backend |
 |---|---|---|
-| Blob Storage | `blob` | Filesystem-backed FileStore under `data/blob`. Supports container CRUD, block blobs, append blobs, staged chunk uploads (`PutBlock`, `PutBlockList`), copies within the account, conditional headers, paged listing, and byte-range downloads. Page blobs, access tiers, leases, snapshots, versions and tags are not supported: those calls return `400 UnsupportedQueryParameter` or `400 UnsupportedHeader` and leave the blob as it is. An access tier or tags sent as headers of an upload are ignored. |
+| Blob Storage | `blob` | Filesystem-backed FileStore under `data/azure/blob`. Supports container CRUD, block blobs, append blobs, staged chunk uploads (`PutBlock`, `PutBlockList`), copies within the account, conditional headers, paged listing, and byte-range downloads. Page blobs, access tiers, leases, snapshots, versions and tags are not supported: those calls return `400 UnsupportedQueryParameter` or `400 UnsupportedHeader` and leave the blob as it is. An access tier or tags sent as headers of an upload are ignored. |
 | Queue Storage | `azurequeue` | In-memory message store: queues and messages are lost when DevCloud stops. Supports queue lifecycle, `PutMessage`, `GetMessages` with visibility timeouts, `PeekMessages`, and `UpdateMessage` and `DeleteMessage` with pop receipts. |
-| Table Storage | `azuretable` | SQLite-backed OData JSON table and entity engine under `data/azuretable`. Supports table CRUD, entity insert/replace/merge/delete, ETag conditions, PartitionKey/RowKey indexing, and paged queries with `$filter` and `$top`. `$select` is ignored and entity group transactions (`$batch`) are not supported. |
-| Cosmos DB | `cosmosdb` | SQLite-backed NoSQL document store under `data/cosmos`. Supports database CRUD, collection CRUD with partition keys, document CRUD, and system attributes (`_rid`, `_etag`, `_ts`). |
+| Table Storage | `azuretable` | SQLite-backed OData JSON table and entity engine under `data/azure/azuretable`. Supports table CRUD, entity insert/replace/merge/delete, ETag conditions, PartitionKey/RowKey indexing, and paged queries with `$filter` and `$top`. `$select` is ignored and entity group transactions (`$batch`) are not supported. |
+| Cosmos DB | `cosmosdb` | SQLite-backed NoSQL document store under `data/azure/cosmosdb`. Supports database CRUD, collection CRUD with partition keys, document CRUD, and system attributes (`_rid`, `_etag`, `_ts`). |
 | Key Vault | `azurekeyvault` | In-memory secret and cryptographic key store. Supports secret creation, versioning, retrieval, soft deletion, and RSA software-backed key generation and management. |
 | App Configuration | `azureappconfig` | In-memory key-value configuration store with ETag tracking, user-defined tags, and label filtering (`?label=...`). |
 
@@ -146,16 +146,16 @@ providers:
     services:
       blob:
         enabled: true
-        data_dir: ./data/blob
+        data_dir: ./data/azure/blob
       azurequeue:
         enabled: true
-        data_dir: ./data/azurequeue
+        data_dir: ./data/azure/azurequeue
       azuretable:
         enabled: true
-        data_dir: ./data/azuretable
+        data_dir: ./data/azure/azuretable
       cosmosdb:
         enabled: true
-        data_dir: ./data/cosmos
+        data_dir: ./data/azure/cosmosdb
       azurekeyvault:
         enabled: true
       azureappconfig:

@@ -6,7 +6,7 @@ DevCloud provides local emulation for Google Cloud Platform services on port 474
 
 | Service | Identifier | Local limits and backend |
 |---|---|---|
-| Cloud Storage | `gcs` | Local filesystem-backed FileStore under `data/gcs`. Supports bucket CRUD, object CRUD, multipart uploads, media downloads, and CRC32c / MD5 checksums. |
+| Cloud Storage | `gcs` | Local filesystem-backed FileStore under `data/gcp/gcs`. Supports bucket CRUD, object CRUD, multipart uploads, media downloads, and CRC32c / MD5 checksums. |
 | Secret Manager | `gcpsecrets` | In-memory secret store. Supports secret creation, listing, deletion, payload versioning, access (`:access`), and payload destruction (`:destroy`). |
 | Cloud Pub/Sub | `gcppubsub` | In-memory messaging engine. Supports topic CRUD, message publishing (`:publish`), subscription CRUD, message pull (`:pull`), and message acknowledgement (`:acknowledge`). |
 
