@@ -9,4 +9,4 @@ services:
       - ../data:/app/data
       - /var/run/docker.sock:/var/run/docker.sock
     environment:
-      - DEVCLOUD_SERVICES=s3,sqs,dynamodb,iam,sts,lambda
+      - DEVCLOUD_SERVICES=${DEVCLOUD_SERVICES:-s3,sqs,dynamodb,iam,sts,lambda}

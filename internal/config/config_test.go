@@ -23,13 +23,13 @@ func TestExpandTiers_Tier1(t *testing.T) {
 	assert.Contains(t, result, "sns")
 	assert.Contains(t, result, "kms")
 	assert.Contains(t, result, "ec2")
-	assert.NotContains(t, result, "cognito")
+	assert.NotContains(t, result, "sfn")
 }
 
 func TestExpandTiers_Mixed(t *testing.T) {
-	result, _ := expandTiers("tier1,cognito,rds")
+	result, _ := expandTiers("tier1,sfn,rds")
 	assert.Contains(t, result, "s3")
-	assert.Contains(t, result, "cognito")
+	assert.Contains(t, result, "sfn")
 	assert.Contains(t, result, "rds")
 }
 

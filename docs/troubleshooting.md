@@ -51,6 +51,12 @@ SQS is in-memory and loses state. S3, DynamoDB, Lambda and IAM persist only if
 `data_dir` points somewhere durable (under Docker, a mounted volume). See
 [configuration.md](configuration.md#data-directories).
 
+**`UnknownService`**
+DevCloud does not register the service. Confirm with
+`GET /devcloud/api/unrouted` (requires `admin.enabled: true`) and file a
+[service request](https://github.com/skyoo2003/devcloud/issues/new?template=service_request.yml).
+See [coverage.md](coverage.md#service-not-supported).
+
 **`InvalidAction`, `NotImplemented` or `UnsupportedOperation`**
 That operation is not served. Check its tier by enabling `admin.enabled: true`, then:
 
@@ -63,10 +69,8 @@ success ([fidelity-manifest.md](fidelity-manifest.md)). To ask for it, open a
 [feature request](https://github.com/skyoo2003/devcloud/issues/new?template=feature_request.yml).
 
 **The call reached real AWS instead of DevCloud**
-The service is not registered, so nothing routed it. Confirm with
-`GET /devcloud/api/unrouted` and file a
-[service request](https://github.com/skyoo2003/devcloud/issues/new?template=service_request.yml);
-see [coverage.md](coverage.md#service-not-supported).
+The client has no DevCloud endpoint. DevCloud never forwards a call to AWS. Pass
+`endpoint_url` to the client or set `AWS_ENDPOINT_URL=http://localhost:4747`.
 
 **Terraform apply succeeds but the next plan shows drift**
 CI checks this for the [supported resources](terraform.md) only. For others, use `ignore_changes` on the affected attributes, pin DevCloud and the

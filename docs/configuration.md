@@ -1,6 +1,6 @@
 # Configuration
 
-Configuration is optional. With no flags, DevCloud enables every registered service on port 4747 and stores state under `./data/<service>/`. Defaults are compiled into the binary from `internal/config/default.yaml`.
+Configuration is optional. With no flags, DevCloud enables every registered service on port 4747 and stores state under `./data/<service>/` for AWS and `./data/<provider>/<service>/` for Azure and GCP. Defaults are compiled into the binary from `internal/config/default.yaml`.
 
 Configuration precedence follows this order: **environment variables override YAML, which overrides embedded defaults**:
 
@@ -13,7 +13,7 @@ Configuration precedence follows this order: **environment variables override YA
 | Variable | Overrides | Description |
 |----------|-----------|-------------|
 | `DEVCLOUD_PORT` | `server.port` | HTTP server listening port (default: 4747) |
-| `DEVCLOUD_SERVICES` | `services.*.enabled` | Comma-separated service list, or a tier shortcut |
+| `DEVCLOUD_SERVICES` | `services.*.enabled` | Comma-separated list of AWS services, or a tier shortcut |
 | `DEVCLOUD_DATA_DIR` | `services.*.data_dir` | Base data directory for persistent services |
 | `CONTAINER_RUNTIME` | workload engine | OCI container executable (`podman`, `docker`, `nerdctl`) |
 | `DEVCLOUD_LAMBDA_NETWORK` | lambda runtime | Container network for invoked Lambda handlers |
@@ -21,12 +21,22 @@ Configuration precedence follows this order: **environment variables override YA
 
 ### `DEVCLOUD_SERVICES`
 
-When set, it specifies the running set: only the listed services start, regardless of YAML `enabled` settings. If unset, each service uses its YAML `enabled` value.
+When set, it selects the AWS services that run: only the listed ones start, regardless of YAML `enabled` settings. If unset, each service uses its YAML `enabled` value.
+
+The variable does not affect Azure and GCP services, or the [`identity`](services/federated-identity.md) service, which stores no data. To turn the Azure and GCP services off, add an empty block for each provider to the configuration file:
+
+```yaml
+providers:
+  azure:
+    services: {}
+  gcp:
+    services: {}
+```
 
 | Token | Expands to |
 |-------|------------|
 | `tier1` | Core services: s3, sqs, dynamodb, iam, sts, lambda, sns, kms, secretsmanager, ssm, cloudwatchlogs, cloudwatch, eventbridge, ec2, ecs, ecr, route53, acm |
-| `tier2` | Extended services: cognito, elasticloadbalancingv2, ebs, efs, states, apigateway, apigatewayv2, kinesis, firehose, ses, sesv2, rds, cloudformation |
+| `tier2` | Extended services: cognitoidentityprovider, cognitoidentity, elasticloadbalancingv2, ebs, efs, sfn, apigateway, apigatewayv2, kinesis, firehose, ses, sesv2, rds, cloudformation |
 | `tier3` | Analytics and platform: elasticache, cloudfront, wafv2, glue, athena, organizations, cloudtrail, eks, autoscaling, appsync, emr, batch |
 | `all` | Disables the env-var filter: the `services` block decides |
 
@@ -41,7 +51,7 @@ docker run -p 4747:4747 -e DEVCLOUD_SERVICES=tier1 ghcr.io/skyoo2003/devcloud:la
 
 ### `DEVCLOUD_DATA_DIR`
 
-Every persistent service places its database and assets under `<DEVCLOUD_DATA_DIR>/<service>`. This is useful in CI pipelines requiring isolated ephemeral storage directories.
+Every persistent service places its database and assets under `<DEVCLOUD_DATA_DIR>/<service>`, or `<DEVCLOUD_DATA_DIR>/<provider>/<service>` for Azure and GCP. This is useful in CI pipelines requiring isolated ephemeral storage directories.
 
 Data survives a restart or a crash of DevCloud, except what a service keeps only in memory: SQS queues and messages, and Kinesis records. A Kinesis stream keeps its settings and shards, also the closed ones until the retention period ends, but every shard is empty after a restart. After a power failure or an operating system crash, the most recent writes can be missing.
 
@@ -88,16 +98,16 @@ providers:
     services:
       blob:
         enabled: true
-        data_dir: ./data/blob
+        data_dir: ./data/azure/blob
       azurequeue:
         enabled: true
-        data_dir: ./data/azurequeue
+        data_dir: ./data/azure/azurequeue
       azuretable:
         enabled: true
-        data_dir: ./data/azuretable
+        data_dir: ./data/azure/azuretable
       cosmosdb:
         enabled: true
-        data_dir: ./data/cosmos
+        data_dir: ./data/azure/cosmosdb
       azurekeyvault:
         enabled: true
       azureappconfig:
@@ -124,7 +134,7 @@ logging:
 |-----|---------|-------------|
 | `server.port` | `4747` | HTTP server port |
 | `services.<name>.enabled` | `false` | Required per entry when the `services` block is explicitly present. |
-| `services.<name>.data_dir` | `./data/<name>` | Data directory for persistent storage |
+| `services.<name>.data_dir` | `./data/<name>` | Data directory for persistent storage. For Azure and GCP, the default is `./data/<provider>/<name>`. |
 | `storage.data_dir` | `./data` | Directory holding shared DevCloud state and generic CRUD database |
 | `admin.enabled` | `false` | Serves the admin REST API at `/devcloud/api/*` |
 | `logging.level` | `info` | Logging verbosity: `debug`, `info`, `warn`, `error` |
@@ -166,9 +176,9 @@ On `SIGTERM` or `SIGINT`, DevCloud stops accepting connections and waits up to 1
 | STS | `./data/sts` | Shared with IAM | Stored in IAM database |
 | Lambda | `./data/lambda` | SQLite + Filesystem | `lambda.db`, code archives |
 | SQS | none | In-memory | Queue state and message buffers |
-| Azure Blob | `./data/blob` | Filesystem | Container metadata, block blobs |
-| Azure Table | `./data/azuretable` | SQLite | OData tables and entity records |
-| Azure Cosmos | `./data/cosmos` | SQLite | Databases, collections, documents |
+| Azure Blob | `./data/azure/blob` | Filesystem | Container metadata, block blobs |
+| Azure Table | `./data/azure/azuretable` | SQLite | OData tables and entity records |
+| Azure Cosmos | `./data/azure/cosmosdb` | SQLite | Databases, collections, documents |
 | GCS | `./data/gcp/gcs` | Filesystem | Bucket metadata, object payloads |
 
 ## Workload and Container Networking

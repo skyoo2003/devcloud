@@ -306,8 +306,8 @@ var serviceTiers = map[string][]string{
 		"eventbridge", "ec2", "ecs", "ecr", "route53", "acm",
 	},
 	"tier2": {
-		"cognito", "elasticloadbalancingv2", "ebs", "efs",
-		"states", "apigateway", "apigatewayv2", "kinesis",
+		"cognitoidentityprovider", "cognitoidentity", "elasticloadbalancingv2", "ebs", "efs",
+		"sfn", "apigateway", "apigatewayv2", "kinesis",
 		"firehose", "ses", "sesv2", "rds", "cloudformation",
 	},
 	"tier3": {
