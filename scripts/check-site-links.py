@@ -17,8 +17,8 @@ a file path on GitHub that may not exist either. Hugo's own refLinksErrorLevel
 does not apply, because nothing here uses refs.
 
 So the check runs after the build, against the output: every /devcloud/ URL the
-site emits must correspond to a file under public/, and its #fragment to an id on
-that page. Exits non-zero with the offending link and the page it came from.
+site emits must correspond to a file under public/, and its #fragment to an id in
+that page or SVG. Exits non-zero with the offending link and the page it came from.
 """
 
 from __future__ import annotations
@@ -37,8 +37,8 @@ HREF = re.compile(r"""(?:href|src)=(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
 ID = re.compile(r"""\sid=(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
 
 
-def ids(page: pathlib.Path) -> set[str]:
-    return {"".join(m) for m in ID.findall(page.read_text(encoding="utf-8"))}
+def ids(file: pathlib.Path) -> set[str]:
+    return {"".join(m) for m in ID.findall(file.read_text(encoding="utf-8"))}
 
 
 def targets(text: str):
@@ -58,7 +58,7 @@ def main() -> int:
 
     broken: list[tuple[str, str]] = []
     checked = 0
-    anchors = {page: ids(page) for page in pages}
+    anchors = {file: ids(file) for file in [*pages, *PUBLIC.rglob("*.svg")]}
 
     for page in pages:
         source = page.relative_to(PUBLIC)
