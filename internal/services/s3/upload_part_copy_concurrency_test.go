@@ -33,13 +33,23 @@ func TestUploadPartCopyFailureCannotLeakIntoConcurrentCompletion(t *testing.T) {
 	go func() {
 		r := httptest.NewRequest("PUT", target, nil)
 		r.Header.Set("X-Amz-Copy-Source", "/source/original")
-		r.Header.Set("X-Amz-Copy-Source-Range", "bytes=2-5")
+		r.Header.Set("X-Amz-Copy-Source-Range", "bytes=2-6")
 		_, err := p.HandleRequest(context.Background(), "", r)
 		copyDone <- err
 	}()
 	path, err := p.partPath(id, 1)
 	require.NoError(t, err)
-	require.Eventually(t, func() bool { data, _ := os.ReadFile(path); return bytes.Equal(data, []byte("2345")) }, time.Second, 5*time.Millisecond)
+	// The copy is one byte longer than the old part. Take the size from the
+	// directory: on Windows, a file cannot be replaced while a poll has it open.
+	require.Eventually(t, func() bool {
+		entries, _ := os.ReadDir(filepath.Dir(path))
+		for _, entry := range entries {
+			if info, err := entry.Info(); err == nil && entry.Name() == filepath.Base(path) {
+				return info.Size() == 5
+			}
+		}
+		return false
+	}, 5*time.Second, 5*time.Millisecond)
 	type outcome struct {
 		response *plugin.Response
 		err      error
