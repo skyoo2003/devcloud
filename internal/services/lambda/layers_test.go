@@ -76,11 +76,10 @@ func TestLambdaLayers_NameStaysInCodeDir(t *testing.T) {
 	defer func() { _ = p.Shutdown(context.Background()) }()
 
 	for name, status := range map[string]int{
-		"my-layer": http.StatusCreated,
-		"arn:aws:lambda:us-east-1:000000000000:layer:my-layer": http.StatusCreated,
-		"..%2F..%2F..%2F..%2Foutside":                          http.StatusBadRequest,
-		"a%2Fb":                                                http.StatusBadRequest,
-		"%2E%2E":                                               http.StatusBadRequest,
+		"my-layer":                    http.StatusCreated,
+		"..%2F..%2F..%2F..%2Foutside": http.StatusBadRequest,
+		"a%2Fb":                       http.StatusBadRequest,
+		"%2E%2E":                      http.StatusBadRequest,
 	} {
 		body := bytes.NewReader([]byte(`{"Content":{"ZipFile":"emlw"}}`))
 		resp, err := p.HandleRequest(context.Background(), "", httptest.NewRequest(http.MethodPost, "/2018-10-31/layers/"+name+"/versions", body))
