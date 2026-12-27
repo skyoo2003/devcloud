@@ -53,7 +53,7 @@ docker run -p 4747:4747 -e DEVCLOUD_SERVICES=tier1 ghcr.io/skyoo2003/devcloud:la
 
 Every persistent service places its database and assets under `<DEVCLOUD_DATA_DIR>/<service>`, or `<DEVCLOUD_DATA_DIR>/<provider>/<service>` for Azure and GCP. This is useful in CI pipelines requiring isolated ephemeral storage directories.
 
-Data survives a restart or a crash of DevCloud, except what a service keeps only in memory: SQS queues and messages, and Kinesis records. A Kinesis stream keeps its settings and shards, also the closed ones until the retention period ends, but every shard is empty after a restart. After a power failure or an operating system crash, the most recent writes can be missing.
+Data survives a restart or a crash of DevCloud, except what a service keeps only in memory: SQS queues and messages, Kinesis and DynamoDB Streams records, and everything in Azure Queue Storage, Key Vault and App Configuration, and in GCP Secret Manager and Pub/Sub. A Kinesis stream keeps its settings and shards, also the closed ones until the retention period ends, but every shard is empty after a restart. After a power failure or an operating system crash, the most recent writes can be missing.
 
 ```bash
 DEVCLOUD_DATA_DIR=/tmp/devcloud-local ./dist/devcloud
@@ -89,11 +89,6 @@ services:
 
 # Multi-provider namespaces
 providers:
-  aws:
-    services:
-      s3:
-        enabled: true
-        data_dir: ./data/s3
   azure:
     services:
       blob:

@@ -13,7 +13,7 @@ import (
 	"github.com/skyoo2003/devcloud/internal/plugin"
 )
 
-var startupTierRow = regexp.MustCompile("(?m)^\\| `(tier\\d)` \\| [^:|]+: ([^|]+) \\|$")
+var startupTierRow = regexp.MustCompile("(?m)^\\| `(tier\\d)` \\| [^:|]+: ([^|]+) \\|\\r?$")
 
 // TestDocumentedTiersStartRegisteredServices checks each tier row in
 // docs/configuration.md: every service it names must be registered, and it must

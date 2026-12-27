@@ -146,16 +146,16 @@ providers:
     services:
       blob:
         enabled: true
-        data_dir: ./data/blob
+        data_dir: ./data/azure/blob
       azurequeue:
         enabled: true
-        data_dir: ./data/azurequeue
+        data_dir: ./data/azure/azurequeue
       azuretable:
         enabled: true
-        data_dir: ./data/azuretable
+        data_dir: ./data/azure/azuretable
       cosmosdb:
         enabled: true
-        data_dir: ./data/cosmos
+        data_dir: ./data/azure/cosmosdb
       azurekeyvault:
         enabled: true
       azureappconfig:

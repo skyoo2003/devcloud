@@ -52,8 +52,12 @@ SQS is in-memory and loses state. S3, DynamoDB, Lambda and IAM persist only if
 [configuration.md](configuration.md#data-directories).
 
 **`UnknownService`**
-DevCloud does not register the service. Confirm with
-`GET /devcloud/api/unrouted` (requires `admin.enabled: true`) and file a
+The service is not running. First check `DEVCLOUD_SERVICES` and the `services`
+block: a service that they leave out gives the same error. Docker Compose starts
+only six AWS services by default ([configuration.md](configuration.md#devcloud_services)).
+If every service is on and the error remains, DevCloud does not register the
+service. Confirm with `GET /devcloud/api/unrouted` (requires `admin.enabled: true`)
+and file a
 [service request](https://github.com/skyoo2003/devcloud/issues/new?template=service_request.yml).
 See [coverage.md](coverage.md#service-not-supported).
 
