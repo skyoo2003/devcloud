@@ -122,6 +122,10 @@ type publishLayerVersionInput struct {
 }
 
 func (p *LambdaProvider) publishLayerVersion(name string, req *http.Request) (*plugin.Response, error) {
+	if !isSafePathComponent(name) {
+		return lambdaError("InvalidParameterValueException", "invalid layer name", http.StatusBadRequest), nil
+	}
+
 	var in publishLayerVersionInput
 	if req.Body != nil {
 		body, _ := io.ReadAll(req.Body)
