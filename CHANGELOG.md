@@ -63,7 +63,8 @@
 * KMS refuses cryptographic operations on disabled keys and keys pending deletion, checks the encryption context, and honours KeySpec and NumberOfBytes for data keys. ([#268](https://github.com/skyoo2003/devcloud/issues/268))
 * KMS RSA, NIST ECC and Ed25519 keys are real key pairs, so signatures, public keys and RSA ciphertexts work with other tools. Unsupported key specs fail. ([#268](https://github.com/skyoo2003/devcloud/issues/268))
 * KMS keys pending deletion can no longer be enabled or disabled, and CancelKeyDeletion leaves the key disabled, as in AWS. ([#268](https://github.com/skyoo2003/devcloud/issues/268))
-* KMS `GenerateMac`, `VerifyMac` and `GenerateRandom` return real MACs and random bytes instead of an empty success. ([#268](https://github.com/skyoo2003/devcloud/issues/268))## [v1.8.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.8.0) - 2026-12-26
+* KMS `GenerateMac`, `VerifyMac` and `GenerateRandom` return real MACs and random bytes instead of an empty success. ([#268](https://github.com/skyoo2003/devcloud/issues/268))
+## [v1.8.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.8.0) - 2026-12-26
 ### Added
 * KMS keeps the key rotation setting, and Cognito user pools honour deletion protection. ([#249](https://github.com/skyoo2003/devcloud/issues/249))
 * S3 stores ten more bucket settings, such as lifecycle, encryption, website and public access block. It does not act on them. ([#249](https://github.com/skyoo2003/devcloud/issues/249))
