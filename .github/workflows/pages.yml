@@ -11,9 +11,10 @@ permissions:
   contents: read
 
 # Deployments queue rather than cancel: a half-published site is worse than a
-# slightly stale one.
+# slightly stale one. The group is per ref because a newer run cancels the one
+# waiting in its group, and a pull request must not cancel a deployment.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 env:
