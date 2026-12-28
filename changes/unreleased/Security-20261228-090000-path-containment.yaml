@@ -1,0 +1,4 @@
+kind: Security
+body: A GCS `project` can no longer delete another project's buckets, and a Lambda layer name can no longer write outside the data directory.
+custom:
+  Issue: "282"

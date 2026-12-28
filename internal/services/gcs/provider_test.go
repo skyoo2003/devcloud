@@ -236,3 +236,21 @@ func TestGCSProvider_RequestsWithoutAProject(t *testing.T) {
 	status, _ = call(http.MethodDelete, "/storage/v1/b/b", "")
 	assert.Equal(t, http.StatusNoContent, status)
 }
+
+func TestGCSProvider_ProjectStaysOneDirectory(t *testing.T) {
+	p := newTestProvider(t)
+	require.Equal(t, 200, send(t, p, "POST", "/storage/v1/b?project=default", `{"name":"b"}`).StatusCode)
+	require.Equal(t, 200, send(t, p, "POST", upload+"k", "keep").StatusCode)
+
+	for project, bucket := range map[string]string{
+		".":           "default",
+		"x%2F..":      "default",
+		"default%2Fb": "records",
+		"..":          "x",
+	} {
+		assert.Equal(t, 400, send(t, p, "POST", "/storage/v1/b?project="+project, `{"name":"`+bucket+`"}`).StatusCode, project)
+		send(t, p, "DELETE", "/storage/v1/b/"+bucket+"?project="+project, "")
+	}
+	assert.Contains(t, string(send(t, p, "GET", "/storage/v1/b/b/o", "").Body), `"name": "k"`)
+	assert.Equal(t, "keep", string(send(t, p, "GET", object+"k?alt=media", "").Body))
+}

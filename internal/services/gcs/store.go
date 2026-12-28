@@ -96,7 +96,8 @@ func (fs *FileStore) safeBucketDir(project, bucket string) (string, error) {
 	if bucket == "" || bucket == "." || strings.Contains(bucket, "..") || strings.Contains(bucket, "/") || strings.Contains(bucket, "\\") {
 		return "", ErrInvalidName
 	}
-	if !filepath.IsLocal(bucket) || !filepath.IsLocal(project) {
+	// A project such as "." or "default/b" is local but names another bucket's directory.
+	if !filepath.IsLocal(bucket) || !filepath.IsLocal(project) || project == "." || strings.ContainsAny(project, "/\\") {
 		return "", ErrInvalidName
 	}
 
