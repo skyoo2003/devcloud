@@ -1,3 +1,8 @@
+## [v1.9.1](https://github.com/skyoo2003/devcloud/releases/tag/v1.9.1) - 2026-12-28
+### Fixed
+* `DEVCLOUD_SERVICES=tier2` starts Cognito and Step Functions, and Docker Compose takes `DEVCLOUD_SERVICES` from the shell. Before, both were ignored. ([#275](https://github.com/skyoo2003/devcloud/issues/275))
+### Security
+* A GCS `project` can no longer delete another project's buckets, and a Lambda layer name can no longer write outside the data directory. ([#282](https://github.com/skyoo2003/devcloud/issues/282))
 ## [v1.9.0](https://github.com/skyoo2003/devcloud/releases/tag/v1.9.0) - 2026-12-27
 ### Fixed
 * Azure Blob refuses calls it does not support, such as set tier, lease, snapshot and tags. Before, each one reported success and emptied the blob. ([#256](https://github.com/skyoo2003/devcloud/issues/256))
